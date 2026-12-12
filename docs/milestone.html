@@ -77,7 +77,8 @@
       <pre class="code">process-milestone v2-search auto=true</pre>
       <p>At the start, select which permitted external actions to authorize, such as sending a review packet to Claude. You can choose local-only. If you already supplied your choices, the agent uses them.</p>
       <ul>
-        <li>The coordinator and its phases proceed without asking again at workflow gates, including on resume. Each approval is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved. It is never written up as if you had read it.</li>
+        <li>The coordinator and its phases proceed through authorized delegated workflow rulings without asking again, including on resume. Each ruling is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved.</li>
+        <li>New or changed capture setup requires your explicit approval. With native capture, send a fresh prompt after arming the worktree and another after the measured turn ends so the agent can check completion. A supported stream controller can supply those turns once you explicitly authorize it for this scope.</li>
         <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off. Auto mode alone gives no permission to publish or merge.</li>
         <li>It covers this milestone only and ends when you revoke it. In a new chat that cannot verify your earlier external choices, work resumes local-only. You can restate those choices to restore them.</li>
       </ul>
@@ -317,7 +318,7 @@ review_tool.py status notes/reviews</pre>
 <pre>usage_capture.py arm --repo DIR --milestone NAME --phase phase-N
 usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID
 usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</pre>
-<p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. Enable a trusted submit and stop hook or a supported stream controller. A missing transcript, unsupported writer or unobserved turn blocks completion. See the <a href="coders.html#count-development-tokens">capture instructions</a> for supported integrations and partial counters.</p></section>
+<p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If the source is absent, stale or still unusable after worktree and journal checks, the driver asks for approval of a concrete local setup and honors matching prior approval. You can skip setup and leave phase completion pending while independent preparation continues. A missing transcript, unsupported writer or unobserved turn blocks completion. See the <a href="coders.html#capture-usage-by-phase">local hook and stream controller instructions</a>.</p></section>
 </main>
 
 <footer><div class="wrap">

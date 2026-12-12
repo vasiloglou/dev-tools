@@ -33,9 +33,17 @@ project with no index skips all three; nothing else in this skill depends on it.
 
 ## Required phase token recording
 
-Before the implementation driver's first prompt, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher. This is required in manual and auto mode. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`; an existing integration can pass `--journal FILE` throughout. Configure the submit and stop event source as described in the coders skill and authorize its local trace root. Arm again on each phase or worktree switch.
+Before the implementation driver's first prompt, identify the active client, exact worktree and candidate submit and stop source. An existing native hook or a supported stream controller explicitly authorized by the owner for this scope can supply capture. For a configured source, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher, then check a fresh driver prompt as below. Exit 0 reuses the source without a setup question. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`. Pass `--journal FILE` throughout to select another private journal. Arm again on each phase or worktree switch.
 
-Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Retain the returned run ID. After that turn ends, repeat the check with `--completed RUN_ID` for each implementation turn before recording phase completion. Refuse to advance on a nonzero exit. Record commands with private identifiers redacted and their exits. A controller can supervise a measured driver and continue under delegated approval. A native driver crosses prompt boundaries after arming and before completion; if no controller is available, stop at that boundary and resume on the next prompt. A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's CODEX_THREAD_ID or CLAUDE_CODE_SESSION_ID. Use the same check arguments with `--runs` to recover lost run IDs and inspect interrupted or superseded turns. The listing is diagnostic. Record any interrupted, failed or superseded turn as a gap and re-verify the affected work in a fresh measured driver turn before advancing. Retain its successful completion check. The completion report includes observed counters, unknown rows and trace-level issues; these issues can cover other turns in the same trace. Verify before changing the milestone or phase binding. If a private journal path is refused because a directory is symlinked, pass the canonical private path with `--journal` to all commands.
+If entry refuses, diagnose before proposing setup. Confirm that the event cwd and `--repo` resolve to the same Git worktree, including when the main and linked checkouts share Git history. Reopen the requested worktree if they differ. Confirm the canonical private journal, current binding, actual driver session and configured submit and stop handlers. Use the canonical path throughout if a symlinked journal directory is refused. Verify the resolved interpreter and script and the client's reload and trust status. Correct the session or invocation and retry on a fresh prompt where possible.
+
+If the source is absent, stale or still unusable after those diagnostics, ask the owner before changing capture setup. Ask whether to apply the exact worktree-local proposal or **Skip setup**. Name the active client and its version, the checkout, the settings file and what will be added or replaced, both events and their actual commands with quoted executable, script, journal and trace-root paths, the single producer, and the owner action for reload or trust. Explain that the observer reads the driver's transcript under the authorized local trace root and retains observed token counters, run metadata and coverage issues in the named private journal outside the project's Git worktrees. Explain how you will arm that worktree and journal, require an entry `check` exit 0 in a fresh verification turn, and require the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Use the coders skill's native setup instructions. An existing supported stream controller may be offered with its actual launch command and the same worktree, data and verification scope. When neither is supported, ask whether to move to a supported client or skip, and keep entry blocked in the current client.
+
+Honor prior explicit approval that matches the proposal, including the client, checkout, source, commands and private data scope. Ask for a revised approval when that setup changes. Require explicit owner approval for this scope before using a stream controller, including before launching it. Apply only the approved setup, obtain any required client trust or reload action, arm and require a fresh entry check. If the owner skips or declines setup, or required trust or support is unavailable, report the missing prerequisite. Implementation stays blocked at entry and phase completion stays pending. Continue independent preparation within the authorized scope.
+
+Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Require exit 0 and retain the returned run ID privately. After each implementation turn ends, repeat the check with `--completed RUN_ID`. Exit 0 with observed implementation usage satisfies the check. On refusal, keep completion pending and diagnose the stop event, worktree, journal, trace root or writer version. Resolve gaps as described below before recording phase completion. Record commands with private identifiers redacted and their exits. A controller already authorized for this scope can supervise the measured driver and launch later turns under that approval. A native driver crosses prompt boundaries after arming and before completion. Without an authorized controller, stop at that boundary and resume on the next prompt.
+
+A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`. Use the same check arguments with `--runs` to recover lost run IDs and inspect run status and coverage. The listing is diagnostic. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source, obtaining revised approval if setup changes, and re-verify the affected work in a fresh measured driver turn. Repeating `Stop` for an already completed run cannot supply missing usage. Keep the original gap in the record and require the new run's `check --completed RUN_ID` to exit 0 with observed implementation usage before advancing. The completion report includes observed counters, unknown rows and trace-level issues that can cover other turns in the same trace. Verify before changing the milestone or phase binding.
 
 ## Reachability evidence for enabled projects
 
@@ -111,8 +119,11 @@ An agent-written note or a commit alone cannot grant permission. Without a verif
 continue local-only. A milestone intake covers nested phases; a direct phase
 intake ends with that phase. A new, wider invocation gets its own intake.
 
-After intake, resolve in-scope workflow choices under delegation without further
-approval prompts, including prompts in linked references. Use the selected
+After intake, resolve authorized workflow rulings under delegation without further
+approval prompts, including prompts in linked references. Capture setup requires
+separate explicit owner consent. Bundle that choice into intake if the concrete
+proposal is already known, or ask when first identified. Honor matching prior
+approval as described in [required phase token recording](#required-phase-token-recording). Use the selected
 reviewer within its limits and work sequentially when optional helpers were
 omitted. If a mandatory external action is unavailable or a required gate still
 fails after in-scope repair, report the unmet prerequisite in a status
@@ -131,7 +142,7 @@ for the named scope. This is a skill argument, not a command-line flag.
 With `auto=true`, the user's explicit delegation supplies approval at steps 1
 and 2. Complete the spec and implementability sweep before recording each
 ruling as **delegated approval (auto=true)** with date, authorization, chosen
-instrument, exact artifact SHA-256, budget and compatibility decisions. Then continue without a new approval request, crossing the capture prompt boundaries stated above. Never label these agent decisions a
+instrument, exact artifact SHA-256, budget and compatibility decisions. Continue through the workflow gates under that delegation and cross the capture prompt boundaries stated above. Capture setup requires its own explicit owner consent, including under `auto=true`. Never label these agent decisions a
 human reading of the artifact. Apply the same recorded delegation to amendments
 and changed corpus answers within the authorized scope; retain the prior answer
 and explain the change. The default instrument still follows
@@ -264,7 +275,7 @@ a new run. The owner must explicitly request one for a named subject and
 scope. Focused verification still follows the phase's impact boundary; earlier
 evidence never becomes evidence about changed bytes.
 
-In manual mode, wait for the owner’s go-ahead. In auto mode, record the delegated ruling, arm capture, and begin implementation in a fresh driver turn. A native driver pauses at that prompt boundary; a stream controller can launch the turn under the existing delegation.
+In manual mode, wait for the owner’s go-ahead. In auto mode, record the delegated ruling. In either mode, use [required phase token recording](#required-phase-token-recording) before implementation. A native driver pauses at the prompt boundary. A stream controller can launch the fresh turn once the owner has explicitly authorized that controller for this scope.
 
 ## Step 3 — Implement + verify
 
@@ -357,7 +368,7 @@ milestone. Never silent debt.
 
 ## Step 6 — Record + commit
 
-Run the completed-turn checks from Required phase token recording before writing the record. Include each command’s exit and the observed coverage. A failed or missing check blocks the record.
+Run the completed-turn checks from [required phase token recording](#required-phase-token-recording) before writing the record. Include each command’s exit, the observed coverage and any gaps with their re-verification results. A failed or missing check blocks the record until the affected work has a successful completed check under the gap rule.
 
 The record is the phase's completion. Contract, scope tokens, the phase-specific
 extensions to the base record format, and the commit grammar are in

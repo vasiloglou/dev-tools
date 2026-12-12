@@ -1,0 +1,533 @@
+diff --git a/.planning/milestones/ask-phase-capture-hooks/README.md b/.planning/milestones/ask-phase-capture-hooks/README.md
+index 82ea0e4..a8aa8ca 100644
+--- a/.planning/milestones/ask-phase-capture-hooks/README.md
++++ b/.planning/milestones/ask-phase-capture-hooks/README.md
+@@ -3,3 +3,5 @@
+ [Delegated plan ruling](001-plan.md), [milestone plan](notes/ask-phase-capture-hooks-plan.md) and [Phase 1 spec](notes/phase-1-spec.md). The owner chose the evidence lane and `auto=true`. [Plan round two](notes/reviews/plan-r2/review.md) requested changes. [Plan round three](notes/reviews/plan-r3/review.md) approved the repaired plan.
+ 
+ [Auto intake and readiness](notes/auto-intake.md) records review and hook authorization and the capture prerequisite.
++
++[Delegated Phase 1 spec ruling](notes/phase-1-ruling.md) is in place. The implementation gate awaits a trusted submit event from a fresh Codex prompt in this linked worktree.
+diff --git a/.planning/milestones/ask-phase-capture-hooks/notes/auto-intake.md b/.planning/milestones/ask-phase-capture-hooks/notes/auto-intake.md
+index 8666c92..2d0d6e1 100644
+--- a/.planning/milestones/ask-phase-capture-hooks/notes/auto-intake.md
++++ b/.planning/milestones/ask-phase-capture-hooks/notes/auto-intake.md
+@@ -25,3 +25,17 @@ The managed Git hook readiness inspector exited 0. The existing Codex capture de
+ The owner selected “Authorize worktree-local hooks” in this chat. Added local Codex `UserPromptSubmit` and `Stop` definitions for the milestone worktree and checked that Git ignores the local settings. The events use the worktree's compatible `usage_capture.py`, the local Codex session trace root and a dedicated private journal. JSON and command help checks exited 0. Codex trust and a fresh measured turn are still required. Reviewer access excludes the journal and raw traces.
+ 
+ The authorized worktree and private journal are armed for the capture verification boundary. The arm command exited 0. Finishing the plan and spec rulings remains a prerequisite for product edits. An armed journal by itself does not establish submit or stop observation.
++
++## 2026-12-08 · Phase 1 entry pending
++
++Plan round three approved the amended plan, recorded in local commit `0fd67a3`. The Phase 1 spec now has its own delegated ruling. Managed readiness, the reachability baseline, the 16 focused capture tests and the 130 existing coders and plugin tests on the pre-implementation tree each exited 0. The phase's checks must run again on changed product bytes.
++
++The worktree-local definitions are installed and the dedicated journal is armed. The latest implementation entry check for this chat exited 1 with “start a fresh driver prompt after arming; verify the submit hook and journal path.” Resume from a Codex session rooted in the milestone worktree after trusting both hook definitions. Retain that session's successful entry witness before changing skill or site files. After the implementation turn ends, verify the matching completed observation before claiming Phase 1 completion.
++
++## 2026-12-08 · Resume received in the primary checkout
++
++The owner confirmed trusting both worktree-local hooks and reaffirmed the previously scoped read-only Claude Code reviews. The incoming chat's working directory still resolved to the primary checkout on `codex/rename-dvt-plugins`. The phase entry check in the milestone worktree exited 1 for this driver session. The diagnostic `check --runs` exited 0 and returned an empty list for that session. The hook definitions remain in the milestone worktree and Git ignores them. The next implementation prompt must be sent inside a Codex session running in the armed milestone worktree. Product edits remain gated.
++
++## 2026-12-08 · Local App Server implementation driver authorized
++
++The owner confirmed trust and reaffirmed the scoped Claude Code reviews. The app chat still resolved to the primary checkout, and the scoped journal contained zero Phase 1 runs. The owner selected “Authorize the measured Codex driver.” One Codex App Server driver may implement Phase 1 in this milestone worktree using the existing sign-in, the same private journal and scoped Codex trace root. The controller supplies the submit and stop events with native hooks disabled for this driver only. The workflow retains the real entry and completed checks, and the coordinator owns all rulings, review dispatch and records.
+diff --git a/.planning/milestones/ask-phase-capture-hooks/notes/phase-1-spec.md b/.planning/milestones/ask-phase-capture-hooks/notes/phase-1-spec.md
+index e7a53ad..f3832ef 100644
+--- a/.planning/milestones/ask-phase-capture-hooks/notes/phase-1-spec.md
++++ b/.planning/milestones/ask-phase-capture-hooks/notes/phase-1-spec.md
+@@ -1,10 +1,10 @@
+ # Phase 1 spec — ask for capture setup
+ 
+-Implementable once the amended plan gate, delegated spec ruling and phase entry capture gate clear.
++Delegated spec ruling recorded on 2026-12-08. Implementation awaits a live phase entry witness. See [ruling](phase-1-ruling.md).
+ 
+ ## Provenance
+ 
+-Derived from the milestone plan sections 0 to 10, the owner request of 2026-12-08, dvtm 0.1.76 and PR #106. [Plan round two](reviews/plan-r2/review.md) reviewed the initial draft spec with SHA-256 `e473e51f7c1540fa5777c9e6b248a3b9a8c27445740eb7be02eff84be8bc5788`. The revised packet is subject to round three. Notes marked r2 address that round's findings.
++Derived from the milestone plan sections 0 to 10, the owner request of 2026-12-08, dvtm 0.1.76 and PR #106. [Plan round two](reviews/plan-r2/review.md) reviewed the initial draft spec with SHA-256 `e473e51f7c1540fa5777c9e6b248a3b9a8c27445740eb7be02eff84be8bc5788`. Round three approved the revised plan and identified spec refinements. Its reviewed spec digest is `c7804221732840ba293975093090ff66cf3454c0978bd072863c3533285c04c3`, retained in commit `0fd67a3048a8329e9c666ba7d6a6e33004a1b533`. The current spec incorporates those refinements (r3) under delegated authority. Round three read the earlier spec bytes.
+ 
+ ## Obligations
+ 
+@@ -15,12 +15,16 @@ Derived from the milestone plan sections 0 to 10, the owner request of 2026-12-0
+ | §4.2 | Reuse with a fresh witness and retain completed check | B1, B5, V2 and V6 |
+ | §4.3 | Refusal after decline, unavailable trust or support, or missing stop evidence | B3–B5, V3 and V4 |
+ | §4.4 | Same evidence model and client-specific setup for Codex and Claude | V1 and V5 |
+-| §4.5 and §5 | Pin sites, generated copies, site agreement, no schema change | Surfaces, V5 and V7 |
++| §4.5 and §5 | Pin sites, generated copies, site agreement, no schema change | Design pin sites, V5 and V7 |
+ | §4 inherited limit and PR #106 reviews | Capture proof for this phase with the other client reported as unverified unless exercised | Boundary, V6 |
+ | §7 | No installer, new controller, parser or historical replay | Out of scope |
+ | §8 and §9 | Review and bind exact bytes, scenario ledger, focused controls, actual capture and project gates | V1–V8 |
+ | §10 | Review authorization separate from a local setup choice | D1–D4 |
+ 
++**Plan §9 verification row**
++
++> Use a scenario ledger over the changed skill text with concrete Codex and Claude cases: missing source in auto mode, a configured source with live submit evidence, declined setup, unavailable trust or support, and a missing observed stop. Run the existing focused capture tests as controls for phase binding and entry/completed exits. Use the authorized phase reviewer to replay the missing-source scenario against the generated candidate in read-only mode and retain the proposed question. For this milestone's own phase, use the owner's selected event source in the milestone worktree, arm before a fresh implementation turn, require an entry check before edits and a completed observed check afterward. Retain the diagnostics if native reload, trust or the linked worktree boundary fails. Run the plugin build check, strict component index check, staged commit check and the applicable reachability gate. Check source, generated text and site correspondence. The full suite runs at milestone close per the project cadence.
++
+ ## Standing design rules
+ 
+ | Rule | Phase discharge |
+@@ -41,27 +45,27 @@ The phase driver asks before altering capture setup, proceeds through an existin
+ 
+ | Capability | Search and reuse |
+ |---|---|
+-| Bind capture to phase and verify turns | `components_index.py search 'usage capture hook'` and `search 'phase implementation event source'`. Reuse `coders.capture` and the current phase entry and completion commands. |
++| Bind capture to phase and verify turns | `components_index.py search --record 'usage capture hook'` (receipt `7bf438b878ad42c28b3b3a33c5a9178a`) and `search --record 'phase implementation event source'` (receipt `bd53a08fd5d84760aaab4104435dc873`). Reuse `coders.capture` and the current phase entry and completion commands. |
+ | Explain client-local setup and workflow decisions | Search the milestone capture section and the public capture pages. Adapt the existing phase, milestone and coders skills and all three public instructions. No new component or function. |
+ 
+ | Case | Condition | Required action |
+ |---|---|---|
+ | B1 (r2) | Candidate configured source, `check` exits 0 on a fresh prompt after arming this worktree, journal and phase | Reuse, retain run ID, require completed check afterward. |
+-| B2 (r2) | Source absent or incompatible, or fresh check refuses after cwd/journal diagnostics | Present the exact scoped proposal with local-only option. Native proposal quotes the actual executable, script and paths; do not offer a controller that is not present. |
++| B2 (r2) | Source absent or incompatible, or fresh check refuses after cwd/journal diagnostics | Present the exact scoped proposal with a Skip setup action that leaves phase completion pending. Native proposal quotes the actual executable, script and paths; do not offer a controller that is not present. |
+ | B3 (r2) | Decline, no supported setup or no client trust | Make no configuration change beyond the scope already authorized. Report the missing prerequisite and keep phase completion pending. |
+ | B4 (r2) | Authorizes a concrete setup | Apply only that setup. Ask for the client trust/reload action when needed. Arm and require a fresh entry witness before implementation. |
+ | B5 (r2) | Entry succeeds but completed check refuses | Report the failure and resolve stop, cwd/journal, trace or writer issue. Phase completion remains pending. |
+ 
+-The phase skill owns that order and the explicit exception to delegated intake rulings. The milestone skill references the exception. The coders skill gives native hook shapes, the client trust steps and links, and explains verifying the resolved script path on plugin upgrades. Pin the paragraphs on capture, setup and auto consent in `skills/milestone/process-phase/SKILL.md`, `skills/milestone/process-milestone/SKILL.md` and `skills/coders/SKILL.md`. Verify both generated distributions. Model a project-local `.codex/hooks.json` with `UserPromptSubmit` and `Stop` and Codex hook review, and a `.claude/settings.local.json` with those lifecycle events, workspace trust and the read-only Claude hook browser. If the event cwd and requested repo resolve to different Git worktrees, fix the session context before retrying. A globally active source may be recognized; this phase proposes no global config change.
++The phase skill owns that order and the explicit exception to delegated intake rulings. The milestone skill references the exception. The coders skill gives native hook shapes, the client trust steps and links, and explains verifying the resolved script path on plugin upgrades. Pin the paragraphs on capture, setup and auto consent in `skills/milestone/process-phase/SKILL.md`, `skills/milestone/process-milestone/SKILL.md` and `skills/coders/SKILL.md`. Verify both generated distributions. Model a project-local `.codex/hooks.json` with `UserPromptSubmit` and `Stop` and Codex hook review, and a `.claude/settings.local.json` with those lifecycle events, workspace trust and the read-only Claude hook browser. If the event cwd and requested repo resolve to different Git worktrees, fix the session context before retrying. A globally active source may be recognized. This phase proposes worktree-local setup. At install or upgrade, check the actual script and interpreter paths before offering setup. The generated examples use explicit placeholders for the resolved command. In a concrete proposal replace all placeholders with real, quoted paths. In particular, no generated hook command may rely on `CLAUDE_PLUGIN_ROOT` being available at hook execution. (r3)
+ 
+ ## Decisions
+ 
+ | ID | Question | Tradeoff | Ruling |
+ |---|---|---|---|
+-| D1 | How is setup consent recorded? | Explicit matching authorization costs one choice; folding it into delegated gates permits local config changes the owner did not approve. | Pending delegated spec gate. |
+-| D2 | What proves a working source? | Fresh entry evidence costs the native prompt boundary; a remembered hook can be stale and earlier runs cannot cross activations. | Pending delegated spec gate. |
+-| D3 | When can the phase record completion? | The completed gate can require recovery, while an open run gives no proof of usage. | Pending delegated spec gate. |
+-| D4 | Which user scope and controller apply? | Local config limits exposure; an available equivalent controller avoids native trust changes. Use the actual authorized source and record boundary evidence. | Pending delegated spec gate and separate setup authorization as needed. |
++| D1 | How is setup consent recorded? | Explicit matching authorization costs one choice; folding it into delegated gates permits local config changes the owner did not approve. | Delegated approval (auto=true), 2026-12-08. Require explicit consent for the current client and checkout, including under auto. Offer Skip setup with completion pending. |
++| D2 | What proves a working source? | Fresh entry evidence costs the native prompt boundary; a remembered hook can be stale and earlier runs cannot cross activations. | Delegated approval (auto=true), 2026-12-08. Require a fresh entry check against the present binding, session and worktree. |
++| D3 | When can the phase record completion? | The completed gate can require recovery, while an open run gives no proof of usage. | Delegated approval (auto=true), 2026-12-08. Require the matching completed check with an observed implementation row. |
++| D4 | Which user scope and controller apply? | Local config limits exposure; an available equivalent controller avoids native trust changes. Use the actual authorized source and record boundary evidence. | Delegated approval (auto=true), 2026-12-08. Use the separately authorized worktree-local Codex definitions and their private journal. Trust and measured evidence remain mandatory. |
+ 
+ ## Verification selection
+ 
+@@ -71,11 +75,24 @@ The phase skill owns that order and the explicit exception to delegated intake r
+ | V2 | Same ledger, fresh successful submit | Entry exit 0 and no setup question. Replacing that witness with a previous binding does not allow implementation. |
+ | V3 | Same ledger, decline, trust pending and unsupported client | No setup side effect and completion refused, with a different next action for each input. |
+ | V4 | Same ledger, submit with missing stop or usage | Entry exits 0, completed check exits 1, no phase completion. |
+-| V5 | Retained phase review of generated candidate and scenario ledger | Independent reviewer derives the missing-source question from generated skill text for the fixture and checks client-specific local settings and trust wording. Review names any untested surface. |
++| V5 | Retained phase review of generated candidate and scenario ledger | Independent reviewer applies the generated skill text to the inputs in `notes/capture-scenario-inputs.md` before consulting the author's outcomes. Retain the result for all scenarios and name any untested surface. |
+ | V6 | Sanitized arm, entry and completed outputs for this phase | Commands exit 0 with a matching worktree, driver session and run; completed output contains at least one implementation observation. A failed actual run is a blocker that a fixture cannot clear. |
+-| V7 | Plugin build, strict current and changed component index, staged commit and phase reachability commands | Applicable checks exit 0. Compare generated phase, milestone and coders text to source transformations and verify all three site pages. |
++| V7 | Plugin build, strict current and changed component index, staged commit and phase reachability commands | Applicable checks exit 0. Compare both generated distributions and sites. Resolve and quote proposed paths without relying on a plugin environment variable (r3). |
+ | V8 | `python3.12 -B -m unittest discover -s tests -p test_usage_capture.py -q` | Exits 0. Contains cross-activation refusal, entry and completed result controls. Broader replay follows milestone-close cadence. |
+ 
++| V9 (r3) | `tests/test_coders.py`, `tests/test_plugins.py` | Direct skill and generated plugin consumer tests exit 0. |
++| V10 (r3) | Scenario input file and separate outcomes ledger | A stale interpreter or script path requires a revised proposal before editing config. A submit hook for a different worktree does not clear entry and calls for reopening the correct checkout. |
++
++| Selection | Input boundary | Disposition and invalidation |
++|---|---|---|
++| V1–V5 and V10 | Exact generated skill text and declared scenarios | Run after regeneration. Re-run affected scenarios if a decision, example or generated text changes. |
++| V6 | Actual linked worktree, journal binding, driver and live events | Required. A new activation, device, source or worktree is checked in its own turn. Fixture status cannot substitute. |
++| V7 | Staged authored and generated paths, index and phase start | Required. Run `python3.12 devtools/build_plugins.py --check`, `python3.12 plugins/dvtm/skills/components/scripts/components_index.py --check --strict`, its `changed --base 425b570 --strict`, `python3.12 skills/commit-checks/scripts/check.py --staged` and `python3.12 plugins/dvtm/skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/ask-phase-capture-hooks/notes/reach-start.json`. Re-run affected gates after a staged path, index, generated text or target changes. |
++| V8 and V9 | Capture CLI, generated markdown and direct skill consumers | Required. Run V8 and `python -m pytest -p no:cacheprovider tests/test_coders.py tests/test_plugins.py -q` using the project test environment. Re-run focused consumers when the bytes they read change. |
++| Milestone close | Historical suite | Keep at the project close cadence. No broad replay at phase entry. |
++
++The sibling `codex/enforce-token-tracking-close` branch edits the same auto-mode text in `docs/milestone.html`. When reconciling the two, retain both the native prompt boundary and the explicit setup consent. The phase's site gate checks those two requirements. (r3)
++
+ ## Out of scope
+ 
+ An installer, plugin hook registration, a new controller, token adapter changes, private format changes, approval for another project, universal support and a claim that installing the plugin creates hook files.
+@@ -90,4 +107,4 @@ Approximately 40 to 80 authored skill and site lines, plus the scenario ledger a
+ 
+ ## Approval instrument
+ 
+-Use this prose after implementability review. Record the exact approved digest and delegated decisions after the amended plan gate. Preserve any prior packet used in an independent review.
++This prose is the approval instrument. The plan gate is committed at `0fd67a3`. The companion ruling records the exact digest and the implementability sweep. Previous packets remain available in the review record or in Git.
+diff --git a/.planning/milestones/ask-phase-capture-hooks/notes/reviews/plan-r2/FINDINGS.md b/.planning/milestones/ask-phase-capture-hooks/notes/reviews/plan-r2/FINDINGS.md
+index cabf4b0..b711497 100644
+--- a/.planning/milestones/ask-phase-capture-hooks/notes/reviews/plan-r2/FINDINGS.md
++++ b/.planning/milestones/ask-phase-capture-hooks/notes/reviews/plan-r2/FINDINGS.md
+@@ -15,17 +15,17 @@ If the review returned no findings, replace the table with the line: No findings
+ 
+ | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+ |---|---|---|---|---|---|---|
+-| F1 | No evidence path for reusing a source | yes | blocking | open |  | Draft repair at plan §2 and spec B1. Focused capture tests exited 0 and include a fresh entry success and cross-activation refusal. |
+-| F2 | Auto setup consent is ambiguous | yes | blocking | open |  | Draft repair at plan §2 and spec D1. Explicit separate authorization, bundled when known, applies even with auto delegation. |
+-| F3 | This phase's capture path was missing | yes | blocking | open |  | Draft repair at plan §9 and spec V6. Current activation is absent. Real arm, entry and completed checks are explicit gates and remain pending. |
+-| F4 | Bare scenario labels omit instrument and coverage | yes | blocking | open |  | Draft repair at spec V1–V8. Added a scenario evidence file, focused controls, generated-candidate reviewer replay and actual capture checks. |
+-| F5 | Unavailable controller and stale native paths | yes | hardening | open |  | Draft repair at plan §§2–3 and spec B2. Require an available controller, refer to client docs and check the resolved adapter path and scope. The local adapter path illustrates the version mismatch. |
+-| F6 | Milestone page omitted | yes | blocking | open |  | Draft repair at plan §3 and spec V7. The existing capture paragraph and auto guidance on that page were confirmed. A prospective merge conflict remains a coordination risk. |
+-| F7 | Decline implies optional measurement | yes | blocking | open |  | Draft repair at plan §§2, 4 and spec B3–B5. All completion requires an observed turn. Independent work can continue. |
+-| F8 | Boundary section missing | yes | completeness | open |  | Draft repair at spec Boundary. Retained the unresolved native-client limit and the distinction from fixture evidence. |
+-| F9 | Local close cannot establish owner publication | yes | blocking | open |  | Draft repair at plan opening and §4.5. The predicate applies to generated candidate bytes. |
+-| F10 | Inconsistent size estimate and source attribution | yes | completeness | open |  | Draft repair at plan §1 and spec Size. Consolidated the estimate and attributed the limits to PR #106 reviews. |
++| F1 | No evidence path for reusing a source | yes | blocking | fixed | 0fd67a3 | Repair at plan §2 and spec B1. Focused capture tests exited 0 and include a fresh entry success and cross-activation refusal. |
++| F2 | Auto setup consent is ambiguous | yes | blocking | fixed | 0fd67a3 | Repair at plan §2 and spec D1. Explicit separate authorization, bundled when known, applies even with auto delegation. |
++| F3 | This phase's capture path was missing | yes | blocking | fixed | 0fd67a3 | Repair at plan §9 and spec V6. Current activation is absent. Real arm, entry and completed checks are explicit gates and remain pending. |
++| F4 | Bare scenario labels omit instrument and coverage | yes | blocking | fixed | 0fd67a3 | Repair at spec V1–V8. Added a scenario evidence file, focused controls, generated-candidate reviewer replay and actual capture checks. |
++| F5 | Unavailable controller and stale native paths | yes | hardening | fixed | 0fd67a3 | Repair at plan §§2–3 and spec B2. Require an available controller, refer to client docs and check the resolved adapter path and scope. The local adapter path illustrates the version mismatch. |
++| F6 | Milestone page omitted | yes | blocking | fixed | 0fd67a3 | Repair at plan §3 and spec V7. The existing capture paragraph and auto guidance on that page were confirmed. A prospective merge conflict remains a coordination risk. |
++| F7 | Decline implies optional measurement | yes | blocking | fixed | 0fd67a3 | Repair at plan §§2, 4 and spec B3–B5. All completion requires an observed turn. Independent work can continue. |
++| F8 | Boundary section missing | yes | completeness | fixed | 0fd67a3 | Repair at spec Boundary. Retained the unresolved native-client limit and the distinction from fixture evidence. |
++| F9 | Local close cannot establish owner publication | yes | blocking | fixed | 0fd67a3 | Repair at plan opening and §4.5. The predicate applies to generated candidate bytes. |
++| F10 | Inconsistent size estimate and source attribution | yes | completeness | fixed | 0fd67a3 | Repair at plan §1 and spec Size. Consolidated the estimate and attributed the limits to PR #106 reviews. |
+ 
+ Repaired packet reviewed by round three: plan SHA-256 `d9b7b3317967916a6290f9bf381fb0244beb47f991bec53ce0a9f013bc7ffd2a`, spec SHA-256 `c7804221732840ba293975093090ff66cf3454c0978bd072863c3533285c04c3`. This ledger records repairs in those draft bytes. The changes carry no independent review opinion until the next round finishes.
+ 
+-Disposition stays open until the repair is committed. The target sections above describe the pending repair.
++The amended plan and the spec bytes reviewed in round three are committed at `0fd67a3`.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index ad069db..1f7a170 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.76
++0.1.77
+diff --git a/docs/coders.html b/docs/coders.html
+index 724fabe..8f1acee 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -84,11 +84,26 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+   <p>Use the installed <code>skills/coders/scripts/usage_accounting.py import</code> command with <code>--repo</code>, UTC <code>--start</code> and <code>--end</code> dates, and <code>--snapshot</code> in a private directory outside the current project's worktrees. The end date is exclusive. Pass <code>--codex-root ~/.codex</code> and <code>--claude-root ~/.claude</code> only for local roots you authorize.</p>
+   <p>The snapshot preserves response observations for replay. Standard output contains aggregate token buckets and coverage by source and model. Claude Code transcript output and unsupported writer versions remain unmeasured. The coverage writer label identifies the adapter reference version. Private observations retain their actual source versions. Unassigned phases and unattempted review joins are visible alongside the observed subtotal.</p>
+   <p>A fresh checkout can use <code>--historical-map</code> with a JSON list. Each entry identifies a historical <code>cwd</code>, a <code>commit</code> from the destination checkout's history and a <code>sha256</code> of the exact source file. Keep mappings and snapshots private.</p>
+-  <h2>Capture usage by phase</h2>
++  <h2 id="capture-usage-by-phase">Capture usage by phase</h2>
+   <p>Choose a private journal outside the Git worktrees. Run <code>usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N</code> for each worktree that should collect evidence. Re-arm between prompts to switch phases inside the same chat. Omit <code>--phase</code> to collect work at milestone scope.</p>
++  <p>A configured source can be reused when a fresh driver prompt after arming yields a successful entry check. If the source is absent, stale or still unusable after checking the event’s Git worktree and the shared journal path, the phase driver asks you to approve the exact local setup. The proposal names the client and version, settings file, event commands, authorized trace directory and trust action. It explains what usage evidence goes in the private journal and how the fresh turn will be verified. You can skip setup and leave phase completion pending while independent preparation continues. This choice is yours even in auto mode.</p>
++  <h3>Local command hooks</h3>
++  <p>In the worktree’s local settings, merge these synchronous handlers into <code>hooks</code>. Replace each angle-bracket placeholder with its actual value and use <code>codex</code> or <code>claude</code> for <code>&lt;HARNESS&gt;</code>. Use verified absolute paths for the Python 3.11+ executable and installed <code>skills/coders/scripts/usage_capture.py</code>. Write the exact command for the active client’s operating system and shell, quoting paths as that shell requires, then escape the command for JSON. Check the resolved paths again after a plugin upgrade.</p>
++  <pre class="code">{
++  "hooks": {
++    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "&lt;PYTHON_EXECUTABLE&gt; &lt;USAGE_CAPTURE_SCRIPT&gt; hook --harness &lt;HARNESS&gt; --journal &lt;PRIVATE_JOURNAL&gt; --trace-root &lt;AUTHORIZED_TRACE_ROOT&gt;"}]}],
++    "Stop": [{"hooks": [{"type": "command", "command": "&lt;PYTHON_EXECUTABLE&gt; &lt;USAGE_CAPTURE_SCRIPT&gt; hook --harness &lt;HARNESS&gt; --journal &lt;PRIVATE_JOURNAL&gt; --trace-root &lt;AUTHORIZED_TRACE_ROOT&gt;"}]}]
++  }
++}</pre>
++  <ul>
++    <li>For local Codex, use <code>.codex/hooks.json</code> in the trusted worktree. Check for hooks inherited from the main checkout. Review and trust each new or changed definition with CLI <code>/hooks</code> or desktop <strong>Review hooks</strong> or <strong>Settings &gt; Hooks</strong>. Reopen the intended worktree if the hooks are missing. <a href="https://learn.chatgpt.com/docs/hooks">Codex hooks</a></li>
++    <li>For interactive Claude Code, use <code>.claude/settings.local.json</code> in the worktree. Accept workspace trust if prompted and inspect the definitions in the read-only <code>/hooks</code> browser. Reopen the intended worktree if the settings did not reload. <a href="https://code.claude.com/docs/en/hooks">Claude Code hooks</a></li>
++  </ul>
++  <p>Keep the settings local. The client supplies lifecycle JSON to the hook on stdin. Authorize only the local trace directory needed for the driver’s transcript and keep raw events, traces and the journal private. Use one event producer per session, including any inherited hook or an existing supported controller. After arming, verify a fresh test prompt with a successful entry check and then a matching completed check with observed usage. Repeat after upgrades or changed definitions. An unsupported client without a supported controller stays blocked.</p>
++  <h3>Stream controllers</h3>
+   <p>The live Phase 3 witnesses on plugin 0.1.56 used Codex App Server stdio and Claude Code bidirectional stream JSON. The 0.1.57 fixture checks cover the same event wiring and replay. Use the <a href="https://github.com/vasiloglou/dev-tools/blob/main/.planning/milestones/development-token-accounting/notes/phase-3-stream-witness.py">committed synthetic controller</a> as the reference integration. It exercises two turns across a phase boundary and a resumed turn in a disposable checkout. It assumes macOS Homebrew CLI paths, an authorized local trace root and a private journal. In a private run folder, create <code>codex.json</code> or <code>claude.json</code> with <code>repo</code>, <code>journal</code> and <code>script</code> paths for the disposable project, private journal and installed <code>usage_capture.py</code>. Run <code>python3.12 phase-3-stream-witness.py RUN_DIR codex|claude</code> with the literal harness name, then repeat with <code>resume</code> as the final argument. The witness launches that assistant with synthetic prompts.</p>
+   <p>For either controller, run <code>usage_capture.py hook --journal FILE --harness claude|codex --trace-root DIR</code> with one JSON event on stdin. Set <code>hook_event_name</code>, <code>cwd</code> and <code>session_id</code>. For Codex, use the App Server thread ID as <code>session_id</code>, the same <code>turn_id</code> at both boundaries, and the local <code>transcript_path</code> when the turn finishes. For Claude, send <code>UserPromptSubmit</code> before writing the user message and send <code>Stop</code> or <code>StopFailure</code> with the same session ID and <code>transcript_path</code> when the result arrives. Re-arm between turns for a new phase. The live Codex witness lacks a reported model, and the Claude transcript adapter leaves output unknown. The automated reviewer result is a separate evidence source.</p>
+-  <p>You can wire native terminal hooks to the same command if your client provides these event identifiers. Local terminal trust and hook startup remained unverified in the recorded run. Check that a synthetic turn produces an observed row before relying on terminal-hook coverage. Use one event source per session.</p>
++  <p>The recorded stream run did not exercise local hook trust or startup.</p>
+   <p>Use <code>review_tool.py run ROUND --usage-journal FILE</code> from an armed worktree to record an opted-in review. The existing review text and digest remain the review artifacts. Use <code>--journal FILE</code> with the historical importer to reconcile captured and retained evidence. An observation inside the UTC window keeps its phase assignment when its run started earlier. The review helper needs Python 3.11 or later to capture usage. An older interpreter can still run the review and records <code>setup_unavailable</code> for capture. To stop collecting, stop the stream controller or disable the native hooks you enabled. Omit the journal option on review launches.</p>
+   <h2>Replay token totals and estimate API-equivalent cost</h2>
+   <p>Use the installed <code>skills/coders/scripts/usage_accounting.py report --snapshot FILE --sha256 DIGEST</code> command with the private snapshot and the <code>snapshot_sha256</code> from the import report. Replay reads the saved evidence independently of the original traces or Git checkout. Add <code>--rollups</code> for project, milestone, phase and unassigned totals with a role and model breakdown.</p>
+@@ -105,7 +120,7 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+ <pre>usage_capture.py arm --repo DIR --milestone NAME --phase phase-N
+ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID
+ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</pre>
+-<p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. Enable a trusted submit and stop hook or a supported stream controller. A missing transcript, unsupported writer or unobserved turn blocks completion. See the <a href="coders.html#count-development-tokens">capture instructions</a> for supported integrations and partial counters.</p></section>
++<p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If the source needs setup or repair, the driver asks for your approval of the exact local setup, including in auto mode. Matching prior approval can be reused. Skipping setup keeps phase completion pending. A missing transcript, unsupported writer or unobserved turn also blocks completion. See the <a href="#capture-usage-by-phase">capture setup instructions</a>.</p></section>
+ </main>
+ <footer><div class="wrap">
+   <span>dev-tools · development-process skills for Claude Code and Codex</span>
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 17424d4..db6c676 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -77,7 +77,8 @@
+       <pre class="code">process-milestone v2-search auto=true</pre>
+       <p>At the start, select which permitted external actions to authorize, such as sending a review packet to Claude. You can choose local-only. If you already supplied your choices, the agent uses them.</p>
+       <ul>
+-        <li>The coordinator and its phases proceed without asking again at workflow gates, including on resume. Each approval is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved. It is never written up as if you had read it.</li>
++        <li>The coordinator and its phases proceed through authorized delegated workflow rulings without asking again, including on resume. Each ruling is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved.</li>
++        <li>New or changed capture setup requires your explicit approval. With native capture, send a fresh prompt after arming the worktree and another after the measured turn ends so the agent can check completion. An existing supported stream controller can supply those turns under delegation.</li>
+         <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off. Auto mode alone gives no permission to publish or merge.</li>
+         <li>It covers this milestone only and ends when you revoke it. In a new chat that cannot verify your earlier external choices, work resumes local-only. You can restate those choices to restore them.</li>
+       </ul>
+@@ -314,7 +315,7 @@ review_tool.py status notes/reviews</pre>
+ <pre>usage_capture.py arm --repo DIR --milestone NAME --phase phase-N
+ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID
+ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</pre>
+-<p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. Enable a trusted submit and stop hook or a supported stream controller. A missing transcript, unsupported writer or unobserved turn blocks completion. See the <a href="coders.html#count-development-tokens">capture instructions</a> for supported integrations and partial counters.</p></section>
++<p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If the source is absent, stale or still unusable after worktree and journal checks, the driver asks for approval of a concrete local setup and honors matching prior approval. You can skip setup and leave phase completion pending while independent preparation continues. A missing transcript, unsupported writer or unobserved turn blocks completion. See the <a href="coders.html#capture-usage-by-phase">local hook and stream controller instructions</a>.</p></section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/docs/token-accounting.html b/docs/token-accounting.html
+index 8393088..68da570 100644
+--- a/docs/token-accounting.html
++++ b/docs/token-accounting.html
+@@ -137,7 +137,8 @@ python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgra
+ <pre>usage_capture.py arm --repo DIR --milestone NAME --phase phase-N
+ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID
+ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</pre>
+-<p>Use <code>check --runs</code> with the same binding and session to recover run IDs. A completed check reports observed tokens, unknown counters and trace-level issues. Record interrupted or superseded turns as gaps and re-verify affected work in a fresh measured turn. Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. Enable a trusted submit and stop hook or a supported stream controller. A missing transcript, unsupported writer or unobserved turn blocks completion. Native drivers need a fresh prompt after arming and another boundary after the measured turn. A stream controller can supply those turns during delegated runs. See the <a href="coders.html#count-development-tokens">capture instructions</a> for supported integrations and partial counters.</p></section>
++<p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If a source is absent, stale or still unusable after checking the event’s worktree and journal, the driver asks before changing local setup, including in auto mode. Matching prior approval can be reused. Skipping setup keeps phase completion pending and allows independent preparation. See the <a href="coders.html#capture-usage-by-phase">local hook and stream controller instructions</a>.</p>
++<p>Native drivers need a fresh prompt after arming and another boundary after the measured turn. An existing supported stream controller can supply those turns during delegated runs. A missing transcript, unsupported writer or unobserved turn blocks completion. Use <code>check --runs</code> with the same binding and session to recover run IDs. A completed check reports observed tokens, unknown counters and trace-level issues. Record interrupted or superseded turns as gaps and re-verify affected work in a fresh measured turn.</p></section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 57bdc5a..3c1f022 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.76",
++  "version": "0.1.77",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/coders/SKILL.md b/plugins/dvtm/skills/coders/SKILL.md
+index 5883fa0..f914bf7 100644
+--- a/plugins/dvtm/skills/coders/SKILL.md
++++ b/plugins/dvtm/skills/coders/SKILL.md
+@@ -63,11 +63,33 @@ The milestone workflow requires phase capture. Arm before the implementation pro
+ The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
+ 
+ - `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.
+-- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the documented App Server stdio or Claude bidirectional stream integration to supply turn evidence. Native terminal hooks need a local verification turn.
++- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Native command hooks and supported stream controllers supply turn evidence as described below.
+ - `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
+ 
+ Follow the documented stream integration, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
+ 
++### Native phase capture setup
++
++Use the `process-phase` capture decision before changing client settings. At setup and after plugin upgrades, verify that the absolute Python executable exists and runs Python 3.11 or newer, and that the resolved `skills/coders/scripts/usage_capture.py` exists and its `hook --help` runs with that interpreter. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Write the exact command for the active client's operating system and shell, quoting paths as that shell requires, then JSON-escape the command. Project-local hook commands need literal executable and script paths independent of plugin environment variables.
++
++Merge the two synchronous command handlers into the existing `hooks` object in the active worktree's settings file. Substitute `codex` or `claude` for `<HARNESS>`.
++
++```json
++{
++  "hooks": {
++    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "<PYTHON_EXECUTABLE> <USAGE_CAPTURE_SCRIPT> hook --harness <HARNESS> --journal <PRIVATE_JOURNAL> --trace-root <AUTHORIZED_TRACE_ROOT>"}]}],
++    "Stop": [{"hooks": [{"type": "command", "command": "<PYTHON_EXECUTABLE> <USAGE_CAPTURE_SCRIPT> hook --harness <HARNESS> --journal <PRIVATE_JOURNAL> --trace-root <AUTHORIZED_TRACE_ROOT>"}]}]
++  }
++}
++```
++
++- **Local Codex (`codex`).** Use `.codex/hooks.json` at the trusted worktree root. In a linked worktree Codex can load hooks from the main checkout too. Inspect the effective sources and have the owner review and trust both exact definitions in CLI `/hooks` or desktop **Review hooks** / **Settings > Hooks**. Reopen in the intended worktree if the definitions are missing and review changed hooks again. [Codex hooks](https://learn.chatgpt.com/docs/hooks)
++- **Interactive Claude Code (`claude`).** Use `.claude/settings.local.json` at the worktree root. Have the owner accept workspace trust if prompted. Inspect the loaded local handlers in the read-only `/hooks` browser. Reopen in the intended worktree if the settings did not reload. [Claude Code hooks](https://code.claude.com/docs/en/hooks)
++
++Keep the local settings out of commits. Use a canonical private journal outside the project's Git worktrees and the narrow owner-authorized local directory containing the driver's transcript (for example, the active Codex sessions directory or Claude project trace directory). The client passes lifecycle JSON on stdin. The observer reads the event's transcript under that root for usage and writes the evidence to the journal. Keep raw events, transcripts and the journal private. Use one event producer per session, accounting for inherited hooks as well as any existing Codex App Server stdio or Claude Code bidirectional stream controller.
++
++Verify the active client locally with a fresh test prompt after arming the exact worktree and journal. Require entry `check` exit 0 inside the turn and the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Repeat after a changed definition or upgrade before relying on the source. A client needs both lifecycle events and a usable local transcript or an existing supported stream controller for measured work.
++
+ ## Agent versions
+ 
+ Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
+diff --git a/plugins/dvtm/skills/process-milestone/SKILL.md b/plugins/dvtm/skills/process-milestone/SKILL.md
+index 44d0293..0385f42 100644
+--- a/plugins/dvtm/skills/process-milestone/SKILL.md
++++ b/plugins/dvtm/skills/process-milestone/SKILL.md
+@@ -32,7 +32,7 @@ project-specific record fields, and it governs project-specific matters.
+ 
+ ## Phase token recording
+ 
+-Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
++Include required private token capture in each numbered phase. Follow [required phase token recording](../process-phase/SKILL.md#required-phase-token-recording) for source reuse, explicit owner consent for setup even under `auto=true`, and the live entry check before implementation. Require its completed-run check before accepting the phase record or advancing. A missing observation blocks completion.
+ 
+ ## Invocation and authority
+ 
+diff --git a/plugins/dvtm/skills/process-phase/SKILL.md b/plugins/dvtm/skills/process-phase/SKILL.md
+index e960a7c..218d2b0 100644
+--- a/plugins/dvtm/skills/process-phase/SKILL.md
++++ b/plugins/dvtm/skills/process-phase/SKILL.md
+@@ -33,9 +33,17 @@ project with no index skips all three; nothing else in this skill depends on it.
+ 
+ ## Required phase token recording
+ 
+-Before the implementation driver's first prompt, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher. This is required in manual and auto mode. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`; an existing integration can pass `--journal FILE` throughout. Configure the submit and stop event source as described in the coders skill and authorize its local trace root. Arm again on each phase or worktree switch.
++Before the implementation driver's first prompt, identify the active client, exact worktree and candidate submit and stop source. An existing native hook or supported stream controller can supply capture. For a configured source, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher, then check a fresh driver prompt as below. Exit 0 reuses the source without a setup question. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`. Pass `--journal FILE` throughout to select another private journal. Arm again on each phase or worktree switch.
+ 
+-Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Retain the returned run ID. After that turn ends, repeat the check with `--completed RUN_ID` for each implementation turn before recording phase completion. Refuse to advance on a nonzero exit. Record commands with private identifiers redacted and their exits. A controller can supervise a measured driver and continue under delegated approval. A native driver crosses prompt boundaries after arming and before completion; if no controller is available, stop at that boundary and resume on the next prompt. A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's CODEX_THREAD_ID or CLAUDE_CODE_SESSION_ID. Use the same check arguments with `--runs` to recover lost run IDs and inspect interrupted or superseded turns. The listing is diagnostic. Record any interrupted, failed or superseded turn as a gap and re-verify the affected work in a fresh measured driver turn before advancing. Retain its successful completion check. The completion report includes observed counters, unknown rows and trace-level issues; these issues can cover other turns in the same trace. Verify before changing the milestone or phase binding. If a private journal path is refused because a directory is symlinked, pass the canonical private path with `--journal` to all commands.
++If entry refuses, diagnose before proposing setup. Confirm that the event cwd and `--repo` resolve to the same Git worktree, including when the main and linked checkouts share Git history. Reopen the requested worktree if they differ. Confirm the canonical private journal, current binding, actual driver session and configured submit and stop handlers. Use the canonical path throughout if a symlinked journal directory is refused. Verify the resolved interpreter and script and the client's reload and trust status. Correct the session or invocation and retry on a fresh prompt where possible.
++
++If the source is absent, stale or still unusable after those diagnostics, ask the owner before changing capture setup. Ask whether to apply the exact worktree-local proposal or **Skip setup**. Name the active client and its version, the checkout, the settings file and what will be added or replaced, both events and their actual commands with quoted executable, script, journal and trace-root paths, the single producer, and the owner action for reload or trust. Explain that the observer reads the driver's transcript under the authorized local trace root and retains observed token counters, run metadata and coverage issues in the named private journal outside the project's Git worktrees. Explain how you will arm that worktree and journal, require an entry `check` exit 0 in a fresh verification turn, and require the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Use the coders skill's native setup instructions. An existing supported stream controller may be offered with its actual launch command and the same worktree, data and verification scope. When neither is supported, ask whether to move to a supported client or skip, and keep entry blocked in the current client.
++
++Honor prior explicit approval that matches the proposal, including the client, checkout, source, commands and private data scope. Ask for a revised approval when that setup changes. Apply only the approved setup, obtain any required client trust or reload action, arm and require a fresh entry check. If the owner skips or declines setup, or required trust or support is unavailable, report the missing prerequisite. Implementation stays blocked at entry and phase completion stays pending. Continue independent preparation within the authorized scope.
++
++Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Require exit 0 and retain the returned run ID privately. After that turn ends, repeat the check with `--completed RUN_ID` for each implementation turn before recording phase completion. Require exit 0 with observed implementation usage. On refusal, diagnose the stop event, worktree, journal, trace root or writer version and keep completion pending. Record commands with private identifiers redacted and their exits. A controller can supervise a measured driver and continue under delegated approval. A native driver crosses prompt boundaries after arming and before completion. Without a controller, stop at that boundary and resume on the next prompt.
++
++A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`. Use the same check arguments with `--runs` to recover lost run IDs and inspect interrupted or superseded turns. The listing is diagnostic. Record any interrupted, failed or superseded turn as a gap and re-verify the affected work in a fresh measured driver turn before advancing. Retain its successful completion check. The completion report includes observed counters, unknown rows and trace-level issues that can cover other turns in the same trace. Verify before changing the milestone or phase binding.
+ 
+ ## Reachability evidence for enabled projects
+ 
+@@ -111,8 +119,11 @@ An agent-written note or a commit alone cannot grant permission. Without a verif
+ continue local-only. A milestone intake covers nested phases; a direct phase
+ intake ends with that phase. A new, wider invocation gets its own intake.
+ 
+-After intake, resolve in-scope workflow choices under delegation without further
+-approval prompts, including prompts in linked references. Use the selected
++After intake, resolve authorized workflow rulings under delegation without further
++approval prompts, including prompts in linked references. Capture setup requires
++separate explicit owner consent. Bundle that choice into intake if the concrete
++proposal is already known, or ask when first identified. Honor matching prior
++approval as described in [required phase token recording](#required-phase-token-recording). Use the selected
+ reviewer within its limits and work sequentially when optional helpers were
+ omitted. If a mandatory external action is unavailable or a required gate still
+ fails after in-scope repair, report the unmet prerequisite in a status
+@@ -131,7 +142,7 @@ for the named scope. This is a skill argument, not a command-line flag.
+ With `auto=true`, the user's explicit delegation supplies approval at steps 1
+ and 2. Complete the spec and implementability sweep before recording each
+ ruling as **delegated approval (auto=true)** with date, authorization, chosen
+-instrument, exact artifact SHA-256, budget and compatibility decisions. Then continue without a new approval request, crossing the capture prompt boundaries stated above. Never label these agent decisions a
++instrument, exact artifact SHA-256, budget and compatibility decisions. Continue through the workflow gates under that delegation and cross the capture prompt boundaries stated above. Capture setup requires its own explicit owner consent, including under `auto=true`. Never label these agent decisions a
+ human reading of the artifact. Apply the same recorded delegation to amendments
+ and changed corpus answers within the authorized scope; retain the prior answer
+ and explain the change. The default instrument still follows
+@@ -260,7 +271,7 @@ a new run. The owner must explicitly request one for a named subject and
+ scope. Focused verification still follows the phase's impact boundary; earlier
+ evidence never becomes evidence about changed bytes.
+ 
+-In manual mode, wait for the owner’s go-ahead. In auto mode, record the delegated ruling, arm capture, and begin implementation in a fresh driver turn. A native driver pauses at that prompt boundary; a stream controller can launch the turn under the existing delegation.
++In manual mode, wait for the owner’s go-ahead. In auto mode, record the delegated ruling. In either mode, use [required phase token recording](#required-phase-token-recording) before implementation. A native driver pauses at the prompt boundary. An approved stream controller can launch the fresh turn under the existing delegation.
+ 
+ ## Step 3 — Implement + verify
+ 
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 761b017..77513fc 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.76",
++  "version": "0.1.77",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/coders/SKILL.md b/plugins/dvtp/skills/coders/SKILL.md
+index db8625d..1d6d0ee 100644
+--- a/plugins/dvtp/skills/coders/SKILL.md
++++ b/plugins/dvtp/skills/coders/SKILL.md
+@@ -63,11 +63,33 @@ The milestone workflow requires phase capture. Arm before the implementation pro
+ The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
+ 
+ - `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.
+-- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the documented App Server stdio or Claude bidirectional stream integration to supply turn evidence. Native terminal hooks need a local verification turn.
++- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Native command hooks and supported stream controllers supply turn evidence as described below.
+ - `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
+ 
+ Follow the documented stream integration, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
+ 
++### Native phase capture setup
++
++Use the `process-phase` capture decision before changing client settings. At setup and after plugin upgrades, verify that the absolute Python executable exists and runs Python 3.11 or newer, and that the resolved `skills/coders/scripts/usage_capture.py` exists and its `hook --help` runs with that interpreter. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Write the exact command for the active client's operating system and shell, quoting paths as that shell requires, then JSON-escape the command. Project-local hook commands need literal executable and script paths independent of plugin environment variables.
++
++Merge the two synchronous command handlers into the existing `hooks` object in the active worktree's settings file. Substitute `codex` or `claude` for `<HARNESS>`.
++
++```json
++{
++  "hooks": {
++    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "<PYTHON_EXECUTABLE> <USAGE_CAPTURE_SCRIPT> hook --harness <HARNESS> --journal <PRIVATE_JOURNAL> --trace-root <AUTHORIZED_TRACE_ROOT>"}]}],
++    "Stop": [{"hooks": [{"type": "command", "command": "<PYTHON_EXECUTABLE> <USAGE_CAPTURE_SCRIPT> hook --harness <HARNESS> --journal <PRIVATE_JOURNAL> --trace-root <AUTHORIZED_TRACE_ROOT>"}]}]
++  }
++}
++```
++
++- **Local Codex (`codex`).** Use `.codex/hooks.json` at the trusted worktree root. In a linked worktree Codex can load hooks from the main checkout too. Inspect the effective sources and have the owner review and trust both exact definitions in CLI `/hooks` or desktop **Review hooks** / **Settings > Hooks**. Reopen in the intended worktree if the definitions are missing and review changed hooks again. [Codex hooks](https://learn.chatgpt.com/docs/hooks)
++- **Interactive Claude Code (`claude`).** Use `.claude/settings.local.json` at the worktree root. Have the owner accept workspace trust if prompted. Inspect the loaded local handlers in the read-only `/hooks` browser. Reopen in the intended worktree if the settings did not reload. [Claude Code hooks](https://code.claude.com/docs/en/hooks)
++
++Keep the local settings out of commits. Use a canonical private journal outside the project's Git worktrees and the narrow owner-authorized local directory containing the driver's transcript (for example, the active Codex sessions directory or Claude project trace directory). The client passes lifecycle JSON on stdin. The observer reads the event's transcript under that root for usage and writes the evidence to the journal. Keep raw events, transcripts and the journal private. Use one event producer per session, accounting for inherited hooks as well as any existing Codex App Server stdio or Claude Code bidirectional stream controller.
++
++Verify the active client locally with a fresh test prompt after arming the exact worktree and journal. Require entry `check` exit 0 inside the turn and the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Repeat after a changed definition or upgrade before relying on the source. A client needs both lifecycle events and a usable local transcript or an existing supported stream controller for measured work.
++
+ ## Agent versions
+ 
+ Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index b09fe8d..12be94f 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -61,11 +61,33 @@ The milestone workflow requires phase capture. Arm before the implementation pro
+ The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
+ 
+ - `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.
+-- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the documented App Server stdio or Claude bidirectional stream integration to supply turn evidence. Native terminal hooks need a local verification turn.
++- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Native command hooks and supported stream controllers supply turn evidence as described below.
+ - `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
+ 
+ Follow the documented stream integration, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
+ 
++### Native phase capture setup
++
++Use the `process-phase` capture decision before changing client settings. At setup and after plugin upgrades, verify that the absolute Python executable exists and runs Python 3.11 or newer, and that the resolved `skills/coders/scripts/usage_capture.py` exists and its `hook --help` runs with that interpreter. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Write the exact command for the active client's operating system and shell, quoting paths as that shell requires, then JSON-escape the command. Project-local hook commands need literal executable and script paths independent of plugin environment variables.
++
++Merge the two synchronous command handlers into the existing `hooks` object in the active worktree's settings file. Substitute `codex` or `claude` for `<HARNESS>`.
++
++```json
++{
++  "hooks": {
++    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "<PYTHON_EXECUTABLE> <USAGE_CAPTURE_SCRIPT> hook --harness <HARNESS> --journal <PRIVATE_JOURNAL> --trace-root <AUTHORIZED_TRACE_ROOT>"}]}],
++    "Stop": [{"hooks": [{"type": "command", "command": "<PYTHON_EXECUTABLE> <USAGE_CAPTURE_SCRIPT> hook --harness <HARNESS> --journal <PRIVATE_JOURNAL> --trace-root <AUTHORIZED_TRACE_ROOT>"}]}]
++  }
++}
++```
++
++- **Local Codex (`codex`).** Use `.codex/hooks.json` at the trusted worktree root. In a linked worktree Codex can load hooks from the main checkout too. Inspect the effective sources and have the owner review and trust both exact definitions in CLI `/hooks` or desktop **Review hooks** / **Settings > Hooks**. Reopen in the intended worktree if the definitions are missing and review changed hooks again. [Codex hooks](https://learn.chatgpt.com/docs/hooks)
++- **Interactive Claude Code (`claude`).** Use `.claude/settings.local.json` at the worktree root. Have the owner accept workspace trust if prompted. Inspect the loaded local handlers in the read-only `/hooks` browser. Reopen in the intended worktree if the settings did not reload. [Claude Code hooks](https://code.claude.com/docs/en/hooks)
++
++Keep the local settings out of commits. Use a canonical private journal outside the project's Git worktrees and the narrow owner-authorized local directory containing the driver's transcript (for example, the active Codex sessions directory or Claude project trace directory). The client passes lifecycle JSON on stdin. The observer reads the event's transcript under that root for usage and writes the evidence to the journal. Keep raw events, transcripts and the journal private. Use one event producer per session, accounting for inherited hooks as well as any existing Codex App Server stdio or Claude Code bidirectional stream controller.
++
++Verify the active client locally with a fresh test prompt after arming the exact worktree and journal. Require entry `check` exit 0 inside the turn and the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Repeat after a changed definition or upgrade before relying on the source. A client needs both lifecycle events and a usable local transcript or an existing supported stream controller for measured work.
++
+ ## Agent versions
+ 
+ Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index 107434f..4d46771 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -30,7 +30,7 @@ project-specific record fields, and it governs project-specific matters.
+ 
+ ## Phase token recording
+ 
+-Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
++Include required private token capture in each numbered phase. Follow [required phase token recording](../process-phase/SKILL.md#required-phase-token-recording) for source reuse, explicit owner consent for setup even under `auto=true`, and the live entry check before implementation. Require its completed-run check before accepting the phase record or advancing. A missing observation blocks completion.
+ 
+ ## Invocation and authority
+ 
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 5c5653e..b479d90 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -31,9 +31,17 @@ project with no index skips all three; nothing else in this skill depends on it.
+ 
+ ## Required phase token recording
+ 
+-Before the implementation driver's first prompt, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher. This is required in manual and auto mode. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`; an existing integration can pass `--journal FILE` throughout. Configure the submit and stop event source as described in the coders skill and authorize its local trace root. Arm again on each phase or worktree switch.
++Before the implementation driver's first prompt, identify the active client, exact worktree and candidate submit and stop source. An existing native hook or supported stream controller can supply capture. For a configured source, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher, then check a fresh driver prompt as below. Exit 0 reuses the source without a setup question. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`. Pass `--journal FILE` throughout to select another private journal. Arm again on each phase or worktree switch.
+ 
+-Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Retain the returned run ID. After that turn ends, repeat the check with `--completed RUN_ID` for each implementation turn before recording phase completion. Refuse to advance on a nonzero exit. Record commands with private identifiers redacted and their exits. A controller can supervise a measured driver and continue under delegated approval. A native driver crosses prompt boundaries after arming and before completion; if no controller is available, stop at that boundary and resume on the next prompt. A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's CODEX_THREAD_ID or CLAUDE_CODE_SESSION_ID. Use the same check arguments with `--runs` to recover lost run IDs and inspect interrupted or superseded turns. The listing is diagnostic. Record any interrupted, failed or superseded turn as a gap and re-verify the affected work in a fresh measured driver turn before advancing. Retain its successful completion check. The completion report includes observed counters, unknown rows and trace-level issues; these issues can cover other turns in the same trace. Verify before changing the milestone or phase binding. If a private journal path is refused because a directory is symlinked, pass the canonical private path with `--journal` to all commands.
++If entry refuses, diagnose before proposing setup. Confirm that the event cwd and `--repo` resolve to the same Git worktree, including when the main and linked checkouts share Git history. Reopen the requested worktree if they differ. Confirm the canonical private journal, current binding, actual driver session and configured submit and stop handlers. Use the canonical path throughout if a symlinked journal directory is refused. Verify the resolved interpreter and script and the client's reload and trust status. Correct the session or invocation and retry on a fresh prompt where possible.
++
++If the source is absent, stale or still unusable after those diagnostics, ask the owner before changing capture setup. Ask whether to apply the exact worktree-local proposal or **Skip setup**. Name the active client and its version, the checkout, the settings file and what will be added or replaced, both events and their actual commands with quoted executable, script, journal and trace-root paths, the single producer, and the owner action for reload or trust. Explain that the observer reads the driver's transcript under the authorized local trace root and retains observed token counters, run metadata and coverage issues in the named private journal outside the project's Git worktrees. Explain how you will arm that worktree and journal, require an entry `check` exit 0 in a fresh verification turn, and require the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Use the coders skill's native setup instructions. An existing supported stream controller may be offered with its actual launch command and the same worktree, data and verification scope. When neither is supported, ask whether to move to a supported client or skip, and keep entry blocked in the current client.
++
++Honor prior explicit approval that matches the proposal, including the client, checkout, source, commands and private data scope. Ask for a revised approval when that setup changes. Apply only the approved setup, obtain any required client trust or reload action, arm and require a fresh entry check. If the owner skips or declines setup, or required trust or support is unavailable, report the missing prerequisite. Implementation stays blocked at entry and phase completion stays pending. Continue independent preparation within the authorized scope.
++
++Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Require exit 0 and retain the returned run ID privately. After that turn ends, repeat the check with `--completed RUN_ID` for each implementation turn before recording phase completion. Require exit 0 with observed implementation usage. On refusal, diagnose the stop event, worktree, journal, trace root or writer version and keep completion pending. Record commands with private identifiers redacted and their exits. A controller can supervise a measured driver and continue under delegated approval. A native driver crosses prompt boundaries after arming and before completion. Without a controller, stop at that boundary and resume on the next prompt.
++
++A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`. Use the same check arguments with `--runs` to recover lost run IDs and inspect interrupted or superseded turns. The listing is diagnostic. Record any interrupted, failed or superseded turn as a gap and re-verify the affected work in a fresh measured driver turn before advancing. Retain its successful completion check. The completion report includes observed counters, unknown rows and trace-level issues that can cover other turns in the same trace. Verify before changing the milestone or phase binding.
+ 
+ ## Reachability evidence for enabled projects
+ 
+@@ -109,8 +117,11 @@ An agent-written note or a commit alone cannot grant permission. Without a verif
+ continue local-only. A milestone intake covers nested phases; a direct phase
+ intake ends with that phase. A new, wider invocation gets its own intake.
+ 
+-After intake, resolve in-scope workflow choices under delegation without further
+-approval prompts, including prompts in linked references. Use the selected
++After intake, resolve authorized workflow rulings under delegation without further
++approval prompts, including prompts in linked references. Capture setup requires
++separate explicit owner consent. Bundle that choice into intake if the concrete
++proposal is already known, or ask when first identified. Honor matching prior
++approval as described in [required phase token recording](#required-phase-token-recording). Use the selected
+ reviewer within its limits and work sequentially when optional helpers were
+ omitted. If a mandatory external action is unavailable or a required gate still
+ fails after in-scope repair, report the unmet prerequisite in a status
+@@ -129,7 +140,7 @@ for the named scope. This is a skill argument, not a command-line flag.
+ With `auto=true`, the user's explicit delegation supplies approval at steps 1
+ and 2. Complete the spec and implementability sweep before recording each
+ ruling as **delegated approval (auto=true)** with date, authorization, chosen
+-instrument, exact artifact SHA-256, budget and compatibility decisions. Then continue without a new approval request, crossing the capture prompt boundaries stated above. Never label these agent decisions a
++instrument, exact artifact SHA-256, budget and compatibility decisions. Continue through the workflow gates under that delegation and cross the capture prompt boundaries stated above. Capture setup requires its own explicit owner consent, including under `auto=true`. Never label these agent decisions a
+ human reading of the artifact. Apply the same recorded delegation to amendments
+ and changed corpus answers within the authorized scope; retain the prior answer
+ and explain the change. The default instrument still follows
+@@ -258,7 +269,7 @@ a new run. The owner must explicitly request one for a named subject and
+ scope. Focused verification still follows the phase's impact boundary; earlier
+ evidence never becomes evidence about changed bytes.
+ 
+-In manual mode, wait for the owner’s go-ahead. In auto mode, record the delegated ruling, arm capture, and begin implementation in a fresh driver turn. A native driver pauses at that prompt boundary; a stream controller can launch the turn under the existing delegation.
++In manual mode, wait for the owner’s go-ahead. In auto mode, record the delegated ruling. In either mode, use [required phase token recording](#required-phase-token-recording) before implementation. A native driver pauses at the prompt boundary. An approved stream controller can launch the fresh turn under the existing delegation.
+ 
+ ## Step 3 — Implement + verify
+ 

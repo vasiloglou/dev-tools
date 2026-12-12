@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-08T05:35:58.301944+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/ask-phase-capture-hooks/notes/ask-phase-capture-hooks-plan.md",
+      "sha256": "9ab1f946a22560aef48a75fecc6a63d0fc60703d37f6a96b2919090bea48cb40"
+    },
+    {
+      "path": ".planning/milestones/ask-phase-capture-hooks/notes/phase-1-spec.md",
+      "sha256": "e473e51f7c1540fa5777c9e6b248a3b9a8c27445740eb7be02eff84be8bc5788"
+    }
+  ],
+  "head": "425b570f8119c7c2d089d5d05472a17687eb4f63",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Is the proposed one-phase milestone implementable, does it ask for an actionable capture event source without claiming hook trust, and are its boundaries and verification sufficient?",
+  "subject": "plan",
+  "version": 1
+}
