@@ -816,23 +816,6 @@
         "stdout": ""
       }
     },
-    "085ded0ffc475a5815242c4a2b2022f10f98c335fb37d0955ee3da7763ce06d8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "0860172096f83f78c793b8b2332bbb6003dab70239759a2fc3fd878e995847c5": {
       "base": {
         "argv": [
@@ -910,6 +893,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0902c9a055336f54a74842d20833c111885c91f9d81dbf49680a33ee9bf33472": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Re-lock admission for the phase's own lock and another phase's lock (#132), hardened in PR #133 review r1. test_supervisor_relock_of_another_phase_after_accepted_waves exercises every branch.",
       "head": {
         "argv": [
           "--check"
@@ -1411,23 +1411,6 @@
         "stdout": ""
       }
     },
-    "104adc7caac3d8b8f5c65532b1cf35963bba9326e72b92b296c65dbc7ea6e790": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "1081ac7b3d4e9b8d552ae63b94962e17a65ae34dc96d7a8f702b67084e2a0848": {
       "base": {
         "argv": [
@@ -1598,23 +1581,6 @@
         "stdout": ""
       }
     },
-    "12f9867c08de4a40eb8313fd711b537fa82a73f197a871b781cb337cc1f01bc6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "New receipts named on an approved gap plan's searched: line are admitted when unchanged since approval (#132). The unbound cases of test_approved_phase_gap_wave_after_verification exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "136804e3d6edd50f36e38487c298a79f9635529af786fea16d2b0895ee908a1a": {
       "base": {
         "argv": [
@@ -1658,23 +1624,6 @@
         "stdout": ""
       },
       "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "137e48c27a37d5f735559c3e27845da3040c830fd7cef2e0fc000861a04b5719": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -1836,23 +1785,6 @@
         "stdout": ""
       }
     },
-    "14c0ac52c4789980c7266269550da27f7ded462d597af6a87ac42c07062b36db": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Gap receipt admission also covers amended plans and unbound searched: receipts (#132, #134). The gap-wave and plan-amendment regressions exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "1594d6bf933542ae7f6e842cf64aca51ef8743fa57cd5193d7c509b3c2bfd29d": {
       "base": {
         "argv": [
@@ -1938,23 +1870,6 @@
         "stdout": ""
       }
     },
-    "16967b0ba7eee8ce57a41b94a376c66e9cdc91f7bc94e837f5ee9568559a2bee": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "16ba110ef1f8f0d9e7889ba3bac28bd38fc05c2e70e0cfaaa8185e2107ce6a77": {
       "base": {
         "argv": [
@@ -1964,6 +1879,23 @@
         "stdout": ""
       },
       "disposition": "The old PR brief's commit-available arm becomes an explicit historical rendering input. The build root packages the reviewer without invoking this branch. The focused PR fixture verifies that the packet remains bound after fetch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "16de607e6f99060bee7744aa4a0be8c727f466df2db45e293aca22390ca29b16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -2805,7 +2737,7 @@
         "stdout": ""
       }
     },
-    "1f9e3b885dec91d02e0321c61fe2d7ca9929cee36b33f266e12b0932ad909b4e": {
+    "1f241f6dafb199c7a3fd42c8bd15ee209077386089015bf4a35c86ca7dcb8a06": {
       "base": {
         "argv": [
           "--check"
@@ -2813,7 +2745,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -2848,23 +2780,6 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1fdb074b66c68ddb08771be50b056bdf82c67e4e154b790af3c2adc0cad3dcfc": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Re-lock admission for the phase's own lock and another phase's lock (#132), hardened for non-object locks, dropped files and acceptance tests listed as fixtures (PR #133 review). test_supervisor_relock_of_another_phase_after_accepted_waves exercises every branch.",
       "head": {
         "argv": [
           "--check"
@@ -3111,23 +3026,6 @@
         "stdout": ""
       }
     },
-    "234a318bddb6215b2c7c79b2ad9884b79534a60ae1f1b1abad65652660bc1625": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "237b8914889db9fad90f8ea3d860b99dcc9b3a410d2a32ea934e4ce7581eb8f1": {
       "base": {
         "argv": [
@@ -3349,6 +3247,23 @@
         "stdout": ""
       }
     },
+    "2689959688663a2aff6d1c7fa220e737227e725fc08320a977ea077d256a78c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "268a0036b511f9bbf580f1c3b42f50739f27eab2b7efe6563309d3bde1876087": {
       "base": {
         "argv": [
@@ -3443,23 +3358,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 2 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2781785fbddcd44beb299c775380fa49f4e2f47d3a1d8d6149f0b33594bbd337": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -3587,6 +3485,23 @@
         "stdout": ""
       }
     },
+    "28459cb7ec80a77ea858d3dcc616c5cb8207abf90d0efbc6f6621ed6bffadc95": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "284ff5b1c2a1baf1551b56585310b79b51f7999a4ebabd706f1603a31c78cd27": {
       "base": {
         "argv": [
@@ -3698,6 +3613,23 @@
         "stdout": ""
       },
       "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 and ordinary wave fixtures exercise phase transitions and the retained-receipt checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2943fe4173ffb8d7d27dc9684b7d544f7621e228ba20a60dd83b0e28f8c81f1c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -4267,23 +4199,6 @@
         "stdout": ""
       }
     },
-    "2f4e4fb9d0171745c2313040031a6142ee0095d6e71223819a6c3c7541e26b3a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "2f97b057f71f433cb8d6ec3c923a6e3c837741a8f6e86e9e5203d720dfeec3ef": {
       "base": {
         "argv": [
@@ -4760,6 +4675,23 @@
         "stdout": ""
       }
     },
+    "33a900c3c49996404ba73a6515b22a7c0fc66d1404c9af7013c5d7eb3705b975": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "33a9efeed76c7c8e47dd635bea148843c99532efb827ede9cb3c99d05a493809": {
       "base": {
         "argv": [
@@ -5066,23 +4998,6 @@
         "stdout": ""
       }
     },
-    "37b9a1d6ad5ad1425fb90e73f725f99c98325b7c31a825b8652fd77f97e2f79f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Gap receipt admission also covers amended plans and unbound searched: receipts (#132, #134). The gap-wave and plan-amendment regressions exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "37d3fff7f299a753bc4efd31c0a5cac123449a4a120e66ffd23bd3d1cc6920bf": {
       "base": {
         "argv": [
@@ -5126,6 +5041,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "38d8aa56521ba9182dcaeb7fcf0330a731a50b97c33b82a51874fb49f4a59663": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -5865,23 +5797,6 @@
         "stdout": ""
       }
     },
-    "402346af16f17759c40443d2a03ecfc25f4f5c3d078e678323e3db6dde4e05fc": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "402a387135da94d0fb05ff03597532d269546873a8d2981b78e4c39c8067e8dc": {
       "base": {
         "argv": [
@@ -6494,7 +6409,7 @@
         "stdout": ""
       }
     },
-    "473405a6c827144c09bce4805ff59ea5852f100d3c1a91adb6fe01b9ff42af03": {
+    "46e1f051dce5c0bb6320b765b9b0d465e24f1162a02e6286bfafc022e30d21ea": {
       "base": {
         "argv": [
           "--check"
@@ -6502,7 +6417,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Gap receipt admission also covers amended plans and unbound searched: receipts (#132, #134). The gap-wave and plan-amendment regressions exercise it.",
+      "disposition": "Wave admission checks every changed phase test lock (#132). The relock regressions exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -6741,23 +6656,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "48ccd053ae644d57a116894735c2560f65762c1269128175af4305666c8739f2": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -7344,6 +7242,23 @@
         "stdout": ""
       }
     },
+    "4f5fd5041e563c8b523d39f4416f8f2333634c571b7452d564ab565b20703e80": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4f73cf8416812cb22ddd0a8f699b7aec5b66424aa8638a28c8972712ff8013cf": {
       "base": {
         "argv": [
@@ -7489,6 +7404,23 @@
         "stdout": ""
       },
       "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "51fedbaf79d72de83d9f96b101d0fd6c321c8d1d6d2c25b549490043b6ff8920": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, normalises line endings and follows CommonMark fence rules (PR #133 reviews r1 and r2). test_reuse_fields_follow_commonmark_fence_rules and the unbound CRLF and fenced gap-wave cases exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -7820,6 +7752,23 @@
         "stdout": ""
       }
     },
+    "54c850e577cef59e30674ef71634a4811dd4a260c22b02a69438fb944737a4f1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "54dccffe328a35d0668523d3299829db09033a6593607f9971e500fcb1d6bedd": {
       "base": {
         "argv": [
@@ -7846,23 +7795,6 @@
         "stdout": ""
       },
       "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "559cce9c1c91e0e0a25311c0ca9e21eec467b64a8507f87b9c29c88069e7db82": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -8237,6 +8169,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "582325be290fc7cd1da869971a90d6998d90c92ca57bcbbb1d2e83902c53a136": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Wave admission checks every changed phase test lock (#132). The relock regressions exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -8891,6 +8840,23 @@
         "stdout": ""
       }
     },
+    "5f5d4e637ad8daab4644aeb6d41113a23d667f32772e4e0a8e761399ea6f678f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5f6a64d16e34660118bfeed57acbd7b6a0dece0a45df34b6878e4edc188927b0": {
       "base": {
         "argv": [
@@ -8934,23 +8900,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "5fc07fc9a0985d9479246978fc464f91876800d04ab9bbf1fed164f06d178ff0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Re-lock admission for the phase's own lock and another phase's lock (#132), hardened for non-object locks, dropped files and acceptance tests listed as fixtures (PR #133 review). test_supervisor_relock_of_another_phase_after_accepted_waves exercises every branch.",
       "head": {
         "argv": [
           "--check"
@@ -9342,6 +9291,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "62aff1b589aacc15b931eba241894779e92d4a74c362fb228e419e825328a08b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, normalises line endings and follows CommonMark fence rules (PR #133 reviews r1 and r2). test_reuse_fields_follow_commonmark_fence_rules and the unbound CRLF and fenced gap-wave cases exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -10209,6 +10175,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6a576a657fb75f469bf959f4ef6fcd3c18334c277e2869b7a8791ba9481293cb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -11118,23 +11101,6 @@
         "stdout": ""
       }
     },
-    "7525e9d14270e56d428f5d4ab45e6293ee76be71e0fdaccecfc997061da40ec2": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "759ba779e24d698a7eb3b3a972ed84365fee9c995cce7b12cd50a8157230230b": {
       "base": {
         "argv": [
@@ -11662,23 +11628,6 @@
         "stdout": ""
       }
     },
-    "79463a7d0a23878a2280b7a618f26617567292bb50580d1646622b17844b9117": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Re-lock admission for the phase's own lock and another phase's lock (#132), hardened for non-object locks, dropped files and acceptance tests listed as fixtures (PR #133 review). test_supervisor_relock_of_another_phase_after_accepted_waves exercises every branch.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "79600c60ec7373464e09511f91e1febf6a2f257e5e3dca41a9219e287c9c72da": {
       "base": {
         "argv": [
@@ -11790,23 +11739,6 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "7aea96d67012538ddb64110c4e6b24bb011c6f5775d845fa53b4f9455e2eb960": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -12121,23 +12053,6 @@
         "stdout": ""
       }
     },
-    "7de441c485ef07ef7413920789374288ba7982f23e74c2a71b97b36d4563fd1a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "7de8494d99f52767b9a532e907f247c35f106a37d7b5c8ef27dfda48594cc27d": {
       "base": {
         "argv": [
@@ -12147,23 +12062,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "7e55bd8f9780f74106801b6e795c8bb63720901a7c6c0f9a223ff739356988d8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -12317,23 +12215,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "807a7c92900a03e2c1069b0cf375cf31b30539c2d071ea86f045f7350d97dce6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Re-lock admission for the phase's own lock and another phase's lock (#132), hardened for non-object locks, dropped files and acceptance tests listed as fixtures (PR #133 review). test_supervisor_relock_of_another_phase_after_accepted_waves exercises every branch.",
       "head": {
         "argv": [
           "--check"
@@ -12937,6 +12818,23 @@
         "stdout": ""
       }
     },
+    "86d965e5c3221e83519635a6c1f420983e97d8761e11e95f760f9302b84f0d60": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "86ff7a99fc667b428851de85b4cc4569aa888c9a6c640ca500778fd6d478abb2": {
       "base": {
         "argv": [
@@ -13362,6 +13260,23 @@
         "stdout": ""
       }
     },
+    "8c2f9cb8b2af671f908f0c3c70284e81b8ef1698b9174ef7deba4d1d3804c9e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8ca5923bf20c935c7f66d633a35df62d6ce3c52ec84861273b52ef42cf387760": {
       "base": {
         "argv": [
@@ -13405,23 +13320,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8cd67322fcaceaeafb5bfa6e1c6fdc05bb924934acda1df7b851d1e3c7e6463f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -14229,23 +14127,6 @@
         "stdout": ""
       }
     },
-    "957c786ecee4447d030507873c3e7409d39979fa596d0d65874f70d10805648a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "959a9a9f933bb2f3ffc8f65fb72508a0ef59b24697633a082a9a3e2957e48220": {
       "base": {
         "argv": [
@@ -14272,6 +14153,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "95aa78a3093d9bee932b87beadd377bccf6e6394abcd719b189fb8a384e4533d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -14348,6 +14246,23 @@
         "stdout": ""
       }
     },
+    "975442c47fad815d0a30c79607bf6d8faf5451ab845f05626154d08e13f456d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "976bd6933c8a3f8b4478efadb1795ab9ff6426585815a97a1a65ae852781be09": {
       "base": {
         "argv": [
@@ -14357,23 +14272,6 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "97b6605240568aee31ede55b62af9bda9b4f0face7537661f2bf1167d3b409c0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, now normalises line endings and skips fenced blocks (PR #133 review). The unbound-crlf-plan and unbound-fenced-example cases of test_approved_phase_gap_wave_after_verification exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -14646,6 +14544,23 @@
         "stdout": ""
       },
       "disposition": "The builder judges the generated upgrade inspector on both endpoints. The dispatch-inspection, post-upgrade, and enable fixtures separately exercise the integrated command routing and token backfill behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "99d35be686d795da3210600a04f8e34b26707c0c8055638fc5a7197333a36b4e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -15147,6 +15062,40 @@
         "stdout": ""
       }
     },
+    "a12d1633ef992f77e8a516ca83817b3fc9785a5551d8269a95a3442148437479": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, normalises line endings and follows CommonMark fence rules (PR #133 reviews r1 and r2). test_reuse_fields_follow_commonmark_fence_rules and the unbound CRLF and fenced gap-wave cases exercise it.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a1477a4dd993083e8dca034668db38ef157f353b87fc8167d41a0c9157e1a0d7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a18d37cf70b700dca14d923aa9f0bd70745ca5c98a2ddbe5b9071e93ceed8c73": {
       "base": {
         "argv": [
@@ -15572,6 +15521,23 @@
         "stdout": ""
       }
     },
+    "a5d692d920cb2fbb58ec35210bc446ea91eda93f5ae20d43f587a7888b2281a5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a5ebfebf6c185d31dba4b35de17bc79eb040089de69b66d51d56e41f5f99ce9a": {
       "base": {
         "argv": [
@@ -15827,6 +15793,23 @@
         "stdout": ""
       }
     },
+    "a7cc007ca1da7d0c84b231533f739cf53b290effab8f539ef41daabdde03a905": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a8104d696bf409fb3b7ba27057764d8c17f16f0dea6c8cd44e9a7b68fcc8f4d0": {
       "base": {
         "argv": [
@@ -15946,23 +15929,6 @@
         "stdout": ""
       }
     },
-    "a95526aaa3e769243175573168ce1c5b4ffe03f557d568e3ba7726b5762bd68e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "a965ff225258b5f0d667ffc05de47252f947dd59b85586794107449cb6fe4c29": {
       "base": {
         "argv": [
@@ -16006,6 +15972,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the index. The component search fixtures cover the actual staged and historical operands and reporting rules.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a9fc988a561e0129ea36b028633ae854179be223cb30a13fc930c301409e7407": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -16711,6 +16694,23 @@
         "stdout": ""
       }
     },
+    "b2d8c925fb58e865e4375e6fa9e7fe8c1b14ae47c9b83534cc1437f41a2dd01c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Wave admission checks every changed phase test lock (#132). The relock regressions exercise it.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b2dd8507082c6972b0fbb1016a3b3646bac79b7097d70bfb0953a239cb1a94d9": {
       "base": {
         "argv": [
@@ -16813,23 +16813,6 @@
         "stdout": ""
       }
     },
-    "b4c1b32ee060e9925b085d1e230f7b998a29cb76be745325aea6543fc364b776": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "b4cb0e8fba66370dbe8bb9ac3a2ca47ee51f479600ba3fa8a26eaeb690bd7a24": {
       "base": {
         "argv": [
@@ -16856,23 +16839,6 @@
         "stdout": ""
       },
       "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b4e6233024c36fa24a6fdf15e625f0da00318256a5175e5cce7bc48a6885e94d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "New receipts named on an approved gap plan's searched: line are admitted when unchanged since approval (#132). The unbound cases of test_approved_phase_gap_wave_after_verification exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -16992,23 +16958,6 @@
         "stdout": ""
       },
       "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b6017f729f74393bfc3a46df56f143efbbc5758b2c4fc642baaadb73ece6304c": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Gap receipt admission also covers amended plans and unbound searched: receipts (#132, #134). The gap-wave and plan-amendment regressions exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -17170,23 +17119,6 @@
         "stdout": ""
       }
     },
-    "b6d9c9273098ee05f1a5932d4724f69155cf0cd1b653e0bff3f18e557f9b0842": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, now normalises line endings and skips fenced blocks (PR #133 review). The unbound-crlf-plan and unbound-fenced-example cases of test_approved_phase_gap_wave_after_verification exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "b6f26efac4fc191de5c8951ae802c4ebc72467f447ec45cb12ca4065aa5e19c6": {
       "base": {
         "argv": [
@@ -17213,6 +17145,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b77060af55e8d17eb56c6ac2c3abb2fafcc02df66cd974dd45fc582ae01a6cf7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -17850,6 +17799,23 @@
         "stdout": ""
       }
     },
+    "c0c81c6481e6c85ca9a9df5c80d7a9ef9d4e32eb830b793fa87c4cc1dfaf4fd6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c0cc93080672b2d3ee217e8d730b2cfe34a3fee9019a514fb50c514aa68bcf23": {
       "base": {
         "argv": [
@@ -18258,6 +18224,23 @@
         "stdout": ""
       }
     },
+    "c4e51a435b04116cd7a29759b63816939fe114a1268591ab574123e00f3fa755": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "New receipts named on an approved gap plan's searched: line are admitted when unchanged since approval (#132). The unbound cases of test_approved_phase_gap_wave_after_verification exercise it.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c5159e03e328127129b93fc49cc1a2ca5332abe342f9011bf7ebcd364e5cdcbc": {
       "base": {
         "argv": [
@@ -18479,6 +18462,23 @@
         "stdout": ""
       }
     },
+    "c6b2e19cf9069edc32455535b96c93e28671eafd6e0d2557c128f91935a55569": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c6cb467c67a07a0b2194ded14305ed04da96abf68d87a514aa7f1cabb66e8988": {
       "base": {
         "argv": [
@@ -18658,23 +18658,6 @@
         "stdout": ""
       },
       "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "c88fe30d399ba246773ea150a758cf2bc2efa0500aa52994ce797ad8579c6e90": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -20757,7 +20740,7 @@
         "stdout": ""
       }
     },
-    "e0f0840b6a39520eb86afd3e50774005801b14c9483755fed6470c87918cfafd": {
+    "e134db37c6909c1173a0e01876241a3f7bd392134e83f5784cd2b2845ccff1a1": {
       "base": {
         "argv": [
           "--check"
@@ -20765,7 +20748,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Re-lock admission for the phase's own lock and another phase's lock (#132), hardened for non-object locks, dropped files and acceptance tests listed as fixtures (PR #133 review). test_supervisor_relock_of_another_phase_after_accepted_waves exercises every branch.",
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -20834,6 +20817,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e279668c5e27a6c1d6f324e4e042bde6731bcaa72e25793b2a1b471bd3c7cb45": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, normalises line endings and follows CommonMark fence rules (PR #133 reviews r1 and r2). test_reuse_fields_follow_commonmark_fence_rules and the unbound CRLF and fenced gap-wave cases exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -21063,6 +21063,40 @@
         "stdout": ""
       }
     },
+    "e5c163df19559c46545ef789d9d61d839cf199709172d437b9d3e7e702918f62": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e61eb2ad9b02122b85a8d4e6f08a13c10fb5e6807b82ad4f588061a9cba030cf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Gap receipt admission also covers amended plans and unbound searched: receipts (#132, #134). The gap-wave and plan-amendment regressions exercise it.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e6492d0f5e4323a674a4787615b6f5eb584b4604efc8493bc2d09dbeb6be2d60": {
       "base": {
         "argv": [
@@ -21242,6 +21276,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.install:unit_location. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e83bff2e2de5ca5d737b6454377ab21f07a604c258422afee60f2f81eba7b1ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -21522,6 +21573,23 @@
         "stdout": ""
       }
     },
+    "ebc8ff8a38402c9fadbc449b7552e8b70de28dc39bfd04026b64e8e4dff8e275": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ec05477d4092abd3a866b10c284764e31acf3ecefa3fc01155e0d3496ec3cf57": {
       "base": {
         "argv": [
@@ -21692,6 +21760,23 @@
         "stdout": ""
       }
     },
+    "ed5834450503031d87cc26494163fe5001c14923b1c17fdfada606584593e02a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ed709443876ad8b2f80b5e9ba49fd6b4b5b35b50c0b41e59e7189d1977b392ed": {
       "base": {
         "argv": [
@@ -21786,23 +21871,6 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "eeaddee5411729c3399dace1157e797e5379db438c9d3881bd7c31ed7508196f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -22406,23 +22474,6 @@
         "stdout": ""
       }
     },
-    "f43ab0c3695705b778a20f7d5660917e3cf982cf46e21a7ae7690380b24d9cfd": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Wave admission checks every changed phase test lock (#132). The relock regressions exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "f4515777938e2001c0bebf514f89079cf6f5227fe7f8463417c69a9a9c0cc55c": {
       "base": {
         "argv": [
@@ -22542,23 +22593,6 @@
         "stdout": ""
       }
     },
-    "f51b92fa4f715fe4d09b46bf4cb0eb41571d58d993cf25ba215d4f8451d37305": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Gap receipt admission also covers amended plans and unbound searched: receipts (#132, #134). The gap-wave and plan-amendment regressions exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "f55ca36826147eef2bc7cf9dd4867bb1cdc3095a8137fdb6eb65094b41191dce": {
       "base": {
         "argv": [
@@ -22576,7 +22610,7 @@
         "stdout": ""
       }
     },
-    "f58d2c09efa18ca4d8176b94dfe4be2e92da8ac4a0cb1349dde7f976359a1600": {
+    "f56ee7cfbfca4c81257ffc9d9a7550073689f3954b34063214e8c917aa9e220a": {
       "base": {
         "argv": [
           "--check"
@@ -22584,7 +22618,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -22976,23 +23010,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f9902468803f8e74e6284e620ac273ef937fcf5320ddb344788f2e5e4110d4e7": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Re-lock admission for the phase's own lock and another phase's lock (#132), hardened for non-object locks, dropped files and acceptance tests listed as fixtures (PR #133 review). test_supervisor_relock_of_another_phase_after_accepted_waves exercises every branch.",
       "head": {
         "argv": [
           "--check"
@@ -23554,23 +23571,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "fe8c3a5980cc064d06899659dae3be30736d8c906f80c68a26539cb3c6c8afc8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "check_plan_reuse now reads a plan's ## Reuse through plan_reuse_messages and, when the current reading conflicts with an approval's accepted evidence, replays the reading used before PR #133 (fenced searched: lines counted); the replay stands only if it reproduces that evidence exactly (PR #133 review r2 F7). Replay both versions of the configured builder root; test_plan_approved_before_fenced_reuse_parsing_still_replays and the gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
