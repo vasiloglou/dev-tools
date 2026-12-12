@@ -1,22 +1,5 @@
 {
   "rows": {
-    "003cbdf99bb8203ddb14e64610437872a0265304fa36f16415733130304eb0c6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "007871ce84c06c2e9a078e7e2b1beed3fae8283692cc51e1ab28435735b9d989": {
       "base": {
         "argv": [
@@ -833,6 +816,23 @@
         "stdout": ""
       }
     },
+    "0772c14616ff151c2cf02be06501ebd0b317d1de726c886ecd851f1980d372e6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "077b7ec880f377fa6f9c919215032d1c9fef4f5fb5c7c43dedc9c97841f90596": {
       "base": {
         "argv": [
@@ -1436,6 +1436,23 @@
         "stdout": ""
       }
     },
+    "0f72b48a8777fd8d82ddb9b4d312be9e5c0729131f79c3ae99b894d13d749491": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0f7a8783dc3f51a3f4d18526584fca96844989b43856abfc135511a819a42c33": {
       "base": {
         "argv": [
@@ -1462,6 +1479,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0f85f471937319abf5210cf451757a14bcd6c2ee03467e37219b9ca6fb8a0ca3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Extract duplicate-field rejection for both JSON readers. The panel wire controls and test_agy_stream exercise ambiguity. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -1581,23 +1615,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "10fc59e2c6c0e4162d854891d91d582adad0968bfacf68db335387c07517fba7": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -1751,23 +1768,6 @@
         "stdout": ""
       },
       "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "130a5ae5748693c6c0fd91e2abaae23b1aa8166b475e771b7497254a7217d4c6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -1980,6 +1980,23 @@
         "stdout": ""
       }
     },
+    "155763db024be006248fbeecb590b7cc1b578fe7710aab16c12e8af3aae3a39b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Remove the retired CLI authentication and profile writer. test_agy_profile checks stock settings and ambient refusals. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1594d6bf933542ae7f6e842cf64aca51ef8743fa57cd5193d7c509b3c2bfd29d": {
       "base": {
         "argv": [
@@ -2006,23 +2023,6 @@
         "stdout": ""
       },
       "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.install:unit_location directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "15bbdb3e42efb89a1f082981555dfa05862589027bdd29cbc83944b25e1fe621": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -2371,23 +2371,6 @@
         "stdout": ""
       }
     },
-    "18b7444792dac0e7d8c5a956dec524574c85e143a7dab4b9e2c74201db8ba5f8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Wave admission checks every changed phase test lock (#132). The relock regressions exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "18d08517275aad7f8ac60c4f6158aff7cc64dacdeb161097161dccb761f02d4c": {
       "base": {
         "argv": [
@@ -2567,6 +2550,40 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "19f01f1c04beb35a956239b908e7ec0b2a3e1f792a3f453cbb50486db3a59623": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1a2b184a8eb4873e1a06696476b403455ad0745d519a518d43ef5a1961df7bd0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old seat and explicit replacement driver. test_agy_panel rejects retired seats, endpoints and model pins. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -3323,23 +3340,6 @@
         "stdout": ""
       }
     },
-    "22dddf45f88ac63b5627d75e7cd6b90536bda826975f5a750606fb23e4bbf972": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, normalises line endings and follows CommonMark fence rules (PR #133 reviews r1 and r2). test_reuse_fields_follow_commonmark_fence_rules and the unbound CRLF and fenced gap-wave cases exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "2316f285243c9b837742b0c79b4cdff1acf7ec133d2ea72260a5397154b2bf21": {
       "base": {
         "argv": [
@@ -3459,6 +3459,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "23fb3c1121666a5808b54ce7fbd261e81340eea6e49b4e8b9fb7a7da023c2423": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Preserve earlier credit while excluding the retired default from new stamps. Checked with test_coders.py. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -3925,23 +3942,6 @@
         "stdout": ""
       }
     },
-    "28a5384b5d392474ba9f2176562e659d51d0fe76dae7e05036827928f799e015": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, normalises line endings and follows CommonMark fence rules (PR #133 reviews r1 and r2). test_reuse_fields_follow_commonmark_fence_rules and the unbound CRLF and fenced gap-wave cases exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "28c3b2859adb56f7fbaa3677e9ec8aca5753dc8b81ace9f57945984aaf698e37": {
       "base": {
         "argv": [
@@ -4104,23 +4104,6 @@
         "stdout": ""
       },
       "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.reach_adopt:prepare directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "29d0ed14cb0341a81654ed2ffb5a429b508626402126abb68c4a4533b1255c7b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -4979,6 +4962,23 @@
         "stdout": ""
       }
     },
+    "31baa9b651677fadb69f88ac9a73ab8845698f9e2da7529ee74b2cace2507935": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "31be27c648fbbcd3c246522756ed9be7d86049a8a289226381ebd923a4b55e35": {
       "base": {
         "argv": [
@@ -5625,6 +5625,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "38a1e15fc78147fcf156fae9911fd586ab5623bace49f95a6e34ddaae2c76e10": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -6806,23 +6823,6 @@
         "stdout": ""
       }
     },
-    "449b5be7957e80c210b6e558261a5a3d0f201c6315b1e2aa7840a0f4929b52da": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "44a97abb2f9a77f81c85f92dd62841d4b9aaf9e2cd9a30ce6ca70c386a4f4fe5": {
       "base": {
         "argv": [
@@ -6874,7 +6874,7 @@
         "stdout": ""
       }
     },
-    "4553df7417c4097cf6ecd61572adaffe8258d499d4e02f99aa35180137970d73": {
+    "45307f7993227936597e3ed9131193b5d46e14e0dc79dd3ae9584c7dd80f3369": {
       "base": {
         "argv": [
           "--check"
@@ -6882,7 +6882,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -7078,23 +7078,6 @@
         "stdout": ""
       }
     },
-    "469337340ee47a91c241c99d7d30d3f5832fe51131c485872fedb5bf866b044e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "4693c664dd18f464f25942caa7288a3c6326ff0d3018e88523e673ac6de39eaa": {
       "base": {
         "argv": [
@@ -7274,23 +7257,6 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged hand-off inspector in both snapshots. The hand-off fixtures exercise hook discovery separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4845fb9446ad86d5ae887827c6ec6bdd34ffeb3d3c658d030527e50a0d5a7e04": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -7537,6 +7503,23 @@
         "stdout": ""
       }
     },
+    "49ea973163b8e22c80d2b413b0e3c52319cb35d5c6e13ecc6781ea80c34a99bd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old plan flags with the restricted agy agent for both profiles. test_agy_panel checks both recipes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4a176fc49a13f0023cd38b456e0dcab377898ccd5b57e2c83a8a3df6a4ac740e": {
       "base": {
         "argv": [
@@ -7648,6 +7631,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4b1b86cd4161b0a02aa05050426aa67abbd54dcee739c9551e228b86aa53925c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -7945,23 +7945,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4e945a3581e6d4105ed6fd3c0b665d4c6e6c6d79039460d164dba943b6ae6971": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, normalises line endings and follows CommonMark fence rules (PR #133 reviews r1 and r2). test_reuse_fields_follow_commonmark_fence_rules and the unbound CRLF and fenced gap-wave cases exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -8616,23 +8599,6 @@
         "stdout": ""
       }
     },
-    "54bd372e0861c582bac1f62b66df07ca52c41381e3d50a459880f010e76f347e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "54bed898ee0dc2fca12cd57f656dc4670b50317452d0f40fe19ef7bec0c96108": {
       "base": {
         "argv": [
@@ -8956,6 +8922,23 @@
         "stdout": ""
       }
     },
+    "57105f89b366a0ad643bf77efdaec7f938babcc1bcb3eec24e51e83430729080": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Extract duplicate-field rejection for both JSON readers. The panel wire controls and test_agy_stream exercise ambiguity. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5732353f913c9421b5f3021bd07f64201fbc48d0ee9c09dc185918837be7fab8": {
       "base": {
         "argv": [
@@ -8999,6 +8982,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5787a9ce25519e220893cad9d5c49fbe8310ce846320642d658159c2856c09d4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Extract duplicate-field rejection for both JSON readers. The panel wire controls and test_agy_stream exercise ambiguity. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -9398,6 +9398,23 @@
         "stdout": ""
       }
     },
+    "5c648b7abee8488bce273bcaba9bbdbc6a0ed6bcfe7a8e26463770de53ef1194": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5cb408fff0c51c85c27dacbd91ef2190b0f9f3ef1ca4f6c17454d3ade9e2af14": {
       "base": {
         "argv": [
@@ -9517,23 +9534,6 @@
         "stdout": ""
       }
     },
-    "5d619ee12c838314b6065561ff56bf928d4f7f3fecf10d34194d27f2ca3bba53": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "5d839ad7c8a56e68177292551d0f309fe2a026738b2e3276d0e353f054c98f3c": {
       "base": {
         "argv": [
@@ -9602,7 +9602,7 @@
         "stdout": ""
       }
     },
-    "5e1901e0c8d456fc06d2f88dd9f3f905f5456c31def629e5a552d996937d1346": {
+    "5e1d933d41f9a648adac32de6a140dcc037f3e27e11c1ffbba4967a50f2ba484": {
       "base": {
         "argv": [
           "--check"
@@ -9610,7 +9610,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -10563,6 +10563,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "64f2308ad59e3ed51f3af55945368df59d87e7793ac0f8b091235c192ce32881": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -11786,7 +11803,7 @@
         "stdout": ""
       }
     },
-    "7138b7ddd2207332a87657e480470696e6bed7812fb7f936242cf6e29e358dbf": {
+    "71366b820819acc359dea5fc7a0e3ce4b345d82cebe2ca73675e43a16c82146f": {
       "base": {
         "argv": [
           "--check"
@@ -11794,7 +11811,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -12254,23 +12271,6 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1833. Retire the pilot-only option validation, selection and error path. Old flags are now unknown arguments. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "7632d9ab37ab6bea4b1eb32c299fd5c0b396924eeb282d91b7c7e1daa154aebc": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -13027,6 +13027,23 @@
         "stdout": ""
       }
     },
+    "7be2c1baf1d95a421a1ad412b44b51624de289047ea863fdce4a0daff1397612": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old plan flags with the restricted agy agent for both profiles. test_agy_panel checks both recipes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7bf3a05308a4bc886c27c3a76b25e55b49432f76841c52a1be597eee9fd0f0d8": {
       "base": {
         "argv": [
@@ -13206,6 +13223,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7d4e05a239e02f7b628c2261c3c225dfc1eb431eab955a6c3fe537c8b7babe00": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -13868,23 +13902,6 @@
         "stdout": ""
       }
     },
-    "84963a06ca9257f55196b5bfa1ec44ca77d4632f87c06dee4f45df132f807679": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Gap receipt admission also covers amended plans and unbound searched: receipts (#132, #134). The gap-wave and plan-amendment regressions exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "84af846e8ee7fca5ce32a0b43401d69703e3acd3ffe1823be428d14a4d5360a1": {
       "base": {
         "argv": [
@@ -14276,23 +14293,6 @@
         "stdout": ""
       }
     },
-    "889f12fc3f29de9eaf3db08fbde1b7d98158ae99de7134d8d19e36b9fe6393a0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "88d8e64be6b1be42295c71f8df5a700317a9abd0dc023c33176fd65be2d249d7": {
       "base": {
         "argv": [
@@ -14370,6 +14370,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8992e35f26ef74d4a895a39715df01c97eaa21f21a86082bd87ae9e4e2fa13af": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -14735,23 +14752,6 @@
         "stdout": ""
       }
     },
-    "8d69b88d00ebd53c6d038291f5d780024a919389b884f27da95f7e21294ebb8b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "New receipts named on an approved gap plan's searched: line are admitted when unchanged since approval (#132). The unbound cases of test_approved_phase_gap_wave_after_verification exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "8d6abd8843173cf2fcfa4561e8b988dd585da72b9d389e2fec492f2b8a9b6287": {
       "base": {
         "argv": [
@@ -14982,23 +14982,6 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1488. Retire _context_label with the opt-in history pilot after six matched pairs missed the adoption threshold. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8f45d9336067de7fd269eab2abd511db2f24eb2355c2ec9acaf62d1f0e2b8f18": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -15347,6 +15330,23 @@
         "stdout": ""
       }
     },
+    "935c3a998aa414c3186071c38d4f4742163e67dcb221143df7bd1e5fe42265d0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Remove the retired CLI authentication and profile writer. test_agy_profile checks stock settings and ambient refusals. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "93766958df20006a18c4ec14cba8b2731933758c5f5b28e23593ea92d6339b47": {
       "base": {
         "argv": [
@@ -15619,6 +15619,23 @@
         "stdout": ""
       }
     },
+    "95de8646d9559f71914a7950c7733aaf8e07764504344c32960c71ed7e4c9560": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "95dec9d1b3643f71ae27d7ed2de954b61ef5794e8b1424e67388f5e0a27214cd": {
       "base": {
         "argv": [
@@ -15696,23 +15713,6 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "97b58d557e1641291223bb7549f6d1d59078c30a0652fd3affed2b6608d657fc": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -16299,6 +16299,23 @@
         "stdout": ""
       }
     },
+    "9e18b37cddb5c4906f4ad407b0ca1f16bc25d75f555ee271b06c385c6f4a281a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old seat and explicit replacement driver. test_agy_panel rejects retired seats, endpoints and model pins. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9e419464c3feca2cc1b66b689d4a976d91fcd4c4550e612f2726cea4d96f14de": {
       "base": {
         "argv": [
@@ -16622,23 +16639,6 @@
         "stdout": ""
       }
     },
-    "a2095abc2bf8044a0cbcc0d4ddd8b83620dd76616ef0ab849c7d4dc7c46b3dc9": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "a222b35248be8b3c6828558f087af9b93f74b65853a10d76f1ac8b417c165168": {
       "base": {
         "argv": [
@@ -16869,6 +16869,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a3baa26c204cf3956f12b6b435c30696c84e0d19745760abded798f6d0aa1116": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old plan flags with the restricted agy agent for both profiles. test_agy_panel checks both recipes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -17863,6 +17880,23 @@
         "stdout": ""
       }
     },
+    "af224a5c987fa367d1cb1bcbc1c9932457a53ca242455e30fe6e692a9f0fd34c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The coauthor mapping check now accepts historical tool names for read-only attribution. Replay plugin consistency on both revisions. The coder tests exercise the executable settings path, including explicit tool restrictions and the retired name.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "af3b746923d715a1322775cdf20e9a32c3bc77de87454b6bbfc3f8e216f38606": {
       "base": {
         "argv": [
@@ -17923,23 +17957,6 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "afbff0fb5d19bd7cdb3a5888fabc0c851113ab647182a5f9487810b3c446c8f8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -18220,6 +18237,23 @@
         "stdout": ""
       }
     },
+    "b1f8a5a3d618f5b421aaf53be4e70063675c150b4e4644417c6a5f9032602a09": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b1fff2849112b2c6e71da53156bd0f28c375b60bc943c63b68949963967fd9e8": {
       "base": {
         "argv": [
@@ -18356,23 +18390,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b43f17bc74e297be9a7ae0478517165504262bb672b51361500a99c7543b8a59": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -18551,23 +18568,6 @@
         "stdout": ""
       }
     },
-    "b569689e6f277726bdffb1560539dec11d151d3b838109503753a15b48261cc5": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Wave admission checks every changed phase test lock (#132). The relock regressions exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "b59acdbd54ff22765a512daa41e7cf8549a95dacf11cf1bda02042c7aa59c3b1": {
       "base": {
         "argv": [
@@ -18645,6 +18645,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the generated hand-off inspector at both snapshots. The hand-off fixtures exercise hook discovery separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b63af82873c21dc4051189f8a3a9e9ed06d0d1d8377f107973fed7820cafa301": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -18806,6 +18823,23 @@
         "stdout": ""
       }
     },
+    "b70dde24258db50a3eeb597aad3f7920e6fceaa890631fdd0cdd50a873acec0c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b70e03d98dcf674ae724662f974bedd857cbb3ef553576e15d01d6901055dbe7": {
       "base": {
         "argv": [
@@ -18883,6 +18917,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b891166044a3bbe395a48d7b719de8c8d4ccd8169e4ab7cb1f305c6aaf2c0783": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -20455,6 +20506,23 @@
         "stdout": ""
       }
     },
+    "c96454708375cfef695cf4511c60c8fc1ec401edec50534ff9b01e9371de95eb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c96adae439dc5cf6c4d2381b074c543c59616e86dcb91039fb3d09c0b86bf7df": {
       "base": {
         "argv": [
@@ -20566,23 +20634,6 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ca3eefef50899b13816d552135e28795797cfee4389be54fad671bc97db3190b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Wave admission checks every changed phase test lock (#132). The relock regressions exercise it.",
       "head": {
         "argv": [
           "--check"
@@ -20753,23 +20804,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "cc2d13c8f18933314d4026130db064441c834d0b329a684978676b9274d6e7c0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Re-lock admission for the phase's own lock and another phase's lock (#132), hardened in PR #133 review r1. test_supervisor_relock_of_another_phase_after_accepted_waves exercises every branch.",
       "head": {
         "argv": [
           "--check"
@@ -21016,23 +21050,6 @@
         "stdout": ""
       }
     },
-    "ce9340de18e923e40ea734c8db0d1fa588705b275772fdc739d813c5ee7058e8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "ceb8cd2c22237249172e1aa6c88552414a189c04841534b580ec6f67a6ecae42": {
       "base": {
         "argv": [
@@ -21101,23 +21118,6 @@
         "stdout": ""
       }
     },
-    "cf490ddddc6497bac4dedc7b2a390bd28427558a9057d4b94bd435accfd7754c": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "cf8eb2a4c82ddfc36a1e46d81ee3a7ed82603a36dc60f025a44a34fb16258529": {
       "base": {
         "argv": [
@@ -21127,6 +21127,23 @@
         "stdout": ""
       },
       "disposition": "The scheduler retains the reviewer disposition at prior lines [1647, 1654] and stops late results overwriting deadlines. The configured build root packages the helper without dispatch. Focused scheduler and outcome tests exercise the behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d0081df569e608d6249b4fdace2cce7b11e70055c444984bd0706edae94a20e3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -21662,6 +21679,23 @@
         "stdout": ""
       }
     },
+    "d580a1524f9c41b45312e15de608254ffb207ac1caa54a2f99fd82ca5a042b06": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old seat and explicit replacement driver. test_agy_panel rejects retired seats, endpoints and model pins. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d59c7316c1021b624479d970c28c7590bfc467fc309443db37776332a021fdad": {
       "base": {
         "argv": [
@@ -21917,6 +21951,23 @@
         "stdout": ""
       }
     },
+    "d855c95fba2744f13f1f20fd0907336c2220e33fd00aba965db45c231d8b39a2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Preserve earlier credit while excluding the retired default from new stamps. Checked with test_coders.py. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d85c8451f3846573ef1c0cf8519c7048659ea57e3270250c4a569f14a86584f2": {
       "base": {
         "argv": [
@@ -22121,7 +22172,7 @@
         "stdout": ""
       }
     },
-    "d9b7f57cb381bbe9468a868e933d04e467820c07aca20384a9b4b400a67964ac": {
+    "d9b6be5c5474712966e4a968ae18d78c887300c75c6e533cc1138f494dd0125a": {
       "base": {
         "argv": [
           "--check"
@@ -22129,7 +22180,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -22198,23 +22249,6 @@
         "stdout": ""
       },
       "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused receipt validation, installer delivery, and phase safety workflow tests exercise the changed behavior directly.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "da907d5c844d16b60da88a64c35b2c97eb4403610cdb75eb9c66431a88b9baf6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -22333,6 +22367,23 @@
         "stdout": ""
       }
     },
+    "dc2cc5511f93d19cf783e42e605d0397a99a723bc7d2cb455d71400922c295fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dc8454f964b07116918966f4bbff21344fc3a70b34083ac1977ac27a0fb457e7": {
       "base": {
         "argv": [
@@ -22367,6 +22418,23 @@
         "stdout": ""
       }
     },
+    "dd5b99caf246f0f1efaf7efdb372fcad99938e2663ee452cea5e3824c1a90f63": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Remove the retired CLI authentication and profile writer. test_agy_profile checks stock settings and ambient refusals. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dd8a1d83484713acbc756b7228d64efba0e5d6aa005ce3228d59db02315e3d2e": {
       "base": {
         "argv": [
@@ -22376,6 +22444,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, installer, handoff and workflow fixtures cover these operations separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dd9129c9fa80bfc665ceed077980472d9fd94f60e2278bcaf15cfd7366b13130": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -22512,23 +22597,6 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1831. Retire the pilot-only option validation, selection and error path. Old flags are now unknown arguments. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "deee94d8d4f1bb7607bb9f5cab58bc4519ed2a3dd5796a758702033e636b1d15": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -22724,23 +22792,6 @@
         "stdout": ""
       }
     },
-    "e0f087d0980950c41370a525207fbc57ccc0ce991f36c7ca0f41a3c78e07421d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "The ## Reuse parser, extracted from check_plan_reuse, normalises line endings and follows CommonMark fence rules (PR #133 reviews r1 and r2). test_reuse_fields_follow_commonmark_fence_rules and the unbound CRLF and fenced gap-wave cases exercise it.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "e15cdb5a1356cbc705adc6d74719dbf7265df5cbcb0453c31533523466940e33": {
       "base": {
         "argv": [
@@ -22877,6 +22928,23 @@
         "stdout": ""
       }
     },
+    "e36b08c183802e705b14e9f3e210af535f5795a21db7445e7b5709a3810672ed": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e37c0bf7c8089cd53763b9b5ea85abd63dba17cf9193e624f4ed81abfa40da67": {
       "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:bool at line 1853.",
       "focus": {
@@ -22911,23 +22979,6 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e3ee76589bd18ff4d69b9823944d3c1665d2054c4577916dcdcbef07078b44ab": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -23251,23 +23302,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "e6eab0233bc4de59821e7bceefade096d7a7c5495db29dd20127b4fce681bbff": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -23752,6 +23786,23 @@
         "stdout": ""
       }
     },
+    "ec6e9a8bf638a4a52bd397c46dd9c5a0e09ece3585c8c48e5921d32ba1e2f3b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ec762b4af97d375fd18618f1503b9cc939ef1c570c0f6f22333f1edb9fefdb6d": {
       "base": {
         "argv": [
@@ -23846,23 +23897,6 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:prepare directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ed9de8bbd1e8b0e31cdb6ef5bde6e6ad8cc677b7ec28b39a72296941f078315f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -24033,6 +24067,23 @@
         "stdout": ""
       },
       "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ef5071c50cfd14831054fd291e5c3b2626da0c493fc0b03f5172396f3986366a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -24993,6 +25044,23 @@
         "stdout": ""
       }
     },
+    "f7f553f0ab3976164def653f30bab9ce915ced672e02d9ef4d073b932273b772": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f8062a4c940ea14010d12af8b08fb78257253201e4d85285e709477abf289b2e": {
       "base": {
         "argv": [
@@ -25223,23 +25291,6 @@
         "stdout": ""
       },
       "disposition": "The builder packages the upgrade inspector. The selected upgrade test uses a real project and checks the reported states and existing wiring.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f9f739b63f26ea4d6533c895571a79a182f723378a643a79996349cb8f3be412": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
       "head": {
         "argv": [
           "--check"

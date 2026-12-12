@@ -1,0 +1,72 @@
+{
+  "query": "trial comparison",
+  "time": "2026-12-12T00:26:17.707881+00:00",
+  "head": "d365dca577ed22f48b868592ab180941c7d5514c",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.hidden",
+        "skills.components.scripts.rules_check.trial_gnd_command"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.trial_home",
+        "skills.phase.process-phase.scripts.phase_tool.read_trials",
+        "skills.phase.process-phase.scripts.phase_tool.trial_registration",
+        "skills.phase.process-phase.scripts.phase_tool.trial_gnd",
+        "skills.phase.process-phase.scripts.phase_tool.trial_directory"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    },
+    {
+      "kind": "component",
+      "id": "coders.attribution"
+    }
+  ],
+  "version": 1,
+  "id": "8f2be29d330243ca9c808699c24bc903"
+}

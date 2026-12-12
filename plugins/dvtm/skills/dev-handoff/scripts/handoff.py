@@ -7,7 +7,7 @@ Git carries the code; it does not carry what the current session knows. ``write`
 head, commits, uncommitted files, stashes, ignored files, phase status) and sections the one who is
 leaving fills (goal, done, next step, decisions, standing instructions, what lives outside git).
 
-    handoff.py write [--to claude|codex|gemini|human|any] [--from WHO] [--machine same|new]
+    handoff.py write [--to claude|codex|agy|human|any] [--from WHO] [--machine same|new]
     handoff.py check                      what would be lost if this machine disappeared now
     handoff.py ignored [--all] [--include GLOB ...]   the files git ignores here, by kind
     handoff.py carry --dest PATH|HOST:PATH [--include GLOB ...] [--with-keys] [--all] [--yes]
@@ -162,7 +162,7 @@ _SECRET = re.compile(
     r"|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|rpa_[A-Za-z0-9]{30,}|AIza[\w-]{35}|AKIA[0-9A-Z]{16}"
     r"|-----BEGIN [A-Z ]*PRIVATE KEY"
 )
-ASSISTANTS = ("claude", "codex", "gemini")
+ASSISTANTS = ("claude", "codex", "agy")
 RECEIVERS = (*ASSISTANTS, "human", "any")
 # Sections that must be filled at each hand-off level (see ``level``).
 REQUIRED = {

@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T23:32:09.903672+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".devtools/project.md",
+      "sha256": "da2d83f4d862035c3bd69f6a40b85c7e6731b17c00fb0818d542ffc9bc0312f9"
+    },
+    {
+      "path": ".planning/milestones/agy-review/notes/agy-review-plan.md",
+      "sha256": "600071c7a772c94970b92c5f4d1cff187d8ee2dd71ac3b876683898a1bf53d5c"
+    },
+    {
+      "path": ".planning/milestones/agy-review/notes/phase-1-spec.md",
+      "sha256": "5ec9d34515ef88af5210e51b8f4fccd45dcca0f6291e2a477300526eea996051"
+    }
+  ],
+  "head": "11aa2b72fe317f671bef0e425f7e27b103affb37",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the revised plan be implemented and tested? Try to refute concrete obligations. Report only consequential remaining defects with short reproductions. Limit to 300 words.",
+  "subject": "plan",
+  "version": 1
+}

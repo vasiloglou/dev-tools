@@ -4,7 +4,7 @@ Each value below follows the literal key `Coded-By:`. JSON quoting preserves con
 
 - `human` "human" — A person wrote the change.
 - `simple` "codex/m" — A tool and model identify the coder.
-- `vendor` "gemini/acme/Model-1.2:v3" — The model has a provider path and a revision.
+- `vendor` "agy/acme/Model-1.2:v3" — The model has a provider path and a revision.
 - `attributes` "claude/m; effort=high; cli=2.1.0-rc+1" — Both optional attributes are present.
 - `reversed` "codex/m; cli=1; effort=low" — The CLI attribute comes first.
 - `folded` "codex/m;\n effort=high" — Git unfolds a continuation.

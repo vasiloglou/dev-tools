@@ -1,0 +1,18 @@
+{
+  "action": "new",
+  "reason": "R2 supports steering but is not a scheduled live worker comparison. Usage reports describe past sessions, while this test-only driver must bind thread turns, edits and elapsed time in a single clock domain.",
+  "files": [
+    "tests/dependency_trial.py",
+    "tests/test_dependency_trial.py"
+  ],
+  "receipts": [
+    "7670eef415b34edb9aa63bfcc8499a56",
+    "e2e53b2a6b26435bb904b7cfd62bc6cc",
+    "868100d61e75468db5d14e26eb23c8c3",
+    "227edf7c001a432c9016752cd149ef88",
+    "257bc0ef73504ef2b8c7392675f52cfc",
+    "77fffd1a04f74f03a8373233a5e3ca37"
+  ],
+  "version": 1,
+  "id": "5b516a2e81414fcf8af9ef94b6e9dd8e"
+}

@@ -1,0 +1,17 @@
+{
+  "contracts": {
+    "output": {"producer": "writer", "initial": "p1", "consumers": ["reader"]}
+  },
+  "expected": [
+    ["p1", "publish", "output", "writer"],
+    ["s1", "send", "output", "driver"],
+    ["r1", "receive", "output", "reader"],
+    ["v1", "verify", "output", "reader"],
+    ["u1", "use", "output", "reader"],
+    ["p2", "publish", "output", "writer"],
+    ["v2", "verify", "output", "reader"],
+    ["u2", "use", "output", "reader"],
+    ["e2", "edit", "output", "reader"]
+  ],
+  "files": {"p1": "output/v1.json", "p2": "output/v2.json"}
+}

@@ -1,0 +1,65 @@
+{
+  "base": "db1902ea0a817c3062b311f3ec2cb41020bc3e56",
+  "base_commit": "db1902ea0a817c3062b311f3ec2cb41020bc3e56",
+  "claims": [],
+  "created": "2026-12-12T00:33:47.197754+00:00",
+  "deleted": [
+    "tests/dependency_routing_pilot.py",
+    "tests/dependency_trial.py",
+    "tests/fixtures/dependency_routing/PILOT.md"
+  ],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "366bf365aed1f72e0737cd4d6a94358d6f645dbca43ccbc6e9e0d185e13c2926"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-4/claude.json",
+      "sha256": "9b341dd32c2840aadb8ac8fac44ccbb7c5bc810dd372d8fd24c92968a6ef5f90"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-4/codex.json",
+      "sha256": "1c53e7de11c5f6a5fa4802b4ccb53443ea3708ca9d0b10e9d74c50075db5ca20"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-4/compatibility.py",
+      "sha256": "28b085b991cde14e8735331bb8fd7b62a8fd199377e70163df369454f843a92d"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-4/gate.md",
+      "sha256": "5625537342e4b4b15ba703016a2b8bebc3cfcb364372ead8546583ffe12ee19c"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-4/launch.md",
+      "sha256": "ef300f429536e3cf8fed67018359655923e0fb57fc396e879e78b38c8ba55373"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/trial/README.md",
+      "sha256": "1308932702d60ea5015dc1aaa499e75a4cb99c967a98e89ef9f3a947fb8cbfdf"
+    },
+    {
+      "path": "tests/test_dependency_routing.py",
+      "sha256": "4b3677cfacb13e17a6aeeb27ba6d6520a785cb90d1352c0f49f6ecd3178fc0a7"
+    },
+    {
+      "path": "tests/test_dependency_trial.py",
+      "sha256": "c6ed935498a0feda9989e3e5697f000faaba18a10e7e53945872c26400239670"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-4-spec.md",
+      "sha256": "ddde301d589d4d984126b0e750b542425db81d1f14eb84c337f746f374da9741"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-3/baseline.md",
+      "sha256": "a36bdf9daaafa00906c589f3f88c8ba90dffdd32c098c3a071433cd599f40f63"
+    }
+  ],
+  "head": "db1902ea0a817c3062b311f3ec2cb41020bc3e56",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the retirement, passive regression and two local CLI compatibility cases. Check retained evidence, whether ordinary native steering and frozen inputs are exercised, and unintended product changes. The two CLI cases intentionally use a loopback model fixture. No further model calls or claims of model quality. Report concrete consequential defects only, at most 180 words.",
+  "subject": "phase",
+  "version": 1
+}

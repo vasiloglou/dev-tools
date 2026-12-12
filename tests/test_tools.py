@@ -1845,7 +1845,7 @@ def test_scope_check_ignores_the_supervisors_own_files(project):
 
 POOL = ".claude/skills/process-phase/scripts/coder_pool.py"
 TEAM = """[roles]
-coders = ["codex", "gemini"]
+coders = ["codex", "agy"]
 
 [parallel]
 max_tracks = 3
@@ -1882,13 +1882,13 @@ def coders(project, text, name=".devtools/coders.toml"):
 
 def test_coder_pool_from_the_team_file_alone(project):
     coders(project, TEAM)
-    code, out = pool(project, ["codex", "gemini", "claude"])
+    code, out = pool(project, ["codex", "agy", "claude"])
     assert code == 0 and out == (
-        "coders:\n  codex/default: model=big effort=medium risk=any\n  gemini/default: model= effort= risk=any\n"
+        "coders:\n  codex/default: model=big effort=medium risk=any\n  agy/default: model= effort= risk=any\n"
         "parallel:\n  max_tracks: 3\n  max_sessions_per_account: 2\n  capacity: 4\n  effective_tracks: 3\n")
     code, out = pool(project, ["codex", "claude"])
-    assert code == 0 and "gemini/" not in out and "capacity: 2" in out and "effective_tracks: 2" in out
-    assert "warning: coders: gemini not on PATH, dropped" in out
+    assert code == 0 and "agy/" not in out and "capacity: 2" in out and "effective_tracks: 2" in out
+    assert "warning: coders: agy not on PATH, dropped" in out
 
 
 def test_a_developers_local_file_overrides_the_team_file(project):
@@ -1896,46 +1896,46 @@ def test_a_developers_local_file_overrides_the_team_file(project):
     coders(project, '[roles]\ncoders = ["codex"]\n\n[parallel]\nmax_tracks = 12\n\n[coders.codex]\neffort = "high"\n'
            'stuck_model = "bigger"\naccounts = [\n  { name = "A" },\n  { name = "B", env = { CODEX_HOME = "/x/b" } },\n]\n',
            ".devtools/coders.local.toml")
-    code, out = pool(project, ["codex", "gemini"], "--json")
+    code, out = pool(project, ["codex", "agy"], "--json")
     data = json.loads(out)
-    assert code == 0 and data["warnings"] == [] and sorted(data["installed"]) == ["codex", "gemini"]
+    assert code == 0 and data["warnings"] == [] and sorted(data["installed"]) == ["agy", "codex"]
     assert [(e["tool"], e["account"], e["model"], e["effort"], e["risk"], e["env"]) for e in data["coders"]["pool"]] == [
         ("codex", "A", "big", "high", "any", {}), ("codex", "B", "big", "high", "any", {"CODEX_HOME": "/x/b"})]
     assert [e["stuck_model"] for e in data["coders"]["pool"]] == ["bigger", "bigger"]
     assert {key: value for key, value in data["coders"].items() if key != "pool"} == {
         "fallback": False, "max_tracks": 12, "max_sessions_per_account": 2, "capacity": 4, "effective_tracks": 4}
-    assert "  codex/B: model=big effort=high risk=any stuck_model=bigger CODEX_HOME=/x/b\n" in pool(project, ["codex", "gemini"])[1]
+    assert "  codex/B: model=big effort=high risk=any stuck_model=bigger CODEX_HOME=/x/b\n" in pool(project, ["codex", "agy"])[1]
 
 
 def test_a_worktree_without_a_local_file_reads_the_main_checkouts(project):
     coders(project, '[roles]\ncoders = ["codex"]\n')
     commit(project)
-    coders(project, '[roles]\ncoders = ["gemini"]\n', ".devtools/coders.local.toml")
+    coders(project, '[roles]\ncoders = ["agy"]\n', ".devtools/coders.local.toml")
     tree = project.parent / "track"
     subprocess.run(["git", "worktree", "add", "-q", str(tree), "-b", "track"], cwd=project, check=True)
     assert not (tree / ".devtools/coders.local.toml").exists()
-    out = pool(project, ["codex", "gemini", "claude"], cwd=tree)[1]
-    assert "gemini/default" in out and "codex/" not in out
+    out = pool(project, ["codex", "agy", "claude"], cwd=tree)[1]
+    assert "agy/default" in out and "codex/" not in out
     coders(tree, '[roles]\ncoders = ["claude"]\n', ".devtools/coders.local.toml")
-    out = pool(project, ["codex", "gemini", "claude"], cwd=tree)[1]
-    assert "claude/default" in out and "gemini/" not in out and "fallback" not in out
+    out = pool(project, ["codex", "agy", "claude"], cwd=tree)[1]
+    assert "claude/default" in out and "agy/" not in out and "fallback" not in out
 
 
 def test_with_no_configured_coder_on_path_the_pool_is_claude(project):
     coders(project, '[roles]\ncoders = ["codex", "other"]\n')
-    code, out = pool(project, ["claude", "gemini"])
+    code, out = pool(project, ["claude", "agy"])
     assert code == 0 and out.startswith(
         "coders:\n  claude/default: model= effort= risk=any\n  (fallback: Claude Code coder)\nparallel:\n")
     assert "effective_tracks: 4" in out and "warning: coders: codex not on PATH, dropped" in out
-    assert "warning: coders: other is not one of claude, codex, gemini, qwen, kimi, dropped" in out
+    assert "warning: coders: other is not one of claude, codex, agy, qwen, kimi, dropped" in out
     assert "warning: coders: no configured coder on PATH; falling back to the Claude Code coder (claude -p)" in out
     assert json.loads(pool(project, ["claude"], "--json")[1])["coders"]["fallback"] is True
-    code, out = pool(project, ["gemini"])
+    code, out = pool(project, ["agy"])
     assert code == 0 and out.startswith("coders:\nparallel:\n") and "effective_tracks: 0" in out
     assert "warning: coders: no coder on PATH; ask the user before Implement" in out
     # With neither file the pool is the team default: codex, 4 tracks, 4 sessions per account.
     (project / ".devtools/coders.toml").unlink()
-    assert pool(project, ["codex", "gemini"])[1] == (
+    assert pool(project, ["codex", "agy"])[1] == (
         "coders:\n  codex/default: model= effort= risk=any\n"
         "parallel:\n  max_tracks: 4\n  max_sessions_per_account: 4\n  capacity: 4\n  effective_tracks: 4\n")
 
@@ -1945,14 +1945,14 @@ def test_coder_pool_paths_are_settings_and_an_unknown_setting_is_an_error(projec
     assert json.loads(settings.read_text()) == {
         "team_config": ".devtools/coders.toml", "local_config": ".devtools/coders.local.toml"}
     settings.write_text(json.dumps({"team_config": "config/team.toml", "local_config": "config/mine.toml"}))
-    coders(project, '[roles]\ncoders = ["gemini"]\n', "config/team.toml")
-    coders(project, "[coders.gemini]\nrisk = 'medium'\n", "config/mine.toml")
-    assert "  gemini/default: model= effort= risk=medium\n" in pool(project, ["codex", "gemini"])[1]
-    coders(project, '[roles]\ncoders = "gemini"\n', "config/team.toml")
-    code, out = pool(project, ["gemini"])
+    coders(project, '[roles]\ncoders = ["agy"]\n', "config/team.toml")
+    coders(project, "[coders.agy]\nrisk = 'medium'\n", "config/mine.toml")
+    assert "  agy/default: model= effort= risk=medium\n" in pool(project, ["codex", "agy"])[1]
+    coders(project, '[roles]\ncoders = "agy"\n', "config/team.toml")
+    code, out = pool(project, ["agy"])
     assert code == 1 and "roles.coders must be a list of tool names" in out
     coders(project, '[roles\n', "config/team.toml")
-    code, out = pool(project, ["gemini"])
+    code, out = pool(project, ["agy"])
     assert code == 1 and "config/team.toml" in out and "Traceback" not in out
     settings.write_text(json.dumps({"team_config": "config/team.toml", "coders": ["codex"]}))
     code, out = pool(project, ["codex"])
@@ -1968,7 +1968,7 @@ def test_the_reader_for_python_without_tomllib_agrees_with_tomllib(project):
             'a = "x # y \\" \\\\ \\t \\u00e9"\nb = \'c:\\d\'\n', "a = [\n  1, # one\n  [2, { b = [] }],\n]\n",
             '[coders.codex]\naccounts = [{ name = "A" }, { name = "B", env = { CODEX_HOME = "~/.codex-b" } }]\n',
             '[[coders.codex.accounts]]\nname = "A"\n[[coders.codex.accounts]]\nname = "B"\n'
-            '[coders.codex.accounts.env]\nCODEX_HOME = "/x"\n[coders.gemini]\nrisk = "medium"\n',
+            '[coders.codex.accounts.env]\nCODEX_HOME = "/x"\n[coders.agy]\nrisk = "medium"\n',
             "[a.b]\nx = 1\n[a]\ny = 2\r\n[c]"):
         assert module.SubsetReader(text, "file.toml").read() == tomllib.loads(text), text
     for text in ("a = \n", "a 1\n", "a = 1 b = 2\n", "a = 1\na = 2\n", "[a]\n[a]\n", "[a\n", 'a = "open\n', "a = [1, 2\n",
