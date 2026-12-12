@@ -64,19 +64,25 @@ def frontmatter(content, fields):
                     raise ValueError("conflicting front matter")
                 # Keep quoted hashes in scalar values. Comments follow a complete scalar.
                 scalar = value.strip()
-                if key == "registered_branches":
-                    quoted = re.fullmatch(r"'((?:[^']|'')*)'(?:\s+#.*)?", scalar)
-                    values[key] = quoted[1].replace("''", "'") if quoted else scalar
-                else:
-                    # Keep the separator in "gate: # note" until the comment
-                    # is removed. A quoted hash is data, even after a space.
-                    if scalar.startswith(("'", '"')):
-                        quoted = re.fullmatch(r"""('[^']*'|"(?:[^"\\]|\\.)*")\s*(?:#.*)?""", scalar)
-                        if quoted:
-                            scalar = quoted[1][1:-1]
-                    else:
-                        scalar = re.sub(r"\s+#.*$", "", value).strip()
-                    values[key] = scalar
+                single = re.fullmatch(r"'((?:[^']|'')*)'(?:\s+#.*)?", scalar)
+                if single:
+                    scalar = single[1].replace("''", "'")
+                elif key == "registered_branches":
+                    # The branch decoder consumes its own JSON and trailing comment.
+                    pass
+                elif scalar.startswith('"'):
+                    quoted = re.fullmatch(r'"((?:[^"\\]|\\.)*)"(?:\s+#.*)?', scalar)
+                    if quoted:
+                        scalar = quoted[1]
+                elif key == "gates" and scalar.startswith("["):
+                    # Only flat lists are supported. Preserve hashes within items.
+                    flow = re.fullmatch(r"(\[[^\[\]\n]+\])(?:\s+#.*)?", scalar)
+                    if flow:
+                        scalar = flow[1]
+                elif not scalar.startswith("'"):
+                    # Retain the separator in "gate: # note" until stripping comments.
+                    scalar = re.sub(r"\s+#.*$", "", value).strip()
+                values[key] = scalar
     return values
 
 

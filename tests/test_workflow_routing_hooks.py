@@ -265,7 +265,7 @@ def test_b5_roadmap_binds_state_to_worktree(project, install, tmp_path, variant)
     assert context["gate"] == ("context_approved" if variant in ("active", "sibling") else "unknown")
 
 
-@pytest.mark.parametrize("variant", ["bound", "inline", "comment", "quoted_hash", "missing", "stale", "duplicate", "scope", "edited", "prose"])
+@pytest.mark.parametrize("variant", ["bound", "inline", "comment", "list_hash", "quoted_hash", "missing", "stale", "duplicate", "scope", "edited", "prose"])
 def test_b5_milestone_revision_and_scope(project, install, variant):
     args, _ = install("milestone", "plugin", "disabled")
     check_exit(setup(project, "apply", *args), 0)
@@ -275,6 +275,9 @@ def test_b5_milestone_revision_and_scope(project, install, variant):
     if variant in ("comment", "quoted_hash"):
         gate = "gate: # note" if variant == "comment" else "gate: '# note' # comment"
         write(project, record, (project / record).read_text().replace("gate:", gate))
+    if variant == "list_hash":
+        write(project, record, (project / record).read_text().split("gate:")[0]
+              + 'gates: ["Gate #1"] # note\n---\n')
     if variant == "inline":
         write(project, record, (project / record).read_text().split("gate:")[0] + "gates: [A]\n---\n")
     if variant == "duplicate":
@@ -287,9 +290,9 @@ def test_b5_milestone_revision_and_scope(project, install, variant):
         (project / record).write_text("Approved in prose\n")
     context = facts(callback(project))
     assert context["workflow"] == "milestone"
-    assert context["phase"] == ("phase-2" if variant in ("bound", "inline", "comment") else "unknown")
-    assert context["gate"] == ("recorded" if variant in ("bound", "inline", "comment") else "unknown")
-    if variant in ("bound", "inline", "comment"):
+    assert context["phase"] == ("phase-2" if variant in ("bound", "inline", "comment", "list_hash") else "unknown")
+    assert context["gate"] == ("recorded" if variant in ("bound", "inline", "comment", "list_hash") else "unknown")
+    if variant in ("bound", "inline", "comment", "list_hash"):
         assert context["milestone"] == "example"
         assert context["revision"] == git(project, "rev-parse", "HEAD")
 
@@ -351,3 +354,12 @@ def test_b8_smoke_grader_rejects_fabricated_or_misbinding():
     unrelated = {**valid, "case": "unrelated", "routing_results": 0, "native_hook_starts": 0, "submit_hook_starts": 1}
     assert grade(unrelated)
     assert not grade({**unrelated, "routing_results": 1})
+
+
+def test_pr135_quoted_frontmatter():
+    import runpy
+    parse = runpy.run_path(str(ENTRY.with_name("prompt.py")))["frontmatter"]
+    raw = "---\nphase_branch: 'feat/bob''s' # note\nphase_status: \"plan_approved\"#junk\n---\n"
+    result = parse(raw, {"phase_branch", "phase_status"})
+    assert result["phase_branch"] == "feat/bob's"
+    assert result["phase_status"] != "plan_approved"

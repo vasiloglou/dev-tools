@@ -316,13 +316,14 @@ def instruction_lines(content, *, imports=False):
                 if paragraph and ordinary.strip() and not (
                     quote.match(ordinary) or (bullet if width else interrupting_item).match(ordinary)
                     or heading.match(ordinary) or thematic.fullmatch(ordinary)
-                    or opener.match(ordinary)
+                    or opener.match(ordinary) or (imports and re.match(rb" {0,3}<!--", ordinary))
                 ):
                     lazy = True
                     break
                 # A fence cannot outlive its list item or blockquote. Blank
                 # lines continue list items but need a marker inside quotes.
                 del containers[depth:]
+                comment = False
                 fence = None
                 paragraph = False
                 break
@@ -357,7 +358,12 @@ def instruction_lines(content, *, imports=False):
             if comment:
                 offset += len(line)
                 continue
-            ordinary = ordinary[end + 3:].lstrip(b" ")
+            # The tail is inline text, never a new block opener.
+            tail = ordinary[end + 3:]
+            if tail.strip():
+                yield offset, tail + b"\n", True
+            offset += len(line)
+            continue
         if fence is not None:
             closing = ordinary.strip(b" ")
             if (not ordinary.startswith(b"    ") and len(closing) >= len(fence)
@@ -404,8 +410,9 @@ def claude_imports(content):
     # Definitions can precede a paragraph but cannot interrupt one. Consume
     # only complete definitions, including a destination or title on the next line.
     reference = re.compile(
-        rb""" {0,3}\[(?:[^\[\]\\\n]|\\.){1,999}\]: *(?:\n *)?"""
-        rb"""(?:<[^<>\n]*>|[^\s<>]+)(?:(?: +| *\n *)(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))? *(?:\n|$)""")
+        rb""" {0,3}\[(?:[^\[\]\\]|\\.){1,999}\]: *(?:\n *)?"""
+        rb"""(?:<[^<>\n]*>|[^\s<>]+)"""
+        rb"""(?:(?: +| *\n *)(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))? *(?:\n|$)""")
     for line in re.split(rb"\n[ ]*\n", bytes(visible_lines)):
         line = line.lstrip(b"\n")
         pos = 0
@@ -442,7 +449,7 @@ def claude_imports(content):
                     continue
                 end = line.find(b"-->", token.end())
                 if end < 0:
-                    break
+                    continue
                 end += 3
             else:
                 end = pairs.get(opening) or pairs.get(opening + 1)
@@ -451,7 +458,7 @@ def claude_imports(content):
             visible.append(line[start:opening])
             start = end
         line = b" ".join([*visible, line[start:]])
-        yield from re.finditer(rb"(?<![\w@/])@(?:\./)?AGENTS\.md(?![\w./-])", line)
+        yield from re.finditer(rb"(?<![\w@/])@(?:\./)?AGENTS\.md(?=$|\s|`)", line)
 
 
 def render_guidance(root, config, routes, agents, claude):

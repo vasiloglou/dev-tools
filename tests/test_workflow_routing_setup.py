@@ -918,6 +918,18 @@ def test_pr135_duplicate_settings(project, install):
     ("Note <!-- ignore\n@AGENTS.md\n--> here.\n", False),
     ("[guide]: page.md\n  \"Read @AGENTS.md now\"\n", False),
     ("<!--\n```md\n@AGENTS.md\n-->\n", False),
+    ("See <!-- note and `@AGENTS.md`\n", False),
+    ("See <!--> and `@AGENTS.md`\n", False),
+    ("<!-- note --> ```\n@AGENTS.md\n", True),
+    ("<!-- a --> <!-- b\n# Heading\n@AGENTS.md\n-->\n", True),
+    ("[shared\nguide]: @AGENTS.md\n", False),
+    ('[g]: @AGENTS.md "See \\"g\\""\n', False),
+    ('[g]: page.md "See\n@AGENTS.md"\n', False),
+    ("-   Item\n<!-- c -->\n    @AGENTS.md\n", False),
+    ("See @AGENTS.md, now\n", False),
+    ("Read @AGENTS.md: now\n", False),
+    ("Read @AGENTS.md?\n", False),
+    ("Read (@AGENTS.md) or [guide](@AGENTS.md)\n", False),
 ])
 def test_pr135_markdown_boundaries(project, install, content, active):
     args, _ = install("phase", "plugin", "sync")
