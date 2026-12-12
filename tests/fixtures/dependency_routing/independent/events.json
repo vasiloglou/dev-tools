@@ -1,0 +1,8 @@
+[
+  {"seq": 1, "id": "p1", "kind": "publish", "contract": "output", "actor": "writer", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f"},
+  {"seq": 2, "id": "m1", "kind": "publish", "contract": "metadata", "actor": "writer", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f"},
+  {"seq": 4, "id": "v1", "kind": "verify", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "publication": "p1"},
+  {"seq": 5, "id": "u1", "kind": "use", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "verify": "v1"},
+  {"seq": 6, "id": "p2", "kind": "publish", "contract": "metadata", "actor": "writer", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "previous": "m1"},
+  {"seq": 7, "id": "e1", "kind": "edit", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "use": "u1"}
+]

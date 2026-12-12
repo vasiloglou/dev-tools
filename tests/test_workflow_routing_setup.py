@@ -963,3 +963,24 @@ def test_pr135_empty_list_preserves_routing_example(project, install, prefix):
     for _ in range(2):
         check_exit(setup(project, "apply", *args), 0)
         assert (project / "AGENTS.md").read_text().startswith(example)
+
+
+@pytest.mark.parametrize("codex,claude", [("plugin", "sync"), ("sync", "plugin")])
+@pytest.mark.parametrize("configured", ["missing/process-phase", "wrong/process-phase", "/absolute", ""])
+def test_mixed_process_skill_must_identify_delivered_rules(project, install, codex, claude, configured):
+    args, roots = install("phase", codex, claude)
+    check_exit(setup(project, "apply", *args), 0)
+    prefix = DESTINATIONS["codex" if codex == "sync" else "claude"]
+    name = f"{prefix}/process-phase/scripts/phase_tool.settings.json"
+    write(project, "wrong/process-phase/SKILL.md", "# unrelated\n")
+    if configured == "/absolute":
+        configured = str(project / prefix / "process-phase")
+    write(project, name, json.dumps({"process_skill": configured}))
+    before = snapshot(project)
+    for action in ("preview", "apply", "doctor"):
+        result = setup(project, action, *(roots if action == "doctor" else args))
+        check_exit(result, 1)
+        assert "process_skill" in result.stderr
+        assert snapshot(project) == before
+    write(project, name, json.dumps({"process_skill": f"{prefix}/process-phase"}))
+    check_exit(setup(project, "doctor", *roots), 0)

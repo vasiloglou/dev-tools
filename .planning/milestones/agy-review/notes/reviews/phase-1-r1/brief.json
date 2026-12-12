@@ -1,0 +1,55 @@
+{
+  "base": "69804696264e4e8f74585e9a3de4c989921569c5",
+  "base_commit": "69804696264e4e8f74585e9a3de4c989921569c5",
+  "claims": [],
+  "created": "2026-12-11T23:43:43.357794+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/agy-review/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "ae3f52f385859dfe48e1352d6183ac0eea29a011496578029daf243e9697386e"
+    },
+    {
+      "path": ".devtools/review_tool.settings.json",
+      "sha256": "e966594dcac7c0c25489eb185ee16db4b001078eaa40e4e4abb4a0ab8602ce7a"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "d2d1de286e2610b4870915a2f822840d1a5258705f2666151a51275042df5a0a"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "3c50b806596e405ee97cd308b7697b29937a6d60878530982f1e7210cb0c09db"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "8993c70bed7f8d22848d07d28326dde4f3433de801d85b54433905be49580a0a"
+    },
+    {
+      "path": "skills/review-panel/SKILL.md",
+      "sha256": "633dd17779eb92084b1ce379e5e6146100b7152827c68a4fb3c58688be8395c1"
+    },
+    {
+      "path": "tests/test_review_tool.py",
+      "sha256": "3aa9ea8e20d2f90fa633374e528b1b55f75fde68bb88047664b7f44d393f83eb"
+    },
+    {
+      "path": ".planning/milestones/agy-review/notes/phase-1/stream-amendment.md",
+      "sha256": "2133abd8feb756b10768876584533eb9a6e338659525562e2d186b8b42dd801b"
+    },
+    {
+      "path": ".planning/milestones/agy-review/notes/phase-1-spec.md",
+      "sha256": "f2e266bfa4eb32d07cc14ec8b124ffe4f820c4fce3fd124a06e97d271955e224"
+    }
+  ],
+  "head": "69804696264e4e8f74585e9a3de4c989921569c5",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/agy-review/notes/phase-1/stream-amendment.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Try to refute the agy migration on the canonical source, isolation, parser, history and panel contracts. Show concrete reproductions, including legal inputs missed by the tests. Exclude distribution copies, index and ontology metadata checked separately. Limit to 350 words and consequential defects only.",
+  "subject": "phase",
+  "version": 1
+}

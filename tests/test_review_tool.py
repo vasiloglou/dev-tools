@@ -17,6 +17,7 @@ SPEC = importlib.util.spec_from_file_location("sync", ROOT / "devtools/sync.py")
 sync = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(sync)
 SCRIPT = ".claude/skills/process-phase/scripts/review_tool.py"
+AGY_MODEL = "gemini-4-neon-high"
 
 FAKE_CODEX = r'''#!/usr/bin/env python3
 import json, os, sys, time
@@ -628,7 +629,7 @@ def test_r3_f7_a_rounds_own_diff_is_in_the_coverage_report(project):
 
 @pytest.mark.parametrize(("name", "model"), [
     ("kimi", "k3.1-pro"), ("glm", "glm-5.4"),
-    ("qwen", "qwen/qwen4-max"), ("gemini", "gemini-3.1-pro-preview"),
+    ("qwen", "qwen/qwen4-max"), ("agy", AGY_MODEL),
     ("deepseek", "deepseek/deepseek-v4.1-flash-1017"),
 ])
 def test_explicit_provider_reports_configured_model_without_launch(project, name, model):
@@ -679,11 +680,252 @@ def packet_runner(project, monkeypatch, name, model):
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)
     monkeypatch.chdir(project)
-    monkeypatch.setattr(tool, "load_settings", lambda: {
+    monkeypatch.setattr(tool, "load_settings", lambda **kwargs: {
         **tool.DEFAULT_SETTINGS, name + "_model": model, "max_review_effort": "high",
     })
     assert plan_brief(project)[0] == 0
     return tool
+
+
+AGY_DENY = {"permissions": {"deny": [
+    "read_file(*)", "write_file(*)", "command(*)", "read_url(*)",
+    "execute_url(*)", "download_url(*)", "mcp(*)",
+]}}
+
+
+def test_agy_selection(project):
+    settings = project / SCRIPT.replace(".py", ".settings.json")
+    assert plan_brief(project)[0] == 0
+    args = ("run", "reviews/plan-r1", "--reviewer", "agy")
+    code, out = review(project, "reviewer", "--reviewer", "agy")
+    assert code == 0 and json.loads(out)["model_source"] == "unconfigured", out
+    assert review(project, *args)[0] != 0
+    assert review(project, *args, "--dry-run")[0] != 0
+    for ceiling in ("", "high"):
+        settings.write_text(json.dumps({"agy_model": AGY_MODEL, "max_review_effort": ceiling}))
+        code, out = review(project, *args, "--dry-run")
+        assert code == 0 and f"agy --agent dvt-review --model {AGY_MODEL} --effort high" in out, out
+    for config, hint in (({"agy_model": "gemini-4-neon"}, "agy_model"),
+                         ({"max_review_effort": "medium"}, "max_review_effort"),
+                         ({"gemini_model": ""}, "agy_model"), ({"reviewer": "gemini"}, "agy_model")):
+        settings.write_text(json.dumps(config))
+        code, out = review(project, "reviewer", "--driver", "claude")
+        assert code == 2 and hint in out, out
+    settings.write_text("{}")
+    code, out = review(project, "run", "reviews/plan-r1", "--reviewer", "gemini", "--wait")
+    assert code == 2 and "agy_model" in out, out
+    assert not (project / "reviews/plan-r1/run.json").exists()
+
+
+def test_agy_history(project):
+    assert plan_brief(project)[0] == review(project, "run", "reviews/plan-r1", "--wait")[0] == 0
+    round_dir = project / "reviews/plan-r1"
+    run_path = round_dir / "run.json"
+    history = json.loads(run_path.read_bytes())
+    history.update(reviewer="gemini", model="gemini-3.1-pro-preview",
+                   packet_brief_sha256=sha(round_dir / "brief.json"))
+    run_path.write_text(json.dumps(history))
+    project.joinpath(SCRIPT.replace(".py", ".settings.json")).write_text(
+        '{"reviewer":"gemini","gemini_model":"gemini-3.1-pro-preview"}')
+    (round_dir / "FINDINGS.md").write_text("No findings.\n")
+    status = ("status", "reviews/plan-r1", "--format", "json")
+    code, out = review(project, *status)
+    assert code == 0 and json.loads(out)["rounds"][0]["reviewer"] == "gemini", out
+    (round_dir / "brief.json").write_text((round_dir / "brief.json").read_text() + "\n")
+    code, out = review(project, *status)
+    assert code == 1 and "brief.json changed" in out, out
+    assert json.loads(run_path.read_bytes()) == history
+
+
+def agy_events():
+    return [
+        {"event": "init", "conversation_id": "fixture", "init": {
+            "model": AGY_MODEL, "permission_mode": "request-review", "cwd": "/scratch", "tools": ["finish"]}},
+        {"event": "step_update", "step_update": {
+            "conversation_id": "fixture", "step_index": 0, "state": "DONE", "step_type": "user_input"}},
+        {"event": "step_update", "step_update": {
+            "conversation_id": "fixture", "step_index": 1, "state": "ACTIVE",
+            "step_type": "agent_response", "text_delta": "Café"}},
+        {"event": "step_update", "step_update": {
+            "conversation_id": "fixture", "step_index": 1, "state": "DONE",
+            "step_type": "agent_response", "duration_seconds": 1.25, "usage": {"tokens": 5}}},
+        {"event": "result", "result": {"conversation_id": "fixture", "status": "SUCCESS",
+                                      "num_turns": 1, "response": "Café\r\nVERDICT: APPROVE\r\n",
+                                      "duration_seconds": 2, "usage": {}}},
+    ]
+
+
+def agy_stdout(events):
+    return "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in events)
+
+
+def test_agy_stream():
+    import runpy
+
+    m = runpy.run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
+    parse = m["agy_result"]
+    events = agy_events()
+    for rows in (events, events[:2] + events[3:], events[:3] + events[2:]):
+        run = {"model": AGY_MODEL}
+        assert parse(run, agy_stdout(rows)) == events[-1]["result"]["response"]
+        assert run["observed_model"] == AGY_MODEL
+    with pytest.raises(m["Stop"]):
+        parse({"model": AGY_MODEL}, agy_stdout(events), require_agent=True)
+    events[0]["init"]["agent"] = "dvt-review"
+    assert parse({"model": AGY_MODEL}, agy_stdout(events)) == events[-1]["result"]["response"]
+    assert parse({"model": AGY_MODEL}, agy_stdout(events), require_agent=True) == events[-1]["result"]["response"]
+    for row, key, value in (
+        (0, "model", "alias"), (0, "permission_mode", "auto"), (0, "action", {}),
+        (0, "agent", "different-agent"), (0, "agent", None),
+        (1, "step_index", False), (1, "state", "ACTIVE"), (1, "conversation_id", "other"),
+        (2, "step_type", "tool_call"), (2, "command", {}), (2, "step_index", 1.0),
+        (3, "state", "ACTIVE"), (3, "text_delta", False), (4, "status", "ERROR"),
+        (4, "num_turns", True), (4, "num_turns", 2), (4, "response", "No verdict."),
+        (4, "conversation_id", ""), (4, "tool_calls", []),
+    ):
+        modified = agy_events()
+        modified[row][modified[row]["event"]][key] = value
+        with pytest.raises(m["Stop"]):
+            parse({"model": AGY_MODEL}, agy_stdout(modified))
+    raw = agy_stdout(events)
+    for invalid in ("", "\n" + raw, raw + "{}\n", raw.replace('"fixture"', '" "', 1),
+                    raw.replace('"step_index": 0', '"step_index": 0, "step_index": 0'),
+                    agy_stdout(events[:-1]), agy_stdout(events[:2] + events[3:4] + events[2:3] + events[4:])):
+        with pytest.raises(m["Stop"]):
+            parse({"model": AGY_MODEL}, invalid)
+
+
+def assert_agy_agent(scratch):
+    agent = (scratch / ".agents/agents/dvt-review.md").read_text(encoding="utf-8")
+    assert agent.startswith("---\nname: dvt-review\n")
+    for line in ('description: "Independent review of one frozen packet"', "mainAgent: true",
+                 "subagent: false", "commandExecutionPolicy: off", "mcpServers: []",
+                 "skills: []", "plugins: []"):
+        assert line in agent.splitlines()
+    assert "tools:\n  - finish\n---\n" in agent
+    assert "only the supplied packet" in agent
+
+
+@pytest.mark.parametrize("marker", [
+    "config/hooks.json", "config/agents/marker.md", "config/plugins/marker.md",
+    "config/rules/marker.md", "config/skills/marker.md", "GEMINI.md",
+    "config/mcp_config.json", "config/config.json", "antigravity-cli/settings.json",
+    "config/symlink", "antigravity-cli/symlink", "config/config.json:malformed",
+    "config/mcp_config.json:duplicate", "antigravity-cli/settings.json:malformed",
+    "GEMINI.md:symlink", "root:symlink",
+])
+def test_agy_profile(project, monkeypatch, marker):
+    tool = packet_runner(project, monkeypatch, "agy", AGY_MODEL)
+    home = project.parent / "login"
+    config = home / ".gemini"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    contents = {
+        "config/mcp_config.json": '{"mcpServers":{"local":{"command":"marker"}}}',
+        "config/config.json": '{"plugins":{"custom":{"enabled":true}}}',
+        "antigravity-cli/settings.json": '{"configRoot":"/custom"}',
+        "config/config.json:malformed": "{",
+        "config/mcp_config.json:duplicate": '{"mcpServers":{},"mcpServers":{}}',
+        "antigravity-cli/settings.json:malformed": "[]",
+    }
+    if marker.endswith(":symlink") or marker.endswith("/symlink"):
+        name = marker.removesuffix(":symlink").removesuffix("/symlink")
+        path = config if name == "root" else config / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.symlink_to(home / "missing")
+    else:
+        path = config / marker.split(":")[0]
+        path.parent.mkdir(parents=True)
+        path.write_text(contents.get(marker, "ambient marker"))
+    original_run = subprocess.run
+
+    def invoke(argv, *args, **kwargs):
+        assert argv[0] != "agy", "ambient policy must be refused before any launch"
+        return original_run(argv, *args, **kwargs)
+
+    monkeypatch.setattr(tool.subprocess, "run", invoke)
+    monkeypatch.setattr(tool.shutil, "which", lambda _: "/fixture/cli")
+    code = tool.main(["run", "reviews/plan-r1", "--reviewer", "agy", "--wait"])
+    assert code == 1
+    run = json.loads((project / "reviews/plan-r1/run.json").read_bytes())
+    assert run["state"] == "failed" and "ambient" in run["note"]
+
+
+@pytest.mark.parametrize("outcome", ["success", "nonzero", "timeout", "ambient-scratch",
+                                    "invalid-utf8", "subject-changed", "missing-agent"])
+def test_agy_packet(project, monkeypatch, outcome):
+    tool = packet_runner(project, monkeypatch, "agy", AGY_MODEL)
+    home = project.parent / "login"
+    config = home / ".gemini"
+    (config / "config").mkdir(parents=True)
+    (config / "antigravity-cli").mkdir()
+    (config / "config/config.json").write_text(
+        '{"plugins":{"swarm":{"enabled":true}},"userSettings":{"remoteControlHostname":"local"}}')
+    (config / "antigravity-cli/settings.json").write_text('{"trustedWorkspaces":["/synthetic"]}')
+    (config / "config/mcp_config.json").write_text("" if outcome == "success" else '{"mcpServers":{}}')
+    monkeypatch.setenv("HOME", str(home))
+    redirected = project.parent / "redirected-tmp"
+    redirected.mkdir()
+    if outcome == "ambient-scratch":
+        (redirected / "AGENTS.md").write_text("ambient workspace instruction")
+    monkeypatch.setattr(tool.tempfile, "tempdir", str(redirected))
+    for key in ("GEMINI_CLI_HOME", "XDG_CONFIG_HOME", "GEMINI_API_KEY", "HTTPS_PROXY", "USER"):
+        monkeypatch.setenv(key, "ambient")
+    original_run = subprocess.run
+    events = agy_events()
+    if outcome != "missing-agent":
+        events[0]["init"]["agent"] = "dvt-review"
+    invocations = []
+
+    def invoke(argv, *args, **kwargs):
+        if argv[0] != "agy":
+            return original_run(argv, *args, **kwargs)
+        assert outcome != "ambient-scratch"
+        scratch, env = kwargs["cwd"], kwargs["env"]
+        assert env == {"PATH": os.environ["PATH"], "HOME": str(home), "TMPDIR": str(scratch)}
+        assert scratch.stat().st_mode & 0o077 == 0
+        assert not scratch.is_relative_to(project)
+        assert_agy_agent(scratch)
+        invocations.append(argv)
+        settings = json.dumps(AGY_DENY, separators=(",", ":"))
+        assert argv == ["agy", "--agent", "dvt-review", "--model", AGY_MODEL, "--effort", "high",
+                        "--sandbox", "--disable-slash-commands", "--settings", settings,
+                        "--input-format", "stream-json", "--output-format", "stream-json", "--print-timeout", "8m"]
+        wire = kwargs["input"].decode("utf-8") if isinstance(kwargs["input"], bytes) else kwargs["input"]
+        assert len(wire.splitlines()) == 1 and wire.endswith("\n")
+        row = json.loads(wire)
+        assert row["event"] == "user"
+        message = row["message"]["content"]
+        assert tool.PACKET_RULES in message and "Phase 1 adds totals" in message and "hunter2" not in message
+        assert kwargs["timeout"] == 3600
+        if outcome == "timeout":
+            raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
+        if outcome == "subject-changed":
+            (project / "notes/plan.md").write_text("replaced during review")
+        stdout = b"\xff" if outcome == "invalid-utf8" else agy_stdout(events).encode("utf-8")
+        return subprocess.CompletedProcess(argv, int(outcome == "nonzero"),
+                                           stdout, b"private diagnostic")
+
+    monkeypatch.setattr(tool.subprocess, "run", invoke)
+    monkeypatch.setattr(tool.shutil, "which", lambda _: "/fixture/cli")
+    args = ["run", "reviews/plan-r1", "--reviewer", "agy", "--wait"]
+    assert tool.main(args) == (0 if outcome == "success" else 1)
+    out = project / "reviews/plan-r1"
+    run = json.loads((out / "run.json").read_bytes())
+    assert run["state"] == ("done" if outcome == "success" else "failed")
+    assert "private diagnostic" not in (out / "review.log").read_text()
+    assert "fixture" not in (out / "run.json").read_text()
+    assert len(invocations) == (0 if outcome == "ambient-scratch" else 1)
+    if outcome == "success":
+        assert (out / "review.md").read_bytes() == events[-1]["result"]["response"].encode()
+        assert run["observed_model"] == AGY_MODEL and run["effort_control"]
+        assert run["review_sha256"] == sha(out / "review.md")
+        (out / "FINDINGS.md").write_text("No findings.\n")
+        assert tool.main(["status", "reviews/plan-r1"]) == 0
+        (out / "review.md").write_text("VERDICT: APPROVE\n")
+        assert tool.main(["status", "reviews/plan-r1"]) == 1
+    else:
+        assert not (out / "review.md").exists()
 
 
 @pytest.mark.parametrize(("name", "model", "key", "effort_field"), [
@@ -744,8 +986,8 @@ def test_api_packet_runs_at_high_and_rejects_unverifiable_responses(
         assert tool.main(["status", "reviews/plan-r1"]) == 1
 
 
-@pytest.mark.parametrize(("name", "model"), [("kimi", "k3.1-pro"), ("gemini", "gemini-3.1-pro-preview")])
-def test_cli_packet_uses_isolated_profile_and_persists_serving_model(project, monkeypatch, name, model):
+def test_cli_packet_uses_isolated_profile_and_persists_serving_model(project, monkeypatch):
+    name, model = "kimi", "k3.1-pro"
     tool = packet_runner(project, monkeypatch, name, model)
     marker = project / "notes/plan.md"
     digest = sha(marker)
@@ -759,12 +1001,6 @@ def test_cli_packet_uses_isolated_profile_and_persists_serving_model(project, mo
         'oauth_host="https://auth.kimi.ai"\n'
     )
     monkeypatch.setenv("KIMI_CODE_HOME", str(account))
-    gemini_account = project.parent / "gemini-account"
-    (gemini_account / ".gemini").mkdir(parents=True)
-    (gemini_account / ".gemini/settings.json").write_text(
-        '// local configuration\n{"selectedAuthType":"oauth-personal", /* keep auth */ "url":"https://example.invalid"}'
-    )
-    monkeypatch.setenv("GEMINI_CLI_HOME", str(gemini_account))
     monkeypatch.setenv("ZAI_API_KEY", "must-not-reach-review-cli")
     monkeypatch.setenv("LC_SECRET_TOKEN", "must-not-reach-review-cli")
     monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:9191")
@@ -774,36 +1010,23 @@ def test_cli_packet_uses_isolated_profile_and_persists_serving_model(project, mo
         if argv[0] != name:
             return original_run(argv, *args, **kwargs)
         if argv[1:] == ["--version"]:
-            if name == "gemini":
-                raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
             return subprocess.CompletedProcess(argv, 0, "1.2.3", "")
         scratch = kwargs["cwd"]
         assert not scratch.is_relative_to(project)
         env = kwargs["env"]
         assert "ZAI_API_KEY" not in env and "LC_SECRET_TOKEN" not in env
         assert env["HTTPS_PROXY"] == "http://127.0.0.1:9191"
-        if name == "kimi":
-            prompt = Path(argv[argv.index("--agent-file") + 1]).read_text()
-            assert "tools: []" in prompt and "Phase 1 adds totals" in prompt and "hunter2" not in prompt
-            home = Path(env["KIMI_CODE_HOME"])
-            assert 'effort = "high"' in (home / "config.toml").read_text()
-            wire = home / "sessions/example/agents/main/wire.jsonl"
-            wire.parent.mkdir(parents=True)
-            wire.write_text(
-                '{"type":"profile.bind","thinkingEffort":"high","activeToolNames":[]}\n'
-                '{"type":"turn.ended","replyModel":{"model":"k3.1-pro"},"modelSteps":[{"model":"k3.1-pro"}]}\n'
-            )
-            answer = '{"role":"assistant","content":"VERDICT: APPROVE"}\n'
-        else:
-            assert "Phase 1 adds totals" in kwargs["input"] and "hunter2" not in kwargs["input"]
-            assert argv[argv.index("--approval-mode") + 1] == "plan"
-            settings = json.loads((scratch / ".gemini/settings.json").read_text())
-            assert settings["tools"]["core"] == ["__no_review_tools__"]
-            assert settings["security"]["auth"]["selectedType"] == "oauth-personal"
-            assert settings["modelConfigs"]["overrides"][0]["modelConfig"]["generateContentConfig"] == {
-                "thinkingConfig": {"thinkingLevel": "HIGH"},
-            }
-            answer = json.dumps({"stats": {"models": {model: {}}}, "response": "VERDICT: APPROVE"})
+        prompt = Path(argv[argv.index("--agent-file") + 1]).read_text()
+        assert "tools: []" in prompt and "Phase 1 adds totals" in prompt and "hunter2" not in prompt
+        home = Path(env["KIMI_CODE_HOME"])
+        assert 'effort = "high"' in (home / "config.toml").read_text()
+        wire = home / "sessions/example/agents/main/wire.jsonl"
+        wire.parent.mkdir(parents=True)
+        wire.write_text(
+            '{"type":"profile.bind","thinkingEffort":"high","activeToolNames":[]}\n'
+            '{"type":"turn.ended","replyModel":{"model":"k3.1-pro"},"modelSteps":[{"model":"k3.1-pro"}]}\n'
+        )
+        answer = '{"role":"assistant","content":"VERDICT: APPROVE"}\n'
         return subprocess.CompletedProcess(argv, 0, answer, "")
 
     monkeypatch.setattr(tool.subprocess, "run", invoke)
@@ -813,7 +1036,7 @@ def test_cli_packet_uses_isolated_profile_and_persists_serving_model(project, mo
     out = project / "reviews/plan-r1"
     run = json.loads((out / "run.json").read_text())
     assert (run["state"], run["observed_model"]) == ("done", model)
-    assert run["cli_version"] == ("1.2.3" if name == "kimi" else None)
+    assert run["cli_version"] == "1.2.3"
     assert (out / "review.md").read_text() == "VERDICT: APPROVE"
     finish = out / "FINDINGS.md"
     finish.write_text("No findings.\n")
@@ -855,16 +1078,6 @@ def test_packet_pr_brief_remains_bound_after_reported_head_is_fetched(project, m
     assert "hunter2" not in tool.bound_packet(project, round_dir, brief)
 
 
-@pytest.mark.parametrize(("key", "expected"), [("GOOGLE_API_KEY", "vertex-ai"), ("GEMINI_API_KEY", "gemini-api-key")])
-def test_gemini_isolated_profile_selects_the_auth_type_for_its_key(project, tmp_path, monkeypatch, key, expected):
-    tool = packet_runner(project, monkeypatch, "gemini", "gemini-3.1-pro-preview")
-    scope = tmp_path / "profile"
-    scope.mkdir()
-    tool.gemini_profile(scope, {"GEMINI_CLI_HOME": str(tmp_path / "empty-home"), key: "test-key"})
-    profile = json.loads((scope / ".gemini/settings.json").read_text())
-    assert profile["security"]["auth"]["selectedType"] == expected
-
-
 @pytest.fixture
 def panel(tmp_path):
     import runpy
@@ -900,6 +1113,38 @@ def panel(tmp_path):
                                                  project, send)
 
     return module, {"coordinator": coordinator, "pins": pins, "transports": adapters}, seen, unavailable, corrupt
+
+
+def test_agy_panel(panel, tmp_path):
+    m, settings, *_ = panel
+    pin = settings["pins"]["agy"]
+    assert "gemini" not in m["PANEL_SEATS"] and "gemini" not in m["PANEL_CLI_DRIVERS"]
+    assert pin.endpoint == "https://antigravity.google"
+    old = settings["pins"]["deepseek"]
+    replacement = old._replace(transport="cli", endpoint=pin.endpoint, cli_driver="agy",
+                               model=AGY_MODEL, backend=None)
+    assert replacement.digest() != old.digest()
+    for profile in m["PANEL_PROFILES"]:
+        for route in (pin, replacement):
+            scratch = tmp_path / (profile + route.seat)
+            scratch.mkdir(mode=0o700)
+            args, policy = m["panel_cli_recipe"](route, profile, scratch)
+            assert args == m["command"]("agy", {**m["DEFAULT_SETTINGS"], "agy_model": AGY_MODEL})[0][1:]
+            assert policy == AGY_DENY and route.effort(profile) == "high"
+            assert_agy_agent(scratch)
+    for invalid in (
+        pin._replace(seat="gemini"), replacement._replace(cli_driver="gemini"),
+        pin._replace(endpoint="https://generativelanguage.googleapis.com"),
+        pin._replace(model="gemini-4-neon"), replacement._replace(model="gemini-4-neon"),
+        replacement._replace(backend="custom"), replacement._replace(transport="api"),
+        replacement._replace(policy_digest="bad"),
+    ):
+        with pytest.raises(m["PanelRefusal"], match="route_unqualified"):
+            invalid.digest()
+    scratch = tmp_path / "ambient-panel"
+    (scratch / ".agents/rules").mkdir(parents=True)
+    with pytest.raises(m["Stop"], match="ambient"):
+        m["panel_cli_recipe"](pin, "full", scratch)
 
 
 def qualify_panel(panel, profile, names=None, prefix="qual", incident=""):
@@ -1044,7 +1289,7 @@ def test_panel_hold_spans_profiles_and_survives_rollback(panel):
             pass
 
 
-@pytest.mark.parametrize("seat", ["codex", "claude", "kimi", "gemini"])
+@pytest.mark.parametrize("seat", ["codex", "claude", "kimi", "agy"])
 def test_panel_cli_boundary(tmp_path, seat):
     import runpy
     import socket
@@ -1194,7 +1439,7 @@ def test_panel_freezes_named_document_and_refuses_stale_bytes(panel, tmp_path):
 
 def test_panel_cli_recipes_cap_effort_and_disable_tool_configuration(panel, tmp_path):
     m, settings, _, _, _ = panel
-    for name in ("codex", "claude", "kimi", "gemini"):
+    for name in ("codex", "claude", "kimi"):
         pin = settings["pins"][name]
         light, light_config = m["panel_cli_recipe"](pin, "light", tmp_path)
         full, full_config = m["panel_cli_recipe"](pin, "full", tmp_path)
@@ -1208,9 +1453,6 @@ def test_panel_cli_recipes_cap_effort_and_disable_tool_configuration(panel, tmp_
         if name == "kimi":
             assert light_config["agent"] == {"tools": [], "subagents": []}
             assert full_config["thinking"]["effort"] == "high"
-        if name == "gemini":
-            assert light_config["tools"]["core"] == ["__no_review_tools__"]
-            assert full_config["modelConfigs"]["overrides"][0]["modelConfig"]["generateContentConfig"]["thinkingConfig"]["thinkingLevel"] == "HIGH"
 
 
 def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel"):
@@ -1473,9 +1715,9 @@ def test_review_panel_scheduler_bounds_concurrency_and_orders_gate_seat(panel):
         started.clear()
         seen.clear()
         packet, grant, admitted = panel_verification(panel, profile)
-        report = m["run_panel_round"](packet, admitted, gate_seat="gemini")
+        report = m["run_panel_round"](packet, admitted, gate_seat="agy")
         assert report["eligibility"] == "eligible"
-        assert "gemini" in started[:3]
+        assert "agy" in started[:3]
         assert len(started) == len(set(started)) == 7
         assert all(request.payload == packet.payload for _, request in seen)
         assert m["finalize_panel_round"](settings["coordinator"], grant.round_id) == report
@@ -1868,7 +2110,7 @@ def test_synthetic_campaign_budget_and_replay(panel):
 @pytest.mark.parametrize(("seat", "driver", "model", "light_effort"), [
     ("glm", "codex", "gpt-6.2-sol", "medium"),
     ("qwen", "claude", "claude-sonnet-5-5", "medium"),
-    ("deepseek", "gemini", "gemini-3-flash-preview", "high"),
+    ("deepseek", "agy", AGY_MODEL, "high"),
 ])
 def test_replacement_route_reuses_native_cli_controls(panel, tmp_path, seat, driver, model, light_effort):
     module, settings, *_ = panel
@@ -1910,7 +2152,7 @@ def synthetic_cli_response(module, projection, report):
     return response
 
 
-@pytest.mark.parametrize("seat", ["codex", "claude", "kimi", "gemini"])
+@pytest.mark.parametrize("seat", ["codex", "claude", "kimi", "agy"])
 def test_synthetic_cli_response_binds_wire_observation(panel, seat):
     module, settings, *_ = panel
     pin = settings["pins"][seat]
@@ -1953,7 +2195,7 @@ def test_panel_live_synthetic(request):
     models = json.loads((ROOT / ".devtools/review_tool.settings.json").read_bytes())
     expected_replacements = {"glm": ("codex", "gpt-6.2-sol"),
                              "qwen": ("claude", "claude-sonnet-5-5"),
-                             "deepseek": ("gemini", "gemini-3-flash-preview")}
+                             "deepseek": ("agy", AGY_MODEL)}
     settings = {"pins": {}, "transports": {}, "offline": {"light": {}, "full": {}}}
 
     def cli_transport(pin, bridge):
@@ -2015,7 +2257,7 @@ def test_panel_live_synthetic(request):
     synthetic_campaign(module, settings)
 
 
-@pytest.mark.parametrize("driver", ["codex", "claude", "kimi", "gemini"])
+@pytest.mark.parametrize("driver", ["codex", "claude", "kimi", "agy"])
 def test_panel_wire_gateway_validates_and_consumes_one_request(panel, driver):
     from concurrent.futures import ThreadPoolExecutor
 

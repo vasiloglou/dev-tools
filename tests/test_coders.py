@@ -545,18 +545,19 @@ def test_version_roles_and_timeout(repo, local_tool, tmp_path, monkeypatch):
     shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", pool)
     shutil.copy(ROOT / "skills/milestone/process-phase/scripts/review_tool.py", review)
     (repo / ".devtools").mkdir()
-    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["gemini"]\n[coders.gemini]\nmodel="custom"\n')
+    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["agy"]\n[coders.agy]\nmodel="custom"\n')
     configure(local_tool, pool_script="pool.py", review_script="review.py", version_timeout_seconds=1.5)
     rows = json.loads(tool(repo, "versions", "--driver", "codex", "--json", script=local_tool).stdout)
     by_role = {(row["role"], row["tool"]): row for row in rows}
-    assert by_role["coder", "gemini"]["model"] == "custom"
-    assert by_role["coder", "gemini"]["installed"] == "unknown"
+    assert by_role["coder", "agy"]["model"] == "custom"
+    assert by_role["coder", "agy"]["installed"] == "unknown"
     assert by_role["reviewer", "claude"]["model"] == "opus"
     assert by_role["reviewer", "claude"]["model_source"] == "built-in"
     assert by_role["coder", "claude"]["model"] == "default"
     assert by_role["driver", "codex"]["model"] == ""
     assert all(row["latest"] == "unknown" for row in rows)
-    assert len(log.read_text().splitlines()) == 3
+    assert len(log.read_text().splitlines()) == 2
+    assert by_role["coder", "agy"]["update_command"] == "agy update"
     review.with_suffix(".settings.json").write_text('{"reviewer":"claude","claude_model":"custom-review"}')
     configure(local_tool, review_script="review.py")
     log.unlink()
@@ -596,7 +597,7 @@ def test_versions_accepts_display_model_alias_and_marks_fallback(repo, local_too
     shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", repo / "pool.py")
     configure(local_tool, pool_script="pool.py")
     (repo / ".devtools").mkdir()
-    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["gemini"]\n[coders.claude]\nmodel="sonnet[1m]"\n')
+    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["agy"]\n[coders.claude]\nmodel="sonnet[1m]"\n')
     rows = json.loads(tool(repo, "versions", "--driver", "codex", "--no-latest", "--json", script=local_tool).stdout)
     fallback, = [r for r in rows if r["role"] == "coder" and r["tool"] == "claude"]
     assert fallback["model"] == "sonnet[1m]" and fallback["selection"] == "fallback"
@@ -647,7 +648,7 @@ def test_round_metrics_and_identity(repo):
     add_round(repo, outcome="scope-refused", scope=1, kept=False)
     add_round(repo, coder="claude/stuck", number=2)
     add_round(repo, task="04-01-T2")
-    for name in ("claude/trial", "gemini/trial"):
+    for name in ("claude/trial", "agy/trial"):
         add_round(repo, coder=name, kept=False, run_id="trial/" + name)
     add_round(repo, code=2)
     add_round(repo, outcome="scope-refused", scope=1, kept=False, extra=["--replace"])
@@ -842,7 +843,7 @@ def test_trial_selection_and_local_consent(repo, trial_project):
         task = f"04-01-T{n}"
         preview = json.loads(tool(repo, *args[:-1], task, script=trial_project).stdout)
         assert bool(preview["selected"]) == (int.from_bytes(hashlib.sha256(task.encode()).digest(), "big") % 2 == 0)
-    assert not json.loads(tool(repo, *trial_args(primary="gemini"), "--request", script=trial_project).stdout)["selected"]
+    assert not json.loads(tool(repo, *trial_args(primary="agy"), "--request", script=trial_project).stdout)["selected"]
 
 
 @pytest.mark.parametrize("mode,cli,scope,test_exit,rounds", [
@@ -991,3 +992,25 @@ def test_trial_scope_gate_error_is_not_a_refusal(repo,trial_project,status):
     row,=json.loads((repo/reply["result"]).read_text())["rounds"]
     assert (row["scope_exit"],row["test_exit"],row["outcome"]) == (status,"not run","scope-error")
     tool(repo,"trial","--phase-dir",PHASE,"--import-result",reply["result"],script=trial_project)
+
+
+def test_agy_stamps_new_work_and_preserves_historical_credit(repo):
+    commit(repo, "historical", "Coded-By: gemini/old")
+    assert json.loads(tool(repo, "who", "--json").stdout)[0]["coder"] == "gemini/old"
+    tool(repo, "check", "--all")
+    tool(repo, "stamp", "--tool", "gemini", "--model", "old", code=2)
+    result = tool(repo, "stamp", "--tool", "agy", "--model", "gemini-4-neon-high", "--cli-version", "1.5.29")
+    assert result.stdout.strip() == "Coded-By: agy/gemini-4-neon-high; cli=1.5.29"
+
+
+def test_retired_round_is_readable_but_cannot_be_written(repo, local_tool):
+    commit(repo, "base", GOOD)
+    (repo / PHASE).mkdir(parents=True)
+    add_round(repo, coder="agy/current")
+    ledger = repo / PHASE / "coders-rounds.jsonl"
+    ledger.write_text(ledger.read_text().replace("agy/current", "gemini/old"))
+    assert "gemini/old" in tool(repo, "report", "--json").stdout
+    add_round(repo, coder="gemini/old", number=2, code=2)
+    add_round(repo, coder="agy/current", number=2)
+    configure(local_tool, tools=["agy"])
+    assert "unknown tool" in tool(repo, "report", "--json", code=2, script=local_tool).stderr

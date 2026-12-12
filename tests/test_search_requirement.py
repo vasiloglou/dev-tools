@@ -190,12 +190,12 @@ def test_every_documented_coder_receives_the_checked_bytes(repo, tmp_path, monke
 import hashlib, sys
 from pathlib import Path
 name = Path(sys.argv[0]).name
-raw = (sys.argv[sys.argv.index('-p')+1].encode() if name in ('gemini', 'kimi')
+raw = (sys.argv[sys.argv.index('-p')+1].encode() if name in ('agy', 'kimi')
        else sys.stdin.buffer.read())
 Path('coder-started').touch()
 print('coder-received:', hashlib.sha256(raw).hexdigest())
 """
-    coders = ("codex", "gemini", "claude", "qwen", "kimi")
+    coders = ("codex", "agy", "claude", "qwen", "kimi")
     for name in coders:
         path = executable / name
         path.write_text(standin)
@@ -209,6 +209,9 @@ print('coder-received:', hashlib.sha256(raw).hexdigest())
                             .replace('"$model"', "fixture-model")) for cmd in commands]
     assert sorted(argv[argv.index("--run") + 1] for argv in commands) == sorted((*coders, "codex", "claude"))
     for argv in commands:
+        if argv[argv.index("--run") + 1] == "agy":
+            assert "--model" in argv and "--disable-slash-commands" in argv
+            assert "--approval-mode" not in argv and "--dangerously-skip-permissions" not in argv
         prompt = repo / argv[0]
         prompt.write_text("Use the receipt.\n\nKeep both trailing newlines.\n\n")
         marker = repo / "coder-started"

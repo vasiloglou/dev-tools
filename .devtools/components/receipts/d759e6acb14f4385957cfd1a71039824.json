@@ -1,0 +1,88 @@
+{
+  "query": "component uses runs",
+  "time": "2026-12-11T23:03:32.623523+00:00",
+  "head": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.resolve_source",
+        "devtools.sync.squeeze",
+        "devtools.sync.walk_project",
+        "devtools.sync.related"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.facts",
+        "skills.components.scripts.components_index.settings_error",
+        "skills.components.scripts.components_index.module_graph",
+        "skills.components.scripts.components_index.run_graph",
+        "skills.components.scripts.components_index.components_text"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.settings_error",
+        "skills.components.scripts.rules_check.used_pair",
+        "skills.components.scripts.rules_check.Problem",
+        "skills.components.scripts.rules_check.run",
+        "skills.components.scripts.rules_check.base_rules"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_order",
+        "skills.phase.process-phase.scripts.phase_tool.load_settings",
+        "skills.phase.process-phase.scripts.phase_tool.git",
+        "skills.phase.process-phase.scripts.phase_tool.ontology_call",
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_reuse"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    }
+  ],
+  "version": 1,
+  "id": "d759e6acb14f4385957cfd1a71039824"
+}

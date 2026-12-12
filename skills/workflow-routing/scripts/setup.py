@@ -221,6 +221,10 @@ def runtime_settings(root, skill_root, artifact, workflow):
         phase_script = inside(artifact, skill_root / "scripts/phase_tool.py")
         settings, source = read_runtime_settings(root, phase_script)
         sources.append(source)
+        # A synced phase reader matches changed rule paths literally against
+        # process_skill. A missing, aliased or absolute path silently skips them.
+        if artifact == root and settings["process_skill"] != skill_root.relative_to(root).as_posix():
+            raise Conflict(f"process_skill in {source} must match the synced process-phase directory")
         for key in PHASE_DELIVERY_PATHS:
             value = settings[key]
             paths = value if isinstance(value, list) else [value]

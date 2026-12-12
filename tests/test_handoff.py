@@ -796,7 +796,8 @@ def test_write_sizes_the_ignored_files_once(repo, monkeypatch):
 
 
 def test_a_note_for_a_reader_without_the_skills_says_what_to_do_on_arrival(repo):
-    path = handoff.write_note(repo, base="base", sender="claude", to="gemini", machine="new")
+    assert "agy" in handoff.RECEIVERS and "gemini" not in handoff.RECEIVERS
+    path = handoff.write_note(repo, base="base", sender="claude", to="agy", machine="new")
     text = path.read_text()
     assert "Without the dev-takeover skill:" in text and "approves nothing" in text
     same = handoff.write_note(repo, base="base", sender="claude", to="claude", machine="same").read_text()

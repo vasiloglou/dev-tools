@@ -1,0 +1,65 @@
+{
+  "base": "ad99069d6d226e06f41f15a4bf46ddcc12d1867c",
+  "base_commit": "ad99069d6d226e06f41f15a4bf46ddcc12d1867c",
+  "claims": [],
+  "created": "2026-12-11T23:37:01.207789+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "dacd442e7586376aed4fc369c17ba6d1b98f0100870aded3a6a1184e10101505"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/README.md",
+      "sha256": "55a469b0ba2b5ad0b492ae6be33c8d0279b06eb774cbeaf3ceeacad637478440"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/dependent/events.json",
+      "sha256": "6105d68319d7fd7bf5455cd259a08bf3efaad37b92416b3c7e37dc334c8eb077"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/dependent/manifest.json",
+      "sha256": "820b877c3569179cbd264ec7e3ba59cbee9cf3b853afd6e0cdfcd62f73028c29"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/independent/events.json",
+      "sha256": "9eba4fb6b19d883cb1229d1300c2bdbce500db3825a0349f564313e294826a3e"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/independent/manifest.json",
+      "sha256": "f0b69340634d33ae03092c1e522d45e69bf94b43513e59451323dccdca0b7bb2"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/latest/events.json",
+      "sha256": "49a5f1b57f20743fc34f521da223448b757e6dc3a707a0654344c8df65627518"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/latest/manifest.json",
+      "sha256": "c3fbb5362b130950bccdfb13922b353dc91e6d319c4cd7b429703407d26e1872"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/output/v1.json",
+      "sha256": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/output/v2.json",
+      "sha256": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252"
+    },
+    {
+      "path": "tests/test_dependency_routing.py",
+      "sha256": "df37ff8f50be4c97ccf5660ba949804b015aa8ef551ea278dd02b161e9b1326e"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-1-spec.md",
+      "sha256": "4a430506acf595ce9c1463eaf10aa467b4c056052ca6fc78c914a77fcbbcd75a"
+    }
+  ],
+  "head": "ad99069d6d226e06f41f15a4bf46ddcc12d1867c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute the R1 contract, with a legal untested input for any fitted implementation. Identify consequential defects only, give concise concrete reproductions. Limit to 350 words.",
+  "subject": "phase",
+  "version": 1
+}

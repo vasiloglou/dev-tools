@@ -416,3 +416,39 @@ def test_pr135_double_quoted_branches(project, install):
     commit(project, "register secondary")
     git(project, "switch", "-qc", "other")
     decision(guard(project, "codex"), "approval")
+
+
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+@pytest.mark.parametrize("update", ["note", "comment", "advance", "registration"])
+def test_approval_survives_metadata_but_never_rebinds_a_changed_plan(project, install, harness, update):
+    args, _ = install("phase", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    roadmap_gate(project, True)
+    state = project / PLANNING / "STATE.md"
+    road = project / PLANNING / "ROADMAP.md"
+    plan = project / PLANNING / "phases/01-fixture/01-01-PLAN.md"
+    approved = plan.read_bytes()
+    plan.write_text("Changed plan\n")
+    commit(project, "change the plan after approval")
+    decision(guard(project, harness), "approval")
+    if update == "note":
+        state.write_text(state.read_text() + "\nProgress note\n")
+    elif update == "comment":
+        state.write_text(state.read_text().replace("plan_approved", "plan_approved # progress"))
+    elif update == "advance":
+        for path in (state, road):
+            path.write_text(path.read_text().replace("plan_approved", "implemented"))
+    else:
+        state.write_text(state.read_text().replace("phase_branch:", 'registered_branches: {"01":["other"]}\nphase_branch:'))
+    commit(project, "update state without approving a new plan")
+    decision(guard(project, harness), "approval")
+    plan.write_bytes(approved)
+    commit(project, "restore the approved plan")
+    decision(guard(project, harness))
+    for status in ("context_approved", "plan_approved"):
+        for path in (state, road):
+            path.write_text(path.read_text().replace("implemented", status).replace("plan_approved", status)
+                            .replace("context_approved", status))
+        plan.write_text("New plan\n")
+        commit(project, f"record {status}")
+    decision(guard(project, harness))

@@ -103,7 +103,7 @@ def phase_number(value):
     return ""
 
 
-def roadmap_facts(root, planning, read=bounded_file):
+def roadmap_facts(root, planning, read=bounded_file, *, check_branch=True):
     # STATE.md owns the phase. Confirm it against the corresponding roadmap
     # block so a partial update or differently scoped state stays unknown.
     state = frontmatter(read(root, planning / "STATE.md").decode(),
@@ -122,7 +122,7 @@ def roadmap_facts(root, planning, read=bounded_file):
     if len(matches) != 1 or len(matches[0]) != 1 or matches[0][0].strip("`") != status:
         return UNKNOWN
     primary = state.get("phase_branch")
-    if primary:
+    if primary and check_branch:
         try:
             branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
         except subprocess.CalledProcessError as error:
@@ -255,6 +255,42 @@ def commit_file(root, revision, path):
     return git(root, "cat-file", "blob", object_id)
 
 
+def plan_approval_revision(root, planning, head, phase):
+    """Find the start of the current approval, ignoring metadata and later lifecycle updates."""
+    path = planning / "STATE.md"
+    # Limit history reads on the synchronous hook. Never use a truncated
+    # history as evidence that a plan was approved at its oldest revision.
+    history = git(root, "log", "--first-parent", "--diff-merges=first-parent", "--root",
+                  "--format=%H", "--no-patch", "--max-count=17", "--no-textconv", "-G", "^(current_phase|phase_status):",
+                  head, "--", f":(literal){path.as_posix()}").decode().splitlines()
+    approval = None
+    for index, revision in enumerate(history):
+        if index == 16:
+            return None
+        fields = frontmatter(commit_file(root, revision, path).decode(), {"current_phase", "phase_status"})
+        if phase_number(fields.get("current_phase", "")) != phase:
+            break
+        status = fields.get("phase_status")
+        if status == "plan_approved":
+            approval = revision
+        elif approval or status not in {"implemented", "verified", "complete"}:
+            break
+    else:
+        if git(root, "rev-parse", "--is-shallow-repository").strip() == b"true":
+            return None
+    if not approval:
+        return None
+
+    def at_approval(checkout, relative):
+        return commit_file(checkout, approval, relative)
+
+    # The current branch was checked at HEAD. A secondary branch may have
+    # been registered after the plan was approved on the primary branch.
+    if roadmap_facts(root, planning, at_approval, check_branch=False) != (phase, "plan_approved"):
+        return None
+    return approval
+
+
 def roadmap_gate(root, planning, head):
     """Bind a roadmap plan gate to the status revision, branch and plan bytes."""
     def committed(checkout, path):
@@ -278,8 +314,11 @@ def roadmap_gate(root, planning, head):
         # roadmap_facts already checked primary and registered branches.
         if not state.get("phase_branch"):
             return message, planning_files, phase
-        approval = git(root, "log", "-1", "--format=%H", head, "--",
-                       f":(literal){state_path.as_posix()}").decode().strip()
+        approval = plan_approval_revision(root, planning, head, phase)
+        if not approval:
+            return message, planning_files, phase
+        state_revision = git(root, "log", "-1", "--format=%H", head, "--",
+                             f":(literal){state_path.as_posix()}").decode().strip()
         # Check the entire plan inventory, including ignored and untracked additions.
         paths = {path.relative_to(root)
                  for path in (root / phase_dir).glob(f"{phase}-*/{phase}-[0-9][0-9]-PLAN.md")}
@@ -290,7 +329,7 @@ def roadmap_gate(root, planning, head):
                   and path.parent.name.startswith(f"{phase}-") and plan_name.fullmatch(path.name)}
         if (not paths or len({path.parent for path in paths}) != 1 or paths != locked
                 or any(bounded_file(root, path) != committed(root, path) for path in (state_path, roadmap_path))
-                or committed(root, roadmap_path) != commit_file(root, approval, roadmap_path)
+                or committed(root, roadmap_path) != commit_file(root, state_revision, roadmap_path)
                 or any(bounded_file(root, path) != committed(root, path)
                        or committed(root, path) != commit_file(root, approval, path) for path in paths)):
             return message, planning_files, phase

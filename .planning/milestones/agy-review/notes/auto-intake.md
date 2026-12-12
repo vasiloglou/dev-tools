@@ -1,0 +1,3 @@
+# agy-review · 2026-12-11
+
+The owner requested an agy migration everywhere in dev-tools, selected “both” for the fast lane and the separate evidence milestone with auto=true, and explicitly authorized Neon High via agy for frozen packets and local commits on this branch. The owner's limits were “Yes, existing subscription only, up to 3 rounds per artifact, local commits, no push”. Keep optional agents, paid calls, other reviewers, live panel qualification, publication and release tags off. The independent CLI dispatch uses the unmodified dvtm 0.1.91 brief and packet checks with the owner-selected transport. The release does not yet offer agy as a built-in reviewer.

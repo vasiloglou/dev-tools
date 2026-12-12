@@ -1,0 +1,766 @@
+diff --git a/tests/fixtures/dependency_routing/README.md b/tests/fixtures/dependency_routing/README.md
+new file mode 100644
+index 00000000..2612858f
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/README.md
+@@ -0,0 +1,47 @@
++# Revision delivery replay fixtures
++
++Each case has a driver-supplied `manifest.json` and an ordered `events.json`
++array. Both are UTF-8 JSON with unique object keys. Shared artifact files are
++UTF-8 JSON too. Paths use forward slashes and are relative to this fixture
++directory. Reads must resolve to regular files inside it.
++
++The manifest has three fields.
++
++- `contracts` maps names to a `producer`, an `initial` publication ID and a
++  list of `consumers`. Each consumer needs a required use on that contract.
++- `expected` lists required observations in scenario order. Each row is
++  `[id, kind, contract, actor]` with a unique ID. The order declares the
++  publication chain and the order in which to report gaps.
++- `files` maps each required publication ID to its artifact. Digests cover
++  every byte, including the trailing newline.
++
++Every event has `seq`, `id`, `kind`, `contract`, `actor` and `revision`.
++Sequence numbers are strictly increasing positive integers. The revision is a
++lowercase SHA-256 hex digest. Each kind has the following additional fields.
++
++| Kind | Additional fields and identity |
++| --- | --- |
++| `publish` | The producer publishes. Successors add `previous` for the immediately preceding publication in the manifest. |
++| `send` | The actor is `driver`. `recipient` is an assigned consumer and `publication` names the published bytes. |
++| `receive` | The actor is the `recipient`. `send` links to the driver's send for that recipient and `publication`. |
++| `verify` | The consumer names a `publication` and verifies its bytes. Direct reads can omit delivery observations. |
++| `use` | The consumer links to its own `verify`. |
++| `edit` | The consumer links to its own `use`. |
++
++An observed link must point backward and agree on the required kind, contract
++and applicable actor. Links also agree on the revision, except for
++`previous`, which names a predecessor. A missing link must name an earlier
++manifest row with the required kind, contract and applicable actor. Exact
++publish, send and receive retries can repeat only with a new sequence number.
++
++The scorer uses the current publication at each use or edit. A gap in a
++contract's publication history suspends comparisons for that contract.
++Missing observations appear once in manifest order after any stale verdicts.
++Invalid input returns a single diagnostic. Verdicts look like
++`stale-use:u1:6`, `stale-edit:e1:7`, `incomplete:v1:-` and `invalid:p1:1`.
++File-level failures use `invalid:-:-`.
++
++All cases share the same two artifact revisions. `dependent` changes
++`label` to `name` between verification and an edit. `latest` uses the
++updated revision for its edit. In `independent`, the change belongs to a
++separate contract with no assigned consumers.
+diff --git a/tests/fixtures/dependency_routing/dependent/events.json b/tests/fixtures/dependency_routing/dependent/events.json
+new file mode 100644
+index 00000000..8c9e0e2c
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/dependent/events.json
+@@ -0,0 +1,12 @@
++[
++  {"seq": 1, "id": "p1", "kind": "publish", "contract": "output", "actor": "writer", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f"},
++  {"seq": 2, "id": "s1", "kind": "send", "contract": "output", "actor": "driver", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "recipient": "reader", "publication": "p1"},
++  {"seq": 3, "id": "r1", "kind": "receive", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "recipient": "reader", "publication": "p1", "send": "s1"},
++  {"seq": 4, "id": "v1", "kind": "verify", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "publication": "p1"},
++  {"seq": 5, "id": "u1", "kind": "use", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "verify": "v1"},
++  {"seq": 6, "id": "p2", "kind": "publish", "contract": "output", "actor": "writer", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "previous": "p1"},
++  {"seq": 7, "id": "e1", "kind": "edit", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "use": "u1"},
++  {"seq": 8, "id": "v2", "kind": "verify", "contract": "output", "actor": "reader", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "publication": "p2"},
++  {"seq": 9, "id": "u2", "kind": "use", "contract": "output", "actor": "reader", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "verify": "v2"},
++  {"seq": 10, "id": "e2", "kind": "edit", "contract": "output", "actor": "reader", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "use": "u2"}
++]
+diff --git a/tests/fixtures/dependency_routing/dependent/manifest.json b/tests/fixtures/dependency_routing/dependent/manifest.json
+new file mode 100644
+index 00000000..a921b284
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/dependent/manifest.json
+@@ -0,0 +1,18 @@
++{
++  "contracts": {
++    "output": {"producer": "writer", "initial": "p1", "consumers": ["reader"]}
++  },
++  "expected": [
++    ["p1", "publish", "output", "writer"],
++    ["s1", "send", "output", "driver"],
++    ["r1", "receive", "output", "reader"],
++    ["v1", "verify", "output", "reader"],
++    ["u1", "use", "output", "reader"],
++    ["p2", "publish", "output", "writer"],
++    ["e1", "edit", "output", "reader"],
++    ["v2", "verify", "output", "reader"],
++    ["u2", "use", "output", "reader"],
++    ["e2", "edit", "output", "reader"]
++  ],
++  "files": {"p1": "output/v1.json", "p2": "output/v2.json"}
++}
+diff --git a/tests/fixtures/dependency_routing/independent/events.json b/tests/fixtures/dependency_routing/independent/events.json
+new file mode 100644
+index 00000000..e1524e5d
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/independent/events.json
+@@ -0,0 +1,8 @@
++[
++  {"seq": 1, "id": "p1", "kind": "publish", "contract": "output", "actor": "writer", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f"},
++  {"seq": 2, "id": "m1", "kind": "publish", "contract": "metadata", "actor": "writer", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f"},
++  {"seq": 4, "id": "v1", "kind": "verify", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "publication": "p1"},
++  {"seq": 5, "id": "u1", "kind": "use", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "verify": "v1"},
++  {"seq": 6, "id": "p2", "kind": "publish", "contract": "metadata", "actor": "writer", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "previous": "m1"},
++  {"seq": 7, "id": "e1", "kind": "edit", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "use": "u1"}
++]
+diff --git a/tests/fixtures/dependency_routing/independent/manifest.json b/tests/fixtures/dependency_routing/independent/manifest.json
+new file mode 100644
+index 00000000..181def70
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/independent/manifest.json
+@@ -0,0 +1,15 @@
++{
++  "contracts": {
++    "output": {"producer": "writer", "initial": "p1", "consumers": ["reader"]},
++    "metadata": {"producer": "writer", "initial": "m1", "consumers": []}
++  },
++  "expected": [
++    ["p1", "publish", "output", "writer"],
++    ["m1", "publish", "metadata", "writer"],
++    ["v1", "verify", "output", "reader"],
++    ["u1", "use", "output", "reader"],
++    ["p2", "publish", "metadata", "writer"],
++    ["e1", "edit", "output", "reader"]
++  ],
++  "files": {"p1": "output/v1.json", "p2": "output/v2.json", "m1": "output/v1.json"}
++}
+diff --git a/tests/fixtures/dependency_routing/latest/events.json b/tests/fixtures/dependency_routing/latest/events.json
+new file mode 100644
+index 00000000..885b6911
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/latest/events.json
+@@ -0,0 +1,11 @@
++[
++  {"seq": 1, "id": "p1", "kind": "publish", "contract": "output", "actor": "writer", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f"},
++  {"seq": 2, "id": "s1", "kind": "send", "contract": "output", "actor": "driver", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "recipient": "reader", "publication": "p1"},
++  {"seq": 3, "id": "r1", "kind": "receive", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "recipient": "reader", "publication": "p1", "send": "s1"},
++  {"seq": 4, "id": "v1", "kind": "verify", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "publication": "p1"},
++  {"seq": 5, "id": "u1", "kind": "use", "contract": "output", "actor": "reader", "revision": "ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f", "verify": "v1"},
++  {"seq": 6, "id": "p2", "kind": "publish", "contract": "output", "actor": "writer", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "previous": "p1"},
++  {"seq": 8, "id": "v2", "kind": "verify", "contract": "output", "actor": "reader", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "publication": "p2"},
++  {"seq": 9, "id": "u2", "kind": "use", "contract": "output", "actor": "reader", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "verify": "v2"},
++  {"seq": 10, "id": "e2", "kind": "edit", "contract": "output", "actor": "reader", "revision": "a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252", "use": "u2"}
++]
+diff --git a/tests/fixtures/dependency_routing/latest/manifest.json b/tests/fixtures/dependency_routing/latest/manifest.json
+new file mode 100644
+index 00000000..6c6a80b9
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/latest/manifest.json
+@@ -0,0 +1,17 @@
++{
++  "contracts": {
++    "output": {"producer": "writer", "initial": "p1", "consumers": ["reader"]}
++  },
++  "expected": [
++    ["p1", "publish", "output", "writer"],
++    ["s1", "send", "output", "driver"],
++    ["r1", "receive", "output", "reader"],
++    ["v1", "verify", "output", "reader"],
++    ["u1", "use", "output", "reader"],
++    ["p2", "publish", "output", "writer"],
++    ["v2", "verify", "output", "reader"],
++    ["u2", "use", "output", "reader"],
++    ["e2", "edit", "output", "reader"]
++  ],
++  "files": {"p1": "output/v1.json", "p2": "output/v2.json"}
++}
+diff --git a/tests/fixtures/dependency_routing/output/v1.json b/tests/fixtures/dependency_routing/output/v1.json
+new file mode 100644
+index 00000000..01b5a761
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/output/v1.json
+@@ -0,0 +1 @@
++{"label":"x"}
+diff --git a/tests/fixtures/dependency_routing/output/v2.json b/tests/fixtures/dependency_routing/output/v2.json
+new file mode 100644
+index 00000000..e4f0ea54
+--- /dev/null
++++ b/tests/fixtures/dependency_routing/output/v2.json
+@@ -0,0 +1 @@
++{"name":"x"}
+diff --git a/tests/test_dependency_routing.py b/tests/test_dependency_routing.py
+new file mode 100644
+index 00000000..1dd8e1fb
+--- /dev/null
++++ b/tests/test_dependency_routing.py
+@@ -0,0 +1,576 @@
++"""Replay synthetic revision delivery against a driver-supplied manifest."""
++
++import json
++import re
++import shutil
++from hashlib import sha256
++from pathlib import Path, PureWindowsPath
++
++import pytest
++
++
++FIXTURES = Path(__file__).parent / "fixtures" / "dependency_routing"
++COMMON_FIELDS = {"seq", "id", "kind", "contract", "actor", "revision"}
++KIND_FIELDS = {
++    "publish": set(),
++    "send": {"recipient", "publication"},
++    "receive": {"recipient", "publication", "send"},
++    "verify": {"publication"},
++    "use": {"verify"},
++    "edit": {"use"},
++}
++RETRY_KINDS = {"publish", "send", "receive"}
++SHA256 = re.compile(r"[0-9a-f]{64}")
++
++
++def require(condition):
++    if not condition:
++        raise ValueError("invalid replay input")
++
++
++def name(value):
++    return isinstance(value, str) and bool(value)
++
++
++def relative_path(value):
++    require(name(value) and "\\" not in value and not PureWindowsPath(value).drive)
++    path = Path(value)
++    require(not path.is_absolute() and ".." not in path.parts)
++    return path
++
++
++def read_fixture_file(root, filename):
++    path = (root / relative_path(filename)).resolve(strict=True)
++    require(path.is_relative_to(root) and path.is_file())
++    return path.read_bytes()
++
++
++def parse_json(raw):
++    def unique_object(pairs):
++        result = {}
++        for key, value in pairs:
++            require(key not in result)
++            result[key] = value
++        return result
++
++    def reject_constant(_):
++        raise ValueError("non-JSON constant")
++
++    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
++                      parse_constant=reject_constant)
++
++
++def manifest_index(manifest):
++    require(isinstance(manifest, dict) and manifest.keys() == {"contracts", "expected", "files"})
++    contracts, expected, files = (manifest[key] for key in ("contracts", "expected", "files"))
++    require(isinstance(contracts, dict) and isinstance(expected, list) and isinstance(files, dict))
++    for contract, assignment in contracts.items():
++        require(name(contract) and isinstance(assignment, dict)
++                and assignment.keys() == {"producer", "initial", "consumers"})
++        require(name(assignment["producer"]) and name(assignment["initial"]))
++        consumers = assignment["consumers"]
++        require(isinstance(consumers, list) and all(map(name, consumers))
++                and len(consumers) == len(set(consumers)))
++
++    index, previous, last, uses = {}, {}, {}, set()
++    for position, row in enumerate(expected):
++        require(isinstance(row, list) and len(row) == 4 and all(map(name, row)))
++        identifier, kind, contract, actor = row
++        require(identifier not in index and kind in KIND_FIELDS and contract in contracts)
++        index[identifier] = (position, kind, contract, actor)
++        if kind == "publish":
++            previous[identifier] = last.get(contract)
++            if contract not in last:
++                require(identifier == contracts[contract]["initial"])
++            last[contract] = identifier
++        if kind == "use":
++            uses.add((contract, actor))
++
++    for contract, assignment in contracts.items():
++        require(contract in last and all((contract, actor) in uses for actor in assignment["consumers"]))
++    require(files.keys() == previous.keys())
++    for path in files.values():
++        relative_path(path)
++    return index, previous
++
++
++def validate_links(row, *, assignment, index, seen, present, digests):
++    kind, contract, actor, revision = (row[key] for key in ("kind", "contract", "actor", "revision"))
++
++    def link(field, required_kind, required_actor):
++        target = row[field]
++        require(target in index)
++        position, target_kind, target_contract, target_actor = index[target]
++        require((target_kind, target_contract, target_actor) == (required_kind, contract, required_actor))
++        prior = seen.get(target)
++        if prior is None:
++            require(target not in present and position < index[row["id"]][0])
++        elif field != "previous":
++            require(prior["revision"] == revision)
++        return prior
++
++    producer, consumers = assignment["producer"], assignment["consumers"]
++    if kind == "publish":
++        require(actor == producer and digests[row["id"]] == revision)
++        if "previous" in row:
++            link("previous", "publish", producer)
++        return
++
++    if kind == "send":
++        require(actor == "driver" and row["recipient"] in consumers)
++    else:
++        require(actor in consumers)
++
++    if kind in {"send", "receive", "verify"}:
++        link("publication", "publish", producer)
++        require(digests[row["publication"]] == revision)
++    if kind == "receive":
++        require(row["recipient"] == actor)
++        send = link("send", "send", "driver")
++        if send is not None:
++            require(send["recipient"] == actor and send["publication"] == row["publication"])
++    if kind == "use":
++        link("verify", "verify", actor)
++    if kind == "edit":
++        link("use", "use", actor)
++
++
++def score_trace(events: list[dict], *, manifest: dict, artifacts: dict[str, bytes]) -> list[str]:
++    try:
++        index, previous = manifest_index(manifest)
++        require(isinstance(events, list) and isinstance(artifacts, dict)
++                and artifacts.keys() == previous.keys())
++        digests = {}
++        for identifier, raw in artifacts.items():
++            require(isinstance(raw, bytes))
++            parse_json(raw)
++            digests[identifier] = sha256(raw).hexdigest()
++    except (ValueError, RecursionError):
++        return ["invalid:-:-"]
++
++    present = {row["id"] for row in events if isinstance(row, dict) and name(row.get("id"))}
++    incomplete_contracts = {index[identifier][2] for identifier in previous.keys() - present}
++    seen, last_publication, stale = {}, {}, []
++    last_seq = 0
++    for row in events:
++        if not isinstance(row, dict):
++            return ["invalid:-:-"]
++        identifier, seq = row.get("id"), row.get("seq")
++        diagnostic_id = identifier if name(identifier) else "-"
++        diagnostic_seq = seq if type(seq) is int else "-"
++        try:
++            require(name(identifier) and type(seq) is int and seq > last_seq)
++            last_seq = seq
++            require(identifier in index)
++            position, kind, contract, actor = index[identifier]
++            require((row.get("kind"), row.get("contract"), row.get("actor")) == (kind, contract, actor))
++            extra = KIND_FIELDS[kind]
++            if previous.get(identifier) is not None:
++                extra = extra | {"previous"}
++            require(row.keys() == COMMON_FIELDS | extra and all(name(row[key]) for key in extra))
++            revision = row["revision"]
++            require(name(revision) and SHA256.fullmatch(revision))
++
++            if identifier in seen:
++                require(kind in RETRY_KINDS and row == dict(seen[identifier], seq=seq))
++                continue
++
++            if kind == "publish":
++                last = last_publication.get(contract)
++                require(last is None or index[last][0] < position)
++                require(row.get("previous") == previous[identifier])
++
++            validate_links(row, assignment=manifest["contracts"][contract], index=index,
++                           seen=seen, present=present, digests=digests)
++            seen[identifier] = row
++            if kind == "publish":
++                last_publication[contract] = identifier
++            if kind in {"use", "edit"} and contract not in incomplete_contracts:
++                current = last_publication.get(contract)
++                if current is not None and revision != seen[current]["revision"]:
++                    stale.append(f"stale-{kind}:{identifier}:{seq}")
++        except ValueError:
++            return [f"invalid:{diagnostic_id}:{diagnostic_seq}"]
++
++    return stale + [f"incomplete:{identifier}:-" for identifier in index if identifier not in seen]
++
++
++def score_fixture(root: Path, case: str) -> list[str]:
++    try:
++        root = root.resolve(strict=True)
++        require(name(case))
++        manifest = parse_json(read_fixture_file(root, f"{case}/manifest.json"))
++        events = parse_json(read_fixture_file(root, f"{case}/events.json"))
++        require(isinstance(manifest, dict) and isinstance(manifest.get("files"), dict))
++        artifacts = {
++            identifier: read_fixture_file(root, path) for identifier, path in manifest["files"].items()
++        }
++    except (OSError, ValueError, RuntimeError):
++        return ["invalid:-:-"]
++    return score_trace(events, manifest=manifest, artifacts=artifacts)
++
++
++@pytest.fixture
++def replay():
++    case = FIXTURES / "latest"
++    manifest = json.loads((case / "manifest.json").read_text(encoding="utf-8"))
++    events = json.loads((case / "events.json").read_text(encoding="utf-8"))
++    artifacts = {
++        publication: (FIXTURES / path).read_bytes()
++        for publication, path in manifest["files"].items()
++    }
++    return events, manifest, artifacts
++
++
++def score(replay):
++    events, manifest, artifacts = replay
++    return score_trace(events, manifest=manifest, artifacts=artifacts)
++
++
++def event(replay, event_id):
++    return next(row for row in replay[0] if row["id"] == event_id)
++
++
++def append_event(replay, **fields):
++    events, manifest, _ = replay
++    events.append({"seq": events[-1]["seq"] + 1, **fields})
++    manifest["expected"].append([fields[key] for key in ("id", "kind", "contract", "actor")])
++
++
++@pytest.mark.parametrize(
++    ("case", "verdict"),
++    [
++        ("independent", []),
++        ("latest", []),
++        ("dependent", ["stale-edit:e1:7"]),
++    ],
++)
++def test_fixture_outcomes(case, verdict):
++    assert score_fixture(FIXTURES, case) == verdict
++
++
++@pytest.mark.parametrize("event_id", ["p1", "s1", "r1"])
++def test_delayed_retries_leave_latest_current(replay, event_id):
++    events, _, _ = replay
++    last_edit = events.pop()
++    events.append(dict(event(replay, event_id), seq=10))
++    events.append(dict(last_edit, seq=11))
++    assert score(replay) == []
++
++
++def test_first_delivery_of_old_bytes_leaves_latest_current(replay):
++    events, manifest, _ = replay
++    send, receive = events[1:3]
++    del events[1:3]
++    events[-1:-1] = [send, receive]
++    manifest["expected"][-1:-1] = manifest["expected"][1:3]
++    del manifest["expected"][1:3]
++    for seq, row in enumerate(events, 1):
++        row["seq"] = seq
++    assert score(replay) == []
++
++
++@pytest.mark.parametrize("event_id", ["p1", "s1", "r1", "v1", "u1", "p2", "v2", "u2", "e2"])
++def test_each_required_observation_can_be_missing(replay, event_id):
++    replay[0].remove(event(replay, event_id))
++    assert score(replay) == [f"incomplete:{event_id}:-"]
++
++
++def test_send_without_verified_use_and_absent_consumer(replay):
++    events, manifest, _ = replay
++    manifest["contracts"]["output"]["consumers"].append("reader-b")
++    manifest["expected"] += [
++        ["sb", "send", "output", "driver"],
++        ["rb", "receive", "output", "reader-b"],
++        ["vb", "verify", "output", "reader-b"],
++        ["ub", "use", "output", "reader-b"],
++    ]
++    assert score(replay) == [
++        "incomplete:sb:-", "incomplete:rb:-", "incomplete:vb:-", "incomplete:ub:-"
++    ]
++    events.append(dict(event(replay, "s1"), id="sb", recipient="reader-b", seq=11))
++    assert score(replay) == ["incomplete:rb:-", "incomplete:vb:-", "incomplete:ub:-"]
++
++
++def test_stale_use_without_stale_edit(replay):
++    events, _, _ = replay
++    events[4], events[5] = dict(events[5], seq=5), dict(events[4], seq=6)
++    assert score(replay) == ["stale-use:u1:6"]
++
++
++def test_stale_use_two_stale_edits_then_repair(replay):
++    events, manifest, _ = replay
++    events[4], events[5] = dict(events[5], seq=5), dict(events[4], seq=6)
++    for event_id, seq in (("e1", 7), ("e3", 8)):
++        events.insert(seq - 1, dict(
++            event(replay, "e2"), id=event_id, seq=seq, use="u1",
++            revision=event(replay, "p1")["revision"],
++        ))
++    for row in events[8:]:
++        row["seq"] += 2
++    manifest["expected"][6:6] = [
++        ["e1", "edit", "output", "reader"], ["e3", "edit", "output", "reader"]
++    ]
++    stale = ["stale-use:u1:6", "stale-edit:e1:7", "stale-edit:e3:8"]
++    assert score(replay) == stale
++    events.remove(event(replay, "u1"))
++    events.remove(event(replay, "v1"))
++    assert score(replay) == stale[1:] + ["incomplete:v1:-", "incomplete:u1:-"]
++    event(replay, "e2")["use"] = "unlisted"
++    assert score(replay) == ["invalid:e2:12"]
++
++
++@pytest.mark.parametrize("missing", ["p1", "p2"])
++def test_missing_publication_in_history(replay, missing):
++    events, manifest, artifacts = replay
++    events[4], events[5] = dict(events[5], seq=5), dict(events[4], seq=6)
++    last_bytes = b'{"name":"last"}\n'
++    manifest["files"]["p3"] = "output/v3.json"
++    artifacts["p3"] = last_bytes
++    append_event(replay, id="p3", kind="publish", actor="writer", contract="output",
++                 previous="p2", revision=sha256(last_bytes).hexdigest())
++    assert score(replay) == ["stale-use:u1:6"]
++    events.remove(event(replay, missing))
++    assert score(replay) == [f"incomplete:{missing}:-"]
++    event(replay, "p3")["previous"] = "p1"
++    assert score(replay) == ["invalid:p3:11"]
++
++
++def test_out_of_order_publications_with_missing_middle(replay):
++    events, manifest, artifacts = replay
++    manifest["expected"].insert(1, ["p0", "publish", "output", "writer"])
++    manifest["files"]["p0"] = "output/v1.json"
++    artifacts["p0"] = artifacts["p1"]
++    manifest["expected"] = [row for row in manifest["expected"] if row[1] == "publish"]
++    manifest["contracts"]["output"]["consumers"] = []
++    p2 = dict(event(replay, "p2"), seq=1, previous="p0")
++    p1 = dict(event(replay, "p1"), seq=2)
++    events[:] = [p2, p1]
++    assert score(replay) == ["invalid:p1:2"]
++
++
++@pytest.mark.parametrize(
++    ("event_id", "changes", "verdict"),
++    [
++        ("p1", {"actor": "reader"}, "invalid:p1:1"),
++        ("p1", {"previous": "p2"}, "invalid:p1:1"),
++        ("p2", {"previous": "p2"}, "invalid:p2:6"),
++        ("p2", {"contract": "metadata"}, "invalid:p2:6"),
++        ("p1", {"revision": "F" * 64}, "invalid:p1:1"),
++        ("p1", {"revision": "a" * 63}, "invalid:p1:1"),
++        ("p1", {"seq": True}, "invalid:p1:-"),
++        ("p1", {"seq": 1.0}, "invalid:p1:-"),
++        ("p1", {"seq": 0}, "invalid:p1:0"),
++        ("s1", {"seq": 1}, "invalid:s1:1"),
++        ("v1", {"seq": 2}, "invalid:v1:2"),
++        ("u1", {"kind": "approval"}, "invalid:u1:5"),
++        ("u1", {"kind": "edit", "use": "u2"}, "invalid:u1:5"),
++        ("u1", {"ruling": "approved"}, "invalid:u1:5"),
++        ("u1", {"verify": "absent"}, "invalid:u1:5"),
++        ("u1", {"verify": "p1"}, "invalid:u1:5"),
++        ("u1", {"verify": "v2"}, "invalid:u1:5"),
++        ("u1", {"verify": []}, "invalid:u1:5"),
++        ("s1", {"recipient": "stranger"}, "invalid:s1:2"),
++        ("r1", {"publication": "p2"}, "invalid:r1:3"),
++        ("v1", {"publication": "p2"}, "invalid:v1:4"),
++        ("v2", {"revision": "0" * 64}, "invalid:v2:8"),
++        ("u1", {"revision": "0" * 64}, "invalid:u1:5"),
++        ("e2", {"use": "u1"}, "invalid:e2:10"),
++        ("e2", {"id": "unlisted"}, "invalid:unlisted:10"),
++        ("u1", {"id": ""}, "invalid:-:5"),
++    ],
++)
++def test_rejects_malformed_event_identity_or_link(replay, event_id, changes, verdict):
++    row = event(replay, event_id)
++    original = row.copy()
++    row.update(changes)
++    assert score(replay) == [verdict]
++    row.clear()
++    row.update(original)
++    assert score(replay) == []
++
++
++def test_rejects_wrong_expected_kind_even_with_valid_event_fields(replay):
++    row = event(replay, "e2")
++    row["kind"] = "use"
++    row["verify"] = row.pop("use")
++    assert score(replay) == ["invalid:e2:10"]
++
++
++@pytest.mark.parametrize("event_id", ["p1", "s1", "r1", "v1"])
++def test_rejects_id_reuse_except_identical_delivery_or_publication(replay, event_id):
++    fields = event(replay, event_id)
++    retry = dict(fields, seq=11)
++    if event_id != "v1":
++        retry["revision"] = "0" * 64
++    replay[0].append(retry)
++    assert score(replay) == [f"invalid:{event_id}:11"]
++
++
++@pytest.mark.parametrize(("event_id", "actor", "verdict"), [
++    ("s1", "writer", "invalid:s1:2"), ("p1", "reader", "invalid:p1:1")
++])
++def test_rejects_forged_actor_even_when_manifest_agrees(replay, event_id, actor, verdict):
++    event(replay, event_id)["actor"] = actor
++    next(row for row in replay[1]["expected"] if row[0] == event_id)[3] = actor
++    assert score(replay) == [verdict]
++
++
++def test_rejects_cross_recipient_receipt_even_when_both_are_assigned(replay):
++    _, manifest, _ = replay
++    manifest["contracts"]["output"]["consumers"].append("reader-b")
++    append_event(replay, id="ub", kind="use", actor="reader-b", contract="output",
++                 verify="v1", revision=event(replay, "v1")["revision"])
++    event(replay, "r1")["recipient"] = "reader-b"
++    assert score(replay) == ["invalid:r1:3"]
++    event(replay, "r1").update(actor="reader-b", recipient="reader-b")
++    manifest["expected"][2][3] = "reader-b"
++    assert score(replay) == ["invalid:r1:3"]
++
++
++def test_rejects_receipt_for_different_publication_with_same_bytes(replay):
++    events, _, artifacts = replay
++    artifacts["p2"] = artifacts["p1"]
++    revision = event(replay, "p1")["revision"]
++    for identifier in ("p2", "v2", "u2", "e2"):
++        event(replay, identifier)["revision"] = revision
++    p2 = event(replay, "p2")
++    events.remove(p2)
++    events.insert(2, p2)
++    for seq, row in enumerate(events, 1):
++        row["seq"] = seq
++    assert score(replay) == []
++    event(replay, "r1")["publication"] = "p2"
++    assert score(replay) == ["invalid:r1:4"]
++
++
++def test_rejects_cross_contract_publication_link_even_when_absent(replay):
++    events, manifest, artifacts = replay
++    manifest["contracts"]["metadata"] = {"producer": "writer", "initial": "m1", "consumers": []}
++    manifest["files"]["m1"] = manifest["files"]["p1"]
++    manifest["expected"].insert(1, ["m1", "publish", "metadata", "writer"])
++    artifacts["m1"] = artifacts["p1"]
++    metadata = dict(event(replay, "p1"), id="m1", contract="metadata", seq=2)
++    for row in events[1:]:
++        row["seq"] += 1
++    events.insert(1, metadata)
++    event(replay, "v1")["publication"] = "m1"
++    assert score(replay) == ["invalid:v1:5"]
++    events.remove(metadata)
++    assert score(replay) == ["invalid:v1:5"]
++
++
++def test_verification_checks_bytes_when_publication_observation_is_missing(replay):
++    replay[0].remove(event(replay, "p2"))
++    event(replay, "v2")["revision"] = event(replay, "p1")["revision"]
++    assert score(replay) == ["invalid:v2:8"]
++
++
++def test_revision_spelling_is_checked_even_with_a_missing_link(replay):
++    replay[0].remove(event(replay, "v1"))
++    event(replay, "u1")["revision"] = event(replay, "p1")["revision"].upper()
++    assert score(replay) == ["invalid:u1:5"]
++
++
++@pytest.mark.parametrize("missing", [False, True])
++@pytest.mark.parametrize("target", ["r1", "v1", "v2"])
++def test_rejects_wrong_kind_consumer_or_order_of_references(replay, target, missing):
++    events, manifest, _ = replay
++    if target == "v1":
++        manifest["contracts"]["output"]["consumers"].append("reader-b")
++        manifest["expected"][3][3] = "reader-b"
++        manifest["expected"].append(["ub", "use", "output", "reader-b"])
++        event(replay, "v1")["actor"] = "reader-b"
++    if missing:
++        events.remove(event(replay, target))
++    event(replay, "u1")["verify"] = target
++    assert score(replay) == ["invalid:u1:5"]
++
++
++def test_rejects_future_event_even_if_earlier_in_manifest(replay):
++    events, _, _ = replay
++    events[3], events[4] = dict(events[4], seq=4), dict(events[3], seq=5)
++    assert score(replay) == ["invalid:u1:4"]
++
++
++def test_rejects_bad_manifest_or_trace_shape(replay):
++    events, manifest, artifacts = replay
++    bad_manifests = [
++        dict(manifest, ruling="approved"),
++        dict(manifest, expected=manifest["expected"] + [manifest["expected"][0]]),
++        dict(manifest, expected=[row for row in manifest["expected"] if row[1] != "use"]),
++        dict(manifest, files={}),
++        dict(manifest, contracts={"output": dict(manifest["contracts"]["output"], initial="p2")}),
++    ]
++    for bad in bad_manifests:
++        assert score_trace(events, manifest=bad, artifacts=artifacts) == ["invalid:-:-"]
++    assert score_trace({}, manifest=manifest, artifacts=artifacts) == ["invalid:-:-"]
++    assert score_trace([False], manifest=manifest, artifacts=artifacts) == ["invalid:-:-"]
++
++
++@pytest.fixture
++def fixture_copy(tmp_path):
++    return shutil.copytree(FIXTURES, tmp_path / "fixtures")
++
++
++@pytest.mark.parametrize(
++    ("path", "replacement", "verdict"),
++    [
++        ("latest/events.json", b"[", "invalid:-:-"),
++        ("latest/events.json", b'[{"id":"x","id":"y"}]', "invalid:-:-"),
++        ("latest/events.json", b"[NaN]", "invalid:-:-"),
++        ("latest/manifest.json", b'{"invalid":"\xff"}', "invalid:-:-"),
++        ("latest/manifest.json", b'{"contracts":{"output":1,"output":2}}', "invalid:-:-"),
++        ("output/v1.json", b'{"label":', "invalid:-:-"),
++        ("output/v1.json", b'{"label":"x","label":"x"}', "invalid:-:-"),
++        ("output/v1.json", b'{"label":"\xff"}\n', "invalid:-:-"),
++        ("output/v1.json", b'{"label":NaN}\n', "invalid:-:-"),
++        ("output/v1.json", b'{"label":"y"}\n', "invalid:p1:1"),
++        ("output/v1.json", b'{"label":"x"}', "invalid:p1:1"),
++    ],
++)
++def test_rejects_bad_json_or_changed_bytes(fixture_copy, path, replacement, verdict):
++    path = fixture_copy / path
++    original = path.read_bytes()
++    path.write_bytes(replacement)
++    assert score_fixture(fixture_copy, "latest") == [verdict]
++    path.write_bytes(original)
++    assert score_fixture(fixture_copy, "latest") == []
++
++
++@pytest.mark.parametrize(
++    "path", ["missing.json", "output", "absolute", "C:/output/v1.json",
++             "output/../output/v1.json", "output\\v1.json", "escape.json"]
++)
++def test_rejects_missing_nonregular_and_escaping_artifact_paths(fixture_copy, path, monkeypatch):
++    outside = fixture_copy.parent / "outside.json"
++    outside.write_bytes((fixture_copy / "output/v1.json").read_bytes())
++    (fixture_copy / "escape.json").symlink_to(outside)
++    manifest_path = fixture_copy / "latest/manifest.json"
++    original = manifest_path.read_bytes()
++    manifest = json.loads(original)
++    manifest["files"]["p1"] = str(fixture_copy / "output/v1.json") if path == "absolute" else path
++    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
++    read_bytes = Path.read_bytes
++
++    def reject_directory_read(candidate):
++        if candidate == fixture_copy / "output":
++            pytest.fail("attempted to read a nonregular file")
++        return read_bytes(candidate)
++
++    monkeypatch.setattr(Path, "read_bytes", reject_directory_read)
++    assert score_fixture(fixture_copy, "latest") == ["invalid:-:-"]
++    manifest_path.write_bytes(original)
++    assert score_fixture(fixture_copy, "latest") == []
++
++
++def test_rejects_escaped_case_and_manifest_symlink(fixture_copy):
++    assert score_fixture(fixture_copy, "latest/../latest") == ["invalid:-:-"]
++    path = fixture_copy / "latest/manifest.json"
++    outside = fixture_copy.parent / "manifest.json"
++    path.rename(outside)
++    path.symlink_to(outside)
++    assert score_fixture(fixture_copy, "latest") == ["invalid:-:-"]
++    path.unlink()
++    outside.rename(path)
++    assert score_fixture(fixture_copy, "latest") == []

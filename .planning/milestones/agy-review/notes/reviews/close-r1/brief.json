@@ -1,0 +1,53 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T23:55:25.641530+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/agy-review/notes/agy-review-plan.md",
+      "sha256": "600071c7a772c94970b92c5f4d1cff187d8ee2dd71ac3b876683898a1bf53d5c"
+    },
+    {
+      "path": ".planning/milestones/agy-review/001-plan.md",
+      "sha256": "a49c2a4cefc8e3629f6e84d4d79fad7dce79e51d1a089771595d2f4966f0904c"
+    },
+    {
+      "path": ".planning/milestones/agy-review/002-phase-1.md",
+      "sha256": "81e8089eab214b4329337bc41187b0a226ffa0748fff9dc3f011f9b093f3e071"
+    },
+    {
+      "path": ".planning/milestones/agy-review/notes/phase-1/close-excerpts.md",
+      "sha256": "0a0c93c689dce782a89c356bffb402506abf6209620ecc98e67c6c1365028af3"
+    },
+    {
+      "path": ".planning/milestones/agy-review/notes/phase-1/stream-amendment.md",
+      "sha256": "2133abd8feb756b10768876584533eb9a6e338659525562e2d186b8b42dd801b"
+    },
+    {
+      "path": ".planning/milestones/agy-review/notes/phase-1-spec.md",
+      "sha256": "f2e266bfa4eb32d07cc14ec8b124ffe4f820c4fce3fd124a06e97d271955e224"
+    },
+    {
+      "path": ".devtools/review_tool.settings.json",
+      "sha256": "e966594dcac7c0c25489eb185ee16db4b001078eaa40e4e4abb4a0ab8602ce7a"
+    },
+    {
+      "path": "skills/review-panel/SKILL.md",
+      "sha256": "633dd17779eb92084b1ce379e5e6146100b7152827c68a4fb3c58688be8395c1"
+    },
+    {
+      "path": ".planning/milestones/agy-review/notes/reviews/phase-1-r1/review.md",
+      "sha256": "0007c1b3d08690807d9a45203e890d19ca701dcf2f5c63900d88ed3df1ff0488"
+    }
+  ],
+  "head": "cefa01cf7c43d70bf3a870d38711fec90fed5048",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independent close review. Were the one-phase obligations discharged? Check the supplemental panel, parser and history excerpts for gaps reported by phase review. Report consequential unresolved findings and concrete reproductions only. The release status of 1 means a tag is pending by design. Max 300 words.",
+  "subject": "close",
+  "version": 1
+}

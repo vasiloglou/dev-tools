@@ -1,7 +1,7 @@
 ---
 name: dev-handoff
-description: The leaving side of moving work on a branch to another coding assistant (Claude Code, Codex, Gemini), another account of the same assistant, another developer, another machine or a second checkout. Commits the work, writes and checks the branch's hand-off note in the planning folder (goal, verified progress, next step, decisions, standing instructions, jobs and data outside git), pushes when the work changes machine, and copies the files git ignores (run output, transcripts, local data) to the other checkout, over ssh for another machine. The effort follows three levels -- same assistant on the same machine, another assistant, another machine. Use when the user says to hand off, switch assistant, account or machine, continue elsewhere, pause for later, or move a phase or milestone in progress. The receiving side uses dev-takeover. Not for preparing or reviewing a pull request.
-argument-hint: "[branch] [--to claude|codex|gemini|human|any] [--machine same|new] [--dest path-or-host:path]"
+description: The leaving side of moving work on a branch to another coding assistant (Claude Code, Codex, Antigravity CLI), another account of the same assistant, another developer, another machine or a second checkout. Commits the work, writes and checks the branch's hand-off note in the planning folder (goal, verified progress, next step, decisions, standing instructions, jobs and data outside git), pushes when the work changes machine, and copies the files git ignores (run output, transcripts, local data) to the other checkout, over ssh for another machine. The effort follows three levels -- same assistant on the same machine, another assistant, another machine. Use when the user says to hand off, switch assistant, account or machine, continue elsewhere, pause for later, or move a phase or milestone in progress. The receiving side uses dev-takeover. Not for preparing or reviewing a pull request.
+argument-hint: "[branch] [--to claude|codex|agy|human|any] [--machine same|new] [--dest path-or-host:path]"
 ---
 
 > **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
@@ -32,7 +32,7 @@ name what its runs leave outside git and where its other machines are.
 | Said | Values | Default | Meaning |
 |---|---|---|---|
 | a branch | a branch name | the current branch | the branch to hand over |
-| `--to` | `claude`, `codex`, `gemini`, `human`, `any` | `any` | who continues |
+| `--to` | `claude`, `codex`, `agy`, `human`, `any` | `any` | who continues |
 | `--machine` | `same`, `new` | `new` | where the work continues |
 | `--dest` | a path, or `host:path` | none | the receiving checkout; ignored files are sent there |
 
@@ -51,7 +51,7 @@ the level, ask in one line.
 | 2 | another assistant or a person on this machine | `--to <them> --machine same` | every section, standing alone |
 | 3 | any other machine, or a cloud session | `--machine new` | level 1 or 2, plus pushed and "Outside git" complete |
 
-Pass `--from` with your own name (`claude`, `codex`, `gemini`, `human`) on every
+Pass `--from` with your own name (`claude`, `codex`, `agy`, `human`) on every
 `write`: the script cannot always tell who is running it, and without it the
 level is 2 where 1 was meant.
 

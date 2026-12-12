@@ -2,7 +2,7 @@
   "author": "codex",
   "disposition": "accepted",
   "format": "devtools-ontology-review/1",
-  "mapping_sha256": "678c1ee0a17e0159c3062de9101a6f6c62c94c711ba50ea65017a965b864960b",
+  "mapping_sha256": "28e377a74cbc5c4eb36fc965d486050697754fb4b299954de250fba12558dc26",
   "reviewer": "vasiloglou",
-  "ruling": "bootstrap-handoff.notes-1"
+  "ruling": "agy-cli-handoff.notes-1"
 }

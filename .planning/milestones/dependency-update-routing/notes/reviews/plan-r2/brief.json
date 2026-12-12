@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T23:01:46.350199+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".devtools/project.md",
+      "sha256": "da2d83f4d862035c3bd69f6a40b85c7e6731b17c00fb0818d542ffc9bc0312f9"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/dependency-update-routing-plan.md",
+      "sha256": "511b02f76482564c8ba8b3f5d8cd29bc427aa35d7cfc09f42df00caff0f03568"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-1-spec.md",
+      "sha256": "e5bbe9a7c4989d38ef69082194b07b65a014712ef82dc3cefda01be67fcc2d5d"
+    }
+  ],
+  "head": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the milestone and first phase be implemented and evaluated as written under the supplied rules? Limit the report to consequential defects, with concise suggested repairs. Report concrete consequential findings with locations and reproductions, or READY when none remain.",
+  "subject": "plan",
+  "version": 1
+}

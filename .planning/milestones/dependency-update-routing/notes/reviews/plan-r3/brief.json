@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T23:10:03.577893+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".devtools/project.md",
+      "sha256": "da2d83f4d862035c3bd69f6a40b85c7e6731b17c00fb0818d542ffc9bc0312f9"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/dependency-update-routing-plan.md",
+      "sha256": "1bf7a4a1069716fa6290168c07e416b182828c959fddd92aac4ad992e1dc2523"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-1-spec.md",
+      "sha256": "47d60b5f1750b841689dadb24a02ddb6bef24cb3bc5b6214de511d45c3cc69cb"
+    }
+  ],
+  "head": "d17b65221a020c0faf47c3aa3b8df6afd47c3784",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the four phases and the first phase spec be implemented and evaluated as written? Examine the units and computability of the adoption decision, test controls, missing observations and gate boundaries. Report consequential defects with specific reproductions or approve if none remain.",
+  "subject": "plan",
+  "version": 1
+}
