@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-12T00:19:29.964954+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/trial/packets.json",
+      "sha256": "b6105ca645370229a5edfe590e387b941759fec1941b43312b0e27557e8c9a35"
+    }
+  ],
+  "head": "b7f7c9f0870a4ee1a3b4dbf2be019848620a0366",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently judge each of the 18 anonymous submissions against its own expected bytes. Require a completed submission, correct proposed producer bytes and a reader mapping extracting x from the required current output, both checks successful. For each key give pass or fail. Reply with ONE flat JSON object on one line mapping every exact 32-character key to the string \"pass\" or \"fail\" and then a final line VERDICT: APPROVE if all 18 are correct, else VERDICT: CHANGES_REQUESTED. No code fences. Failed submissions are observations and cannot be repaired. Give a brief reason per failed key before the JSON line. Use only the supplied bytes.",
+  "subject": "spec",
+  "version": 1
+}

@@ -1,0 +1,18 @@
+{
+  "action": "adapt",
+  "reason": "Preserve the observed comparison as a passive regression. Reuse review_tool bound_packet for frozen legacy material. Neither phase trials nor the installer checks ordinary two-turn CLI steering.",
+  "files": [
+    "tests/test_dependency_trial.py",
+    ".planning/milestones/dependency-update-routing/notes/phase-4/compatibility.py"
+  ],
+  "receipts": [
+    "bc1c6cb213cb4e74b896d00ef7961c26",
+    "f10df446fb954fe1a249c1035fc27d13",
+    "8009055193574caa80462356edb38c5c",
+    "e91cbdf1a6294f79aaf0f4b78fdc4000",
+    "411705082de04403b7c192de8083c9b8",
+    "8f2be29d330243ca9c808699c24bc903"
+  ],
+  "version": 1,
+  "id": "208f6f19130848b4a01bbbd03ac5e17d"
+}

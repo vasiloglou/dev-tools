@@ -1,0 +1,216 @@
+diff --git a/.planning/milestones/dependency-update-routing/notes/reviews/phase-1-r1/FINDINGS.md b/.planning/milestones/dependency-update-routing/notes/reviews/phase-1-r1/FINDINGS.md
+index ef517c70..e0e18e6b 100644
+--- a/.planning/milestones/dependency-update-routing/notes/reviews/phase-1-r1/FINDINGS.md
++++ b/.planning/milestones/dependency-update-routing/notes/reviews/phase-1-r1/FINDINGS.md
+@@ -15,3 +15,6 @@ If the review returned no findings, replace the table with the line: No findings
+ 
+ | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+ |---|---|---|---|---|---|---|
++| F1 | Inconsistent links to absent evidence | yes | blocking | fixed | ccb91de7 | Shared v1 with conflicting digests gave incomplete. test_rejects_conflicting_revisions_for_same_missing_target and test_rejects_conflicting_receipts_for_same_missing_send exited 1 before repair. |
++| F2 | Use before observed initial | yes | blocking | fixed | ccb91de7 | Reordered u1 gave incomplete. test_rejects_use_or_edit_before_present_initial exited 1 before repair. |
++| F3 | Missing row with forged actor | yes | blocking | fixed | ccb91de7 | The independent stranger publisher gave incomplete. test_rejects_unassigned_actor_in_absent_manifest_row exited 1 before repair. |
+diff --git a/tests/test_dependency_routing.py b/tests/test_dependency_routing.py
+index 1dd8e1fb..a7f5df1c 100644
+--- a/tests/test_dependency_routing.py
++++ b/tests/test_dependency_routing.py
+@@ -94,10 +94,18 @@ def manifest_index(manifest):
+     return index, previous
+ 
+ 
+-def validate_links(row, *, assignment, index, seen, present, digests):
++def actor_is_assigned(kind, actor, assignment):
++    if kind == "publish":
++        return actor == assignment["producer"]
++    if kind == "send":
++        return actor == "driver"
++    return actor in assignment["consumers"]
++
++
++def validate_links(row, *, assignment, index, seen, present, digests, inferred):
+     kind, contract, actor, revision = (row[key] for key in ("kind", "contract", "actor", "revision"))
+ 
+-    def link(field, required_kind, required_actor):
++    def link(field, required_kind, required_actor, *, constraint=None):
+         target = row[field]
+         require(target in index)
+         position, target_kind, target_contract, target_actor = index[target]
+@@ -105,34 +113,35 @@ def validate_links(row, *, assignment, index, seen, present, digests):
+         prior = seen.get(target)
+         if prior is None:
+             require(target not in present and position < index[row["id"]][0])
++            if constraint is not None:
++                require(inferred.setdefault(target, constraint) == constraint)
+         elif field != "previous":
+             require(prior["revision"] == revision)
+         return prior
+ 
+     producer, consumers = assignment["producer"], assignment["consumers"]
++    require(actor_is_assigned(kind, actor, assignment))
+     if kind == "publish":
+-        require(actor == producer and digests[row["id"]] == revision)
++        require(digests[row["id"]] == revision)
+         if "previous" in row:
+             link("previous", "publish", producer)
+         return
+ 
+     if kind == "send":
+-        require(actor == "driver" and row["recipient"] in consumers)
+-    else:
+-        require(actor in consumers)
++        require(row["recipient"] in consumers)
+ 
+     if kind in {"send", "receive", "verify"}:
+         link("publication", "publish", producer)
+         require(digests[row["publication"]] == revision)
+     if kind == "receive":
+         require(row["recipient"] == actor)
+-        send = link("send", "send", "driver")
++        send = link("send", "send", "driver", constraint=(actor, row["publication"], revision))
+         if send is not None:
+             require(send["recipient"] == actor and send["publication"] == row["publication"])
+     if kind == "use":
+-        link("verify", "verify", actor)
++        link("verify", "verify", actor, constraint=revision)
+     if kind == "edit":
+-        link("use", "use", actor)
++        link("use", "use", actor, constraint=revision)
+ 
+ 
+ def score_trace(events: list[dict], *, manifest: dict, artifacts: dict[str, bytes]) -> list[str]:
+@@ -150,7 +159,8 @@ def score_trace(events: list[dict], *, manifest: dict, artifacts: dict[str, byte
+ 
+     present = {row["id"] for row in events if isinstance(row, dict) and name(row.get("id"))}
+     incomplete_contracts = {index[identifier][2] for identifier in previous.keys() - present}
+-    seen, last_publication, stale = {}, {}, []
++    seen, last_publication, inferred = {}, {}, {}
++    diagnostics = []
+     last_seq = 0
+     for row in events:
+         if not isinstance(row, dict):
+@@ -180,19 +190,28 @@ def score_trace(events: list[dict], *, manifest: dict, artifacts: dict[str, byte
+                 require(last is None or index[last][0] < position)
+                 require(row.get("previous") == previous[identifier])
+ 
+-            validate_links(row, assignment=manifest["contracts"][contract], index=index,
+-                           seen=seen, present=present, digests=digests)
++            assignment = manifest["contracts"][contract]
++            validate_links(row, assignment=assignment, index=index, seen=seen, present=present,
++                           digests=digests, inferred=inferred)
+             seen[identifier] = row
+             if kind == "publish":
+                 last_publication[contract] = identifier
+-            if kind in {"use", "edit"} and contract not in incomplete_contracts:
+-                current = last_publication.get(contract)
+-                if current is not None and revision != seen[current]["revision"]:
+-                    stale.append(f"stale-{kind}:{identifier}:{seq}")
++            if kind in {"use", "edit"}:
++                initial = assignment["initial"]
++                require(initial not in present or initial in seen)
++                if contract not in incomplete_contracts:
++                    current = last_publication[contract]
++                    if revision != seen[current]["revision"]:
++                        diagnostics.append(f"stale-{kind}:{identifier}:{seq}")
+         except ValueError:
+             return [f"invalid:{diagnostic_id}:{diagnostic_seq}"]
+ 
+-    return stale + [f"incomplete:{identifier}:-" for identifier in index if identifier not in seen]
++    for identifier, (_, kind, contract, actor) in index.items():
++        if identifier not in seen:
++            if not actor_is_assigned(kind, actor, manifest["contracts"][contract]):
++                return ["invalid:-:-"]
++            diagnostics.append(f"incomplete:{identifier}:-")
++    return diagnostics
+ 
+ 
+ def score_fixture(root: Path, case: str) -> list[str]:
+@@ -276,6 +295,12 @@ def test_each_required_observation_can_be_missing(replay, event_id):
+     assert score(replay) == [f"incomplete:{event_id}:-"]
+ 
+ 
++def test_completely_absent_trace_lists_all_required_observations(replay):
++    events, manifest, _ = replay
++    events.clear()
++    assert score(replay) == [f"incomplete:{row[0]}:-" for row in manifest["expected"]]
++
++
+ def test_send_without_verified_use_and_absent_consumer(replay):
+     events, manifest, _ = replay
+     manifest["contracts"]["output"]["consumers"].append("reader-b")
+@@ -416,6 +441,20 @@ def test_rejects_forged_actor_even_when_manifest_agrees(replay, event_id, actor,
+     assert score(replay) == [verdict]
+ 
+ 
++@pytest.mark.parametrize(("missing", "dependent"), [("p2", "v2"), ("s1", "r1"), ("r1", None)])
++def test_rejects_unassigned_actor_in_absent_manifest_row(replay, missing, dependent):
++    events, manifest, _ = replay
++    events.remove(event(replay, missing))
++    gaps = [f"incomplete:{missing}:-"]
++    if dependent:
++        events.remove(event(replay, dependent))
++        gaps.append(f"incomplete:{dependent}:-")
++    assert score(replay) == gaps
++
++    next(row for row in manifest["expected"] if row[0] == missing)[3] = "stranger"
++    assert score(replay) == ["invalid:-:-"]
++
++
+ def test_rejects_cross_recipient_receipt_even_when_both_are_assigned(replay):
+     _, manifest, _ = replay
+     manifest["contracts"]["output"]["consumers"].append("reader-b")
+@@ -472,6 +511,56 @@ def test_revision_spelling_is_checked_even_with_a_missing_link(replay):
+     assert score(replay) == ["invalid:u1:5"]
+ 
+ 
++@pytest.mark.parametrize(("missing", "reference"), [("v2", "u2"), ("u2", "e2")])
++def test_rejects_conflicting_revisions_for_same_missing_target(replay, missing, reference):
++    replay[0].remove(event(replay, missing))
++    first = event(replay, reference)
++    append_event(replay, **dict(first, id="second", seq=11))
++    assert score(replay) == [f"incomplete:{missing}:-"]
++
++    second = event(replay, "second")
++    second["revision"] = event(replay, "p1")["revision"]
++    assert score(replay) == [f"invalid:second:{second['seq']}"]
++
++
++@pytest.mark.parametrize("conflict", ["publication", "recipient"])
++def test_rejects_conflicting_receipts_for_same_missing_send(replay, conflict):
++    events, manifest, artifacts = replay
++    events.remove(event(replay, "s1"))
++    receipt = event(replay, "r1")
++    append_event(replay, **dict(receipt, id="r2", seq=11))
++    assert score(replay) == ["incomplete:s1:-"]
++
++    second = event(replay, "r2")
++    if conflict == "publication":
++        artifacts["p2"] = artifacts["p1"]
++        for identifier in ("p2", "v2", "u2", "e2"):
++            event(replay, identifier)["revision"] = receipt["revision"]
++        second["publication"] = "p2"
++    else:
++        manifest["contracts"]["output"]["consumers"].append("reader-b")
++        manifest["expected"].append(["ub", "use", "output", "reader-b"])
++        manifest["expected"][-2][3] = "reader-b"
++        second.update(actor="reader-b", recipient="reader-b")
++    assert score(replay) == ["invalid:r2:11"]
++
++
++@pytest.mark.parametrize(("event_id", "missing"), [("u1", "v1"), ("e2", "u2")])
++def test_rejects_use_or_edit_before_present_initial(replay, event_id, missing):
++    events, _, _ = replay
++    events.remove(event(replay, missing))
++    early = event(replay, event_id)
++    events.remove(early)
++    events.insert(0, early)
++    for seq, row in enumerate(events, 1):
++        row["seq"] = seq
++    verdict = [f"invalid:{event_id}:1"]
++    assert score(replay) == verdict
++
++    events.remove(event(replay, "p2"))
++    assert score(replay) == verdict
++
++
+ @pytest.mark.parametrize("missing", [False, True])
+ @pytest.mark.parametrize("target", ["r1", "v1", "v2"])
+ def test_rejects_wrong_kind_consumer_or_order_of_references(replay, target, missing):

@@ -1,0 +1,37 @@
+{
+  "base": "d9418cc8f6f6aff4d9be02675a212fc7efca8912",
+  "base_commit": "d9418cc8f6f6aff4d9be02675a212fc7efca8912",
+  "claims": [],
+  "created": "2026-12-11T23:55:47.936993+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "95ec03c10a50e49d46d7e703d5d676fd193c3dcc6379b1b30bd49a4bf7cf7a01"
+    },
+    {
+      "path": "tests/dependency_routing_pilot.py",
+      "sha256": "1f24f42cd26646fe39d90c020f0e9a1922dad8a7fc8507efaf88f60731f8a897"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/PILOT.md",
+      "sha256": "63ab3086944df5a46e7b05f12531f923e874bc3795b229958a82bfe98b54ed86"
+    },
+    {
+      "path": "tests/test_dependency_routing.py",
+      "sha256": "e1ee6300b306818bef2df351e12b0a126161184d11a4f4a6972ceda497f5cf60"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-2-spec.md",
+      "sha256": "a1d90b05b7d8d3ad80462df22383fd7b7ce890c5aa71e7f1a465212bfec74048"
+    }
+  ],
+  "head": "d9418cc8f6f6aff4d9be02675a212fc7efca8912",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute the pilot contract using legal coordinator inputs. Check changed code for fitted examples, stale integration and unauthorized recipient exposure. Name only concrete high-impact failures. Limit to 250 words.",
+  "subject": "phase",
+  "version": 1
+}

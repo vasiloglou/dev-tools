@@ -1,0 +1,49 @@
+{
+  "base": "ec4768643d2213aeaa90be8c414f26f6a15ef14a",
+  "base_commit": "ec4768643d2213aeaa90be8c414f26f6a15ef14a",
+  "claims": [],
+  "created": "2026-12-12T00:22:56.258114+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/reviews/phase-3-r2/diff.patch",
+      "sha256": "8aad3bfdb7d70d0955e41ad814d88a182cee1acffbf330a7f8598505c20cf0ee"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/reviews/phase-3-r1/FINDINGS.md",
+      "sha256": "0a4e1abef646bf913d9c99a8685177c28a0c58bcc9595913beb92db7cc61207e"
+    },
+    {
+      "path": "tests/dependency_trial.py",
+      "sha256": "1fdb36c628971ed31252563ad37465e20288cbe7b979b6950768a6afca60f4cf"
+    },
+    {
+      "path": "tests/test_dependency_trial.py",
+      "sha256": "5d739a362b289c4c9782fda5c78699b59e9d26a512b445ec7bdae9ed0540a821"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-3/continuation.md",
+      "sha256": "bedae371bdf30c4049f16c9dfab0d8de0c2a880c71822eba2ad6afcbad3b58df"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-3-spec.md",
+      "sha256": "901da8148769de98420c8572bfd61efdc42726f42cd34ef809ab620bbc0d51d2"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-3/baseline.md",
+      "sha256": "a36bdf9daaafa00906c589f3f88c8ba90dffdd32c098c3a071433cd599f40f63"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/trial/RESULTS.md",
+      "sha256": "e5614ecc8915346239ea52af86d625e245ba4a2fe48ff18b752d553eb6b68290"
+    }
+  ],
+  "head": "f3feac2797ffa22c825d00d63a842362617db971",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check the F1 and F2 repairs and the continuation guard in the current controller. Try to refute the recorded determination. All attempts are finished, no live use remains and the next phase retires the executable. Report concrete consequential defects only, <=180 words.",
+  "subject": "phase",
+  "version": 1
+}

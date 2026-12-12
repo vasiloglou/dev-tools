@@ -1,0 +1,17 @@
+{
+  "action": "new",
+  "reason": "Test-only oracle needs an ordered per-contract history of verified use and edits. Reuse the caller to callee convention and SHA-256 over raw bytes. Neither component facts nor review packet integrity tracks consumer events.",
+  "files": [
+    "tests/test_dependency_routing.py"
+  ],
+  "receipts": [
+    "00f4eb43cb4e41618aa61e3c0f652a27",
+    "d759e6acb14f4385957cfd1a71039824",
+    "eec6ddcceba1499d91801edf81b420fa",
+    "611bb7ac4a914856aedf183504224edc",
+    "a3db36134e2941e4b4e072b56f399329",
+    "906bd123117749e584b1b86111b2c946"
+  ],
+  "version": 1,
+  "id": "61150bc1d42f46589cc60186eabf03fb"
+}
