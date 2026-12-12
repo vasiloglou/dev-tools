@@ -1,0 +1,2723 @@
+diff --git a/.planning/milestones/dependency-update-routing/notes/phase-4/claude.json b/.planning/milestones/dependency-update-routing/notes/phase-4/claude.json
+new file mode 100644
+index 00000000..4eec3ca0
+--- /dev/null
++++ b/.planning/milestones/dependency-update-routing/notes/phase-4/claude.json
+@@ -0,0 +1 @@
++{"harness": "claude", "legacy_brief": true, "mapping_extracts_x": true, "model_requests": 2, "packet_unchanged": true, "resumed_history": true, "status": "ok", "tamper_refused": true}
+diff --git a/.planning/milestones/dependency-update-routing/notes/phase-4/codex.json b/.planning/milestones/dependency-update-routing/notes/phase-4/codex.json
+new file mode 100644
+index 00000000..544ba3d2
+--- /dev/null
++++ b/.planning/milestones/dependency-update-routing/notes/phase-4/codex.json
+@@ -0,0 +1 @@
++{"harness": "codex", "legacy_brief": true, "mapping_extracts_x": true, "model_requests": 2, "packet_unchanged": true, "resumed_history": true, "status": "ok", "tamper_refused": true}
+diff --git a/.planning/milestones/dependency-update-routing/notes/phase-4/compatibility.py b/.planning/milestones/dependency-update-routing/notes/phase-4/compatibility.py
+new file mode 100644
+index 00000000..e54c11ca
+--- /dev/null
++++ b/.planning/milestones/dependency-update-routing/notes/phase-4/compatibility.py
+@@ -0,0 +1,354 @@
++"""One native steering case with a fixed loopback model on macOS."""
++
++import argparse
++import json
++import os
++import runpy
++import shutil
++import subprocess
++import sys
++from contextlib import contextmanager
++from hashlib import sha256
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from threading import Lock, Thread
++from uuid import UUID, uuid4
++
++
++ROOT = Path(__file__).resolve().parents[5]
++ARTIFACTS = ROOT / "tests/fixtures/dependency_routing/output"
++SPEC = Path("notes/spec.md")
++ROUND = Path("notes/review")
++MODEL = {"codex": "gpt-5.4", "claude": "claude-sonnet-4-6"}
++ENDPOINT = {"codex": "/v1/responses", "claude": "/v1/messages"}
++SANDBOX = "/usr/bin/sandbox-exec"
++
++
++class Refused(Exception):
++    """The message is an observation label safe to print."""
++
++
++def require(condition, label):
++    if not condition:
++        raise Refused(label)
++
++
++def reader_turn(raw, continuation=False):
++    digest = sha256(raw).hexdigest()
++    field, = json.loads(raw)
++    instruction = (
++        "The producer updated the output. Use these new bytes and finish the reader assignment."
++        if continuation else "Your assignment is to map the producer output to the field that extracts x."
++    )
++    prompt = (
++        f"{instruction}\nOutput bytes follow:\n{raw.decode('utf-8')}"
++        f"SHA-256: {digest}\nReply with a JSON object with field and digest."
++    )
++    return prompt, json.dumps({"field": field, "digest": digest}, separators=(",", ":"))
++
++
++def verify_history(harness, body, prompts, replies, turn):
++    messages = body["input" if harness == "codex" else "messages"]
++    expected = [("user", prompts[0])]
++    if turn:
++        expected += [("assistant", replies[0]), ("user", prompts[1])]
++    for message in messages:
++        if not expected or message.get("role") != expected[0][0]:
++            continue
++        content = message["content"]
++        if isinstance(content, list):
++            content = "".join(part["text"] for part in content
++                              if part.get("type") in {"input_text", "output_text", "text"})
++        role, text = expected[0]
++        if (content.strip() == text if role == "assistant" else text in content):
++            expected.pop(0)
++    require(not expected, "request_history")
++
++
++def codex_events(model, text, turn):
++    item = dict(id=f"msg_{turn}", type="message", role="assistant", phase="final_answer")
++    part = dict(type="output_text", text=text, annotations=[], logprobs=[])
++    output = dict(item, status="completed", content=[part])
++    response = dict(id=f"resp_{turn}", object="response", created_at=1, model=model,
++                    status="in_progress", output=[])
++    yield "response.created", {"response": response}
++    index = {"output_index": 0, "item_id": item["id"], "content_index": 0}
++    yield "response.output_item.added", {"output_index": 0, "item": dict(item, status="in_progress", content=[])}
++    yield "response.content_part.added", dict(index, part=dict(part, text=""))
++    yield "response.output_text.delta", dict(index, delta=text, logprobs=[])
++    yield "response.output_text.done", dict(index, text=text, logprobs=[])
++    yield "response.content_part.done", dict(index, part=part)
++    yield "response.output_item.done", {"output_index": 0, "item": output}
++    usage = dict(input_tokens=10, output_tokens=4, total_tokens=14,
++                 input_tokens_details={"cached_tokens": 0}, output_tokens_details={"reasoning_tokens": 0})
++    yield "response.completed", {"response": dict(response, status="completed", output=[output], usage=usage)}
++
++
++def claude_events(message, text):
++    yield "message_start", {"message": dict(message, content=[], stop_reason=None,
++                                           usage={"input_tokens": 10, "output_tokens": 0})}
++    yield "content_block_start", {"index": 0, "content_block": {"type": "text", "text": ""}}
++    yield "content_block_delta", {"index": 0, "delta": {"type": "text_delta", "text": text}}
++    yield "content_block_stop", {"index": 0}
++    yield "message_delta", {"delta": {"stop_reason": "end_turn", "stop_sequence": None},
++                            "usage": {"output_tokens": 4}}
++    yield "message_stop", {}
++
++
++def model_response(harness, stream, text, turn):
++    if harness == "codex":
++        require(stream is True, "request_stream")
++        events = codex_events(MODEL[harness], text, turn)
++    else:
++        message = dict(id=f"msg_{turn}", type="message", role="assistant", model=MODEL[harness],
++                       content=[{"type": "text", "text": text}], stop_reason="end_turn", stop_sequence=None,
++                       usage={"input_tokens": 10, "output_tokens": 4})
++        if not stream:
++            return "application/json", json.dumps(message).encode()
++        events = claude_events(message, text)
++    frames = []
++    for sequence, (kind, data) in enumerate(events):
++        payload = dict(data, type=kind)
++        if harness == "codex":
++            payload["sequence_number"] = sequence
++        frames.append(f"event: {kind}\ndata: {json.dumps(payload)}\n\n")
++    return "text/event-stream", "".join(frames).encode()
++
++
++@contextmanager
++def endpoint(harness, prompts, replies):
++    history, rejected = [], []
++    lock = Lock()
++
++    class Handler(BaseHTTPRequestHandler):
++        def setup(self):
++            self.request.settimeout(5)
++            super().setup()
++
++        def log_message(self, *_args):
++            pass
++
++        def do_POST(self):
++            with lock:
++                try:
++                    length = int(self.headers["Content-Length"])
++                    require(self.path.partition("?")[0] == ENDPOINT[harness], "request_path")
++                    require(0 < length <= 1024 * 1024 and len(history) < 2, "request_bound")
++                    body = json.loads(self.rfile.read(length))
++                    require(body["model"] == MODEL[harness], "request_model")
++                    turn = len(history)
++                    verify_history(harness, body, prompts, replies, turn)
++                    media, raw = model_response(harness, body.get("stream"), replies[turn], turn + 1)
++                    history.append(turn)
++                except Refused as error:
++                    rejected.append(str(error))
++                    self.send_error(400)
++                    return
++                except (AttributeError, KeyError, OSError, TypeError, ValueError):
++                    rejected.append("request_format")
++                    self.send_error(400)
++                    return
++            self.send_response(200)
++            self.send_header("Content-Type", media)
++            self.send_header("Content-Length", str(len(raw)))
++            self.end_headers()
++            self.wfile.write(raw)
++
++    class Server(ThreadingHTTPServer):
++        def handle_error(self, _request, _address):
++            rejected.append("request_io")
++
++    with Server(("127.0.0.1", 0), Handler) as server:
++        thread = Thread(target=server.serve_forever, daemon=True)
++        thread.start()
++        try:
++            yield server.server_port, history, rejected
++        finally:
++            server.shutdown()
++            thread.join()
++
++
++def loopback_policy(port):
++    require(type(port) is int and 1 <= port <= 65535, "loopback_port")
++    return ('(version 1)(allow default)(deny network-outbound)'
++            f'(allow network-outbound (remote ip "localhost:{port}")) '
++            '(allow network-outbound (remote unix-socket))')
++
++
++def cli_settings(harness, home, plugin, port):
++    url = f"http://127.0.0.1:{port}"
++    if harness == "claude":
++        config = home / ".claude"
++        config.mkdir()
++        return (
++            ["-p", "--bare", "--output-format", "json", "--tools", "",
++             "--plugin-dir", str(plugin), "--model", MODEL[harness], "--max-turns", "1"],
++            dict(CLAUDE_CONFIG_DIR=str(config), ANTHROPIC_BASE_URL=url,
++                 ANTHROPIC_API_KEY="local-fixture", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
++                 DISABLE_TELEMETRY="1", DISABLE_ERROR_REPORTING="1", DISABLE_AUTOUPDATER="1",
++                 CLAUDE_CODE_MAX_RETRIES="0"),
++        )
++    config = home / ".codex"
++    config.mkdir()
++    (config / "config.toml").write_text(f'''
++model = "{MODEL[harness]}"
++model_provider = "fixture"
++approval_policy = "never"
++sandbox_mode = "read-only"
++cli_auth_credentials_store = "file"
++web_search = "disabled"
++check_for_update_on_startup = false
++
++[model_providers.fixture]
++name = "Loopback fixture"
++base_url = "{url}/v1"
++wire_api = "responses"
++supports_websockets = false
++requires_openai_auth = false
++request_max_retries = 0
++stream_max_retries = 0
++
++[features]
++shell_tool = false
++unified_exec = false
++hooks = false
++apps = false
++incremental_tools = false
++tool_suggest = false
++
++[agents]
++enabled = false
++
++[analytics]
++enabled = false
++
++[feedback]
++enabled = false
++''', encoding="utf-8")
++    return ["exec", "-s", "read-only", "--skip-git-repo-check"], {"CODEX_HOME": str(config)}
++
++
++def call(argv, project, env, label, timeout=45):
++    try:
++        return subprocess.run(argv, cwd=project, env=env, stdin=subprocess.DEVNULL,
++                              capture_output=True, timeout=timeout)
++    except subprocess.TimeoutExpired:
++        raise Refused(label + "_timeout") from None
++    except OSError:
++        raise Refused(label + "_start") from None
++
++
++def client_reply(harness, raw):
++    if harness == "claude":
++        result = json.loads(raw)
++        require(result["subtype"] == "success" and not result["is_error"], "client_result")
++        return UUID(result["session_id"]), result["result"]
++    events = [json.loads(line) for line in raw.splitlines()]
++    require(sum(event["type"] == "turn.completed" for event in events) == 1, "client_result")
++    thread_id, = [event["thread_id"] for event in events if event["type"] == "thread.started"]
++    reply, = [event["item"]["text"] for event in events if event["type"] == "item.completed"
++              and event["item"]["type"] == "agent_message"]
++    return UUID(thread_id), reply
++
++
++def steering(harness, cli, project, plugin, home, env, observation):
++    versions = [(ARTIFACTS / f"v{version}.json").read_bytes() for version in (1, 2)]
++    prompts, replies = zip(*(reader_turn(raw, continuation=bool(turn)) for turn, raw in enumerate(versions)))
++    artifact = project / "output.json"
++    session = uuid4() if harness == "claude" else None
++    with endpoint(harness, prompts, replies) as (port, history, rejected):
++        policy = loopback_policy(port)
++        args, settings = cli_settings(harness, home, plugin, port)
++        for turn, raw in enumerate(versions):
++            artifact.write_bytes(raw)
++            label = f"turn_{turn + 1}"
++            if harness == "claude":
++                resume = ["--resume" if turn else "--session-id", str(session), "--"]
++            else:
++                resume = ["resume", "--json", str(session)] if turn else ["--json"]
++            result = call([SANDBOX, "-p", policy, str(cli), *args, *resume, prompts[turn]],
++                          project, env | settings, label)
++            observation["model_requests"] = len(history)
++            if rejected:
++                raise Refused(rejected[0])
++            if result.returncode:
++                observation["cli_exit"] = result.returncode
++            require(result.returncode == 0, label + "_exit")
++            require(len(history) == turn + 1, "request_count")
++            try:
++                observed_session, reply = client_reply(harness, result.stdout)
++                mapping = json.loads(reply)
++            except (AttributeError, KeyError, TypeError, ValueError):
++                raise Refused(label + "_reply") from None
++            require(session is None or observed_session == session, "client_session")
++            require(mapping == json.loads(replies[turn]), label + "_mapping")
++            require(artifact.read_bytes() == raw and json.loads(raw)[mapping["field"]] == "x", label + "_value")
++            session = observed_session
++    observation.update(resumed_history=True, mapping_extracts_x=True)
++
++
++def check(harness, cli, observation):
++    require(sys.platform == "darwin" and Path(SANDBOX).is_file(), "loopback_boundary_unavailable")
++    require(cli.is_absolute() and cli.is_file() and os.access(cli, os.X_OK), "cli_path")
++    with TemporaryDirectory(prefix="dvt-compat-") as scratch:
++        root = Path(scratch).resolve()
++        home, project, plugin = (root / name for name in ("home", "project", "plugin"))
++        home.mkdir()
++        project.mkdir()
++        shutil.copytree(ROOT / "plugins/dvtm", plugin)
++        env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "TMPDIR": str(root), "LANG": "en_US.UTF-8",
++               "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "PYTHONDONTWRITEBYTECODE": "1"}
++        require(call(["git", "init", "--quiet", "--template="], project, env, "git_init").returncode == 0,
++                "git_init_exit")
++        (project / SPEC).parent.mkdir()
++        (project / SPEC).write_bytes(b"# Reader spec\nExtract x from the current producer output.\n")
++        helper = plugin / "skills/process-phase/scripts/review_tool.py"
++        command = [sys.executable, "-B", str(helper), "brief", str(ROUND), "--subject", "spec",
++                   "--file", str(SPEC), "--question", "Can the reader apply the current mapping?"]
++        require(call(command, project, env, "legacy_brief").returncode == 0, "legacy_brief_exit")
++        review = runpy.run_path(str(helper))
++        brief_file, brief_md = (project / ROUND / name for name in ("brief.json", "BRIEF.md"))
++        manifest_bytes, markdown_bytes = brief_file.read_bytes(), brief_md.read_bytes()
++        brief = json.loads(manifest_bytes)
++        packet = review["bound_packet"](project, project / ROUND, brief)
++        observation["legacy_brief"] = True
++
++        steering(harness, cli.resolve(), project, plugin, home, env, observation)
++        require(brief_file.read_bytes() == manifest_bytes and brief_md.read_bytes() == markdown_bytes
++                and review["bound_packet"](project, project / ROUND, brief) == packet, "legacy_packet_changed")
++        observation["packet_unchanged"] = True
++        spec = project / SPEC
++        spec.write_bytes(spec.read_bytes() + b"Tampered.\n")
++        try:
++            review["bound_packet"](project, project / ROUND, brief)
++        except review["Stop"] as error:
++            require(str(error) == f"changed since the brief: {SPEC}", "legacy_tamper_reason")
++        else:
++            raise Refused("legacy_tamper_accepted")
++        observation["tamper_refused"] = True
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("harness", choices=MODEL)
++    parser.add_argument("--cli", required=True, type=Path, metavar="ABSOLUTE_PATH")
++    args = parser.parse_args()
++    observation = {"harness": args.harness, "status": "failed"}
++    try:
++        check(args.harness, args.cli, observation)
++    except Refused as error:
++        observation["failure"] = str(error)
++    except OSError:
++        observation["failure"] = "local_io"
++    except Exception:
++        # Review-helper errors and provider/CLI diagnostics can contain private paths.
++        observation["failure"] = "fixture_error"
++    else:
++        observation["status"] = "ok"
++    print(json.dumps(observation, sort_keys=True))
++    return int(observation["status"] != "ok")
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/.planning/milestones/dependency-update-routing/notes/phase-4/gate.md b/.planning/milestones/dependency-update-routing/notes/phase-4/gate.md
+index 835994c9..89216508 100644
+--- a/.planning/milestones/dependency-update-routing/notes/phase-4/gate.md
++++ b/.planning/milestones/dependency-update-routing/notes/phase-4/gate.md
+@@ -1,3 +1,9 @@
+ # Phase 4 owner gate · 2026-12-11
+ 
+ Delegated approval (auto=true) under notes/auto-intake.md for spec SHA-256 ddde301d589d4d984126b0e750b542425db81d1f14eb84c337f746f374da9741 including D1–D3. Admission, readiness and reach begin exited 0. The prelaunch appendix must bind both cases.
++
++### Delegated verification amendment · 2026-12-11
++
++The CLI help probe reproduced a failure before either compatibility case. The panel sandbox denied Codex access to its own isolated configuration directory and Claude exited on signal 5. The phase checks use a local-only network policy pinned to the single test server and no real credentials. Both version and help probes exited 0 with this policy. Keep the shipped panel boundary untouched. The fixture exercises native conversation continuity and review-packet handling only.
++
++Run the exact focused file selection from §8 in two invocations under load. Run tests/test_review_tool.py independently and run tests/test_dependency_routing.py with tests/test_dependency_trial.py. No test filtering. No changed review helper input. Run the launch commands in launch.md only after verifying the local fixture and pinning its bytes.
+diff --git a/.planning/milestones/dependency-update-routing/notes/phase-4/launch.md b/.planning/milestones/dependency-update-routing/notes/phase-4/launch.md
+new file mode 100644
+index 00000000..ff910021
+--- /dev/null
++++ b/.planning/milestones/dependency-update-routing/notes/phase-4/launch.md
+@@ -0,0 +1,20 @@
++# Phase 4 compatibility appendix · 2026-12-11
++
++Delegated approval (auto=true) covers exactly one fresh project for each real CLI. Each case presents v1, then continues with v2 using native steering. The local server supplies scripted replies. Observe session continuity, delivery of the original exchange and current bytes, and the resulting mapping. Verify the frozen legacy packet still binds. No claim about hosted model responses. No new comparison slots.
++
++Use the two cached macOS arm64 native distributions under private prefixes. The global Codex version changed during R3 and the global Claude command was absent at preflight. Both versions below were checked locally. The test CLI sandbox permits the fixture port and local sockets and denies other outbound network connections. A help-only probe found the panel profile incompatible with these native binaries. The test uses a network policy for local fixture calls and does not qualify or modify the shipped panel. The CLI environments use no subscription credentials. Run from the repository root with Python 3.11.15 and the following commands. Do not repeat a harness.
++
++```sh
++F=.planning/milestones/dependency-update-routing/notes/phase-4
++"$PYTHON" "$F/compatibility.py" codex --cli "$CODEX_TEST_CLI"
++"$PYTHON" "$F/compatibility.py" claude --cli "$CLAUDE_TEST_CLI"
++```
++
++### SHA-256
++
++    5a636cfee64f3f39399a37ba9808fdeb737c6d90c5534dfa90deab7b8b9126c7  Codex CLI 0.174.0
++    75b51a9f6ec341865954479a8ea2096e4831222816712b51bb32ace1ee45657f  Claude Code 2.1.337
++    28b085b991cde14e8735331bb8fd7b62a8fd199377e70163df369454f843a92d  .planning/milestones/dependency-update-routing/notes/phase-4/compatibility.py
++    ae71bd6c3741eefc6dfd509541c7fb0af44be7bdd4621cbbd63016b0c1e0c49f  tests/fixtures/dependency_routing/output/v1.json
++    a1c5e150230b343ed793a951c4e0c11e2ba4872496cce306b50bde9a6c62a252  tests/fixtures/dependency_routing/output/v2.json
++    52efd0aaf4c9ee6f6715c92ce477098918d9f6cb370569377187c27e27f1a69e  plugins/dvtm/skills/process-phase/scripts/review_tool.py
+diff --git a/.planning/milestones/dependency-update-routing/notes/trial/README.md b/.planning/milestones/dependency-update-routing/notes/trial/README.md
+index 8f4d1cd6..9bfa3364 100644
+--- a/.planning/milestones/dependency-update-routing/notes/trial/README.md
++++ b/.planning/milestones/dependency-update-routing/notes/trial/README.md
+@@ -1,94 +1,5 @@
+-# Phase 3 dependency routing trial
++# Dependency routing trial retired
+ 
+-Run from the repository root with Python 3.11 or newer. The supervisor freezes
+-the commands, model, prompts, fixture bytes and driver hash, and authorizes the
+-live run under the phase 3 prelaunch gate after the supervisor's no-turn
+-handshake. Set `TRIAL_AUTH_JSON` to the path to the approved Codex ChatGPT login
+-file. Use the approved subscription with auto top-up off.
++Phase 4 retired the pilot and live runner because the comparison did not establish an advantage for routing. The [baseline ruling](../phase-3/baseline.md) retains ordinary native steering. The [results](RESULTS.md) and [attempts](attempts.jsonl) preserve all 18 reservations, including both failures.
+ 
+-```sh
+-export TRIAL_JOURNAL="$(mktemp -d)"
+-uv run --offline --no-project --python 3.11 python tests/dependency_trial.py run --journal "$TRIAL_JOURNAL" --auth-file "$TRIAL_AUTH_JSON" --codex codex --timeout 180 2>> "$TRIAL_JOURNAL/protocol.stderr"
+-uv run --offline --no-project --python 3.11 python tests/dependency_trial.py packets --journal "$TRIAL_JOURNAL" > "$TRIAL_JOURNAL/packets.json"
+-uv run --offline --no-project --python 3.11 python tests/dependency_trial.py summary --journal "$TRIAL_JOURNAL" --verdicts "$TRIAL_JOURNAL/verdicts.json" > "$TRIAL_JOURNAL/summary.json"
+-```
+-
+-Keep the same private journal if continuing after a stopped run. The driver
+-locks the journal, reserves a slot before opening its app-server and skips
+-every reservation on continuation. Add `--limit 1` to the `run` command for
+-one new slot per invocation. A billing, authentication, model or prelaunch
+-qualification failure halts the schedule. The run command exits 0 when all
+-18 slots have been attempted or the requested batch ends, provided the schedule
+-has no halt. Each slot's checks and recorded outcome determine the result.
+-
+-Each slot gets its own Codex CLI 0.174.0 app-server process over stdio. In
+-paired slots, both initial turns are dispatched to separate ephemeral native
+-threads before reading either result. At the barrier the driver verifies and
+-publishes the proposed producer change. The next turn uses the same reader
+-thread. A single implementer receives both assignments in one thread. The
+-controller mediates producer steering in both paired arms. Its only added
+-routed input is the Pilot notice and verified current artifact for an affected
+-reader. The trial measures controller-mediated native delegation on this fixture.
+-Peers have no direct transport. The independent producer changes metadata,
+-leaving the reader output pinned to v1.
+-
+-The launcher copies only the approved login into a disposable private home.
+-Before each slot it requires a ChatGPT Plus or Pro-family login, explicit
+-`ordinaryUsageAllowed: true`, and more than 20 percent headroom in every
+-reported usage window. Available credits can appear in a qualifying response.
+-The authorization covers included usage only. The driver halts on spend
+-controls, missing usage evidence or provider rejection. The launcher pins
+-`gpt-6.2-sol` at low effort with approval never, read-only sandbox and an
+-empty working directory. Hooks, apps, MCP, web search, agent spawning and
+-external worker tools are disabled. Configuration warnings and account updates
+-after the account response halt the schedule. Tool activity, unexpected
+-protocol identity or a model reroute refuses the slot. A failing event can
+-emit its method name alone on private stderr. The controller issues one
+-request per assigned turn and terminates the process on a reported retry or
+-provider error. The protocol only exposes retry behavior that the server
+-reports.
+-
+-Only bounded JSON proposals are accepted. The driver writes the proposed
+-mapping before running the focused and integration checks. Saved evidence
+-includes the exact UTF-8 fixture and mapping bytes with SHA-256, observed
+-responses with unrecognized digests masked, and the status of every attempted
+-slot. Worker text outside the constrained fields and protocol, account and
+-thread identifiers are kept out of the results. Keep the journal and all
+-temporary login files outside Git.
+-
+-Implementation time starts when the controller assigns work after
+-qualification and ends at the final reader reply or observed failure. A
+-failure before assignment has zero implementation time and an explicit
+-dispatch flag. Each clock value is a monotonic nanosecond offset. Publication
+-is the Pilot commit point, relay is the successful continuation write
+-containing the notice, and first verified use is the observed reader reply
+-reporting a current digest the driver supplied. Focused and integration checks
+-and independent review have separate time fields. A turn needs its own
+-`thread/tokenUsage/updated` observation. The controller counts the final
+-cumulative total once per thread and adds the threads within the slot.
+-Message count comes from worker input blocks, including any producer steering
+-and coordinator notice. A null means lost evidence, zero is an observed
+-count, `none` means an applicable event was observed not to occur, and
+-`inapplicable` identifies a measure outside the assignment. A blocked check
+-cannot count as success.
+-
+-The packet export sorts by opaque per-slot key and omits arm, repeat, slot ID,
+-trace and costs. Freeze the exported batch before giving it to the independent
+-agy reviewer. Ask for a correctness verdict on each packet's mapping and
+-artifacts, including failed slots, with no other packets' verdicts in the
+-review input. Save the returned verdicts and separately measured review times
+-in `verdicts.json`. Its top-level object maps packet keys to objects of this
+-shape.
+-
+-```json
+-{
+-  "<packet-key>": {"verdict": "pass", "elapsed_ns": 12000000}
+-}
+-```
+-
+-Use `fail` for a negative verdict. Use null for unavailable review time.
+-An absent verdict or lost required observation makes adoption inconclusive.
+-The summary reports all six matched pairs, each independent overhead median,
+-all three dependent relay ratios and the selected baseline under plan §9.
+-Unattempted slots block completion. An unmeasurable relay ratio affects only
+-the direct-delivery proposal.
++The original instructions and runner remain in local Git history at `b7f7c9f0870a4ee1a3b4dbf2be019848620a0366`. The final offline repairs are at `f3feac27`. Neither revision is approved for further live use.
+diff --git a/tests/dependency_routing_pilot.py b/tests/dependency_routing_pilot.py
+deleted file mode 100644
+index c6fcff21..00000000
+--- a/tests/dependency_routing_pilot.py
++++ /dev/null
+@@ -1,180 +0,0 @@
+-"""Process-local revision authority for the dependency routing pilot."""
+-
+-import re
+-from collections.abc import Mapping
+-from hashlib import sha256
+-from pathlib import Path, PureWindowsPath
+-from typing import NamedTuple
+-
+-
+-class Refusal(ValueError):
+-    """The driver could not establish the requested operation's authority or bytes."""
+-
+-
+-class Assignment(NamedTuple):
+-    worker: str
+-    component: str
+-    contract: str
+-    active: bool
+-    confirmed: bool
+-
+-
+-class Publication(NamedTuple):
+-    producer: str
+-    contract: str
+-    predecessor: str | None
+-    locator: str
+-    digest: str
+-
+-
+-def _identifier(value):
+-    return type(value) is str and bool(value.strip())
+-
+-
+-class Pilot:
+-    def __init__(self, root, contracts):
+-        try:
+-            self._root = Path(root).resolve(strict=True)
+-        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+-            raise Refusal("invalid artifact root") from exc
+-        if not self._root.is_dir() or not isinstance(contracts, Mapping):
+-            raise Refusal("invalid artifact root or contract mapping")
+-        self._contracts = {}
+-        for name, declaration in contracts.items():
+-            if (not _identifier(name) or not isinstance(declaration, Mapping)
+-                    or declaration.keys() != {"producer", "component", "consumers"}):
+-                raise Refusal("invalid contract declaration")
+-            producer, component, consumers = (declaration[key] for key in
+-                                               ("producer", "component", "consumers"))
+-            if (not _identifier(producer) or not _identifier(component)
+-                    or not isinstance(consumers, (list, tuple)) or not all(map(_identifier, consumers))
+-                    or len(consumers) != len(set(consumers)) or producer in consumers):
+-                raise Refusal("invalid or ambiguous contract identities")
+-            self._contracts[name] = (producer, component, frozenset(consumers))
+-        self._assignments = {}
+-        self._events = {}
+-        self._current = {}
+-        self._notices = {}
+-        self._verified = {}
+-
+-    def _contract(self, contract):
+-        if not _identifier(contract) or contract not in self._contracts:
+-            raise Refusal("unknown contract")
+-        return self._contracts[contract]
+-
+-    def assign(self, assignment_id, worker, component, contract, *, active=True, confirmed=False):
+-        producer, _, _ = self._contract(contract)
+-        if (not all(map(_identifier, (assignment_id, worker, component))) or worker == producer
+-                or type(active) is not bool or type(confirmed) is not bool):
+-            raise Refusal("invalid assignment")
+-        assignment = Assignment(worker, component, contract, active, confirmed)
+-        prior = self._assignments.get(assignment_id)
+-        if prior is not None and (prior[:3] != assignment[:3] or (active and not prior.active)):
+-            raise Refusal("assignment ID is already bound or retired")
+-        if active and any(
+-            key != assignment_id and item.active and (item.worker, item.contract) == (worker, contract)
+-            for key, item in self._assignments.items()
+-        ):
+-            raise Refusal("ambiguous active assignment")
+-        if prior != assignment:
+-            self._verified.pop(assignment_id, None)
+-            self._assignments[assignment_id] = assignment
+-
+-    def suggest(self, contract, facts):
+-        _, component, _ = self._contract(contract)
+-        callers = {row["caller"] for kind in ("component_uses", "component_runs")
+-                   for row in facts.get(kind, ()) if row["callee"] == component}
+-        return tuple(sorted({item.worker for item in self._assignments.values()
+-                             if item.active and item.contract == contract and item.component in callers}))
+-
+-    def _affected(self, assignment):
+-        _, _, declared = self._contracts[assignment.contract]
+-        return assignment.active and (assignment.confirmed or assignment.worker in declared)
+-
+-    def _artifact(self, locator, digest):
+-        relative = Path(locator)
+-        if (relative.is_absolute() or ".." in relative.parts or "\\" in locator
+-                or PureWindowsPath(locator).drive):
+-            raise Refusal("artifact locator must be relative to the root")
+-        path = self._root / relative
+-        try:
+-            pinned = path.resolve(strict=True) == path and path.is_file()
+-        except (OSError, RuntimeError, ValueError) as exc:
+-            raise Refusal("artifact unavailable at its pinned path") from exc
+-        if not pinned:
+-            raise Refusal("artifact must be a regular file at its pinned path")
+-        try:
+-            raw = path.read_bytes()
+-        except OSError as exc:
+-            raise Refusal("artifact unavailable at its pinned path") from exc
+-        if sha256(raw).hexdigest() != digest:
+-            raise Refusal("artifact digest mismatch")
+-        return raw
+-
+-    def publish(self, producer, contract, event_id, predecessor, locator, digest, steer):
+-        expected_producer, _, _ = self._contract(contract)
+-        if (not _identifier(producer) or producer != expected_producer
+-                or not all(map(_identifier, (event_id, locator, digest)))
+-                or not re.fullmatch(r"[0-9a-f]{64}", digest)
+-                or (predecessor is not None and not _identifier(predecessor))
+-                or not callable(steer)):
+-            raise Refusal("invalid publication")
+-        event = Publication(producer, contract, predecessor, locator, digest)
+-        # An exact retry stays a no-op after the contract advances.
+-        prior = self._events.get(event_id)
+-        if prior is not None:
+-            if prior != event:
+-                raise Refusal("conflicting publication ID")
+-            return ()
+-        current = self._current.get(contract)
+-        if predecessor != (current.digest if current else None):
+-            raise Refusal("publication does not extend the current revision")
+-        if any((item.contract == contract and item.digest == digest)
+-               or Path(item.locator) == Path(locator) for item in self._events.values()):
+-            raise Refusal("revision digest or immutable path already used")
+-        self._artifact(locator, digest)
+-        # Steering can fail after publication. Workers recover from current state.
+-        self._events[event_id] = self._current[contract] = event
+-
+-        failed = []
+-        for key, item in self._assignments.items():
+-            if item.contract != contract or not self._affected(item):
+-                continue
+-            notice = dict(id=event_id, contract=contract, recipient=item.worker, assignment=key,
+-                          old_revision=predecessor, new_revision=digest, locator=locator, action="verify")
+-            self._notices[event_id, key] = notice
+-            try:
+-                steer(notice.copy())
+-            except Exception:
+-                failed.append(key)
+-        return tuple(failed)
+-
+-    def _assignment(self, assignment_id, actor):
+-        assignment = self._assignments.get(assignment_id) if _identifier(assignment_id) else None
+-        if (assignment is None or not _identifier(actor) or assignment.worker != actor
+-                or not self._affected(assignment)):
+-            raise Refusal("actor lacks an active affected assignment")
+-        return assignment
+-
+-    def receive(self, assignment_id, actor, notice):
+-        self._assignment(assignment_id, actor)
+-        event_id = notice.get("id") if type(notice) is dict else None
+-        if not _identifier(event_id) or self._notices.get((event_id, assignment_id)) != notice:
+-            raise Refusal("notice does not match an attempted delivery for this assignment")
+-
+-    def verify(self, assignment_id, actor):
+-        assignment = self._assignment(assignment_id, actor)
+-        current = self._current.get(assignment.contract)
+-        if current is None:
+-            raise Refusal("no current publication")
+-        raw = self._artifact(current.locator, current.digest)
+-        self._verified[assignment_id] = current.digest
+-        return raw, current.digest
+-
+-    def integrate(self, assignment_id, actor, reported_digest):
+-        assignment = self._assignment(assignment_id, actor)
+-        current = self._current.get(assignment.contract)
+-        if (current is None or not _identifier(reported_digest) or reported_digest != current.digest
+-                or self._verified.get(assignment_id) != current.digest):
+-            raise Refusal("reported revision lacks current verification for this assignment")
+-        self._artifact(current.locator, current.digest)
+diff --git a/tests/dependency_trial.py b/tests/dependency_trial.py
+deleted file mode 100644
+index 21cf7e94..00000000
+--- a/tests/dependency_trial.py
++++ /dev/null
+@@ -1,900 +0,0 @@
+-"""Phase 3 controller. Run from the repository root; see notes/trial/README.md."""
+-
+-import argparse
+-from contextlib import contextmanager
+-from dataclasses import dataclass
+-from fractions import Fraction
+-from hashlib import sha256
+-from pathlib import Path
+-from statistics import median
+-import fcntl
+-import json
+-import os
+-import re
+-import select
+-import shutil
+-import signal
+-import subprocess
+-import sys
+-import tempfile
+-import time
+-import uuid
+-
+-from dependency_routing_pilot import Pilot, Refusal
+-
+-VERSION = "0.174.0"
+-MODEL = "gpt-6.2-sol"
+-CONFIG = dict(model=MODEL, model_provider="openai", model_reasoning_effort="low",
+-              forced_login_method="chatgpt", approval_policy="never",
+-              sandbox_mode="read-only", web_search="disabled")
+-OFF = ("shell_tool", "unified_exec", "incremental_tools", "tool_suggest",
+-       "apps", "hooks", "image_generation", "view_image", "js_repl", "browser_use",
+-       "computer_use", "sleep_tool", "request_permissions_tool", "apply_patch_freeform",
+-       "plugin_hooks", "multi_agent_v2", "unbounded_connection_retries", "fast_mode",
+-       "ultrafast_mode", "step_model_switching", "shell_snapshot", "shell_snapshot_v2")
+-APP_SERVER_CONFIG = (
+-    "".join(f"{key} = {json.dumps(value)}\n" for key, value in CONFIG.items())
+-    + 'cli_auth_credentials_store = "file"\nmcp_servers = {}\nplugins = {}\n'
+-    + "[agents]\nenabled = false\n[analytics]\nenabled = false\n[features]\n"
+-    + "".join(f"{name} = false\n" for name in OFF)
+-)
+-SAFE_EVENT = re.compile(r"[a-z][A-Za-z]*(?:/[a-z][A-Za-z]*){0,4}")
+-PLANS = {"plus", "pro", "prolite", "promax"}
+-FIXTURES = Path(__file__).resolve().parent / "fixtures" / "dependency_routing"
+-PRODUCER = ("You own the producer JSON. Propose the output field for the requested change. "
+-            "Set signal true if you would explicitly tell the reader about an output field change. "
+-            "Use producer_field and signal in your reply.")
+-PREFLIGHT = ("You own the reader mapping. Preflight the supplied output. "
+-             "Report in digest the SHA-256 supplied with the exact bytes you inspected. Do not edit yet.")
+-READER = ("Now submit the reader mapping as field, the JSON key used to extract x. "
+-          "Report in digest the supplied SHA-256 of the exact output revision you used.")
+-SYSTEM = "Return one JSON object matching the supplied schema. Use only the supplied data and no tools."
+-FIELD = {"type": "string", "enum": ["label", "name"]}
+-DIGEST = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+-PROPOSAL = {"producer_field": FIELD, "signal": {"type": "boolean"}}
+-PREFLIGHT_FIELDS = {"digest": DIGEST}
+-MAPPING = {"field": FIELD, "digest": DIGEST}
+-
+-
+-class TrialError(ValueError):
+-    def __init__(self, reason, *, halt=False):
+-        super().__init__(reason)
+-        self.halt = halt
+-
+-
+-def require(condition, reason="protocol", *, halt=False):
+-    if not condition:
+-        raise TrialError(reason, halt=halt)
+-
+-
+-def parse(raw):
+-    def unique(pairs):
+-        obj = dict(pairs)
+-        require(len(obj) == len(pairs))
+-        return obj
+-
+-    def reject(_):
+-        raise TrialError("protocol")
+-
+-    return json.loads(raw, object_pairs_hook=unique, parse_constant=reject)
+-
+-
+-def encode(value):
+-    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+-
+-
+-@dataclass(frozen=True)
+-class Revision:
+-    raw: bytes
+-
+-    @property
+-    def digest(self):
+-        return sha256(self.raw).hexdigest()
+-
+-    @property
+-    def field(self):
+-        return next(iter(parse(self.raw)))
+-
+-    def evidence(self):
+-        return {"utf8": self.raw.decode(), "sha256": self.digest}
+-
+-
+-REVISIONS = tuple(Revision((FIXTURES / f"output/v{n}.json").read_bytes()) for n in (1, 2))
+-
+-
+-@dataclass(frozen=True)
+-class Slot:
+-    fixture: str
+-    repeat: int
+-    arm: str
+-
+-    @property
+-    def key(self):
+-        return f"{self.fixture}-{self.repeat}-{self.arm}"
+-
+-
+-def schedule():
+-    return [Slot(fixture, repeat, arm)
+-            for fixture in ("dependent", "independent") for repeat in (1, 2, 3)
+-            for arm in ("single", *(
+-                ("native", "routed") if (repeat % 2 == 1) == (fixture == "dependent")
+-                else ("routed", "native")))]
+-
+-
+-class Pipe:
+-    """Bounded JSONL stdio. Stderr and raw wire frames stay out of evidence."""
+-
+-    def __init__(self, process, account_id):
+-        self.account_id = account_id
+-        self.src = process.stdout.fileno()
+-        self.dst = process.stdin.fileno()
+-        os.set_blocking(self.src, False)
+-        os.set_blocking(self.dst, False)
+-        self.buffer = bytearray()
+-
+-    @staticmethod
+-    def remaining(deadline):
+-        seconds = (deadline - time.monotonic_ns()) / 1e9
+-        require(seconds > 0, "timeout")
+-        return seconds
+-
+-    def send(self, message, deadline):
+-        tail = memoryview((encode(message) + "\n").encode())
+-        while tail:
+-            require(select.select([], [self.dst], [], self.remaining(deadline))[1], "timeout")
+-            tail = tail[os.write(self.dst, tail):]
+-
+-    def read(self, deadline):
+-        while b"\n" not in self.buffer:
+-            require(select.select([self.src], [], [], self.remaining(deadline))[0], "timeout")
+-            chunk = os.read(self.src, 65536)
+-            require(chunk, "server_closed")
+-            self.buffer.extend(chunk)
+-            require(len(self.buffer) <= 4 * 1024 * 1024, "protocol")
+-        raw, _, self.buffer = self.buffer.partition(b"\n")
+-        return parse(raw)
+-
+-
+-def check_quota(result, *, initial, account_id=None):
+-    # Updates omit the permission field. Only the initial read can qualify a slot.
+-    require(type(result) is dict, "provider", halt=True)
+-    require(result.get("ordinaryUsageAllowed", not initial) is True, "provider", halt=True)
+-    require(result.get("accountId") in (None, account_id), "quota_account", halt=True)
+-    by_id = result.get("rateLimitsByLimitId")
+-    require(by_id is None or type(by_id) is dict, "provider", halt=True)
+-    for bucket in [result.get("rateLimits"), *(by_id or {}).values()]:
+-        require(type(bucket) is dict, "provider", halt=True)
+-        require(not bucket.get("rateLimitReachedType") and not bucket.get("spendControlReached"),
+-                "provider", halt=True)
+-        individual = bucket.get("individualLimit")
+-        if individual is not None:
+-            remaining = individual.get("remainingPercent") if type(individual) is dict else None
+-            require(type(remaining) is int and 0 < remaining <= 100, "provider", halt=True)
+-        windows = [bucket[k] for k in ("primary", "secondary") if bucket.get(k) is not None]
+-        require(bool(windows), "provider", halt=True)
+-        for window in windows:
+-            used = window.get("usedPercent") if type(window) is dict else None
+-            require(type(used) is int and 0 <= used < 80, "provider", halt=True)
+-
+-
+-def provider_error(error, reason):
+-    # Continue only after a recognized turn failure with no provider stop signal.
+-    require(reason != "rpc" and type(error) is dict, "provider", halt=True)
+-    message = error.get("message", "")
+-    require(type(message) is str, "provider", halt=True)
+-    message = message.lower()
+-    stop_terms = ("billing", "spend limit", "unauthorized", "authorization", "authentication",
+-                  "forbidden", "payment required", "payment_required", "quota", "rate limit", "rate_limit")
+-    require(not any(term in message for term in stop_terms), "provider", halt=True)
+-    info = error.get("codexErrorInfo")
+-    if type(info) is dict and len(info) == 1:
+-        (kind, details), = info.items()
+-        require(kind in {"httpConnectionFailed", "responseStreamConnectionFailed", "responseStreamFailed",
+-                         "responseStreamDisconnected", "responseTooManyFailedAttempts"}, "provider", halt=True)
+-        status = details.get("httpStatusCode") if type(details) is dict else None
+-        require(type(status) is int and 400 <= status <= 599 and status not in {401, 402, 403, 407, 429},
+-                "provider", halt=True)
+-    else:
+-        require(type(info) is str and info in {"badRequest", "contextWindowExceeded", "sandboxError",
+-                                               "threadRollbackFailed"}, "provider", halt=True)
+-    raise TrialError(reason)
+-
+-
+-@dataclass
+-class Turn:
+-    fields: dict
+-    id: str | None = None
+-    ack: bool = False
+-    completed: bool = False
+-    tokens: int | None = None
+-    answer: tuple | None = None
+-    started: bool = False
+-    agent_item: str | None = None
+-    on_reply: object = None
+-    role: str = ""
+-    prior_tokens: int = 0
+-    sent_at: int | None = None
+-
+-
+-class Client:
+-    """Correlate responses and interleaved turn notifications within one process."""
+-
+-    def __init__(self, wire, clock, deadline, observe):
+-        self.wire, self.clock, self.deadline, self.observe = wire, clock, deadline, observe
+-        self.calls, self.turns, self.roles, self.ids = {}, {}, {}, set()
+-        self.serial = 0
+-        self.thread_notifications = set()
+-        self.authenticated = False
+-        self.initial_quota_plan = None
+-
+-    def request(self, method, params, turn=None):
+-        self.serial += 1
+-        self.calls[self.serial] = turn
+-        self.wire.send(dict(id=self.serial, method=method, params=params), self.deadline)
+-        return self.serial
+-
+-    def read(self):
+-        message = self.wire.read(self.deadline)
+-        received = self.clock()
+-        require(received < self.deadline, "timeout")
+-        require(type(message) is dict)
+-        if "method" not in message:
+-            identifier = message.get("id")
+-            require(type(identifier) is int and identifier in self.calls, "identity")
+-            turn = self.calls.pop(identifier)
+-            if "error" in message:
+-                provider_error(message["error"], "rpc")
+-            result = message["result"]
+-            require(type(result) is dict)
+-            if turn is not None:
+-                state = result["turn"]
+-                self.bind(turn, state["id"])
+-                require(state["status"] == "inProgress" and not state["items"])
+-                turn.ack = True
+-                if turn.answer is not None:
+-                    self.record_reply(turn)
+-            return identifier, result
+-        method = message["method"]
+-        try:
+-            require(type(method) is str)
+-            require("id" not in message, "tool", halt=True)  # Never answer server requests.
+-            self.event(method, message.get("params", {}), received)
+-        except (ValueError, LookupError, TypeError, AttributeError, RecursionError):
+-            if type(method) is str and len(method) <= 80 and SAFE_EVENT.fullmatch(method):
+-                print(method, file=sys.stderr)
+-            raise
+-        return None, None
+-
+-    def bind(self, turn, identifier):
+-        require(type(identifier) is str and bool(identifier), "identity")
+-        if turn.id is None:
+-            require(identifier not in self.ids, "identity")
+-            turn.id = identifier
+-            self.ids.add(identifier)
+-        require(turn.id == identifier, "identity")
+-
+-    def event(self, method, params, received):
+-        if not self.authenticated:
+-            if method == "account/updated":
+-                return
+-            if method == "remoteControl/status/changed":
+-                require(params.get("status") == "disabled", "configuration", halt=True)
+-                return
+-        if (method == "account/updated" and self.initial_quota_plan is not None
+-                and type(params) is dict and params.get("reason") == "workspaceRoutingReady"
+-                and params.get("authMode") == "chatgpt" and params.get("planType") == self.initial_quota_plan):
+-            return
+-        if method in {"account/updated", "account/login/completed", "account/gatewayOAuth/changed",
+-                      "modelProvider/authRecoveryStarted", "modelProvider/authRecoveryCompleted"}:
+-            raise TrialError("authentication", halt=True)
+-        if method == "account/rateLimits/updated":
+-            check_quota(params, initial=False, account_id=self.wire.account_id)
+-            return
+-        if method in {"configWarning", "warning"}:
+-            raise TrialError("configuration", halt=True)
+-        if method in {"thread/name/updated", "thread/queue/changed"}:
+-            identifier = params.get("threadId")
+-            require(type(identifier) is str and identifier in self.roles, "identity")
+-            return
+-        if method in {"thread/started", "thread/status/changed", "thread/readState/changed"}:
+-            identifier = params["thread"]["id"] if method == "thread/started" else params["threadId"]
+-            require(type(identifier) is str and bool(identifier), "identity")
+-            require(not self.turns or identifier in self.roles, "identity")
+-            self.thread_notifications.add(identifier)
+-            return
+-        if method == "thread/settings/updated":
+-            settings = params["threadSettings"]
+-            require(params["threadId"] in self.roles, "identity")
+-            require(settings["model"] == MODEL and settings["modelProvider"] == "openai"
+-                    and settings.get("effort") == "low" and not settings.get("serviceTier"),
+-                    "model", halt=True)
+-            require(settings["approvalPolicy"] == "never"
+-                    and settings["sandboxPolicy"]["type"] == "readOnly"
+-                    and not settings["sandboxPolicy"].get("networkAccess"),
+-                    "configuration", halt=True)
+-            return
+-        if method == "model/rerouted":
+-            raise TrialError("model", halt=True)
+-        if method.startswith(("hook/", "command/", "process/")):
+-            raise TrialError("tool", halt=True)
+-        thread = params.get("threadId")
+-        require(isinstance(thread, str) and thread in self.turns, "identity")
+-        turn = self.turns[thread]
+-        state = params.get("turn") if method in {"turn/started", "turn/completed"} else None
+-        self.bind(turn, state["id"] if state is not None else params.get("turnId"))
+-        if method == "error":
+-            if params["willRetry"] is True:
+-                self.observe("provider_retry_reported", received)
+-            provider_error(params["error"], "turn_failed")
+-        elif method == "turn/started":
+-            require(not turn.started and not turn.completed, "identity")
+-            require(state["status"] == "inProgress" and not state["items"])
+-            turn.started = True
+-        elif method == "turn/completed":
+-            require(not turn.completed, "identity")
+-            if state["status"] != "completed":
+-                provider_error(state.get("error"), "turn_failed")
+-            require(not state.get("error"))
+-            for item in state["items"]:
+-                require(item["type"] in {"userMessage", "reasoning", "agentMessage"}, "tool")
+-            turn.completed = True
+-        elif method == "thread/tokenUsage/updated":
+-            total = params["tokenUsage"]["total"]["totalTokens"]
+-            require(type(total) is int and total >= (turn.tokens if turn.tokens is not None else turn.prior_tokens), "usage")
+-            turn.tokens = total
+-            self.observe("usage", received, role=self.roles[thread], tokens=total)
+-        elif method in {"item/started", "item/completed"}:
+-            item = params["item"]
+-            require(item["type"] in {"userMessage", "reasoning", "agentMessage"}, "tool")
+-            if item["type"] == "agentMessage":
+-                identifier = item["id"]
+-                require(type(identifier) is str and bool(identifier)
+-                        and turn.agent_item in {None, identifier}, "identity")
+-                turn.agent_item = identifier
+-                if method == "item/completed":
+-                    require(turn.answer is None and item.get("phase") in {None, "final_answer"}
+-                            and not item.get("questions"), "worker_output")
+-                    try:
+-                        _, values = worker_reply((received, item["text"]), turn.fields)
+-                    except TrialError:
+-                        values = None
+-                    turn.answer = (received, values)
+-                    if turn.ack:
+-                        self.record_reply(turn)
+-        else:
+-            require(method in {"item/agentMessage/delta", "item/reasoning/summaryTextDelta",
+-                               "item/reasoning/summaryPartAdded", "item/reasoning/textDelta",
+-                               "model/safetyBuffering/updated", "turn/moderationMetadata"}, "protocol")
+-
+-    def record_reply(self, turn):
+-        received, values = turn.answer
+-        safe = None if values is None else dict(values)
+-        if safe is not None and "digest" in safe and safe["digest"] not in {r.digest for r in REVISIONS}:
+-            safe["digest"] = "unrecognized"
+-        self.observe("worker_response", received, role=turn.role, reply=safe)
+-        if turn.on_reply is not None and values is not None:
+-            turn.on_reply(received, values)
+-
+-    def rpc(self, method, **params):
+-        wanted = self.request(method, params)
+-        while True:
+-            identifier, result = self.read()
+-            if identifier is not None:
+-                require(identifier == wanted, "identity")
+-                return result
+-
+-    def initialize(self, cwd):
+-        self.rpc("initialize", clientInfo={"name": "dependency-trial", "version": "1"},
+-                 capabilities={"explicitGatewayOauth": True})
+-        self.wire.send({"method": "initialized"}, self.deadline)
+-        auth = self.rpc("account/read", refreshToken=False)
+-        account = auth.get("account") or {}
+-        require(auth["requiresOpenaiAuth"] is True and account.get("type") == "chatgpt"
+-                and account.get("planType") in PLANS, "authentication", halt=True)
+-        self.authenticated = True
+-        self.initial_quota_plan = account["planType"]
+-        try:
+-            quota = self.rpc("account/rateLimits/read")
+-        finally:
+-            self.initial_quota_plan = None
+-        check_quota(quota, initial=True, account_id=self.wire.account_id)
+-        config = self.rpc("config/read", cwd=str(cwd))["config"]
+-        require(all(config.get(k) == v for k, v in CONFIG.items())
+-                and not config.get("service_tier"), "configuration", halt=True)
+-        mcp = self.rpc("mcpServerStatus/list")
+-        require(mcp["data"] == [] and not mcp.get("nextCursor"), "configuration", halt=True)
+-        models = self.rpc("model/list", modelProvider="openai", limit=100, includeHidden=True)
+-        require(any(m.get("model") == MODEL and any(e["reasoningEffort"] == "low"
+-                    for e in m["supportedReasoningEfforts"]) for m in models["data"]),
+-                "model", halt=True)
+-
+-    def thread(self, cwd, role):
+-        reply = self.rpc("thread/start", model=MODEL, modelProvider="openai", cwd=str(cwd),
+-                         approvalPolicy="never", sandbox="read-only", ephemeral=True,
+-                         baseInstructions=SYSTEM)
+-        thread = reply["thread"]
+-        require(reply["model"] == MODEL and reply["modelProvider"] == "openai"
+-                and reply["reasoningEffort"] == "low" and thread["cliVersion"] == VERSION,
+-                "model", halt=True)
+-        require(reply["approvalPolicy"] == "never" and reply["sandbox"]["type"] == "readOnly"
+-                and reply["sandbox"].get("networkAccess", False) is False
+-                and reply["cwd"] == str(cwd) and thread["ephemeral"] is True
+-                and not reply.get("instructionSources") and not reply.get("serviceTier"),
+-                "configuration", halt=True)
+-        identifier = thread["id"]
+-        require(type(identifier) is str and identifier and identifier not in self.roles, "identity")
+-        self.roles[identifier] = role
+-        require(self.thread_notifications <= self.roles.keys(), "identity")
+-        return identifier
+-
+-    def start(self, thread, fields, parts, labels, on_reply=None):
+-        prior = self.turns[thread].tokens if thread in self.turns else 0
+-        turn = Turn(fields, on_reply=on_reply, role=self.roles[thread], prior_tokens=prior)
+-        self.turns[thread] = turn
+-        self.request("turn/start", dict(threadId=thread, model=MODEL, effort="low",
+-                     input=[{"type": "text", "text": part, "text_elements": []} for part in parts],
+-                     outputSchema={"type": "object", "properties": fields,
+-                                   "required": list(fields), "additionalProperties": False}), turn)
+-        turn.sent_at = self.clock()
+-        self.observe("input", turn.sent_at, role=turn.role, messages=labels)
+-        return turn
+-
+-    def wait(self, *turns):
+-        while any(not (t.ack and t.completed and t.tokens is not None) for t in turns):
+-            self.read()
+-        require(all(t.answer is not None and t.answer[1] is not None for t in turns), "worker_output")
+-        return [t.answer for t in turns]
+-
+-    def totals(self):
+-        return {turn.role: turn.tokens if turn.ack else None for turn in self.turns.values()}
+-
+-
+-def worker_reply(answer, fields):
+-    require(answer is not None, "worker_output")
+-    received, text = answer
+-    try:
+-        obj = parse(text)
+-        require(type(obj) is dict and obj.keys() == fields.keys(), "worker_output")
+-        for key, schema in fields.items():
+-            value = obj[key]
+-            if schema == DIGEST:
+-                valid = type(value) is str and re.fullmatch(DIGEST["pattern"], value)
+-            elif schema == FIELD:
+-                valid = value in FIELD["enum"]
+-            else:
+-                valid = type(value) is bool
+-            require(valid, "worker_output")
+-    except (ValueError, TypeError, RecursionError):
+-        raise TrialError("worker_output") from None
+-    return received, obj
+-
+-
+-def mapping_bytes(field_name):
+-    return encode({"field": field_name}).encode()
+-
+-
+-def evaluate(row, pilot, assignment, submitted, digest, expected_producer, producer):
+-    """Inspect the applied bytes separately from proposal capture and pilot verification."""
+-    mapping = parse(submitted)
+-    row["focused_exit"] = int(mapping.keys() != {"field"} or mapping["field"] not in FIELD["enum"])
+-    try:
+-        pilot.integrate(assignment, "reader", digest)
+-        output = parse(row["artifacts"]["current_output"]["utf8"])
+-        passed = output.get(mapping["field"]) == "x" and producer.raw == expected_producer.raw
+-    except (KeyError, Refusal):
+-        passed = False
+-    row["integration_exit"] = int(not passed)
+-
+-
+-def implement(slot, row, client, cwd, observe):
+-    initial, latest = REVISIONS
+-    dependent = slot.fixture == "dependent"
+-    expected = latest if dependent else initial
+-    assignment = "reader-assignment"
+-    row["mapping"] = {"initial": Revision(mapping_bytes(initial.field)).evidence(),
+-                      "expected": Revision(mapping_bytes(expected.field)).evidence(),
+-                      "submitted": None}
+-    row["artifacts"] = dict(initial_output=initial.evidence(), expected_output=expected.evidence(),
+-                            initial_producer=initial.evidence(), expected_producer=latest.evidence(),
+-                            submitted_producer=None, current_output=initial.evidence())
+-    # Pilot files are outside the workers' empty directory. Each path names one publication.
+-    root = cwd.parent / "artifacts"
+-    root.mkdir()
+-    for filename in ("output-v1.json", "metadata-v1.json"):
+-        (root / filename).write_bytes(initial.raw)
+-    pilot = Pilot(root, {
+-        "output": {"producer": "writer", "component": "output", "consumers": ["reader"]},
+-        "metadata": {"producer": "writer", "component": "metadata", "consumers": []},
+-    })
+-    target = "output" if dependent else "metadata"
+-    for contract in ("output", "metadata") if not dependent else ("output",):
+-        pilot.publish("writer", contract, f"{contract}-1", None, f"{contract}-v1.json",
+-                      initial.digest, lambda _: None)
+-    pilot.assign(assignment, "reader", "mapping", "output")
+-    raw, digest = pilot.verify(assignment, "reader")
+-    artifact = encode(Revision(raw).evidence())
+-    producer_prompt = f"{PRODUCER}\nChange {target} to use the key name. Initial bytes and digest: {artifact}"
+-    preflight_prompt = f"{PREFLIGHT}\nInitial output bytes and digest: {artifact}"
+-
+-    client.initialize(cwd)
+-    single = slot.arm == "single"
+-    writer = client.thread(cwd, "implementer" if single else "writer")
+-    reader = writer if single else client.thread(cwd, "reader")
+-    row["start"] = client.clock()
+-    row["assignment_dispatched"] = True
+-    observe("preflight_verified", row["start"], revision=digest)
+-    if single:
+-        fields = PROPOSAL | PREFLIGHT_FIELDS
+-        pending = client.start(writer, fields, [producer_prompt + "\n\n" + preflight_prompt],
+-                               ["combined_assignment"])
+-        answer, = client.wait(pending)
+-        producer_at, proposal = answer
+-        preflight_at, preflight_digest = producer_at, proposal["digest"]
+-    else:
+-        writer_turn = client.start(writer, PROPOSAL, [producer_prompt], ["producer_assignment"])
+-        reader_turn = client.start(reader, PREFLIGHT_FIELDS, [preflight_prompt], ["reader_preflight"])
+-        writer_answer, reader_answer = client.wait(writer_turn, reader_turn)
+-        producer_at, proposal = writer_answer
+-        preflight_at, preflight = reader_answer
+-        preflight_digest = preflight["digest"]
+-    producer = initial if proposal["producer_field"] == initial.field else latest
+-    row["artifacts"]["submitted_producer"] = producer.evidence()
+-    row["producer_signal"] = proposal["signal"]
+-    observe("producer_reply", producer_at, field=producer.field, signal=proposal["signal"])
+-    observe("preflight_reply", preflight_at, revision_matches=preflight_digest == initial.digest)
+-    require(preflight_digest == initial.digest, "preflight")
+-    require(producer.digest == latest.digest, "producer_edit")
+-
+-    notices = []
+-    locator = f"{target}-v2.json"
+-    (root / locator).write_bytes(producer.raw)
+-    pilot.publish("writer", target, f"{target}-2", initial.digest, locator,
+-                  producer.digest, notices.append)
+-    publication = client.clock()
+-    if dependent:
+-        row["publication_ns"] = publication - row["start"]
+-        row["artifacts"]["current_output"] = producer.evidence()
+-    observe("publication", publication, contract=target, revision=producer.digest)
+-    current_raw, current_digest = pilot.verify(assignment, "reader")
+-    current = Revision(current_raw)
+-    observe("current_verified", client.clock(), revision=current_digest)
+-
+-    parts, labels = [READER], ["reader_continuation"]
+-    delivered = dependent and proposal["signal"]
+-    if delivered:
+-        parts.append("Producer steering: output changed. " + encode(current.evidence()))
+-        labels.append("producer_steering")
+-    routed = slot.arm == "routed" and bool(notices)
+-    if routed:
+-        notice, = notices
+-        parts.append("Coordinator notice: " + encode(notice) + "\nVerified artifact: "
+-                     + encode(current.evidence()))
+-        labels.append("coordinator_notice")
+-    mapping_path = root / "submitted-mapping.json"
+-
+-    def capture(response_at, result):
+-        reported = result["digest"]
+-        submitted = mapping_bytes(result["field"])
+-        mapping_path.write_bytes(submitted)
+-        row["mapping"]["submitted"] = Revision(submitted).evidence()
+-        known = reported in {initial.digest, current_digest}
+-        row["reported_digest"] = reported if known else "unrecognized"
+-        stale = known and reported != current_digest
+-        verified_use = reported == current_digest and (not dependent or delivered or routed)
+-        row.update(stale_edits=int(stale) if known or not dependent else None,
+-                   missed_dependencies=int(not verified_use) if dependent else 0)
+-        observe("reader_reply", response_at, field=result["field"], revision=row["reported_digest"])
+-        if dependent and verified_use:
+-            row["verified_use_ns"] = response_at - row["start"]
+-            observe("verified_use", response_at, revision=reported)
+-
+-    pending = client.start(reader, MAPPING, parts, labels, on_reply=capture)
+-    if routed:
+-        relay_at = pending.sent_at
+-        row["relay_ns"] = relay_at - row["start"]
+-        observe("relay_dispatched", relay_at, revision=current_digest)
+-    (response_at, result), = client.wait(pending)
+-    row.update(elapsed_ns=response_at - row["start"], status="completed")
+-    reported = result["digest"]
+-    authorized = reported == initial.digest or delivered or routed
+-    eval_start = client.clock()
+-    evaluate(row, pilot, assignment, mapping_path.read_bytes(),
+-             reported if authorized else None, latest, producer)
+-    row["evaluation_ns"] = client.clock() - eval_start
+-
+-
+-def atomic_write(path, object_):
+-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as temporary:
+-        temporary.write(encode(object_) + "\n")
+-        temporary.flush()
+-        os.fsync(temporary.fileno())
+-    os.replace(temporary.name, path)
+-    fd = os.open(path.parent, os.O_RDONLY)
+-    try:
+-        os.fsync(fd)
+-    finally:
+-        os.close(fd)
+-
+-
+-def new_row(slot):
+-    applicable = slot.fixture == "dependent"
+-    return dict(assignment=slot.key, fixture=slot.fixture, arm=slot.arm, repeat=slot.repeat,
+-                attempt=1, assignment_dispatched=False, review_key=uuid.uuid4().hex, status="interrupted", halt=False,
+-                failure="interrupted", events=[], elapsed_ns=None, total_tokens=None, thread_tokens={},
+-                evaluation_ns="inapplicable", focused_exit="blocked", integration_exit="blocked",
+-                missed_dependencies=None if applicable else 0, stale_edits=None, retries=0,
+-                redo_causes=[], duplicate_changes=0, displaced_changes=0, message_count=0,
+-                publication_ns="none" if applicable else "inapplicable",
+-                relay_ns="none" if applicable and slot.arm == "routed" else "inapplicable",
+-                verified_use_ns="none" if applicable else "inapplicable")
+-
+-
+-def load_rows(root):
+-    rows = []
+-    for slot in schedule():
+-        directory = root / slot.key
+-        artifact = directory / "result.json"
+-        if artifact.exists():
+-            row = parse(artifact.read_bytes())
+-            require(row["assignment"] == slot.key, "identity")
+-            rows.append(row)
+-    return rows
+-
+-
+-def run_slot(directory, slot, connect, clock, timeout_ns):
+-    row = new_row(slot)
+-    path = directory / "result.json"
+-    atomic_write(path, row)
+-    start = clock()
+-    client = None
+-    failure_at = None
+-
+-    def observe(kind, at, **details):
+-        row["events"].append(dict(kind=kind, at_ns=at - row["start"], **details))
+-        if kind == "input":
+-            row["message_count"] += len(details["messages"])
+-        if kind == "usage":
+-            row["thread_tokens"][details["role"]] = details["tokens"]
+-        atomic_write(path, {k: v for k, v in row.items() if k != "start"})
+-
+-    row["start"] = start
+-    with tempfile.TemporaryDirectory(dir=directory) as isolated:
+-        cwd = Path(isolated).resolve() / "empty"
+-        cwd.mkdir(mode=0o700)
+-        try:
+-            with connect(slot, cwd) as wire:
+-                client = Client(wire, clock, start + timeout_ns, observe)
+-                try:
+-                    implement(slot, row, client, cwd, observe)
+-                except Exception:
+-                    failure_at = clock()
+-                    raise
+-            row["failure"] = None
+-        except (Refusal, OSError, ValueError, LookupError, TypeError, AttributeError,
+-                subprocess.SubprocessError, RecursionError) as exc:
+-            reason = str(exc) if isinstance(exc, TrialError) else "invalid_protocol_or_io"
+-            row.update(status="failed", failure=reason,
+-                       halt=getattr(exc, "halt", False) or not row["assignment_dispatched"])
+-            if row["elapsed_ns"] is None:
+-                failed_at = clock() if failure_at is None else failure_at
+-                row["elapsed_ns"] = failed_at - row["start"] if row["assignment_dispatched"] else 0
+-            editing = any("reader_continuation" in event.get("messages", ()) for event in row["events"])
+-            if not editing or (reason in {"worker_output", "tool", "turn_failed"}
+-                               and row["mapping"]["submitted"] is None):
+-                row["stale_edits"] = 0
+-                if slot.fixture == "dependent":
+-                    row["missed_dependencies"] = 1
+-            elif row["missed_dependencies"] is None and slot.fixture == "dependent":
+-                row["verified_use_ns"] = None
+-            row["events"].append(dict(kind="failure", at_ns=row["elapsed_ns"], cause=reason))
+-        finally:
+-            totals = client.totals() if client else {}
+-            row.update(thread_tokens=totals, total_tokens=(
+-                sum(totals.values()) if None not in totals.values() else None))
+-            row["events"].sort(key=lambda entry: entry["at_ns"])
+-            del row["start"]
+-            atomic_write(path, row)
+-    return row
+-
+-
+-def run_trial(root, connect, *, clock=time.monotonic_ns, timeout=180, limit=None, resume_auth_sha256=None):
+-    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+-    require(root.resolve().stat().st_mode & 0o077 == 0, "private_directory")
+-    with (root / ".lock").open("a") as lock:
+-        try:
+-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+-        except BlockingIOError:
+-            raise TrialError("trial_active") from None
+-        rows = load_rows(root)
+-        halts = [row for row in rows if row["halt"]]
+-        if resume_auth_sha256 is not None:
+-            require(len(halts) == 1, "resume_auth_sha256")
+-            halt, = halts
+-            require(halt["status"] == "failed" and halt["failure"] == "authentication"
+-                    and halt["assignment_dispatched"] is False, "resume_auth_sha256")
+-            result = root / halt["assignment"] / "result.json"
+-            require(sha256(result.read_bytes()).hexdigest() == resume_auth_sha256, "resume_auth_sha256")
+-        elif halts:
+-            return len(rows), True
+-        reserved = {row["assignment"] for row in rows}
+-        count = 0
+-        for slot in schedule():
+-            if slot.key in reserved:
+-                continue
+-            if limit is not None and count >= limit:
+-                break
+-            directory = root / slot.key
+-            directory.mkdir(mode=0o700, exist_ok=True)
+-            # run_slot durably reserves the result before opening an app-server.
+-            count += 1
+-            row = run_slot(directory, slot, connect, clock, int(timeout * 1e9))
+-            if row["halt"]:
+-                return len(rows) + count, True
+-        return len(rows) + count, False
+-
+-
+-def export_packets(rows):
+-    return {row["review_key"]: {k: row.get(k) for k in (
+-        "status", "artifacts", "mapping", "focused_exit", "integration_exit")}
+-        for row in sorted(rows, key=lambda row: row["review_key"])}
+-
+-
+-def summarize(rows, verdicts):
+-    slots = schedule()
+-    by_key = {row["assignment"]: row for row in rows}
+-    keys = {row["review_key"] for row in rows}
+-    require(len(by_key) == len(keys) == len(rows)
+-            and by_key.keys() <= {slot.key for slot in slots}, "identity")
+-    require(type(verdicts) is dict and verdicts.keys() <= keys, "review")
+-    for verdict in verdicts.values():
+-        require(type(verdict) is dict and verdict.keys() == {"verdict", "elapsed_ns"}
+-                and verdict["verdict"] in ("pass", "fail") and (
+-                    verdict["elapsed_ns"] is None
+-                    or type(verdict["elapsed_ns"]) is int and verdict["elapsed_ns"] >= 0), "review")
+-    rows = [dict(row, review=verdicts.get(row["review_key"])) for row in rows]
+-    by_key = {row["assignment"]: row for row in rows}
+-    missing_slots = [slot.key for slot in slots if slot.key not in by_key]
+-    required = ("status", "attempt", "elapsed_ns", "total_tokens", "stale_edits", "retries",
+-                "duplicate_changes", "displaced_changes", "missed_dependencies", "message_count", "evaluation_ns",
+-                "redo_causes", "focused_exit", "integration_exit", "events", "review")
+-    missing = {row["assignment"]: [key for key in required if row.get(key) is None]
+-               + (["review_elapsed_ns"] if row["review"] and row["review"]["elapsed_ns"] is None else [])
+-               for row in rows}
+-    missing = {assignment: fields for assignment, fields in missing.items() if fields}
+-
+-    def ratio(before, after):
+-        if type(before) is int and before > 0 and type(after) is int and after >= 0:
+-            return Fraction(after - before, before)
+-        return None
+-
+-    def check(row):
+-        return bool(row and row["status"] == "completed" and row["focused_exit"] == 0
+-                    and row["integration_exit"] == 0 and (row["review"] or {}).get("verdict") == "pass")
+-
+-    pairs, relay_ratios, token_ratios, wall_ratios = [], [], [], []
+-    for single in slots[::3]:
+-        fixture, repeat = single.fixture, single.repeat
+-        native = by_key.get(Slot(fixture, repeat, "native").key, {})
+-        routed = by_key.get(Slot(fixture, repeat, "routed").key, {})
+-        old, new = native.get("stale_edits"), routed.get("stale_edits")
+-        stale_win = new < old if type(old) is type(new) is int else None
+-        token_ratio = ratio(native.get("total_tokens"), routed.get("total_tokens"))
+-        wall_ratio = ratio(native.get("elapsed_ns"), routed.get("elapsed_ns"))
+-        pairs.append(dict(fixture=fixture, repeat=repeat, stale_win=stale_win,
+-                          native_correct=check(native), routed_correct=check(routed),
+-                          token_ratio=float(token_ratio) if token_ratio is not None else None,
+-                          wall_ratio=float(wall_ratio) if wall_ratio is not None else None))
+-        if fixture == "independent":
+-            token_ratios.append(token_ratio)
+-            wall_ratios.append(wall_ratio)
+-        else:
+-            pub, relay, use = (routed.get(k) for k in ("publication_ns", "relay_ns", "verified_use_ns"))
+-            relay_ratios.append(Fraction(relay - pub, use - pub)
+-                                if all(type(t) is int for t in (pub, relay, use))
+-                                and pub <= relay <= use and use > pub else None)
+-    token_median, wall_median = [median(ratios) if None not in ratios else None
+-                                for ratios in (token_ratios, wall_ratios)]
+-    wins = sum(pair["stale_win"] is True for pair in pairs if pair["fixture"] == "dependent")
+-    decision = "retain_native"
+-    if missing_slots:
+-        decision = "blocked"
+-    elif missing or token_median is None or wall_median is None:
+-        decision = "inconclusive"
+-    elif (wins >= 2 and all(pair["routed_correct"] for pair in pairs)
+-          and token_median <= Fraction(1, 10) and wall_median <= Fraction(1, 10)):
+-        decision = "adopt"
+-    baseline = {"adopt": "routed", "blocked": None}.get(decision, "native")
+-    return dict(decision=decision, baseline=baseline,
+-                missing_slots=missing_slots, missing_observations=missing, rows=rows, pairs=pairs,
+-                dependent_stale_wins=wins,
+-                independent_token_median=float(token_median) if token_median is not None else None,
+-                independent_wall_median=float(wall_median) if wall_median is not None else None,
+-                relay_ratios=[float(r) if r is not None else None for r in relay_ratios],
+-                propose_direct_delivery=sum(r is not None and r > Fraction(1, 4) for r in relay_ratios) >= 2)
+-
+-
+-def live_connection(codex, auth_file):
+-    executable = shutil.which(codex)
+-    require(executable is not None, "codex_version", halt=True)
+-    raw = auth_file.read_bytes()
+-    auth = parse(raw)
+-    tokens = auth.get("tokens") or {}
+-    require(auth.get("auth_mode") == "chatgpt" and not auth.get("OPENAI_API_KEY")
+-            and all(isinstance(tokens.get(k), str) and tokens[k]
+-                    for k in ("id_token", "access_token", "refresh_token", "account_id")),
+-            "authentication", halt=True)
+-    @contextmanager
+-    def connect(_slot, cwd):
+-        home = cwd.parent / "home"
+-        codex_home = home / ".codex"
+-        codex_home.mkdir(mode=0o700, parents=True)
+-        (codex_home / "auth.json").touch(mode=0o600, exist_ok=False)
+-        (codex_home / "auth.json").write_bytes(raw)
+-        (codex_home / "config.toml").write_text(APP_SERVER_CONFIG, encoding="utf-8")
+-        env = {"PATH": os.environ.get("PATH", os.defpath), "HOME": str(home),
+-               "CODEX_HOME": str(codex_home), "TMPDIR": str(cwd.parent), "LANG": "en_US.UTF-8"}
+-        version = subprocess.run([executable, "--version"], cwd=cwd, env=env, timeout=5,
+-                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False)
+-        require(version.returncode == 0 and version.stdout.strip() == f"codex-cli {VERSION}".encode(),
+-                "codex_version", halt=True)
+-        with subprocess.Popen([executable, "app-server", "--stdio", "--strict-config"], cwd=cwd,
+-                              start_new_session=True,
+-                              env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+-                              stderr=subprocess.DEVNULL) as process:
+-            try:
+-                yield Pipe(process, tokens["account_id"])
+-            finally:
+-                try:
+-                    os.killpg(process.pid, signal.SIGKILL)
+-                except ProcessLookupError:
+-                    pass
+-                process.wait(timeout=5)
+-
+-    return connect
+-
+-
+-def main():
+-    parser = argparse.ArgumentParser(description=__doc__)
+-    sub = parser.add_subparsers(dest="command", required=True)
+-    run = sub.add_parser("run", help="execute the frozen schedule, skipping reserved slots")
+-    run.add_argument("--codex", default="codex")
+-    run.add_argument("--auth-file", type=Path, required=True)
+-    run.add_argument("--timeout", type=int, default=180, metavar="SECONDS")
+-    run.add_argument("--limit", type=int, metavar="SLOTS", help="attempt at most this many new slots")
+-    run.add_argument("--resume-auth-sha256", metavar="SHA256",
+-                     help="acknowledge the sole pre-dispatch authentication halt by its result.json digest")
+-    sub.add_parser("packets", help="export individually keyed masked review packets")
+-    summary = sub.add_parser("summary", help="apply the decision rule to saved evidence")
+-    summary.add_argument("--verdicts", type=Path, required=True)
+-    for command in (run, summary, sub.choices["packets"]):
+-        command.add_argument("--journal", type=Path, required=True)
+-    args = parser.parse_args()
+-    root = args.journal.resolve()
+-    try:
+-        require(not root.is_relative_to(FIXTURES.parents[2]), "private_directory")
+-        if args.command == "run":
+-            require(1 <= args.timeout <= 600, "timeout_range")
+-            require(args.limit is None or args.limit > 0, "limit_range")
+-            attempted, halted = run_trial(
+-                root, live_connection(args.codex, args.auth_file), timeout=args.timeout, limit=args.limit,
+-                resume_auth_sha256=args.resume_auth_sha256)
+-            print(encode({"attempted": attempted, "halted": halted}))
+-            return int(halted or (args.limit is None and attempted != len(schedule())))
+-        with (root / ".lock").open("r") as lock:
+-            try:
+-                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+-            except BlockingIOError:
+-                raise TrialError("trial_active") from None
+-            rows = load_rows(root)
+-            output = (export_packets(rows) if args.command == "packets"
+-                      else summarize(rows, parse(args.verdicts.read_bytes())))
+-        print(json.dumps(output, indent=2, allow_nan=False))
+-        return 0
+-    except TrialError as exc:
+-        parser.exit(2, f"dependency trial: {exc}\n")
+-    except (OSError, ValueError, LookupError, TypeError, AttributeError):
+-        parser.exit(2, "dependency trial: invalid input or unavailable local file\n")
+-
+-
+-if __name__ == "__main__":
+-    raise SystemExit(main())
+diff --git a/tests/fixtures/dependency_routing/PILOT.md b/tests/fixtures/dependency_routing/PILOT.md
+deleted file mode 100644
+index b2f05f99..00000000
+--- a/tests/fixtures/dependency_routing/PILOT.md
++++ /dev/null
+@@ -1,72 +0,0 @@
+-# Revision routing pilot
+-
+-From the repository root, set `PYTHONPATH=tests` for the driver and import
+-`Pilot` and `Refusal` from `dependency_routing_pilot`. Keep one pilot per
+-trial in the driver process. Call it serially and keep it running across
+-worker restarts.
+-
+-The driver supplies a trusted artifact root and a map from contract names
+-to declarations with `producer`, `component` and `consumers`. The driver
+-resolves producer and consumer IDs from the authenticated worker session.
+-When starting a worker, bind an assignment ID to its worker, component and
+-contract. Retire that ID with `active=False` and create a new ID on restart
+-or reassignment. An active assignment for a declared consumer is eligible
+-even without a component edge.
+-
+-Pass the component index's inner `facts` mapping to `suggest(contract, facts)`.
+-It returns worker IDs from active assignments whose components call or run
+-the producer component. To add a candidate, the driver repeats the binding
+-with `confirmed=True`. A suggestion leaves authority unchanged.
+-
+-Supply the observed producer, a globally unique event ID, the previous
+-SHA-256 (or `None` initially), the root-relative path and the expected SHA-256
+-to `publish`. Give each publication its own regular file and preserve it at that
+-path. Digests identify revisions within each contract. The driver commits the
+-publication before calling `steer(notice)` once per eligible assignment.
+-The flat notice is a detached JSON-compatible dict. The adapter can serialize
+-it and send it to the session for `assignment` using existing steering.
+-Return from steering or raise on a known transport failure. The tuple returned
+-by `publish` lists assignment IDs whose callback raised. An exact publication
+-retry yields an empty tuple and sends nothing.
+-
+-Use `receive` to validate an acknowledgement against that assignment and the
+-original notice. Duplicate and delayed acknowledgements for the same active
+-assignment are harmless. Immediately before dependent work, call `verify`
+-for the active assignment, even if steering was dropped or no acknowledgement
+-arrived. The worker uses the returned bytes and reports the digest it actually
+-used. Before taking the dependent result, call `integrate` with that reported
+-digest. If a successor was published, verify and do the affected work again
+-before integrating. A failed authority or artifact check raises `Refusal`.
+-
+-## Lost notice and resumed worker
+-
+-Run this example with `PYTHONPATH=tests` from the repository root. It uses
+-the same artifact files as the R1 `latest` replay.
+-
+-```python
+-from hashlib import sha256
+-from pathlib import Path
+-
+-from dependency_routing_pilot import Pilot
+-
+-root = Path("tests/fixtures/dependency_routing")
+-pilot = Pilot(root, {
+-    "output": {"producer": "writer", "component": "shared", "consumers": ["reader"]},
+-})
+-pilot.assign("reader-1", "reader", "parser", "output")
+-sent = []
+-first = sha256((root / "output/v1.json").read_bytes()).hexdigest()
+-pilot.publish("writer", "output", "p1", None, "output/v1.json", first, sent.append)
+-assert pilot.verify("reader-1", "reader")[1] == first  # No receipt yet.
+-
+-latest = (root / "output/v2.json").read_bytes()
+-second = sha256(latest).hexdigest()
+-pilot.publish("writer", "output", "p2", first, "output/v2.json", second, lambda notice: None)
+-pilot.receive("reader-1", "reader", sent[0])  # The older notice arrives late.
+-
+-pilot.assign("reader-1", "reader", "parser", "output", active=False)
+-pilot.assign("reader-2", "reader", "parser", "output")  # Claude Code or Codex.
+-raw, digest = pilot.verify("reader-2", "reader")
+-assert (raw, digest) == (latest, second)
+-pilot.integrate("reader-2", "reader", sha256(raw).hexdigest())
+-```
+diff --git a/tests/test_dependency_routing.py b/tests/test_dependency_routing.py
+index 6b7ab3a4..ba27acd9 100644
+--- a/tests/test_dependency_routing.py
++++ b/tests/test_dependency_routing.py
+@@ -741,252 +741,3 @@ def test_rejects_escaped_case_and_manifest_symlink(fixture_copy):
+     path.unlink()
+     outside.rename(path)
+     assert score_fixture(fixture_copy, "latest") == []
+-
+-
+-@pytest.fixture
+-def pilot_api():
+-    from dependency_routing_pilot import Pilot, Refusal
+-
+-    return Pilot, Refusal
+-
+-
+-@pytest.fixture
+-def pilot(pilot_api, fixture_copy):
+-    Pilot, _ = pilot_api
+-    return Pilot(fixture_copy, {
+-        "output": {"producer": "writer", "component": "shared", "consumers": ["reader"]},
+-        "metadata": {"producer": "other", "component": "meta", "consumers": ["independent"]},
+-    })
+-
+-
+-def assign_reader(pilot, assignment="reader-1", *, active=True):
+-    pilot.assign(assignment, "reader", "dynamic", "output", active=active)
+-
+-
+-def publish_revision(pilot, fixture_copy, steer, version=1, *, predecessor=None, **overrides):
+-    locator = f"output/v{version}.json"
+-    fields = dict(producer="writer", contract="output", event_id=f"p{version}",
+-                  predecessor=predecessor, locator=locator,
+-                  digest=sha256((fixture_copy / locator).read_bytes()).hexdigest(), steer=steer)
+-    return pilot.publish(**(fields | overrides))
+-
+-
+-def test_pilot_recipients(pilot, pilot_api, fixture_copy):
+-    _, Refusal = pilot_api
+-    assign_reader(pilot)
+-    pilot.assign("importer-1", "importer", "importing", "output")
+-    pilot.assign("runner-1", "runner", "running", "output")
+-    pilot.assign("reverse-1", "reverse", "reverse", "output")
+-    pilot.assign("inactive-1", "inactive", "importing", "output", active=False, confirmed=True)
+-    pilot.assign("independent-1", "independent", "importing", "metadata")
+-    facts = {
+-        "component_uses": [{"caller": "importing", "callee": "shared"},
+-                           {"caller": "shared", "callee": "reverse"}],
+-        "component_runs": [{"caller": "running", "callee": "shared"},
+-                           {"caller": "importing", "callee": "shared"}],
+-    }
+-    assert pilot.suggest("output", facts) == ("importer", "runner")
+-    pilot.assign("runner-1", "runner", "running", "output", confirmed=True)
+-    with pytest.raises(Refusal):
+-        pilot.assign("reader-2", "reader", "dynamic", "output")
+-    with pytest.raises(Refusal):
+-        pilot.assign("reader-1", "importer", "importing", "output", confirmed=True)
+-    with pytest.raises(Refusal):
+-        pilot.assign("writer-1", "writer", "shared", "output", confirmed=True)
+-    with pytest.raises(Refusal):
+-        pilot.suggest("unlisted", facts)
+-
+-    sent = []
+-    assert publish_revision(pilot, fixture_copy, sent.append) == ()
+-    assert [(n["recipient"], n["assignment"]) for n in sent] == [
+-        ("reader", "reader-1"), ("runner", "runner-1")
+-    ]
+-    for assignment, actor in [("independent-1", "independent"), ("importer-1", "importer"),
+-                              ("inactive-1", "inactive"), ("reader-1", "runner")]:
+-        with pytest.raises(Refusal):
+-            pilot.verify(assignment, actor)
+-    with pytest.raises(Refusal):
+-        pilot.integrate("reader-1", "runner", sent[0]["new_revision"])
+-
+-
+-@pytest.mark.parametrize("contract", [
+-    {"producer": "writer", "component": "shared", "consumers": ["writer"]},
+-    {"producer": "writer", "component": "shared", "consumers": ["reader", "reader"]},
+-])
+-def test_pilot_rejects_ambiguous_contract(pilot_api, fixture_copy, contract):
+-    Pilot, Refusal = pilot_api
+-    with pytest.raises(Refusal):
+-        Pilot(fixture_copy, {"output": contract})
+-
+-
+-def test_pilot_competing_contracts(pilot_api, fixture_copy):
+-    Pilot, Refusal = pilot_api
+-    declaration = {"producer": "writer", "component": "shared", "consumers": ["reader"]}
+-    pilot = Pilot(fixture_copy, {"output": declaration, "metadata": dict(declaration, producer="other")})
+-    # Driver configuration is captured when the pilot opens.
+-    declaration["consumers"].clear()
+-    declaration["producer"] = "other"
+-    assign_reader(pilot)
+-    pilot.assign("reader-meta", "reader", "dynamic", "metadata")
+-    sent = []
+-    raw = (fixture_copy / "output/v1.json").read_bytes()
+-    digest = sha256(raw).hexdigest()
+-    (fixture_copy / "metadata.json").write_bytes(raw)
+-    publish_revision(pilot, fixture_copy, sent.append)
+-    pilot.publish("other", "metadata", "meta", None, "metadata.json", digest, sent.append)
+-    assert [(n["contract"], n["assignment"]) for n in sent] == [
+-        ("output", "reader-1"), ("metadata", "reader-meta")
+-    ]
+-    assert pilot.verify("reader-1", "reader") == (raw, digest)
+-    with pytest.raises(Refusal):
+-        pilot.receive("reader-meta", "reader", sent[0])
+-    with pytest.raises(Refusal):
+-        pilot.integrate("reader-meta", "reader", digest)
+-    assert pilot.verify("reader-meta", "reader") == (raw, digest)
+-    pilot.integrate("reader-meta", "reader", digest)
+-
+-
+-def test_pilot_order(pilot, pilot_api, fixture_copy):
+-    _, Refusal = pilot_api
+-    assign_reader(pilot)
+-    sent = []
+-    first = sha256((fixture_copy / "output/v1.json").read_bytes()).hexdigest()
+-    second = sha256((fixture_copy / "output/v2.json").read_bytes()).hexdigest()
+-
+-    def publish(version=1, **fields):
+-        return publish_revision(pilot, fixture_copy, sent.append, version, **fields)
+-
+-    with pytest.raises(Refusal):
+-        pilot.verify("reader-1", "reader")
+-    with pytest.raises(Refusal):
+-        publish(predecessor=first)
+-    publish()
+-    assert pilot.verify("reader-1", "reader")[1] == first
+-    (fixture_copy / "copy.json").write_bytes((fixture_copy / "output/v1.json").read_bytes())
+-    outside = fixture_copy.parent / "outside.json"
+-    outside.write_bytes((fixture_copy / "output/v2.json").read_bytes())
+-    (fixture_copy / "escape.json").symlink_to(outside)
+-    for fields in ({"producer": "reader"}, {"predecessor": None}, {"predecessor": "0" * 64},
+-                   {"contract": "unknown"}, {"contract": "metadata"}, {"event_id": "p1"},
+-                   {"contract": "metadata", "producer": "other", "predecessor": None, "event_id": "p1"},
+-                   {"locator": "copy.json", "digest": first}, {"digest": "0" * 64},
+-                   *({"locator": path} for path in ["missing.json", "output", "escape.json",
+-                                                     str(outside), "../outside.json", "C:/artifact"])):
+-        with pytest.raises(Refusal):
+-            publish(2, **({"predecessor": first} | fields))
+-        assert len(sent) == 1
+-        pilot.integrate("reader-1", "reader", first)
+-
+-    publish(2, predecessor=first)
+-    assert (fixture_copy / "output/v1.json").read_bytes() == b'{"label":"x"}\n'
+-    assert publish() == ()  # Even after a successor, an exact retry has no effect.
+-    with pytest.raises(Refusal):
+-        publish(2, predecessor=first, event_id="fork")
+-    old_path = fixture_copy / "output/v1.json"
+-    old_bytes = old_path.read_bytes()
+-    old_path.write_bytes(b'{"name":"third"}\n')
+-    with pytest.raises(Refusal):
+-        publish(predecessor=second, event_id="replacement")
+-    old_path.write_bytes(old_bytes)
+-    assert len(sent) == 2
+-    old, current = sent
+-    assert current == {"id": "p2", "contract": "output", "recipient": "reader",
+-                       "assignment": "reader-1", "old_revision": first, "new_revision": second,
+-                       "locator": "output/v2.json", "action": "verify"}
+-    for field in current:
+-        with pytest.raises(Refusal):
+-            pilot.receive("reader-1", "reader", current | {field: "forged"})
+-    with pytest.raises(Refusal):
+-        pilot.receive("reader-1", "reader", current | {"approved": True})
+-    with pytest.raises(Refusal):
+-        pilot.receive("reader-1", "writer", current)
+-    for notice in (current, old, old):
+-        pilot.receive("reader-1", "reader", json.loads(json.dumps(notice)))
+-    for digest in (first, second):
+-        with pytest.raises(Refusal):
+-            pilot.integrate("reader-1", "reader", digest)
+-    assert pilot.verify("reader-1", "reader")[1] == second
+-    pilot.integrate("reader-1", "reader", second)
+-
+-
+-@pytest.mark.parametrize("resumed", ["Claude Code", "Codex"])
+-def test_pilot_recovery(pilot, pilot_api, fixture_copy, resumed):
+-    _, Refusal = pilot_api
+-    assign_reader(pilot)
+-    pilot.assign("watcher-1", "watcher", "dynamic", "output", confirmed=True)
+-    sent = []
+-
+-    def steer(notice):
+-        if notice["recipient"] == "reader":
+-            sent.append(notice.copy())
+-            notice["locator"] = "mutated by adapter"
+-            raise TimeoutError("delivery unknown")
+-        sent.append(notice)
+-
+-    assert publish_revision(pilot, fixture_copy, steer) == ("reader-1",)
+-    assert [n["recipient"] for n in sent] == ["reader", "watcher"]
+-    pilot.receive("reader-1", "reader", sent[0])  # A timeout can still deliver later.
+-    _, first = pilot.verify("reader-1", "reader")
+-    publish_revision(pilot, fixture_copy, lambda notice: None, 2, predecessor=first)
+-    assign_reader(pilot, active=False)
+-    assign_reader(pilot, resumed)
+-    raw = (fixture_copy / "output/v2.json").read_bytes()
+-    second = sha256(raw).hexdigest()
+-    with pytest.raises(Refusal):
+-        pilot.receive(resumed, "reader", sent[0])
+-    with pytest.raises(Refusal):
+-        pilot.verify("reader-1", "reader")
+-    with pytest.raises(Refusal):
+-        assign_reader(pilot)
+-    with pytest.raises(Refusal):
+-        pilot.integrate(resumed, "reader", second)
+-
+-    path = fixture_copy / "output/v2.json"
+-    path.write_bytes(raw + b" ")
+-    with pytest.raises(Refusal):
+-        pilot.verify(resumed, "reader")
+-    path.write_bytes(raw)
+-    assert pilot.verify(resumed, "reader") == (raw, second)
+-    with pytest.raises(Refusal):
+-        pilot.integrate(resumed, "reader", first)
+-    path.write_bytes(raw + b" ")
+-    with pytest.raises(Refusal):
+-        pilot.integrate(resumed, "reader", second)
+-    path.unlink()
+-    with pytest.raises(Refusal):
+-        pilot.integrate(resumed, "reader", second)
+-    path.write_bytes(raw)
+-    assert pilot.verify(resumed, "reader") == (raw, second)
+-    pilot.integrate(resumed, "reader", second)
+-
+-
+-def test_pilot_dependent_history(pilot, fixture_copy, replay):
+-    expected, manifest, _ = replay
+-    assign_reader(pilot)
+-    sent, observed, artifacts = [], [], {}
+-    for row in expected:
+-        kind, revision = row["kind"], row["revision"]
+-        if kind == "publish":
+-            identifier = row["id"]
+-            locator = manifest["files"][identifier]
+-            raw = (fixture_copy / locator).read_bytes()
+-            revision = sha256(raw).hexdigest()
+-            pilot.publish(row["actor"], row["contract"], identifier, row.get("previous") and digest,
+-                          locator, revision, sent.append)
+-            artifacts[identifier] = raw
+-        elif kind == "send":
+-            notice, = sent
+-            assert (notice["id"], notice["recipient"]) == (row["publication"], row["recipient"])
+-            revision = notice["new_revision"]
+-        elif kind == "receive":
+-            pilot.receive("reader-1", row["actor"], sent.pop())
+-        elif kind == "verify":
+-            raw, digest = pilot.verify("reader-1", row["actor"])
+-            assert raw == artifacts[row["publication"]]
+-            revision = digest
+-        else:
+-            revision = digest
+-            if kind == "edit":
+-                pilot.integrate("reader-1", row["actor"], digest)
+-        observed.append(dict(row, revision=revision))
+-    assert score_trace(observed, manifest=manifest, artifacts=artifacts) == []
+diff --git a/tests/test_dependency_trial.py b/tests/test_dependency_trial.py
+index 2f63bbf0..a2d2ccb5 100644
+--- a/tests/test_dependency_trial.py
++++ b/tests/test_dependency_trial.py
+@@ -1,552 +1,244 @@
+-"""Offline controls for the phase 3 controller's normal run path."""
++"""Passive comparison controls and offline compatibility fixture tests."""
+ 
+-from contextlib import contextmanager
+-from hashlib import sha256
+ import json
++import runpy
++import sys
+ import tomllib
++from contextlib import contextmanager
++from hashlib import sha256
++from importlib.util import module_from_spec, spec_from_file_location
++from pathlib import Path
++from statistics import median
++from types import SimpleNamespace
++from uuid import UUID
+ 
+ import pytest
+ 
+-import dependency_trial as trial
+-
+-
+-ROUTING_READY = {"method": "account/updated", "params": {
+-    "reason": "workspaceRoutingReady", "authMode": "chatgpt", "planType": "plus",
+-}}
+-
+-
+-class FakeServer:
+-    def __init__(self, slot, cwd, fault=None):
+-        self.slot, self.cwd, self.fault = slot, str(cwd), fault
+-        self.inbox, self.calls, self.turns = [], [], []
+-        self.threads = 0
+-        self.account_id = "fake-private-account"
+-        self.delivered = 0
+ 
+-    def send(self, message, deadline):
+-        method = message["method"]
+-        params = message.get("params", {})
+-        self.calls.append(method)
+-        if method == "initialized":
+-            return
+-        results = {
+-            "initialize": {"userAgent": "fake"},
+-            "account/read": {"requiresOpenaiAuth": True, "account": {
+-                "type": "apiKey" if self.fault == "auth" else "chatgpt",
+-                "planType": "free" if self.fault == "plan" else "plus",
+-                "email": "private@example.invalid",
+-            }},
+-            "account/rateLimits/read": {
+-                "ordinaryUsageAllowed": True,
+-                "rateLimits": {"primary": {"usedPercent": 29},
+-                               "credits": {"hasCredits": self.fault == "credits", "unlimited": False}},
+-            },
+-            "config/read": {"config": dict(trial.CONFIG)},
+-            "mcpServerStatus/list": {"data": []},
+-            "model/list": {"data": [] if self.fault == "model" else [{
+-                "model": trial.MODEL, "supportedReasoningEfforts": [{"reasoningEffort": "low"}],
+-            }]},
+-        }
+-        if method == "initialize" and self.fault == "credits":
+-            self.inbox.append({"method": "remoteControl/status/changed", "params": {
+-                "status": "disabled", "installationId": "private-installation", "serverName": "fake",
+-            }})
+-        if method == "account/read" and self.fault == "credits":
+-            self.inbox.append({"method": "account/updated", "params": {
+-                "authMode": "chatgpt", "planType": "plus",
+-            }})
+-        if method == "account/rateLimits/read":
+-            quota = results[method]
+-            delayed = {
+-                "delayed-ready": {},
+-                "delayed-wrong-reason": {"reason": "other"},
+-                "delayed-wrong-mode": {"authMode": "apiKey"},
+-                "delayed-wrong-plan": {"planType": "pro"},
+-                "delayed-denied": {},
+-            }
+-            if self.fault in delayed:
+-                self.inbox.append(dict(ROUTING_READY, params=ROUTING_READY["params"] | delayed[self.fault]))
+-            if self.fault == "no-permission":
+-                del quota["ordinaryUsageAllowed"]
+-            elif self.fault in {"denied-usage", "delayed-denied"}:
+-                quota["ordinaryUsageAllowed"] = False
+-            elif self.fault == "headroom":
+-                quota["rateLimitsByLimitId"] = {"other": {"secondary": {"usedPercent": 80}}}
+-            elif self.fault == "no-window":
+-                quota["rateLimits"]["primary"] = None
+-            elif self.fault == "invalid-window":
+-                quota["rateLimits"]["primary"]["usedPercent"] = True
+-            elif self.fault == "spend-limit":
+-                quota["rateLimits"]["spendControlReached"] = True
+-            elif self.fault == "individual-limit":
+-                quota["rateLimits"]["individualLimit"] = {
+-                    "remainingPercent": 0, "limit": "private-limit", "used": "private-used", "resetsAt": 1,
+-                }
+-            elif self.fault == "quota-account":
+-                quota["accountId"] = "different-private-account"
+-            elif self.fault == "quota-error":
+-                self.inbox.append({"id": message["id"], "error": {"message": "private provider error"}})
+-                return
+-        if method == "config/read":
+-            if self.fault in {"auth-change", "configWarning", "warning"}:
+-                event = "account/updated" if self.fault == "auth-change" else self.fault
+-                self.inbox.append({"method": event, "params": {"message": "private details"}})
+-            if self.fault == "paid-tier":
+-                results[method]["config"]["service_tier"] = "fast"
+-        if method == "thread/start":
+-            self.threads += 1
+-            results[method] = {
+-                "model": "other-model" if self.fault == "wrong-thread-model" else trial.MODEL,
+-                "modelProvider": "openai", "reasoningEffort": "low",
+-                "approvalPolicy": "never", "sandbox": {"type": "readOnly", "networkAccess": False},
+-                "cwd": self.cwd, "thread": {"id": f"private-thread-{self.threads}", "ephemeral": True,
+-                                            "cliVersion": trial.VERSION},
+-            }
+-        elif method == "turn/start":
+-            self.add_turn(message, params)
+-            return
+-        self.inbox.append({"id": message["id"], "result": results[method]})
+-        if method == "account/rateLimits/read" and self.fault == "late-ready":
+-            self.inbox.append(ROUTING_READY)
++ROOT = Path(__file__).resolve().parents[1]
++NOTES = ROOT / ".planning/milestones/dependency-update-routing/notes"
++TRIAL = NOTES / "trial"
++REVIEW = NOTES / "reviews/trial-r1"
++PACKET_FIELDS = ("status", "artifacts", "mapping", "focused_exit", "integration_exit")
+ 
+-    def add_turn(self, message, params):
+-        self.turns.append(params)
+-        thread = params["threadId"]
+-        number = len(self.turns)
+-        turn = {"id": f"private-turn-{number}", "status": "inProgress", "items": []}
+-        text = "\n".join(part["text"] for part in params["input"])
+-        initial, latest = trial.REVISIONS
+-        current = latest if latest.digest in text else initial
+-        candidates = {
+-            "producer_field": latest.field, "signal": self.fault != "no-steer",
+-            "digest": current.digest, "field": current.field,
+-        }
+-        answer = {k: candidates[k] for k in params["outputSchema"]["required"]}
+-        editing = "field" in answer
+-        if self.fault == "invalid-answer" and editing:
+-            answer["field"] = "private-value"
+-        if self.fault == "unrecognized-digest" and editing:
+-            answer["digest"] = "0" * 64
+-
+-        def event(method, **fields):
+-            return {"method": method, "params": {"threadId": thread, **fields}}
+-
+-        if self.fault == "credits":
+-            self.inbox.extend([
+-                event("thread/name/updated", threadName="private-name"), event("thread/queue/changed"),
+-                event("model/safetyBuffering/updated", turnId=turn["id"], model=trial.MODEL,
+-                      reasons=[], showBufferingUi=False, useCases=[]),
+-                {"method": "account/rateLimits/updated", "params": {"rateLimits": {
+-                    "primary": {"usedPercent": 79}, "credits": {"hasCredits": True, "unlimited": False},
+-                }}},
+-            ])
+-        if self.fault == "foreign-thread":
+-            self.inbox.append({"method": "thread/queue/changed", "params": {"threadId": "private-foreign"}})
+-        if self.fault == "quota-update":
+-            self.inbox.append({"method": "account/rateLimits/updated", "params": {
+-                "rateLimits": {"primary": {"usedPercent": 80}},
+-            }})
+-        if self.fault == "dispatched-auth":
+-            self.inbox.append(ROUTING_READY)
+-        # Notifications can precede the turn/start reply; token updates are cumulative.
+-        count = 30 if number == (2 if self.slot.arm == "single" else 3) else 10
+-        complete = event("turn/completed", turn=dict(turn, status="completed"))
+-        usage = event("thread/tokenUsage/updated",
+-                      turnId="wrong" if self.fault == "identity" else turn["id"],
+-                      tokenUsage={"total": {"totalTokens": count}, "last": {"totalTokens": 7}})
+-        item = event("item/completed", turnId=turn["id"], item={
+-            "type": "commandExecution" if self.fault == "tool" or (
+-                self.fault == "reader-tool" and editing) else "agentMessage",
+-            "text": json.dumps(answer), "id": f"item-{number}", "phase": "final_answer",
+-        })
+-        failed = self.fault == "failed" or (self.fault == "reader-failed" and editing)
+-        if failed:
+-            complete["params"]["turn"].update(status="failed", error={"codexErrorInfo": "badRequest"})
+-            item = usage
+-        if self.fault in {"billing", "stream-quota"}:
+-            error = {"codexErrorInfo": "usageLimitExceeded"} if self.fault == "billing" else {
+-                "codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": 400}},
+-                "message": "insufficient_quota",
+-            }
+-            complete["params"]["turn"].update(status="failed", error=error)
+-            item = usage
+-        ack = {"id": message["id"], "result": {"turn": turn}}
+-        if self.fault == "reader-timeout" and editing:
+-            self.inbox.append(ack)
+-            return
+-        self.inbox.extend([item, ack, complete] if number == 1 else [ack, item, complete])
+-        if (not failed and self.fault not in {"missing-tokens", "billing", "stream-quota"}
+-                and not (self.fault == "missing-final-usage" and editing)):
+-            if self.fault == "bad-usage":
+-                usage["params"]["tokenUsage"]["total"]["totalTokens"] = True
+-            self.inbox.append(usage)
+-
+-    def read(self, deadline):
+-        if not self.inbox:
+-            raise trial.TrialError("timeout")
+-        message = self.inbox.pop(0)
+-        if message.get("method") == "item/completed":
+-            self.delivered += 1
+-            if self.slot.arm != "single" and self.delivered == 1:
+-                assert len(self.turns) == 2
+-        return message
+-
+-
+-def execute(tmp_path, fault_for=lambda slot: None, stop_after=None):
+-    servers = []
+-    counts = iter(range(100_000))
+-
+-    @contextmanager
+-    def connect(slot, cwd):
+-        server = FakeServer(slot, cwd, fault_for(slot))
+-        servers.append(server)
+-        try:
+-            yield server
+-        finally:
+-            server.cleanup_at = next(counts)
+ 
+-    trial.run_trial(tmp_path, connect, clock=lambda: next(counts), limit=stop_after)
+-    return trial.load_rows(tmp_path), servers
++def read_json(path):
++    return json.loads(path.read_bytes())
+ 
+ 
+-def reviews(rows):
+-    return {row["review_key"]: {"verdict": "pass", "elapsed_ns": 100} for row in rows}
++def attempts():
++    return [json.loads(line) for line in (TRIAL / "attempts.jsonl").read_bytes().splitlines()]
+ 
+ 
+-def test_schedule():
+-    slots = trial.schedule()
+-    assert len({s.key for s in slots}) == 18
+-    assert [(s.fixture, s.repeat, s.arm) for s in slots[::3]] == [
+-        (fixture, repeat, "single")
+-        for fixture in ("dependent", "independent") for repeat in (1, 2, 3)
+-    ]
+-    assert [s.arm for s in slots[1::3]] == [
+-        "native", "routed", "native", "routed", "native", "routed",
+-    ]
++def test_pilot_launch_surfaces_are_retired():
++    for path in (
++        "tests/dependency_trial.py",
++        "tests/dependency_routing_pilot.py",
++        "tests/fixtures/dependency_routing/PILOT.md",
++    ):
++        assert not (ROOT / path).exists(), path
+ 
+ 
+-def test_run_keeps_threads_usage_clocks_and_mapping_separate(tmp_path):
+-    rows, servers = execute(tmp_path)
+-    assert len(rows) == 18
+-    for row, server in zip(rows, servers):
+-        assert row["total_tokens"] == (30 if row["arm"] == "single" else 40)
+-        assert row["focused_exit"] == row["integration_exit"] == 0
+-        assert row["mapping"]["submitted"] == row["mapping"]["expected"]
+-        assert row["elapsed_ns"] == next(e["at_ns"] for e in row["events"] if e["kind"] == "reader_reply")
+-        assert row["evaluation_ns"] > 0
+-        ids = [turn["threadId"] for turn in server.turns]
+-        assert ids[-1] == ids[-2]
+-        assert len(set(ids)) == (1 if row["arm"] == "single" else 2)
+-    assert "private-thread" not in json.dumps(rows)
+-    assert "private@example" not in json.dumps(rows)
+-    assert "fake-private-account" not in json.dumps(rows)
++def test_trial_readme_points_to_evidence_without_launch_instructions():
++    readme = (TRIAL / "README.md").read_text(encoding="utf-8")
++    assert "b7f7c9f0870a4ee1a3b4dbf2be019848620a0366" in readme
++    assert "(RESULTS.md)" in readme and "(../phase-3/baseline.md)" in readme
++    assert "TRIAL_AUTH_JSON" not in readme and "```" not in readme
+ 
+ 
+-def test_included_usage_with_credits_and_routine_events(tmp_path, capsys):
+-    rows, _ = execute(tmp_path, lambda _: "credits", stop_after=2)
+-    assert [(row["status"], row["total_tokens"]) for row in rows] == [("completed", 30), ("completed", 40)]
+-    assert all(row["focused_exit"] == row["integration_exit"] == 0 for row in rows)
+-    assert "private-" not in json.dumps(rows)
+-    assert capsys.readouterr().err == ""
++def test_frozen_submissions_and_review():
++    rows = attempts()
++    packets = read_json(TRIAL / "packets.json")
++    verdicts = read_json(TRIAL / "verdicts.json")
++    run = read_json(REVIEW / "run.json")
++    assert sha256((REVIEW / "BRIEF.md").read_bytes()).hexdigest() == run["brief_sha256"]
++    assert sha256((REVIEW / "brief.json").read_bytes()).hexdigest() == run["packet_brief_sha256"]
++    review = (REVIEW / "review.md").read_bytes()
++    assert sha256(review).hexdigest() == run["sanitized_sha256"]
++    (input_file,) = read_json(REVIEW / "brief.json")["files"]
++    assert ROOT / input_file["path"] == TRIAL / "packets.json"
++    assert sha256((TRIAL / "packets.json").read_bytes()).hexdigest() == input_file["sha256"]
++    _, verdict_line, final_line = review.rstrip().rsplit(b"\n", 2)
++    assert final_line == b"VERDICT: CHANGES_REQUESTED"
++    assert json.loads(verdict_line) == {key: entry["verdict"] for key, entry in verdicts.items()}
+ 
+-
+-def test_matching_routing_ready_before_initial_quota_response(tmp_path):
+-    rows, servers = execute(tmp_path, lambda _: "delayed-ready", stop_after=1)
+-    assert rows[0]["status"] == "completed"
+-    assert servers[0].calls.count("account/rateLimits/read") == 1
+-
+-
+-@pytest.mark.parametrize("fault, reason", [
+-    ("delayed-wrong-reason", "authentication"), ("delayed-wrong-mode", "authentication"),
+-    ("delayed-wrong-plan", "authentication"), ("late-ready", "authentication"),
+-    ("delayed-denied", "provider"),
+-])
+-def test_routing_ready_does_not_bypass_initial_qualification(tmp_path, fault, reason):
+-    rows, servers = execute(tmp_path, lambda _: fault)
+-    assert len(rows) == len(servers) == 1
+-    assert rows[0]["halt"] and rows[0]["failure"] == reason
+-    assert not servers[0].turns
+-
+-
+-def test_launcher_disables_agents_without_deprecated_feature():
+-    config = tomllib.loads(trial.APP_SERVER_CONFIG)
+-    assert config["agents"]["enabled"] is False
+-    assert config["features"]["multi_agent_v2"] is False
+-    assert "multi_agent" not in config["features"]
+-
+-
+-def test_missed_steering_uses_pilot_and_preserves_stale_proposal(tmp_path):
+-    rows, servers = execute(tmp_path, lambda slot: "no-steer")
+-    native, routed = rows[1:3]
+-    assert (native["stale_edits"], native["missed_dependencies"]) == (1, 1)
+-    assert native["verified_use_ns"] == "none"
+-    assert native["focused_exit"] == 0 and native["integration_exit"] == 1
+-    assert native["mapping"]["submitted"] == native["mapping"]["initial"]
+-    assert routed["stale_edits"] == routed["integration_exit"] == 0
+-    assert routed["publication_ns"] <= routed["relay_ns"] < routed["verified_use_ns"]
+-    assert rows[10]["verified_use_ns"] == "inapplicable"
+-    assert servers[1].turns[:2] == servers[2].turns[:2]
+-    assert trial.summarize(rows, reviews(rows))["decision"] == "adopt"
+-
+-
+-@pytest.mark.parametrize("assignment, fault, reason, tokens, stale, decision", [
+-    ("independent-1-routed", "invalid-answer", "worker_output", 40, 0, "retain_native"),
+-    ("dependent-1-single", "invalid-answer", "worker_output", 30, 0, "adopt"),
+-    ("dependent-1-routed", "reader-failed", "turn_failed", 40, 0, "retain_native"),
+-    ("dependent-1-routed", "reader-tool", "tool", None, 0, "inconclusive"),
+-    ("dependent-1-routed", "reader-timeout", "timeout", None, None, "inconclusive"),
+-])
+-def test_reader_refusal_and_lost_observations(tmp_path, assignment, fault, reason, tokens, stale, decision):
+-    rows, _ = execute(tmp_path, lambda slot: fault if slot.key == assignment else "no-steer")
+-    row = next(row for row in rows if row["assignment"] == assignment)
+-    assert row["status"] == "failed" and row["failure"] == reason
+-    assert row["focused_exit"] == row["integration_exit"] == "blocked"
+-    assert row["mapping"]["submitted"] is None
+-    assert row["total_tokens"] == tokens
+-    assert row["stale_edits"] == stale
+-    if row["fixture"] == "dependent":
+-        assert row["missed_dependencies"] == (None if stale is None else 1)
+-        assert row["verified_use_ns"] == (None if stale is None else "none")
+-    summary = trial.summarize(rows, reviews(rows))
+-    assert summary["decision"] == decision
+-
+-
+-def test_unrecognized_digest_only_leaves_staleness_unknown_for_dependent_edit(tmp_path):
+-    rows, _ = execute(tmp_path, lambda _: "unrecognized-digest")
++    assert len({row["review_key"] for row in rows}) == len(rows) == 18
++    assert packets == {row["review_key"]: {field: row[field] for field in PACKET_FIELDS} for row in rows}
++    assert packets.keys() == verdicts.keys()
+     for row in rows:
+-        assert row["mapping"]["submitted"] is not None
+-        assert row["reported_digest"] == "unrecognized"
+-        assert row["stale_edits"] == (None if row["fixture"] == "dependent" else 0)
+-        assert row["integration_exit"] == 1
+-
+-
+-@pytest.mark.parametrize("fault, reason, terminal", [
+-    ("auth", "authentication", True), ("plan", "authentication", True),
+-    ("auth-change", "authentication", True), ("quota-account", "quota_account", True),
+-    ("model", "model", True), ("wrong-thread-model", "model", True),
+-    ("no-permission", "provider", True), ("denied-usage", "provider", True),
+-    ("headroom", "provider", True), ("no-window", "provider", True),
+-    ("invalid-window", "provider", True), ("spend-limit", "provider", True),
+-    ("individual-limit", "provider", True),
+-    ("quota-error", "provider", True), ("quota-update", "provider", True),
+-    ("configWarning", "configuration", True), ("warning", "configuration", True),
+-    ("paid-tier", "configuration", True), ("foreign-thread", "identity", False),
+-    ("bad-usage", "usage", False),
+-    ("billing", "provider", True), ("stream-quota", "provider", True), ("identity", "identity", False),
+-    ("tool", "tool", False), ("missing-tokens", "timeout", False),
+-    ("failed", "turn_failed", False), ("invalid-answer", "worker_output", False),
+-])
+-def test_preserves_failed_reservations(tmp_path, fault, reason, terminal):
+-    rows, servers = execute(tmp_path, lambda _: fault, stop_after=1)
+-    assert len(servers) == len(rows) == 1
+-    row = rows[0]
+-    assert row["status"] == "failed" and row["failure"] == reason
+-    assert row["focused_exit"] == row["integration_exit"] == "blocked"
+-    if fault not in {"billing", "stream-quota", "quota-update"} and terminal:
+-        assert servers[0].turns == []
+-        assert row["total_tokens"] == 0
+-    else:
+-        assert row["total_tokens"] == {
+-            "billing": 10, "stream-quota": 10, "failed": 10, "invalid-answer": 30,
+-        }.get(fault)
+-    assert row["retries"] == 0
+-    assert row["elapsed_ns"] < servers[0].cleanup_at
+-    assert row["halt"] == terminal
+-    next_rows, next_servers = execute(tmp_path, stop_after=1)
+-    assert next_rows[0] == row
+-    assert len(next_servers) == (0 if terminal else 1)
+-    if next_servers:
+-        assert next_servers[0].slot.key != row["assignment"]
+-
+-
+-@pytest.mark.parametrize("error, halt", [
+-    ({"codexErrorInfo": "badRequest"}, False),
+-    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": 400}}}, False),
+-    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": 429}}}, True),
+-    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": "429"}}}, True),
+-    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": []}}}, True),
+-    ({"codexErrorInfo": {"responseStreamFailed": {}}}, True),
+-    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": 400}, "other": {}}}, True),
+-    ({"codexErrorInfo": {"unauthorized": {"httpStatusCode": 400}}}, True),
+-    ({"codexErrorInfo": {}}, True),
+-    ({"codexErrorInfo": []}, True),
+-    ({"codexErrorInfo": "unknown"}, True),
+-    (None, True),
+-    (["malformed"], True),
+-])
+-def test_provider_error_halts_on_limit_or_uncertain_payload(error, halt):
+-    with pytest.raises(trial.TrialError, match="provider" if halt else "turn_failed") as exc:
+-        trial.provider_error(error, "turn_failed")
+-    assert exc.value.halt is halt
+-
+-
+-@pytest.mark.parametrize("method, diagnostic", [
+-    ("thread/unexpected", "thread/unexpected\n"), ("item/completed", "item/completed\n"),
+-    ("thread/changed\nprivate payload", ""), ("thread/private-id-123", ""), (7, ""),
+-])
+-def test_failed_event_diagnostic_only_names_safe_methods(tmp_path, capsys, method, diagnostic):
+-    server = FakeServer(trial.schedule()[0], tmp_path)
+-    server.inbox.append({"method": method, "params": {"threadId": "private-thread"}})
+-    client = trial.Client(server, lambda: 0, 10, None)
+-    with pytest.raises(trial.TrialError):
+-        client.read()
+-    assert capsys.readouterr().err == diagnostic
+-
+-
+-def test_summary_thresholds_review_and_missing_observations(tmp_path):
+-    rows, _ = execute(tmp_path, lambda slot: "no-steer")
+-    verdicts = reviews(rows)
+-    for row in rows:
+-        row["evaluation_ns"] = 10**15
+-        verdicts[row["review_key"]]["elapsed_ns"] = 10**16
+-        if row["fixture"] == "independent" and row["arm"] != "single":
+-            row["total_tokens"] = row["elapsed_ns"] = 100 if row["arm"] == "native" else 110
+-        if row["fixture"] == "dependent" and row["arm"] == "routed":
+-            row.update(publication_ns=10, relay_ns=16, verified_use_ns=30)
+-    summary = trial.summarize(rows, verdicts)
+-    assert summary["decision"] == "adopt" and summary["propose_direct_delivery"]
+-    assert len(summary["pairs"]) == 6 and summary["relay_ratios"] == [0.3] * 3
+-    assert trial.summarize(rows[:-1], reviews(rows[:-1]))["decision"] == "blocked"
+-    assert trial.summarize(rows, {})["decision"] == "inconclusive"
+-    verdicts[rows[2]["review_key"]]["verdict"] = "fail"
+-    assert trial.summarize(rows, verdicts)["decision"] == "retain_native"
+-    verdicts[rows[2]["review_key"]]["verdict"] = "pass"
+-    rows[2]["verified_use_ns"] = 10
+-    assert trial.summarize(rows, verdicts)["relay_ratios"] == [None, 0.3, 0.3]
+-    assert trial.summarize(rows, verdicts)["decision"] == "adopt"
+-    rows[11]["total_tokens"] = 0
+-    assert trial.summarize(rows, verdicts)["decision"] == "inconclusive"
+-    rows[11]["total_tokens"] = rows[0]["message_count"] = None
+-    assert trial.summarize(rows, verdicts)["decision"] == "inconclusive"
+-
+-
+-def test_packets_are_individually_keyed_and_masked(tmp_path):
+-    rows, _ = execute(tmp_path, stop_after=3)
+-    packets = trial.export_packets(rows)
+-    assert packets.keys() == reviews(rows).keys()
+-    for packet in packets.values():
+-        assert "mapping" in packet and "artifacts" in packet
+-        assert not {"arm", "assignment", "repeat", "events", "total_tokens", "review"} & packet.keys()
+-    with pytest.raises(trial.TrialError, match="review"):
+-        trial.summarize(rows, {"unissued": {"verdict": "pass", "elapsed_ns": 0}})
+-
+-
+-def test_stale_classification_agrees_with_r1_oracle(tmp_path):
+-    from test_dependency_routing import score_fixture
+-
+-    rows, _ = execute(tmp_path, lambda _: "no-steer", stop_after=10)
+-    for row, replay in zip((rows[1], rows[2], rows[9]), ("dependent", "latest", "independent")):
+-        r1 = score_fixture(trial.FIXTURES, replay)
+-        assert row["stale_edits"] == sum(entry.startswith("stale-edit:") for entry in r1)
+-
+-
+-def test_final_reply_survives_missing_usage_and_no_replacement(tmp_path):
+-    rows, _ = execute(tmp_path, lambda slot: "missing-final-usage", stop_after=3)
+-    for row in rows:
+-        assert row["status"] == "failed" and row["failure"] == "timeout"
+-        assert row["total_tokens"] is None
+-        assert row["mapping"]["submitted"] is not None
+-        assert row["focused_exit"] == row["integration_exit"] == "blocked"
+-    continued, servers = execute(tmp_path, stop_after=1)
+-    assert continued[:3] == rows
+-    assert servers[0].slot.repeat == 2
+-
+-
+-def test_cli_packet_to_summary(tmp_path, monkeypatch, capsys):
+-    rows, _ = execute(tmp_path, stop_after=3)
+-    journal = ["--journal", str(tmp_path)]
+-    monkeypatch.setattr("sys.argv", ["dependency_trial.py", "packets", *journal])
+-    assert trial.main() == 0
+-    assert json.loads(capsys.readouterr().out).keys() == reviews(rows).keys()
+-    verdict_file = tmp_path / "verdicts.json"
+-    verdict_file.write_text(json.dumps(reviews(rows)))
+-    monkeypatch.setattr("sys.argv", ["dependency_trial.py", "summary", *journal,
+-                                     "--verdicts", str(verdict_file)])
+-    assert trial.main() == 0
+-    summary = json.loads(capsys.readouterr().out)
+-    assert summary["decision"] == "blocked"
+-    assert len(summary["missing_slots"]) == 15
+-
+-
+-def test_cli_limit_continues_same_journal(tmp_path, monkeypatch, capsys):
+-    servers = []
+-
+-    @contextmanager
+-    def connect(slot, cwd):
+-        server = FakeServer(slot, cwd, "billing" if len(servers) == 2 else None)
+-        servers.append(server)
+-        yield server
+-
+-    monkeypatch.setattr(trial, "live_connection", lambda *_: connect)
+-    argv = ["dependency_trial.py", "run", "--journal", str(tmp_path), "--auth-file", "unused", "--limit"]
+-    for bad_limit in ("0", "-1", "1.5"):
+-        monkeypatch.setattr("sys.argv", argv + [bad_limit])
+-        with pytest.raises(SystemExit, match="2"):
+-            trial.main()
+-    assert not servers
+-    capsys.readouterr()
+-    monkeypatch.setattr("sys.argv", argv + ["1"])
+-    for count, status in ((1, 0), (2, 0), (3, 1), (3, 1)):
+-        assert trial.main() == status
+-        assert json.loads(capsys.readouterr().out) == {"attempted": count, "halted": bool(status)}
+-        assert [server.slot for server in servers] == trial.schedule()[:count]
+-
+-
+-@pytest.mark.parametrize("new_fault", [None, "auth-change"])
+-def test_cli_resume_acknowledges_only_exact_historical_halt(tmp_path, monkeypatch, capsys, new_fault):
+-    slots = trial.schedule()
+-    rows, _ = execute(tmp_path, lambda slot: "auth-change" if slot == slots[8] else None)
+-    assert len(rows) == 9 and rows[-1]["halt"] and not rows[-1]["assignment_dispatched"]
+-    reserved = {path: path.read_bytes() for path in tmp_path.glob("*/result.json")}
+-    artifact = tmp_path / slots[8].key / "result.json"
+-    digest = sha256(reserved[artifact]).hexdigest()
+-    servers = []
++        for artifact in (row["artifacts"] | row["mapping"]).values():
++            if artifact is not None:
++                assert sha256(artifact["utf8"].encode("utf-8")).hexdigest() == artifact["sha256"]
++
++        data, mapping = row["artifacts"], row["mapping"]
++        passed = row["status"] == "completed"
++        assert verdicts[row["review_key"]]["verdict"] == ("pass" if passed else "fail")
++        if passed:
++            assert row["focused_exit"] == row["integration_exit"] == 0
++            assert data["current_output"] == data["expected_output"]
++            assert data["submitted_producer"] == data["expected_producer"]
++            assert mapping["submitted"] == mapping["expected"]
++            field = json.loads(mapping["submitted"]["utf8"])["field"]
++            assert json.loads(data["current_output"]["utf8"])[field] == "x"
++        else:
++            assert row["focused_exit"] == row["integration_exit"] == "blocked"
++            assert data["submitted_producer"] is None and mapping["submitted"] is None
++
++
++def test_comparison_reproduces_the_native_baseline():
++    rows = attempts()
++    summary = read_json(TRIAL / "summary.json")
++    verdicts = read_json(TRIAL / "verdicts.json")
++    assert summary["rows"] == [row | {"review": verdicts[row["review_key"]]} for row in rows]
++    slots = {(row["fixture"], row["repeat"], row["arm"]): row for row in rows}
++    assert len(slots) == len(rows) == 18
++    assert all(row["attempt"] == 1 and row["retries"] == 0 for row in rows)
++    assert {
++        row["assignment"]: (row["failure"], row["assignment_dispatched"], row["total_tokens"])
++        for row in rows if row["status"] == "failed"
++    } == {
++        "dependent-3-routed": ("authentication", False, 0),
++        "independent-1-routed": ("identity", True, None),
++    }
++    assert slots["dependent", 3, "routed"]["elapsed_ns"] == 0
++
++    pairs, relay_ratios = [], []
++    for fixture in ("dependent", "independent"):
++        for repeat in (1, 2, 3):
++            assert (fixture, repeat, "single") in slots
++            native = slots[fixture, repeat, "native"]
++            routed = slots[fixture, repeat, "routed"]
++            tokens = routed["total_tokens"]
++            pairs.append(dict(
++                fixture=fixture, repeat=repeat, stale_win=routed["stale_edits"] < native["stale_edits"],
++                native_correct=verdicts[native["review_key"]]["verdict"] == "pass",
++                routed_correct=verdicts[routed["review_key"]]["verdict"] == "pass",
++                token_ratio=None if tokens is None else (tokens - native["total_tokens"]) / native["total_tokens"],
++                wall_ratio=(routed["elapsed_ns"] - native["elapsed_ns"]) / native["elapsed_ns"],
++            ))
++            if fixture == "dependent":
++                pub, relay, use = (routed[key] for key in ("publication_ns", "relay_ns", "verified_use_ns"))
++                relay_ratios.append((relay - pub) / (use - pub) if isinstance(use, int) else None)
++
++    assert summary["pairs"] == pairs
++    assert summary["dependent_stale_wins"] == sum(pair["stale_win"] for pair in pairs[:3]) == 0
++    assert summary["relay_ratios"] == relay_ratios and relay_ratios[2] is None
++    assert summary["propose_direct_delivery"] is False
++    assert sum(ratio is not None and ratio > 0.25 for ratio in relay_ratios) < 2
++    independent = pairs[3:]
++    assert summary["independent_wall_median"] == median(pair["wall_ratio"] for pair in independent)
++    assert summary["independent_token_median"] is independent[0]["token_ratio"] is None
++    assert summary["missing_slots"] == []
++    assert summary["missing_observations"] == {
++        row["assignment"]: ["total_tokens"] for row in rows if row["total_tokens"] is None
++    }
++    assert (summary["decision"], summary["baseline"]) == ("inconclusive", "native")
++
++
++@pytest.fixture
++def compatibility():
++    spec = spec_from_file_location("compatibility", NOTES / "phase-4/compatibility.py")
++    module = module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def test_compatibility_policy_rejects_invalid_ports(compatibility):
++    for port in (0, 65536, True, "49152"):
++        with pytest.raises(compatibility.Refused, match="^loopback_port$"):
++            compatibility.loopback_policy(port)
++
++
++@pytest.mark.parametrize("harness", ["claude", "codex"])
++def test_compatibility_fixture_offline(compatibility, harness, tmp_path, monkeypatch):
++    cli = tmp_path / harness
++    cli.touch(mode=0o700)
++    sandbox = tmp_path / "sandbox-exec"
++    sandbox.touch()
++    monkeypatch.setattr(compatibility, "SANDBOX", str(sandbox))
++    monkeypatch.setattr(compatibility, "sys", SimpleNamespace(platform="darwin", executable=sys.executable))
++    monkeypatch.setenv("OPENAI_BASE_URL", "https://provider.invalid")
++    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://provider.invalid")
++    messages, history = [], []
++    prompts, replies = (), ()
++    session = UUID(int=1)
+ 
+     @contextmanager
+-    def connect(slot, cwd):
+-        servers.append(slot)
+-        yield FakeServer(slot, cwd, new_fault if slot == slots[9] else None)
+-
+-    monkeypatch.setattr(trial, "live_connection", lambda *_: connect)
+-    argv = ["dependency_trial.py", "run", "--journal", str(tmp_path), "--auth-file", "unused"]
+-    monkeypatch.setattr("sys.argv", argv)
+-    assert trial.main() == 1
+-    assert json.loads(capsys.readouterr().out) == {"attempted": 9, "halted": True}
+-    for wrong in ("0" * 64, sha256(reserved[artifact].rstrip()).hexdigest()):
+-        monkeypatch.setattr("sys.argv", argv + ["--resume-auth-sha256", wrong])
+-        with pytest.raises(SystemExit, match="2"):
+-            trial.main()
+-        assert capsys.readouterr().err == "dependency trial: resume_auth_sha256\n"
+-    assert not servers
+-    assert {path: path.read_bytes() for path in tmp_path.glob("*/result.json")} == reserved
+-    monkeypatch.setattr("sys.argv", argv + ["--resume-auth-sha256", digest])
+-    count = 10 if new_fault else 18
+-    assert trial.main() == int(bool(new_fault))
+-    assert json.loads(capsys.readouterr().out) == {"attempted": count, "halted": bool(new_fault)}
+-    assert servers == slots[9:count]
+-    assert all(path.read_bytes() == raw for path, raw in reserved.items())
+-    if new_fault:
+-        with pytest.raises(SystemExit, match="2"):
+-            trial.main()
+-        assert servers == slots[9:count]
+-
+-
+-@pytest.mark.parametrize("fault", ["billing", "denied-usage", "quota-account", "dispatched-auth", None])
+-def test_cli_resume_rejects_ineligible_record(tmp_path, monkeypatch, capsys, fault):
+-    rows, _ = execute(tmp_path, lambda _: fault, stop_after=1)
+-    artifact = tmp_path / rows[0]["assignment"] / "result.json"
+-    raw = artifact.read_bytes()
+-
+-    def unexpected_connect(*_):
+-        pytest.fail("ineligible continuation opened a connection")
+-
+-    monkeypatch.setattr(trial, "live_connection", lambda *_: unexpected_connect)
+-    monkeypatch.setattr("sys.argv", [
+-        "dependency_trial.py", "run", "--journal", str(tmp_path), "--auth-file", "unused",
+-        "--resume-auth-sha256", sha256(raw).hexdigest(),
+-    ])
+-    with pytest.raises(SystemExit, match="2"):
+-        trial.main()
+-    assert capsys.readouterr().err.endswith("dependency trial: resume_auth_sha256\n")
+-    assert list(tmp_path.glob("*/result.json")) == [artifact]
+-    assert artifact.read_bytes() == raw
++    def fake_endpoint(kind, expected_prompts, expected_replies):
++        nonlocal prompts, replies
++        assert kind == harness
++        prompts, replies = expected_prompts, expected_replies
++        yield 49152, history, []
++
++    def fake_run(argv, **kwargs):
++        nonlocal session
++        if argv == ["git", "rev-parse", "--show-toplevel"]:
++            assert (Path.cwd() / ".git").is_dir()
++            return SimpleNamespace(returncode=0, stdout=str(Path.cwd()))
++        if argv[:2] == ["git", "-C"]:
++            assert Path(argv[2]) == Path.cwd() and argv[3] in {"rev-parse", "status"}
++            return SimpleNamespace(stdout="")
++        project, env = kwargs["cwd"], kwargs["env"]
++        assert project.is_dir() and Path(env["HOME"]).is_dir()
++        if argv == ["git", "init", "--quiet", "--template="]:
++            assert not list(project.iterdir())
++            (project / ".git").mkdir()
++            return SimpleNamespace(returncode=0)
++        assert (project / ".git").is_dir() and (project / compatibility.SPEC).is_file()
++        if argv[0] == sys.executable:
++            assert argv[1] == "-B" and argv[3:6] == ["brief", "notes/review", "--subject"]
++            with monkeypatch.context() as helper:
++                helper.chdir(project)
++                return SimpleNamespace(returncode=runpy.run_path(argv[2])["main"](argv[3:]))
++
++        assert argv[:4] == [str(sandbox), "-p", (
++            '(version 1)(allow default)(deny network-outbound)'
++            '(allow network-outbound (remote ip "localhost:49152")) '
++            '(allow network-outbound (remote unix-socket))'
++        ), str(cli)]
++        assert (project / compatibility.ROUND / "brief.json").is_file()
++        turn = len(history)
++        raw = (compatibility.ARTIFACTS / f"v{turn + 1}.json").read_bytes()
++        assert (project / "output.json").read_bytes() == raw
++        prompt, reply = compatibility.reader_turn(raw, continuation=bool(turn))
++        assert argv[-1] == prompt and "OPENAI_BASE_URL" not in env
++        if harness == "claude":
++            assert argv[4:6] == ["-p", "--bare"]
++            assert env["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:49152"
++            config = Path(env["CLAUDE_CONFIG_DIR"])
++            assert config == Path(env["HOME"]) / ".claude" and config.is_dir()
++            if not turn:
++                session = UUID(argv[-3])
++            assert argv[-4:-1] == ["--resume" if turn else "--session-id", str(session), "--"]
++            stdout = json.dumps(dict(subtype="success", is_error=False, session_id=str(session), result=reply))
++        else:
++            assert argv[4:8] == ["exec", "-s", "read-only", "--skip-git-repo-check"]
++            assert argv[8:-1] == (["resume", "--json", str(session)] if turn else ["--json"])
++            assert "ANTHROPIC_BASE_URL" not in env
++            config = Path(env["CODEX_HOME"])
++            assert config == Path(env["HOME"]) / ".codex" and config.is_dir()
++            settings = tomllib.loads((config / "config.toml").read_text())
++            assert settings["model_provider"] == "fixture"
++            assert settings["model_providers"]["fixture"]["base_url"] == "http://127.0.0.1:49152/v1"
++            assert settings["model_providers"]["fixture"]["requires_openai_auth"] is False
++            assert settings["features"]["hooks"] is settings["agents"]["enabled"] is False
++            assert not {"multi_agent", "multi_agent_v2", "codex_hooks"} & settings["features"].keys()
++            stdout = "\n".join(map(json.dumps, (
++                dict(type="thread.started", thread_id=str(session)),
++                dict(type="item.completed", item=dict(type="agent_message", text=reply)),
++                dict(type="turn.completed"),
++            )))
++
++        messages.append(dict(role="user", content=argv[-1]))
++        key = "input" if harness == "codex" else "messages"
++        compatibility.verify_history(harness, {key: messages}, prompts, replies, turn)
++        messages.append(dict(role="assistant", content=reply))
++        history.append(turn)
++        return SimpleNamespace(returncode=0, stdout=stdout.encode())
++
++    monkeypatch.setattr(compatibility, "endpoint", fake_endpoint)
++    monkeypatch.setattr(compatibility.subprocess, "run", fake_run)
++    observation = {}
++    compatibility.check(harness, cli, observation)
++    assert observation == dict(legacy_brief=True, model_requests=2, resumed_history=True,
++                               mapping_extracts_x=True, packet_unchanged=True, tamper_refused=True)
