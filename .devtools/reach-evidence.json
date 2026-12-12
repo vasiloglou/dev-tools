@@ -15160,6 +15160,23 @@
         "stdout": ""
       }
     },
+    "898be4d083ba77be5e891b99594f634dc96447c2ff9c522102822788bec758d9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Verify both generated plugin trees against main 9d289256 and 0.1.109 after combining cross-phase relock, committed plan-set checks and synced rule validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8992e35f26ef74d4a895a39715df01c97eaa21f21a86082bd87ae9e4e2fa13af": {
       "base": {
         "argv": [
