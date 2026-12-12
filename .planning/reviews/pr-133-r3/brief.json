@@ -1,0 +1,51 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "advance --override DEC-NNN waives 'phase branch moved after reviewed integration' only when every path moved since the last accepted integration is in the planning folder, a test lock or an acceptance-test package; product movement stays hard.",
+    "The waiver is returned as moved_override only when a waiver applies, and is recorded in STATE as dedup_moved_overrides.",
+    "An approved plan whose wave has no admission evidence can be edited and re-approved through dedup-init --gap-plan; the plan-set manifest carries the new digest; plans of admitted or accepted waves stay fixed.",
+    "wave-start refuses a wave already admitted with other plan bytes, wave 1 included.",
+    "Append-only edits to NN-CONTEXT, NN-TESTS, NN-INVENTORY and NN-DISCUSSION-LOG are admitted between waves.",
+    "A lock that is not a JSON object, or has malformed files, fixtures or relocks, is refused as branch movement instead of raising INTERNAL.",
+    "A re-lock keeps every file the prior lock listed that still exists.",
+    "An acceptance-test file counts as a fixture only when an earlier lock or a declared fixture source covers it; a lock cannot admit another phase's acceptance test through its fixtures map.",
+    "plan_reuse_fields normalises line endings and skips fenced code blocks, so CRLF plans keep their searched: receipts and fenced examples name none.",
+    "When the current ## Reuse reading conflicts with a plan's accepted evidence, check_plan_reuse replays the pre-#133 reading and keeps it only if it reproduces the stored record; new plans are read with the current rule.",
+    "The cross-phase re-lock and unbound searched-receipt routes of #132 still work, and both copies of phase_tool.py stay byte-identical."
+  ],
+  "created": "2026-12-12T04:07:26.423109+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-133-r3/diff.patch",
+      "sha256": "ca1d608072d3d55284172ac7fab64363cf420ed209f5192f191e2de5817a9363"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/004-issue-134.md",
+      "sha256": "e963b3ae9702de184843df7322aeec4df3f86011bf9b3990910e4ea2cd42857f"
+    },
+    {
+      "path": ".planning/reviews/pr-133-r2/review.md",
+      "sha256": "58f2300a5c27616161ac9fda00a042310db783e68377ca30d11e934acb360823"
+    },
+    {
+      "path": ".planning/reviews/pr-133-r2/FINDINGS.md",
+      "sha256": "4e538f1ce6230190994e6956a1846db64d0eea08d65590489096645c3cfdd35c"
+    }
+  ],
+  "head": "f4daa76a9a0f4245c3050987a3aff19aece8b936",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "365052c6821a9b6ed086c086a924d5e9f07fdc00",
+    "head": "f4daa76a9a0f4245c3050987a3aff19aece8b936",
+    "number": 133,
+    "title": "Admit cross-phase re-locks and unbound searched receipts in gap waves",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/133"
+  },
+  "question": "Does this change do what it sets out to do for issues #132 and #134 and for the round 1 and round 2 findings, and what does it break or newly admit that the phase tool should still refuse?",
+  "subject": "pr",
+  "version": 1
+}
