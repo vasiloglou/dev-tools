@@ -19,3 +19,20 @@ The C2 freeze lives in notes/trial/trial-inputs.json. The dependency-update-rout
 ## 2026-12-11 · Owner release hold for #112
 
 The owner directed, “don't release a version until 112 can close”. Hold all plugin tagging and publication until the owner can close #112. The local 0.1.93 build from C2 remains unreleased. When assessing release readiness, check the outstanding obligations for #112 and record the evidence that they are satisfied. The owner retains the release decision.
+
+## 2026-12-11 · Owner authorization for the C3 comparison
+
+The owner replied “authorized” to the proposal for all 12 context-selection trials using existing subscriptions with a $0 extra-spend cap. This supersedes the earlier hold on C3 trial spending and launch authorization only. Use included Codex and Claude Code subscription capacity. No purchased credits, paid overage, API billing or replacement runs. Stop before dispatch if included usage cannot be established. Preserve the #112 release hold and local-only scope.
+
+No slots have been attempted at authorization. The prerequisite is the recorded dependency-update-routing R3 decision, including native steering if routing is declined. After that decision, bind the actual route, integrated revision, clients, limits, checks, expected results and commands at the C3 spec gate. Verify the included usage available at launch. Local login checks identified ChatGPT and Claude Max. Login alone does not establish remaining quota.
+
+The frozen manifest at notes/trial/trial-inputs.json matches 7e293ced (SHA-256 608351bbf10012e4b31678cbd1b36a81f9a06e75a7d5f1035b060535baa46431). All 37 input files matched the stored lengths and hashes. The following order follows plan §9 and binds no route or client version.
+
+| Pair | History | Repeat | Producer → receiver | First view | Second view |
+|---|---|---|---|---|---|
+| 1 | progress | 1 | Codex → Claude Code | full | selected |
+| 2 | progress | 2 | Codex → Claude Code | selected | full |
+| 3 | progress | 3 | Claude Code → Codex | full | selected |
+| 4 | interface | 1 | Codex → Claude Code | selected | full |
+| 5 | interface | 2 | Claude Code → Codex | full | selected |
+| 6 | interface | 3 | Claude Code → Codex | selected | full |
