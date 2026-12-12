@@ -64,6 +64,11 @@ def frontmatter(content, fields):
                     raise ValueError("conflicting front matter")
                 # Keep quoted hashes in scalar values. Comments follow a complete scalar.
                 scalar = value.strip()
+                if key in {"gate", "gates"} and scalar.startswith(("'", '"')):
+                    # A quoted scalar is never a block mapping or a flow list.
+                    # Keep its quotes so even an empty string stays distinct.
+                    values[key] = scalar
+                    continue
                 single = re.fullmatch(r"'((?:[^']|'')*)'(?:\s+#.*)?", scalar)
                 if single:
                     scalar = single[1].replace("''", "'")

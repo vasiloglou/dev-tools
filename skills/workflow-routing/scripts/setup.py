@@ -355,9 +355,11 @@ def instruction_lines(content, *, imports=False):
                 else:
                     break
                 paragraph = False
-        # Only the import reader skips HTML comments. The routing writer
-        # uses comments as its own delimiters in AGENTS.md.
-        if imports and fence is None and (comment or re.match(rb" {0,3}<!--", ordinary)):
+        # HTML comments end paragraphs in both files. Only the routing
+        # writer needs the original opening line to recognize its delimiters.
+        if fence is None and (comment or re.match(rb" {0,3}<!--", ordinary)):
+            if not imports and not comment:
+                yield offset, line, True
             end = ordinary.find(b"-->")
             comment = end < 0
             paragraph = False
@@ -366,7 +368,7 @@ def instruction_lines(content, *, imports=False):
                 continue
             # The tail is inline text, never a new block opener.
             tail = ordinary[end + 3:]
-            if tail.strip():
+            if imports and tail.strip():
                 yield offset, tail + b"\n", True
             offset += len(line)
             continue

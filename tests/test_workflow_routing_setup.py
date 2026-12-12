@@ -950,7 +950,10 @@ def test_pr135_markdown_boundaries(project, install, content, active):
         assert actual == (content if active else content + "\n@AGENTS.md\n")
 
 
-@pytest.mark.parametrize("prefix", ["-\n\n", "-   Item\n<!-- note -->\n\n"])
+@pytest.mark.parametrize("prefix", [
+    "-\n\n", "-   Item\n<!-- note -->\n\n", "-   Item\n<!-- note -->\n",
+    "<!-- note -->\n", "<!-- start\nend -->\n",
+])
 def test_pr135_empty_list_preserves_routing_example(project, install, prefix):
     args, _ = install("phase", "plugin", "sync")
     example = (prefix + "    <!-- dev-tools workflow routing -->\n"

@@ -265,13 +265,18 @@ def test_b5_roadmap_binds_state_to_worktree(project, install, tmp_path, variant)
     assert context["gate"] == ("context_approved" if variant in ("active", "sibling") else "unknown")
 
 
-@pytest.mark.parametrize("variant", ["bound", "inline", "comment", "list_hash", "brackets", "bad_list", "empty_list", "quoted_hash", "missing", "stale", "duplicate", "scope", "edited", "prose"])
+@pytest.mark.parametrize("variant", [
+    "bound", "inline", "comment", "list_hash", "brackets", "bad_list", "empty_list", "quoted_hash",
+    "missing", "stale", "duplicate", "scope", "edited", "prose", 'gate: ""', "gate: ''", 'gates: ""', "gates: ''",
+])
 def test_b5_milestone_revision_and_scope(project, install, variant):
     args, _ = install("milestone", "plugin", "disabled")
     check_exit(setup(project, "apply", *args), 0)
     record = ".planning/milestones/example/013-phase-2.md"
     write(project, record, "---\nmilestone: example\nstation: phase-2\nscope: phase-2\n"
           "gate:\n  command: 'fixture'\n  exit: 0\n---\nPRIVATE-PLAN-CANARY\n")
+    if variant.startswith(("gate:", "gates:")):
+        write(project, record, (project / record).read_text().split("gate:")[0] + variant + "\n---\n")
     if variant in ("comment", "quoted_hash"):
         gate = "gate: # note" if variant == "comment" else "gate: '# note' # comment"
         write(project, record, (project / record).read_text().replace("gate:", gate))
