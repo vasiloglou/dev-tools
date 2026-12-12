@@ -527,6 +527,23 @@
         "stdout": ""
       }
     },
+    "0494971ff2e9b4f4e7dfcab248df1233c2dfaed0965b35f26b73d4ac279ac318": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Verify generated plugins against main 365052c6 and 0.1.101. Both distributions must match their source trees, including the repaired paragraph and list handling in the new routing script.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "04d4bf2e1f447cc58f4e8a319bd5bd8247e8934fa14761b9cb2118f9a5e24434": {
       "base": {
         "argv": [
