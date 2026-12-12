@@ -6483,6 +6483,23 @@
         "stdout": ""
       }
     },
+    "407ff5f58720b45ddc8ab545ec9561443fc1285166e77bc9f403dabf42f51368": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Verify plugin output against main 9abb1f87 and the merged 0.1.103 distribution, including the routing prompt and setup readers for gate comments and Markdown imports.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "418456c50626ede371538e3bb85754a18a0f429d3948cc39cc2969c6a217860e": {
       "base": {
         "argv": [
