@@ -7225,6 +7225,23 @@
         "stdout": ""
       }
     },
+    "4fb66c64ddf92d3b2240cd0f8742149350b99ca56504b047d946ec9ccc684fad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay plugin generation on 365052c6 and 0.1.98. Verify the shipped metadata and rebuilt guard, setup and component scripts are current in both distributions after the sync and Markdown repairs.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4fdef3af880993f4db44f9e63174607410efa8ba3eb11250bc0048fc05cfbe90": {
       "base": {
         "argv": [
