@@ -297,7 +297,7 @@ def instruction_lines(content):
     paragraph = False
     quote = re.compile(rb" {0,3}> ?")
     bullet = re.compile(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)])(?= |$)")
-    interrupting_item = re.compile(rb" {0,3}(?:[-+*]|1[.)]) +\S")
+    interrupting_item = re.compile(rb" {0,3}(?:[-+*]|0{0,8}1[.)]) +\S")
     heading = re.compile(rb" {0,3}#{1,6}(?: |$)")
     opener = re.compile(rb" {0,3}(`{3,}(?!`)(?=[^`]*$)|~{3,})")
     thematic = re.compile(rb" {0,3}([-*_])(?: *\1){2,} *")

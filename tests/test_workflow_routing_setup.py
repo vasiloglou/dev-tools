@@ -896,6 +896,9 @@ def test_pr135_duplicate_settings(project, install):
     ("Use `code\n2. @AGENTS.md`\n", False),
     ("1. Use `code\n2. @AGENTS.md`\n", True),
     ("> Use `code\n===\n@AGENTS.md` here.\n", False),
+    ("Use `code\n01. @AGENTS.md`\n", True),
+    ("Use `code\n000000001) @AGENTS.md`\n", True),
+    ("Use `code\n0000000001. @AGENTS.md`\n", False),
 ])
 def test_pr135_markdown_boundaries(project, install, content, active):
     args, _ = install("phase", "plugin", "sync")

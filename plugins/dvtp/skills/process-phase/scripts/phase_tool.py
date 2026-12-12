@@ -727,6 +727,12 @@ def ontology_call(pl: Planning, *command: str) -> None:
         raise ToolError("ONTOLOGY_PENDING", proc.stdout.strip() or proc.stderr.strip(),
                         "repair the ontology inputs and retry the same phase", exit_code=3)
 
+    if command[0] == "start":
+        result = json.loads(proc.stdout)
+        warning = result.get("current_warning" if result.get("reuse") else "warning")
+        if warning:
+            print(warning, file=sys.stderr)
+
 
 def require_ontology_start(pl: Planning, kind: str, target: str) -> None:
     selector = ("--kind", kind, "--target", target)

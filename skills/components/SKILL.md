@@ -141,6 +141,16 @@ installed version differs from the recorded one, the script prints
 `skipped external/<name>.md: installed <x> != recorded <y>` and keeps the recorded page;
 it writes a new page only when the recorded one is absent.
 
+## Ownership at workflow entry
+
+The owner commits `.devtools/ontology-policy.json` to select a mode. With
+`devtools-ontology-policy/2`, required keeps a start pending for missing
+ownership, advisory reports the gap and admits the start unverified, and
+disabled skips the check. Only a verified result publishes a snapshot for
+`search --ontology`. Keep the normal component searches and owner gates.
+After fixing a pending request, resume with the original kind and target.
+[Ownership policy and migration](https://vasiloglou.github.io/dev-tools/ontology.html#policy)
+
 ## Consult: before planning or writing code
 
 Do this for every capability you are about to build, not once per phase.
