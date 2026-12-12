@@ -13503,6 +13503,23 @@
         "stdout": ""
       }
     },
+    "7c888bbd03eec3c09e9fbf54948666a6f10f89ae466202445c89b5462592fa74": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both plugin builds on main cc3e57b8 and 0.1.108. Check relocated workflow paths, agy command permissions, the approval lookup and synced skill validation against the source tree.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7d211fa4b17e726a6778ba4f79767ec00b9f7c906e09895cd7f4843ba1fb6ff5": {
       "base": {
         "argv": [
