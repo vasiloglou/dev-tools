@@ -1932,3 +1932,5 @@ def test_pr135_sync_roots(tmp_path, source_path, destination):
         assert target.encode() in gates
         if source_path == "skills":
             assert target in result
+            manual = result[".agents/skills/milestone/process-phase/references/review-tool.md"]["data"]
+            assert b"`.agents/skills/milestone/process-phase`" in manual

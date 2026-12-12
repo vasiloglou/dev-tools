@@ -632,48 +632,48 @@ Check the project's own rules about its components. Optional: it needs GND insta
 | `settings_error(message)` | function | 232 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
 | `read_settings_file(path) -> dict` | function | 239 | The settings a file holds, or `settings_error` when it is not a JSON object. |
 | `load_settings(path) -> dict` | function | 250 | (no docstring) |
-| `plugin_root(script)` | function | 272 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 281 | The git checkout that holds the working directory, or the working directory. |
-| `index_script(root) -> Path` | function | 302 | Use the project's index before inferring a standalone synced companion. |
-| `places(root) -> tuple[str, str]` | function | 314 | The rules file and the layers file: beside the catalog, where the index script reads the layers. |
-| `load_rules(root) -> list[dict]` | function | 327 | (no docstring) |
-| `example_sets(rule)` | function | 361 | A rule's examples as [(kind, number, facts)], or None when they are not written as `test` reads them. |
-| `domains(types, facts) -> list[dict]` | function | 377 | The value lists the vocabulary fixes, for the roles the types have: a rule naming another value is a |
-| `model(types, rules, facts) -> dict` | function | 401 | The GND model: fact types as the facts file describes them, the project's rules, and the value |
-| `population(doc) -> dict` | function | 423 | (no docstring) |
-| `named_facts(value) -> set` | function | 429 | Every fact type a rule names, wherever in it. |
-| `run(command, what, **options) -> subprocess.CompletedProcess` | function | 436 | (no docstring) |
-| `read_facts(root, base, modules, view) -> dict` | function | 443 | (no docstring) |
-| `features(gnd, command, flags) -> set` | function | 463 | Which flags of GND 0.3.1 this one has, read from `gnd <command> --help`. |
-| `judge(gnd, folder, head, base, diagnose) -> dict` | function | 469 | The report of `gnd check` on the head facts, against the base facts when given. With `diagnose`, |
-| `findings(report, rules) -> tuple[list, list]` | function | 498 | What is broken, as (level, rule, binding, new), and the rules gnd could not decide, as (level, rule, why). |
-| `silent(report, rules) -> list[str]` | function | 525 | `reread:` notes for the rules a report shows judged nothing: an antecedent that no binding gets |
-| `outside(report, built, rules) -> list[str]` | function | 542 | `reread:` notes for a literal in a rule that no fact of its kind can hold, from GND's warnings. |
-| `hidden(comparison) -> list[str]` | function | 568 | `reread:` notes from `gnd check --baseline-model`: what the edited rules stop reporting on this code. |
-| `base_rules(root, revision) -> list[dict] \| None` | function | 595 | The rules about components as `rules.json` held them at a commit, or None when it had none. |
-| `compare(gnd, folder, head_model, base_model) -> dict` | function | 609 | `gnd check` of today's facts under today's rules, against the base edition of the rules. |
-| `used_pair(rule, binding) -> tuple \| None` | function | 621 | The (caller, callee) a broken rule is about: what its first `component_uses` atom binds. |
-| `describe(binding) -> str` | function | 630 | (no docstring) |
-| `changed_rules(root, commit) -> list[str]` | function | 636 | The rules files that differ from a commit, untracked ones included. |
-| `check(root, base, strict, require, as_json) -> int` | function | 647 | (no docstring) |
-| `read_plan_facts(root, phase) -> dict` | function | 720 | What the plans of a phase say, from the phase tool. |
-| `names(entry, path) -> bool` | function | 740 | Whether an entry of a task's files (a path, a folder ending in /, or a pattern with *) names a file. |
-| `plans_with_components(root, code, plans) -> dict` | function | 745 | One set of facts from the two: the component facts, the plan facts, and the JOINED ones. |
-| `bindings(report) -> dict` | function | 784 | {rule id: how many bindings its antecedent had}, for the guarded rules GND counted. |
-| `check_phase(root, phase, strict, require, as_json) -> int` | function | 792 | Judge the rules about plans over the plans of one phase. No base: a plan is judged as written. |
-| `vocabulary(root) -> dict` | function | 846 | Every fact type a rule can name: the component facts, the file facts, and, where the phase tool is |
-| `generated(gnd, types, rules, noted) -> list[tuple]` | function | 864 | What `gnd synth --guarded-cases` finds about the rules as written: a rule it could build no failing, |
-| `test(root, require, as_json) -> int` | function | 890 | Judge each rule alone on the examples it carries: each `fails` set must break it, each `passes` set |
-| `search_requirement(root, packet, as_json) -> int` | function | 983 | Judge each pair of populations in its view, or exercise the shipped examples. |
-| `judged_examples(rules, evaluate)` | function | 1055 | Exercise both judgments for every shipped rule against nonempty antecedent bindings. |
-| `trial_gnd_command()` | function | 1080 | The configured GND argument vector used by trial experiments and their rule checker. |
-| `phase_rules(kind, pop_path, as_json) -> int` | function | 1088 | Judge the supplied phase observations or exercise the installed rules' examples. |
-| `handoff_rules(pop_path, as_json) -> int` | function | 1136 | Judge observed hand-off facts or check every required rule on both its examples. |
-| `joined(gnd, head) -> dict` | function | 1171 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
-| `area_pair(constraint) -> tuple \| None` | function | 1194 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
-| `suggest(root, require, form) -> int` | function | 1206 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
-| `init(root, show) -> int` | function | 1282 | (no docstring) |
-| `main(argv) -> int` | function | 1297 | (no docstring) |
+| `plugin_root(script)` | function | 269 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 278 | The git checkout that holds the working directory, or the working directory. |
+| `index_script(root) -> Path` | function | 299 | Use the project's index before inferring a standalone synced companion. |
+| `places(root) -> tuple[str, str]` | function | 311 | The rules file and the layers file: beside the catalog, where the index script reads the layers. |
+| `load_rules(root) -> list[dict]` | function | 324 | (no docstring) |
+| `example_sets(rule)` | function | 358 | A rule's examples as [(kind, number, facts)], or None when they are not written as `test` reads them. |
+| `domains(types, facts) -> list[dict]` | function | 374 | The value lists the vocabulary fixes, for the roles the types have: a rule naming another value is a |
+| `model(types, rules, facts) -> dict` | function | 398 | The GND model: fact types as the facts file describes them, the project's rules, and the value |
+| `population(doc) -> dict` | function | 420 | (no docstring) |
+| `named_facts(value) -> set` | function | 426 | Every fact type a rule names, wherever in it. |
+| `run(command, what, **options) -> subprocess.CompletedProcess` | function | 433 | (no docstring) |
+| `read_facts(root, base, modules, view) -> dict` | function | 440 | (no docstring) |
+| `features(gnd, command, flags) -> set` | function | 460 | Which flags of GND 0.3.1 this one has, read from `gnd <command> --help`. |
+| `judge(gnd, folder, head, base, diagnose) -> dict` | function | 466 | The report of `gnd check` on the head facts, against the base facts when given. With `diagnose`, |
+| `findings(report, rules) -> tuple[list, list]` | function | 495 | What is broken, as (level, rule, binding, new), and the rules gnd could not decide, as (level, rule, why). |
+| `silent(report, rules) -> list[str]` | function | 522 | `reread:` notes for the rules a report shows judged nothing: an antecedent that no binding gets |
+| `outside(report, built, rules) -> list[str]` | function | 539 | `reread:` notes for a literal in a rule that no fact of its kind can hold, from GND's warnings. |
+| `hidden(comparison) -> list[str]` | function | 565 | `reread:` notes from `gnd check --baseline-model`: what the edited rules stop reporting on this code. |
+| `base_rules(root, revision) -> list[dict] \| None` | function | 592 | The rules about components as `rules.json` held them at a commit, or None when it had none. |
+| `compare(gnd, folder, head_model, base_model) -> dict` | function | 606 | `gnd check` of today's facts under today's rules, against the base edition of the rules. |
+| `used_pair(rule, binding) -> tuple \| None` | function | 618 | The (caller, callee) a broken rule is about: what its first `component_uses` atom binds. |
+| `describe(binding) -> str` | function | 627 | (no docstring) |
+| `changed_rules(root, commit) -> list[str]` | function | 633 | The rules files that differ from a commit, untracked ones included. |
+| `check(root, base, strict, require, as_json) -> int` | function | 644 | (no docstring) |
+| `read_plan_facts(root, phase) -> dict` | function | 717 | What the plans of a phase say, from the phase tool. |
+| `names(entry, path) -> bool` | function | 737 | Whether an entry of a task's files (a path, a folder ending in /, or a pattern with *) names a file. |
+| `plans_with_components(root, code, plans) -> dict` | function | 742 | One set of facts from the two: the component facts, the plan facts, and the JOINED ones. |
+| `bindings(report) -> dict` | function | 781 | {rule id: how many bindings its antecedent had}, for the guarded rules GND counted. |
+| `check_phase(root, phase, strict, require, as_json) -> int` | function | 789 | Judge the rules about plans over the plans of one phase. No base: a plan is judged as written. |
+| `vocabulary(root) -> dict` | function | 843 | Every fact type a rule can name: the component facts, the file facts, and, where the phase tool is |
+| `generated(gnd, types, rules, noted) -> list[tuple]` | function | 861 | What `gnd synth --guarded-cases` finds about the rules as written: a rule it could build no failing, |
+| `test(root, require, as_json) -> int` | function | 887 | Judge each rule alone on the examples it carries: each `fails` set must break it, each `passes` set |
+| `search_requirement(root, packet, as_json) -> int` | function | 980 | Judge each pair of populations in its view, or exercise the shipped examples. |
+| `judged_examples(rules, evaluate)` | function | 1052 | Exercise both judgments for every shipped rule against nonempty antecedent bindings. |
+| `trial_gnd_command()` | function | 1077 | The configured GND argument vector used by trial experiments and their rule checker. |
+| `phase_rules(kind, pop_path, as_json) -> int` | function | 1085 | Judge the supplied phase observations or exercise the installed rules' examples. |
+| `handoff_rules(pop_path, as_json) -> int` | function | 1133 | Judge observed hand-off facts or check every required rule on both its examples. |
+| `joined(gnd, head) -> dict` | function | 1168 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
+| `area_pair(constraint) -> tuple \| None` | function | 1191 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
+| `suggest(root, require, form) -> int` | function | 1203 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
+| `init(root, show) -> int` | function | 1279 | (no docstring) |
+| `main(argv) -> int` | function | 1294 | (no docstring) |
 
 ## skills.dev-handoff.scripts.handoff — `skills/dev-handoff/scripts/handoff.py`
 Components: handoff.notes
@@ -1368,20 +1368,20 @@ Read worktree-bound context and guard supported native write requests.
 | `unique_object(pairs)` | function | 40 | (no docstring) |
 | `git(cwd, *args)` | function | 47 | (no docstring) |
 | `frontmatter(content, fields)` | function | 56 | Extract unambiguous flat fields from an existing workflow artifact. |
-| `phase_number(value)` | function | 73 | (no docstring) |
-| `roadmap_facts(root, planning, read)` | function | 80 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 121 | (no docstring) |
-| `opt_in(root, harness, script, guard)` | function | 161 | (no docstring) |
-| `event_root(event, script, name)` | function | 188 | (no docstring) |
-| `context(event, harness, script)` | function | 200 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 219 | Read bounded regular blob bytes from a Git revision. |
-| `roadmap_gate(root, planning, head)` | function | 232 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 276 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 329 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 361 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 397 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 442 | (no docstring) |
-| `main()` | function | 446 | (no docstring) |
+| `phase_number(value)` | function | 76 | (no docstring) |
+| `roadmap_facts(root, planning, read)` | function | 83 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 124 | (no docstring) |
+| `opt_in(root, harness, script, guard)` | function | 164 | (no docstring) |
+| `event_root(event, script, name)` | function | 191 | (no docstring) |
+| `context(event, harness, script)` | function | 203 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 222 | Read bounded regular blob bytes from a Git revision. |
+| `roadmap_gate(root, planning, head)` | function | 235 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 279 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 332 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 364 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 400 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 445 | (no docstring) |
+| `main()` | function | 449 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
@@ -1405,11 +1405,11 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `active_routes(root, config, args)` | function | 243 | (no docstring) |
 | `original(path)` | function | 281 | (no docstring) |
 | `instruction_lines(content)` | function | 290 | Yield byte offsets and content for ordinary Markdown lines. |
-| `section_offsets(agents)` | function | 319 | (no docstring) |
-| `claude_imports(content)` | function | 334 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude)` | function | 369 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 426 | (no docstring) |
-| `configure(root, args)` | function | 444 | (no docstring) |
-| `inspect_route(root, args)` | function | 505 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 530 | (no docstring) |
-| `main(argv)` | function | 544 | (no docstring) |
+| `section_offsets(agents)` | function | 322 | (no docstring) |
+| `claude_imports(content)` | function | 337 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude)` | function | 371 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 428 | (no docstring) |
+| `configure(root, args)` | function | 446 | (no docstring) |
+| `inspect_route(root, args)` | function | 507 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 532 | (no docstring) |
+| `main(argv)` | function | 546 | (no docstring) |

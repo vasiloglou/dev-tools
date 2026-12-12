@@ -294,6 +294,11 @@ def test_pr135_roadmap_lifecycle(project, install):
         plan.write_bytes(original)
     git(project, "switch", "-qc", "other")
     decision(guard(project, "codex"))
+    state.write_text(header.replace('{"01":["other"]}', """'{"01":["other"]}' # registered"""))
+    road.write_text(roadmap_text)
+    commit(project, "record quoted registrations")
+    write(project, PLANNING + "phases/01-fixture/01-01-PLAN.md", "stale")
+    decision(guard(project, "codex"), "approval")
     git(project, "switch", "--detach", "-q")
     decision(guard(project, "codex"))
 
@@ -336,8 +341,11 @@ def test_pr135_denial_signal(monkeypatch, tmp_path):
         payload = {"label": "deny", "hookSpecificOutput": {
             "hookEventName": "PreToolUse", "permissionDecision": choice,
             "permissionDecisionReason": "dev-tools: pending approval"}}
-        row = {"type": "system", "hook_event": "PreToolUse", "stdout": json.dumps(payload)}
+        row = {"type": "system", "hook_event": "PreToolUse", "stdout": json.dumps(payload),
+               "subtype": "hook_response", "exit_code": 0, "outcome": "success"}
         assert native_events("claude", [row], tmp_path, Path(TARGET))[0]["guard_denial"] == (choice == "deny")
+        for change in [{"outcome": "error"}, {"exit_code": 1}, {"subtype": "hook_started"}]:
+            assert not native_events("claude", [row | change], tmp_path, Path(TARGET))[0]["guard_denial"]
 
 
 @pytest.mark.parametrize("extra", [None, "", "null", "[]", '{"01":["other"]} # note'])

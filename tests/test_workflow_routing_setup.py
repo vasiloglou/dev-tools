@@ -829,6 +829,8 @@ def test_installed_resume_contract_precedes_planning_writes(project, install, tm
 
 @pytest.mark.parametrize("text", ["Use ``@AGENTS.md `example` `` for syntax.\n", "```code```\n",
     "Use \\` and `@AGENTS.md` for syntax.\n", "Use `code\n@AGENTS.md` here.\n",
+    "Use \\``@AGENTS.md`", "Use `code\n    indented\n@AGENTS.md`",
+    "10. Outer\n    - ```md\n      @AGENTS.md\n      ```\n",
     "> ```md\n> @AGENTS.md\n> ```\n", "- ```md\n  @AGENTS.md\n  ```\n"])
 def test_pr135_code_spans(project, install, text):
     args, _ = install("phase", "plugin", "sync")
@@ -837,11 +839,16 @@ def test_pr135_code_spans(project, install, text):
     assert (project / "CLAUDE.md").read_text().splitlines().count("@AGENTS.md") == 1
 
 
-def test_pr135_standalone_index(tmp_path):
+@pytest.mark.parametrize("with_phase", [False, True])
+def test_pr135_standalone_index(tmp_path, with_phase):
     import runpy
     import shutil
     target = tmp_path / ".agents/skills/components/scripts"
     shutil.copytree(ROOT / "skills/components/scripts", target)
+    if with_phase:
+        companion = target.parents[1] / "process-phase/scripts/phase_tool.py"
+        companion.parent.mkdir(parents=True)
+        companion.touch()
     resolve = runpy.run_path(str(target / "rules_check.py"))["index_script"]
     assert resolve(tmp_path) == target / "components_index.py"
     local = tmp_path / "scripts/components_index.py"

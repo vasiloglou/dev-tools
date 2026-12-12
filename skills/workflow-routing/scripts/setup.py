@@ -291,25 +291,28 @@ def instruction_lines(content):
     """Yield byte offsets and content for ordinary Markdown lines."""
     fence = None
     offset = 0
-    list_indent = 0
+    indents = [0]
+    paragraph = False
     for line in content.splitlines(keepends=True):
         ordinary = re.sub(rb"^(?: {0,3}>[ \t]?)+", b"", line)
-        item = None
-        if fence is None and ordinary.strip():
-            item = re.match(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)]) {1,4}(?=\S)", ordinary)
-            if item:
-                list_indent = item.end()
-            elif not ordinary.startswith(b" " * list_indent):
-                list_indent = 0
-        if list_indent and (item or ordinary.startswith(b" " * list_indent)):
-            ordinary = ordinary[list_indent:]
+        if ordinary.strip():
+            while indents[-1] and not ordinary.startswith(b" " * indents[-1]):
+                indents.pop()
+            ordinary = ordinary[indents[-1]:]
+            if fence is None:
+                while item := re.match(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)]) {1,4}(?=\S)", ordinary):
+                    indents.append(indents[-1] + item.end())
+                    ordinary = ordinary[item.end():]
+                    paragraph = False
         marker = re.match(rb" {0,3}(`{3,}|~{3,})([^\r\n]*)", ordinary)
         if fence is None and marker and not (marker[1].startswith(b"`") and b"`" in marker[2]):
             fence = marker[1]
+            paragraph = False
         elif fence is not None:
             if marker and marker[1][:1] == fence[:1] and len(marker[1]) >= len(fence) and not marker[2].strip():
                 fence = None
-        elif not ordinary.startswith((b"    ", b"\t")):
+        elif paragraph or not ordinary.startswith((b"    ", b"\t")):
+            paragraph = bool(ordinary.strip())
             yield offset, line
         offset += len(line)
     if fence is not None:
@@ -346,22 +349,21 @@ def claude_imports(content):
         following = {}
         pairs = {}
         for mark in reversed(spans):
-            length = len(mark[0])
-            if length in following:
-                pairs[mark.start()] = following[length]
-            following[length] = mark.end()
-        visible, start = [], 0
-        for mark in spans:
-            if mark.start() < start:
-                continue
+            width = len(mark[0])
             before = mark.start()
-            while before and line[before-1] == 92:
+            while before and line[before-1:before] == b"\\":
                 before -= 1
-            if (mark.start() - before) % 2:
-                continue
-            if mark.start() in pairs:
-                visible.append(line[start:mark.start()])
-                start = pairs[mark.start()]
+            # Outside a span a backslash escapes only the first backtick.
+            # Inside it, every backslash is literal, including before a closer.
+            escaped = (mark.start() - before) % 2
+            if width - escaped in following:
+                pairs[mark.start() + escaped] = following[width - escaped]
+            following[width] = mark.end()
+        visible, start = [], 0
+        for opening in reversed(pairs):
+            if opening >= start:
+                visible.append(line[start:opening])
+                start = pairs[opening]
         line = b" ".join([*visible, line[start:]])
         yield from re.finditer(rb"(?<![\w@/])@(?:\./)?AGENTS\.md(?![\w./-])", line)
 

@@ -64,9 +64,12 @@ def frontmatter(content, fields):
                     raise ValueError("conflicting front matter")
                 # Keep quoted hashes in scalar values. Comments follow a complete scalar.
                 scalar = value.strip()
-                if key != "registered_branches":
+                if key == "registered_branches":
+                    quoted = re.fullmatch(r"'((?:[^']|'')*)'(?:\s+#.*)?", scalar)
+                    values[key] = quoted[1].replace("''", "'") if quoted else scalar
+                else:
                     scalar = re.sub(r"\s+#.*$", "", scalar)
-                values[key] = scalar.strip().strip('"').strip("'")
+                    values[key] = scalar.strip().strip('"').strip("'")
     return values
 
 

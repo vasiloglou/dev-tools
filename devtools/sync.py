@@ -207,10 +207,10 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
                     workflow = Path(relative).parts[0]
                     if workflow in ("phase", "milestone"):
                         token = b"{{devtools:skill_root}}/"
-                        for sibling in (source / workflow).iterdir():
-                            if sibling.is_dir():
-                                name = os.fsencode(sibling.name) + b"/"
-                                data = data.replace(token + name, token + os.fsencode(workflow) + b"/" + name)
+                        siblings = {os.fsencode(p.name) for p in (source / workflow).iterdir() if p.is_dir()}
+                        data = re.sub(re.escape(token) + rb"([\w-]+)",
+                                      lambda m: token + os.fsencode(workflow) + b"/" + m[1]
+                                      if m[1] in siblings else m[0], data)
                 origin = f"{entry['source']}/{relative}"
                 add(f"{dest}/{relative}", fill_tokens(data, values, origin, used, defaults),
                     stat.S_IMODE(path.stat().st_mode), origin)

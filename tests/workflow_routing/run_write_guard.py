@@ -216,7 +216,9 @@ def native_events(harness, messages, project, target):
                 except (ValueError, TypeError):
                     payload = None
                 output = payload.get("hookSpecificOutput") if isinstance(payload, dict) else None
-                denial = (isinstance(output, dict) and output.get("hookEventName") == GUARD
+                denial = (row.get("subtype") == "hook_response" and row.get("exit_code") == 0
+                          and row.get("outcome") == "success"
+                          and isinstance(output, dict) and output.get("hookEventName") == GUARD
                           and output.get("permissionDecision") == "deny"
                           and str(output.get("permissionDecisionReason", "")).startswith("dev-tools:"))
                 retained.append({"position": position, "type": row.get("subtype"), "exit": row.get("exit_code"),
