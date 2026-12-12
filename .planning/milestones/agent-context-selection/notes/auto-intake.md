@@ -15,3 +15,7 @@ Gemini CLI refused the phase 1 review with “This client is no longer supported
 ## 2026-12-11 · Phase 3 remains pending
 
 The C2 freeze lives in notes/trial/trial-inputs.json. The dependency-update-routing milestone has no recorded R3 baseline decision yet. Require that ruling, including the native baseline if routing is declined, and explicit owner authorization with a spend cap for all twelve runs before launch. All twelve slots are unattempted. Bind the actual route and integrated revision to the frozen cases at the phase 3 spec gate. No decision about adoption, close, publication or merge has been made.
+
+## 2026-12-11 · Owner release hold for #112
+
+The owner directed, “don't release a version until 112 can close”. Hold all plugin tagging and publication until the owner can close #112. The local 0.1.93 build from C2 remains unreleased. When assessing release readiness, check the outstanding obligations for #112 and record the evidence that they are satisfied. The owner retains the release decision.
