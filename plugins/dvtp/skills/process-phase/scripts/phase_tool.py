@@ -3775,7 +3775,13 @@ def cmd_wave(pl, args):
                 # fresh key; wave 1 has no earlier boundary to refuse it (PR #133 review r2 F2).
                 started = [p for p in (home/str(w)).glob("*")
                            if p.is_dir() and p != original and any(p.rglob("admitted.json"))]
-                dedup_require(not started, f"wave {w} was already admitted with other plan bytes; "
+                # A plan admitted in any wave keeps the bytes and wave it was admitted with, so
+                # moving it into another wave cannot admit it again (PR #133 review r3 F1).
+                started += [n for path in sorted(home.rglob("admitted.json"))
+                            for row in [dedup_read(pl.root, path)] if isinstance(row, dict)
+                            for n, digest in (row.get("digests") or {}).items()
+                            if n in names and (row.get("wave") != w or digest != plans[n]["sha"])]
+                dedup_require(not started, f"wave {w} or one of its plans was already admitted with other plan bytes; "
                                            "the plans of an admitted wave cannot change")
                 ids = wave_previous(pl,nn,plans,waves,home,w,head)
                 locations = wave_producers(pl,names,plans,head)
