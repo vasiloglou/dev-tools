@@ -1,17 +1,8 @@
-# Findings ledger: phase-3-r1
-
-One row per finding the review returned, under the reviewer's own id. Fill every cell:
-
-- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
-- Class: blocking, hardening or completeness, assigned here, not by the reviewer
-  (review-convergence.md).
-- Disposition: fixed, deferred, rejected or open.
-- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
-  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
-- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
-  for a rejected one.
-
-If the review returned no findings, replace the table with the line: No findings.
+# Phase 3 round one
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
+| F1 | Explicit refusal counted as missing stale-edit telemetry | yes | blocking | fixed | f3feac27 | Invalid answer on independent-1-routed returned worker_output and no stale count. Total was 40 in the paired fake. Exercise observed failures and missing telemetry separately. |
+| F2 | Nested provider code hid a quota message | yes | blocking | fixed | f3feac27 | responseStreamFailed with HTTP 400 and insufficient_quota produced turn_failed with halt false. Require conservative provider rejection. |
+
+Reproduced offline after the trial. Neither path occurred in the 18 reservations. Replaying the saved summary after repair yielded identical bytes. Initial review covers aa6afc2c only. The continuation amendment changed qualification before the independent fixture.
