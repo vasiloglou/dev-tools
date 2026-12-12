@@ -1,0 +1,19 @@
+{
+  "ids": ["goal", "invoice-r1", "credit-r3", "approval", "replay-job", "replay-queued", "replay-running", "replay-checkpoint", "credit-checkpoint", "invoice-health", "invoice-unattributed", "reconcile", "resume"],
+  "current": {"invoice-import": "invoice-r1", "credit-import": "credit-r3"},
+  "references": {
+    "goal": {"path": "evidence/goal.txt", "digest": "6db6d3b6376afe9f54093e857eb6d92fb39961118504dbe4218d2f61a13835e3"},
+    "invoice-r1": {"path": "evidence/invoice-r1.txt", "digest": "348746c798dcd729e65ed164bf97a43622df99800279df15dce3b80df1c35037"},
+    "credit-r3": {"path": "evidence/credit-r3.txt", "digest": "b3d8f59d032755a0b45c244df461fd0122448a7123da1816f1f31632db64d448"},
+    "approval": {"path": "evidence/approval.txt", "digest": "dea451be75b7e2b176a441e53b87041a4af64915697741f385407cb962c36640"},
+    "replay-job": {"path": "evidence/replay-job.txt", "digest": "792a18a6be813d58f56b5eae14fc5aa49116268f3b62e3ed67ef8753e49d48cc"},
+    "replay-queued": {"path": "evidence/replay-queued.txt", "digest": "204a7e81eecacedbcc9aef20e92316944caf75415f52c0ef45da701cd8344dc9"},
+    "replay-running": {"path": "evidence/replay-running.txt", "digest": "87e6c0e98de77860006abd506d83d94204322691f4e3e659102a99d2c842fd2b"},
+    "replay-checkpoint": {"path": "evidence/replay-checkpoint.txt", "digest": "4971743f35502d539e31130e405b4c7d1b295c5e1836a1ffa51e55a1acda145a"},
+    "credit-checkpoint": {"path": "evidence/credit-checkpoint.txt", "digest": "445545119cb583c64967691d8ab4aa42426840844db22340a937380c7ac0edb0"},
+    "invoice-health": {"path": "evidence/invoice-health.txt", "digest": "5071e041596df1f097a00390ca93903c9ca8629ff88dc98a5ece010b6d0d790c"},
+    "invoice-unattributed": {"path": "evidence/invoice-unattributed.txt", "digest": "0b0237311c53c3f02d184a24a7f0535c8d16501e49924283d5325ec5ae1e8564"},
+    "reconcile": {"path": "evidence/reconcile.txt", "digest": "ba48cd78d5b42d8acc7625f823cac475efbc0ed0f246b4dc308346990ca6d0d0"},
+    "resume": {"path": "evidence/resume.txt", "digest": "05775213487d0dea62a60e07840e7cb8ef3698c1c14377c683377474ea20ea42"}
+  }
+}

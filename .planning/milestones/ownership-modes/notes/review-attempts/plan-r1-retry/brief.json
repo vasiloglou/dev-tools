@@ -1,0 +1,36 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Required, advisory and disabled give distinct outcomes for an unclassified file while ordinary gates stay intact.",
+    "Both delivery paths can recover pending requests and safely re-enable enforcement."
+  ],
+  "created": "2026-12-11T23:50:11.523685+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/ownership-modes/notes/ownership-modes-plan.md",
+      "sha256": "7af9b7ad685f2814519a50a55f10cec1cdc4cf26a0821ec8ffbbe9ede1bd6850"
+    },
+    {
+      "path": ".planning/milestones/ownership-modes/notes/phase-1-spec.md",
+      "sha256": "3f16155031b02cdefef285eaaeb022ea7c8511ab20e647abbde3392d07ffd882"
+    },
+    {
+      "path": "skills/components/scripts/ontology_admission.py",
+      "sha256": "752af301bc57de8b44b561b2182466772a0573fbb939aba798fd3ae99787073c"
+    },
+    {
+      "path": "tests/test_ontology_admission.py",
+      "sha256": "660fece81beb984743243bd63557e9735f24afa0741fc45b63aa6ff6e09aea71"
+    }
+  ],
+  "head": "HEAD",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the proposed policy, caller behavior and migration meet the acceptance criteria in one phase? Check for contradictory requirements and concrete missing tests. The phase wrapper captures both streams and calls start with --defer-start --admit-grace-at-start before mutation and confirm with an artifact after mutation.",
+  "subject": "plan",
+  "version": 1
+}

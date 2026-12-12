@@ -1,0 +1,71 @@
+{
+  "query": "admission",
+  "time": "2026-12-11T23:47:12.187152+00:00",
+  "head": "365052c6821a9b6ed086c086a924d5e9f07fdc00",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "components.ontology"
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "component",
+      "id": "review.rounds"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/ontology_admission.py",
+      "symbols": [
+        "skills.components.scripts.ontology_admission.verify"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator",
+        "skills.milestone.process-phase.scripts.review_tool.panel_check",
+        "skills.milestone.process-phase.scripts.review_tool.panel_response",
+        "skills.milestone.process-phase.scripts.review_tool.review_frozen_packet",
+        "skills.milestone.process-phase.scripts.review_tool.panel_wire_gateway"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "b83bef36beb045a2925b7f3c13412ed1"
+}

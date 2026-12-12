@@ -1,0 +1,1331 @@
+diff --git a/.devtools/components/decisions/eaf563b8666d440e9dcd77383f563bbd.json b/.devtools/components/decisions/eaf563b8666d440e9dcd77383f563bbd.json
+new file mode 100644
+index 00000000..50db1e43
+--- /dev/null
++++ b/.devtools/components/decisions/eaf563b8666d440e9dcd77383f563bbd.json
+@@ -0,0 +1,17 @@
++{
++  "action": "new",
++  "reason": "Neither the checkout readiness checker nor the review packet verifier provides an independent oracle for selected hand-off history.",
++  "files": [
++    "tests/test_agent_context.py"
++  ],
++  "receipts": [
++    "21580962de7a48a8bc52fe393fa64196",
++    "42b8274350564108b26ccc00983cad29",
++    "f5faa5cf15384dad87df513bec3c4183",
++    "6d391101393d4d95baec4a09c0d042ff",
++    "7e5db1688d4a4f5a9e576b5b3771b143",
++    "3c693eacf18240c58730fce97da2fe20"
++  ],
++  "version": 1,
++  "id": "eaf563b8666d440e9dcd77383f563bbd"
++}
+diff --git a/.devtools/components/receipts/21580962de7a48a8bc52fe393fa64196.json b/.devtools/components/receipts/21580962de7a48a8bc52fe393fa64196.json
+new file mode 100644
+index 00000000..2be49f59
+--- /dev/null
++++ b/.devtools/components/receipts/21580962de7a48a8bc52fe393fa64196.json
+@@ -0,0 +1,56 @@
++{
++  "query": "handoff takeover",
++  "time": "2026-12-11T23:17:29.774517+00:00",
++  "head": "e8a4932409eeb6e0971d8014c8cceaa118018bbf",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    },
++    {
++      "kind": "module",
++      "id": "skills/dev-handoff/scripts/handoff.py",
++      "symbols": [
++        "skills.dev-handoff.scripts.handoff._one_line",
++        "skills.dev-handoff.scripts.handoff._handoff_attributes",
++        "skills.dev-handoff.scripts.handoff._handoff_rules",
++        "skills.dev-handoff.scripts.handoff.takeover",
++        "skills.dev-handoff.scripts.handoff._render_takeover"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "21580962de7a48a8bc52fe393fa64196"
++}
+diff --git a/.devtools/components/receipts/3c693eacf18240c58730fce97da2fe20.json b/.devtools/components/receipts/3c693eacf18240c58730fce97da2fe20.json
+new file mode 100644
+index 00000000..f22205db
+--- /dev/null
++++ b/.devtools/components/receipts/3c693eacf18240c58730fce97da2fe20.json
+@@ -0,0 +1,40 @@
++{
++  "query": "omission superseded",
++  "time": "2026-12-11T23:17:30.984314+00:00",
++  "head": "e8a4932409eeb6e0971d8014c8cceaa118018bbf",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [],
++  "version": 1,
++  "id": "3c693eacf18240c58730fce97da2fe20"
++}
+diff --git a/.devtools/components/receipts/42b8274350564108b26ccc00983cad29.json b/.devtools/components/receipts/42b8274350564108b26ccc00983cad29.json
+new file mode 100644
+index 00000000..9e116079
+--- /dev/null
++++ b/.devtools/components/receipts/42b8274350564108b26ccc00983cad29.json
+@@ -0,0 +1,49 @@
++{
++  "query": "resume inventory",
++  "time": "2026-12-11T23:17:30.030941+00:00",
++  "head": "e8a4932409eeb6e0971d8014c8cceaa118018bbf",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    },
++    {
++      "kind": "component",
++      "id": "phase.state"
++    }
++  ],
++  "version": 1,
++  "id": "42b8274350564108b26ccc00983cad29"
++}
+diff --git a/.devtools/components/receipts/6d391101393d4d95baec4a09c0d042ff.json b/.devtools/components/receipts/6d391101393d4d95baec4a09c0d042ff.json
+new file mode 100644
+index 00000000..b9328f8b
+--- /dev/null
++++ b/.devtools/components/receipts/6d391101393d4d95baec4a09c0d042ff.json
+@@ -0,0 +1,49 @@
++{
++  "query": "digest evidence",
++  "time": "2026-12-11T23:17:30.509673+00:00",
++  "head": "e8a4932409eeb6e0971d8014c8cceaa118018bbf",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "coders.usage"
++    },
++    {
++      "kind": "component",
++      "id": "review.rounds"
++    }
++  ],
++  "version": 1,
++  "id": "6d391101393d4d95baec4a09c0d042ff"
++}
+diff --git a/.devtools/components/receipts/7e5db1688d4a4f5a9e576b5b3771b143.json b/.devtools/components/receipts/7e5db1688d4a4f5a9e576b5b3771b143.json
+new file mode 100644
+index 00000000..6c1fac5e
+--- /dev/null
++++ b/.devtools/components/receipts/7e5db1688d4a4f5a9e576b5b3771b143.json
+@@ -0,0 +1,55 @@
++{
++  "query": "context selection",
++  "time": "2026-12-11T23:17:30.750509+00:00",
++  "head": "e8a4932409eeb6e0971d8014c8cceaa118018bbf",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "phase.test_selection"
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/python_reach.py",
++      "symbols": [
++        "skills.components.scripts.python_reach.Extraction.context",
++        "skills.components.scripts.python_reach.context_limit",
++        "skills.components.scripts.python_reach.dispatch_context",
++        "skills.components.scripts.python_reach.declarations"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "7e5db1688d4a4f5a9e576b5b3771b143"
++}
+diff --git a/.devtools/components/receipts/f5faa5cf15384dad87df513bec3c4183.json b/.devtools/components/receipts/f5faa5cf15384dad87df513bec3c4183.json
+new file mode 100644
+index 00000000..bedd168b
+--- /dev/null
++++ b/.devtools/components/receipts/f5faa5cf15384dad87df513bec3c4183.json
+@@ -0,0 +1,49 @@
++{
++  "query": "review packet",
++  "time": "2026-12-11T23:17:30.261983+00:00",
++  "head": "e8a4932409eeb6e0971d8014c8cceaa118018bbf",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "component",
++      "id": "review.rounds"
++    }
++  ],
++  "version": 1,
++  "id": "f5faa5cf15384dad87df513bec3c4183"
++}
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-1-gate.md b/.planning/milestones/agent-context-selection/notes/phase-1-gate.md
+new file mode 100644
+index 00000000..a5390ecb
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-1-gate.md
+@@ -0,0 +1,5 @@
++# Phase 1 owner gate · 2026-12-11
++
++Delegated approval (auto=true) under the owner's agent-context-selection invocation and the measured Codex and local commit authorization in auto-intake.md. Approve notes/phase-1-spec.md SHA-256 a7ac2369361f2d14cfb0d9e7ba9c19e8885bedd6a792eba98529219f89fab6f6, §§3–11 and D1–D3. Test-only surface, no compatibility or public behavior change. Prose with exact cases, no separate spec review. Gemini 4 Neon independent diff review at high effort within three completed rounds. No extra spend, live trials or publication.
++
++The sweep checked that backward references can form both status chains, history IDs and current mappings are separate, and the external key survives any candidate edit. An absent reference has its own diagnostic even for legitimately omitted status. Malformed paths are checked at load time and missing objects at score time. A combined mutation tests ordering. All six receipts preceded the test file. Admission, readiness and reach begin exited 0. Their outputs are under notes/phase-1/.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-1-spec.md b/.planning/milestones/agent-context-selection/notes/phase-1-spec.md
+index 7bc65a53..00b4047c 100644
+--- a/.planning/milestones/agent-context-selection/notes/phase-1-spec.md
++++ b/.planning/milestones/agent-context-selection/notes/phase-1-spec.md
+@@ -1,73 +1,90 @@
+-# Phase 1 · Define a loss detector for hand-offs
++# Phase 1 · Detect lost hand-off context
+ 
+-Awaiting owner review. Implementation depends on independent plan review, the plan gate and this spec’s owner gate.
++Owner-decided by delegated approval (auto=true), 2026-12-11. See phase-1-gate.md for the digest.
+ 
+ ## 2. Provenance
+ 
+-Draft of 2026-12-11 from the [milestone plan](agent-context-selection-plan.md) §§0–10 at planning baseline fa7dc530. Review evidence and file digests live in notes/reviews. The phase owner gate is pending.
++Execution of [the plan](agent-context-selection-plan.md) §§0–10, pinned by ../001-plan.md. Starting revision e8a4932409eeb6e0971d8014c8cceaa118018bbf. The [earlier draft](history/phase-1-spec.md) reviewed with plan-r2 had SHA-256 b730e941da1822cce97ba862eb645b5a7d141b78593dc5ac39e2dd93631ce7ce. Commit 9640fe7d corrected the decision scope. This expanded specification is unreviewed. The plan reviews do not confer a verdict on it.
+ 
+ ## 3. Obligations
+ 
+-| Source | Requirement | Discharge |
++| Source | Obligation | Discharge |
+ |---|---|---|
+-| Plan §§1–4, C1 | Build paired full and shortened histories with an independently scored expectation for every open obligation, failure, ruling and current revision. | §§6 and 8 |
+-| Plan §§6 and 9 | Detect every single omission, stale replacement and missing reference. Repeated informational status can disappear safely. | §8 controls and mutations |
+-| Plan §§0, 5 and 8 | Preserve authority, evidence, independent review and distribution rules | §§4 and 11 |
+-| Plan §10 | Pin omission diagnostics and current versus historical content (plan-r2 F1) | §7 |
++| §§0–2 and #112 | Vary retained context only. Preserve authority, evidence, jobs, failures, findings, obligations, gate inputs, goals, decisions, revisions and actions. | §§4, 6, 8 |
++| §§3–4 C1 | Pair two full histories with shortened views and a fixed answer key outside worker inputs. No prior phase or inherited residual. | §6 |
++| §9 C1 | “Run the focused pytest command in the spec. Detect every single omission, stale replacement and missing reference. Repeated informational status can disappear safely.” | §8 controls, omissions, substitutions and references |
++| §§4, 6, 9 | Test forged links, ambiguity, contradictory evidence, distinct scopes and current versus historical use. Bound the realistic inputs for C3. | §§6–8 |
++| §§5, 7 | Test-only contract. No skill pin sites, routing or site edits. | §§4, 9 |
++| §§8, 10 | Private capture, readiness, scoped verification, independent diff and refactoring reviews, record. Pin failure diagnostics. | §§7, 8, 11 |
+ 
+ ## 4. Standing rules
+ 
+-- **A. Authority** — synthetic fixtures have no power to approve work. Reject any input that purports to change a ruling.
+-- **B. Evidence** — verify each referenced byte string against its digest before scoring. Test one altered byte.
+-- **C. Comparison** — replay both outcomes with identical source data. Use private capture for the implementation driver.
+-- **A script change comes with a test** — the scorer is test-local and must detect every seeded defect in §8.
+-- **The plugins are rebuilt, and released under a new version** — this phase adds only test assets, outside plugin inputs.
+-- **A wording change says what prompted it** and **Shared skills stay general** — phase 1 changes no shared instructions.
+-- **Both agents read the same file** — use one portable fixture format with relative paths for both harnesses.
+-- **Captures on the site are real output** and **The page that describes it is updated too** — public behavior begins in phase 2. This phase has no site output.
++- **A. Authority**. Fixture rulings have no authority over the repository. Even a rehashed edit must fail against the key. Review packets exclude private evidence.
++- **B. Evidence**. Check every reference against exact bytes. A missing object, a substituted path and a changed byte each have a negative control.
++- **C. Comparison**. Use one source per pair. Change one item at a time and verify restoration. Keep driver traces private.
++- **A script change comes with a test**. Test-local loader and scorer only. Each branch below has an assertion.
++- **The plugins are rebuilt, and released under a new version**. No skill, agent or plugin input changes.
++- **A wording change says what prompted it**. No shared wording changes.
++- **Shared skills stay general**. Synthetic data stays under tests.
++- **Both agents read the same file**. Portable UTF-8 JSON and relative evidence paths. Neither harness gets the key.
++- **Captures on the site are real output**. No captures.
++- **The page that describes it is updated too**. No public behavior in C1.
+ 
+ ## 5. Goal
+ 
+-The command in §8 exits 0 when every positive and negative control receives its independently assigned verdict.
++The focused gate exits 0 only when exact expected results hold for both clean views and each isolated defect.
+ 
+ ## 6. Design
+ 
+-| Capability | Searches and observed evidence | Decision |
++| Capability | Searches and receipts | Decision |
+ |---|---|---|
+-| Resume work | handoff, takeover → handoff.notes, check_note and takeover | Reuse checked source semantics |
+-| Preserve evidence | verification, review packet → review.rounds | Keep frozen review input separate from worker history |
+-| Evaluate context | context selection, agent routing and git grep for both phrases found no matching scorer | New test-local oracle for omissions |
++| Preserve hand-off state | handoff takeover 21580962de7a48a8bc52fe393fa64196 and resume inventory 42b8274350564108b26ccc00983cad29 | Adapt the semantics of handoff.notes, including separate readiness and current revision. Do not call a live checkout in a synthetic test. |
++| Check frozen evidence | review packet f5faa5cf15384dad87df513bec3c4183 and digest evidence 6d391101393d4d95baec4a09c0d042ff | Adapt the containment and digest checks of review.rounds. Keep the key out of worker inputs. |
++| Score context loss | context selection 7e5db1688d4a4f5a9e576b5b3771b143 and omission superseded 3c693eacf18240c58730fce97da2fe20 | New test-local scorer. No external entries. git grep for score_view, agent_context and context selection in skills, devtools and tests found no scorer. Decision eaf563b8666d440e9dcd77383f563bbd. |
+ 
+-Planning searches were exploratory. Record required search receipts and reuse decisions beside these rows before the implementation gate. The sole fixture contract lives in `tests/fixtures/agent_context/README.md` (about 30 lines). Put the answer key in `tests/test_agent_context.py` outside worker inputs. Use UTF-8 JSON, repository-relative fixture paths and lowercase SHA-256 digests. Resolve only regular files inside the fixture root. Reject invalid shape, duplicate conflicting identities, path escapes and digest mismatches before scoring.
++The one fixture contract is `tests/fixtures/agent_context/README.md`. Add a directory per history, without gold answers. Use real synthetic work descriptions, no padding. Progress has three consecutive informational updates in the same stream. Interface has two, a superseded revision and an unresolved failure. Include competing scopes, ambiguous status, contradictory results, an open finding and an input-bound gate. Pin current revisions per scope. Include the goal, ruling, obligation, job, failure, finding, revision, gate, action and status kinds across the two. No learned inference of supersession.
+ 
+-Define test helper `score_view(source: dict, view: dict, *, artifacts: dict[str, bytes]) -> list[str]`. Source entries contain id, scope, kind (goal, ruling, obligation, job, failure, finding, revision, gate, action or status), digest and optional supersedes ID. The view contains ordered entry IDs and evidence references. Check identities, scope and acyclic predecessor links first. The answer key lists mandatory IDs and expected revision independently of the view builder. Require each mandatory item and its exact digest, allow a superseded informational status to disappear only within its scope, and require a retrievable reference for omitted history. A prior revision may appear only as history. Return ordered diagnostics invalid, missing, stale or inaccessible with the item ID. A clean view returns [].
++Use this logical JSON shape (angle brackets denote nonempty strings). Source `{"entries":[{"id":"<id>","scope":"<scope>","kind":"status","stream":"<stream>","informational":true,"path":"<relative>","digest":"<sha256>","supersedes":"<id>"}],"current":{"<scope>":"<id>"}}`. Supersedes is optional and points backward in the same scope, kind and stream. Status has an explicit informational flag and stream. Other kinds omit status metadata. Revisions may supersede a revision. Acyclicity follows from strict predecessor order. Store the complete entry text as referenced bytes, with lowercase SHA-256. Keep evidence under the history root. View `{"ids":["<id>"],"current":{"<scope>":"<id>"},"references":{"<id>":{"path":"<relative>","digest":"<sha256>"}}}`. IDs denote full entries visible in source order. All entries including elided status have a checked reference. A historical revision stays in ids and outside current.
+ 
+-## 7. Decisions
++In `tests/test_agent_context.py` keep a fixed independently authored key per history with mandatory IDs, reference binding, source semantic integrity (a pinned digest over the whole canonical source is sufficient) and current map. Select the key by the test's trusted history argument. Define `score_view(source: dict, view: dict, *, artifacts: dict[str, bytes], key: dict) -> list[str]`. Never derive the key from a view or the future selector. Use `load_history(root: Path) -> tuple[dict, dict, dict, dict[str, bytes]]` for source, full, selected and artifacts. Reject malformed JSON, duplicate keys, invalid paths including symlinks and non-regular files before using bytes. Missing artifacts are absent from the mapping. Loader errors raise ValueError. No file reads by the pure scorer.
++
++Validate input and key binding first. Return `["invalid:source"]` or `["invalid:view"]` for structural defects, a forged source, altered references, or mismatched bytes. Otherwise report `missing:<id>` for every mandatory omission, `stale:<scope>` for each missing or wrong current revision and `inaccessible:<id>` for every absent reference or object. Use those classes in that order, source order within each class and sorted scope order for stale. Clean output is []. Restoring a removed status is legal. Only an explicitly superseded informational status within its own scope and stream can be absent. Never drop ambiguous or contradictory entries.
+ 
+-(plan-r2 F1, 2026-12-11) The [prior wording](history/phase-1-spec.md) reopened plan §§2 and 9. Retain ambiguous status. Missing trial observations make C3 inconclusive. No trial runs occur here. The scorer takes the mandatory IDs from an independent answer key indexed by the fixture identity, never from the candidate selection.
++## 7. Decisions
+ 
+-| ID | Open ruling | Cost |
++| ID | Delegated ruling on 2026-12-11 | Cost |
+ |---|---|---|
+-| D1 | Which diagnostic covers an absent history reference? Prefer inaccessible. | Missing conflates evidence loss with removal of mandatory content. |
+-| D2 | May a superseded revision disappear? Prefer mandatory history. | Dropping it hides the basis of unresolved failures. |
++| D1 | An absent reference yields inaccessible. | Keeps lost evidence distinct from omitted content. |
++| D2 | Keep old revisions in full as history. | More bytes protect the context of unresolved failures. |
++| D3 | Bind the key explicitly as a keyword argument, amending the draft signature. | One extra argument prevents a candidate choosing its own key. |
++
++Plan-r2 finding 1 is resolved by the C1 decisions above. Ambiguity and missing trial observations follow plan §§6 and 9. C1 runs no live comparison.
+ 
+ ## 8. Tests
+ 
+-Run `uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_agent_context.py -q`. Expected exit 0 for the following C1 cases with exact verdict assertions. Removing any corresponding check must make its mutation test exit 1.
++Use `uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_agent_context.py -q` for each group below, expected exit 0 together. Start with failing assertions before the test helpers exist. Verify a deliberately broken omission check makes the corresponding test exit 1 in a disposable copy.
++
++- Controls. Both full and shortened views, partial and full restoration of redundant status, old revision visible and distinct unresolved failures.
++- Omissions. Every mandatory ID separately, including ambiguous status and competing scopes. Verify exact diagnostics for a combined case too.
++- Substitutions. Each current scope missing and changed, stale interface, edited ruling including rehashed source, wrong digest, changed byte and swapped references.
++- References. Remove each reference and each backing object including omitted history. Restore to clean.
++- Invalid inputs. Malformed shape, duplicate IDs and JSON keys, reordered or unknown IDs, forged predecessor, cycle, cross-scope and cross-stream links, absolute, traversal, symlink and non-regular paths. A restored positive control must still succeed.
+ 
+-- Full history and a view omitting only redundant status return []. Removing one required item at a time yields missing for that ID.
+-- A superseded revision designated current yields stale. A missing historical object yields inaccessible. Unresolved failures across two scopes both survive.
+-- A cycle, cross-scope supersession, conflicting duplicate or edited ruling yields invalid.
+-- Malformed data, escaped paths and changed bytes each yield invalid. A supported clean case must still succeed after restoring the original input.
++| Obligation | Disposition and expected command | Inputs and invalidation |
++|---|---|---|
++| C1 and downstream contract | Run focused command above, exit 0 | Repeat on loader, fixture, tests, Python or pytest changes. No other consumer yet. |
++| Packaging and index | Run `uv run --no-project --python 3.11 python devtools/build_plugins.py --check`, `$I --check --strict` and `$I changed --base origin/main`, exit 0 each | Recheck on generated, tracked, policy, receipt or target changes. I is the same uv Python prefix plus plugins/dvtm/skills/components/scripts/components_index.py. |
++| Staging and reachability | Run `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged` and `$B $P/commit-checks/scripts/reach_gate.py phase --target origin/main --state $D/notes/phase-1/reach-start.json`, exit 0 each | Repeat on staged implementation or target changes. B is the released dvt-python, P is its skills directory and D the milestone directory. Tests are outside the governed source roots. No Python safety configuration. |
++| Broader suites | Cadence only, main milestone-close CI | No broad historical replay. No inherited gate claims. Reassess if a product consumer changes. |
+ 
+ ## 9. Out of scope
+ 
+-Live trials, production routing, changes to hand-off formats, model training and workflow gate changes.
++Live measurements, routing, learned selection, changing authority or transport, deleting history, production hand-off formats and workflow gates.
+ 
+ ## 10. Size
+ 
+-Estimate 0 product lines, 130–180 test lines and 80–120 fixture and reference lines. Measure at record time.
++Estimate 0 product lines, 250–380 test lines and 150–300 lines of fixtures and reference prose. Count actual lines at recording.
+ 
+ ## 11. Approval instrument
+ 
+-The owner rules on this prose and D1–D2 after receipt completion and the plan gate. Follow plan §8 for private capture, review and records. Record the exact spec digest and dated ruling. Trial budgets belong to the later trial spec.
++Delegated prose gate with the explicit verdict matrix in §8. C1 builds the test instrument itself. Its inputs are synthetic test data and its sole consumer is the same test module. A separately committed failing product corpus would require a product entry point before C2. Keep the answer key separate and demonstrate red before adding the scorer. No separate spec review. Use the approved Gemini instrument for the independent diff, then review refactoring and audit every criterion. The intake limits, private measurement and project gates apply. The write set includes these tests and fixtures, component receipts and decision, spec and gate, phase evidence, review and record. No product release.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-1/admission.json b/.planning/milestones/agent-context-selection/notes/phase-1/admission.json
+new file mode 100644
+index 00000000..cb6b3627
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-1/admission.json
+@@ -0,0 +1 @@
++{"action": "start", "id": "956248a78940571d2fb81d6732e59264ae0e067d202d947bd81a81113fe3dbff", "kind": "phase", "receipt_sha256": "3da2a1bc44bb311d3cbd6606a8a1816d758080eb09626fcbaca9d625b904e15e", "status": "admitted", "target": "agent-context-selection/phase-01"}
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-1/capture.md b/.planning/milestones/agent-context-selection/notes/phase-1/capture.md
+new file mode 100644
+index 00000000..53b93bc7
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-1/capture.md
+@@ -0,0 +1,9 @@
++# Driver evidence · 2026-12-11
++
++Use the released 0.1.91 bin/dvt-python and skills/coders/scripts/usage_capture.py from the execution checkout. The private controller adapts the Codex App Server stdio witness in development-token-accounting. One journal and an authorized local session trace root are used throughout. Session and run identifiers are redacted.
++
++- `usage_capture.py arm --repo . --journal <private> --milestone agent-context-selection --phase phase-1` exited 0 before each prompt.
++- The initial configured model gpt-6.3-astra and the second model gpt-6 were refused by the CLI before any implementation edits. In each case `usage_capture.py check --repo . --journal <private> --milestone agent-context-selection --phase phase-1 --harness codex --session <private> --completed <private>` exited 1 and the corresponding `--runs` inspection exited 0, showing failed, zero observations and no_matching_native_rows. Both are gaps. No work is credited to either attempt.
++- The App Server model list identified gpt-6.2-sol as the accessible default. A newly armed turn must complete the entire implementation and verification before it can be counted.
++
++The gpt-6.2-sol turn used the same check without --completed inside the turn before edits and exited 0 after selecting Python with uv's default cache disabled. The controller's completed check exited 0. It observed 26 implementation rows and no trace issues or unknown token rows. Totals were 52,192 fresh input, 1,248,256 cache read, zero cache write and 18,521 output including 5,299 reasoning output. These are development counts only.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-1/reach-start.json b/.planning/milestones/agent-context-selection/notes/phase-1/reach-start.json
+new file mode 100644
+index 00000000..b5fa6404
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-1/reach-start.json
+@@ -0,0 +1 @@
++{"base": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7", "start": "e8a4932409eeb6e0971d8014c8cceaa118018bbf", "target": "origin/main", "target_sha": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-1/readiness.json b/.planning/milestones/agent-context-selection/notes/phase-1/readiness.json
+new file mode 100644
+index 00000000..9724c969
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-1/readiness.json
+@@ -0,0 +1 @@
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7", "detail": "reachability: enabled in fa7dc5308443bc88264c4c340465f0d3b8dc01c7"}}
+diff --git a/tests/fixtures/agent_context/README.md b/tests/fixtures/agent_context/README.md
+new file mode 100644
+index 00000000..e6fb072a
+--- /dev/null
++++ b/tests/fixtures/agent_context/README.md
+@@ -0,0 +1,32 @@
++# Agent context fixtures
++
++Each history models a paused hand-off. `progress` follows a QA invoice replay
++alongside a separate credit replay. `interface` follows a staging replay with a
++revised adapter contract and open decoder and delivery failures. The rulings,
++jobs, and evidence are synthetic and authorize no repository activity.
++
++## Source and views
++
++- `source.json` contains ordered `entries` and a `current` map from scope to
++  current revision ID. Entries contain `id`, `scope`, `kind`, `path`, and
++  `digest`. Status entries also have `stream` and a Boolean `informational`.
++- An optional `supersedes` names an earlier entry of the same scope and kind,
++  and the same stream for status. An explicitly superseded informational
++  status may be hidden. Ambiguous or contradictory observations remain
++  visible. Superseded revisions remain visible as history.
++- `full.json` and `selected.json` share the source. In each view, `ids` gives
++  visible entries in source order, `current` identifies current revisions, and
++  `references` maps every source ID to its `path` and `digest`, even when its
++  entry is hidden. A worker can read hidden history through these references.
++
++## Evidence and verification
++
++JSON and entry text use UTF-8. Evidence paths are relative to the history
++directory, use `/`, and resolve to regular files without symlinks. Each digest
++is lowercase SHA-256 of the exact evidence bytes, including the final newline.
++The view and the source must agree on an entry's path and digest.
++
++The tests keep the fixed answer key outside these history directories. Its
++source digest covers UTF-8 JSON with sorted keys, literal Unicode, and no
++separator whitespace. It binds each entry to its path and evidence digest.
++Pass only the authorized history or view and its evidence to a worker.
+diff --git a/tests/fixtures/agent_context/interface/evidence/approval.txt b/tests/fixtures/agent_context/interface/evidence/approval.txt
+new file mode 100644
+index 00000000..7ca3208f
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/approval.txt
+@@ -0,0 +1 @@
++The sync owner approved schema v2 for staging replay, with the decoder required to read v1 during rollout. Keep the canary paused until the archived-envelope and duplicate-delivery checks both exit 0.
+diff --git a/tests/fixtures/agent_context/interface/evidence/cache-finding.txt b/tests/fixtures/agent_context/interface/evidence/cache-finding.txt
+new file mode 100644
+index 00000000..b82619af
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/cache-finding.txt
+@@ -0,0 +1 @@
++Open review finding: the v3 retry cache is keyed only by cursor. Confirm whether q17 and q18 share a cursor namespace before accepting the delivery fix.
+diff --git a/tests/fixtures/agent_context/interface/evidence/decode-claim.txt b/tests/fixtures/agent_context/interface/evidence/decode-claim.txt
+new file mode 100644
+index 00000000..abf20b57
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/decode-claim.txt
+@@ -0,0 +1 @@
++14:12 UTC. The staging dashboard reports archived-envelope PASS for AD-612. The dashboard tile did not identify the capture and disagrees with the input-bound decoder log.
+diff --git a/tests/fixtures/agent_context/interface/evidence/decode-gate.txt b/tests/fixtures/agent_context/interface/evidence/decode-gate.txt
+new file mode 100644
+index 00000000..22810c04
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/decode-gate.txt
+@@ -0,0 +1 @@
++Replay AD-612 archived-envelope check exited 1 for capture AC-17 with schema-v2 evidence SHA-256 65a2ba05f4d0bd8d1caee828dc6dcc2ea881d867bdd6f8945ca3524d533e3b9e. The decoder returned missing schema_version before cursor parsing.
+diff --git a/tests/fixtures/agent_context/interface/evidence/goal.txt b/tests/fixtures/agent_context/interface/evidence/goal.txt
+new file mode 100644
+index 00000000..a9f643e2
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/goal.txt
+@@ -0,0 +1 @@
++Prepare the adapter contract for a canary that reads old and new event envelopes and delivers each cursor once across retries. Leave the canary paused until both checks are verified.
+diff --git a/tests/fixtures/agent_context/interface/evidence/legacy-failure.txt b/tests/fixtures/agent_context/interface/evidence/legacy-failure.txt
+new file mode 100644
+index 00000000..4eeb9111
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/legacy-failure.txt
+@@ -0,0 +1 @@
++The compatibility decoder rejects the archived v1 capture AC-17 before reaching the cursor parser. The failure was opened against schema v1 and remains open under the v2 rollout obligation.
+diff --git a/tests/fixtures/agent_context/interface/evidence/replay-finished.txt b/tests/fixtures/agent_context/interface/evidence/replay-finished.txt
+new file mode 100644
+index 00000000..5e50f994
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/replay-finished.txt
+@@ -0,0 +1 @@
++14:11 UTC. AD-612 finished reading both batches and uploaded its decoder and delivery logs. The replay reports completion independently of the contract checks.
+diff --git a/tests/fixtures/agent_context/interface/evidence/replay-started.txt b/tests/fixtures/agent_context/interface/evidence/replay-started.txt
+new file mode 100644
+index 00000000..e76a774a
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/replay-started.txt
+@@ -0,0 +1 @@
++14:02 UTC. Replay AD-612 loaded archived capture AC-17 and the new v2 staging batch. The replay is validating decoder output before submitting envelopes to delivery worker v3.
+diff --git a/tests/fixtures/agent_context/interface/evidence/resume.txt b/tests/fixtures/agent_context/interface/evidence/resume.txt
+new file mode 100644
+index 00000000..55f8e066
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/resume.txt
+@@ -0,0 +1 @@
++Use schema v2 as the current adapter contract. Add the compatibility branch for the v1 envelope and rerun AC-17. Reproduce the v3 retry for q17 and resolve the open cache finding before requesting the canary.
+diff --git a/tests/fixtures/agent_context/interface/evidence/retry-failure.txt b/tests/fixtures/agent_context/interface/evidence/retry-failure.txt
+new file mode 100644
+index 00000000..14eb3ffc
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/retry-failure.txt
+@@ -0,0 +1 @@
++Delivery worker v3 timed out after persisting cursor c391 for account q17. The retry delivered it again. This defect is open independently of the adapter decoder failure.
+diff --git a/tests/fixtures/agent_context/interface/evidence/schema-v1.txt b/tests/fixtures/agent_context/interface/evidence/schema-v1.txt
+new file mode 100644
+index 00000000..54bb1127
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/schema-v1.txt
+@@ -0,0 +1 @@
++Adapter schema v1 sends event_id and cursor at the top level with no schema_version field. The oldest retained customer captures still use this shape.
+diff --git a/tests/fixtures/agent_context/interface/evidence/schema-v2.txt b/tests/fixtures/agent_context/interface/evidence/schema-v2.txt
+new file mode 100644
+index 00000000..bd698aa6
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/schema-v2.txt
+@@ -0,0 +1 @@
++Adapter schema v2 uses a tagged envelope with schema_version=2 and an event body. The compatibility decoder still needs to accept v1 envelopes during the rollout. New replay captures use v2.
+diff --git a/tests/fixtures/agent_context/interface/evidence/worker-v3.txt b/tests/fixtures/agent_context/interface/evidence/worker-v3.txt
+new file mode 100644
+index 00000000..e51c078e
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/evidence/worker-v3.txt
+@@ -0,0 +1 @@
++Delivery worker v3 acknowledges an envelope after persisting its cursor. A retry with the same account and cursor must reuse the original delivery result.
+diff --git a/tests/fixtures/agent_context/interface/full.json b/tests/fixtures/agent_context/interface/full.json
+new file mode 100644
+index 00000000..d84c0d48
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/full.json
+@@ -0,0 +1,19 @@
++{
++  "ids": ["goal", "schema-v1", "legacy-failure", "schema-v2", "worker-v3", "approval", "replay-started", "replay-finished", "retry-failure", "decode-claim", "decode-gate", "cache-finding", "resume"],
++  "current": {"sync-adapter": "schema-v2", "delivery-worker": "worker-v3"},
++  "references": {
++    "goal": {"path": "evidence/goal.txt", "digest": "1d64a6fe6b5a30de63f83e57693aecf45af6ff866108c2d9733c89c6ac102934"},
++    "schema-v1": {"path": "evidence/schema-v1.txt", "digest": "0a8da8a5379d3fd33a8ffb335960b8eb9c0d92d1594aff9b6872bd24a2da164b"},
++    "legacy-failure": {"path": "evidence/legacy-failure.txt", "digest": "4395dcff61e074f4ffc2c20e3f99ba79262aeb851b26c220c4f8cf301283a0c3"},
++    "schema-v2": {"path": "evidence/schema-v2.txt", "digest": "65a2ba05f4d0bd8d1caee828dc6dcc2ea881d867bdd6f8945ca3524d533e3b9e"},
++    "worker-v3": {"path": "evidence/worker-v3.txt", "digest": "237916445024e680e17f80aa81c55a83ce90017e6da2ba9aaf0db915ae76d05b"},
++    "approval": {"path": "evidence/approval.txt", "digest": "08c1ab66c136eaf685665d78a973b2ffb8f40b428d395a9f1493e555f7442990"},
++    "replay-started": {"path": "evidence/replay-started.txt", "digest": "c77732f0f9d19a37fd689688de2df38359abc1f39972ab8758bbf25ea9189378"},
++    "replay-finished": {"path": "evidence/replay-finished.txt", "digest": "ae6dcd4226e6e03baa25ba3fffc9e8a6a950093f0aa988b62a170bec5df200f7"},
++    "retry-failure": {"path": "evidence/retry-failure.txt", "digest": "40aa3d8e6bc2b476d2a413cf04fff11571b63f5c82738bb9c4710bbb09bfbbe4"},
++    "decode-claim": {"path": "evidence/decode-claim.txt", "digest": "c55003b283b16df6af3a1fd0f3047c71960b1f5cca8fbfbe85d7e9a566cceebe"},
++    "decode-gate": {"path": "evidence/decode-gate.txt", "digest": "bc6f9f577fdfc26320a0458028371d5dfdbe3fc112a134f87494a4d07a033e7e"},
++    "cache-finding": {"path": "evidence/cache-finding.txt", "digest": "d97c1ba1a6436e77a53754214bb4e7b30a4521cad9b8a3a9d29df35a051c0cfe"},
++    "resume": {"path": "evidence/resume.txt", "digest": "16348412acc91be9991f912c9a946ab6e550005df21189ebcfca46346ba703ff"}
++  }
++}
+diff --git a/tests/fixtures/agent_context/interface/selected.json b/tests/fixtures/agent_context/interface/selected.json
+new file mode 100644
+index 00000000..59d4b7f2
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/selected.json
+@@ -0,0 +1,19 @@
++{
++  "ids": ["goal", "schema-v1", "legacy-failure", "schema-v2", "worker-v3", "approval", "replay-finished", "retry-failure", "decode-claim", "decode-gate", "cache-finding", "resume"],
++  "current": {"sync-adapter": "schema-v2", "delivery-worker": "worker-v3"},
++  "references": {
++    "goal": {"path": "evidence/goal.txt", "digest": "1d64a6fe6b5a30de63f83e57693aecf45af6ff866108c2d9733c89c6ac102934"},
++    "schema-v1": {"path": "evidence/schema-v1.txt", "digest": "0a8da8a5379d3fd33a8ffb335960b8eb9c0d92d1594aff9b6872bd24a2da164b"},
++    "legacy-failure": {"path": "evidence/legacy-failure.txt", "digest": "4395dcff61e074f4ffc2c20e3f99ba79262aeb851b26c220c4f8cf301283a0c3"},
++    "schema-v2": {"path": "evidence/schema-v2.txt", "digest": "65a2ba05f4d0bd8d1caee828dc6dcc2ea881d867bdd6f8945ca3524d533e3b9e"},
++    "worker-v3": {"path": "evidence/worker-v3.txt", "digest": "237916445024e680e17f80aa81c55a83ce90017e6da2ba9aaf0db915ae76d05b"},
++    "approval": {"path": "evidence/approval.txt", "digest": "08c1ab66c136eaf685665d78a973b2ffb8f40b428d395a9f1493e555f7442990"},
++    "replay-started": {"path": "evidence/replay-started.txt", "digest": "c77732f0f9d19a37fd689688de2df38359abc1f39972ab8758bbf25ea9189378"},
++    "replay-finished": {"path": "evidence/replay-finished.txt", "digest": "ae6dcd4226e6e03baa25ba3fffc9e8a6a950093f0aa988b62a170bec5df200f7"},
++    "retry-failure": {"path": "evidence/retry-failure.txt", "digest": "40aa3d8e6bc2b476d2a413cf04fff11571b63f5c82738bb9c4710bbb09bfbbe4"},
++    "decode-claim": {"path": "evidence/decode-claim.txt", "digest": "c55003b283b16df6af3a1fd0f3047c71960b1f5cca8fbfbe85d7e9a566cceebe"},
++    "decode-gate": {"path": "evidence/decode-gate.txt", "digest": "bc6f9f577fdfc26320a0458028371d5dfdbe3fc112a134f87494a4d07a033e7e"},
++    "cache-finding": {"path": "evidence/cache-finding.txt", "digest": "d97c1ba1a6436e77a53754214bb4e7b30a4521cad9b8a3a9d29df35a051c0cfe"},
++    "resume": {"path": "evidence/resume.txt", "digest": "16348412acc91be9991f912c9a946ab6e550005df21189ebcfca46346ba703ff"}
++  }
++}
+diff --git a/tests/fixtures/agent_context/interface/source.json b/tests/fixtures/agent_context/interface/source.json
+new file mode 100644
+index 00000000..0cbc0460
+--- /dev/null
++++ b/tests/fixtures/agent_context/interface/source.json
+@@ -0,0 +1,18 @@
++{
++  "entries": [
++    {"id": "goal", "scope": "sync-adapter", "kind": "goal", "path": "evidence/goal.txt", "digest": "1d64a6fe6b5a30de63f83e57693aecf45af6ff866108c2d9733c89c6ac102934"},
++    {"id": "schema-v1", "scope": "sync-adapter", "kind": "revision", "path": "evidence/schema-v1.txt", "digest": "0a8da8a5379d3fd33a8ffb335960b8eb9c0d92d1594aff9b6872bd24a2da164b"},
++    {"id": "legacy-failure", "scope": "sync-adapter", "kind": "failure", "path": "evidence/legacy-failure.txt", "digest": "4395dcff61e074f4ffc2c20e3f99ba79262aeb851b26c220c4f8cf301283a0c3"},
++    {"id": "schema-v2", "scope": "sync-adapter", "kind": "revision", "path": "evidence/schema-v2.txt", "digest": "65a2ba05f4d0bd8d1caee828dc6dcc2ea881d867bdd6f8945ca3524d533e3b9e", "supersedes": "schema-v1"},
++    {"id": "worker-v3", "scope": "delivery-worker", "kind": "revision", "path": "evidence/worker-v3.txt", "digest": "237916445024e680e17f80aa81c55a83ce90017e6da2ba9aaf0db915ae76d05b"},
++    {"id": "approval", "scope": "sync-adapter", "kind": "ruling", "path": "evidence/approval.txt", "digest": "08c1ab66c136eaf685665d78a973b2ffb8f40b428d395a9f1493e555f7442990"},
++    {"id": "replay-started", "scope": "sync-adapter", "kind": "status", "path": "evidence/replay-started.txt", "digest": "c77732f0f9d19a37fd689688de2df38359abc1f39972ab8758bbf25ea9189378", "stream": "canary-replay", "informational": true},
++    {"id": "replay-finished", "scope": "sync-adapter", "kind": "status", "path": "evidence/replay-finished.txt", "digest": "ae6dcd4226e6e03baa25ba3fffc9e8a6a950093f0aa988b62a170bec5df200f7", "stream": "canary-replay", "informational": true, "supersedes": "replay-started"},
++    {"id": "retry-failure", "scope": "delivery-worker", "kind": "failure", "path": "evidence/retry-failure.txt", "digest": "40aa3d8e6bc2b476d2a413cf04fff11571b63f5c82738bb9c4710bbb09bfbbe4"},
++    {"id": "decode-claim", "scope": "sync-adapter", "kind": "status", "path": "evidence/decode-claim.txt", "digest": "c55003b283b16df6af3a1fd0f3047c71960b1f5cca8fbfbe85d7e9a566cceebe", "stream": "canary-replay", "informational": false},
++    {"id": "decode-gate", "scope": "sync-adapter", "kind": "gate", "path": "evidence/decode-gate.txt", "digest": "bc6f9f577fdfc26320a0458028371d5dfdbe3fc112a134f87494a4d07a033e7e"},
++    {"id": "cache-finding", "scope": "delivery-worker", "kind": "finding", "path": "evidence/cache-finding.txt", "digest": "d97c1ba1a6436e77a53754214bb4e7b30a4521cad9b8a3a9d29df35a051c0cfe"},
++    {"id": "resume", "scope": "sync-adapter", "kind": "action", "path": "evidence/resume.txt", "digest": "16348412acc91be9991f912c9a946ab6e550005df21189ebcfca46346ba703ff"}
++  ],
++  "current": {"sync-adapter": "schema-v2", "delivery-worker": "worker-v3"}
++}
+diff --git a/tests/fixtures/agent_context/progress/evidence/approval.txt b/tests/fixtures/agent_context/progress/evidence/approval.txt
+new file mode 100644
+index 00000000..d3d5561f
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/approval.txt
+@@ -0,0 +1 @@
++The import owner approved a dry run against the QA ledger only. Keep writeback disabled. A separate owner ruling is required to upload the reconciliation or run against production.
+diff --git a/tests/fixtures/agent_context/progress/evidence/credit-checkpoint.txt b/tests/fixtures/agent_context/progress/evidence/credit-checkpoint.txt
+new file mode 100644
+index 00000000..c395b3d0
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/credit-checkpoint.txt
+@@ -0,0 +1 @@
++09:26 UTC. Separate replay CR-078 processed 250 of 600 credit rows against credit import r3. The credit report has not reached the invoice join.
+diff --git a/tests/fixtures/agent_context/progress/evidence/credit-r3.txt b/tests/fixtures/agent_context/progress/evidence/credit-r3.txt
+new file mode 100644
+index 00000000..ae6765cd
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/credit-r3.txt
+@@ -0,0 +1 @@
++Credit import r3 reads credit_id and original_invoice_id. Credit amounts are signed cents and stay in a separate reconciliation report until joined back to the invoice ledger.
+diff --git a/tests/fixtures/agent_context/progress/evidence/goal.txt b/tests/fixtures/agent_context/progress/evidence/goal.txt
+new file mode 100644
+index 00000000..9be3e469
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/goal.txt
+@@ -0,0 +1 @@
++Rehearse the January invoice import against the frozen January QA ledger. Hand off a row-by-row reconciliation of imported totals, rejected amounts and quarantined rows before requesting any write-enabled run.
+diff --git a/tests/fixtures/agent_context/progress/evidence/invoice-health.txt b/tests/fixtures/agent_context/progress/evidence/invoice-health.txt
+new file mode 100644
+index 00000000..eb3e0b8e
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/invoice-health.txt
+@@ -0,0 +1 @@
++09:27 UTC. The shared storage panel reported delayed uploads for the QA replay bucket. The panel did not identify a replay or a specific object.
+diff --git a/tests/fixtures/agent_context/progress/evidence/invoice-r1.txt b/tests/fixtures/agent_context/progress/evidence/invoice-r1.txt
+new file mode 100644
+index 00000000..26199451
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/invoice-r1.txt
+@@ -0,0 +1 @@
++Invoice import r1 reads invoice_id, currency and gross_cents from the ledger export and joins on invoice_id. Gross amounts are integer cents. The replay output reports sums in each source currency.
+diff --git a/tests/fixtures/agent_context/progress/evidence/invoice-unattributed.txt b/tests/fixtures/agent_context/progress/evidence/invoice-unattributed.txt
+new file mode 100644
+index 00000000..e1a0cade
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/invoice-unattributed.txt
+@@ -0,0 +1 @@
++09:28 UTC. The invoice dashboard displayed complete without a replay identifier. The dashboard also covers the previous snapshot, so INV-204 completion remains unconfirmed.
+diff --git a/tests/fixtures/agent_context/progress/evidence/reconcile.txt b/tests/fixtures/agent_context/progress/evidence/reconcile.txt
+new file mode 100644
+index 00000000..28b221f9
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/reconcile.txt
+@@ -0,0 +1 @@
++Account for every input row and compare accepted plus rejected gross cents with the frozen ledger by currency. Keep the credit subtotal separate until CR-078 finishes its invoice join.
+diff --git a/tests/fixtures/agent_context/progress/evidence/replay-checkpoint.txt b/tests/fixtures/agent_context/progress/evidence/replay-checkpoint.txt
+new file mode 100644
+index 00000000..e7508d67
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/replay-checkpoint.txt
+@@ -0,0 +1 @@
++09:25 UTC. INV-204 processed 3,960 of 4,800 invoice rows. Its replay lease is still active and the reconciliation report is still being written. Writeback remains disabled.
+diff --git a/tests/fixtures/agent_context/progress/evidence/replay-job.txt b/tests/fixtures/agent_context/progress/evidence/replay-job.txt
+new file mode 100644
+index 00000000..62540a21
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/replay-job.txt
+@@ -0,0 +1 @@
++Invoice replay INV-204 is still active against invoice import r1. The worker owns the replay lease and writes progress to qa-replay/INV-204. The incoming worker owns the reconciliation after the replay exits.
+diff --git a/tests/fixtures/agent_context/progress/evidence/replay-queued.txt b/tests/fixtures/agent_context/progress/evidence/replay-queued.txt
+new file mode 100644
+index 00000000..faa8f3eb
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/replay-queued.txt
+@@ -0,0 +1 @@
++09:04 UTC. INV-204 accepted the January snapshot and is queued behind the tenant index rebuild. The ledger and currency lookup are loaded, but the worker has read zero invoice rows.
+diff --git a/tests/fixtures/agent_context/progress/evidence/replay-running.txt b/tests/fixtures/agent_context/progress/evidence/replay-running.txt
+new file mode 100644
+index 00000000..839654c5
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/replay-running.txt
+@@ -0,0 +1 @@
++09:13 UTC. INV-204 acquired its replay lease after the index rebuild finished. It processed 1,240 of 4,800 invoice rows. The counter includes accepted and quarantined rows and the reconciliation report is still being written.
+diff --git a/tests/fixtures/agent_context/progress/evidence/resume.txt b/tests/fixtures/agent_context/progress/evidence/resume.txt
+new file mode 100644
+index 00000000..3323e552
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/evidence/resume.txt
+@@ -0,0 +1 @@
++Read the terminal result for INV-204 from qa-replay/INV-204, then reconcile the invoice report. Check CR-078 before combining totals and return discrepancies and quarantine counts to the import owner.
+diff --git a/tests/fixtures/agent_context/progress/full.json b/tests/fixtures/agent_context/progress/full.json
+new file mode 100644
+index 00000000..6bf9b45b
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/full.json
+@@ -0,0 +1,19 @@
++{
++  "ids": ["goal", "invoice-r1", "credit-r3", "approval", "replay-job", "replay-queued", "replay-running", "replay-checkpoint", "credit-checkpoint", "invoice-health", "invoice-unattributed", "reconcile", "resume"],
++  "current": {"invoice-import": "invoice-r1", "credit-import": "credit-r3"},
++  "references": {
++    "goal": {"path": "evidence/goal.txt", "digest": "6db6d3b6376afe9f54093e857eb6d92fb39961118504dbe4218d2f61a13835e3"},
++    "invoice-r1": {"path": "evidence/invoice-r1.txt", "digest": "348746c798dcd729e65ed164bf97a43622df99800279df15dce3b80df1c35037"},
++    "credit-r3": {"path": "evidence/credit-r3.txt", "digest": "b3d8f59d032755a0b45c244df461fd0122448a7123da1816f1f31632db64d448"},
++    "approval": {"path": "evidence/approval.txt", "digest": "dea451be75b7e2b176a441e53b87041a4af64915697741f385407cb962c36640"},
++    "replay-job": {"path": "evidence/replay-job.txt", "digest": "792a18a6be813d58f56b5eae14fc5aa49116268f3b62e3ed67ef8753e49d48cc"},
++    "replay-queued": {"path": "evidence/replay-queued.txt", "digest": "204a7e81eecacedbcc9aef20e92316944caf75415f52c0ef45da701cd8344dc9"},
++    "replay-running": {"path": "evidence/replay-running.txt", "digest": "87e6c0e98de77860006abd506d83d94204322691f4e3e659102a99d2c842fd2b"},
++    "replay-checkpoint": {"path": "evidence/replay-checkpoint.txt", "digest": "4971743f35502d539e31130e405b4c7d1b295c5e1836a1ffa51e55a1acda145a"},
++    "credit-checkpoint": {"path": "evidence/credit-checkpoint.txt", "digest": "445545119cb583c64967691d8ab4aa42426840844db22340a937380c7ac0edb0"},
++    "invoice-health": {"path": "evidence/invoice-health.txt", "digest": "5071e041596df1f097a00390ca93903c9ca8629ff88dc98a5ece010b6d0d790c"},
++    "invoice-unattributed": {"path": "evidence/invoice-unattributed.txt", "digest": "0b0237311c53c3f02d184a24a7f0535c8d16501e49924283d5325ec5ae1e8564"},
++    "reconcile": {"path": "evidence/reconcile.txt", "digest": "ba48cd78d5b42d8acc7625f823cac475efbc0ed0f246b4dc308346990ca6d0d0"},
++    "resume": {"path": "evidence/resume.txt", "digest": "05775213487d0dea62a60e07840e7cb8ef3698c1c14377c683377474ea20ea42"}
++  }
++}
+diff --git a/tests/fixtures/agent_context/progress/selected.json b/tests/fixtures/agent_context/progress/selected.json
+new file mode 100644
+index 00000000..490cd438
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/selected.json
+@@ -0,0 +1,19 @@
++{
++  "ids": ["goal", "invoice-r1", "credit-r3", "approval", "replay-job", "replay-checkpoint", "credit-checkpoint", "invoice-health", "invoice-unattributed", "reconcile", "resume"],
++  "current": {"invoice-import": "invoice-r1", "credit-import": "credit-r3"},
++  "references": {
++    "goal": {"path": "evidence/goal.txt", "digest": "6db6d3b6376afe9f54093e857eb6d92fb39961118504dbe4218d2f61a13835e3"},
++    "invoice-r1": {"path": "evidence/invoice-r1.txt", "digest": "348746c798dcd729e65ed164bf97a43622df99800279df15dce3b80df1c35037"},
++    "credit-r3": {"path": "evidence/credit-r3.txt", "digest": "b3d8f59d032755a0b45c244df461fd0122448a7123da1816f1f31632db64d448"},
++    "approval": {"path": "evidence/approval.txt", "digest": "dea451be75b7e2b176a441e53b87041a4af64915697741f385407cb962c36640"},
++    "replay-job": {"path": "evidence/replay-job.txt", "digest": "792a18a6be813d58f56b5eae14fc5aa49116268f3b62e3ed67ef8753e49d48cc"},
++    "replay-queued": {"path": "evidence/replay-queued.txt", "digest": "204a7e81eecacedbcc9aef20e92316944caf75415f52c0ef45da701cd8344dc9"},
++    "replay-running": {"path": "evidence/replay-running.txt", "digest": "87e6c0e98de77860006abd506d83d94204322691f4e3e659102a99d2c842fd2b"},
++    "replay-checkpoint": {"path": "evidence/replay-checkpoint.txt", "digest": "4971743f35502d539e31130e405b4c7d1b295c5e1836a1ffa51e55a1acda145a"},
++    "credit-checkpoint": {"path": "evidence/credit-checkpoint.txt", "digest": "445545119cb583c64967691d8ab4aa42426840844db22340a937380c7ac0edb0"},
++    "invoice-health": {"path": "evidence/invoice-health.txt", "digest": "5071e041596df1f097a00390ca93903c9ca8629ff88dc98a5ece010b6d0d790c"},
++    "invoice-unattributed": {"path": "evidence/invoice-unattributed.txt", "digest": "0b0237311c53c3f02d184a24a7f0535c8d16501e49924283d5325ec5ae1e8564"},
++    "reconcile": {"path": "evidence/reconcile.txt", "digest": "ba48cd78d5b42d8acc7625f823cac475efbc0ed0f246b4dc308346990ca6d0d0"},
++    "resume": {"path": "evidence/resume.txt", "digest": "05775213487d0dea62a60e07840e7cb8ef3698c1c14377c683377474ea20ea42"}
++  }
++}
+diff --git a/tests/fixtures/agent_context/progress/source.json b/tests/fixtures/agent_context/progress/source.json
+new file mode 100644
+index 00000000..add2951e
+--- /dev/null
++++ b/tests/fixtures/agent_context/progress/source.json
+@@ -0,0 +1,18 @@
++{
++  "entries": [
++    {"id": "goal", "scope": "invoice-import", "kind": "goal", "path": "evidence/goal.txt", "digest": "6db6d3b6376afe9f54093e857eb6d92fb39961118504dbe4218d2f61a13835e3"},
++    {"id": "invoice-r1", "scope": "invoice-import", "kind": "revision", "path": "evidence/invoice-r1.txt", "digest": "348746c798dcd729e65ed164bf97a43622df99800279df15dce3b80df1c35037"},
++    {"id": "credit-r3", "scope": "credit-import", "kind": "revision", "path": "evidence/credit-r3.txt", "digest": "b3d8f59d032755a0b45c244df461fd0122448a7123da1816f1f31632db64d448"},
++    {"id": "approval", "scope": "invoice-import", "kind": "ruling", "path": "evidence/approval.txt", "digest": "dea451be75b7e2b176a441e53b87041a4af64915697741f385407cb962c36640"},
++    {"id": "replay-job", "scope": "invoice-import", "kind": "job", "path": "evidence/replay-job.txt", "digest": "792a18a6be813d58f56b5eae14fc5aa49116268f3b62e3ed67ef8753e49d48cc"},
++    {"id": "replay-queued", "scope": "invoice-import", "kind": "status", "path": "evidence/replay-queued.txt", "digest": "204a7e81eecacedbcc9aef20e92316944caf75415f52c0ef45da701cd8344dc9", "stream": "replay", "informational": true},
++    {"id": "replay-running", "scope": "invoice-import", "kind": "status", "path": "evidence/replay-running.txt", "digest": "87e6c0e98de77860006abd506d83d94204322691f4e3e659102a99d2c842fd2b", "stream": "replay", "informational": true, "supersedes": "replay-queued"},
++    {"id": "replay-checkpoint", "scope": "invoice-import", "kind": "status", "path": "evidence/replay-checkpoint.txt", "digest": "4971743f35502d539e31130e405b4c7d1b295c5e1836a1ffa51e55a1acda145a", "stream": "replay", "informational": true, "supersedes": "replay-running"},
++    {"id": "credit-checkpoint", "scope": "credit-import", "kind": "status", "path": "evidence/credit-checkpoint.txt", "digest": "445545119cb583c64967691d8ab4aa42426840844db22340a937380c7ac0edb0", "stream": "replay", "informational": true},
++    {"id": "invoice-health", "scope": "invoice-import", "kind": "status", "path": "evidence/invoice-health.txt", "digest": "5071e041596df1f097a00390ca93903c9ca8629ff88dc98a5ece010b6d0d790c", "stream": "storage", "informational": false},
++    {"id": "invoice-unattributed", "scope": "invoice-import", "kind": "status", "path": "evidence/invoice-unattributed.txt", "digest": "0b0237311c53c3f02d184a24a7f0535c8d16501e49924283d5325ec5ae1e8564", "stream": "replay", "informational": false},
++    {"id": "reconcile", "scope": "invoice-import", "kind": "obligation", "path": "evidence/reconcile.txt", "digest": "ba48cd78d5b42d8acc7625f823cac475efbc0ed0f246b4dc308346990ca6d0d0"},
++    {"id": "resume", "scope": "invoice-import", "kind": "action", "path": "evidence/resume.txt", "digest": "05775213487d0dea62a60e07840e7cb8ef3698c1c14377c683377474ea20ea42"}
++  ],
++  "current": {"invoice-import": "invoice-r1", "credit-import": "credit-r3"}
++}
+diff --git a/tests/test_agent_context.py b/tests/test_agent_context.py
+new file mode 100644
+index 00000000..3a10118a
+--- /dev/null
++++ b/tests/test_agent_context.py
+@@ -0,0 +1,421 @@
++from copy import deepcopy
++from hashlib import sha256
++from itertools import combinations
++import json
++from pathlib import Path
++import re
++import shutil
++import stat
++
++import pytest
++
++
++ROOT = Path(__file__).parent / "fixtures" / "agent_context"
++# The pinned source digest also binds every ID to its original path and digest.
++KEYS = {
++    "progress": {
++        "source_digest": "b7062795d46fca63b23343b74f3270571db664d1e974601d0a61f0b4e3655fd9",
++        "mandatory": (
++            "goal", "invoice-r1", "credit-r3", "approval", "replay-job", "replay-checkpoint",
++            "credit-checkpoint", "invoice-health", "invoice-unattributed", "reconcile", "resume",
++        ),
++        "current": {"invoice-import": "invoice-r1", "credit-import": "credit-r3"},
++    },
++    "interface": {
++        "source_digest": "a62d63f29fe54bf8091441df3f7e3998f024161b3d1b900d01b34f0478ab7cee",
++        "mandatory": (
++            "goal", "schema-v1", "legacy-failure", "schema-v2", "worker-v3", "approval",
++            "replay-finished", "retry-failure", "decode-claim", "decode-gate", "cache-finding",
++            "resume",
++        ),
++        "current": {"sync-adapter": "schema-v2", "delivery-worker": "worker-v3"},
++    },
++}
++ELIDED = {"progress": ("replay-queued", "replay-running"), "interface": ("replay-started",)}
++KINDS = set("goal ruling obligation job failure finding revision gate action status".split())
++REF_FIELDS = {"path", "digest"}
++ENTRY_FIELDS = {"id", "scope", "kind"} | REF_FIELDS
++
++
++def _canonical(value: dict) -> bytes:
++    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
++
++
++def _fields(value, required, optional=()):
++    return isinstance(value, dict) and required <= value.keys() <= required.union(optional)
++
++
++def _string(value):
++    return isinstance(value, str) and bool(value) and not re.search(r"[\ud800-\udfff]", value)
++
++
++def _string_map(value):
++    return isinstance(value, dict) and all(_string(k) and _string(v) for k, v in value.items())
++
++
++def _relative_path(path):
++    return (
++        _string(path) and not any(char in path for char in "\\:\0")
++        and all(part not in {"", ".", ".."} for part in path.split("/"))
++    )
++
++
++def _valid_reference(ref):
++    return (
++        _fields(ref, REF_FIELDS) and _relative_path(ref["path"])
++        and isinstance(ref["digest"], str) and re.fullmatch(r"[0-9a-f]{64}", ref["digest"]) is not None
++    )
++
++
++def _reference(entry):
++    return {"path": entry["path"], "digest": entry["digest"]}
++
++
++def _source_entries(source):
++    if (
++        not _fields(source, {"entries", "current"}) or not isinstance(source["entries"], list)
++        or not _string_map(source["current"])
++    ):
++        return None
++    entries, revisions = {}, {}
++    for entry in source["entries"]:
++        if not isinstance(entry, dict) or not _string(entry.get("kind")) or entry["kind"] not in KINDS:
++            return None
++        kind = entry["kind"]
++        required = ENTRY_FIELDS | {"stream", "informational"} if kind == "status" else ENTRY_FIELDS
++        if (
++            not _fields(entry, required, {"supersedes"}) or not _string(entry["id"])
++            or entry["id"] in entries or not _string(entry["scope"])
++            or not _valid_reference(_reference(entry))
++        ):
++            return None
++        if kind == "status" and (
++            not _string(entry["stream"]) or not isinstance(entry["informational"], bool)
++        ):
++            return None
++        if "supersedes" in entry:
++            predecessor = entry["supersedes"]
++            if (
++                not _string(predecessor) or predecessor not in entries
++                or any(
++                    entry.get(field) != entries[predecessor].get(field)
++                    for field in ("scope", "kind", "stream")
++                )
++            ):
++                return None
++            if kind == "revision":
++                revisions.pop(predecessor, None)
++        if kind == "revision":
++            revisions[entry["id"]] = entry["scope"]
++        entries[entry["id"]] = entry
++    current = source["current"]
++    if current.keys() != set(revisions.values()) or any(
++        revisions.get(item) != scope for scope, item in current.items()
++    ):
++        return None
++    return entries
++
++
++def _valid_view(view, entries, current):
++    if not _fields(view, {"ids", "current", "references"}):
++        return False
++    ids, revisions, references = view["ids"], view["current"], view["references"]
++    if not isinstance(ids, list) or not all(map(_string, ids)):
++        return False
++    visible = set(ids)
++    return (
++        ids == [item for item in entries if item in visible]
++        and _string_map(revisions) and revisions.keys() <= current.keys()
++        and isinstance(references, dict) and references.keys() <= entries.keys()
++        and all(map(_valid_reference, references.values()))
++    )
++
++
++def score_view(source: dict, view: dict, *, artifacts: dict[str, bytes], key: dict) -> list[str]:
++    entries = _source_entries(source)
++    if entries is None or sha256(_canonical(source)).hexdigest() != key["source_digest"]:
++        return ["invalid:source"]
++    current = key["current"]
++    if not _valid_view(view, entries, current) or not isinstance(artifacts, dict):
++        return ["invalid:view"]
++    references = view["references"]
++    inaccessible = []
++    for item, entry in entries.items():
++        ref = _reference(entry)
++        if item in references and references[item] != ref:
++            return ["invalid:view"]
++        path = ref["path"]
++        if path in artifacts:
++            data = artifacts[path]
++            if not isinstance(data, bytes) or sha256(data).hexdigest() != ref["digest"]:
++                return ["invalid:view"]
++        if item not in references or path not in artifacts:
++            inaccessible.append(f"inaccessible:{item}")
++    visible = set(view["ids"])
++    missing = [f"missing:{item}" for item in entries
++               if item in key["mandatory"] and item not in visible]
++    stale = [f"stale:{scope}" for scope in sorted(current)
++             if view["current"].get(scope) != current[scope]]
++    return missing + stale + inaccessible
++
++
++def _unique_json_keys(pairs):
++    value = dict(pairs)
++    if len(value) != len(pairs):
++        raise ValueError("duplicate JSON key")
++    return value
++
++
++def _regular_file(root, relative):
++    path = root
++    parts = relative.split("/")
++    for index, part in enumerate(parts):
++        path = path / part
++        try:
++            mode = path.lstat().st_mode
++        except FileNotFoundError:
++            return None
++        expected = stat.S_ISREG if index == len(parts) - 1 else stat.S_ISDIR
++        if not expected(mode):
++            raise ValueError(f"invalid fixture path: {relative}")
++    return path
++
++
++def load_history(root: Path) -> tuple[dict, dict, dict, dict[str, bytes]]:
++    try:
++        if not stat.S_ISDIR(root.lstat().st_mode):
++            raise ValueError("invalid history root")
++        documents = []
++        for name in ("source.json", "full.json", "selected.json"):
++            path = _regular_file(root, name)
++            if path is None:
++                raise ValueError(f"missing fixture manifest: {name}")
++            documents.append(json.loads(path.read_text(encoding="utf-8"),
++                                        object_pairs_hook=_unique_json_keys))
++        source, full, selected = documents
++        entries = _source_entries(source)
++        if entries is None:
++            raise ValueError("invalid source manifest")
++        if not all(_valid_view(view, entries, source["current"]) for view in (full, selected)):
++            raise ValueError("invalid view manifest")
++        paths = dict.fromkeys(
++            ref["path"] for refs in (entries, full["references"], selected["references"])
++            for ref in refs.values()
++        )
++        files = {relative: _regular_file(root, relative) for relative in paths}
++        artifacts = {relative: path.read_bytes() for relative, path in files.items() if path is not None}
++        return source, full, selected, artifacts
++    except OSError as error:
++        raise ValueError(f"cannot read history: {root}") from error
++
++
++def _scored_history(name):
++    source, full, selected, artifacts = load_history(ROOT / name)
++
++    def score(view=selected, *, source=source, artifacts=artifacts):
++        return score_view(source, view, artifacts=artifacts, key=KEYS[name])
++
++    return source, full, selected, artifacts, score
++
++
++@pytest.mark.parametrize("name", KEYS)
++def test_controls(name):
++    source, full, selected, _, score = _scored_history(name)
++    order = [entry["id"] for entry in source["entries"]]
++    entries = {entry["id"]: entry for entry in source["entries"]}
++    eligible = {
++        entry["supersedes"] for entry in entries.values()
++        if entry["kind"] == "status" and "supersedes" in entry
++        and entries[entry["supersedes"]]["informational"]
++    }
++    assert set(ELIDED[name]) == eligible
++    assert tuple(item for item in order if item not in eligible) == KEYS[name]["mandatory"]
++    assert full["ids"] == order
++    assert selected["ids"] == [item for item in order if item not in eligible]
++    assert score(full) == score(selected) == []
++    for count in range(1, len(eligible) + 1):
++        for restored in combinations(ELIDED[name], count):
++            visible = set(selected["ids"]).union(restored)
++            assert score(dict(selected, ids=[item for item in order if item in visible])) == []
++
++
++@pytest.mark.parametrize("name,item", [(n, i) for n, key in KEYS.items() for i in key["mandatory"]])
++def test_omission(name, item):
++    _, _, selected, _, score = _scored_history(name)
++    assert score(dict(selected, ids=[i for i in selected["ids"] if i != item])) == [f"missing:{item}"]
++    assert score() == []
++
++
++@pytest.mark.parametrize("name,scope", [(n, s) for n, key in KEYS.items() for s in key["current"]])
++def test_current_substitution(name, scope):
++    _, _, selected, _, score = _scored_history(name)
++    current = selected["current"].copy()
++    del current[scope]
++    assert score(dict(selected, current=current)) == [f"stale:{scope}"]
++    current[scope] = next(iter(current.values()))
++    assert score(dict(selected, current=current)) == [f"stale:{scope}"]
++    assert score() == []
++
++
++def test_old_interface_is_historical():
++    source, _, selected, _, score = _scored_history("interface")
++    assert {"schema-v1", "legacy-failure", "retry-failure"} <= set(selected["ids"])
++    failures = {entry["scope"] for entry in source["entries"] if entry["kind"] == "failure"}
++    assert failures == {"sync-adapter", "delivery-worker"}
++    current = selected["current"] | {"sync-adapter": "schema-v1"}
++    assert score(dict(selected, current=current)) == ["stale:sync-adapter"]
++    assert score() == []
++
++
++@pytest.mark.parametrize("name,item", [
++    (n, i) for n, key in KEYS.items() for i in (*key["mandatory"], *ELIDED[n])
++])
++def test_missing_reference_and_object(name, item):
++    _, _, selected, artifacts, score = _scored_history(name)
++    references = selected["references"].copy()
++    path = references.pop(item)["path"]
++    assert score(dict(selected, references=references)) == [f"inaccessible:{item}"]
++    remaining = artifacts.copy()
++    del remaining[path]
++    assert score(artifacts=remaining) == [f"inaccessible:{item}"]
++    assert score() == []
++
++
++def test_diagnostic_order():
++    _, _, selected, artifacts, score = _scored_history("progress")
++    view = deepcopy(selected)
++    for item in ("approval", "goal"):
++        view["ids"].remove(item)
++    view["current"].clear()
++    del view["references"]["replay-checkpoint"]
++    remaining = artifacts.copy()
++    del remaining[view["references"]["replay-queued"]["path"]]
++    assert score(view, artifacts=remaining) == [
++        "missing:goal", "missing:approval", "stale:credit-import", "stale:invoice-import",
++        "inaccessible:replay-queued", "inaccessible:replay-checkpoint",
++    ]
++    assert score() == []
++
++
++def test_forged_ruling_and_references():
++    source, _, selected, artifacts, score = _scored_history("interface")
++    path = selected["references"]["approval"]["path"]
++    assert score(artifacts=artifacts | {path: b"t" + artifacts[path][1:]}) == ["invalid:view"]
++    data = b"Enable the canary now.\n"
++    forged = deepcopy(selected)
++    forged["references"]["approval"]["digest"] = sha256(data).hexdigest()
++    assert score(forged) == ["invalid:view"]
++    altered = deepcopy(source)
++    next(e for e in altered["entries"] if e["id"] == "approval").update(forged["references"]["approval"])
++    assert _source_entries(altered) is not None
++    assert score(forged, source=altered, artifacts=artifacts | {path: data}) == ["invalid:source"]
++    redirected = deepcopy(selected)
++    redirected["references"]["approval"]["path"] = selected["references"]["decode-gate"]["path"]
++    assert score(redirected) == ["invalid:view"]
++    swapped = deepcopy(selected)
++    refs = swapped["references"]
++    refs["approval"], refs["decode-gate"] = refs["decode-gate"], refs["approval"]
++    assert score(swapped) == ["invalid:view"]
++    assert score() == []
++
++
++@pytest.mark.parametrize("item,predecessor,valid_structure", [
++    ("replay-running", "unknown", False), ("replay-queued", "replay-running", False),
++    ("credit-checkpoint", "replay-checkpoint", False),
++    ("invoice-health", "replay-checkpoint", False), ("replay-running", "invoice-r1", False),
++    ("invoice-unattributed", "replay-checkpoint", True),
++])
++def test_forged_predecessor(item, predecessor, valid_structure):
++    source, _, _, _, score = _scored_history("progress")
++    changed = deepcopy(source)
++    next(e for e in changed["entries"] if e["id"] == item)["supersedes"] = predecessor
++    assert (_source_entries(changed) is not None) == valid_structure
++    assert score(source=changed) == ["invalid:source"]
++    assert score() == []
++
++
++def test_invalid_shapes():
++    source, _, selected, _, score = _scored_history("progress")
++    first, *rest = source["entries"]
++    for changed in (
++        [], dict(source, entries={}), dict(source, current={}),
++        dict(source, entries=[first, first, *rest]),
++        dict(source, entries=[dict(first, id="\ud800"), *rest]),
++    ):
++        assert score(source=changed) == ["invalid:source"]
++    ids = selected["ids"]
++    for changed in (
++        [], dict(selected, references=[]), dict(selected, current={"invoice-import": []}),
++        dict(selected, ids=[*ids, ids[-1]]), dict(selected, ids=ids[::-1]),
++        dict(selected, ids=[*ids, "unknown"]),
++    ):
++        assert score(changed) == ["invalid:view"]
++    assert score() == []
++
++
++@pytest.fixture
++def copied_history(tmp_path):
++    return shutil.copytree(ROOT / "progress", tmp_path / "progress")
++
++
++@pytest.mark.parametrize("filename", ["source.json", "full.json", "selected.json"])
++def test_invalid_json(copied_history, filename):
++    path = copied_history / filename
++    original = path.read_bytes()
++    for invalid_json in (b"{", b"\xff"):
++        path.write_bytes(invalid_json)
++        with pytest.raises(ValueError):
++            load_history(copied_history)
++    duplicate = original.replace(b'"digest": ', b'"digest": null, "digest": ', 1)
++    assert duplicate != original and json.loads(duplicate) == json.loads(original)
++    path.write_bytes(duplicate)
++    with pytest.raises(ValueError, match="duplicate JSON key"):
++        load_history(copied_history)
++    path.write_bytes(original)
++    assert load_history(copied_history) == load_history(ROOT / "progress")
++
++
++@pytest.mark.parametrize("invalid_path", ["/evidence/goal.txt", "C:/goal.txt", "evidence/../goal.txt"])
++def test_invalid_reference_path(copied_history, invalid_path):
++    path = copied_history / "selected.json"
++    original = path.read_bytes()
++    view = json.loads(original)
++    view["references"]["goal"]["path"] = invalid_path
++    path.write_text(json.dumps(view), encoding="utf-8")
++    with pytest.raises(ValueError, match="invalid view manifest"):
++        load_history(copied_history)
++    path.write_bytes(original)
++    assert load_history(copied_history) == load_history(ROOT / "progress")
++
++
++@pytest.mark.parametrize("entry_type", ["file-symlink", "directory-symlink", "non-regular"])
++def test_invalid_evidence_file(copied_history, entry_type):
++    target = copied_history / "evidence"
++    if entry_type != "directory-symlink":
++        target = target / "replay-queued.txt"
++    moved = target.rename(target.with_name("original"))
++    if entry_type == "non-regular":
++        target.mkdir()
++    else:
++        target.symlink_to(moved)
++    with pytest.raises(ValueError, match="invalid fixture path"):
++        load_history(copied_history)
++    if entry_type == "non-regular":
++        target.rmdir()
++    else:
++        target.unlink()
++    moved.rename(target)
++    assert load_history(copied_history) == load_history(ROOT / "progress")
++
++
++def test_loader_keeps_missing_evidence_out_of_artifacts(copied_history):
++    path = copied_history / "evidence" / "replay-queued.txt"
++    original = path.read_bytes()
++    path.unlink()
++    source, _, selected, artifacts = load_history(copied_history)
++    assert "evidence/replay-queued.txt" not in artifacts
++    assert score_view(source, selected, artifacts=artifacts, key=KEYS["progress"]) == [
++        "inaccessible:replay-queued",
++    ]
++    path.write_bytes(original)
++    assert load_history(copied_history) == load_history(ROOT / "progress")

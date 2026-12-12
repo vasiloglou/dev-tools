@@ -1,0 +1,3336 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index f7addba0..3523900d 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -205,6 +205,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - list handoffs: handoff.notes
+ - liveness: cleanup.scan
+ - loads the script cannot read: components.index
++- look up context event: handoff.notes
+ - major version: plugins.release
+ - map requirement ids: migrate.from_gsd
+ - mark an entry reread: components.index
+@@ -334,6 +335,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - search components: components.index
+ - secret in note: handoff.notes
+ - select acceptance tests: phase.test_selection
++- select hand-off history: handoff.notes
+ - select pool model: coders.attribution
+ - session history: cleanup.scan
+ - sessions per account: phase.coder_pool
+@@ -391,6 +393,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - upstream commit: sync.copies
+ - uv cache clean: cleanup.scan
+ - validate catalog: components.index
++- verify hand-off context: handoff.notes
+ - verify phase capture: coders.capture
+ - version cadence: coders.attribution
+ - watched module origin: commits.check
+@@ -568,8 +571,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## Moving work between assistants and machines
+ 
+ ### handoff.notes
+-- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination Inspect a Python safety checkpoint and report a replay command without running product tests. Normalize relative receipt keys and origins before verifying delivered checker digests, and reject ambiguous keys.
+-- verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced
++- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination Inspect a Python safety checkpoint and report a replay command without running product tests. Normalize relative receipt keys and origins before verifying delivered checker digests, and reject ambiguous keys. With a trusted companion digest, takeover verifies the context source and provides full history, byte-bounded status selection with full fallback, or event lookup.
++- verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced, verify hand-off context, select hand-off history, look up context event
+ - status: canonical
+ - modules: skills/dev-handoff/scripts/handoff.py
+ - uses: (none)
+@@ -577,7 +580,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: commits.install, components.rules
+ - run_by: cleanup.scan
+ - also_runs: commits.install
+-- tests: tests/test_handoff.py
++- tests: tests/test_handoff.py, tests/test_agent_context.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
+ - reread: 2026-12-02. The receiver names the minimum version when GND rejects the integer v2 schema version.
+ 
+diff --git a/.devtools/components/decisions/9d52d692b5ac4887814533e1a1ea49c6.json b/.devtools/components/decisions/9d52d692b5ac4887814533e1a1ea49c6.json
+new file mode 100644
+index 00000000..76614149
+--- /dev/null
++++ b/.devtools/components/decisions/9d52d692b5ac4887814533e1a1ea49c6.json
+@@ -0,0 +1,18 @@
++{
++  "action": "adapt",
++  "reason": "Adapt handoff.notes in place, reusing the checked takeover inventory and redaction. The review packet and reachability helpers have no hand-off policy. Score through the existing C1 controls.",
++  "files": [
++    "skills/dev-handoff/scripts/handoff.py",
++    "tests/test_agent_context.py"
++  ],
++  "receipts": [
++    "cb280e68ccde47dc867eb067cfae58b3",
++    "d9c1c83ca19c499d80036c1cff5419a4",
++    "1d750023a2c4494c8432926e00dc0358",
++    "c19dd26953ba489dbb6ad8ad8d364e73",
++    "9439002806424d29b39d662c457d4635",
++    "5cd2e349060c414986dfab8baee0f7b9"
++  ],
++  "version": 1,
++  "id": "9d52d692b5ac4887814533e1a1ea49c6"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 63534eea..d29cea9e 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -703,10 +703,10 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
+ | `check_note(root, path, *, base, ignored) -> list[dict]` | function | 907 | What the next machine would not get: findings as dicts, most severe first. |
+ | `doctor(root, *, home, passive) -> list[dict]` | function | 1062 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
+ | `available(root) -> list[dict]` | function | 1117 | Hand-off notes that can be taken over, one per branch, newest first. |
+-| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1159 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
++| `read_inventory(path, snapshot, *, data) -> tuple[list[dict], str, str]` | function | 1159 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
+ | `takeover(root, *, home) -> dict` | function | 1332 | Everything the receiving side checks before continuing, in one report. |
+-| `inspect_python_safety(root, target, state, checkpoint, python)` | function | 1523 | Read a phase checkpoint as a hint without executing a candidate test. |
+-| `main(argv) -> int` | function | 1552 | (no docstring) |
++| `inspect_python_safety(root, target, state, checkpoint, python)` | function | 1745 | Read a phase checkpoint as a hint without executing a candidate test. |
++| `main(argv) -> int` | function | 1780 | (no docstring) |
+ 
+ ## skills.disk-cleanup.scripts.disk_cleanup — `skills/disk-cleanup/scripts/disk_cleanup.py`
+ Components: cleanup.scan
+diff --git a/.devtools/components/receipts/1d750023a2c4494c8432926e00dc0358.json b/.devtools/components/receipts/1d750023a2c4494c8432926e00dc0358.json
+new file mode 100644
+index 00000000..58fdee03
+--- /dev/null
++++ b/.devtools/components/receipts/1d750023a2c4494c8432926e00dc0358.json
+@@ -0,0 +1,54 @@
++{
++  "query": "verify digest",
++  "time": "2026-12-11T23:29:08.255962+00:00",
++  "head": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "coders.usage"
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_accounting.py",
++      "symbols": [
++        "skills.coders.scripts.usage_accounting._write_digest_receipt",
++        "skills.coders.scripts.usage_accounting.digest",
++        "skills.coders.scripts.usage_accounting.verified_backfill"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "1d750023a2c4494c8432926e00dc0358"
++}
+diff --git a/.devtools/components/receipts/5cd2e349060c414986dfab8baee0f7b9.json b/.devtools/components/receipts/5cd2e349060c414986dfab8baee0f7b9.json
+new file mode 100644
+index 00000000..ea19d8d9
+--- /dev/null
++++ b/.devtools/components/receipts/5cd2e349060c414986dfab8baee0f7b9.json
+@@ -0,0 +1,49 @@
++{
++  "query": "superseded status",
++  "time": "2026-12-11T23:29:08.594099+00:00",
++  "head": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.release"
++    }
++  ],
++  "version": 1,
++  "id": "5cd2e349060c414986dfab8baee0f7b9"
++}
+diff --git a/.devtools/components/receipts/9439002806424d29b39d662c457d4635.json b/.devtools/components/receipts/9439002806424d29b39d662c457d4635.json
+new file mode 100644
+index 00000000..5353d77f
+--- /dev/null
++++ b/.devtools/components/receipts/9439002806424d29b39d662c457d4635.json
+@@ -0,0 +1,55 @@
++{
++  "query": "context selection",
++  "time": "2026-12-11T23:29:08.480326+00:00",
++  "head": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "phase.test_selection"
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/python_reach.py",
++      "symbols": [
++        "skills.components.scripts.python_reach.Extraction.context",
++        "skills.components.scripts.python_reach.context_limit",
++        "skills.components.scripts.python_reach.dispatch_context",
++        "skills.components.scripts.python_reach.declarations"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "9439002806424d29b39d662c457d4635"
++}
+diff --git a/.devtools/components/receipts/c19dd26953ba489dbb6ad8ad8d364e73.json b/.devtools/components/receipts/c19dd26953ba489dbb6ad8ad8d364e73.json
+new file mode 100644
+index 00000000..2c3e09d8
+--- /dev/null
++++ b/.devtools/components/receipts/c19dd26953ba489dbb6ad8ad8d364e73.json
+@@ -0,0 +1,49 @@
++{
++  "query": "review packet",
++  "time": "2026-12-11T23:29:08.366007+00:00",
++  "head": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "component",
++      "id": "review.rounds"
++    }
++  ],
++  "version": 1,
++  "id": "c19dd26953ba489dbb6ad8ad8d364e73"
++}
+diff --git a/.devtools/components/receipts/cb280e68ccde47dc867eb067cfae58b3.json b/.devtools/components/receipts/cb280e68ccde47dc867eb067cfae58b3.json
+new file mode 100644
+index 00000000..5731fd43
+--- /dev/null
++++ b/.devtools/components/receipts/cb280e68ccde47dc867eb067cfae58b3.json
+@@ -0,0 +1,56 @@
++{
++  "query": "handoff takeover",
++  "time": "2026-12-11T23:29:08.050335+00:00",
++  "head": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    },
++    {
++      "kind": "module",
++      "id": "skills/dev-handoff/scripts/handoff.py",
++      "symbols": [
++        "skills.dev-handoff.scripts.handoff._one_line",
++        "skills.dev-handoff.scripts.handoff._handoff_attributes",
++        "skills.dev-handoff.scripts.handoff._handoff_rules",
++        "skills.dev-handoff.scripts.handoff.takeover",
++        "skills.dev-handoff.scripts.handoff._render_takeover"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "cb280e68ccde47dc867eb067cfae58b3"
++}
+diff --git a/.devtools/components/receipts/d9c1c83ca19c499d80036c1cff5419a4.json b/.devtools/components/receipts/d9c1c83ca19c499d80036c1cff5419a4.json
+new file mode 100644
+index 00000000..e3f1c03e
+--- /dev/null
++++ b/.devtools/components/receipts/d9c1c83ca19c499d80036c1cff5419a4.json
+@@ -0,0 +1,49 @@
++{
++  "query": "resume inventory",
++  "time": "2026-12-11T23:29:08.154340+00:00",
++  "head": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    },
++    {
++      "kind": "component",
++      "id": "phase.state"
++    }
++  ],
++  "version": 1,
++  "id": "d9c1c83ca19c499d80036c1cff5419a4"
++}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 2722b6b5..a19d7a9f 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -918,6 +918,31 @@
+         "stdout": ""
+       }
+     },
++    "09882b5f187c73b638f13c77ba64665256187d7a43a3cd428f19dd401b9a0eed": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:main at line 1780.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "09f0b57f595d1aaa78ccf6eb2a17a9be19e6220225d2ba82712027bc2a3f6c7e": {
+       "base": {
+         "argv": [
+@@ -1819,6 +1844,23 @@
+         "stdout": ""
+       }
+     },
++    "162b2ff70d1e5474d07da4de0a8faeefc3a3d7fb4ffc41b3c583e69ea501a987": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Default checkout refusal preserved. Pilot diagnostics omit user-supplied paths. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "1676f69e6dfab0e2a14aefbbad50d6d3edda327177096f8b1ce1dbc366562f91": {
+       "base": {
+         "argv": [
+@@ -2975,6 +3017,23 @@
+         "stdout": ""
+       }
+     },
++    "237668e12360e33cbeb8a4cf5a0ece4524410f2ed09d4fb92f880584709849df": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Missing ignored file collection moved to the shared report. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "237b8914889db9fad90f8ea3d860b99dcc9b3a410d2a32ea934e4ce7581eb8f1": {
+       "base": {
+         "argv": [
+@@ -2992,6 +3051,31 @@
+         "stdout": ""
+       }
+     },
++    "23b5fd6cbc8f7a0c6f9766dbaa214fe2328d77be9de2da329be66a3cdebd0cdb": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover unresolved:parser.parse_known_args at line 1820.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "23caabf558200eeb15ec4fc7c08cc07a4b32a0a634596ef292bae0e771ce283b": {
+       "base": {
+         "argv": [
+@@ -3043,6 +3127,31 @@
+         "stdout": ""
+       }
+     },
++    "2434345ddd278595a6e8c92694d1faa3a3a62cce591e2f8aea9270e0502bdce1": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover unresolved:arg.startswith at line 1783.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2494bcfbd511bd73128903ebd7159ac77d33ea3146a13131e6c5fe01e8632371": {
+       "base": {
+         "argv": [
+@@ -3111,6 +3220,31 @@
+         "stdout": ""
+       }
+     },
++    "2525939fd69b8ea64318315377a1cf4fc6a9f6c181186ecefda93d6c2eda2d82": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover unresolved:arg.partition at line 1783.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "253da8ea0a70be0d80602cd6797510aed508e1b124dbdb607479aa4cba967448": {
+       "base": {
+         "argv": [
+@@ -4556,6 +4690,31 @@
+         "stdout": ""
+       }
+     },
++    "339b7f74c70e00f7a1d66343e1f8f5ae52989e2858a4a8195498eaefcc74f754": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:_context_view at line 1880.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "33a300821482ea103414d98773d0d01ce7e5fad904233e0f4532c3036859835f": {
+       "base": {
+         "argv": [
+@@ -4760,6 +4919,23 @@
+         "stdout": ""
+       }
+     },
++    "36b7bb07d5a062a26fbbecbd41788cf6e93130d59e12da1665b95b16a22235e9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Safety inspection moved inside the guarded takeover handler with the same arguments. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "36bbe93d48790db6c6e1f3b45787dd3d0205b2ea4643673c80509df4d3db5015": {
+       "base": {
+         "argv": [
+@@ -6885,6 +7061,31 @@
+         "stdout": ""
+       }
+     },
++    "4dc609b60d8de6ecdf7ad60c43aaac379d8bb87e65b42f4612732707331d3390": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover unresolved:_CONTEXT_DIGEST.fullmatch at line 1839.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "4e17397e518b695577e2fcd1d9085f1845ab59648b80cf2c5b630e35457126b5": {
+       "base": {
+         "argv": [
+@@ -6936,6 +7137,23 @@
+         "stdout": ""
+       }
+     },
++    "4e43eb6dce7887c589c1ca1eece452e1f77d937fd2b81a2e1fbcd152769dcc61": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "The optional safety next command remains conditional in _render_safety. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "4e624dd28ac9c4d2e9e6f5ecd58f9aa1cd6920e8e19f65ab8e2de6af56aa5a25": {
+       "base": {
+         "argv": [
+@@ -7225,6 +7443,23 @@
+         "stdout": ""
+       }
+     },
++    "51c8cb2e51b8dfa96b50a66b5331cf4b19a6df0169c7b3edad7d82bc65121c12": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Inventory error and cut-list handling moved into _takeover_report. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "51dd14023bc2a6797177daa10d328e2e2361bdaa4f128d119f13c4765c2c3b06": {
+       "base": {
+         "argv": [
+@@ -9707,6 +9942,31 @@
+         "stdout": ""
+       }
+     },
++    "6806e20df40efa1a0e47e781262927e5cbe6c2e337d2fdd3532250686d5989f2": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover unresolved:re.fullmatch at line 1844.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "681814a866a27468d4802d4980b5612ba85e4c5e4bdcf5d076c5e89bb67dcd90": {
+       "base": {
+         "argv": [
+@@ -11169,6 +11429,23 @@
+         "stdout": ""
+       }
+     },
++    "786ba090a6602e2ac97ed1b89cffb140198c85053dca6a3969bdafd14750d8da": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Safety status formatting moved to _render_safety for reuse by the context path. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "788fec6950cf2ddecddbff6705985b057c5d50092aa999a81f3e278b6f2961e3": {
+       "base": {
+         "argv": [
+@@ -11968,6 +12245,23 @@
+         "stdout": ""
+       }
+     },
++    "80d30140a0297361914006ebe0bea1417f52ee003e2810fc1fcfc8e1991acbad": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Legacy file validation remains in read_inventory. Pinned bytes arrive via no-follow descriptor checks. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "80d906d00804ef664e3c35a87e8802bb788777398df99ae00e19bbc8bdeddbe2": {
+       "base": {
+         "argv": [
+@@ -12155,6 +12449,31 @@
+         "stdout": ""
+       }
+     },
++    "82fbfc46a389061047a1f0978c283aaa17b2fdaadcd2de32a61262b0f8206c93": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:_context_report at line 1874.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "833c7cb00e7f0342adcfe0ce1fc536eec080282e1e5e35f3d6a7ade831ae261b": {
+       "base": {
+         "argv": [
+@@ -15538,6 +15857,23 @@
+         "stdout": ""
+       }
+     },
++    "a9d56b2f789ce5148168d9105431c55d22ce4417dde26664ca58a39c33c8d082": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Commit ancestry checking moved to the shared report after inventory verification. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a9d7694cafc13d3f261865d4ce5e7600fc61f21675af9e4b80f0c73a06d7d1c8": {
+       "base": {
+         "argv": [
+@@ -16235,6 +16571,31 @@
+         "stdout": ""
+       }
+     },
++    "b26a39e30330ec6a1e2f0ad136ade73f4d3b75ecbf93dfd48fb42a4f2445fd6c": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:_render_safety at line 1893.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b293831dc40eea9bb14db14411047c60051852589eb98900627b1f52afd91208": {
+       "base": {
+         "argv": [
+@@ -16762,6 +17123,23 @@
+         "stdout": ""
+       }
+     },
++    "b8d0f914f5018bc589d0dbf3381164b252cf67cda665066e58d3f0e5aa929e58": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Missing key separation and redaction moved to the shared report. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b8d359e7467c1a63e3be8bb0320a153ce543bcb0236a435b06b1d85928e96a37": {
+       "base": {
+         "argv": [
+@@ -19873,6 +20251,31 @@
+         "stdout": ""
+       }
+     },
++    "dbfacd35efdbc9feebdfa2f86113073642717500f0f8460acdc551eeecec801e": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:len at line 1836.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "dc8454f964b07116918966f4bbff21344fc3a70b34083ac1977ac27a0fb457e7": {
+       "base": {
+         "argv": [
+@@ -20315,6 +20718,31 @@
+         "stdout": ""
+       }
+     },
++    "e37c0bf7c8089cd53763b9b5ea85abd63dba17cf9193e624f4ed81abfa40da67": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:bool at line 1853.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e38cb047b72e441a6d11b4fd044aa1a26dd4aae71e6fd8f0c2a9ac2b0992b2b6": {
+       "base": {
+         "argv": [
+@@ -21471,6 +21899,23 @@
+         "stdout": ""
+       }
+     },
++    "f11cced58bb09c66d0c6503e5b881b78ea50770d2233d574a274d23c8851d47b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Missing-note reporting moved intact into _takeover_report for ordinary calls. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f134ffefe69d79ad1618d633dff3c90b479de56840dd5d7198ae835df78d298a": {
+       "base": {
+         "argv": [
+@@ -22525,6 +22970,31 @@
+         "stdout": ""
+       }
+     },
++    "fbb9c2417f60d3ed83455c96535a2d183d0f34d3f2abee0916ee47138c503f3d": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:int at line 1844.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fbce152ef1541464467203c70811ef0b71fa03f5755f1f39c947d0efd21f99f6": {
+       "base": {
+         "argv": [
+@@ -22729,6 +23199,31 @@
+         "stdout": ""
+       }
+     },
++    "fd5cdbcb18e1ab887f96624d14d561d56f297f9ac6fd9538436a62f1b6f670b9": {
++      "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover dev-handoff.scripts.handoff:_print_context at line 1881.",
++      "focus": {
++        "entry": {
++          "name": "",
++          "path": "skills/dev-handoff/scripts/handoff.py"
++        },
++        "head": {
++          "argv": [
++            "takeover",
++            "--context-bytes",
++            "128"
++          ],
++          "expect": 2,
++          "stdout": ""
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fd6514324fcc6948e2f8a1e3f8939dbb1cbe486524297a669bf45c62922a4eaa": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-2-gate.md b/.planning/milestones/agent-context-selection/notes/phase-2-gate.md
+new file mode 100644
+index 00000000..c0ed2969
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-2-gate.md
+@@ -0,0 +1,5 @@
++# Phase 2 owner gate · 2026-12-11
++
++Delegated approval (auto=true) under the owner's agent-context-selection invocation and recorded intake. Approve notes/phase-2-spec.md SHA-256 14c04bfd8c7af942baacd60fc4f31d4e12bf92caf517429c9f1b7a644b79600c including D1–D3. Prose with C1 corpus and test-first successor cases. Keep default takeover compatible. Use measured Codex, Gemini 4 Neon high via the packet adapter for the diff within three completed rounds and local commits. No live trial, extra spend, merge or publication.
++
++The sweep matched both C1 sources to the event shape. Pin the companion externally after the checkout commit, avoiding a circular HEAD dependency. The companion can be transient. Inline evidence permits deterministic checked lookup without following event paths. Budget the emitted context value, including references, with executable exact-boundary and one-byte-under controls. Reject invalid sources before returning a view. Admission, readiness and reach begin exited 0. See notes/phase-2/ for their outputs.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-2-spec.md b/.planning/milestones/agent-context-selection/notes/phase-2-spec.md
+new file mode 100644
+index 00000000..226011dc
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-2-spec.md
+@@ -0,0 +1,85 @@
++# Phase 2 · Opt-in hand-off context
++
++Owner-decided by delegated approval (auto=true), 2026-12-11. See phase-2-gate.md.
++
++## 2. Provenance
++
++Plan §§0–10 as ruled in ../001-plan.md. C1 record ../002-phase-1.md at 88f97e9f7585c7c1470ea7254ff2fc61b1f3853c is the starting revision. The reach anchor also records the target's move to 365052c6. No separate spec review. C1 review phase-1-r5 only concerns C1 bytes.
++
++## 3. Obligations
++
++| Source | Requirement | Discharge |
++|---|---|---|
++| §§0–3 | Authority, immutable evidence, same route and assignment, opt-in only. Preserve the note and inventory, current bindings and every mandatory item. | §§4 and 6 |
++| §4 C2 | Produce a bounded read-only view, coalesce safely, permit authorized history lookup, recompute at takeover. | §§6–8 |
++| §9 C2 | “Extend the phase 1 tests through the normal pilot entry point, covering the §6 failure paths. The view is deterministic. Legacy notes, invalid references and excess mandatory content recover through the full checked hand-off or stop on invalid source.” | §8 CLI, fallback and integrity cases |
++| §§5–7 | Same-change pilot documentation and build. Keep ambiguity, contradictions, jobs, rulings, unresolved failures and prior revisions. Recheck retrieval. No deletion or new transport. | §§4, 6, 9 |
++| §§8–10 | Driver capture and diff review. Freeze C1 histories, route-independent rendering cases and expected controls at C2 completion. Defer R3, live costs and adoption. | §§7–11 |
++| C1 open question | Require explicit informational predecessor and successor. Reject unsafe path spellings. | §§6, 8 |
++
++## 4. Standing rules
++
++- **A. Authority**. An operator supplies a trusted companion digest independently. No authority comes from a self-declared status, no change to the normal readiness report. No review input is used as worker history.
++- **B. Evidence**. Bind note bytes, branch, full checkout HEAD, event identifiers and exact evidence bytes on every selection and lookup. Reject invalid sources.
++- **C. Comparison**. Use the same fixtures and renderer for full and selected. No savings claim. Retain private capture.
++- **A script change comes with a test**. Exercise handoff.py main and its new checking, selection, rendering and lookup helpers via tests/test_agent_context.py and legacy coverage in tests/test_handoff.py.
++- **The plugins are rebuilt, and released under a new version**. Run release_plugins.py bump 0.1.93 (origin/main already contains 0.1.92), build check and component regeneration. No tag.
++- **A wording change says what prompted it**. The #112 experiment and C1 loss cases require explaining digest provenance, budget fallback and status-only omission.
++- **Shared skills stay general**. No project thresholds or synthetic cases in the shipped skills.
++- **Both agents read the same file**. Update skills/dev-handoff/SKILL.md, its references/handoff.md and skills/dev-takeover/SKILL.md. Use existing launcher and tool spellings. Check plugin and sync delivery.
++- **Captures on the site are real output**. Add explanatory prose and invocation syntax only. No fabricated captures.
++- **The page that describes it is updated too**. Update docs/handoff.html with opt-in limits, lookup and fallback in this change.
++
++## 5. Goal
++
++The focused commands exit 0 with both C1 histories accepted through real takeover, every refusal observable and no default behavior change.
++
++## 6. Design
++
++| Capability | Evidence | Decision |
++|---|---|---|
++| Checkout and inventory validation | handoff takeover cb280e68ccde47dc867eb067cfae58b3, resume inventory d9c1c83ca19c499d80036c1cff5419a4 | Adapt handoff.notes in place. Reuse takeover, note_path, current_branch, _git and _redact. Its rules and passive doctor still apply. |
++| Verify evidence | verify digest 1d750023a2c4494c8432926e00dc0358, review packet c19dd26953ba489dbb6ad8ad8d364e73 | Apply digest binding locally. review.rounds and coders.usage are separate delivery units and cannot be dependencies. |
++| Select typed history | context selection 9439002806424d29b39d662c457d4635, superseded status 5cd2e349060c414986dfab8baee0f7b9 | No external modules indexed. git grep found no takeover context selector. Decision 9d52d692b5ac4887814533e1a1ea49c6. Keep C1 separate. |
++
++Extend skills/dev-handoff/scripts/handoff.py in place. The single public contract lives in skills/dev-handoff/references/handoff.md. Use a new helper after takeover, leaving the existing interface and defaults intact.
++
++- `takeover --context-sha256 HEX [--context-bytes N | --context-id ID]` selects a read-only pilot. Omit both optional flags for the full verified history. A nonnegative integer requests the bounded view. An ID requests one authorized event. Reject invalid combinations, unknown IDs and pilot flags on other commands. Without pilot flags make no companion reads and leave output unchanged. A legacy note without a companion follows the default path. An explicitly requested but missing companion is an integrity error.
++- Pilot only. Read the branch note and adjacent `<note-stem>.context.json` as regular files in the checkout. Refuse symlinks and escapes. Verify trusted lowercase SHA-256 of the companion bytes before use. Never follow paths supplied in event data. Reject duplicate JSON keys, malformed fields or text, unexpected versions, mismatched note SHA-256, branch or full HEAD, and stale bindings at lookup. Keep ordinary readiness failures blocking. No partial view on error. Diagnostics must not echo sensitive values. Reuse existing secret protections, including for fallback and lookup.
++- Companion shape `{"version":1,"branch":"<branch>","head":"<full HEAD>","note_sha256":"<hex>","entries":[{"id":"<id>","scope":"<scope>","kind":"status","stream":"<stream>","informational":true,"path":"evidence/event.txt","digest":"<hex>","text":"<exact UTF-8 text>"}],"current":{"<scope>":"<revision id>"}}`. Use C1 kinds and optional supersedes. Path is a portable logical label, never read from disk. Inline evidence text hashes to digest. Require unique nonempty IDs and logical paths, exact schemas and types, valid predecessor order and a unique latest revision for each revision-bearing scope, with no missing or extra current bindings. Reject ambiguous revision forks. A typed status chain may hide only an earlier status along a backward link between two explicitly informational statuses of the same scope and stream. Keep ambiguous or competing observations and all other kinds. Reject malformed links. Preserve source order. Retain the complete note and inventory including unclassified prose.
++- Define `_context_view(root: Path, report: dict, expected: str, budget: int | None, lookup: str | None) -> dict`. It may delegate to small private helpers. The normal takeover report gains a context field for a successful pilot. Full and selected payloads include note, visible event text by ID, ordered ids, current, and references for every ID (path and digest). ID lookup returns the checked event and reference. Render the context value deterministically as compact sorted-key UTF-8 JSON with literal Unicode in both text and JSON modes. Count the complete serialized context including mode and references. The independent existing readiness report and terminal newline are outside this budget. If selected exceeds N, return the complete checked full payload marked with an overflow reason even when it exceeds N. If invalid, exit nonzero without printing unverified contents. Default invocations preserve their original exits. Document how a sender can construct and pin the companion without changing the canonical note.
++
++## 7. Decisions
++
++| ID | Delegated ruling on 2026-12-11 | Cost |
++|---|---|---|
++| D1 | Use inline event evidence in a separately pinned companion. | More bytes on disk, no new file-reading authority. |
++| D2 | Treat invalid references as source failure. | A valid new full hand-off is needed before retrying. |
++| D3 | A byte cap applies to the whole context value. | Tiny budgets fall back in full. A correct outcome can have zero savings. |
++
++## 8. Tests and verification selection
++
++All named cases run in tests/test_agent_context.py. Require exit 0 from pytest, success 0 and invalid pilot nonzero from the CLI. Prove the absent feature red before implementation. Use isolated real Git notes and inventories. Check all of the following.
++
++1. Pass both C1 histories through main or subprocess in full and selected modes, converting the actual returned IDs, current and references for the independent scorer. Assert all visible evidence text, canonical note, readiness, unchanged files and deterministic output, repeated invocation, old revision and both failures. Restore omitted content by ID. Test a different valid input with Unicode and different scope and stream labels.
++2. Cover exact UTF-8 boundary, one byte under and zero, including references and a positive full control. Check both text and JSON rendering. Exercise non-informational successor and predecessor, ambiguous and contradictory entries, no elision across streams or scopes and repeated status without links.
++3. Refuse bad hashes, stale note/branch/HEAD, source changed before lookup, invalid types, duplicate keys/IDs, invalid paths including dot and backslash, symlinks, missing files, forged links, stale or ambiguous revisions, secret exposure, unknown ID and conflicting flags. Recompute with a valid new binding. Confirm a failed inventory or readiness check cannot yield a trusted view. Retain legacy defaults with no companion and with a bad companion present.
++
++| Obligation | Disposition and gate (exit 0) | Inputs and invalidation |
++|---|---|---|
++| C2, C1 and legacy and delivery | Run `uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_agent_context.py tests/test_handoff.py tests/test_sync.py::test_both_examples_deliver_the_handoff_skills_with_the_script_they_share tests/test_plugins.py::test_the_plugins_are_what_a_build_writes tests/test_plugins.py::test_no_text_points_into_a_synced_copy -q` | Recheck on edits to code, tests, fixtures, instructions, delivery or environment. No other production importer. |
++| Distribution | Run `uv run --no-project --python 3.11 python devtools/build_plugins.py --check`, same prefix with `plugins/dvtm/skills/components/scripts/components_index.py --check --strict` and `changed --base origin/main` | Recheck on source, generated, target or index changes. Inspect both generated skill paths. |
++| Staging and reach | Run `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged` and released `reach_gate.py phase --target origin/main --state .planning/milestones/agent-context-selection/notes/phase-2/reach-start.json --output .planning/milestones/agent-context-selection/notes/phase-2/reach-report.json --summary` | Recheck on staged runtime changes. No safety config. Preserve existing takeover ownership evidence, verify touched component and any affected lines. |
++| Broad tests | Cadence only at main milestone-close CI | No historical replay or inherited result. Reconsider if new consumers appear. |
++
++## 9. Out of scope
++
++New transport, learned inference, changing the ordinary note, authority changes, live trials and publication. No automatic assignment of status types to free prose.
++
++## 10. Size
++
++Estimate 170–280 product lines, 220–360 test lines and 60–100 prose lines before generated copies.
++
++## 11. Approval instrument
++
++Delegated prose approval with C1's committed control corpus and independent key already in place. This extends a pilot over existing controls. A second frozen corpus would duplicate the C1 source. Write CLI assertions red first, keep original meanings and add successor cases. No extra spec review. The instrument for the independent diff is Gemini 4 Neon high via agy with frozen packets, within three completed rounds. Include refactoring review. Scope covers the listed code, tests, prose, generated plugins, marketplaces, version, index and search evidence, specs, reviews, reach and capture evidence and phase record.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-2/admission.json b/.planning/milestones/agent-context-selection/notes/phase-2/admission.json
+new file mode 100644
+index 00000000..82f68ef6
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-2/admission.json
+@@ -0,0 +1 @@
++{"action": "start", "id": "6fbc9a9ded643ca6c8f30009d79469b9e6741d96d94f70cf55614c5e3cb3e3df", "kind": "phase", "receipt_sha256": "6b3417ab803a24f060acc9f6394093d623246c1caea847916a7710216af804c3", "status": "admitted", "target": "agent-context-selection/phase-02"}
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-2/reach-start.json b/.planning/milestones/agent-context-selection/notes/phase-2/reach-start.json
+new file mode 100644
+index 00000000..a1a09332
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-2/reach-start.json
+@@ -0,0 +1 @@
++{"base": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7", "start": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c", "target": "origin/main", "target_sha": "365052c6821a9b6ed086c086a924d5e9f07fdc00", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-2/readiness.json b/.planning/milestones/agent-context-selection/notes/phase-2/readiness.json
+new file mode 100644
+index 00000000..9724c969
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-2/readiness.json
+@@ -0,0 +1 @@
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7", "detail": "reachability: enabled in fa7dc5308443bc88264c4c340465f0d3b8dc01c7"}}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 496a8255..7977b63f 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.91
++0.1.93
+diff --git a/docs/handoff.html b/docs/handoff.html
+index e74f54c7..ee658fb8 100644
+--- a/docs/handoff.html
++++ b/docs/handoff.html
+@@ -189,6 +189,16 @@ Compare the saved result.</pre></div>
+   </div>
+ </div></section>
+ 
++<section id="verified-context"><div class="wrap narrow">
++  <h2>Try verified context at takeover</h2>
++  <p>The optional pilot reads an adjacent context companion using a SHA-256 digest supplied independently by the operator. It checks the note, inventory, branch, full checkout commit and inline evidence before returning a view.</p>
++<pre>handoff takeover --context-sha256 HEX
++handoff takeover --context-sha256 HEX --context-bytes N
++handoff takeover --context-sha256 HEX --context-id ID</pre>
++  <p>The first command returns the full verified history. A byte budget can omit superseded informational status in an explicit, unambiguous chain. It counts the compact UTF-8 JSON context including the note, inventory and all event references. If that view exceeds the budget, takeover returns the full verified history with an overflow reason.</p>
++  <p>Use the same trusted digest with an event ID to recover its text and reference. Lookup verifies the source again. Invalid or stale inputs and failed readiness checks stop the pilot. An ordinary takeover works without a context companion.</p>
++</div></section>
++
+ <section><div class="wrap narrow">
+   <h2>How much to hand over</h2>
+   <div class="table-scroll"><table>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index ffeeb3e3..27d97349 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.91",
++  "version": "0.1.93",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/dev-handoff/SKILL.md b/plugins/dvtm/skills/dev-handoff/SKILL.md
+index c69dfb2b..d9e43c6d 100644
+--- a/plugins/dvtm/skills/dev-handoff/SKILL.md
++++ b/plugins/dvtm/skills/dev-handoff/SKILL.md
+@@ -150,6 +150,14 @@ Do the whole procedure; do not stop at the note.
+    other side does not have), it is "read the hand-off note first and follow
+    its snapshot", with the note's path: the snapshot says what to do on arrival.
+ 
++## Optional context pilot
++
++If the operator requests the pilot, keep the ordinary note and inventory.
++After committing the hand-off, prepare the adjacent context companion using
++the [version 1 contract](references/handoff.md#optional-verified-context).
++Give the receiver the companion's SHA-256 through a trusted channel separate
++from the file. Include only evidence the receiver is authorized to read.
++
+ ## Rules
+ 
+ - One note per branch, updated in place. It describes work in progress: it is not
+diff --git a/plugins/dvtm/skills/dev-handoff/references/handoff.md b/plugins/dvtm/skills/dev-handoff/references/handoff.md
+index e4e90408..d7434da8 100644
+--- a/plugins/dvtm/skills/dev-handoff/references/handoff.md
++++ b/plugins/dvtm/skills/dev-handoff/references/handoff.md
+@@ -205,6 +205,82 @@ What does not come with the clone:
+ | Data, models and run directories outside the checkout | other paths and hosts | the note's "Outside git" section says where; copy only what the next step needs |
+ | Git worktrees and stashes | the old machine | commit and push before leaving |
+ 
++## Optional verified context
++
++The operator can opt in to a read-only pilot on an otherwise ready takeover.
++Ordinary takeover ignores the optional context companion.
++
++```text
++${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX
++${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX --context-bytes N
++${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX --context-id ID
++```
++
++### Prepare and pin the companion
++
++Finish the ordinary hand-off and commit the checkout first. Place
++`<note-stem>.context.json` beside the branch's Markdown note. It can be a
++transient file. Both files must be regular files inside the checkout with no
++symlinks in their paths. The note and its bound inventory still go through the
++ordinary readiness checks.
++
++Write a UTF-8 JSON object with these exact keys. Use lowercase hexadecimal for
++all SHA-256 digests.
++
++| Key | Value |
++|---|---|
++| `version` | Integer `1` |
++| `branch` | Branch from `git rev-parse --abbrev-ref HEAD` |
++| `head` | Full checkout commit from `git rev-parse HEAD` |
++| `note_sha256` | SHA-256 of the exact Markdown note bytes |
++| `entries` | Event objects in original order, with the fields below |
++| `current` | Map each scope that has revisions to its one latest revision ID |
++
++Each entry has a unique nonempty `id`, a nonempty `scope`, a `kind`, a unique
++`path`, a `digest` and `text`, all strings. Use one of `goal`, `ruling`,
++`obligation`, `job`, `failure`, `finding`, `revision`, `gate`, `action` or
++`status` for `kind`. Use a relative, slash-separated logical label for
++`path`. Empty parts, `.`, `..` and backslashes are invalid.
++Colons are invalid anywhere in `path`.
++Takeover reads the inline `text` and never opens the logical path. Hash the
++UTF-8 bytes of that text, including any final newline, for `digest`.
++
++A status also requires a nonempty `stream` and a Boolean `informational`.
++An optional `supersedes` gives the ID of an earlier entry of the same kind and
++scope, and of the same stream for status. Revisions for a scope must form one
++chain. Old revisions remain visible and `current` marks which one applies.
++Keep authoritative rulings, unresolved failures and unclassified note prose
++in the hand-off.
++
++Compute the pin over the exact completed companion file bytes, for example
++with `shasum -a 256 path/to/branch.context.json`. Give the receiver that digest
++independently through a trusted channel. The receiver uses the supplied pin
++for every view and lookup. If the note, branch, HEAD or companion changes,
++prepare and authorize a matching pin again. Keep credentials out of the
++companion. Displayed note and event text use the hand-off tool's key redaction.
++If a percent-encoded key would survive that redaction in the note or an event,
++takeover refuses the pilot before printing a view.
++
++### Read the result
++
++The full view and bounded view contain the complete note and inventory, an
++ordered `ids` array, an `events` map from visible IDs to text, the `current`
++map, and `references` for every ID with its path and digest. The bounded view
++can omit an earlier status only along an explicit link between two
++informational statuses in the same scope and stream. Ambiguous chains,
++unlinked observations and other kinds stay visible.
++
++The limit counts UTF-8 bytes of the compact, sorted-key JSON context value
++with literal Unicode. It includes the mode and all references. The ordinary
++readiness report and terminal newline are outside the count. Text prints the
++value on a separate `Context:` line and `--json` includes it as `context`.
++If the selected value exceeds the budget, the command emits the full verified
++context with an `overflow` reason, even if it exceeds the budget too.
++
++An ID lookup returns the event and its reference after checking the same
++source again. A missing or invalid companion, an unknown ID, a stale binding
++or a failed readiness check exits nonzero without a context value.
++
+ ## Settings
+ 
+ Every key is optional; these are the defaults. A project that takes the skills
+diff --git a/plugins/dvtm/skills/dev-handoff/scripts/handoff.py b/plugins/dvtm/skills/dev-handoff/scripts/handoff.py
+index 8703dd37..5317cb25 100755
+--- a/plugins/dvtm/skills/dev-handoff/scripts/handoff.py
++++ b/plugins/dvtm/skills/dev-handoff/scripts/handoff.py
+@@ -1156,7 +1156,7 @@ def available(root: Path) -> list[dict]:
+     return sorted(notes.values(), key=lambda n: (n["updated"], n["branch"]), reverse=True)
+ 
+ 
+-def read_inventory(path: Path, snapshot: str) -> tuple[list[dict], str, str]:
++def read_inventory(path: Path, snapshot: str, *, data: bytes | None = None) -> tuple[list[dict], str, str]:
+     """Return a fully validated inventory, recorded commit, and any reason it is unavailable."""
+     records = [line for line in snapshot.split("\n") if line.startswith(META_PREFIX)]
+     if len(records) != 1:
+@@ -1171,12 +1171,12 @@ def read_inventory(path: Path, snapshot: str) -> tuple[list[dict], str, str]:
+         companion = path.with_suffix(".inventory.json")
+         if not isinstance(meta, dict) or meta.get("name") != companion.name:
+             raise ValueError("inventory filename differs")
+-        if companion.is_symlink() or not companion.is_file():
++        if data is None and (companion.is_symlink() or not companion.is_file()):
+             raise ValueError("inventory companion is missing or not a regular file")
+         head = meta.get("head")
+         if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{4,64}", head):
+             raise ValueError("invalid inventory commit")
+-        data = companion.read_bytes()
++        data = companion.read_bytes() if data is None else data
+         if hashlib.sha256(data).hexdigest() != meta.get("sha256"):
+             if b"\r\n" in data and hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == meta.get("sha256"):
+                 raise ValueError("CRLF conversion in the inventory; check Git eol attributes")
+@@ -1337,6 +1337,11 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     step. ``ready`` is true when nothing major stands between this checkout and the work.
+     """
+     branch = current_branch(root)
++    return _takeover_report(root, branch, home=home)
++
++
++def _takeover_report(root: Path, branch: str, *, home: Path | None = None,
++                     note_bytes: bytes | None = None, inventory_bytes: bytes | None = None) -> dict:
+     path = note_path(root, branch)
+     rows = doctor(root, home=home, passive=True)
+     report: dict = {
+@@ -1355,10 +1360,11 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+         "blocking": [],
+         "ready": False,
+     }
+-    if not path.is_file():
+-        report["available"] = available(root)
+-        return report
+-    note_bytes = path.read_bytes()
++    if note_bytes is None:
++        if not path.is_file():
++            report["available"] = available(root)
++            return report
++        note_bytes = path.read_bytes()
+     raw = note_bytes.decode("utf-8")
+     text = _redact(raw)
+     report["note"] = _relative(path, root)
+@@ -1368,7 +1374,7 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     # looks like a key is redacted only where the report prints it.
+     snap = raw.split(SNAPSHOT_START, 1)[-1]
+     snap = (_split_end(snap) or (snap, ""))[0]
+-    entries, head, problem = read_inventory(path, snap)
++    entries, head, problem = read_inventory(path, snap, data=inventory_bytes)
+     report["inventory_error"] = problem
+     if problem:
+         cut = None if any(line.startswith(META_PREFIX) for line in snap.split("\n")) else _CUT.search(snap)
+@@ -1408,6 +1414,222 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     return report
+ 
+ 
++class _ContextError(HandoffError):
++    """A context refusal whose message is safe to print."""
++
++
++_CONTEXT_FIELDS = {"version", "branch", "head", "note_sha256", "entries", "current"}
++_CONTEXT_KINDS = frozenset("goal ruling obligation job failure finding revision gate action status".split())
++_CONTEXT_EVENT = {"id", "scope", "kind", "path", "digest", "text"}
++_CONTEXT_DIGEST = re.compile(r"[0-9a-f]{64}")
++
++
++def _context_file(root: Path, path: Path, label: str) -> bytes:
++    """Open each component relative to its checked parent without following links."""
++    import stat
++
++    error = _ContextError(f"{label} must be a regular checkout file")
++    if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW"):
++        raise error
++    try:
++        parts = path.relative_to(root).parts
++        if not parts or ".." in parts:
++            raise error
++        directories = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
++        parent = os.open(root, directories)
++        try:
++            for part in parts[:-1]:
++                child = os.open(part, directories, dir_fd=parent)
++                os.close(parent)
++                parent = child
++            fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
++            try:
++                if not stat.S_ISREG(os.fstat(fd).st_mode):
++                    raise error
++                with open(fd, "rb", closefd=False) as source:
++                    return source.read()
++            finally:
++                os.close(fd)
++        finally:
++            os.close(parent)
++    except (OSError, ValueError):
++        raise error from None
++
++
++def _context_object(pairs: list[tuple[str, object]]) -> dict:
++    obj = dict(pairs)
++    if len(obj) != len(pairs):
++        raise ValueError("duplicate key")
++    return obj
++
++
++def _context_source(root: Path, expected: str) -> tuple[Path, bytes, dict]:
++    branch = current_branch(root)
++    path = note_path(root, branch)
++    raw = _context_file(root, path.with_suffix(".context.json"), "context companion")
++    if hashlib.sha256(raw).hexdigest() != expected:
++        raise _ContextError("context companion digest differs from the trusted SHA-256")
++    try:
++        source = json.loads(raw.decode("utf-8"), object_pairs_hook=_context_object)
++    except (ValueError, RecursionError):
++        raise _ContextError("invalid context companion JSON") from None
++    if (not isinstance(source, dict) or source.keys() != _CONTEXT_FIELDS
++            or type(source["version"]) is not int or source["version"] != 1
++            or not isinstance(source["entries"], list) or not isinstance(source["current"], dict)):
++        raise _ContextError("invalid context companion schema")
++    note = _context_file(root, path, "note")
++    head = _git(root, "rev-parse", "--verify", "HEAD")
++    if (source["branch"] != branch or not head or source["head"] != head
++            or source["note_sha256"] != hashlib.sha256(note).hexdigest()):
++        raise _ContextError("context companion binding differs from the note, branch or HEAD")
++    return path, note, source
++
++
++def _context_label(value: object) -> bool:
++    return (isinstance(value, str) and bool(value.strip())
++            and not re.search(r"[\x00-\x1f\x7f\ud800-\udfff]", value))
++
++
++def _context_events(source: dict) -> tuple[dict, set[str]]:
++    entries, paths, latest, successors, status_roots = {}, set(), {}, {}, {}
++    for entry in source["entries"]:
++        if not isinstance(entry, dict) or not isinstance(kind := entry.get("kind"), str) or kind not in _CONTEXT_KINDS:
++            raise _ContextError("invalid context event kind")
++        required = _CONTEXT_EVENT | {"stream", "informational"} if kind == "status" else _CONTEXT_EVENT
++        if not required <= entry.keys() <= required | {"supersedes"}:
++            raise _ContextError("invalid context event fields")
++        item, scope, path, digest, evidence = (entry[key] for key in ("id", "scope", "path", "digest", "text"))
++        labels = [item, scope]
++        if kind == "status":
++            labels.append(entry["stream"])
++            if type(entry["informational"]) is not bool:
++                raise _ContextError("invalid context event informational flag")
++        if not all(map(_context_label, labels)):
++            raise _ContextError("invalid context event label")
++        if not _context_label(path) or not _inside(path) or path.endswith("/") or any(c in path for c in "\\:"):
++            raise _ContextError("invalid context evidence path")
++        if any(_context_redact(label) != label for label in (*labels, path)):
++            raise _ContextError("sensitive context event label or path")
++        if item in entries or path in paths:
++            raise _ContextError("duplicate context event ID or evidence path")
++        if not isinstance(evidence, str) or "\0" in evidence or re.search(r"[\ud800-\udfff]", evidence):
++            raise _ContextError("invalid context event text")
++        if (not isinstance(digest, str) or not _CONTEXT_DIGEST.fullmatch(digest)
++                or digest != hashlib.sha256(evidence.encode("utf-8")).hexdigest()):
++            raise _ContextError("context event evidence digest differs")
++
++        before = entry.get("supersedes")
++        if "supersedes" in entry:
++            prev = entries.get(before) if _context_label(before) else None
++            if prev is None or any(entry.get(key) != prev.get(key) for key in ("scope", "kind", "stream")):
++                raise _ContextError("invalid context supersedes link")
++        if kind == "revision":
++            if latest.get(scope) != before:
++                raise _ContextError("ambiguous context revision history")
++            latest[scope] = item
++        if kind == "status":
++            status_roots[item] = item if before is None else status_roots[before]
++            if before is not None:
++                successors.setdefault(before, []).append(item)
++        entries[item] = dict(entry, text=_context_redact_text(evidence, prose="context event text"))
++        paths.add(path)
++
++    if latest != source["current"]:
++        raise _ContextError("invalid context current bindings")
++    forked = {status_roots[before] for before, after in successors.items() if len(after) > 1}
++    hidden = {before for before, after in successors.items() if status_roots[before] not in forked
++              and entries[before]["informational"] and entries[after[0]]["informational"]}
++    return entries, hidden
++
++
++def _context_json(value: dict) -> str:
++    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
++
++
++def _context_redact_text(text: str, *, prose: str | None = None) -> str:
++    redacted = _redact(text)
++    if "%" in text:
++        decoded = os.fsdecode(unquote_to_bytes(os.fsencode(text)))
++        decoded_redacted = os.fsdecode(unquote_to_bytes(os.fsencode(redacted)))
++        # Decoding alone can reveal a key or extend a match that ordinary redaction cut short.
++        if _redact(decoded) != decoded_redacted:
++            if prose is not None:
++                raise _ContextError(f"{prose} contains a percent-encoded key")
++            return REMOVED
++    return redacted
++
++
++def _context_redact(value):
++    if isinstance(value, str):
++        return _context_redact_text(value)
++    if isinstance(value, list):
++        return [_context_redact(item) for item in value]
++    if isinstance(value, dict):
++        return {_context_redact(key): _context_redact(item) for key, item in value.items()}
++    return value
++
++
++def _context_view(root: Path, report: dict, expected: str, budget: int | None, lookup: str | None) -> dict:
++    """Recheck the pinned history after readiness and build a full, bounded or lookup view."""
++    if not report["ready"]:
++        raise _ContextError("takeover readiness checks failed")
++    path, raw_note, source = _context_source(root, expected)
++    if report["branch"] != source["branch"]:
++        raise _ContextError("context companion binding differs from the readiness report")
++    note = raw_note.decode("utf-8")
++    raw_inventory = _context_file(root, path.with_suffix(".inventory.json"), "inventory")
++    snapshot = note.split(SNAPSHOT_START, 1)[-1]
++    snapshot = (_split_end(snapshot) or (snapshot, ""))[0]
++    _, _, problem = read_inventory(path, snapshot, data=raw_inventory)
++    if problem:
++        raise _ContextError("takeover readiness checks failed: inventory could not be verified")
++    try:
++        inventory = json.loads(raw_inventory.decode("utf-8"), object_pairs_hook=_context_object)
++        _context_json(inventory).encode("utf-8")
++    except (ValueError, RecursionError):
++        raise _ContextError("invalid context inventory JSON") from None
++    entries, hidden = _context_events(source)
++    if source["branch"] != current_branch(root) or source["head"] != _git(root, "rev-parse", "--verify", "HEAD"):
++        raise _ContextError("context companion binding changed during takeover")
++    note = _context_redact_text(note, prose="context note")
++    refs = {item: {key: entry[key] for key in ("path", "digest")} for item, entry in entries.items()}
++    if lookup is not None:
++        if lookup not in entries:
++            raise _ContextError("unknown context event ID")
++        return {"mode": "lookup", "event": entries[lookup], "reference": refs[lookup]}
++    full = dict(mode="full", note=note, inventory=_context_redact(inventory), current=source["current"],
++                references=refs, ids=list(entries), events={item: entry["text"] for item, entry in entries.items()})
++    if budget is None:
++        return full
++    ids = [item for item in entries if item not in hidden]
++    selected = dict(full, mode="selected", ids=ids, events={item: full["events"][item] for item in ids})
++    if len(_context_json(selected).encode("utf-8")) <= budget:
++        return selected
++    return dict(full, overflow="selected context exceeds the byte budget")
++
++
++def _context_report(root: Path, expected: str) -> dict:
++    """Give the ordinary readiness checks the verified note and its bound inventory."""
++    path, note, source = _context_source(root, expected)
++    inventory = _context_file(root, path.with_suffix(".inventory.json"), "inventory")
++    return _takeover_report(root, source["branch"], note_bytes=note, inventory_bytes=inventory)
++
++
++def _print_context(report: dict, context: dict, json_output: bool) -> None:
++    report = _context_redact(report)
++    if json_output:
++        rendered = _context_json(report | {"context": context})
++    else:
++        rendered = _render_takeover(report)
++        if "python_safety" in report:
++            rendered += _render_safety(report["python_safety"])
++        rendered += "\nContext: " + _context_json(context)
++    if hasattr(sys.stdout, "buffer"):
++        sys.stdout.buffer.write((rendered + "\n").encode("utf-8", "backslashreplace"))
++    else:
++        print(rendered)
++
++
+ def _render_findings(findings: list[dict]) -> str:
+     if not findings:
+         return "handoff check: nothing would be lost"
+@@ -1549,8 +1771,18 @@ def inspect_python_safety(root, target, state, checkpoint, python):
+         return {"status": "unverified", "reason": "checkpoint inspection could not complete"}
+ 
+ 
++def _render_safety(safety: dict) -> str:
++    rendered = "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
++    next_step = safety.get("next_command") or safety.get("next_step")
++    return rendered + "\n  " + _one_line(next_step) if next_step else rendered
++
++
+ def main(argv: list[str] | None = None) -> int:
+-    parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0])
++    argv = sys.argv[1:] if argv is None else argv
++    context_flags = {"--context-sha256", "--context-bytes", "--context-id"}
++    supplied = {arg.partition("=")[0] for arg in argv if arg.startswith("--context")}
++    parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0],
++                                     allow_abbrev=not supplied, exit_on_error=not supplied)
+     parser.add_argument("command", choices=("write", "check", "show", "doctor", "ignored", "carry",
+                                             "pull", "takeover", "list"))
+     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
+@@ -1559,6 +1791,9 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
+     parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
+     parser.add_argument("--safety-python", help="takeover: project test interpreter for the suggested replay")
++    parser.add_argument("--context-sha256", action="append", help="takeover: trusted SHA-256 of the context companion")
++    parser.add_argument("--context-bytes", action="append", help="takeover: byte budget for a checked context view")
++    parser.add_argument("--context-id", action="append", help="takeover: recover one event from checked history")
+     parser.add_argument("--repo", default=None, help="repository root (default: this checkout)")
+     parser.add_argument("--to", choices=RECEIVERS, default=None, help="write: who continues (default: any)")
+     parser.add_argument("--from", dest="sender", default=None, help="write: who is leaving (default: detected)")
+@@ -1578,10 +1813,50 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--all", action="store_true",
+                         help="ignored, carry, pull: also files unchanged since the branch left the base")
+     parser.add_argument("--yes", action="store_true", help="carry, pull: copy (default is a dry run)")
+-    args = parser.parse_args(argv)
+-    root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
+-    if not _git(root, "rev-parse", "--git-dir"):
+-        parser.error(f"{root} is not a git checkout")
++    if not supplied <= context_flags:
++        parser.error("invalid context options")
++    if supplied:
++        try:
++            args, extra = parser.parse_known_args(argv)
++        except argparse.ArgumentError:
++            parser.error("invalid context options")
++        if extra:
++            parser.error("invalid context options")
++    else:
++        args = parser.parse_args(argv)
++
++    expected = budget = lookup = None
++    if supplied:
++        if args.command != "takeover":
++            parser.error("context options are allowed only with takeover")
++        if args.context_sha256 is None:
++            parser.error("a context budget or ID requires --context-sha256")
++        if args.context_bytes is not None and args.context_id is not None:
++            parser.error("--context-bytes and --context-id are mutually exclusive")
++        if any(len(values) > 1 for values in (args.context_sha256, args.context_bytes, args.context_id) if values):
++            parser.error("context options may be supplied only once")
++        expected = args.context_sha256[0]
++        if not _CONTEXT_DIGEST.fullmatch(expected):
++            parser.error("--context-sha256 needs a lowercase SHA-256 digest")
++        if args.context_bytes is not None:
++            try:
++                value = args.context_bytes[0]
++                budget = int(value) if re.fullmatch(r"[0-9]+", value) else None
++            except ValueError:
++                budget = None
++            if budget is None:
++                parser.error("--context-bytes needs a nonnegative integer")
++        if args.context_id is not None:
++            lookup = args.context_id[0]
++    try:
++        root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
++        in_checkout = bool(_git(root, "rev-parse", "--git-dir"))
++    except (OSError, RuntimeError, ValueError):
++        if not supplied:
++            raise
++        parser.error("context requires a git checkout")
++    if not in_checkout:
++        parser.error("context requires a git checkout" if supplied else f"{root} is not a git checkout")
+ 
+     def out(data, text: str) -> int:
+         print(json.dumps(data, indent=2) if args.json else text.encode("utf-8", "backslashreplace").decode("utf-8"))
+@@ -1595,18 +1870,27 @@ def main(argv: list[str] | None = None) -> int:
+         notes = available(root)
+         return out(notes, _render_available(notes))
+     if args.command == "takeover":
+-        report = takeover(root)
+-        if args.safety_state:
+-            report["python_safety"] = inspect_python_safety(
+-                root, args.safety_target or args.base or "main", args.safety_state,
+-                args.safety_checkpoint, args.safety_python)
++        try:
++            report = _context_report(root, expected) if expected is not None else takeover(root)
++            if args.safety_state:
++                report["python_safety"] = inspect_python_safety(
++                    root, args.safety_target or args.base or "main", args.safety_state,
++                    args.safety_checkpoint, args.safety_python)
++            if expected is not None:
++                context = _context_view(root, report, expected, budget, lookup)
++                _print_context(report, context, args.json)
++                return 0
++        except _ContextError as exc:
++            print(f"takeover context: {exc}", file=sys.stderr)
++            return 1
++        except (OSError, ValueError, RecursionError):
++            if expected is None:
++                raise
++            print("takeover context: could not read verified checkout inputs", file=sys.stderr)
++            return 1
+         rendered = _render_takeover(report)
+         if args.safety_state:
+-            safety = report["python_safety"]
+-            rendered += "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
+-            next_step = safety.get("next_command") or safety.get("next_step")
+-            if next_step:
+-                rendered += "\n  " + _one_line(next_step)
++            rendered += _render_safety(report["python_safety"])
+         return out(report, rendered)
+     if args.command == "doctor":
+         rows = doctor(root)
+diff --git a/plugins/dvtm/skills/dev-takeover/SKILL.md b/plugins/dvtm/skills/dev-takeover/SKILL.md
+index a8ae6df4..2f5c7114 100644
+--- a/plugins/dvtm/skills/dev-takeover/SKILL.md
++++ b/plugins/dvtm/skills/dev-takeover/SKILL.md
+@@ -104,6 +104,16 @@ Both can be said in plain words ("take over the cache work from the build machin
+ 10. **When you stop**, update the note with `dev-handoff`. Delete it in the last
+     commit before the pull request.
+ 
++## Optional context pilot
++
++When the operator supplies a trusted companion digest independently of the
++file, add `--context-sha256 HEX` to `takeover` for the full verified history.
++Add `--context-bytes N` to request a bounded view. If it cannot fit, takeover
++returns the complete verified history with an overflow reason. To recover an
++event, rerun with the same pin and `--context-id ID` in place of the byte
++budget. Resolve a readiness or integrity refusal before using the pilot.
++See the [companion contract](${CLAUDE_PLUGIN_ROOT}/skills/dev-handoff/references/handoff.md#optional-verified-context).
++
+ ## Rules
+ 
+ - Never discard changes you did not make, and never edit a locked acceptance
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index bb02dfa5..293fa4c7 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.91",
++  "version": "0.1.93",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/dev-handoff/SKILL.md b/plugins/dvtp/skills/dev-handoff/SKILL.md
+index e9db9005..c0006750 100644
+--- a/plugins/dvtp/skills/dev-handoff/SKILL.md
++++ b/plugins/dvtp/skills/dev-handoff/SKILL.md
+@@ -150,6 +150,14 @@ Do the whole procedure; do not stop at the note.
+    other side does not have), it is "read the hand-off note first and follow
+    its snapshot", with the note's path: the snapshot says what to do on arrival.
+ 
++## Optional context pilot
++
++If the operator requests the pilot, keep the ordinary note and inventory.
++After committing the hand-off, prepare the adjacent context companion using
++the [version 1 contract](references/handoff.md#optional-verified-context).
++Give the receiver the companion's SHA-256 through a trusted channel separate
++from the file. Include only evidence the receiver is authorized to read.
++
+ ## Rules
+ 
+ - One note per branch, updated in place. It describes work in progress: it is not
+diff --git a/plugins/dvtp/skills/dev-handoff/references/handoff.md b/plugins/dvtp/skills/dev-handoff/references/handoff.md
+index e4e90408..d7434da8 100644
+--- a/plugins/dvtp/skills/dev-handoff/references/handoff.md
++++ b/plugins/dvtp/skills/dev-handoff/references/handoff.md
+@@ -205,6 +205,82 @@ What does not come with the clone:
+ | Data, models and run directories outside the checkout | other paths and hosts | the note's "Outside git" section says where; copy only what the next step needs |
+ | Git worktrees and stashes | the old machine | commit and push before leaving |
+ 
++## Optional verified context
++
++The operator can opt in to a read-only pilot on an otherwise ready takeover.
++Ordinary takeover ignores the optional context companion.
++
++```text
++${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX
++${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX --context-bytes N
++${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX --context-id ID
++```
++
++### Prepare and pin the companion
++
++Finish the ordinary hand-off and commit the checkout first. Place
++`<note-stem>.context.json` beside the branch's Markdown note. It can be a
++transient file. Both files must be regular files inside the checkout with no
++symlinks in their paths. The note and its bound inventory still go through the
++ordinary readiness checks.
++
++Write a UTF-8 JSON object with these exact keys. Use lowercase hexadecimal for
++all SHA-256 digests.
++
++| Key | Value |
++|---|---|
++| `version` | Integer `1` |
++| `branch` | Branch from `git rev-parse --abbrev-ref HEAD` |
++| `head` | Full checkout commit from `git rev-parse HEAD` |
++| `note_sha256` | SHA-256 of the exact Markdown note bytes |
++| `entries` | Event objects in original order, with the fields below |
++| `current` | Map each scope that has revisions to its one latest revision ID |
++
++Each entry has a unique nonempty `id`, a nonempty `scope`, a `kind`, a unique
++`path`, a `digest` and `text`, all strings. Use one of `goal`, `ruling`,
++`obligation`, `job`, `failure`, `finding`, `revision`, `gate`, `action` or
++`status` for `kind`. Use a relative, slash-separated logical label for
++`path`. Empty parts, `.`, `..` and backslashes are invalid.
++Colons are invalid anywhere in `path`.
++Takeover reads the inline `text` and never opens the logical path. Hash the
++UTF-8 bytes of that text, including any final newline, for `digest`.
++
++A status also requires a nonempty `stream` and a Boolean `informational`.
++An optional `supersedes` gives the ID of an earlier entry of the same kind and
++scope, and of the same stream for status. Revisions for a scope must form one
++chain. Old revisions remain visible and `current` marks which one applies.
++Keep authoritative rulings, unresolved failures and unclassified note prose
++in the hand-off.
++
++Compute the pin over the exact completed companion file bytes, for example
++with `shasum -a 256 path/to/branch.context.json`. Give the receiver that digest
++independently through a trusted channel. The receiver uses the supplied pin
++for every view and lookup. If the note, branch, HEAD or companion changes,
++prepare and authorize a matching pin again. Keep credentials out of the
++companion. Displayed note and event text use the hand-off tool's key redaction.
++If a percent-encoded key would survive that redaction in the note or an event,
++takeover refuses the pilot before printing a view.
++
++### Read the result
++
++The full view and bounded view contain the complete note and inventory, an
++ordered `ids` array, an `events` map from visible IDs to text, the `current`
++map, and `references` for every ID with its path and digest. The bounded view
++can omit an earlier status only along an explicit link between two
++informational statuses in the same scope and stream. Ambiguous chains,
++unlinked observations and other kinds stay visible.
++
++The limit counts UTF-8 bytes of the compact, sorted-key JSON context value
++with literal Unicode. It includes the mode and all references. The ordinary
++readiness report and terminal newline are outside the count. Text prints the
++value on a separate `Context:` line and `--json` includes it as `context`.
++If the selected value exceeds the budget, the command emits the full verified
++context with an `overflow` reason, even if it exceeds the budget too.
++
++An ID lookup returns the event and its reference after checking the same
++source again. A missing or invalid companion, an unknown ID, a stale binding
++or a failed readiness check exits nonzero without a context value.
++
+ ## Settings
+ 
+ Every key is optional; these are the defaults. A project that takes the skills
+diff --git a/plugins/dvtp/skills/dev-handoff/scripts/handoff.py b/plugins/dvtp/skills/dev-handoff/scripts/handoff.py
+index 8703dd37..5317cb25 100755
+--- a/plugins/dvtp/skills/dev-handoff/scripts/handoff.py
++++ b/plugins/dvtp/skills/dev-handoff/scripts/handoff.py
+@@ -1156,7 +1156,7 @@ def available(root: Path) -> list[dict]:
+     return sorted(notes.values(), key=lambda n: (n["updated"], n["branch"]), reverse=True)
+ 
+ 
+-def read_inventory(path: Path, snapshot: str) -> tuple[list[dict], str, str]:
++def read_inventory(path: Path, snapshot: str, *, data: bytes | None = None) -> tuple[list[dict], str, str]:
+     """Return a fully validated inventory, recorded commit, and any reason it is unavailable."""
+     records = [line for line in snapshot.split("\n") if line.startswith(META_PREFIX)]
+     if len(records) != 1:
+@@ -1171,12 +1171,12 @@ def read_inventory(path: Path, snapshot: str) -> tuple[list[dict], str, str]:
+         companion = path.with_suffix(".inventory.json")
+         if not isinstance(meta, dict) or meta.get("name") != companion.name:
+             raise ValueError("inventory filename differs")
+-        if companion.is_symlink() or not companion.is_file():
++        if data is None and (companion.is_symlink() or not companion.is_file()):
+             raise ValueError("inventory companion is missing or not a regular file")
+         head = meta.get("head")
+         if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{4,64}", head):
+             raise ValueError("invalid inventory commit")
+-        data = companion.read_bytes()
++        data = companion.read_bytes() if data is None else data
+         if hashlib.sha256(data).hexdigest() != meta.get("sha256"):
+             if b"\r\n" in data and hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == meta.get("sha256"):
+                 raise ValueError("CRLF conversion in the inventory; check Git eol attributes")
+@@ -1337,6 +1337,11 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     step. ``ready`` is true when nothing major stands between this checkout and the work.
+     """
+     branch = current_branch(root)
++    return _takeover_report(root, branch, home=home)
++
++
++def _takeover_report(root: Path, branch: str, *, home: Path | None = None,
++                     note_bytes: bytes | None = None, inventory_bytes: bytes | None = None) -> dict:
+     path = note_path(root, branch)
+     rows = doctor(root, home=home, passive=True)
+     report: dict = {
+@@ -1355,10 +1360,11 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+         "blocking": [],
+         "ready": False,
+     }
+-    if not path.is_file():
+-        report["available"] = available(root)
+-        return report
+-    note_bytes = path.read_bytes()
++    if note_bytes is None:
++        if not path.is_file():
++            report["available"] = available(root)
++            return report
++        note_bytes = path.read_bytes()
+     raw = note_bytes.decode("utf-8")
+     text = _redact(raw)
+     report["note"] = _relative(path, root)
+@@ -1368,7 +1374,7 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     # looks like a key is redacted only where the report prints it.
+     snap = raw.split(SNAPSHOT_START, 1)[-1]
+     snap = (_split_end(snap) or (snap, ""))[0]
+-    entries, head, problem = read_inventory(path, snap)
++    entries, head, problem = read_inventory(path, snap, data=inventory_bytes)
+     report["inventory_error"] = problem
+     if problem:
+         cut = None if any(line.startswith(META_PREFIX) for line in snap.split("\n")) else _CUT.search(snap)
+@@ -1408,6 +1414,222 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     return report
+ 
+ 
++class _ContextError(HandoffError):
++    """A context refusal whose message is safe to print."""
++
++
++_CONTEXT_FIELDS = {"version", "branch", "head", "note_sha256", "entries", "current"}
++_CONTEXT_KINDS = frozenset("goal ruling obligation job failure finding revision gate action status".split())
++_CONTEXT_EVENT = {"id", "scope", "kind", "path", "digest", "text"}
++_CONTEXT_DIGEST = re.compile(r"[0-9a-f]{64}")
++
++
++def _context_file(root: Path, path: Path, label: str) -> bytes:
++    """Open each component relative to its checked parent without following links."""
++    import stat
++
++    error = _ContextError(f"{label} must be a regular checkout file")
++    if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW"):
++        raise error
++    try:
++        parts = path.relative_to(root).parts
++        if not parts or ".." in parts:
++            raise error
++        directories = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
++        parent = os.open(root, directories)
++        try:
++            for part in parts[:-1]:
++                child = os.open(part, directories, dir_fd=parent)
++                os.close(parent)
++                parent = child
++            fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
++            try:
++                if not stat.S_ISREG(os.fstat(fd).st_mode):
++                    raise error
++                with open(fd, "rb", closefd=False) as source:
++                    return source.read()
++            finally:
++                os.close(fd)
++        finally:
++            os.close(parent)
++    except (OSError, ValueError):
++        raise error from None
++
++
++def _context_object(pairs: list[tuple[str, object]]) -> dict:
++    obj = dict(pairs)
++    if len(obj) != len(pairs):
++        raise ValueError("duplicate key")
++    return obj
++
++
++def _context_source(root: Path, expected: str) -> tuple[Path, bytes, dict]:
++    branch = current_branch(root)
++    path = note_path(root, branch)
++    raw = _context_file(root, path.with_suffix(".context.json"), "context companion")
++    if hashlib.sha256(raw).hexdigest() != expected:
++        raise _ContextError("context companion digest differs from the trusted SHA-256")
++    try:
++        source = json.loads(raw.decode("utf-8"), object_pairs_hook=_context_object)
++    except (ValueError, RecursionError):
++        raise _ContextError("invalid context companion JSON") from None
++    if (not isinstance(source, dict) or source.keys() != _CONTEXT_FIELDS
++            or type(source["version"]) is not int or source["version"] != 1
++            or not isinstance(source["entries"], list) or not isinstance(source["current"], dict)):
++        raise _ContextError("invalid context companion schema")
++    note = _context_file(root, path, "note")
++    head = _git(root, "rev-parse", "--verify", "HEAD")
++    if (source["branch"] != branch or not head or source["head"] != head
++            or source["note_sha256"] != hashlib.sha256(note).hexdigest()):
++        raise _ContextError("context companion binding differs from the note, branch or HEAD")
++    return path, note, source
++
++
++def _context_label(value: object) -> bool:
++    return (isinstance(value, str) and bool(value.strip())
++            and not re.search(r"[\x00-\x1f\x7f\ud800-\udfff]", value))
++
++
++def _context_events(source: dict) -> tuple[dict, set[str]]:
++    entries, paths, latest, successors, status_roots = {}, set(), {}, {}, {}
++    for entry in source["entries"]:
++        if not isinstance(entry, dict) or not isinstance(kind := entry.get("kind"), str) or kind not in _CONTEXT_KINDS:
++            raise _ContextError("invalid context event kind")
++        required = _CONTEXT_EVENT | {"stream", "informational"} if kind == "status" else _CONTEXT_EVENT
++        if not required <= entry.keys() <= required | {"supersedes"}:
++            raise _ContextError("invalid context event fields")
++        item, scope, path, digest, evidence = (entry[key] for key in ("id", "scope", "path", "digest", "text"))
++        labels = [item, scope]
++        if kind == "status":
++            labels.append(entry["stream"])
++            if type(entry["informational"]) is not bool:
++                raise _ContextError("invalid context event informational flag")
++        if not all(map(_context_label, labels)):
++            raise _ContextError("invalid context event label")
++        if not _context_label(path) or not _inside(path) or path.endswith("/") or any(c in path for c in "\\:"):
++            raise _ContextError("invalid context evidence path")
++        if any(_context_redact(label) != label for label in (*labels, path)):
++            raise _ContextError("sensitive context event label or path")
++        if item in entries or path in paths:
++            raise _ContextError("duplicate context event ID or evidence path")
++        if not isinstance(evidence, str) or "\0" in evidence or re.search(r"[\ud800-\udfff]", evidence):
++            raise _ContextError("invalid context event text")
++        if (not isinstance(digest, str) or not _CONTEXT_DIGEST.fullmatch(digest)
++                or digest != hashlib.sha256(evidence.encode("utf-8")).hexdigest()):
++            raise _ContextError("context event evidence digest differs")
++
++        before = entry.get("supersedes")
++        if "supersedes" in entry:
++            prev = entries.get(before) if _context_label(before) else None
++            if prev is None or any(entry.get(key) != prev.get(key) for key in ("scope", "kind", "stream")):
++                raise _ContextError("invalid context supersedes link")
++        if kind == "revision":
++            if latest.get(scope) != before:
++                raise _ContextError("ambiguous context revision history")
++            latest[scope] = item
++        if kind == "status":
++            status_roots[item] = item if before is None else status_roots[before]
++            if before is not None:
++                successors.setdefault(before, []).append(item)
++        entries[item] = dict(entry, text=_context_redact_text(evidence, prose="context event text"))
++        paths.add(path)
++
++    if latest != source["current"]:
++        raise _ContextError("invalid context current bindings")
++    forked = {status_roots[before] for before, after in successors.items() if len(after) > 1}
++    hidden = {before for before, after in successors.items() if status_roots[before] not in forked
++              and entries[before]["informational"] and entries[after[0]]["informational"]}
++    return entries, hidden
++
++
++def _context_json(value: dict) -> str:
++    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
++
++
++def _context_redact_text(text: str, *, prose: str | None = None) -> str:
++    redacted = _redact(text)
++    if "%" in text:
++        decoded = os.fsdecode(unquote_to_bytes(os.fsencode(text)))
++        decoded_redacted = os.fsdecode(unquote_to_bytes(os.fsencode(redacted)))
++        # Decoding alone can reveal a key or extend a match that ordinary redaction cut short.
++        if _redact(decoded) != decoded_redacted:
++            if prose is not None:
++                raise _ContextError(f"{prose} contains a percent-encoded key")
++            return REMOVED
++    return redacted
++
++
++def _context_redact(value):
++    if isinstance(value, str):
++        return _context_redact_text(value)
++    if isinstance(value, list):
++        return [_context_redact(item) for item in value]
++    if isinstance(value, dict):
++        return {_context_redact(key): _context_redact(item) for key, item in value.items()}
++    return value
++
++
++def _context_view(root: Path, report: dict, expected: str, budget: int | None, lookup: str | None) -> dict:
++    """Recheck the pinned history after readiness and build a full, bounded or lookup view."""
++    if not report["ready"]:
++        raise _ContextError("takeover readiness checks failed")
++    path, raw_note, source = _context_source(root, expected)
++    if report["branch"] != source["branch"]:
++        raise _ContextError("context companion binding differs from the readiness report")
++    note = raw_note.decode("utf-8")
++    raw_inventory = _context_file(root, path.with_suffix(".inventory.json"), "inventory")
++    snapshot = note.split(SNAPSHOT_START, 1)[-1]
++    snapshot = (_split_end(snapshot) or (snapshot, ""))[0]
++    _, _, problem = read_inventory(path, snapshot, data=raw_inventory)
++    if problem:
++        raise _ContextError("takeover readiness checks failed: inventory could not be verified")
++    try:
++        inventory = json.loads(raw_inventory.decode("utf-8"), object_pairs_hook=_context_object)
++        _context_json(inventory).encode("utf-8")
++    except (ValueError, RecursionError):
++        raise _ContextError("invalid context inventory JSON") from None
++    entries, hidden = _context_events(source)
++    if source["branch"] != current_branch(root) or source["head"] != _git(root, "rev-parse", "--verify", "HEAD"):
++        raise _ContextError("context companion binding changed during takeover")
++    note = _context_redact_text(note, prose="context note")
++    refs = {item: {key: entry[key] for key in ("path", "digest")} for item, entry in entries.items()}
++    if lookup is not None:
++        if lookup not in entries:
++            raise _ContextError("unknown context event ID")
++        return {"mode": "lookup", "event": entries[lookup], "reference": refs[lookup]}
++    full = dict(mode="full", note=note, inventory=_context_redact(inventory), current=source["current"],
++                references=refs, ids=list(entries), events={item: entry["text"] for item, entry in entries.items()})
++    if budget is None:
++        return full
++    ids = [item for item in entries if item not in hidden]
++    selected = dict(full, mode="selected", ids=ids, events={item: full["events"][item] for item in ids})
++    if len(_context_json(selected).encode("utf-8")) <= budget:
++        return selected
++    return dict(full, overflow="selected context exceeds the byte budget")
++
++
++def _context_report(root: Path, expected: str) -> dict:
++    """Give the ordinary readiness checks the verified note and its bound inventory."""
++    path, note, source = _context_source(root, expected)
++    inventory = _context_file(root, path.with_suffix(".inventory.json"), "inventory")
++    return _takeover_report(root, source["branch"], note_bytes=note, inventory_bytes=inventory)
++
++
++def _print_context(report: dict, context: dict, json_output: bool) -> None:
++    report = _context_redact(report)
++    if json_output:
++        rendered = _context_json(report | {"context": context})
++    else:
++        rendered = _render_takeover(report)
++        if "python_safety" in report:
++            rendered += _render_safety(report["python_safety"])
++        rendered += "\nContext: " + _context_json(context)
++    if hasattr(sys.stdout, "buffer"):
++        sys.stdout.buffer.write((rendered + "\n").encode("utf-8", "backslashreplace"))
++    else:
++        print(rendered)
++
++
+ def _render_findings(findings: list[dict]) -> str:
+     if not findings:
+         return "handoff check: nothing would be lost"
+@@ -1549,8 +1771,18 @@ def inspect_python_safety(root, target, state, checkpoint, python):
+         return {"status": "unverified", "reason": "checkpoint inspection could not complete"}
+ 
+ 
++def _render_safety(safety: dict) -> str:
++    rendered = "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
++    next_step = safety.get("next_command") or safety.get("next_step")
++    return rendered + "\n  " + _one_line(next_step) if next_step else rendered
++
++
+ def main(argv: list[str] | None = None) -> int:
+-    parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0])
++    argv = sys.argv[1:] if argv is None else argv
++    context_flags = {"--context-sha256", "--context-bytes", "--context-id"}
++    supplied = {arg.partition("=")[0] for arg in argv if arg.startswith("--context")}
++    parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0],
++                                     allow_abbrev=not supplied, exit_on_error=not supplied)
+     parser.add_argument("command", choices=("write", "check", "show", "doctor", "ignored", "carry",
+                                             "pull", "takeover", "list"))
+     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
+@@ -1559,6 +1791,9 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
+     parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
+     parser.add_argument("--safety-python", help="takeover: project test interpreter for the suggested replay")
++    parser.add_argument("--context-sha256", action="append", help="takeover: trusted SHA-256 of the context companion")
++    parser.add_argument("--context-bytes", action="append", help="takeover: byte budget for a checked context view")
++    parser.add_argument("--context-id", action="append", help="takeover: recover one event from checked history")
+     parser.add_argument("--repo", default=None, help="repository root (default: this checkout)")
+     parser.add_argument("--to", choices=RECEIVERS, default=None, help="write: who continues (default: any)")
+     parser.add_argument("--from", dest="sender", default=None, help="write: who is leaving (default: detected)")
+@@ -1578,10 +1813,50 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--all", action="store_true",
+                         help="ignored, carry, pull: also files unchanged since the branch left the base")
+     parser.add_argument("--yes", action="store_true", help="carry, pull: copy (default is a dry run)")
+-    args = parser.parse_args(argv)
+-    root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
+-    if not _git(root, "rev-parse", "--git-dir"):
+-        parser.error(f"{root} is not a git checkout")
++    if not supplied <= context_flags:
++        parser.error("invalid context options")
++    if supplied:
++        try:
++            args, extra = parser.parse_known_args(argv)
++        except argparse.ArgumentError:
++            parser.error("invalid context options")
++        if extra:
++            parser.error("invalid context options")
++    else:
++        args = parser.parse_args(argv)
++
++    expected = budget = lookup = None
++    if supplied:
++        if args.command != "takeover":
++            parser.error("context options are allowed only with takeover")
++        if args.context_sha256 is None:
++            parser.error("a context budget or ID requires --context-sha256")
++        if args.context_bytes is not None and args.context_id is not None:
++            parser.error("--context-bytes and --context-id are mutually exclusive")
++        if any(len(values) > 1 for values in (args.context_sha256, args.context_bytes, args.context_id) if values):
++            parser.error("context options may be supplied only once")
++        expected = args.context_sha256[0]
++        if not _CONTEXT_DIGEST.fullmatch(expected):
++            parser.error("--context-sha256 needs a lowercase SHA-256 digest")
++        if args.context_bytes is not None:
++            try:
++                value = args.context_bytes[0]
++                budget = int(value) if re.fullmatch(r"[0-9]+", value) else None
++            except ValueError:
++                budget = None
++            if budget is None:
++                parser.error("--context-bytes needs a nonnegative integer")
++        if args.context_id is not None:
++            lookup = args.context_id[0]
++    try:
++        root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
++        in_checkout = bool(_git(root, "rev-parse", "--git-dir"))
++    except (OSError, RuntimeError, ValueError):
++        if not supplied:
++            raise
++        parser.error("context requires a git checkout")
++    if not in_checkout:
++        parser.error("context requires a git checkout" if supplied else f"{root} is not a git checkout")
+ 
+     def out(data, text: str) -> int:
+         print(json.dumps(data, indent=2) if args.json else text.encode("utf-8", "backslashreplace").decode("utf-8"))
+@@ -1595,18 +1870,27 @@ def main(argv: list[str] | None = None) -> int:
+         notes = available(root)
+         return out(notes, _render_available(notes))
+     if args.command == "takeover":
+-        report = takeover(root)
+-        if args.safety_state:
+-            report["python_safety"] = inspect_python_safety(
+-                root, args.safety_target or args.base or "main", args.safety_state,
+-                args.safety_checkpoint, args.safety_python)
++        try:
++            report = _context_report(root, expected) if expected is not None else takeover(root)
++            if args.safety_state:
++                report["python_safety"] = inspect_python_safety(
++                    root, args.safety_target or args.base or "main", args.safety_state,
++                    args.safety_checkpoint, args.safety_python)
++            if expected is not None:
++                context = _context_view(root, report, expected, budget, lookup)
++                _print_context(report, context, args.json)
++                return 0
++        except _ContextError as exc:
++            print(f"takeover context: {exc}", file=sys.stderr)
++            return 1
++        except (OSError, ValueError, RecursionError):
++            if expected is None:
++                raise
++            print("takeover context: could not read verified checkout inputs", file=sys.stderr)
++            return 1
+         rendered = _render_takeover(report)
+         if args.safety_state:
+-            safety = report["python_safety"]
+-            rendered += "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
+-            next_step = safety.get("next_command") or safety.get("next_step")
+-            if next_step:
+-                rendered += "\n  " + _one_line(next_step)
++            rendered += _render_safety(report["python_safety"])
+         return out(report, rendered)
+     if args.command == "doctor":
+         rows = doctor(root)
+diff --git a/plugins/dvtp/skills/dev-takeover/SKILL.md b/plugins/dvtp/skills/dev-takeover/SKILL.md
+index b9ac65c1..c80abe4e 100644
+--- a/plugins/dvtp/skills/dev-takeover/SKILL.md
++++ b/plugins/dvtp/skills/dev-takeover/SKILL.md
+@@ -104,6 +104,16 @@ Both can be said in plain words ("take over the cache work from the build machin
+ 10. **When you stop**, update the note with `dev-handoff`. Delete it in the last
+     commit before the pull request.
+ 
++## Optional context pilot
++
++When the operator supplies a trusted companion digest independently of the
++file, add `--context-sha256 HEX` to `takeover` for the full verified history.
++Add `--context-bytes N` to request a bounded view. If it cannot fit, takeover
++returns the complete verified history with an overflow reason. To recover an
++event, rerun with the same pin and `--context-id ID` in place of the byte
++budget. Resolve a readiness or integrity refusal before using the pilot.
++See the [companion contract](${CLAUDE_PLUGIN_ROOT}/skills/dev-handoff/references/handoff.md#optional-verified-context).
++
+ ## Rules
+ 
+ - Never discard changes you did not make, and never edit a locked acceptance
+diff --git a/skills/dev-handoff/SKILL.md b/skills/dev-handoff/SKILL.md
+index f21f5c80..4ca1f15f 100644
+--- a/skills/dev-handoff/SKILL.md
++++ b/skills/dev-handoff/SKILL.md
+@@ -148,6 +148,14 @@ Do the whole procedure; do not stop at the note.
+    other side does not have), it is "read the hand-off note first and follow
+    its snapshot", with the note's path: the snapshot says what to do on arrival.
+ 
++## Optional context pilot
++
++If the operator requests the pilot, keep the ordinary note and inventory.
++After committing the hand-off, prepare the adjacent context companion using
++the [version 1 contract](references/handoff.md#optional-verified-context).
++Give the receiver the companion's SHA-256 through a trusted channel separate
++from the file. Include only evidence the receiver is authorized to read.
++
+ ## Rules
+ 
+ - One note per branch, updated in place. It describes work in progress: it is not
+diff --git a/skills/dev-handoff/references/handoff.md b/skills/dev-handoff/references/handoff.md
+index 969b1b56..5ff82161 100644
+--- a/skills/dev-handoff/references/handoff.md
++++ b/skills/dev-handoff/references/handoff.md
+@@ -205,6 +205,82 @@ What does not come with the clone:
+ | Data, models and run directories outside the checkout | other paths and hosts | the note's "Outside git" section says where; copy only what the next step needs |
+ | Git worktrees and stashes | the old machine | commit and push before leaving |
+ 
++## Optional verified context
++
++The operator can opt in to a read-only pilot on an otherwise ready takeover.
++Ordinary takeover ignores the optional context companion.
++
++```text
++.devtools/bin/dvt-python <tool> takeover --context-sha256 HEX
++.devtools/bin/dvt-python <tool> takeover --context-sha256 HEX --context-bytes N
++.devtools/bin/dvt-python <tool> takeover --context-sha256 HEX --context-id ID
++```
++
++### Prepare and pin the companion
++
++Finish the ordinary hand-off and commit the checkout first. Place
++`<note-stem>.context.json` beside the branch's Markdown note. It can be a
++transient file. Both files must be regular files inside the checkout with no
++symlinks in their paths. The note and its bound inventory still go through the
++ordinary readiness checks.
++
++Write a UTF-8 JSON object with these exact keys. Use lowercase hexadecimal for
++all SHA-256 digests.
++
++| Key | Value |
++|---|---|
++| `version` | Integer `1` |
++| `branch` | Branch from `git rev-parse --abbrev-ref HEAD` |
++| `head` | Full checkout commit from `git rev-parse HEAD` |
++| `note_sha256` | SHA-256 of the exact Markdown note bytes |
++| `entries` | Event objects in original order, with the fields below |
++| `current` | Map each scope that has revisions to its one latest revision ID |
++
++Each entry has a unique nonempty `id`, a nonempty `scope`, a `kind`, a unique
++`path`, a `digest` and `text`, all strings. Use one of `goal`, `ruling`,
++`obligation`, `job`, `failure`, `finding`, `revision`, `gate`, `action` or
++`status` for `kind`. Use a relative, slash-separated logical label for
++`path`. Empty parts, `.`, `..` and backslashes are invalid.
++Colons are invalid anywhere in `path`.
++Takeover reads the inline `text` and never opens the logical path. Hash the
++UTF-8 bytes of that text, including any final newline, for `digest`.
++
++A status also requires a nonempty `stream` and a Boolean `informational`.
++An optional `supersedes` gives the ID of an earlier entry of the same kind and
++scope, and of the same stream for status. Revisions for a scope must form one
++chain. Old revisions remain visible and `current` marks which one applies.
++Keep authoritative rulings, unresolved failures and unclassified note prose
++in the hand-off.
++
++Compute the pin over the exact completed companion file bytes, for example
++with `shasum -a 256 path/to/branch.context.json`. Give the receiver that digest
++independently through a trusted channel. The receiver uses the supplied pin
++for every view and lookup. If the note, branch, HEAD or companion changes,
++prepare and authorize a matching pin again. Keep credentials out of the
++companion. Displayed note and event text use the hand-off tool's key redaction.
++If a percent-encoded key would survive that redaction in the note or an event,
++takeover refuses the pilot before printing a view.
++
++### Read the result
++
++The full view and bounded view contain the complete note and inventory, an
++ordered `ids` array, an `events` map from visible IDs to text, the `current`
++map, and `references` for every ID with its path and digest. The bounded view
++can omit an earlier status only along an explicit link between two
++informational statuses in the same scope and stream. Ambiguous chains,
++unlinked observations and other kinds stay visible.
++
++The limit counts UTF-8 bytes of the compact, sorted-key JSON context value
++with literal Unicode. It includes the mode and all references. The ordinary
++readiness report and terminal newline are outside the count. Text prints the
++value on a separate `Context:` line and `--json` includes it as `context`.
++If the selected value exceeds the budget, the command emits the full verified
++context with an `overflow` reason, even if it exceeds the budget too.
++
++An ID lookup returns the event and its reference after checking the same
++source again. A missing or invalid companion, an unknown ID, a stale binding
++or a failed readiness check exits nonzero without a context value.
++
+ ## Settings
+ 
+ Every key is optional; these are the defaults. A project that takes the skills
+diff --git a/skills/dev-handoff/scripts/handoff.py b/skills/dev-handoff/scripts/handoff.py
+index 8703dd37..5317cb25 100755
+--- a/skills/dev-handoff/scripts/handoff.py
++++ b/skills/dev-handoff/scripts/handoff.py
+@@ -1156,7 +1156,7 @@ def available(root: Path) -> list[dict]:
+     return sorted(notes.values(), key=lambda n: (n["updated"], n["branch"]), reverse=True)
+ 
+ 
+-def read_inventory(path: Path, snapshot: str) -> tuple[list[dict], str, str]:
++def read_inventory(path: Path, snapshot: str, *, data: bytes | None = None) -> tuple[list[dict], str, str]:
+     """Return a fully validated inventory, recorded commit, and any reason it is unavailable."""
+     records = [line for line in snapshot.split("\n") if line.startswith(META_PREFIX)]
+     if len(records) != 1:
+@@ -1171,12 +1171,12 @@ def read_inventory(path: Path, snapshot: str) -> tuple[list[dict], str, str]:
+         companion = path.with_suffix(".inventory.json")
+         if not isinstance(meta, dict) or meta.get("name") != companion.name:
+             raise ValueError("inventory filename differs")
+-        if companion.is_symlink() or not companion.is_file():
++        if data is None and (companion.is_symlink() or not companion.is_file()):
+             raise ValueError("inventory companion is missing or not a regular file")
+         head = meta.get("head")
+         if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{4,64}", head):
+             raise ValueError("invalid inventory commit")
+-        data = companion.read_bytes()
++        data = companion.read_bytes() if data is None else data
+         if hashlib.sha256(data).hexdigest() != meta.get("sha256"):
+             if b"\r\n" in data and hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == meta.get("sha256"):
+                 raise ValueError("CRLF conversion in the inventory; check Git eol attributes")
+@@ -1337,6 +1337,11 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     step. ``ready`` is true when nothing major stands between this checkout and the work.
+     """
+     branch = current_branch(root)
++    return _takeover_report(root, branch, home=home)
++
++
++def _takeover_report(root: Path, branch: str, *, home: Path | None = None,
++                     note_bytes: bytes | None = None, inventory_bytes: bytes | None = None) -> dict:
+     path = note_path(root, branch)
+     rows = doctor(root, home=home, passive=True)
+     report: dict = {
+@@ -1355,10 +1360,11 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+         "blocking": [],
+         "ready": False,
+     }
+-    if not path.is_file():
+-        report["available"] = available(root)
+-        return report
+-    note_bytes = path.read_bytes()
++    if note_bytes is None:
++        if not path.is_file():
++            report["available"] = available(root)
++            return report
++        note_bytes = path.read_bytes()
+     raw = note_bytes.decode("utf-8")
+     text = _redact(raw)
+     report["note"] = _relative(path, root)
+@@ -1368,7 +1374,7 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     # looks like a key is redacted only where the report prints it.
+     snap = raw.split(SNAPSHOT_START, 1)[-1]
+     snap = (_split_end(snap) or (snap, ""))[0]
+-    entries, head, problem = read_inventory(path, snap)
++    entries, head, problem = read_inventory(path, snap, data=inventory_bytes)
+     report["inventory_error"] = problem
+     if problem:
+         cut = None if any(line.startswith(META_PREFIX) for line in snap.split("\n")) else _CUT.search(snap)
+@@ -1408,6 +1414,222 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+     return report
+ 
+ 
++class _ContextError(HandoffError):
++    """A context refusal whose message is safe to print."""
++
++
++_CONTEXT_FIELDS = {"version", "branch", "head", "note_sha256", "entries", "current"}
++_CONTEXT_KINDS = frozenset("goal ruling obligation job failure finding revision gate action status".split())
++_CONTEXT_EVENT = {"id", "scope", "kind", "path", "digest", "text"}
++_CONTEXT_DIGEST = re.compile(r"[0-9a-f]{64}")
++
++
++def _context_file(root: Path, path: Path, label: str) -> bytes:
++    """Open each component relative to its checked parent without following links."""
++    import stat
++
++    error = _ContextError(f"{label} must be a regular checkout file")
++    if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW"):
++        raise error
++    try:
++        parts = path.relative_to(root).parts
++        if not parts or ".." in parts:
++            raise error
++        directories = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
++        parent = os.open(root, directories)
++        try:
++            for part in parts[:-1]:
++                child = os.open(part, directories, dir_fd=parent)
++                os.close(parent)
++                parent = child
++            fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
++            try:
++                if not stat.S_ISREG(os.fstat(fd).st_mode):
++                    raise error
++                with open(fd, "rb", closefd=False) as source:
++                    return source.read()
++            finally:
++                os.close(fd)
++        finally:
++            os.close(parent)
++    except (OSError, ValueError):
++        raise error from None
++
++
++def _context_object(pairs: list[tuple[str, object]]) -> dict:
++    obj = dict(pairs)
++    if len(obj) != len(pairs):
++        raise ValueError("duplicate key")
++    return obj
++
++
++def _context_source(root: Path, expected: str) -> tuple[Path, bytes, dict]:
++    branch = current_branch(root)
++    path = note_path(root, branch)
++    raw = _context_file(root, path.with_suffix(".context.json"), "context companion")
++    if hashlib.sha256(raw).hexdigest() != expected:
++        raise _ContextError("context companion digest differs from the trusted SHA-256")
++    try:
++        source = json.loads(raw.decode("utf-8"), object_pairs_hook=_context_object)
++    except (ValueError, RecursionError):
++        raise _ContextError("invalid context companion JSON") from None
++    if (not isinstance(source, dict) or source.keys() != _CONTEXT_FIELDS
++            or type(source["version"]) is not int or source["version"] != 1
++            or not isinstance(source["entries"], list) or not isinstance(source["current"], dict)):
++        raise _ContextError("invalid context companion schema")
++    note = _context_file(root, path, "note")
++    head = _git(root, "rev-parse", "--verify", "HEAD")
++    if (source["branch"] != branch or not head or source["head"] != head
++            or source["note_sha256"] != hashlib.sha256(note).hexdigest()):
++        raise _ContextError("context companion binding differs from the note, branch or HEAD")
++    return path, note, source
++
++
++def _context_label(value: object) -> bool:
++    return (isinstance(value, str) and bool(value.strip())
++            and not re.search(r"[\x00-\x1f\x7f\ud800-\udfff]", value))
++
++
++def _context_events(source: dict) -> tuple[dict, set[str]]:
++    entries, paths, latest, successors, status_roots = {}, set(), {}, {}, {}
++    for entry in source["entries"]:
++        if not isinstance(entry, dict) or not isinstance(kind := entry.get("kind"), str) or kind not in _CONTEXT_KINDS:
++            raise _ContextError("invalid context event kind")
++        required = _CONTEXT_EVENT | {"stream", "informational"} if kind == "status" else _CONTEXT_EVENT
++        if not required <= entry.keys() <= required | {"supersedes"}:
++            raise _ContextError("invalid context event fields")
++        item, scope, path, digest, evidence = (entry[key] for key in ("id", "scope", "path", "digest", "text"))
++        labels = [item, scope]
++        if kind == "status":
++            labels.append(entry["stream"])
++            if type(entry["informational"]) is not bool:
++                raise _ContextError("invalid context event informational flag")
++        if not all(map(_context_label, labels)):
++            raise _ContextError("invalid context event label")
++        if not _context_label(path) or not _inside(path) or path.endswith("/") or any(c in path for c in "\\:"):
++            raise _ContextError("invalid context evidence path")
++        if any(_context_redact(label) != label for label in (*labels, path)):
++            raise _ContextError("sensitive context event label or path")
++        if item in entries or path in paths:
++            raise _ContextError("duplicate context event ID or evidence path")
++        if not isinstance(evidence, str) or "\0" in evidence or re.search(r"[\ud800-\udfff]", evidence):
++            raise _ContextError("invalid context event text")
++        if (not isinstance(digest, str) or not _CONTEXT_DIGEST.fullmatch(digest)
++                or digest != hashlib.sha256(evidence.encode("utf-8")).hexdigest()):
++            raise _ContextError("context event evidence digest differs")
++
++        before = entry.get("supersedes")
++        if "supersedes" in entry:
++            prev = entries.get(before) if _context_label(before) else None
++            if prev is None or any(entry.get(key) != prev.get(key) for key in ("scope", "kind", "stream")):
++                raise _ContextError("invalid context supersedes link")
++        if kind == "revision":
++            if latest.get(scope) != before:
++                raise _ContextError("ambiguous context revision history")
++            latest[scope] = item
++        if kind == "status":
++            status_roots[item] = item if before is None else status_roots[before]
++            if before is not None:
++                successors.setdefault(before, []).append(item)
++        entries[item] = dict(entry, text=_context_redact_text(evidence, prose="context event text"))
++        paths.add(path)
++
++    if latest != source["current"]:
++        raise _ContextError("invalid context current bindings")
++    forked = {status_roots[before] for before, after in successors.items() if len(after) > 1}
++    hidden = {before for before, after in successors.items() if status_roots[before] not in forked
++              and entries[before]["informational"] and entries[after[0]]["informational"]}
++    return entries, hidden
++
++
++def _context_json(value: dict) -> str:
++    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
++
++
++def _context_redact_text(text: str, *, prose: str | None = None) -> str:
++    redacted = _redact(text)
++    if "%" in text:
++        decoded = os.fsdecode(unquote_to_bytes(os.fsencode(text)))
++        decoded_redacted = os.fsdecode(unquote_to_bytes(os.fsencode(redacted)))
++        # Decoding alone can reveal a key or extend a match that ordinary redaction cut short.
++        if _redact(decoded) != decoded_redacted:
++            if prose is not None:
++                raise _ContextError(f"{prose} contains a percent-encoded key")
++            return REMOVED
++    return redacted
++
++
++def _context_redact(value):
++    if isinstance(value, str):
++        return _context_redact_text(value)
++    if isinstance(value, list):
++        return [_context_redact(item) for item in value]
++    if isinstance(value, dict):
++        return {_context_redact(key): _context_redact(item) for key, item in value.items()}
++    return value
++
++
++def _context_view(root: Path, report: dict, expected: str, budget: int | None, lookup: str | None) -> dict:
++    """Recheck the pinned history after readiness and build a full, bounded or lookup view."""
++    if not report["ready"]:
++        raise _ContextError("takeover readiness checks failed")
++    path, raw_note, source = _context_source(root, expected)
++    if report["branch"] != source["branch"]:
++        raise _ContextError("context companion binding differs from the readiness report")
++    note = raw_note.decode("utf-8")
++    raw_inventory = _context_file(root, path.with_suffix(".inventory.json"), "inventory")
++    snapshot = note.split(SNAPSHOT_START, 1)[-1]
++    snapshot = (_split_end(snapshot) or (snapshot, ""))[0]
++    _, _, problem = read_inventory(path, snapshot, data=raw_inventory)
++    if problem:
++        raise _ContextError("takeover readiness checks failed: inventory could not be verified")
++    try:
++        inventory = json.loads(raw_inventory.decode("utf-8"), object_pairs_hook=_context_object)
++        _context_json(inventory).encode("utf-8")
++    except (ValueError, RecursionError):
++        raise _ContextError("invalid context inventory JSON") from None
++    entries, hidden = _context_events(source)
++    if source["branch"] != current_branch(root) or source["head"] != _git(root, "rev-parse", "--verify", "HEAD"):
++        raise _ContextError("context companion binding changed during takeover")
++    note = _context_redact_text(note, prose="context note")
++    refs = {item: {key: entry[key] for key in ("path", "digest")} for item, entry in entries.items()}
++    if lookup is not None:
++        if lookup not in entries:
++            raise _ContextError("unknown context event ID")
++        return {"mode": "lookup", "event": entries[lookup], "reference": refs[lookup]}
++    full = dict(mode="full", note=note, inventory=_context_redact(inventory), current=source["current"],
++                references=refs, ids=list(entries), events={item: entry["text"] for item, entry in entries.items()})
++    if budget is None:
++        return full
++    ids = [item for item in entries if item not in hidden]
++    selected = dict(full, mode="selected", ids=ids, events={item: full["events"][item] for item in ids})
++    if len(_context_json(selected).encode("utf-8")) <= budget:
++        return selected
++    return dict(full, overflow="selected context exceeds the byte budget")
++
++
++def _context_report(root: Path, expected: str) -> dict:
++    """Give the ordinary readiness checks the verified note and its bound inventory."""
++    path, note, source = _context_source(root, expected)
++    inventory = _context_file(root, path.with_suffix(".inventory.json"), "inventory")
++    return _takeover_report(root, source["branch"], note_bytes=note, inventory_bytes=inventory)
++
++
++def _print_context(report: dict, context: dict, json_output: bool) -> None:
++    report = _context_redact(report)
++    if json_output:
++        rendered = _context_json(report | {"context": context})
++    else:
++        rendered = _render_takeover(report)
++        if "python_safety" in report:
++            rendered += _render_safety(report["python_safety"])
++        rendered += "\nContext: " + _context_json(context)
++    if hasattr(sys.stdout, "buffer"):
++        sys.stdout.buffer.write((rendered + "\n").encode("utf-8", "backslashreplace"))
++    else:
++        print(rendered)
++
++
+ def _render_findings(findings: list[dict]) -> str:
+     if not findings:
+         return "handoff check: nothing would be lost"
+@@ -1549,8 +1771,18 @@ def inspect_python_safety(root, target, state, checkpoint, python):
+         return {"status": "unverified", "reason": "checkpoint inspection could not complete"}
+ 
+ 
++def _render_safety(safety: dict) -> str:
++    rendered = "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
++    next_step = safety.get("next_command") or safety.get("next_step")
++    return rendered + "\n  " + _one_line(next_step) if next_step else rendered
++
++
+ def main(argv: list[str] | None = None) -> int:
+-    parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0])
++    argv = sys.argv[1:] if argv is None else argv
++    context_flags = {"--context-sha256", "--context-bytes", "--context-id"}
++    supplied = {arg.partition("=")[0] for arg in argv if arg.startswith("--context")}
++    parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0],
++                                     allow_abbrev=not supplied, exit_on_error=not supplied)
+     parser.add_argument("command", choices=("write", "check", "show", "doctor", "ignored", "carry",
+                                             "pull", "takeover", "list"))
+     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
+@@ -1559,6 +1791,9 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
+     parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
+     parser.add_argument("--safety-python", help="takeover: project test interpreter for the suggested replay")
++    parser.add_argument("--context-sha256", action="append", help="takeover: trusted SHA-256 of the context companion")
++    parser.add_argument("--context-bytes", action="append", help="takeover: byte budget for a checked context view")
++    parser.add_argument("--context-id", action="append", help="takeover: recover one event from checked history")
+     parser.add_argument("--repo", default=None, help="repository root (default: this checkout)")
+     parser.add_argument("--to", choices=RECEIVERS, default=None, help="write: who continues (default: any)")
+     parser.add_argument("--from", dest="sender", default=None, help="write: who is leaving (default: detected)")
+@@ -1578,10 +1813,50 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--all", action="store_true",
+                         help="ignored, carry, pull: also files unchanged since the branch left the base")
+     parser.add_argument("--yes", action="store_true", help="carry, pull: copy (default is a dry run)")
+-    args = parser.parse_args(argv)
+-    root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
+-    if not _git(root, "rev-parse", "--git-dir"):
+-        parser.error(f"{root} is not a git checkout")
++    if not supplied <= context_flags:
++        parser.error("invalid context options")
++    if supplied:
++        try:
++            args, extra = parser.parse_known_args(argv)
++        except argparse.ArgumentError:
++            parser.error("invalid context options")
++        if extra:
++            parser.error("invalid context options")
++    else:
++        args = parser.parse_args(argv)
++
++    expected = budget = lookup = None
++    if supplied:
++        if args.command != "takeover":
++            parser.error("context options are allowed only with takeover")
++        if args.context_sha256 is None:
++            parser.error("a context budget or ID requires --context-sha256")
++        if args.context_bytes is not None and args.context_id is not None:
++            parser.error("--context-bytes and --context-id are mutually exclusive")
++        if any(len(values) > 1 for values in (args.context_sha256, args.context_bytes, args.context_id) if values):
++            parser.error("context options may be supplied only once")
++        expected = args.context_sha256[0]
++        if not _CONTEXT_DIGEST.fullmatch(expected):
++            parser.error("--context-sha256 needs a lowercase SHA-256 digest")
++        if args.context_bytes is not None:
++            try:
++                value = args.context_bytes[0]
++                budget = int(value) if re.fullmatch(r"[0-9]+", value) else None
++            except ValueError:
++                budget = None
++            if budget is None:
++                parser.error("--context-bytes needs a nonnegative integer")
++        if args.context_id is not None:
++            lookup = args.context_id[0]
++    try:
++        root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
++        in_checkout = bool(_git(root, "rev-parse", "--git-dir"))
++    except (OSError, RuntimeError, ValueError):
++        if not supplied:
++            raise
++        parser.error("context requires a git checkout")
++    if not in_checkout:
++        parser.error("context requires a git checkout" if supplied else f"{root} is not a git checkout")
+ 
+     def out(data, text: str) -> int:
+         print(json.dumps(data, indent=2) if args.json else text.encode("utf-8", "backslashreplace").decode("utf-8"))
+@@ -1595,18 +1870,27 @@ def main(argv: list[str] | None = None) -> int:
+         notes = available(root)
+         return out(notes, _render_available(notes))
+     if args.command == "takeover":
+-        report = takeover(root)
+-        if args.safety_state:
+-            report["python_safety"] = inspect_python_safety(
+-                root, args.safety_target or args.base or "main", args.safety_state,
+-                args.safety_checkpoint, args.safety_python)
++        try:
++            report = _context_report(root, expected) if expected is not None else takeover(root)
++            if args.safety_state:
++                report["python_safety"] = inspect_python_safety(
++                    root, args.safety_target or args.base or "main", args.safety_state,
++                    args.safety_checkpoint, args.safety_python)
++            if expected is not None:
++                context = _context_view(root, report, expected, budget, lookup)
++                _print_context(report, context, args.json)
++                return 0
++        except _ContextError as exc:
++            print(f"takeover context: {exc}", file=sys.stderr)
++            return 1
++        except (OSError, ValueError, RecursionError):
++            if expected is None:
++                raise
++            print("takeover context: could not read verified checkout inputs", file=sys.stderr)
++            return 1
+         rendered = _render_takeover(report)
+         if args.safety_state:
+-            safety = report["python_safety"]
+-            rendered += "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
+-            next_step = safety.get("next_command") or safety.get("next_step")
+-            if next_step:
+-                rendered += "\n  " + _one_line(next_step)
++            rendered += _render_safety(report["python_safety"])
+         return out(report, rendered)
+     if args.command == "doctor":
+         rows = doctor(root)
+diff --git a/skills/dev-takeover/SKILL.md b/skills/dev-takeover/SKILL.md
+index f29258a8..2adcf5d2 100644
+--- a/skills/dev-takeover/SKILL.md
++++ b/skills/dev-takeover/SKILL.md
+@@ -102,6 +102,16 @@ Both can be said in plain words ("take over the cache work from the build machin
+ 10. **When you stop**, update the note with `dev-handoff`. Delete it in the last
+     commit before the pull request.
+ 
++## Optional context pilot
++
++When the operator supplies a trusted companion digest independently of the
++file, add `--context-sha256 HEX` to `takeover` for the full verified history.
++Add `--context-bytes N` to request a bounded view. If it cannot fit, takeover
++returns the complete verified history with an overflow reason. To recover an
++event, rerun with the same pin and `--context-id ID` in place of the byte
++budget. Resolve a readiness or integrity refusal before using the pilot.
++See the [companion contract](../dev-handoff/references/handoff.md#optional-verified-context).
++
+ ## Rules
+ 
+ - Never discard changes you did not make, and never edit a locked acceptance
+diff --git a/tests/test_agent_context.py b/tests/test_agent_context.py
+index 3a10118a..a395289b 100644
+--- a/tests/test_agent_context.py
++++ b/tests/test_agent_context.py
+@@ -9,6 +9,8 @@ import stat
+ 
+ import pytest
+ 
++from test_handoff import commit, fill, git, handoff, repo, run, write
++
+ 
+ ROOT = Path(__file__).parent / "fixtures" / "agent_context"
+ # The pinned source digest also binds every ID to its original path and digest.
+@@ -419,3 +421,403 @@ def test_loader_keeps_missing_evidence_out_of_artifacts(copied_history):
+     ]
+     path.write_bytes(original)
+     assert load_history(copied_history) == load_history(ROOT / "progress")
++
++
++# Phase 2 exercises the real CLI and uses the unmodified C1 key to score its output.
++
++@pytest.fixture
++def pilot(repo, monkeypatch):
++    monkeypatch.setattr(handoff, "SETTINGS", dict(handoff.DEFAULT_SETTINGS, base_branch="base"))
++    git(repo, "branch", "main", "base")
++    write(repo, ".gitignore", "local-cache/\n")
++    write(repo, "local-cache/result", "A required local result.\n")
++    commit(repo)
++    note = handoff.write_note(repo, base="base", sender="claude", to="codex", machine="same")
++    fill(note, handoff.HUMAN_SECTIONS, "Review the unclassified note and run the café tests.")
++    commit(repo)
++    return repo, note
++
++
++def _companion(pilot, *, entries=(), current=None):
++    repo, note = pilot
++    return dict(version=1, branch=git(repo, "branch", "--show-current"), head=git(repo, "rev-parse", "HEAD"),
++                note_sha256=sha256(note.read_bytes()).hexdigest(), entries=list(entries), current=current or {})
++
++
++def _pin(pilot, source):
++    _, note = pilot
++    data = source if isinstance(source, bytes) else _canonical(source)
++    note.with_suffix(".context.json").write_bytes(data)
++    return sha256(data).hexdigest()
++
++
++def _invoke(pilot, pin, *options, json_output=True):
++    output = ("--json",) if json_output else ()
++    return run(pilot[0], "takeover", *output, "--context-sha256", pin, *options)
++
++
++def _context(pilot, pin, *options, json_output=True):
++    result = _invoke(pilot, pin, *options, json_output=json_output)
++    assert result.returncode == 0, result.stderr
++    assert not result.stderr
++    wire = result.stdout.encode()
++    if json_output:
++        report = json.loads(wire)
++        assert report["ready"]
++        assert wire == _canonical(report) + b"\n"
++        context = report.pop("context")
++    else:
++        assert "ready to continue" in result.stdout.lower()
++        encoded = wire.split(b"\nContext: ", 1)[1].removesuffix(b"\n")
++        context = json.loads(encoded)
++        assert encoded == _canonical(context)
++    return context, wire
++
++
++def _refused(result, reason, *private):
++    assert result.returncode != 0
++    assert not result.stdout
++    assert reason in result.stderr
++    assert all(value not in result.stderr for value in private)
++
++
++@pytest.mark.parametrize("report", [{}, {"context": {"mode": "stale"}, "ready": True}])
++def test_pilot_context_json_merges_report(report, capsys):
++    context = {"note": "café", "mode": "full"}
++    handoff._print_context(report, context, True)
++    wire = capsys.readouterr().out.encode()
++    expected = report | {"context": context}
++    assert json.loads(wire, object_pairs_hook=handoff._context_object) == expected
++    assert wire == _canonical(expected) + b"\n"
++
++
++@pytest.mark.parametrize("name", KEYS)
++def test_pilot_c1_history(pilot, name):
++    source, full, selected, artifacts, score = _scored_history(name)
++    entries = [entry | {"text": artifacts[entry["path"]].decode()} for entry in source["entries"]]
++    pin = _pin(pilot, _companion(pilot, entries=entries, current=source["current"]))
++    repo, note = pilot
++    paths = [note, note.with_suffix(".inventory.json"), note.with_suffix(".context.json")]
++    before = {path: path.read_bytes() for path in paths}
++    default = json.loads(run(repo, "takeover", "--json").stdout)
++    assert default["ready"]
++    for mode, expected, options in (
++        ("full", full, ()), ("selected", selected, ("--context-bytes", "50000")),
++    ):
++        context, wire = _context(pilot, pin, *options)
++        actual = {key: context[key] for key in expected}
++        assert actual == expected
++        assert score(actual) == []
++        assert context["mode"] == mode
++        assert context["note"] == before[note].decode()
++        assert context["inventory"] == json.loads(before[paths[1]])
++        assert context["events"] == {item: artifacts[ref["path"]].decode()
++                                     for item, ref in expected["references"].items() if item in expected["ids"]}
++        report = json.loads(wire)
++        del report["context"]
++        assert report == default
++        assert _context(pilot, pin, *options)[1] == wire
++    history = ("schema-v1", "legacy-failure", "retry-failure") if name == "interface" else ()
++    for item in (*ELIDED[name], *history):
++        lookup, _ = _context(pilot, pin, "--context-id", item)
++        assert lookup == {"mode": "lookup", "event": next(e for e in entries if e["id"] == item),
++                          "reference": full["references"][item]}
++    assert {path: path.read_bytes() for path in paths} == before
++    assert git(repo, "status", "--porcelain") == f"?? {paths[-1].relative_to(repo)}"
++
++
++def _event(item, text=None, *, kind="status", scope="répartition", stream="ジョブ", **fields):
++    text = text if text is not None else f"{item} — résultat en attente 🔧\n"
++    event = dict(id=item, scope=scope, kind=kind, path=f"evidence/{item}.txt",
++                 digest=sha256(text.encode()).hexdigest(), text=text)
++    if kind == "status":
++        event.update(stream=stream, informational=True)
++    return event | fields
++
++
++def test_pilot_budget_and_competing_evidence(pilot):
++    entries = [
++        _event("old"), _event("latest", supersedes="old"),
++        _event("ambiguous-old", informational=False), _event("after-ambiguous", supersedes="ambiguous-old"),
++        _event("before-ambiguous"), _event("ambiguous-new", informational=False, supersedes="before-ambiguous"),
++        _event("competing"), _event("left", supersedes="competing"), _event("right", supersedes="competing"),
++        _event("left-update", supersedes="left"),
++        _event("other-stream", stream="別"), _event("other-scope", scope="région"),
++        _event("unlinked"), _event("contradiction", kind="failure"),
++    ]
++    pin = _pin(pilot, _companion(pilot, entries=entries))
++    full, _ = _context(pilot, pin)
++    selected, _ = _context(pilot, pin, "--context-bytes", "50000")
++    assert selected["ids"] == [entry["id"] for entry in entries[1:]]
++    assert full["ids"] == [entry["id"] for entry in entries]
++    assert full["references"] == selected["references"] == {e["id"]: _reference(e) for e in entries}
++    assert len(_canonical(selected)) < len(_canonical(full))
++    size = len(_canonical(selected))
++    assert size > len(_canonical(selected).decode())
++    for json_output in (True, False):
++        exact, wire = _context(pilot, pin, "--context-bytes", str(size), json_output=json_output)
++        assert exact == selected and "résultat".encode() in wire
++        for limit in (size - 1, 0):
++            fallback, _ = _context(pilot, pin, "--context-bytes", str(limit), json_output=json_output)
++            assert fallback == full | {"overflow": "selected context exceeds the byte budget"}
++
++
++@pytest.mark.parametrize("alter,reason", [
++    (lambda d: d.update(version=True), "schema"),
++    (lambda d: d.update(version=2), "schema"),
++    (lambda d: d.update(extra=True), "schema"),
++    (lambda d: d.update(entries={}), "schema"),
++    (lambda d: d.update(current=[]), "schema"),
++    (lambda d: d.update(branch="another"), "binding"),
++    (lambda d: d.update(head=d["head"][:12]), "binding"),
++    (lambda d: d.update(note_sha256="0" * 64), "binding"),
++    (lambda d: d["entries"][0].update(text=3), "event"),
++    (lambda d: d["entries"][0].update(text="\ud800"), "event"),
++    (lambda d: d["entries"][0].update(text="wrong bytes"), "digest"),
++    (lambda d: d["entries"][0].update(digest="not-a-digest"), "digest"),
++    (lambda d: d["entries"][0].update(kind=[]), "event"),
++    (lambda d: d["entries"][0].update(kind="summary"), "event"),
++    (lambda d: d["entries"][0].update(informational=1), "event"),
++    (lambda d: d["entries"][0].update(stream=""), "event"),
++    (lambda d: d["entries"][0].update(scope=False), "event"),
++    (lambda d: d["entries"][0].update(id=""), "event"),
++    (lambda d: d["entries"][0].update(extra="unexpected"), "event"),
++    (lambda d: d["entries"][0].pop("informational"), "event"),
++    (lambda d: d["entries"][1].update(id="first"), "duplicate"),
++    (lambda d: d["entries"][1].update(path=d["entries"][0]["path"]), "duplicate"),
++    (lambda d: d["entries"][1].update(supersedes="missing"), "link"),
++    (lambda d: d["entries"][0].update(supersedes="second"), "link"),
++    (lambda d: d["entries"][1].update(scope="another scope"), "link"),
++    (lambda d: d["entries"][1].update(stream="another stream"), "link"),
++    (lambda d: d["entries"][1].update(supersedes=[]), "link"),
++    (lambda d: d["entries"][2].update(supersedes="first"), "link"),
++    (lambda d: d.update(current={"répartition": "r0"}), "current"),
++    (lambda d: d.update(current={"répartition": ["r1"]}), "current"),
++    (lambda d: d["current"].update(other="first"), "current"),
++    (lambda d: d["current"].clear(), "current"),
++    (lambda d: d["entries"].append(_event("r2", kind="revision", supersedes="r0")), "ambiguous"),
++    (lambda d: d["entries"].append(_event("unlinked", kind="revision")), "ambiguous"),
++])
++def test_pilot_invalid_sources(pilot, alter, reason):
++    entries = [_event("first"), _event("second", supersedes="first"),
++               _event("r0", kind="revision"), _event("r1", kind="revision", supersedes="r0")]
++    doc = _companion(pilot, entries=entries, current={"répartition": "r1"})
++    alter(doc)
++    pin = _pin(pilot, json.dumps(doc).encode())
++    _refused(_invoke(pilot, pin), reason)
++
++
++def test_pilot_handoff_reference_forbids_colons_anywhere():
++    reference = Path(__file__).resolve().parents[1] / "skills/dev-handoff/references/handoff.md"
++    assert b"Colons are invalid anywhere in `path`." in reference.read_bytes()
++
++
++@pytest.mark.parametrize("path", ["evidence/./file", "evidence/../file", "evidence\\file", "C:/file",
++                                 "evidence/2026-12-11T10:00:00Z.txt",
++                                 "/file", "evidence//file", "evidence/", "", "evidence/\0file"])
++def test_pilot_invalid_logical_path(pilot, path):
++    pin = _pin(pilot, _companion(pilot, entries=[_event("first", path=path)]))
++    _refused(_invoke(pilot, pin), "path")
++
++
++@pytest.mark.parametrize("change", ["invalid JSON", "invalid UTF-8", "duplicate", "wrong digest"])
++def test_pilot_checks_exact_raw_companion(pilot, change):
++    raw = _canonical(_companion(pilot, entries=[_event("first")]))
++    if change == "invalid JSON":
++        raw = raw[:-1]
++    if change == "invalid UTF-8":
++        raw = raw[:-1] + b"\xff"
++    if change == "duplicate":
++        raw = raw.replace(b'"kind":"status"', b'"kind":null,"kind":"status"')
++    pin = _pin(pilot, raw)
++    if change == "wrong digest":
++        pin = "0" * 64
++    _refused(_invoke(pilot, pin), "digest" if change == "wrong digest" else "JSON")
++
++
++@pytest.mark.parametrize("target", ["note", "context", "inventory", "parent"])
++@pytest.mark.parametrize("change", ["missing", "symlink", "directory"])
++def test_pilot_checks_checkout_files_before_reading(pilot, target, change, tmp_path):
++    _, note = pilot
++    pin = _pin(pilot, _companion(pilot))
++    path = {"note": note, "context": note.with_suffix(".context.json"),
++            "inventory": note.with_suffix(".inventory.json"), "parent": note.parent}[target]
++    moved = path.rename(tmp_path / "outside")
++    if change == "symlink":
++        path.symlink_to(moved, target_is_directory=moved.is_dir())
++    elif change == "directory":
++        path.mkdir()
++    _refused(_invoke(pilot, pin, "--context-id", "hidden"), "regular checkout file")
++
++
++@pytest.mark.parametrize("change", ["note", "head", "branch", "companion", "inventory", "missing ignored"])
++def test_pilot_rechecks_sources_at_lookup(pilot, change):
++    repo, note = pilot
++    entries = [_event("before"), _event("after", supersedes="before")]
++    pin = _pin(pilot, _companion(pilot, entries=entries))
++    view, _ = _context(pilot, pin, "--context-bytes", "50000")
++    assert view["ids"] == ["after"]
++    recovered, _ = _context(pilot, pin, "--context-id", "before")
++    assert recovered["event"] == entries[0]
++    if change == "note":
++        note.write_bytes(note.read_bytes() + b"\nNew unclassified note.\n")
++    elif change == "head":
++        git(repo, "commit", "--allow-empty", "-qm", "New HEAD")
++    elif change == "branch":
++        git(repo, "switch", "-qc", "successor")
++        shutil.copyfile(note, note.with_name("successor.md"))
++        shutil.copyfile(note.with_suffix(".context.json"), note.with_name("successor.context.json"))
++    elif change == "companion":
++        entries[0] = _event("before", "Replacement evidence.\n")
++        _pin(pilot, _companion(pilot, entries=entries))
++    elif change == "inventory":
++        note.with_suffix(".inventory.json").write_bytes(b"{}")
++    else:
++        (repo / "local-cache/result").unlink()
++        (repo / "local-cache").rmdir()
++    reason = {"companion": "digest", "inventory": "readiness", "missing ignored": "readiness"}
++    _refused(_invoke(pilot, pin, "--context-id", "before"), reason.get(change, "binding"))
++    if change in {"note", "head", "companion"}:
++        replacement = _pin(pilot, _companion(pilot, entries=entries))
++        assert replacement != pin
++        assert _context(pilot, replacement, "--context-id", "before")[0]["event"] == entries[0]
++
++
++def test_pilot_lookup_uses_inline_evidence(pilot, tmp_path):
++    repo, _ = pilot
++    event = _event("inline")
++    private = tmp_path / "private.txt"
++    private.write_text("unrelated private content")
++    rel = repo / event["path"]
++    rel.parent.mkdir()
++    rel.symlink_to(private)
++    pin = _pin(pilot, _companion(pilot, entries=[event]))
++    context, wire = _context(pilot, pin, "--context-id", "inline")
++    assert context["event"] == event
++    assert private.read_bytes() not in wire
++
++
++@pytest.mark.parametrize("field", [b'"facts": {},', b'"extra": NaN,', b'"extra": "\\ud800",'])
++def test_pilot_refuses_malformed_inventory_even_with_a_matching_pin(pilot, field):
++    _, note = pilot
++    inventory = note.with_suffix(".inventory.json")
++    before = inventory.read_bytes()
++    # Keep the original facts last so the ordinary readiness parser accepts duplicate facts.
++    changed = before.replace(b"{", b"{" + field, 1)
++    inventory.write_bytes(changed)
++    note.write_bytes(note.read_bytes().replace(sha256(before).hexdigest().encode(), sha256(changed).hexdigest().encode()))
++    pin = _pin(pilot, _companion(pilot, entries=[_event("first")]))
++    _refused(_invoke(pilot, pin, "--context-id", "first"), "invalid context inventory JSON")
++
++
++@pytest.mark.parametrize("target", ["note", "context", "inventory", "head"])
++def test_pilot_refuses_substitution_during_readiness(pilot, target, monkeypatch, capsys):
++    repo, note = pilot
++    pin = _pin(pilot, _companion(pilot, entries=[_event("first")]))
++    ordinary = handoff._takeover_report
++
++    def checked(*args, **kwargs):
++        report = ordinary(*args, **kwargs)
++        assert report["ready"]
++        if target == "head":
++            git(repo, "commit", "--allow-empty", "-qm", "New HEAD during readiness")
++        else:
++            path = {"note": note, "context": note.with_suffix(".context.json"),
++                    "inventory": note.with_suffix(".inventory.json")}[target]
++            path.write_bytes(path.read_bytes() + b"\n")
++        return report
++
++    monkeypatch.setattr(handoff, "_takeover_report", checked)
++    assert handoff.main(["takeover", "--repo", str(repo), "--context-sha256", pin, "--context-id", "first"]) == 1
++    output = capsys.readouterr()
++    assert not output.out
++    reason = {"note": "binding", "head": "binding", "context": "digest", "inventory": "readiness"}
++    assert reason[target] in output.err
++
++
++@pytest.mark.parametrize("option", [(), ("--context-bytes", "0"), ("--context-id", "private")])
++def test_pilot_redacts_note_and_inline_text(pilot, option):
++    _, note = pilot
++    fake = "sk-ant-api03-" + "q" * 30
++    note.write_bytes(note.read_bytes() + f"\nprivate note: {fake}\n".encode())
++    entry = _event("private", f"inline evidence: {fake}\n")
++    pin = _pin(pilot, _companion(pilot, entries=[entry]))
++    context, wire = _context(pilot, pin, *option)
++    assert fake.encode() not in wire
++    assert handoff.REMOVED.encode() in wire
++    if option[:1] == ("--context-id",):
++        assert context["event"]["digest"] == entry["digest"]
++    _refused(_invoke(pilot, pin, "--context-id", fake), "unknown", fake)
++    _refused(_invoke(pilot, fake), "SHA-256", fake)
++    _refused(_invoke(pilot, pin, "--context-bytes", fake), "integer", fake)
++    for field in ("id", "scope", "stream", "path"):
++        bad = _pin(pilot, _companion(pilot, entries=[entry | {field: fake}]))
++        _refused(_invoke(pilot, bad), "sensitive", fake)
++
++
++@pytest.mark.parametrize("option", [(), ("--context-bytes", "50000"), ("--context-bytes", "0"),
++                                    ("--context-id", "entry")], ids=["full", "selected", "overflow", "lookup"])
++@pytest.mark.parametrize("location", ["note", "event"])
++@pytest.mark.parametrize("body", ["%71" * 30, "q" * 30 + "%71" * 30], ids=["encoded", "mixed"])
++def test_pilot_refuses_encoded_secret_in_required_prose(pilot, option, location, body):
++    _, note = pilot
++    secret = "sk-ant-api03-" + body
++    text = f"Preserve this required instruction. {secret}\n"
++    if location == "note":
++        note.write_bytes(note.read_bytes() + b"\n" + text.encode())
++    entry = _event("entry", text if location == "event" else "Required action.\n", kind="action")
++    pin = _pin(pilot, _companion(pilot, entries=[entry]))
++    _refused(_invoke(pilot, pin, *option), "percent-encoded key", secret, "%71")
++
++
++@pytest.mark.parametrize("json_output", [True, False], ids=["json", "text"])
++def test_pilot_redacts_mixed_encoded_secrets_in_report(pilot, monkeypatch, capsys, json_output):
++    repo, _ = pilot
++    pin = _pin(pilot, _companion(pilot))
++    plain = "sk-ant-api03-" + "q" * 30
++    encoded = "sk-ant-api03-" + "%72" * 30
++    safety = {"status": "unverified", "reason": f"{plain} and {encoded}"}
++    monkeypatch.setattr(handoff, "inspect_python_safety", lambda *args: safety)
++    args = ["takeover", "--repo", str(repo), "--context-sha256", pin, "--safety-state", "state"]
++    assert handoff.main(args + (["--json"] if json_output else [])) == 0
++    output = capsys.readouterr()
++    assert not output.err
++    assert plain not in output.out and encoded not in output.out
++    assert handoff.REMOVED in output.out
++
++
++def test_pilot_does_not_echo_encoded_secrets_in_errors(pilot):
++    fake = "sk-ant-api03-" + "q" * 30 + "%71" * 30
++    entry = _event("entry")
++    pin = _pin(pilot, _companion(pilot, entries=[entry]))
++    for options, reason in [(("--context-id", fake), "unknown"), (("--context-bytes", fake), "integer")]:
++        _refused(_invoke(pilot, pin, *options), reason, fake, "%71")
++    _refused(_invoke(pilot, fake), "SHA-256", fake, "%71")
++    bad = _pin(pilot, _companion(pilot, entries=[entry | {"id": fake}]))
++    _refused(_invoke(pilot, bad), "sensitive", fake, "%71")
++
++
++def test_pilot_preserves_prose_with_plain_keys_and_benign_escapes(pilot):
++    _, note = pilot
++    plain = "sk-ant-api03-" + "q" * 30
++    text = f"Keep the mandatory instruction and the literal %E2%98%83. Remove {plain}.\n"
++    note.write_bytes(note.read_bytes() + b"\n" + text.encode())
++    pin = _pin(pilot, _companion(pilot, entries=[_event("entry", text)]))
++    context, _ = _context(pilot, pin, json_output=False)
++    expected = text.replace(plain, handoff.REMOVED)
++    assert context["note"].endswith(expected)
++    assert context["events"]["entry"] == expected
++
++
++def test_pilot_rejects_conflicting_and_unbacked_flags(pilot):
++    pin = _pin(pilot, _companion(pilot))
++    for args, reason in (
++        (("takeover", "--context-bytes", "0"), "requires --context-sha256"),
++        (("takeover", "--context-id", "x"), "requires --context-sha256"),
++        (("takeover", "--context-sha256", pin, "--context-bytes", "-1"), "nonnegative"),
++        (("takeover", "--context-sha256", pin, "--context-sha256", pin), "only once"),
++        (("takeover", "--context-sha256", pin, "--context-bytes", "0", "--context-id", "x"), "mutually exclusive"),
++        (("doctor", "--context-sha256", pin), "only with takeover"),
++        (("list", "--context-id", "x"), "only with takeover"),
++    ):
++        _refused(run(pilot[0], *args), reason)
+diff --git a/tests/test_handoff.py b/tests/test_handoff.py
+index e7a93abf..28f869b6 100644
+--- a/tests/test_handoff.py
++++ b/tests/test_handoff.py
+@@ -1137,6 +1137,26 @@ def test_t3_an_older_note_with_a_cut_list_is_not_ready(repo, tmp_path):
+         assert legacy["unlisted_ignored"] is None and not legacy["ready"]
+ 
+ 
++@pytest.mark.parametrize("older", [False, True])
++def test_default_takeover_ignores_context_companions(repo, tmp_path, older):
++    if older:
++        repo, note = _older_note(repo, tmp_path)
++    else:
++        note = handoff.write_note(repo, base="base", sender="claude", to="claude", machine="same")
++        fill(note, handoff.HUMAN_SECTIONS)
++        commit(repo)
++    original = run(repo, "takeover", "--json")
++    assert original.returncode == 0
++    assert json.loads(original.stdout)["ready"] is not older
++    assert "context" not in json.loads(original.stdout)
++    explicit = run(repo, "takeover", "--json", "--context-sha256", "0" * 64)
++    assert explicit.returncode != 0 and not explicit.stdout
++    assert "context companion" in explicit.stderr
++    note.with_suffix(".context.json").write_bytes(b"\xff not JSON")
++    current = run(repo, "takeover", "--json")
++    assert (current.returncode, current.stdout, current.stderr) == (0, original.stdout, original.stderr)
++
++
+ def test_t4_a_missing_key_file_after_the_25th_is_reported_and_does_not_block(repo, tmp_path):
+     names = OUT[:25] + [".env.local"]
+     dest, note = _ignored_note(repo, tmp_path, names)

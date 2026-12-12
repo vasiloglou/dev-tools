@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T23:01:47.287594+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".devtools/project.md",
+      "sha256": "da2d83f4d862035c3bd69f6a40b85c7e6731b17c00fb0818d542ffc9bc0312f9"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md",
+      "sha256": "f6e31113cbe0c0312083ba6680dc15fd5500b11a9ba868cfdb5667d910a133df"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-1-spec.md",
+      "sha256": "b730e941da1822cce97ba862eb645b5a7d141b78593dc5ac39e2dd93631ce7ce"
+    }
+  ],
+  "head": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the milestone and first phase be implemented and evaluated as written under the supplied rules? Limit the report to consequential defects, with concise suggested repairs. Report concrete consequential findings with locations and reproductions, or READY when none remain.",
+  "subject": "plan",
+  "version": 1
+}

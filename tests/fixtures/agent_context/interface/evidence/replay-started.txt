@@ -1,0 +1,1 @@
+14:02 UTC. Replay AD-612 loaded archived capture AC-17 and the new v2 staging batch. The replay is validating decoder output before submitting envelopes to delivery worker v3.

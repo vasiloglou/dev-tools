@@ -1,0 +1,1 @@
+14:11 UTC. AD-612 finished reading both batches and uploaded its decoder and delivery logs. The replay reports completion independently of the contract checks.

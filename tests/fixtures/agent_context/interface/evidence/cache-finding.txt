@@ -1,0 +1,1 @@
+Open review finding: the v3 retry cache is keyed only by cursor. Confirm whether q17 and q18 share a cursor namespace before accepting the delivery fix.
