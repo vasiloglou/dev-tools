@@ -5853,3 +5853,62 @@ def test_required_panel_dedup_refuses_legacy_review(project):
     receipt.write_text(json.dumps({"round_id": "absent", "packet_sha256": digest}))
     code, result = phase(project, "check", "--dedup", "01-01")
     assert code == 1 and "safety_state_unavailable" in json.dumps(result)
+
+
+# PR #133 review round 2 (pr-133-r2): F1, F8, F6, F12.
+
+def test_owner_override_does_not_waive_a_product_file_named_like_a_lock(project):
+    """pr-133-r2 F1: only a TESTLOCK directly inside a phase folder counts as a test lock."""
+    first, _ = admitted_project(project)
+    accept_plain_wave(project, "1", "01-01")
+    accept_plain_wave(project, "2", "01-02")
+    (project / "src/widget/01-TESTLOCK.json").write_text('{"phase": "01"}\n')
+    commit(project)
+    code, env = phase(project, "advance", "--to", "implemented", "--override", "DEC-001")
+    assert code == 1 and "dedup: phase branch moved after reviewed integration" in env["data"]["hard"], env
+
+
+@pytest.mark.parametrize("content", ["[]\n", '{"phase": "01", "files": null}\n',
+                                     '{"phase": "01", "files": {}, "fixtures": []}\n'])
+def test_malformed_active_lock_is_a_check_failure(project, content):
+    """pr-133-r2 F8: a lock that is not an object, or has non-object maps, fails the check cleanly."""
+    first = planned(project)
+    test = project / "tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True, exist_ok=True)
+    test.write_text("def test_lists_files(): pass\n")
+    first.with_name("01-TESTLOCK.json").write_text(content)
+    code, env = phase(project, "check", "--testlock", "01")
+    assert env.get("error", {}).get("code") != "INTERNAL", env
+    assert code == 1, json.dumps(env)
+    assert any("malformed lock" in m for m in messages(env)), env
+
+
+def load_phase_tool():
+    spec = importlib.util.spec_from_file_location("phase_tool_r2", ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize(("fence", "inner"), [("~~~~", "~~~"), ("````", "```"), ("```", "~~~"), ("~~~", "```")])
+def test_reuse_fields_follow_commonmark_fence_rules(fence, inner):
+    """pr-133-r2 F6: a fence closes only on the same character, at least as long as the opener."""
+    text = (f"## Reuse\nsearched: real\n{fence}markdown\n{inner}\nsearched: example\n{inner}\n{fence}\n"
+            "external: none checked\nnew_component: x.y because none\n\n## Tasks\n")
+    fields = load_phase_tool().plan_reuse_fields(text)
+    assert fields["searched"] == ["real"], fields
+    assert fields["external"] == ["none checked"], fields
+
+
+def test_search_receipt_version_must_be_an_integer(project):
+    """pr-133-r2 F12: "version": true is not version 1."""
+    plan = planned(project)
+    commit(project)
+    index_settings(project, require_search=True)
+    receipts = project / "docs/components/receipts"
+    receipts.mkdir(parents=True, exist_ok=True)
+    (receipts / "boolean-version.json").write_text(json.dumps({"id": "boolean-version", "version": True}))
+    plan.write_text(plan.read_text().replace('"scan walk list files" (scripts/components_index.py search)',
+                                             "boolean-version"))
+    code, env = phase(project, "check", "--plan", str(plan))
+    assert code == 1 and any("invalid search receipt: boolean-version" in m for m in messages(env)), env
