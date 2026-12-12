@@ -4884,13 +4884,17 @@ def test_owner_override_waives_planning_only_branch_movement(project):
     assert "dedup_moved_overrides" not in (project / ".planning/STATE.md").read_text()
 
 
-@pytest.mark.parametrize("amended", ["unadmitted", "accepted", "accepted-restart"])
+@pytest.mark.parametrize("amended", ["unadmitted", "accepted", "accepted-restart", "accepted-renumber"])
 def test_unadmitted_plan_can_be_amended_and_reapproved(project, amended):
     """Issue #134 2a: re-approve an edited plan whose wave is not admitted; accepted waves stay fixed."""
     first, module = admitted_project(project)
     base = accept_plain_wave(project, "1", "01-01")
     plan = first if amended.startswith("accepted") else first.with_name("01-02-PLAN.md")
-    plan.write_text(plan.read_text() + "\nAmended: the track also updates the callers of run().\n")
+    text = plan.read_text()
+    if amended == "accepted-renumber":
+        # PR #133 review r3 F1: moving an admitted plan into another wave must not admit it again.
+        text = text.replace("wave: 1", "wave: 2")
+    plan.write_text(text + "\nAmended: the track also updates the callers of run().\n")
     commit(project)
     code, env = phase(project, "advance", "--to", "gaps_found")
     assert code == 0, env
@@ -4910,6 +4914,8 @@ def test_unadmitted_plan_can_be_amended_and_reapproved(project, amended):
         assert code == 0, env
     else:
         assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+    if amended == "accepted-renumber":
+        assert "already admitted with other plan bytes" in env["error"]["message"], env
 
 
 def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
