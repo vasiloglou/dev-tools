@@ -122,8 +122,11 @@ class FakeServer:
             "digest": current.digest, "field": current.field,
         }
         answer = {k: candidates[k] for k in params["outputSchema"]["required"]}
-        if self.fault == "invalid-answer" and "field" in answer:
+        editing = "field" in answer
+        if self.fault == "invalid-answer" and editing:
             answer["field"] = "private-value"
+        if self.fault == "unrecognized-digest" and editing:
+            answer["digest"] = "0" * 64
 
         def event(method, **fields):
             return {"method": method, "params": {"threadId": thread, **fields}}
@@ -152,19 +155,28 @@ class FakeServer:
                       turnId="wrong" if self.fault == "identity" else turn["id"],
                       tokenUsage={"total": {"totalTokens": count}, "last": {"totalTokens": 7}})
         item = event("item/completed", turnId=turn["id"], item={
-            "type": "commandExecution" if self.fault == "tool" else "agentMessage",
+            "type": "commandExecution" if self.fault == "tool" or (
+                self.fault == "reader-tool" and editing) else "agentMessage",
             "text": json.dumps(answer), "id": f"item-{number}", "phase": "final_answer",
         })
-        if self.fault == "failed":
+        failed = self.fault == "failed" or (self.fault == "reader-failed" and editing)
+        if failed:
             complete["params"]["turn"].update(status="failed", error={"codexErrorInfo": "badRequest"})
             item = usage
-        if self.fault == "billing":
-            complete["params"]["turn"].update(status="failed", error={"codexErrorInfo": "usageLimitExceeded"})
+        if self.fault in {"billing", "stream-quota"}:
+            error = {"codexErrorInfo": "usageLimitExceeded"} if self.fault == "billing" else {
+                "codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": 400}},
+                "message": "insufficient_quota",
+            }
+            complete["params"]["turn"].update(status="failed", error=error)
             item = usage
         ack = {"id": message["id"], "result": {"turn": turn}}
+        if self.fault == "reader-timeout" and editing:
+            self.inbox.append(ack)
+            return
         self.inbox.extend([item, ack, complete] if number == 1 else [ack, item, complete])
-        if (self.fault not in {"failed", "missing-tokens", "billing"}
-                and not (self.fault == "missing-final-usage" and "field" in answer)):
+        if (not failed and self.fault not in {"missing-tokens", "billing", "stream-quota"}
+                and not (self.fault == "missing-final-usage" and editing)):
             if self.fault == "bad-usage":
                 usage["params"]["tokenUsage"]["total"]["totalTokens"] = True
             self.inbox.append(usage)
@@ -277,6 +289,37 @@ def test_missed_steering_uses_pilot_and_preserves_stale_proposal(tmp_path):
     assert trial.summarize(rows, reviews(rows))["decision"] == "adopt"
 
 
+@pytest.mark.parametrize("assignment, fault, reason, tokens, stale, decision", [
+    ("independent-1-routed", "invalid-answer", "worker_output", 40, 0, "retain_native"),
+    ("dependent-1-single", "invalid-answer", "worker_output", 30, 0, "adopt"),
+    ("dependent-1-routed", "reader-failed", "turn_failed", 40, 0, "retain_native"),
+    ("dependent-1-routed", "reader-tool", "tool", None, 0, "inconclusive"),
+    ("dependent-1-routed", "reader-timeout", "timeout", None, None, "inconclusive"),
+])
+def test_reader_refusal_and_lost_observations(tmp_path, assignment, fault, reason, tokens, stale, decision):
+    rows, _ = execute(tmp_path, lambda slot: fault if slot.key == assignment else "no-steer")
+    row = next(row for row in rows if row["assignment"] == assignment)
+    assert row["status"] == "failed" and row["failure"] == reason
+    assert row["focused_exit"] == row["integration_exit"] == "blocked"
+    assert row["mapping"]["submitted"] is None
+    assert row["total_tokens"] == tokens
+    assert row["stale_edits"] == stale
+    if row["fixture"] == "dependent":
+        assert row["missed_dependencies"] == (None if stale is None else 1)
+        assert row["verified_use_ns"] == (None if stale is None else "none")
+    summary = trial.summarize(rows, reviews(rows))
+    assert summary["decision"] == decision
+
+
+def test_unrecognized_digest_only_leaves_staleness_unknown_for_dependent_edit(tmp_path):
+    rows, _ = execute(tmp_path, lambda _: "unrecognized-digest")
+    for row in rows:
+        assert row["mapping"]["submitted"] is not None
+        assert row["reported_digest"] == "unrecognized"
+        assert row["stale_edits"] == (None if row["fixture"] == "dependent" else 0)
+        assert row["integration_exit"] == 1
+
+
 @pytest.mark.parametrize("fault, reason, terminal", [
     ("auth", "authentication", True), ("plan", "authentication", True),
     ("auth-change", "authentication", True), ("quota-account", "quota_account", True),
@@ -289,7 +332,7 @@ def test_missed_steering_uses_pilot_and_preserves_stale_proposal(tmp_path):
     ("configWarning", "configuration", True), ("warning", "configuration", True),
     ("paid-tier", "configuration", True), ("foreign-thread", "identity", False),
     ("bad-usage", "usage", False),
-    ("billing", "provider", True), ("identity", "identity", False),
+    ("billing", "provider", True), ("stream-quota", "provider", True), ("identity", "identity", False),
     ("tool", "tool", False), ("missing-tokens", "timeout", False),
     ("failed", "turn_failed", False), ("invalid-answer", "worker_output", False),
 ])
@@ -299,11 +342,13 @@ def test_preserves_failed_reservations(tmp_path, fault, reason, terminal):
     row = rows[0]
     assert row["status"] == "failed" and row["failure"] == reason
     assert row["focused_exit"] == row["integration_exit"] == "blocked"
-    if fault not in {"billing", "quota-update"} and terminal:
+    if fault not in {"billing", "stream-quota", "quota-update"} and terminal:
         assert servers[0].turns == []
         assert row["total_tokens"] == 0
     else:
-        assert row["total_tokens"] == {"billing": 10, "failed": 10, "invalid-answer": 30}.get(fault)
+        assert row["total_tokens"] == {
+            "billing": 10, "stream-quota": 10, "failed": 10, "invalid-answer": 30,
+        }.get(fault)
     assert row["retries"] == 0
     assert row["elapsed_ns"] < servers[0].cleanup_at
     assert row["halt"] == terminal
@@ -312,6 +357,27 @@ def test_preserves_failed_reservations(tmp_path, fault, reason, terminal):
     assert len(next_servers) == (0 if terminal else 1)
     if next_servers:
         assert next_servers[0].slot.key != row["assignment"]
+
+
+@pytest.mark.parametrize("error, halt", [
+    ({"codexErrorInfo": "badRequest"}, False),
+    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": 400}}}, False),
+    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": 429}}}, True),
+    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": "429"}}}, True),
+    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": []}}}, True),
+    ({"codexErrorInfo": {"responseStreamFailed": {}}}, True),
+    ({"codexErrorInfo": {"responseStreamFailed": {"httpStatusCode": 400}, "other": {}}}, True),
+    ({"codexErrorInfo": {"unauthorized": {"httpStatusCode": 400}}}, True),
+    ({"codexErrorInfo": {}}, True),
+    ({"codexErrorInfo": []}, True),
+    ({"codexErrorInfo": "unknown"}, True),
+    (None, True),
+    (["malformed"], True),
+])
+def test_provider_error_halts_on_limit_or_uncertain_payload(error, halt):
+    with pytest.raises(trial.TrialError, match="provider" if halt else "turn_failed") as exc:
+        trial.provider_error(error, "turn_failed")
+    assert exc.value.halt is halt
 
 
 @pytest.mark.parametrize("method, diagnostic", [

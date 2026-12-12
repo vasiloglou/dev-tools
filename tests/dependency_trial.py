@@ -178,21 +178,25 @@ def check_quota(result, *, initial, account_id=None):
 
 
 def provider_error(error, reason):
-    # A generic RPC error can wrap a provider rejection. Err on the side of stopping.
-    info = (error or {}).get("codexErrorInfo")
-    limit = {"unauthorized", "usageLimitExceeded", "apiKeySpendLimitExceeded", "rateLimitExceeded",
-             "sessionBudgetExceeded", "projectSpendLimitExceeded", "organizationSpendLimitExceeded",
-             "modelNotFound", "flexUnavailable"}
-    if isinstance(info, dict):
-        stop = any(isinstance(v, dict) and v.get("httpStatusCode") in {401, 402, 403, 429}
-                   for v in info.values())
+    # Continue only after a recognized turn failure with no provider stop signal.
+    require(reason != "rpc" and type(error) is dict, "provider", halt=True)
+    message = error.get("message", "")
+    require(type(message) is str, "provider", halt=True)
+    message = message.lower()
+    stop_terms = ("billing", "spend limit", "unauthorized", "authorization", "authentication",
+                  "forbidden", "payment required", "payment_required", "quota", "rate limit", "rate_limit")
+    require(not any(term in message for term in stop_terms), "provider", halt=True)
+    info = error.get("codexErrorInfo")
+    if type(info) is dict and len(info) == 1:
+        (kind, details), = info.items()
+        require(kind in {"httpConnectionFailed", "responseStreamConnectionFailed", "responseStreamFailed",
+                         "responseStreamDisconnected", "responseTooManyFailedAttempts"}, "provider", halt=True)
+        status = details.get("httpStatusCode") if type(details) is dict else None
+        require(type(status) is int and 400 <= status <= 599 and status not in {401, 402, 403, 407, 429},
+                "provider", halt=True)
     else:
-        stop = info in limit or info in {None, "other"}
-        message = str((error or {}).get("message", "")).lower()
-        stop |= any(term in message for term in ("billing", "spend limit", "unauthorized",
-                                                  "payment required", "insufficient_quota"))
-    if stop or reason == "rpc":
-        raise TrialError("provider", halt=True)
+        require(type(info) is str and info in {"badRequest", "contextWindowExceeded", "sandboxError",
+                                               "threadRollbackFailed"}, "provider", halt=True)
     raise TrialError(reason)
 
 
@@ -577,7 +581,7 @@ def implement(slot, row, client, cwd, observe):
         row["reported_digest"] = reported if known else "unrecognized"
         stale = known and reported != current_digest
         verified_use = reported == current_digest and (not dependent or delivered or routed)
-        row.update(stale_edits=int(stale) if known else None,
+        row.update(stale_edits=int(stale) if known or not dependent else None,
                    missed_dependencies=int(not verified_use) if dependent else 0)
         observe("reader_reply", response_at, field=result["field"], revision=row["reported_digest"])
         if dependent and verified_use:
@@ -675,7 +679,8 @@ def run_slot(directory, slot, connect, clock, timeout_ns):
                 failed_at = clock() if failure_at is None else failure_at
                 row["elapsed_ns"] = failed_at - row["start"] if row["assignment_dispatched"] else 0
             editing = any("reader_continuation" in event.get("messages", ()) for event in row["events"])
-            if not editing:
+            if not editing or (reason in {"worker_output", "tool", "turn_failed"}
+                               and row["mapping"]["submitted"] is None):
                 row["stale_edits"] = 0
                 if slot.fixture == "dependent":
                     row["missed_dependencies"] = 1
