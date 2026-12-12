@@ -883,6 +883,19 @@ def test_pr135_duplicate_settings(project, install):
     ("> ~~~md\n> example\n\n> @AGENTS.md\n", True),
     ("- ~~~md\n  example\n@AGENTS.md\n", True),
     ("- ~~~md\n\n  @AGENTS.md\n  ~~~\n", False),
+    ("-\n\n    @AGENTS.md\n", False),
+    ("10.\n\n    @AGENTS.md\n", False),
+    ("10.\n\n    ~~~md\n    @AGENTS.md\n", False),
+    ("> Use `code\n@AGENTS.md` here.\n", False),
+    ("- Use `code\n@AGENTS.md` here.\n", False),
+    ("> Note\n    @AGENTS.md\n", True),
+    ("===\n    @AGENTS.md\n", True),
+    ("--\n    @AGENTS.md\n", True),
+    ("Title\n===\n    @AGENTS.md\n", False),
+    ("- - -\n    @AGENTS.md\n", False),
+    ("Use `code\n2. @AGENTS.md`\n", False),
+    ("1. Use `code\n2. @AGENTS.md`\n", True),
+    ("> Use `code\n===\n@AGENTS.md` here.\n", False),
 ])
 def test_pr135_markdown_boundaries(project, install, content, active):
     args, _ = install("phase", "plugin", "sync")
@@ -891,3 +904,13 @@ def test_pr135_markdown_boundaries(project, install, content, active):
         check_exit(setup(project, "apply", *args), 0)
         actual = (project / "CLAUDE.md").read_text()
         assert actual == (content if active else content + "\n@AGENTS.md\n")
+
+
+def test_pr135_empty_list_preserves_routing_example(project, install):
+    args, _ = install("phase", "plugin", "sync")
+    example = ("-\n\n    <!-- dev-tools workflow routing -->\n"
+               "    example\n    <!-- /dev-tools workflow routing -->\n")
+    write(project, "AGENTS.md", example)
+    for _ in range(2):
+        check_exit(setup(project, "apply", *args), 0)
+        assert (project / "AGENTS.md").read_text().startswith(example)

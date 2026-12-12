@@ -293,24 +293,40 @@ def instruction_lines(content):
     offset = 0
     # Each container is a list content indentation or a blockquote marker.
     containers = []
+    empty_item = None
     paragraph = False
     quote = re.compile(rb" {0,3}> ?")
     bullet = re.compile(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)])(?= |$)")
+    interrupting_item = re.compile(rb" {0,3}(?:[-+*]|1[.)]) +\S")
+    heading = re.compile(rb" {0,3}#{1,6}(?: |$)")
+    opener = re.compile(rb" {0,3}(`{3,}(?!`)(?=[^`]*$)|~{3,})")
     thematic = re.compile(rb" {0,3}([-*_])(?: *\1){2,} *")
     for line in content.splitlines(keepends=True):
         ordinary = line.rstrip(b"\r\n").expandtabs(4)
+        lazy = False
         for depth, width in enumerate(containers):
             if width is None and (prefix := quote.match(ordinary)):
                 ordinary = ordinary[prefix.end():]
-            elif width and (not ordinary.strip() or ordinary.startswith(b" " * width)):
+            elif width and (ordinary.startswith(b" " * width) if ordinary.strip() else depth != empty_item):
                 ordinary = ordinary[width:]
             else:
+                # A paragraph can continue without the container prefix unless
+                # the new line interrupts it with a different block.
+                if paragraph and ordinary.strip() and not (
+                    quote.match(ordinary) or (bullet if width else interrupting_item).match(ordinary)
+                    or heading.match(ordinary) or thematic.fullmatch(ordinary)
+                    or opener.match(ordinary)
+                ):
+                    lazy = True
+                    break
                 # A fence cannot outlive its list item or blockquote. Blank
                 # lines continue list items but need a marker inside quotes.
                 del containers[depth:]
                 fence = None
                 paragraph = False
                 break
+        # Only the first continuation of an empty item must be nonblank.
+        empty_item = None
         if fence is None:
             # Thematic breaks take precedence over list markers at every depth.
             while not thematic.fullmatch(ordinary):
@@ -318,7 +334,11 @@ def instruction_lines(content):
                     containers.append(None)
                     ordinary = ordinary[prefix.end():]
                 elif prefix := bullet.match(ordinary):
+                    if paragraph and not interrupting_item.match(ordinary):
+                        break
                     rest = ordinary[prefix.end():]
+                    if not rest.strip():
+                        empty_item = len(containers)
                     spaces = len(rest) - len(rest.lstrip(b" "))
                     # An empty item or indented code uses one column of padding.
                     padding = spaces if rest.strip() and spaces <= 4 else 1
@@ -327,17 +347,18 @@ def instruction_lines(content):
                 else:
                     break
                 paragraph = False
-        marker = re.match(rb" {0,3}(`{3,}|~{3,})([^\r\n]*)", ordinary)
-        if fence is None and marker and not (marker[1].startswith(b"`") and b"`" in marker[2]):
+        if fence is not None:
+            closing = ordinary.strip(b" ")
+            if (not ordinary.startswith(b"    ") and len(closing) >= len(fence)
+                    and not closing.strip(fence[:1])):
+                fence = None
+        elif marker := opener.match(ordinary):
             fence = marker[1]
             paragraph = False
-        elif fence is not None:
-            if marker and marker[1][:1] == fence[:1] and len(marker[1]) >= len(fence) and not marker[2].strip():
-                fence = None
         elif paragraph or not ordinary.startswith((b"    ", b"\t")):
-            heading = re.match(rb" {0,3}#{1,6}(?:\s|$)", ordinary)
-            boundary = (not ordinary.strip() or heading or thematic.fullmatch(ordinary)
-                        or re.fullmatch(rb" {0,3}(?:=+|-+)\s*", ordinary))
+            underline = paragraph and not lazy and re.fullmatch(rb" {0,3}(?:=+|-+) *", ordinary)
+            boundary = (not ordinary.strip() or heading.match(ordinary)
+                        or thematic.fullmatch(ordinary) or underline)
             yield offset, line, not paragraph or bool(boundary)
             paragraph = not boundary
         offset += len(line)
