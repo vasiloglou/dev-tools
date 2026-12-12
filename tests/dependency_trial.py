@@ -159,7 +159,7 @@ def check_quota(result, *, initial, account_id=None):
     # Updates omit the permission field. Only the initial read can qualify a slot.
     require(type(result) is dict, "provider", halt=True)
     require(result.get("ordinaryUsageAllowed", not initial) is True, "provider", halt=True)
-    require(result.get("accountId") in (None, account_id), "authentication", halt=True)
+    require(result.get("accountId") in (None, account_id), "quota_account", halt=True)
     by_id = result.get("rateLimitsByLimitId")
     require(by_id is None or type(by_id) is dict, "provider", halt=True)
     for bucket in [result.get("rateLimits"), *(by_id or {}).values()]:
@@ -221,6 +221,7 @@ class Client:
         self.serial = 0
         self.thread_notifications = set()
         self.authenticated = False
+        self.initial_quota_plan = None
 
     def request(self, method, params, turn=None):
         self.serial += 1
@@ -275,6 +276,10 @@ class Client:
             if method == "remoteControl/status/changed":
                 require(params.get("status") == "disabled", "configuration", halt=True)
                 return
+        if (method == "account/updated" and self.initial_quota_plan is not None
+                and type(params) is dict and params.get("reason") == "workspaceRoutingReady"
+                and params.get("authMode") == "chatgpt" and params.get("planType") == self.initial_quota_plan):
+            return
         if method in {"account/updated", "account/login/completed", "account/gatewayOAuth/changed",
                       "modelProvider/authRecoveryStarted", "modelProvider/authRecoveryCompleted"}:
             raise TrialError("authentication", halt=True)
@@ -383,7 +388,12 @@ class Client:
         require(auth["requiresOpenaiAuth"] is True and account.get("type") == "chatgpt"
                 and account.get("planType") in PLANS, "authentication", halt=True)
         self.authenticated = True
-        check_quota(self.rpc("account/rateLimits/read"), initial=True, account_id=self.wire.account_id)
+        self.initial_quota_plan = account["planType"]
+        try:
+            quota = self.rpc("account/rateLimits/read")
+        finally:
+            self.initial_quota_plan = None
+        check_quota(quota, initial=True, account_id=self.wire.account_id)
         config = self.rpc("config/read", cwd=str(cwd))["config"]
         require(all(config.get(k) == v for k, v in CONFIG.items())
                 and not config.get("service_tier"), "configuration", halt=True)
@@ -682,7 +692,7 @@ def run_slot(directory, slot, connect, clock, timeout_ns):
     return row
 
 
-def run_trial(root, connect, *, clock=time.monotonic_ns, timeout=180, limit=None):
+def run_trial(root, connect, *, clock=time.monotonic_ns, timeout=180, limit=None, resume_auth_sha256=None):
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     require(root.resolve().stat().st_mode & 0o077 == 0, "private_directory")
     with (root / ".lock").open("a") as lock:
@@ -691,8 +701,16 @@ def run_trial(root, connect, *, clock=time.monotonic_ns, timeout=180, limit=None
         except BlockingIOError:
             raise TrialError("trial_active") from None
         rows = load_rows(root)
-        if any(row["halt"] for row in rows):
-            return
+        halts = [row for row in rows if row["halt"]]
+        if resume_auth_sha256 is not None:
+            require(len(halts) == 1, "resume_auth_sha256")
+            halt, = halts
+            require(halt["status"] == "failed" and halt["failure"] == "authentication"
+                    and halt["assignment_dispatched"] is False, "resume_auth_sha256")
+            result = root / halt["assignment"] / "result.json"
+            require(sha256(result.read_bytes()).hexdigest() == resume_auth_sha256, "resume_auth_sha256")
+        elif halts:
+            return len(rows), True
         reserved = {row["assignment"] for row in rows}
         count = 0
         for slot in schedule():
@@ -706,7 +724,8 @@ def run_trial(root, connect, *, clock=time.monotonic_ns, timeout=180, limit=None
             count += 1
             row = run_slot(directory, slot, connect, clock, int(timeout * 1e9))
             if row["halt"]:
-                break
+                return len(rows) + count, True
+        return len(rows) + count, False
 
 
 def export_packets(rows):
@@ -837,6 +856,8 @@ def main():
     run.add_argument("--auth-file", type=Path, required=True)
     run.add_argument("--timeout", type=int, default=180, metavar="SECONDS")
     run.add_argument("--limit", type=int, metavar="SLOTS", help="attempt at most this many new slots")
+    run.add_argument("--resume-auth-sha256", metavar="SHA256",
+                     help="acknowledge the sole pre-dispatch authentication halt by its result.json digest")
     sub.add_parser("packets", help="export individually keyed masked review packets")
     summary = sub.add_parser("summary", help="apply the decision rule to saved evidence")
     summary.add_argument("--verdicts", type=Path, required=True)
@@ -849,11 +870,11 @@ def main():
         if args.command == "run":
             require(1 <= args.timeout <= 600, "timeout_range")
             require(args.limit is None or args.limit > 0, "limit_range")
-            run_trial(root, live_connection(args.codex, args.auth_file), timeout=args.timeout, limit=args.limit)
-            rows = load_rows(root)
-            halted = any(row["halt"] for row in rows)
-            print(encode({"attempted": len(rows), "halted": halted}))
-            return int(halted or (args.limit is None and len(rows) != len(schedule())))
+            attempted, halted = run_trial(
+                root, live_connection(args.codex, args.auth_file), timeout=args.timeout, limit=args.limit,
+                resume_auth_sha256=args.resume_auth_sha256)
+            print(encode({"attempted": attempted, "halted": halted}))
+            return int(halted or (args.limit is None and attempted != len(schedule())))
         with (root / ".lock").open("r") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)

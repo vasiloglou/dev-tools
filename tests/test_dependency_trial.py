@@ -1,12 +1,18 @@
 """Offline controls for the phase 3 controller's normal run path."""
 
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 import tomllib
 
 import pytest
 
 import dependency_trial as trial
+
+
+ROUTING_READY = {"method": "account/updated", "params": {
+    "reason": "workspaceRoutingReady", "authMode": "chatgpt", "planType": "plus",
+}}
 
 
 class FakeServer:
@@ -51,9 +57,18 @@ class FakeServer:
             }})
         if method == "account/rateLimits/read":
             quota = results[method]
+            delayed = {
+                "delayed-ready": {},
+                "delayed-wrong-reason": {"reason": "other"},
+                "delayed-wrong-mode": {"authMode": "apiKey"},
+                "delayed-wrong-plan": {"planType": "pro"},
+                "delayed-denied": {},
+            }
+            if self.fault in delayed:
+                self.inbox.append(dict(ROUTING_READY, params=ROUTING_READY["params"] | delayed[self.fault]))
             if self.fault == "no-permission":
                 del quota["ordinaryUsageAllowed"]
-            elif self.fault == "denied-usage":
+            elif self.fault in {"denied-usage", "delayed-denied"}:
                 quota["ordinaryUsageAllowed"] = False
             elif self.fault == "headroom":
                 quota["rateLimitsByLimitId"] = {"other": {"secondary": {"usedPercent": 80}}}
@@ -91,6 +106,8 @@ class FakeServer:
             self.add_turn(message, params)
             return
         self.inbox.append({"id": message["id"], "result": results[method]})
+        if method == "account/rateLimits/read" and self.fault == "late-ready":
+            self.inbox.append(ROUTING_READY)
 
     def add_turn(self, message, params):
         self.turns.append(params)
@@ -126,6 +143,8 @@ class FakeServer:
             self.inbox.append({"method": "account/rateLimits/updated", "params": {
                 "rateLimits": {"primary": {"usedPercent": 80}},
             }})
+        if self.fault == "dispatched-auth":
+            self.inbox.append(ROUTING_READY)
         # Notifications can precede the turn/start reply; token updates are cumulative.
         count = 30 if number == (2 if self.slot.arm == "single" else 3) else 10
         complete = event("turn/completed", turn=dict(turn, status="completed"))
@@ -219,6 +238,24 @@ def test_included_usage_with_credits_and_routine_events(tmp_path, capsys):
     assert capsys.readouterr().err == ""
 
 
+def test_matching_routing_ready_before_initial_quota_response(tmp_path):
+    rows, servers = execute(tmp_path, lambda _: "delayed-ready", stop_after=1)
+    assert rows[0]["status"] == "completed"
+    assert servers[0].calls.count("account/rateLimits/read") == 1
+
+
+@pytest.mark.parametrize("fault, reason", [
+    ("delayed-wrong-reason", "authentication"), ("delayed-wrong-mode", "authentication"),
+    ("delayed-wrong-plan", "authentication"), ("late-ready", "authentication"),
+    ("delayed-denied", "provider"),
+])
+def test_routing_ready_does_not_bypass_initial_qualification(tmp_path, fault, reason):
+    rows, servers = execute(tmp_path, lambda _: fault)
+    assert len(rows) == len(servers) == 1
+    assert rows[0]["halt"] and rows[0]["failure"] == reason
+    assert not servers[0].turns
+
+
 def test_launcher_disables_agents_without_deprecated_feature():
     config = tomllib.loads(trial.APP_SERVER_CONFIG)
     assert config["agents"]["enabled"] is False
@@ -242,7 +279,7 @@ def test_missed_steering_uses_pilot_and_preserves_stale_proposal(tmp_path):
 
 @pytest.mark.parametrize("fault, reason, terminal", [
     ("auth", "authentication", True), ("plan", "authentication", True),
-    ("auth-change", "authentication", True), ("quota-account", "authentication", True),
+    ("auth-change", "authentication", True), ("quota-account", "quota_account", True),
     ("model", "model", True), ("wrong-thread-model", "model", True),
     ("no-permission", "provider", True), ("denied-usage", "provider", True),
     ("headroom", "provider", True), ("no-window", "provider", True),
@@ -387,3 +424,63 @@ def test_cli_limit_continues_same_journal(tmp_path, monkeypatch, capsys):
         assert trial.main() == status
         assert json.loads(capsys.readouterr().out) == {"attempted": count, "halted": bool(status)}
         assert [server.slot for server in servers] == trial.schedule()[:count]
+
+
+@pytest.mark.parametrize("new_fault", [None, "auth-change"])
+def test_cli_resume_acknowledges_only_exact_historical_halt(tmp_path, monkeypatch, capsys, new_fault):
+    slots = trial.schedule()
+    rows, _ = execute(tmp_path, lambda slot: "auth-change" if slot == slots[8] else None)
+    assert len(rows) == 9 and rows[-1]["halt"] and not rows[-1]["assignment_dispatched"]
+    reserved = {path: path.read_bytes() for path in tmp_path.glob("*/result.json")}
+    artifact = tmp_path / slots[8].key / "result.json"
+    digest = sha256(reserved[artifact]).hexdigest()
+    servers = []
+
+    @contextmanager
+    def connect(slot, cwd):
+        servers.append(slot)
+        yield FakeServer(slot, cwd, new_fault if slot == slots[9] else None)
+
+    monkeypatch.setattr(trial, "live_connection", lambda *_: connect)
+    argv = ["dependency_trial.py", "run", "--journal", str(tmp_path), "--auth-file", "unused"]
+    monkeypatch.setattr("sys.argv", argv)
+    assert trial.main() == 1
+    assert json.loads(capsys.readouterr().out) == {"attempted": 9, "halted": True}
+    for wrong in ("0" * 64, sha256(reserved[artifact].rstrip()).hexdigest()):
+        monkeypatch.setattr("sys.argv", argv + ["--resume-auth-sha256", wrong])
+        with pytest.raises(SystemExit, match="2"):
+            trial.main()
+        assert capsys.readouterr().err == "dependency trial: resume_auth_sha256\n"
+    assert not servers
+    assert {path: path.read_bytes() for path in tmp_path.glob("*/result.json")} == reserved
+    monkeypatch.setattr("sys.argv", argv + ["--resume-auth-sha256", digest])
+    count = 10 if new_fault else 18
+    assert trial.main() == int(bool(new_fault))
+    assert json.loads(capsys.readouterr().out) == {"attempted": count, "halted": bool(new_fault)}
+    assert servers == slots[9:count]
+    assert all(path.read_bytes() == raw for path, raw in reserved.items())
+    if new_fault:
+        with pytest.raises(SystemExit, match="2"):
+            trial.main()
+        assert servers == slots[9:count]
+
+
+@pytest.mark.parametrize("fault", ["billing", "denied-usage", "quota-account", "dispatched-auth", None])
+def test_cli_resume_rejects_ineligible_record(tmp_path, monkeypatch, capsys, fault):
+    rows, _ = execute(tmp_path, lambda _: fault, stop_after=1)
+    artifact = tmp_path / rows[0]["assignment"] / "result.json"
+    raw = artifact.read_bytes()
+
+    def unexpected_connect(*_):
+        pytest.fail("ineligible continuation opened a connection")
+
+    monkeypatch.setattr(trial, "live_connection", lambda *_: unexpected_connect)
+    monkeypatch.setattr("sys.argv", [
+        "dependency_trial.py", "run", "--journal", str(tmp_path), "--auth-file", "unused",
+        "--resume-auth-sha256", sha256(raw).hexdigest(),
+    ])
+    with pytest.raises(SystemExit, match="2"):
+        trial.main()
+    assert capsys.readouterr().err.endswith("dependency trial: resume_auth_sha256\n")
+    assert list(tmp_path.glob("*/result.json")) == [artifact]
+    assert artifact.read_bytes() == raw
