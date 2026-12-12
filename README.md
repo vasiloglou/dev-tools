@@ -38,8 +38,8 @@ prompt. The reasoning is on the site:
   is reused instead of written again. The agent can build it for a codebase that has
   none, check it against every change, and review it from the top: repair the index and
   list the code changes it would suggest.
-- **Architecture ontology.** Review component ownership and source evidence before a
-  governed workflow starts. Exact lookup opens a reviewed assertion with its ruling and
+- **Architecture ontology.** Choose whether reviewed ownership is required, advisory or
+  disabled at a workflow start. Exact lookup opens a reviewed assertion with its ruling and
   source lines. The component index remains the entry point for free-text discovery.
   [Component ontology walkthrough](https://vasiloglou.github.io/dev-tools/ontology.html).
 - **Recorded component searches.** Projects can turn on `require_search` to require
@@ -192,7 +192,7 @@ claude plugin install dvtp@dvt
 
 `dvtp` holds the phase workflow and its helper agents. `dvtm` holds the
 milestone workflow. Each includes the component index, `review-pr`, `coders`,
-`handle-issue`, `dev-handoff`, `dev-takeover` and `disk-cleanup`. Their
+`handle-issue`, `dev-handoff`, `dev-takeover`, `disk-cleanup` and `gnd-application`. Their
 skills and agents are named after the plugin: `/dvtp:process-phase`,
 `dvtp:phase-implementer`, `/dvtp:review-pr`, `/dvtm:review-pr`. `--scope project` records the
 plugin in the project's `.claude/settings.json`, so every teammate gets it.
@@ -201,12 +201,12 @@ When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, re
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project
 settings and any saved commands that use the old namespace.
 
-Release 0.1.84 delivers ontology admission in both plugins. Update the installed
-plugin from the `dvt` marketplace or sync the updated components skill. The
-repository owner commits the source census policy and obtains independent signed
-ownership rulings before a governed start can proceed. Start requests with missing
-or stale evidence return `pending` with exit 3. Commit the repaired inputs and
-resume with the same kind and target.
+Update every installed plugin and synced admission reader before committing an
+ownership mode. A fresh policy can start in advisory mode and report gaps as the
+owner builds the census. Required mode keeps a start pending until the reviewed
+evidence is complete. Disabled skips the check until the owner re-enables it.
+Commit the repair or mode change and resume with the original kind and target.
+Existing enforced policies and dated grace periods keep their semantics.
 [Ontology adoption and upgrade](https://vasiloglou.github.io/dev-tools/adopt.html#ontology-admission).
 
 After updating dvtm or dvtp, complete the per-project upgrade with the
@@ -307,6 +307,7 @@ The site has the same account with the lanes side by side:
 | `skills/components/` | The component index: the skill (consult, update, build, review) and `scripts/components_index.py`, which generates, checks and searches it, drafts entries for unclaimed files, checks a change before a PR, lists leads for a review, and writes the index as facts. `scripts/rules_check.py` also judges the shipped hand-off rules with GND and checks a project's own rules about its components (layers, and rules it writes) with GND, and reports only what a change added. |
 | `skills/handle-issue/` | How an agent handles a GitHub issue in either workflow: reproduces and classes it, checks the component index, and routes it to a test-first fix in its own pull request, an amendment to the plan, or a reply. It drafts every comment, label, close and new issue and posts only with the owner's approval. |
 | `skills/dev-handoff/`, `skills/dev-takeover/` | Moving unfinished work on a branch to another assistant, account, developer or machine, in either workflow. `dev-handoff/scripts/handoff.py` writes and checks the branch's note, lists and copies the files git ignores between checkouts, lists the hand-offs a machine can take over, and reports whether a checkout and its machine are ready to continue. It commits, pushes and deletes nothing. |
+| [gnd-application](skills/gnd-application/SKILL.md) | [Guide and example](https://vasiloglou.github.io/dev-tools/gnd-application.html). On request, turn an approved plan into a new application in an empty directory using a pinned GND revision. Generate the project and verify the model, conformance and public entry point. Each requirement gets replayable evidence. Unbound external lookups leave the plan incomplete. |
 | `skills/disk-cleanup/` | What coding agents leave on the disk, in either workflow: `scripts/disk_cleanup.py scan` reports git worktrees, scratch folders in the temp directory, session history, package caches and build output, each in a tier (safe, review, keep) with its evidence; `scan` reads and changes nothing. `remove` removes the rows the user names, each judged again first, by the tool that owns it. |
 | `skills/adopt-devtools/` | How an agent moves an existing project from its own process skills to these, without losing the project's rules. Read from this checkout; never copied into a project. |
 | `skills/move-from-gsd/` | How an agent moves a project planned with GSD to the phase workflow, keeping its phases, requirements, decisions and history. Read from this checkout; never copied into a project. |

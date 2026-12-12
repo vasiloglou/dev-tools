@@ -208,3 +208,7 @@ index_script = "scripts/components_index.py"
 [[sync]]
 source = "skills/review-panel"
 dest = ".claude/skills/review-panel"
+
+[[sync]]
+source = "skills/gnd-application"
+dest = ".claude/skills/gnd-application"

@@ -1,0 +1,13 @@
+{
+  "cwd": "generation",
+  "argv": [
+    "gnd",
+    "conformance",
+    "model.orm.yaml",
+    "service",
+    "--format",
+    "json"
+  ],
+  "exit": 0,
+  "expected": 0
+}

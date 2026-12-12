@@ -1,0 +1,12 @@
+{
+  "cwd": "control",
+  "argv": [
+    "python",
+    "-IS",
+    "evaluate.py",
+    "capabilities.json",
+    "extension.json"
+  ],
+  "exit": 1,
+  "expected": 1
+}

@@ -20,6 +20,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - acceptance tests by phase: phase.test_selection
 - activate phase: phase.state
 - added lines: phase.codex_gate
+- admission warning: components.ontology
 - adopt existing copies: sync.copies
 - advance phase: phase.state
 - after_apply: sync.copies
@@ -239,6 +240,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - one-line git answer (one_line): cleanup.scan
 - ontology snapshot: components.ontology
 - outside allowlist: phase.codex_gate
+- ownership mode: components.ontology
+- ownership warning: phase.state
 - package cache: cleanup.scan
 - parallel tracks: phase.coder_pool
 - parent commit: commits.check
@@ -446,7 +449,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-05. The builder ships the phase driver digest in both plugins for independent upgrade inspection.
+- reread: 2026-12-11. Both plugin skill registries now include the canonical gnd-application instructions. The builder emits each copy with its distribution-specific installation note.
 
 ### plugins.release
 - does: Release dvtm and dvtp: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
@@ -532,8 +535,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: Expose opt-in limit details and pinned query scope. Distinguish invalid invocation options and unresolved revisions from engine startup failure.
 
 ### components.ontology
-- does: Reconcile module facts with a tracked Git source census, verify reviewed responsibility and relationship evidence against pinned source bytes, and publish deterministic architecture snapshots with active, stale, withdrawn and historical mappings. Verify staged and committed review against an isolated Git view, bind changed mappings to review artifacts, and preserve rulings for exact Git renames and retain withdrawn mappings when later input omits them. Gate configured workflow starts on independently classified census coverage, committed ownership rulings and a current local receipt. Require an authorized independent reviewer and verify committed ownership rulings against the source and the exact zero-source census. Record a committed, time-limited owner grace policy in admission requests while ontology adoption is underway and check its expiry and committed policy at standalone confirmation.
-- verbs: architecture ontology, reconcile evidence, source census, ontology snapshot
+- does: Reconcile module facts with a tracked Git source census, verify reviewed responsibility and relationship evidence against pinned source bytes, and publish deterministic architecture snapshots with active, stale, withdrawn and historical mappings. Verify staged and committed review against an isolated Git view, bind changed mappings to review artifacts, and preserve rulings for exact Git renames and retain withdrawn mappings when later input omits them. Gate configured workflow starts on independently classified census coverage, committed ownership rulings and a current local receipt. Require an authorized independent reviewer and verify committed ownership rulings against the source and the exact zero-source census. Record a committed, time-limited owner grace policy in admission requests while ontology adoption is underway and check its expiry and committed policy at standalone confirmation. Apply required, advisory or disabled ownership modes to admission, bind deferred requests to the policy and revision, and publish only verified snapshots. Check managed exporter settings against the committed sync receipt and resolve parent segments after checking repository symlinks.
+- verbs: architecture ontology, reconcile evidence, source census, ontology snapshot, ownership mode, admission warning
 - status: experimental
 - modules: devtools/ontology_snapshot.py, skills/components/scripts/ontology_snapshot.py, skills/components/scripts/ontology_admission.py
 - uses: (none)
@@ -611,8 +614,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The phase workflow
 
 ### phase.state
-- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward.
-- verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
+- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry.
+- verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
 - status: canonical
 - modules: skills/phase/process-phase/scripts/phase_tool.py
 - uses: (none)
@@ -670,7 +673,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-05. The release builder now fingerprints the shared phase driver.
+- reread: 2026-12-11. The version bump rebuilds both distributions with gnd-application from the shared registry. The release command and build dependency stay the same.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

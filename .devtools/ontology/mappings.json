@@ -91,10 +91,10 @@
     ],
     "evidence": [
       {
-        "end": 77,
+        "end": 82,
         "path": ".github/workflows/gates.yml",
-        "sha256": "6115c471fabf15d08f72e722ed8ed5c2549ff473f86f89c625b1b98a1f852aa2",
-        "start": 72
+        "sha256": "e75fb0902ccb5f97ca503c5868b9febf397b16f35dec737817b0a62ba8a82661",
+        "start": 69
       },
       {
         "end": 24,
@@ -160,9 +160,9 @@
     "id": "commits.check",
     "relation": "owns",
     "responsibility": "commits.gate_verification",
-    "review_sha256": "10a83893d7a57b3a1b4773c0c6aff6e78666b4f632b19cd60779a8c8adfa1883",
+    "review_sha256": "802b323617e51d2cbc55b7a30b9293aa22e272da53b19a4455b7e683371a0ee9",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-commits.check-1"
+    "ruling": "pr-admission-refresh-commits.check"
   },
   {
     "assertion": "Install and inspect the commit gate, including reachability adoption and the local launchers.",
@@ -250,10 +250,10 @@
         "start": 1
       },
       {
-        "end": 102,
+        "end": 191,
         "path": "skills/components/scripts/ontology_admission.py",
-        "sha256": "752af301bc57de8b44b561b2182466772a0573fbb939aba798fd3ae99787073c",
-        "start": 96
+        "sha256": "fa1139ecff9f9e1cbc6ef11bff5631e8eaf667006e9f7787e6b6a6a0c2fcec15",
+        "start": 180
       },
       {
         "end": 137,
@@ -265,9 +265,9 @@
     "id": "components.ontology",
     "relation": "owns",
     "responsibility": "components.ontology_admission",
-    "review_sha256": "595fa4ee6d99295b9f2e2d615f7468bad6d04587ede98c3a42a20c444e38e6a1",
+    "review_sha256": "9656411df5748de4a7f402829e646588348d754ce4fb3ee3e0162149509c9f6f",
     "reviewer": "vasiloglou",
-    "ruling": "issue-129-refresh-components.ontology"
+    "ruling": "issue-126-repair-components.ontology"
   },
   {
     "assertion": "Extract Python reachability facts and explain possible paths and analysis limits.",
@@ -445,18 +445,18 @@
         "start": 1
       },
       {
-        "end": 3385,
+        "end": 3391,
         "path": "skills/phase/process-phase/scripts/phase_tool.py",
-        "sha256": "721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511",
-        "start": 3367
+        "sha256": "ae76710de234ac81a631ca4efe8113cf6ed1f8032dc36ddc57938c52ebba6e2a",
+        "start": 3373
       }
     ],
     "id": "phase.state",
     "relation": "owns",
     "responsibility": "phase.workflow_state",
-    "review_sha256": "2ecc2701357ac3f5891f7170ac447576f12afe267dc7853cf11ae7a10f20bc2b",
+    "review_sha256": "493b99a87ea21105e58c35554a5466ebab55fad94e1e71a8201948de8b4deb61",
     "reviewer": "vasiloglou",
-    "ruling": "issue-129-gap-wave-admission"
+    "ruling": "issue-126-refresh-phase.state"
   },
   {
     "assertion": "Select pytest cases for the requested or already completed phases.",
@@ -487,10 +487,10 @@
     ],
     "evidence": [
       {
-        "end": 272,
+        "end": 274,
         "path": "devtools/build_plugins.py",
-        "sha256": "ed896a1c27985fb06db97c0e707799d04b32961ef2ab47c3f34f5937b77fdf23",
-        "start": 265
+        "sha256": "38f5073e05b84af010f3c9997b2e706de41d962cf84d143ad9cfdee7994e9155",
+        "start": 267
       },
       {
         "end": 7,
@@ -508,9 +508,9 @@
     "id": "plugins.build",
     "relation": "owns",
     "responsibility": "plugins.artifact_generation",
-    "review_sha256": "5d72e18618181776298d84cfab9288bb4f2882159d520d8a00aff3f534d8b43f",
+    "review_sha256": "0c9265d64e6afb2b00900e585586577cdae7aa065a5e9df0efc081a3de417fd7",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-plugins.build-1"
+    "ruling": "gnd-application-skill-plugins.build"
   },
   {
     "assertion": "Bump the shipped plugin version and tag and publish a verified release.",

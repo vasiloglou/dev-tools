@@ -1,0 +1,36 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Required, advisory and disabled give distinct outcomes for an unclassified file while ordinary gates stay intact.",
+    "Both delivery paths can recover pending requests and safely re-enable enforcement."
+  ],
+  "created": "2026-12-11T23:57:34.797974+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/ownership-modes/notes/ownership-modes-plan.md",
+      "sha256": "91cd6c6591726b3aaf2d2d1c058568e4e224605f3683ff6c1cf41341514f6829"
+    },
+    {
+      "path": ".planning/milestones/ownership-modes/notes/phase-1-spec.md",
+      "sha256": "d5caa4bb68ad8f7ee3851ce445ea5e1671875bb4fb87bc012deb3f3f02b36832"
+    },
+    {
+      "path": "skills/components/scripts/ontology_admission.py",
+      "sha256": "752af301bc57de8b44b561b2182466772a0573fbb939aba798fd3ae99787073c"
+    },
+    {
+      "path": "tests/test_ontology_admission.py",
+      "sha256": "660fece81beb984743243bd63557e9735f24afa0741fc45b63aa6ff6e09aea71"
+    }
+  ],
+  "head": "HEAD",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Focus on whether the revised plan resolves the release sequencing, error classification, stale warning and test coverage issues. Report only remaining concrete blockers to implementability or contradictions in the proposed behavior. Keep this focused follow-up under 400 words. The wrapper offers md and json and calls start with both defer flags, then confirm after writing. The explicit lookup consumes a snapshot file. The actual project reader upgrade and live mode change are post-release.",
+  "subject": "plan",
+  "version": 1
+}

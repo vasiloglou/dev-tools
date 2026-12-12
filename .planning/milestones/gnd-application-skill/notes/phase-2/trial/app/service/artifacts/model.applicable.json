@@ -1,0 +1,26 @@
+{
+  "fact_types": [
+    {
+      "applicable": true,
+      "id": "enrolled",
+      "reason": null
+    },
+    {
+      "applicable": true,
+      "id": "entry",
+      "reason": null
+    },
+    {
+      "applicable": true,
+      "id": "rostered",
+      "reason": null
+    }
+  ],
+  "object_types": [
+    {
+      "id": "person",
+      "path": "direct",
+      "value_type": "person"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "base": "8ee16eb9216c290fd4abf1bb992bcc505b17d6cc",
+  "base_commit": "8ee16eb9216c290fd4abf1bb992bcc505b17d6cc",
+  "claims": [
+    "No silent ownership approval is produced when proceeding without complete evidence.",
+    "Existing valid admission and grace policies and ordinary gates retain their behavior."
+  ],
+  "created": "2026-12-12T00:15:21.001069+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/ownership-modes/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "281de40a5e0c3dda58dcba908c25201ebcb5e94b534693f1a2a46431c41cf18a"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "3c21d758b74e635307667acf9f18c1507eed215ed2c42e089c5b7812dd1568cd"
+    },
+    {
+      "path": ".devtools/ontology/mappings.json",
+      "sha256": "5a267019742ab42b6840d8897d567b13b3c2773fa6a32960c68641647be7632e"
+    },
+    {
+      "path": ".devtools/ontology/reviews/components.ontology.json",
+      "sha256": "c029c06e0a6fe17b9653594a936e1cf50ab4402f3d6b7f2dd13a242ab6152bda"
+    },
+    {
+      "path": ".devtools/ontology/reviews/phase.state.json",
+      "sha256": "493b99a87ea21105e58c35554a5466ebab55fad94e1e71a8201948de8b4deb61"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "53fb534b8f42ed9c017a914f809fbd8c14cf331a52081517a1d0373d9baa5ac6"
+    },
+    {
+      "path": "README.md",
+      "sha256": "22ce66719224dcf50d338183ec632d6404483f14f35f3f6024de7992d9044755"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "462383ac1c1174e713ad78130cb5538502299bda38a07f05089a4e3a08b4f0e5"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "fb229acdd212b93bf5eacba0e84cdcb4048b7be2405f146773c63ad8abb9162e"
+    },
+    {
+      "path": "docs/ontology.html",
+      "sha256": "41a4745db6b081e9bbaf43c151e935ff48dfaa66474ea8975df9cf847039319b"
+    },
+    {
+      "path": "skills/components/SKILL.md",
+      "sha256": "55e670618766313a0122fff59afde80bfc3ac6916da6216d9a14d5b90534b20a"
+    },
+    {
+      "path": "skills/components/scripts/ontology_admission.py",
+      "sha256": "32c583df83f97026d317f96fb3e282dd38d177c4235ed990dcc1ba94503cfa90"
+    },
+    {
+      "path": "skills/milestone/process-milestone/SKILL.md",
+      "sha256": "a7dc8c8f74b9b910a149b112038db7bec84c1f61863c770dd2ef3df3228634d4"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "f5ad56629caf462eb5b1a2bf0d027b393d35b20a69a7f4674e3836496362df32"
+    },
+    {
+      "path": "skills/milestone/start-milestone/SKILL.md",
+      "sha256": "faef25e66e6e6b7d9b2ffac6b804fc19dae467f587c7598246f767dc8598e398"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "5776962558618e536e593144cf8932006119ca330f8bbd65954fef0d755665c9"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "ae76710de234ac81a631ca4efe8113cf6ed1f8032dc36ddc57938c52ebba6e2a"
+    },
+    {
+      "path": "tests/test_ontology_admission.py",
+      "sha256": "36e8970ae5af02942e9acfbb2adfdfc4250584eaa4bb44eb87807b2e142e370d"
+    },
+    {
+      "path": ".planning/milestones/ownership-modes/notes/phase-1-spec.md",
+      "sha256": "70855978697a21f9d81978325359908962a8527ae6464077c008e7f806af831b"
+    },
+    {
+      "path": ".planning/milestones/ownership-modes/notes/phase-1-gate.md",
+      "sha256": "4509ef6c6233d676660a65c7ca7b3a68b6a32ad0a9917e0d163e22351588f64c"
+    }
+  ],
+  "head": "8ee16eb9216c290fd4abf1bb992bcc505b17d6cc",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does this authored diff for #126 implement the spec? Focus on mode validation, advisory versus infrastructure failures, compatibility, durable state, warning selection and regressions. Inspect the actual diff and tests, give concise reproducible findings and verdict under 600 words. The packet omits generated copies, generated index pages and replay evidence checked separately. No tools available. Evaluate statically and give concrete inputs for findings.",
+  "subject": "phase",
+  "version": 1
+}

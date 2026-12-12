@@ -1,0 +1,10 @@
+{
+  "cwd": "generation",
+  "argv": [
+    "gnd",
+    "validate",
+    "model.orm.yaml"
+  ],
+  "exit": 0,
+  "expected": 0
+}

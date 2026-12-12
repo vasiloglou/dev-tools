@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "run_sha256": "a6314c44149b8f34004d6203830929eccda9c7123a90e5d1e4261fcff6e36877",
+  "summary": "Five of six reviewers returned valid responses. Codex and GLM identified the same path for direct provider writes to bypass the selection output guard. Qwen separately examined the checker boundary. Kimi and GLM also identified verification-record, phase-allocation and input-test concerns. Gemini approved the repair. Claude returned no valid response.",
+  "agreed_concerns": [
+    {
+      "group_id": "descriptor-output",
+      "severity": "high",
+      "title": "Provider output can bypass the published-selection guard",
+      "summary": "Replacing the Python stdout object leaves descriptor 1 and inherited child-process output available. A rejected transition can still print a number to standard output.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "provider-fd-stdout"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-8f094979-c2"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "containment-guards-wrap-provider-call-only"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "gnd-p1-f5-removal-narrative"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "gnd-p1-size-unmeasured"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "glm-8f094979-c1"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "glm-8f094979-c3"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "rank": 1,
+      "fix_id": "isolate-selection-output",
+      "title": "Reserve selection stdout for verified acceptance",
+      "action": "Reproduce the raw descriptor leak against the reviewed commit and exercise accepted and rejected transitions after isolating the verification path.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "provider-fd-stdout"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-8f094979-c2"
+        }
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "provider-fd-stdout",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-8f094979-c2",
+          "evidence_index": 0
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "glm"
+      ]
+    }
+  ]
+}

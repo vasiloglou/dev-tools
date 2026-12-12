@@ -1,0 +1,19 @@
+{
+  "request": {
+    "id": "counterfactual",
+    "service": "roster",
+    "bindings": {
+      "person": "Ada"
+    },
+    "output": "Boolean"
+  },
+  "capability": {
+    "inputs": {
+      "person": "String"
+    },
+    "output": "Boolean"
+  },
+  "issues": [],
+  "unresolved": [],
+  "verdict": "supported"
+}

@@ -1,0 +1,16 @@
+{
+  "cwd": "app",
+  "argv": [
+    "python",
+    "-m",
+    "service.badge",
+    "--native",
+    "fixtures/native.json",
+    "--person",
+    "Ada",
+    "--roster",
+    "fixtures/active.json"
+  ],
+  "exit": 1,
+  "expected": 1
+}

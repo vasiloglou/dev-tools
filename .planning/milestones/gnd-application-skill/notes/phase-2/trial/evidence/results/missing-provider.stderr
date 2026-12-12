@@ -1,0 +1,1 @@
+{"lookups": [{"fact_type": "rostered", "bindings": {"person": "Ada"}, "role_types": {"person": "person"}}], "transition_report": null, "status": "unavailable", "diagnostic": "missing_provider", "detail": "missing_provider"}

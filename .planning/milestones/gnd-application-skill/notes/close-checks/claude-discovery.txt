@@ -1,0 +1,6 @@
+dvtm process exit 0
+response success
+gnd commands [{'name': 'dvtm:gnd-application', 'description': '(dvtm) Use on explicit request to build and verify a new GND application from an approved plan in an empty destination with a pinned GND revision.', 'argumentHint': '', 'aliases': ['gnd-application']}]
+dvtp process exit 0
+response success
+gnd commands [{'name': 'dvtp:gnd-application', 'description': '(dvtp) Use on explicit request to build and verify a new GND application from an approved plan in an empty destination with a pinned GND revision.', 'argumentHint': '', 'aliases': ['gnd-application']}]

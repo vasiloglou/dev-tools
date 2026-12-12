@@ -1,0 +1,23 @@
+=== Header ===
+Derived mechanically from the ORM model by `gnd extract` (R-08").
+Constraint-blind by specification: object types, reference schemes,
+fact-type readings and primitive shapes only — no constraint
+sentences, no modality, no provenance. Hand-authoring this file is
+banned; regenerate it with `gnd extract MODEL --out DIR`.
+
+=== Object Types ===
+Person is a value of type String.
+
+=== Fact Types ===
+Person is enrolled
+  - person: Person (String)
+
+Person is on the current shift roster
+  - person: Person (String)
+
+Person has a recorded entry
+  - person: Person (String)
+
+=== Operations ===
+Record an entry for Person
+  - person: Person (String)

@@ -1,0 +1,28 @@
+version: 2
+model_id: urn:example:prime
+object_types:
+  - {id: number, name: Number, kind: value, primitive: Integer}
+fact_types:
+  - id: is_prime
+    reading: "{Number} is prime"
+    roles: [{object_type: number, role_name: number}]
+  - id: selected
+    reading: "{Number} is selected"
+    roles: [{object_type: number, role_name: number}]
+operations:
+  - id: select
+    reading: "Select {Number}"
+    parameters: [{name: number, object_type: number}]
+    preconditions:
+      - id: prime_only
+        require: [{fact_type: is_prime, bind: {number: "$number"}}]
+        modality: alethic
+        source: explicit
+        status: confirmed
+        provenance: {user_quote: "Only a prime number may be selected."}
+    effects:
+      - assert: {fact_type: selected, bind: {number: "$number"}}
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {user_quote: "Select the requested prime."}

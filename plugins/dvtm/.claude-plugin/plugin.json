@@ -1,6 +1,6 @@
 {
   "name": "dvtm",
-  "version": "0.1.95",
+  "version": "0.1.94",
   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
   "author": {
     "name": "vasiloglou",
