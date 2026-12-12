@@ -111,6 +111,8 @@ def roadmap_facts(root, planning, read=bounded_file):
             raw = state.get("registered_branches", "")
             try:
                 branches, end = json.JSONDecoder(object_pairs_hook=unique_object).raw_decode(raw)
+                if isinstance(branches, str):
+                    branches = json.loads(branches, object_pairs_hook=unique_object)
             except ValueError:
                 return UNKNOWN
             if not isinstance(branches, dict) or not re.fullmatch(r"\s*(?:#.*)?", raw[end:]):

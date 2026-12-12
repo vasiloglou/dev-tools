@@ -404,3 +404,15 @@ def test_pr135_codex_denial_signal(monkeypatch, tmp_path):
                "entries": [{"kind": kind, "text": "dev-tools: pending"}]}
         row = {"method": "hook/completed", "params": {"run": run}}
         assert native_events("codex", [row], tmp_path, Path(TARGET))[0]["guard_denial"] == expected
+
+
+def test_pr135_double_quoted_branches(project, install):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    roadmap_gate(project, False)
+    state = project / PLANNING / "STATE.md"
+    quoted = json.dumps(json.dumps({"01": ["other"]}))
+    state.write_text(state.read_text().replace("current_phase:", f"registered_branches: {quoted}\ncurrent_phase:"))
+    commit(project, "register secondary")
+    git(project, "switch", "-qc", "other")
+    decision(guard(project, "codex"), "approval")

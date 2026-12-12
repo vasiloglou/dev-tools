@@ -288,21 +288,30 @@ def original(path):
 
 
 def instruction_lines(content):
-    """Yield byte offsets and content for ordinary Markdown lines."""
+    """Yield original offsets, lines and block starts outside Markdown code."""
     fence = None
     offset = 0
-    indents = [0]
+    # Each container is a list content indentation or a blockquote marker.
+    containers = []
     paragraph = False
+    quote = re.compile(rb" {0,3}> ?")
+    bullet = re.compile(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)]) (?: {0,3}(?=\S))?")
     for line in content.splitlines(keepends=True):
-        ordinary = re.sub(rb"^(?: {0,3}>[ \t]?)+", b"", line)
+        ordinary = line.expandtabs(4)
         if ordinary.strip():
-            while indents[-1] and not ordinary.startswith(b" " * indents[-1]):
-                indents.pop()
-            ordinary = ordinary[indents[-1]:]
+            for depth, width in enumerate(containers):
+                if width is None and (prefix := quote.match(ordinary)):
+                    ordinary = ordinary[prefix.end():]
+                elif width and ordinary.startswith(b" " * width):
+                    ordinary = ordinary[width:]
+                else:
+                    del containers[depth:]
+                    paragraph = False
+                    break
             if fence is None:
-                while item := re.match(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)]) {1,4}(?=\S)", ordinary):
-                    indents.append(indents[-1] + item.end())
-                    ordinary = ordinary[item.end():]
+                while prefix := quote.match(ordinary) or bullet.match(ordinary):
+                    containers.append(None if prefix.re is quote else prefix.end())
+                    ordinary = ordinary[prefix.end():]
                     paragraph = False
         marker = re.match(rb" {0,3}(`{3,}|~{3,})([^\r\n]*)", ordinary)
         if fence is None and marker and not (marker[1].startswith(b"`") and b"`" in marker[2]):
@@ -312,8 +321,10 @@ def instruction_lines(content):
             if marker and marker[1][:1] == fence[:1] and len(marker[1]) >= len(fence) and not marker[2].strip():
                 fence = None
         elif paragraph or not ordinary.startswith((b"    ", b"\t")):
-            paragraph = bool(ordinary.strip())
-            yield offset, line
+            heading = re.match(rb" {0,3}#{1,6}(?:\s|$)", ordinary)
+            boundary = not ordinary.strip() or heading or re.fullmatch(rb" {0,3}(?:=+|-+)\s*", ordinary)
+            yield offset, line, not paragraph or bool(boundary)
+            paragraph = not boundary
         offset += len(line)
     if fence is not None:
         raise Conflict("close the Markdown code fence before applying routing guidance")
@@ -321,7 +332,7 @@ def instruction_lines(content):
 
 def section_offsets(agents):
     boundaries = []
-    for offset, line in instruction_lines(agents):
+    for offset, line, _ in instruction_lines(agents):
         label = line.strip()
         if label.startswith((b"<!-- dev-tools workflow routing", b"<!-- /dev-tools workflow routing")):
             if label not in (BEGIN, END):
@@ -337,12 +348,10 @@ def section_offsets(agents):
 def claude_imports(content):
     # A code span may continue on a following line within the same paragraph.
     visible_lines = bytearray()
-    end = 0
-    for offset, raw in instruction_lines(content):
-        if offset != end:
+    for _, raw, block_start in instruction_lines(content):
+        if block_start:
             visible_lines.extend(b"\n\n")
         visible_lines.extend(raw)
-        end = offset + len(raw)
     for line in re.split(rb"\r?\n[ \t]*\r?\n", bytes(visible_lines)):
         # Pair maximal runs of equal length. Shorter runs are code content.
         spans = list(re.finditer(rb"`+", line))
@@ -409,7 +418,7 @@ def render_guidance(root, config, routes, agents, claude):
     begin, end = section or (len(agents), len(agents))
     outside = agents[:begin] + agents[end:]
     if workflow == "phase" and any(
-        TRIAL.encode() in b" ".join(b" ".join(line for _, line in instruction_lines(doc)).split())
+        TRIAL.encode() in b" ".join(b" ".join(line for _, line, _ in instruction_lines(doc)).split())
         for doc in (outside, claude)
     ):
         block = block.replace((TRIAL + "\n").encode(), b"")

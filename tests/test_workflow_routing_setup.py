@@ -863,3 +863,21 @@ def test_pr135_duplicate_settings(project, install):
     path = project / SETTINGS
     path.write_text('{"workflow": "phase", ' + path.read_text()[1:])
     assert setup(project, "apply", *args).returncode != 0
+
+
+@pytest.mark.parametrize("content,active", [
+    ("- Note `one\n  - @AGENTS.md\n- Note `two\n", True),
+    ("> First `a\n>\n> @AGENTS.md\n>\n> Second `b\n", True),
+    ("# Example\n    @AGENTS.md\n", False),
+    ("-\tShared rules:\n\n    @AGENTS.md\n", True),
+    ("10. Outer\n    > ```md\n    > @AGENTS.md\n    > ```\n", False),
+    ("10. Outer\n    > ~~~md\n    > @AGENTS.md\n    > ~~~\n", False),
+    ("# Title `note\n@AGENTS.md\n## Heading `again\n", True),
+])
+def test_pr135_markdown_boundaries(project, install, content, active):
+    args, _ = install("phase", "plugin", "sync")
+    write(project, "CLAUDE.md", content)
+    for _ in range(2):
+        check_exit(setup(project, "apply", *args), 0)
+        actual = (project / "CLAUDE.md").read_text()
+        assert actual == (content if active else content + "\n@AGENTS.md\n")
