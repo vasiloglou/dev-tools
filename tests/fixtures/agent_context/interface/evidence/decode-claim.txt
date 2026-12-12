@@ -1,0 +1,1 @@
+14:12 UTC. The staging dashboard reports archived-envelope PASS for AD-612. The dashboard tile did not identify the capture and disagrees with the input-bound decoder log.

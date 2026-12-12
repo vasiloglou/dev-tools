@@ -1,0 +1,5 @@
+# Phase 1 owner gate · 2026-12-11
+
+Delegated approval (auto=true) under the owner's agent-context-selection invocation and the measured Codex and local commit authorization in auto-intake.md. Approve notes/phase-1-spec.md SHA-256 a7ac2369361f2d14cfb0d9e7ba9c19e8885bedd6a792eba98529219f89fab6f6, §§3–11 and D1–D3. Test-only surface, no compatibility or public behavior change. Prose with exact cases, no separate spec review. Gemini 4 Neon independent diff review at high effort within three completed rounds. No extra spend, live trials or publication.
+
+The sweep checked that backward references can form both status chains, history IDs and current mappings are separate, and the external key survives any candidate edit. An absent reference has its own diagnostic even for legitimately omitted status. Malformed paths are checked at load time and missing objects at score time. A combined mutation tests ordering. All six receipts preceded the test file. Admission, readiness and reach begin exited 0. Their outputs are under notes/phase-1/.

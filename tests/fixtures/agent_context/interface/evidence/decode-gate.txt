@@ -1,0 +1,1 @@
+Replay AD-612 archived-envelope check exited 1 for capture AC-17 with schema-v2 evidence SHA-256 65a2ba05f4d0bd8d1caee828dc6dcc2ea881d867bdd6f8945ca3524d533e3b9e. The decoder returned missing schema_version before cursor parsing.

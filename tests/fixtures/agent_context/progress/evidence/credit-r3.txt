@@ -1,0 +1,1 @@
+Credit import r3 reads credit_id and original_invoice_id. Credit amounts are signed cents and stay in a separate reconciliation report until joined back to the invoice ledger.

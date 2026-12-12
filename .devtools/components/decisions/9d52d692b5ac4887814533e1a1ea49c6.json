@@ -1,0 +1,18 @@
+{
+  "action": "adapt",
+  "reason": "Adapt handoff.notes in place, reusing the checked takeover inventory and redaction. The review packet and reachability helpers have no hand-off policy. Score through the existing C1 controls.",
+  "files": [
+    "skills/dev-handoff/scripts/handoff.py",
+    "tests/test_agent_context.py"
+  ],
+  "receipts": [
+    "cb280e68ccde47dc867eb067cfae58b3",
+    "d9c1c83ca19c499d80036c1cff5419a4",
+    "1d750023a2c4494c8432926e00dc0358",
+    "c19dd26953ba489dbb6ad8ad8d364e73",
+    "9439002806424d29b39d662c457d4635",
+    "5cd2e349060c414986dfab8baee0f7b9"
+  ],
+  "version": 1,
+  "id": "9d52d692b5ac4887814533e1a1ea49c6"
+}

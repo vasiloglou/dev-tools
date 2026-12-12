@@ -1,0 +1,1 @@
+Account for every input row and compare accepted plus rejected gross cents with the frozen ledger by currency. Keep the credit subtotal separate until CR-078 finishes its invoice join.

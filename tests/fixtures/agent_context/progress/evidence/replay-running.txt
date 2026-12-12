@@ -1,0 +1,1 @@
+09:13 UTC. INV-204 acquired its replay lease after the index rebuild finished. It processed 1,240 of 4,800 invoice rows. The counter includes accepted and quarantined rows and the reconciliation report is still being written.

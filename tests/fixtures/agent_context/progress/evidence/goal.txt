@@ -1,0 +1,1 @@
+Rehearse the January invoice import against the frozen January QA ledger. Hand off a row-by-row reconciliation of imported totals, rejected amounts and quarantined rows before requesting any write-enabled run.

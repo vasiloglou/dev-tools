@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T23:01:22.775698+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md",
+      "sha256": "d4d981ae30ac95fc7f2440a7aceca5a1137f2dfd5ae3e04a8f5ca211ec554c3e"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-1-spec.md",
+      "sha256": "4e98e40577f6dd388cdadb8c85f1beffeb5b6114cdd01ed9b30056f255366c29"
+    }
+  ],
+  "head": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the milestone and first phase be implemented and evaluated as written under the project rules? Report concrete consequential findings with locations and reproductions, or READY when none remain.",
+  "subject": "plan",
+  "version": 1
+}

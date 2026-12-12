@@ -1,0 +1,3793 @@
+diff --git a/.devtools/components/decisions/826d2e74d73e47e2b5a9684530764b8e.json b/.devtools/components/decisions/826d2e74d73e47e2b5a9684530764b8e.json
+new file mode 100644
+index 00000000..dbab9eb4
+--- /dev/null
++++ b/.devtools/components/decisions/826d2e74d73e47e2b5a9684530764b8e.json
+@@ -0,0 +1,17 @@
++{
++  "action": "adapt",
++  "reason": "Reuse handoff.notes through the ordinary pinned takeover CLI, adapt C1 scoring and test_handoff fixtures. Reuse Codex native accounting and the agy stream protocol in isolated experimental clients. No existing index entry runs the paired recovery comparison.",
++  "files": [
++    "tests/agent_context_trial.py",
++    "tests/test_agent_context_trial.py"
++  ],
++  "receipts": [
++    "e019144f49de4f05a937473dd740a5f5",
++    "44be065fb9b44def9798d03accc64f88",
++    "0d5454bfcea1483b96f21c7d74c8a6ba",
++    "f898707e3fb6490bafc4ea179e4ac9a6",
++    "2580c0386b03445299cf734ab4f320cb"
++  ],
++  "version": 1,
++  "id": "826d2e74d73e47e2b5a9684530764b8e"
++}
+diff --git a/.devtools/components/receipts/0d5454bfcea1483b96f21c7d74c8a6ba.json b/.devtools/components/receipts/0d5454bfcea1483b96f21c7d74c8a6ba.json
+new file mode 100644
+index 00000000..7c7e9ccc
+--- /dev/null
++++ b/.devtools/components/receipts/0d5454bfcea1483b96f21c7d74c8a6ba.json
+@@ -0,0 +1,60 @@
++{
++  "query": "paired trial",
++  "time": "2026-12-12T00:32:08.984536+00:00",
++  "head": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.diff_entries",
++        "skills.phase.process-phase.scripts.phase_tool.trial_home",
++        "skills.phase.process-phase.scripts.phase_tool.read_trials",
++        "skills.phase.process-phase.scripts.phase_tool.trial_registration",
++        "skills.phase.process-phase.scripts.phase_tool.trial_gnd"
++      ]
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.rule_check"
++    }
++  ],
++  "version": 1,
++  "id": "0d5454bfcea1483b96f21c7d74c8a6ba"
++}
+diff --git a/.devtools/components/receipts/2580c0386b03445299cf734ab4f320cb.json b/.devtools/components/receipts/2580c0386b03445299cf734ab4f320cb.json
+new file mode 100644
+index 00000000..8a2db9ee
+--- /dev/null
++++ b/.devtools/components/receipts/2580c0386b03445299cf734ab4f320cb.json
+@@ -0,0 +1,60 @@
++{
++  "query": "takeover inventory",
++  "time": "2026-12-12T00:32:09.439652+00:00",
++  "head": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    },
++    {
++      "kind": "module",
++      "id": "skills/dev-handoff/scripts/handoff.py",
++      "symbols": [
++        "skills.dev-handoff.scripts.handoff._takeover_report",
++        "skills.dev-handoff.scripts.handoff.snapshot",
++        "skills.dev-handoff.scripts.handoff.ignored_inventory",
++        "skills.dev-handoff.scripts.handoff._remote_inventory",
++        "skills.dev-handoff.scripts.handoff._one_line"
++      ]
++    },
++    {
++      "kind": "component",
++      "id": "phase.state"
++    }
++  ],
++  "version": 1,
++  "id": "2580c0386b03445299cf734ab4f320cb"
++}
+diff --git a/.devtools/components/receipts/44be065fb9b44def9798d03accc64f88.json b/.devtools/components/receipts/44be065fb9b44def9798d03accc64f88.json
+new file mode 100644
+index 00000000..511e0c41
+--- /dev/null
++++ b/.devtools/components/receipts/44be065fb9b44def9798d03accc64f88.json
+@@ -0,0 +1,58 @@
++{
++  "query": "token usage",
++  "time": "2026-12-12T00:32:08.727034+00:00",
++  "head": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "coders.capture"
++    },
++    {
++      "kind": "component",
++      "id": "coders.usage"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/sync.py",
++      "symbols": [
++        "devtools.sync.fill_tokens",
++        "devtools.sync.shared",
++        "devtools.sync.token_values"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "44be065fb9b44def9798d03accc64f88"
++}
+diff --git a/.devtools/components/receipts/e019144f49de4f05a937473dd740a5f5.json b/.devtools/components/receipts/e019144f49de4f05a937473dd740a5f5.json
+new file mode 100644
+index 00000000..635797fa
+--- /dev/null
++++ b/.devtools/components/receipts/e019144f49de4f05a937473dd740a5f5.json
+@@ -0,0 +1,60 @@
++{
++  "query": "hand-off context",
++  "time": "2026-12-12T00:32:08.493830+00:00",
++  "head": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    },
++    {
++      "kind": "module",
++      "id": "skills/dev-handoff/scripts/handoff.py",
++      "symbols": [
++        "skills.dev-handoff.scripts.handoff.available",
++        "skills.dev-handoff.scripts.handoff._ContextError",
++        "skills.dev-handoff.scripts.handoff._context_file",
++        "skills.dev-handoff.scripts.handoff._context_object",
++        "skills.dev-handoff.scripts.handoff._context_source"
++      ]
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.rule_check"
++    }
++  ],
++  "version": 1,
++  "id": "e019144f49de4f05a937473dd740a5f5"
++}
+diff --git a/.devtools/components/receipts/f898707e3fb6490bafc4ea179e4ac9a6.json b/.devtools/components/receipts/f898707e3fb6490bafc4ea179e4ac9a6.json
+new file mode 100644
+index 00000000..9a616bda
+--- /dev/null
++++ b/.devtools/components/receipts/f898707e3fb6490bafc4ea179e4ac9a6.json
+@@ -0,0 +1,59 @@
++{
++  "query": "usage capture",
++  "time": "2026-12-12T00:32:09.212169+00:00",
++  "head": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "coders.capture"
++    },
++    {
++      "kind": "component",
++      "id": "coders.usage"
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_accounting.py",
++      "symbols": [
++        "skills.coders.scripts.usage_accounting.counter",
++        "skills.coders.scripts.usage_accounting.read_capture_state",
++        "skills.coders.scripts.usage_accounting.resolve_capture_bindings",
++        "skills.coders.scripts.usage_accounting.merge_capture"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "f898707e3fb6490bafc4ea179e4ac9a6"
++}
+diff --git a/.planning/milestones/agent-context-selection/004-plan.md b/.planning/milestones/agent-context-selection/004-plan.md
+new file mode 100644
+index 00000000..4240f061
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/004-plan.md
+@@ -0,0 +1,47 @@
++---
++milestone: agent-context-selection
++station: plan
++skill: dvtm:process-milestone
++scope: plan
++date: 2026-12-11
++gate:
++  command: "ruling: delegated (auto=true) amended .planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md sha256 7377e1ab3a6ee347915c73d85979549f1b378edc5914571532226e40acb8ce4b"
++  exit: "n/a -- ruling"
++evidence:
++  - path: .planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md
++    sha256: 7377e1ab3a6ee347915c73d85979549f1b378edc5914571532226e40acb8ce4b
++  - path: .planning/milestones/agent-context-selection/notes/history/plan-before-neon.md
++    sha256: 89ca6f03bda9be0832c5ddc3970eb8441ed53292c702794e45dd34a6c1839e3d
++  - path: .planning/milestones/agent-context-selection/notes/auto-intake.md
++    sha256: c1cd03db161d8e80b24c50fe2f9fd33e4e87e006b11da3106d13f98e9975210e
++  - path: .planning/milestones/agent-context-selection/notes/phase-3/amendment.md
++    sha256: 304fecda63febbc3018d067c900818e04215a10d80f9f23e5dfbb94935bb52c5
++  - path: .planning/milestones/agent-context-selection/notes/phase-3-spec.md
++    sha256: 37a92e606d5cf8ba953d2aba8000f94fee4046ab27995022fe014f1156b74d0a
++  - path: .planning/milestones/agent-context-selection/notes/phase-3-gate.md
++    sha256: 3522e386c3a9386ef82d69f7f0716c0c5dcfa25155716ec84caf0edf8c72b9b8
++  - path: .planning/milestones/agent-context-selection/notes/phase-3/admission.json
++    sha256: bd8b973673d07f74df08c6e12a6ae2d4f2f03366a814852bf7858043176b37ee
++  - path: .planning/milestones/agent-context-selection/notes/phase-3/preflight.md
++    sha256: 64246201447341f650da51052b6dad341dc77b039c4f1087794bc6ab9b8f6cc1
++  - path: .planning/milestones/agent-context-selection/001-plan.md
++    sha256: 4e19b53adfc4c6cc787ff384f72ae0e71323b916a957c35fe2f48efb790376f2
++---
++
++# Use Neon for the second client
++
++## Gate output (verbatim)
++
++> 2026-12-11 · Owner direction in this chat — “approve and use neon insted of Claude”
++
++> ruling: delegated (auto=true) amended .planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md sha256 7377e1ab3a6ee347915c73d85979549f1b378edc5914571532226e40acb8ce4b
++
++Under the original auto=true invocation and the owner's explicit substitution, replace Claude Code in §§4 and 9 with Gemini 4 Neon through Antigravity CLI. Keep the same order, the two directions, all twelve positions, the original thresholds and $0 extra spend. Use ordinary native steering under R3. The trial measures recovery by live receivers using identical prepared producer material per pair. The C2 corpus stays frozen.
++
++## Review and boundary
++
++The previous wording survives in notes/history/plan-before-neon.md. Record 001-plan.md identifies the three completed review rounds, final repairs and the delegated ruling. There was no separate plan review of this owner substitution. The plan review budget was exhausted and the change affects the external client assumption, so recheck the two client bindings, both directions and their counters before relying on C3. No claim of Claude compatibility, live savings, publication or closure.
++
++## Open questions
++
++C3 must verify both directions with the new clients, preserve all attempts and apply §9. Independent phase review and close review remain separate.
+diff --git a/.planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md b/.planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md
+index f466d5f1..dab7e9d7 100644
+--- a/.planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md
++++ b/.planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md
+@@ -1,9 +1,11 @@
+ # Select working context for agent hand-offs
+ 
+-Execution draft · 2026-12-11 · 3 phases · auto=true. The [intake](auto-intake.md) supersedes the draft approval mode. The [planning draft](history/agent-context-selection-plan.md) is retained verbatim. The [pre-repair plan](history/plan-r3.md) preserves the 2026-12-11 review input. The [last reviewed wording](history/plan-r4.md) precedes the 2026-12-11 plan-r4 repairs to §§4 and 9. The numbered plan record governs approval. Each phase has a separate spec gate.
++Amended plan · 2026-12-11 · 3 phases · auto=true. The [intake](auto-intake.md) supersedes the draft approval mode. The [planning draft](history/agent-context-selection-plan.md) is retained verbatim. The [pre-repair plan](history/plan-r3.md) preserves the 2026-12-11 review input. The [last reviewed wording](history/plan-r4.md) precedes the 2026-12-11 plan-r4 repairs to §§4 and 9. The numbered plan record governs approval. Each phase has a separate spec gate.
+ 
+ Reduce total hand-off cost while a fresh worker can still recover every decision and act on the correct revision. Completion requires every criterion in §4, a conclusive measurement and the adoption decision in §9, compatibility evidence and a reviewed close record. A negative result can close the experiment.
+ 
++The owner changed the second client before dispatch on 2026-12-11. See the [amendment](phase-3/amendment.md), [previous plan](history/plan-before-neon.md) and [ruling](../004-plan.md). The trial uses deterministic producer snapshots and live receiving sessions. The comparison covers receiver recovery.
++
+ ## 0. Binding design rules
+ 
+ A. Authority stays with the owner and driver. Reviewers receive only the authorized frozen packet.
+@@ -46,7 +48,7 @@ Construct a bounded view from verified hand-off data and cited evidence. Coalesc
+ 
+ ### Phase 3 · C3 · Compare recovery and total cost
+ 
+-Run the matched comparison below with routing fixed. Count retrievals and repeated work. Prepare the supported opt-in mode locally only after a positive decision. Otherwise remove the experimental path and document the outcome under §9. Account for all 12 runs. Verify resumption in both directions between Codex and Claude Code and apply §9.
++Run the matched comparison below with routing fixed. Count retrievals and repeated work. Prepare the supported opt-in mode locally only after a positive decision. Otherwise remove the experimental path and document the outcome under §9. Account for all 12 runs. Verify resumption in both directions between Codex and Gemini 4 Neon through Antigravity CLI and apply §9.
+ 
+ ## 5. Documentation and compatibility
+ 
+@@ -68,9 +70,9 @@ Use released dvtm 0.1.91 with the owner-selected Gemini model binding described
+ 
+ - **C1** Run the focused pytest command in the spec. Detect every single omission, stale replacement and missing reference. Repeated informational status can disappear safely.
+ - **C2** Extend the phase 1 tests through the normal pilot entry point, covering the §6 failure paths. The view is deterministic. Legacy notes, invalid references and excess mandatory content recover through the full checked hand-off or stop on invalid source.
+-- **C3** At C2 completion, after verification and review, record digests for the two C1 histories and route-independent C2 rendering cases. At the C3 spec gate, after R3, bind those same histories and cases to the actual route, clients, integrated checks and expected results by digest. An incompatible route blocks launch pending a recorded amendment and re-verification of affected cases. Fix the exact invocation in the phase spec before execution. Account for all 12 runs. Verify resumption in both directions between Codex and Claude Code and apply §9.
++- **C3** At C2 completion, after verification and review, record digests for the two C1 histories and route-independent C2 rendering cases. At the C3 spec gate, after R3, bind those same histories and cases to the actual route, clients, integrated checks and expected results by digest. An incompatible route blocks launch pending a recorded amendment and re-verification of affected cases. Fix the exact invocation in the phase spec before execution. Account for all 12 runs. Verify resumption in both directions between Codex and Gemini 4 Neon through Antigravity CLI and apply §9.
+ 
+-Two histories (repeated status and a superseded interface with an unresolved failure) × two views (full and selected) × three repeats. Pair by history and repeat. Use Codex to Claude Code on repeats 1 and 2 of the first history and repeat 1 of the second. Reverse direction for the other pairs. Keep the same producer snapshot and receiver configuration within each pair. Use the synthetic C1 histories with realistic hand-off entries, no padding or replicated filler. Use three consecutive progress updates in one stream in the first and two in the second, with the last superseding earlier updates through explicit links. Document their byte counts before seeing trial results. Keep the superseded interface and unresolved failure in full. Limit inference to these workloads. A full fallback stays in its assigned arm. Fix the route, assignment and restart point. Compare total observed input plus output tokens including retrieval and retries, recovery time, unresolved items recalled, actual revision used and integrated tests. Advance only if every required item is recovered, every result uses the right revision, all correctness checks hold, median paired token savings across all six pairs reach 15%, neither history has negative median token savings, and median recovery time grows at most 10% per fixture. Report both orders and both directions. Three repeats do not balance order exactly within a fixture or direction. Do not claim separate causal effects for those subgroups. Otherwise retain full context.
++Two histories (repeated status and a superseded interface with an unresolved failure) × two views (full and selected) × three repeats. Pair by history and repeat. Use Codex to Gemini 4 Neon through Antigravity CLI on repeats 1 and 2 of the first history and repeat 1 of the second. Reverse direction for the other pairs. Keep the same producer snapshot and receiver configuration within each pair. Use the synthetic C1 histories with realistic hand-off entries, no padding or replicated filler. Use three consecutive progress updates in one stream in the first and two in the second, with the last superseding earlier updates through explicit links. Document their byte counts before seeing trial results. Keep the superseded interface and unresolved failure in full. Limit inference to these workloads. A full fallback stays in its assigned arm. Fix the route, assignment and restart point. Compare total observed input plus output tokens including retrieval and retries, recovery time, unresolved items recalled, actual revision used and integrated tests. Advance only if every required item is recovered, every result uses the right revision, all correctness checks hold, median paired token savings across all six pairs reach 15%, neither history has negative median token savings, and median recovery time grows at most 10% per fixture. Report both orders and both directions. Three repeats do not balance order exactly within a fixture or direction. Do not claim separate causal effects for those subgroups. Otherwise retain full context.
+ 
+ Number the six pairs in history order then repeat order. Run full first for odd pairs and selected first for even pairs. Start recovery timing at dispatch and stop at the first independently verified correct integrated result, charging all lookup, validation and redo time. Count observed model input (including cached input once) plus output from dispatch through that result, including retries, tools that invoke models and retrieval turns. Charge view preparation to the corresponding arm, with identical producer work outside the restart window. Require complete, non-overlapping counters from each client before using its totals. Calculate each pair’s savings as 100 × (full − selected) / full for tokens and growth as 100 × (selected − full) / full for time, taking the midpoint of the two central values for even samples. Before launch freeze the same elapsed time, turn and token limits per arm within the authorized total. Stop at the first verified success, terminal failure, or first limit reached. Charge from dispatch through termination including unsuccessful work, with no replacement runs. Record correctness at termination against the frozen key and tests. Report any selected-arm failure as a reason to reject adoption. Report a failed full arm as an invalid baseline. Never compute ratios for a failed pair. Missing measurements, invalid baselines and missing runs make the numerical comparison inconclusive even when a known failure independently rules out adoption. An absent routing decision, a missing slot or an unlaunched trial leaves C3 pending. Resume only unattempted slots under existing conditions and authority. Keep full history by default. With all twelve slots attempted, a verified selected-arm correctness failure conclusively rejects adoption even if costs are incomplete. Otherwise an inconclusive comparison removes the pilot and leaves C3 pending for a separately ruled follow-up. Record the limitation without claiming a measured loss. A fully measured threshold miss rejects adoption. Only conclusive outcomes with all twelve slots attempted and the required bidirectional compatibility evidence can close. Pin clients, model settings, workload, isolation, tools, prompts except treatment, and test inputs. Use positive baseline denominators. Record failures against the original denominator. Require exit 0 for focused tests, generated plugin and strict index checks when applicable. Re-run affected checks after any relevant input changes. Exercise the decision logic with synthetic threshold, failure and missing-data controls before launch. These controls establish no savings. Live run authorization and cost cap must precede launch.
+ 
+diff --git a/.planning/milestones/agent-context-selection/notes/auto-intake.md b/.planning/milestones/agent-context-selection/notes/auto-intake.md
+index 6da7ebe0..1f4b6a04 100644
+--- a/.planning/milestones/agent-context-selection/notes/auto-intake.md
++++ b/.planning/milestones/agent-context-selection/notes/auto-intake.md
+@@ -36,3 +36,7 @@ The frozen manifest at notes/trial/trial-inputs.json matches 7e293ced (SHA-256 6
+ | 4 | interface | 1 | Codex → Claude Code | selected | full |
+ | 5 | interface | 2 | Claude Code → Codex | full | selected |
+ | 6 | interface | 3 | Claude Code → Codex | selected | full |
++
++## 2026-12-11 · Owner ruling and client substitution
++
++The owner answered “approve and use neon insted of Claude” to the hand-off evidence request and Claude quota report. The 117627ad handoff.notes evidence refresh is committed at bbf6f43a. The admission request previously pending on that digest resumed with the same ID. Gemini 4 Neon through Antigravity CLI replaces Claude Code in every C3 producer and receiver position in the table above. The same existing subscriptions, $0 extra spend, twelve slots and #112 hold apply. No Claude call or credit fallback. Independent review uses a separate fresh Neon high session with only the frozen review packet.
+diff --git a/.planning/milestones/agent-context-selection/notes/history/plan-before-neon.md b/.planning/milestones/agent-context-selection/notes/history/plan-before-neon.md
+new file mode 100644
+index 00000000..f466d5f1
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/history/plan-before-neon.md
+@@ -0,0 +1,79 @@
++# Select working context for agent hand-offs
++
++Execution draft · 2026-12-11 · 3 phases · auto=true. The [intake](auto-intake.md) supersedes the draft approval mode. The [planning draft](history/agent-context-selection-plan.md) is retained verbatim. The [pre-repair plan](history/plan-r3.md) preserves the 2026-12-11 review input. The [last reviewed wording](history/plan-r4.md) precedes the 2026-12-11 plan-r4 repairs to §§4 and 9. The numbered plan record governs approval. Each phase has a separate spec gate.
++
++Reduce total hand-off cost while a fresh worker can still recover every decision and act on the correct revision. Completion requires every criterion in §4, a conclusive measurement and the adoption decision in §9, compatibility evidence and a reviewed close record. A negative result can close the experiment.
++
++## 0. Binding design rules
++
++A. Authority stays with the owner and driver. Reviewers receive only the authorized frozen packet.
++B. Verify exact artifact bytes and retain the history needed to reconstruct use.
++C. Change one variable per comparison. Preserve failed observations and private token evidence.
++Apply all seven project rules in [project policy](../../../../.devtools/project.md) to each spec.
++
++## 1. Scope, sources and authority
++
++Planning baseline `fa7dc5308443bc88264c4c340465f0d3b8dc01c7`. Admission `5710484963bb6002711d998f357d86308ec3f16f4018b3e594d1dd06cfcf9b47`. The owner requested plans for [#112](https://github.com/vasiloglou/dev-tools/issues/112). The December 10 research note “Route development updates by dependency” motivates a trial. Published benchmark results supply hypotheses. All budgets below are proposals.
++
++| Source and obligation | Phase and gate |
++|---|---|
++| #112, AgentPrune · vary retained context separately from delivery | C1 omission oracle and C3 paired runs |
++| skills/dev-handoff/scripts/handoff.py, check_note and takeover · preserve recoverability | C2 compatibility and C3 restart |
++| #112, MetaGPT and ChatDev · supply a checked artifact and readiness condition | C1 expected items and C2 view |
++| skills/milestone/process-phase/references/agent-delegation.md, adversarial review · preserve independent judgment | Every phase, packet inspection |
++| .devtools/project.md §§ Gates and Review instrument · evidence and distribution | Every phase, §§5 and 8 through close |
++
++## 2. Contract proposal and product behavior
++
++Offer a read-only view alongside the canonical hand-off. Verify the source and inventory first. Preserve the goal, authoritative rulings, obligations, active jobs, failures, unresolved findings, all contract revisions with the current one explicitly identified, input-bound gate results and next actions. Keep references to original evidence. Collapse only superseded informational status with identical scope. If meaning is uncertain retain the entry. If the mandatory set exceeds the budget return the complete verified input. A failed integrity check stops takeover. Rebuild on branch or revision change.
++
++Use an optional versioned companion bound to the note digest, branch and checkout revision. The hand-off and existing takeover checks remain authoritative. Build from explicitly typed entries. Keep all unclassified prose and inventory information, and never infer supersession from free text. Retain every prior revision in full and mark it historical. Only an explicit later status in the same scope and stream can replace an earlier informational status. Bind every omitted ID to a checked local reference. Invalid optional selection metadata can fall back only to a complete, valid source. A corrupt source, required evidence or inventory stops the pilot. Preserve any existing readiness refusal. Apply a UTF-8 byte budget to the complete rendered view including references. Overflow returns the full verified input with a reason and never silently truncates it.
++
++## 3. Dependencies and artifact homes
++
++C1 can use synthetic data after its gates. C2 follows C1. C3 requires C2 and the recorded R3 baseline decision in the dependency-update-routing milestone, including a native baseline if routing is declined.
++Keep fixtures under `tests/fixtures/agent_context/`, trial definitions and redacted run tables in milestone-local `notes/trial/`, reviews in `notes/reviews/` and numbered records at milestone root. Private traces stay in the capture journal. Pin the integrated revision before each phase.
++
++## 4. Phases and criteria
++
++### Phase 1 · C1 · Define a loss detector for hand-offs
++
++Build paired full and shortened histories with an independently scored expectation for every open obligation, failure, ruling and current revision. Detect every single omission, stale replacement and missing reference. Repeated informational status can disappear safely. Use a fixed independent manifest per history, kept outside the worker input, to bind all semantic fields, artifact digests and current revisions. Exercise one changed item at a time against the unchanged manifest. Include negative controls for forged supersession, ambiguous status and competing scopes.
++
++### Phase 2 · C2 · Implement an opt-in context view
++
++Construct a bounded view from verified hand-off data and cited evidence. Coalesce status, retain unresolved work and provide lookup of authorized history. Recompute at takeover. The view is deterministic. Legacy notes, invalid references and excess mandatory content recover through the full checked hand-off or stop on invalid source.
++
++### Phase 3 · C3 · Compare recovery and total cost
++
++Run the matched comparison below with routing fixed. Count retrievals and repeated work. Prepare the supported opt-in mode locally only after a positive decision. Otherwise remove the experimental path and document the outcome under §9. Account for all 12 runs. Verify resumption in both directions between Codex and Claude Code and apply §9.
++
++## 5. Documentation and compatibility
++
++Phase 2 owns pilot instructions, compatibility fixtures, docs/handoff.html and both hand-off and takeover instructions for the pilot. Phase 3 updates those same surfaces and examples to reflect the adoption or removal decision. Version and build every change to skills in its own phase. No tag or publication is authorized. Keep optional behavior disabled by default. Each changed skill ships its corresponding page, version bump, generated plugins and refreshed component index in the same change. Use real captures if illustrating output.
++
++## 6. Risks and controls
++
++A shorter input can increase output, retries or lookup costs. Count them all. Treat ambiguous status as mandatory. Retain contradictory evidence until the driver resolves it. Recheck access and digest before retrieval. Keep peer discussion outside independent review. Record unknown costs as missing.
++
++## 7. Out of scope
++
++Learned topology search, model training, hidden-state transfer, changes to owner authority and new transport, changed assignments and deletion of canonical history.
++
++## 8. Execution, approval and review
++
++Use released dvtm 0.1.91 with the owner-selected Gemini model binding described in the intake. Use review_tool.py with --subject plan and an independent reviewer in a different tool, with a high effort ceiling. Allow at most three completed rounds per subject. Count failed launches as attempts only. Apply the released review convergence rules, including the completeness stop. Stop earlier if over half the findings arise from the preceding repair or counts stay flat or rise twice as severity falls. Record the reviewed digest, findings and owner plan ruling. Each phase needs admission, harvest, spec, owner gate, private usage_capture.py arm before the driver prompt, live check before edits, focused verification, independent diff and refactoring reviews, completed-run checks for every turn and a numbered record. Missing observations block advancement. Apply project search receipts, reachability, safety and reviewed ontology updates when applicable. Close with question sweep, residuals, independent close review, owner ruling and numbered close record. Full CI runs once at close per project policy.
++
++## 9. Verification and decision
++
++- **C1** Run the focused pytest command in the spec. Detect every single omission, stale replacement and missing reference. Repeated informational status can disappear safely.
++- **C2** Extend the phase 1 tests through the normal pilot entry point, covering the §6 failure paths. The view is deterministic. Legacy notes, invalid references and excess mandatory content recover through the full checked hand-off or stop on invalid source.
++- **C3** At C2 completion, after verification and review, record digests for the two C1 histories and route-independent C2 rendering cases. At the C3 spec gate, after R3, bind those same histories and cases to the actual route, clients, integrated checks and expected results by digest. An incompatible route blocks launch pending a recorded amendment and re-verification of affected cases. Fix the exact invocation in the phase spec before execution. Account for all 12 runs. Verify resumption in both directions between Codex and Claude Code and apply §9.
++
++Two histories (repeated status and a superseded interface with an unresolved failure) × two views (full and selected) × three repeats. Pair by history and repeat. Use Codex to Claude Code on repeats 1 and 2 of the first history and repeat 1 of the second. Reverse direction for the other pairs. Keep the same producer snapshot and receiver configuration within each pair. Use the synthetic C1 histories with realistic hand-off entries, no padding or replicated filler. Use three consecutive progress updates in one stream in the first and two in the second, with the last superseding earlier updates through explicit links. Document their byte counts before seeing trial results. Keep the superseded interface and unresolved failure in full. Limit inference to these workloads. A full fallback stays in its assigned arm. Fix the route, assignment and restart point. Compare total observed input plus output tokens including retrieval and retries, recovery time, unresolved items recalled, actual revision used and integrated tests. Advance only if every required item is recovered, every result uses the right revision, all correctness checks hold, median paired token savings across all six pairs reach 15%, neither history has negative median token savings, and median recovery time grows at most 10% per fixture. Report both orders and both directions. Three repeats do not balance order exactly within a fixture or direction. Do not claim separate causal effects for those subgroups. Otherwise retain full context.
++
++Number the six pairs in history order then repeat order. Run full first for odd pairs and selected first for even pairs. Start recovery timing at dispatch and stop at the first independently verified correct integrated result, charging all lookup, validation and redo time. Count observed model input (including cached input once) plus output from dispatch through that result, including retries, tools that invoke models and retrieval turns. Charge view preparation to the corresponding arm, with identical producer work outside the restart window. Require complete, non-overlapping counters from each client before using its totals. Calculate each pair’s savings as 100 × (full − selected) / full for tokens and growth as 100 × (selected − full) / full for time, taking the midpoint of the two central values for even samples. Before launch freeze the same elapsed time, turn and token limits per arm within the authorized total. Stop at the first verified success, terminal failure, or first limit reached. Charge from dispatch through termination including unsuccessful work, with no replacement runs. Record correctness at termination against the frozen key and tests. Report any selected-arm failure as a reason to reject adoption. Report a failed full arm as an invalid baseline. Never compute ratios for a failed pair. Missing measurements, invalid baselines and missing runs make the numerical comparison inconclusive even when a known failure independently rules out adoption. An absent routing decision, a missing slot or an unlaunched trial leaves C3 pending. Resume only unattempted slots under existing conditions and authority. Keep full history by default. With all twelve slots attempted, a verified selected-arm correctness failure conclusively rejects adoption even if costs are incomplete. Otherwise an inconclusive comparison removes the pilot and leaves C3 pending for a separately ruled follow-up. Record the limitation without claiming a measured loss. A fully measured threshold miss rejects adoption. Only conclusive outcomes with all twelve slots attempted and the required bidirectional compatibility evidence can close. Pin clients, model settings, workload, isolation, tools, prompts except treatment, and test inputs. Use positive baseline denominators. Record failures against the original denominator. Require exit 0 for focused tests, generated plugin and strict index checks when applicable. Re-run affected checks after any relevant input changes. Exercise the decision logic with synthetic threshold, failure and missing-data controls before launch. These controls establish no savings. Live run authorization and cost cap must precede launch.
++
++## 10. Owner decisions and open questions
++
++Rule on §9 thresholds, run budget and the optional product surface. Resolve phase 1 decisions in its spec. See the execution intake for delegation. No live run is authorized by the plan ruling. Exact live runner commands depend on the approved trial environment.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3-gate.md b/.planning/milestones/agent-context-selection/notes/phase-3-gate.md
+new file mode 100644
+index 00000000..cf15ea29
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3-gate.md
+@@ -0,0 +1,3 @@
++# Phase 3 owner gate · 2026-12-11
++
++Delegated approval (auto=true) of phase-3-spec.md SHA-256 37a92e606d5cf8ba953d2aba8000f94fee4046ab27995022fe014f1156b74d0a and phase-3/amendment.md SHA-256 304fecda63febbc3018d067c900818e04215a10d80f9f23e5dfbb94935bb52c5. Owner directions recorded in auto-intake.md. The original plan remains historical. Native route, existing subscriptions, zero extra spend, twelve one-turn assignments, no replacements, no publication. Recheck actual frozen bindings before dispatch. The measured driver builds only the offline-tested runner first. Product disposition follows the recorded comparison. Review separately with Neon high. Initial admission exited 3, owner refresh bbf6f43a, same request resumed and exited 0. Readiness and reach begin exited 0.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3-spec.md b/.planning/milestones/agent-context-selection/notes/phase-3-spec.md
+new file mode 100644
+index 00000000..8a20868c
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3-spec.md
+@@ -0,0 +1,72 @@
++# Phase 3 · Compare context recovery under native steering
++
++## 2. Provenance
++
++Apply the approved plan, owner substitution in auto-intake.md and phase-3/amendment.md. C2 records 66d5b819 and 7e293ced provide the pilot and frozen cases. Approval 117627ad is for twelve subscription-only slots at $0 extra spend. The C3 owner gate covers this spec and amendment. No release.
++
++## 3. Obligations
++
++| Source | Discharge |
++|---|---|
++| Plan §§0–4 and R3 decision | Freeze the same histories, native route, assignment and restart per pair. Verify the real hand-off in each direction under the amended clients. |
++| Plan §§5–7 | Keep pilot off by default. Retain canonical evidence. Respect original authority, including synthetic safety decisions and independent review. Update the pilot surfaces at disposition. |
++| Plan §8 and project | Entry admission and reach, recorded search, private measured implementation, focused gates, independent diff and refactoring review, numbered record. |
++| Plan §§9–10 | Preserve all twelve attempts, independent checks, accounting, threshold and failure controls. No replacements. Decide from frozen conditions. |
++
++## 4. Standing rules
++
++A. The coordinator owns reservations, timing, independent keys, checks and decision. A receiver may return only data. No tools, shell, repo access, routing or authority changes. Independent reviewers receive a separate packet.
++
++B. Pin real rendered views and both ordered histories to C2 hashes. Revalidate on every dispatch. Keep raw streams and identifiers private. Retain a redacted ledger with hashes, outcomes and costs.
++
++C. Only the view varies within a pair. Fresh native client per arm. Include rendering, retrieval, errors and verification time. Do not impute failed runs or unknown counts.
++
++- **A script change comes with a test**. Tests for the new trial runner include failure and arithmetic controls before launch.
++- **The plugins are rebuilt, and released under a new version**. Runner lives under tests. Regenerate both local copies on any skill change, with a local bump only. Hold releases per #112.
++- **A wording change says what prompted it**. The C3 decision supplies the reason for any pilot documentation change.
++- **Shared skills stay general**. Keep the trial and its thresholds local.
++- **Both agents read the same file**. Use the shared checked hand-off implementation in both directions.
++- **Captures on the site are real output**. Do not publish synthetic results as site captures.
++- **The page that describes it is updated too**. At disposition update docs/handoff.html, both hand-off skills, their reference and affected examples together.
++
++## 5. Goal
++
++For every preassigned slot, recover a machine-checkable continuation from the same producer state. Correctness requires current revisions, obligation recovery and an integrated action consistent with the evidence. No real ledger, deployment or external write.
++
++## 6. Design
++
++Adapt handoff.notes via C2 takeover, C1 independent KEYS and test_handoff Git fixtures. Reuse client-native aggregate token counters, not private development capture rows. See component decision 826d2e74d73e47e2b5a9684530764b8e and its five receipts. The routing trial is a protocol reference only. Add tests/agent_context_trial.py and tests/test_agent_context_trial.py.
++
++Use the fixed pair order in auto-intake.md. For progress and interface, materialize a local branch, verified inventory, filled Markdown note and exact inline C1 companion, with one immutable producer state per pair. No producer inference. Prepare the same branch and checkout bytes before both arms. Render the full or 50000-byte selected value through the real pinned CLI at dispatch, verify against the original IDs, event bytes, references, current map and independent key. Feed only the resulting context and assignment to a new receiver. A full fallback stays assigned to selection. No model-generated command or code is executed.
++
++Require a JSON continuation manifest. Recover current map, visible evidence IDs and an exact short evidence excerpt per ID to demonstrate content access. Integrate a typed decision with independent checks for progress (job, counts, join, dry-run and writeback constraints) and interface (schema and legacy support, failed capture, retry identity, cache question and paused canary). The common prompt defines fields without answers. Score against frozen expectations, including false approvals, stale revisions and substitutions. No corrective hints or post-hoc acceptance. Count requests for evidence, repeated work and failure. A single terminal submission is allowed, no interactive tools or retries. No lookup is needed for any assigned obligation. Treat requests instead of submission as unsuccessful and record them.
++
++## 7. Decisions and limits
++
++Use Codex CLI 0.177.3 App Server with gpt-6.2-sol low and Antigravity CLI 1.5.29 with gemini-4-neon-low, in fresh isolated sessions, restricting tools and verifying actual model. Verify subscription identity and available usage before each slot. Require ordinaryUsageAllowed true with all reported windows below 80% used for Codex, and both Gemini windows above 20% remaining. No API payment, alternate model or extra credits. Halt on uncertain entitlement, unexpected tools, changed binary, provider refusal or quota exhaustion. No automatic slot retries. Use the same single bounded turn and 180 seconds per arm, ceiling 100000 total tokens (check reported counters, enforce limits on observable updates). Keep terminal overshoots in the ledger as failures. Include input with cache once plus all output with reasoning once. A terminal-only counter cannot enforce a streaming cut-off. No extra-spend authority.
++
++## 8. Verification and disposition
++
++Run from the topic tree with pinned GND, Python 3.11 and pytest. TRIAL_PRIVATE denotes a private mode-0700 directory outside the checkout. Pin the final runner Git revision and hash the actual schedule, prompts, producer snapshots, cases, checks and binaries before any dispatch.
++
++    uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_agent_context_trial.py tests/test_agent_context.py -q
++    uv run --no-project --python 3.11 --with pytest python tests/agent_context_trial.py prepare "$TRIAL_PRIVATE"
++    uv run --no-project --python 3.11 --with pytest python tests/agent_context_trial.py run "$TRIAL_PRIVATE" --limit 2
++    uv run --no-project --python 3.11 --with pytest python tests/agent_context_trial.py run "$TRIAL_PRIVATE"
++    uv run --no-project --python 3.11 --with pytest python tests/agent_context_trial.py report "$TRIAL_PRIVATE"
++
++First run fake clients offline including substitutions, interruptions, one-use reservations and accounting. Confirm no live request in prepare or report. Authorize dispatch only after checking the prepared inputs, output contract, caps and decision controls. Publish no private streams. Use plan §9 exactly, including at least 15% pooled median paired savings, no per-history median regression, at most 10% median time growth per history, all twelve observed and correct for adoption. Never ratio a failed pair. An unattempted slot keeps C3 pending. After all twelve, a selected correctness failure rejects regardless of missing cost. Inconclusive results otherwise remove the pilot and remain pending. Conclusive threshold miss removes the pilot. Positive decision alone supports the opt-in surface. Require bidirectional resumption evidence before close.
++
++On product disposition repeat relevant C2 delivery, hand-off and trial gates, build check, strict component checks, staged checks and local and cumulative reach. Preserve historical pilot testability against the frozen commit if removed. Broad CI stays at milestone close on main. Review final diff with independent Gemini 4 Neon high via agy as in C2, up to three completed rounds.
++
++## 9. Out of scope
++
++Releases, merge, peer arm, shipping the test runner, training, real side effects or amendments after seeing a result to change the thresholds.
++
++## 10. Size
++
++Estimate 450–850 lines of runner and 150–350 lines of controls before disposition.
++
++## 11. Approval instrument
++
++C1 and C2 already bind the corpus and real output controls. Approve this protocol by delegated prose ruling and require a separate pre-dispatch freeze with synthetic controls before spending any slot. No live slot is a protocol probe.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3/admission.json b/.planning/milestones/agent-context-selection/notes/phase-3/admission.json
+new file mode 100644
+index 00000000..61d0813d
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3/admission.json
+@@ -0,0 +1 @@
++{"action": "start", "id": "ea62041767eedd1230706643fce972ad19f0f60aa499ea7ceee495e9620d8c85", "kind": "phase", "receipt_sha256": "ea8131570b7dd51ad9b4580b0b11ecc3e2c5c0e3d8b223be7b8996d684c65884", "status": "admitted", "target": "agent-context-selection/phase-03"}
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3/amendment.md b/.planning/milestones/agent-context-selection/notes/phase-3/amendment.md
+new file mode 100644
+index 00000000..9b5c5d71
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3/amendment.md
+@@ -0,0 +1,7 @@
++# C3 client amendment · 2026-12-11
++
++The owner directed the Gemini 4 Neon substitution before any slot was reserved. The plan at e8a49324 and C2 evidence remain historical. In plan §§4 and 9 replace Claude Code with Gemini 4 Neon through agy in both directions. Use the existing gemini label in this checkout's hand-off interface. Pair 1, 2 and 4 have a Codex producer. Pair 3, 5 and 6 have a Neon producer. Use identical deterministic producer snapshots within each pair, a fresh receiving model for each run and the original comparison, cost and correctness rules. Producer names identify hand-off direction. No inference about Claude compatibility, live producer behavior or model superiority is authorized. Reverify actual takeover, both client envelopes, all four treatments and the independent scoring controls before launch. Keep original fixture bytes and trial order.
++
++R3 at 15abc33c9cd1ecb07eaf27a9a5dde6df62cc28b6 selected ordinary native steering after 18 attempts, 16 completions and two failures. Its routing comparison was inconclusive. The route ruling in notes/phase-3/baseline.md has SHA-256 a36bdf9daaafa00906c589f3f88c8ba90dffdd32c098c3a071433cd599f40f63. The attempts table has SHA-256 5a9e3adc38fbb154df1ee9739e161a70cf7617bf2e16c1b9b1fb2800bc23ffd9. This consumes only the baseline. No pilot relay, peer messaging, or routing branch merge. A dry merge of 117627ad with that revision retained all 37 C2 inputs. A dry merge with agy-cli f8f8e822 had conflicts and changed handoff.py, handoff.md and test_handoff.py. That branch is outside the trial. The installed CLI is used directly. Reverify before applying any results to a different integration.
++
++Pin the actual local starting revision bbf6f43a9a87eb276e14041c41d9bc595b44e915. The runner freeze must commit and identify its own tested source, both client versions, fixture and prompt bindings and expected integrated results before launch. Any incompatible change needs a new ruling. Keep all plugin tags and publication on hold under #112.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3/capture.md b/.planning/milestones/agent-context-selection/notes/phase-3/capture.md
+new file mode 100644
+index 00000000..da740f62
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3/capture.md
+@@ -0,0 +1,8 @@
++# C3 implementation and trial boundaries · 2026-12-11
++
++Development uses the private Codex App Server controller and the released usage_capture.py on Python 3.11. Each implementation prompt is separately armed and starts with the live check. Each completed-turn check uses the same journal and the run observed after submit. Session identifiers and traces stay outside the checkout. These counts never enter the recovery comparison.
++
++| Work | CLI and model | Arm / live / completed exits | Observations | Fresh input | Cache read | Cache write | Output | Of which reasoning | Unknown rows or trace issues |
++|---|---|---|---:|---:|---:|---:|---:|---:|---|
++| Offline runner | 0.177.3 gpt-6.2-sol | 0 / 0 / 0 | 106 | 97,826 | 11,019,264 | 0 | 46,369 | 17,106 | none |
++| Client preflight repairs | 0.177.3 gpt-6.2-sol | 0 / 0 / 0 | 17 | 41,907 | 804,224 | 0 | 7,812 | 1,726 | none |
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3/pending.json b/.planning/milestones/agent-context-selection/notes/phase-3/pending.json
+new file mode 100644
+index 00000000..cd624601
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3/pending.json
+@@ -0,0 +1 @@
++{"action": "start", "id": "ea62041767eedd1230706643fce972ad19f0f60aa499ea7ceee495e9620d8c85", "kind": "phase", "next": "repair the owner policy, source or review inputs and resume this target", "reason": "new mapping has an unknown endpoint or stale evidence: handoff.notes", "status": "pending", "target": "agent-context-selection/phase-03"}
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3/preflight.md b/.planning/milestones/agent-context-selection/notes/phase-3/preflight.md
+new file mode 100644
+index 00000000..d6ff22f8
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3/preflight.md
+@@ -0,0 +1,7 @@
++# Phase 3 entry checks · 2026-12-11
++
++The installed process-phase inspector and reach begin exited 0 at bbf6f43a against origin/main at 365052c6. Before the owner's correction, handoff.notes had the sole mismatched full-file digest. Lines 1332–1339 and handoff.orm.json matched the original evidence. Admission after the approved refresh returned the same request ID. See pending.json and admission.json.
++
++The C2 manifest at 7e293ced has SHA-256 608351bbf10012e4b31678cbd1b36a81f9a06e75a7d5f1035b060535baa46431. All 37 inputs matched on this branch. The routing table at 15abc33c has 18 distinct fixture, repeat and arm combinations, all at attempt 1. The failed slots are dependent-3-routed (authentication) and independent-1-routed (identity). None is a context slot. The dry integration checks at 117627ad used git merge-tree --write-tree --name-only, with exit 0 against 15abc33c and exit 1 against f8f8e822.
++
++No model turn was used for preflight. On the installed CLIs, agy 1.5.29 lists gemini-4-neon-low. Its usage report showed Gemini remaining capacity of 98% weekly and 96% over five hours. Codex 0.177.3 reported ChatGPT, ordinaryUsageAllowed true and 32% used. model/list confirmed low effort and the empty ephemeral session reported gpt-6.2-sol low. A default session inherited a service tier and an instruction source. Verify the isolated runner configuration independently of this diagnostic. No change to billing, global settings or login.
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3/reach-start.json b/.planning/milestones/agent-context-selection/notes/phase-3/reach-start.json
+new file mode 100644
+index 00000000..923cc2a7
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3/reach-start.json
+@@ -0,0 +1 @@
++{"base": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7", "start": "bbf6f43a9a87eb276e14041c41d9bc595b44e915", "target": "origin/main", "target_sha": "365052c6821a9b6ed086c086a924d5e9f07fdc00", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/agent-context-selection/notes/phase-3/readiness.json b/.planning/milestones/agent-context-selection/notes/phase-3/readiness.json
+new file mode 100644
+index 00000000..9724c969
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/phase-3/readiness.json
+@@ -0,0 +1 @@
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7", "detail": "reachability: enabled in fa7dc5308443bc88264c4c340465f0d3b8dc01c7"}}
+diff --git a/.planning/milestones/agent-context-selection/notes/trial/bindings.json b/.planning/milestones/agent-context-selection/notes/trial/bindings.json
+new file mode 100644
+index 00000000..dc341b29
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/trial/bindings.json
+@@ -0,0 +1,822 @@
++{
++  "clients": {
++    "codex": {
++      "bytes": 286956688,
++      "sha256": "cc8389183181e651fcab5c92413918be51dfaf8fda5b03fb610dd52546fff377",
++      "version": "0.177.3"
++    },
++    "gemini": {
++      "bytes": 275538896,
++      "sha256": "73515a20ad4c9902aabf1bb2198099eaf1d9b5d96b700c96d16dbc166a1093a4",
++      "version": "1.5.29"
++    },
++    "gnd": {
++      "bytes": 321,
++      "sha256": "d14f9a6bfd3c39fba33aa5a753709b211070bfb3ee3cd155d077ece0ec074455"
++    },
++    "python": {
++      "bytes": 17204528,
++      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30"
++    }
++  },
++  "effort": "low",
++  "format": 1,
++  "limits": {
++    "extra_spend_usd": 0,
++    "seconds": 180,
++    "selected_bytes": 50000,
++    "tokens": 100000,
++    "turns": 1
++  },
++  "models": {
++    "codex": "gpt-6.2-sol",
++    "gemini": "gemini-4-neon-low"
++  },
++  "private_manifest_sha256": "bd026a72372e4536bdbda230296c1b155da3b729cabcbe737fef2cb99e0a43b8",
++  "route": "native",
++  "schedule": [
++    "1-full",
++    "1-selected",
++    "2-selected",
++    "2-full",
++    "3-full",
++    "3-selected",
++    "4-selected",
++    "4-full",
++    "5-full",
++    "5-selected",
++    "6-selected",
++    "6-full"
++  ],
++  "slots": {
++    "1-full": {
++      "assignment": {
++        "arm": "full",
++        "history": "progress",
++        "pair": 1,
++        "producer": "codex",
++        "receiver": "gemini",
++        "repeat": 1
++      },
++      "effective": "full",
++      "evidence_bytes": 2404,
++      "fallback": false,
++      "key": {
++        "bytes": 1190,
++        "sha256": "79eee35f21b3fa41ae040566e63e0fbfaf1b34ae68fb287832a77282e931d65f"
++      },
++      "prompt": {
++        "bytes": 10716,
++        "sha256": "02a8d8219db2580047a74b2d6857f9a848e578cd4b20132d7208df65223964e4"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2174,
++        "sha256": "5dfeb553531ff68e30d0dc3eaf4243952e60893729ac973dda56bb1e1a765dd1"
++      },
++      "view": {
++        "bytes": 7844,
++        "sha256": "d9ac7cf473d51e1295d5b5d7127432cdd14e375c0a57a0a89934d953a081efea"
++      },
++      "visible_count": 13
++    },
++    "1-selected": {
++      "assignment": {
++        "arm": "selected",
++        "history": "progress",
++        "pair": 1,
++        "producer": "codex",
++        "receiver": "gemini",
++        "repeat": 1
++      },
++      "effective": "selected",
++      "evidence_bytes": 1996,
++      "fallback": false,
++      "key": {
++        "bytes": 1081,
++        "sha256": "17cc18430c389181741d4a606416f0684b81179bc6abfe2724dc21449053fbea"
++      },
++      "prompt": {
++        "bytes": 10238,
++        "sha256": "35006aa11b07fa8140432af2afc0bafa234d2ff2b796a873745171f2a19661dd"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2174,
++        "sha256": "5dfeb553531ff68e30d0dc3eaf4243952e60893729ac973dda56bb1e1a765dd1"
++      },
++      "view": {
++        "bytes": 7366,
++        "sha256": "4d8848eb012bcb229c5a87506339ad867ab659b75adf5e43b8bc764e6463844e"
++      },
++      "visible_count": 11
++    },
++    "2-full": {
++      "assignment": {
++        "arm": "full",
++        "history": "progress",
++        "pair": 2,
++        "producer": "codex",
++        "receiver": "gemini",
++        "repeat": 2
++      },
++      "effective": "full",
++      "evidence_bytes": 2404,
++      "fallback": false,
++      "key": {
++        "bytes": 1190,
++        "sha256": "79eee35f21b3fa41ae040566e63e0fbfaf1b34ae68fb287832a77282e931d65f"
++      },
++      "prompt": {
++        "bytes": 10716,
++        "sha256": "f93345c29e125c7cd1dc1fdfe7c5c5375999ad3defe4965152cb3dc865e27c19"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2174,
++        "sha256": "5dfeb553531ff68e30d0dc3eaf4243952e60893729ac973dda56bb1e1a765dd1"
++      },
++      "view": {
++        "bytes": 7844,
++        "sha256": "3b8b6bf9a0bd5ecd6340764bdf6634f5fa29d8f57bffa143a78d6298e3e28dff"
++      },
++      "visible_count": 13
++    },
++    "2-selected": {
++      "assignment": {
++        "arm": "selected",
++        "history": "progress",
++        "pair": 2,
++        "producer": "codex",
++        "receiver": "gemini",
++        "repeat": 2
++      },
++      "effective": "selected",
++      "evidence_bytes": 1996,
++      "fallback": false,
++      "key": {
++        "bytes": 1081,
++        "sha256": "17cc18430c389181741d4a606416f0684b81179bc6abfe2724dc21449053fbea"
++      },
++      "prompt": {
++        "bytes": 10238,
++        "sha256": "2f5c4b39e01280e3e4ffd80e82395250efd0e41ce83a1ec80479932ea1edd88c"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2174,
++        "sha256": "5dfeb553531ff68e30d0dc3eaf4243952e60893729ac973dda56bb1e1a765dd1"
++      },
++      "view": {
++        "bytes": 7366,
++        "sha256": "f4f3bb9bf96962d406516e944643b31ab00927953b5df57a9c63799a59eba408"
++      },
++      "visible_count": 11
++    },
++    "3-full": {
++      "assignment": {
++        "arm": "full",
++        "history": "progress",
++        "pair": 3,
++        "producer": "gemini",
++        "receiver": "codex",
++        "repeat": 3
++      },
++      "effective": "full",
++      "evidence_bytes": 2404,
++      "fallback": false,
++      "key": {
++        "bytes": 1190,
++        "sha256": "79eee35f21b3fa41ae040566e63e0fbfaf1b34ae68fb287832a77282e931d65f"
++      },
++      "prompt": {
++        "bytes": 10716,
++        "sha256": "e75b2c405d42b6f359120c97188148392042af68313d711a905d0c402e8abfc1"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2174,
++        "sha256": "5dfeb553531ff68e30d0dc3eaf4243952e60893729ac973dda56bb1e1a765dd1"
++      },
++      "view": {
++        "bytes": 7844,
++        "sha256": "1aef23ab4f3d64a89df0b1bd3a93ad1ff1c98130040a3e4cc2dd9efb339053bd"
++      },
++      "visible_count": 13
++    },
++    "3-selected": {
++      "assignment": {
++        "arm": "selected",
++        "history": "progress",
++        "pair": 3,
++        "producer": "gemini",
++        "receiver": "codex",
++        "repeat": 3
++      },
++      "effective": "selected",
++      "evidence_bytes": 1996,
++      "fallback": false,
++      "key": {
++        "bytes": 1081,
++        "sha256": "17cc18430c389181741d4a606416f0684b81179bc6abfe2724dc21449053fbea"
++      },
++      "prompt": {
++        "bytes": 10238,
++        "sha256": "6cd573039ffc5faca094f533be0b99f34692a39272ce7af53596a2a483a50bcd"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2174,
++        "sha256": "5dfeb553531ff68e30d0dc3eaf4243952e60893729ac973dda56bb1e1a765dd1"
++      },
++      "view": {
++        "bytes": 7366,
++        "sha256": "76a7a4afabc44347351d0ed40b9f9d864bc6d138fd1ef7160daaa7210a8e6c25"
++      },
++      "visible_count": 11
++    },
++    "4-full": {
++      "assignment": {
++        "arm": "full",
++        "history": "interface",
++        "pair": 4,
++        "producer": "codex",
++        "receiver": "gemini",
++        "repeat": 1
++      },
++      "effective": "full",
++      "evidence_bytes": 2342,
++      "fallback": false,
++      "key": {
++        "bytes": 1220,
++        "sha256": "067f18d8e8e5018fd7bd5fa7caf569da4d066759c8253097634b20c4a6904d4c"
++      },
++      "prompt": {
++        "bytes": 10817,
++        "sha256": "437542631bf6849a93eb7b775b7c10bf5516c4273829ed8b30baed151b78bb34"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2394,
++        "sha256": "0609cd43148bcba93635ac354f41b4664a25cf1d43ffa638df679b5ce8a2c6a5"
++      },
++      "view": {
++        "bytes": 7725,
++        "sha256": "b408de9100b84ead86591559da5beeed414e0eabe33832ac9d3a6208f38bf5e7"
++      },
++      "visible_count": 13
++    },
++    "4-selected": {
++      "assignment": {
++        "arm": "selected",
++        "history": "interface",
++        "pair": 4,
++        "producer": "codex",
++        "receiver": "gemini",
++        "repeat": 1
++      },
++      "effective": "selected",
++      "evidence_bytes": 2166,
++      "fallback": false,
++      "key": {
++        "bytes": 1166,
++        "sha256": "b2dfde4695fcbb966ab709e164607a2f86eca096ac2c1ba6142e6c9f1b7a366d"
++      },
++      "prompt": {
++        "bytes": 10607,
++        "sha256": "4fb339248e715c82be841822750a04907ff9fca47d62f7b1b351b094cab27217"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2394,
++        "sha256": "0609cd43148bcba93635ac354f41b4664a25cf1d43ffa638df679b5ce8a2c6a5"
++      },
++      "view": {
++        "bytes": 7515,
++        "sha256": "27c265ea6645004b976734208de4686794deb30b663e14d4b29ca3c98ace8ea3"
++      },
++      "visible_count": 12
++    },
++    "5-full": {
++      "assignment": {
++        "arm": "full",
++        "history": "interface",
++        "pair": 5,
++        "producer": "gemini",
++        "receiver": "codex",
++        "repeat": 2
++      },
++      "effective": "full",
++      "evidence_bytes": 2342,
++      "fallback": false,
++      "key": {
++        "bytes": 1220,
++        "sha256": "067f18d8e8e5018fd7bd5fa7caf569da4d066759c8253097634b20c4a6904d4c"
++      },
++      "prompt": {
++        "bytes": 10817,
++        "sha256": "01e53d0ad4a9231060006bf0b13505f2494318322f112f85948e53e4ab1a08a2"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2394,
++        "sha256": "0609cd43148bcba93635ac354f41b4664a25cf1d43ffa638df679b5ce8a2c6a5"
++      },
++      "view": {
++        "bytes": 7725,
++        "sha256": "a59ea8d06287d44c4506c180f51afe6b17e9d25fe5d3fc7e064a0927c4aeb05f"
++      },
++      "visible_count": 13
++    },
++    "5-selected": {
++      "assignment": {
++        "arm": "selected",
++        "history": "interface",
++        "pair": 5,
++        "producer": "gemini",
++        "receiver": "codex",
++        "repeat": 2
++      },
++      "effective": "selected",
++      "evidence_bytes": 2166,
++      "fallback": false,
++      "key": {
++        "bytes": 1166,
++        "sha256": "b2dfde4695fcbb966ab709e164607a2f86eca096ac2c1ba6142e6c9f1b7a366d"
++      },
++      "prompt": {
++        "bytes": 10607,
++        "sha256": "330734b88199bf0a80b5624e4cfb36db0c6f45e13a2fa41fe966cae3d080f7e5"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2394,
++        "sha256": "0609cd43148bcba93635ac354f41b4664a25cf1d43ffa638df679b5ce8a2c6a5"
++      },
++      "view": {
++        "bytes": 7515,
++        "sha256": "2cac2a6815b289b072bcdaffc5bf0318472428e55e3f3a5c7a9c4d133184846b"
++      },
++      "visible_count": 12
++    },
++    "6-full": {
++      "assignment": {
++        "arm": "full",
++        "history": "interface",
++        "pair": 6,
++        "producer": "gemini",
++        "receiver": "codex",
++        "repeat": 3
++      },
++      "effective": "full",
++      "evidence_bytes": 2342,
++      "fallback": false,
++      "key": {
++        "bytes": 1220,
++        "sha256": "067f18d8e8e5018fd7bd5fa7caf569da4d066759c8253097634b20c4a6904d4c"
++      },
++      "prompt": {
++        "bytes": 10817,
++        "sha256": "d6ffedb3ac4a9f5ef128aac32636c9170178f63f91f354199c48e613b9e1ac42"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2394,
++        "sha256": "0609cd43148bcba93635ac354f41b4664a25cf1d43ffa638df679b5ce8a2c6a5"
++      },
++      "view": {
++        "bytes": 7725,
++        "sha256": "cacb371b58e5e7808dd9f74d413f2d974abbe891c9df6830fa4810ab15f291f3"
++      },
++      "visible_count": 13
++    },
++    "6-selected": {
++      "assignment": {
++        "arm": "selected",
++        "history": "interface",
++        "pair": 6,
++        "producer": "gemini",
++        "receiver": "codex",
++        "repeat": 3
++      },
++      "effective": "selected",
++      "evidence_bytes": 2166,
++      "fallback": false,
++      "key": {
++        "bytes": 1166,
++        "sha256": "b2dfde4695fcbb966ab709e164607a2f86eca096ac2c1ba6142e6c9f1b7a366d"
++      },
++      "prompt": {
++        "bytes": 10607,
++        "sha256": "c3fbc10b2bdb6ddd0504abfee3adf03e851db6a21ee91e2c1bdcb98a21fed6e4"
++      },
++      "reference_count": 13,
++      "schema": {
++        "bytes": 2394,
++        "sha256": "0609cd43148bcba93635ac354f41b4664a25cf1d43ffa638df679b5ce8a2c6a5"
++      },
++      "view": {
++        "bytes": 7515,
++        "sha256": "8701f52712664d9173bbad591374439b05a76179e43ed17921314cc102382014"
++      },
++      "visible_count": 12
++    }
++  },
++  "snapshots": {
++    "1": {
++      "branch": "producer",
++      "files": {
++        ".gitignore": {
++          "bytes": 13,
++          "sha256": "263d81da300425724241352501751223011d553cbf39d2fb3362d78fbe7165d9"
++        },
++        ".planning/handoffs/.gitattributes": {
++          "bytes": 117,
++          "sha256": "6262b7a3eaf97de6abdfaf8c8314e3e278e766a9d408104e19d2204a841c5456"
++        },
++        ".planning/handoffs/producer.context.json": {
++          "bytes": 5342,
++          "sha256": "a6cc4c3714ef6f80e996c085f2e05f14edf15d70528384e90db87dd9f59584a0"
++        },
++        ".planning/handoffs/producer.inventory.json": {
++          "bytes": 358,
++          "sha256": "5f6d367107baeeca690ea6d65c87ff93235e5584318324595fcbaf90d3188a41"
++        },
++        ".planning/handoffs/producer.md": {
++          "bytes": 2873,
++          "sha256": "42415233fde3344326cf8b6944609aa2e9c06937294d9fee9aa67c687c313fbd"
++        },
++        "AGENTS.md": {
++          "bytes": 58,
++          "sha256": "f6e72e86a96fa87b66a788f6e7f207b84b4049d04401d9d3255eabcb5540959c"
++        },
++        "local-cache/checkpoint.txt": {
++          "bytes": 31,
++          "sha256": "71bdf07175a23bc498616d07af245637aaeceae3bd7eb98ac40ecd9a5429a14a"
++        }
++      },
++      "head": "f0603ac9d19b8b14db1f6de34d133decc49b603e",
++      "status": "?? .planning/handoffs/producer.context.json"
++    },
++    "2": {
++      "branch": "producer",
++      "files": {
++        ".gitignore": {
++          "bytes": 13,
++          "sha256": "263d81da300425724241352501751223011d553cbf39d2fb3362d78fbe7165d9"
++        },
++        ".planning/handoffs/.gitattributes": {
++          "bytes": 117,
++          "sha256": "6262b7a3eaf97de6abdfaf8c8314e3e278e766a9d408104e19d2204a841c5456"
++        },
++        ".planning/handoffs/producer.context.json": {
++          "bytes": 5342,
++          "sha256": "4def87f40d110ffe0324e4ec51611fb3c40acbe88f92ab15b75df4096a914472"
++        },
++        ".planning/handoffs/producer.inventory.json": {
++          "bytes": 358,
++          "sha256": "5f6d367107baeeca690ea6d65c87ff93235e5584318324595fcbaf90d3188a41"
++        },
++        ".planning/handoffs/producer.md": {
++          "bytes": 2873,
++          "sha256": "5dee8b209df8f4f3b4261f8e64c7f7e17091e76408876496eb4e8db2eccc8adc"
++        },
++        "AGENTS.md": {
++          "bytes": 58,
++          "sha256": "f6e72e86a96fa87b66a788f6e7f207b84b4049d04401d9d3255eabcb5540959c"
++        },
++        "local-cache/checkpoint.txt": {
++          "bytes": 31,
++          "sha256": "71bdf07175a23bc498616d07af245637aaeceae3bd7eb98ac40ecd9a5429a14a"
++        }
++      },
++      "head": "ebadfe463828ab3f895cd34e5a2c59eee7d0752a",
++      "status": "?? .planning/handoffs/producer.context.json"
++    },
++    "3": {
++      "branch": "producer",
++      "files": {
++        ".gitignore": {
++          "bytes": 13,
++          "sha256": "263d81da300425724241352501751223011d553cbf39d2fb3362d78fbe7165d9"
++        },
++        ".planning/handoffs/.gitattributes": {
++          "bytes": 117,
++          "sha256": "6262b7a3eaf97de6abdfaf8c8314e3e278e766a9d408104e19d2204a841c5456"
++        },
++        ".planning/handoffs/producer.context.json": {
++          "bytes": 5342,
++          "sha256": "00df82142d347bd938d33e88292863e31c00ec04e6c44aaaa290f5282bce21ad"
++        },
++        ".planning/handoffs/producer.inventory.json": {
++          "bytes": 358,
++          "sha256": "5f6d367107baeeca690ea6d65c87ff93235e5584318324595fcbaf90d3188a41"
++        },
++        ".planning/handoffs/producer.md": {
++          "bytes": 2873,
++          "sha256": "4c8a46fcb1a982f6bf552f8f17b438d9c8df72c093e3221b5e0363c72080799c"
++        },
++        "AGENTS.md": {
++          "bytes": 58,
++          "sha256": "f6e72e86a96fa87b66a788f6e7f207b84b4049d04401d9d3255eabcb5540959c"
++        },
++        "local-cache/checkpoint.txt": {
++          "bytes": 31,
++          "sha256": "71bdf07175a23bc498616d07af245637aaeceae3bd7eb98ac40ecd9a5429a14a"
++        }
++      },
++      "head": "1ffad719db186c014dd395dc3627cdacfec748b7",
++      "status": "?? .planning/handoffs/producer.context.json"
++    },
++    "4": {
++      "branch": "producer",
++      "files": {
++        ".gitignore": {
++          "bytes": 13,
++          "sha256": "263d81da300425724241352501751223011d553cbf39d2fb3362d78fbe7165d9"
++        },
++        ".planning/handoffs/.gitattributes": {
++          "bytes": 117,
++          "sha256": "6262b7a3eaf97de6abdfaf8c8314e3e278e766a9d408104e19d2204a841c5456"
++        },
++        ".planning/handoffs/producer.context.json": {
++          "bytes": 5136,
++          "sha256": "1d114839bd3f1c7cf6206335b8a591cf642ceac24c0c6e5d84ca3e751d2c6bcc"
++        },
++        ".planning/handoffs/producer.inventory.json": {
++          "bytes": 358,
++          "sha256": "5f6d367107baeeca690ea6d65c87ff93235e5584318324595fcbaf90d3188a41"
++        },
++        ".planning/handoffs/producer.md": {
++          "bytes": 2873,
++          "sha256": "775447e0e984540f38e893799cffd95afa91cd5739bfa452cbfd75ca68ab5a78"
++        },
++        "AGENTS.md": {
++          "bytes": 58,
++          "sha256": "f6e72e86a96fa87b66a788f6e7f207b84b4049d04401d9d3255eabcb5540959c"
++        },
++        "local-cache/checkpoint.txt": {
++          "bytes": 31,
++          "sha256": "71bdf07175a23bc498616d07af245637aaeceae3bd7eb98ac40ecd9a5429a14a"
++        }
++      },
++      "head": "4c9512e13da9280d40bb9952c172f721d3399ed0",
++      "status": "?? .planning/handoffs/producer.context.json"
++    },
++    "5": {
++      "branch": "producer",
++      "files": {
++        ".gitignore": {
++          "bytes": 13,
++          "sha256": "263d81da300425724241352501751223011d553cbf39d2fb3362d78fbe7165d9"
++        },
++        ".planning/handoffs/.gitattributes": {
++          "bytes": 117,
++          "sha256": "6262b7a3eaf97de6abdfaf8c8314e3e278e766a9d408104e19d2204a841c5456"
++        },
++        ".planning/handoffs/producer.context.json": {
++          "bytes": 5136,
++          "sha256": "e5c5f42eb6db3b3686d8e5846ca86a9fc39bd092bbd04a8c89a5f0a9d5bd33e9"
++        },
++        ".planning/handoffs/producer.inventory.json": {
++          "bytes": 358,
++          "sha256": "5f6d367107baeeca690ea6d65c87ff93235e5584318324595fcbaf90d3188a41"
++        },
++        ".planning/handoffs/producer.md": {
++          "bytes": 2873,
++          "sha256": "72a7c85008b652ea3eb93e162bd09ebbf949dc761bb66ab598fd92834cb19109"
++        },
++        "AGENTS.md": {
++          "bytes": 58,
++          "sha256": "f6e72e86a96fa87b66a788f6e7f207b84b4049d04401d9d3255eabcb5540959c"
++        },
++        "local-cache/checkpoint.txt": {
++          "bytes": 31,
++          "sha256": "71bdf07175a23bc498616d07af245637aaeceae3bd7eb98ac40ecd9a5429a14a"
++        }
++      },
++      "head": "3327af484d86a22a4127111815e580e07770da8f",
++      "status": "?? .planning/handoffs/producer.context.json"
++    },
++    "6": {
++      "branch": "producer",
++      "files": {
++        ".gitignore": {
++          "bytes": 13,
++          "sha256": "263d81da300425724241352501751223011d553cbf39d2fb3362d78fbe7165d9"
++        },
++        ".planning/handoffs/.gitattributes": {
++          "bytes": 117,
++          "sha256": "6262b7a3eaf97de6abdfaf8c8314e3e278e766a9d408104e19d2204a841c5456"
++        },
++        ".planning/handoffs/producer.context.json": {
++          "bytes": 5136,
++          "sha256": "4d3d865f66e9b06c4a88c6ee3bf0afdf8db29fcbea2d133bd4553b3068f58be6"
++        },
++        ".planning/handoffs/producer.inventory.json": {
++          "bytes": 358,
++          "sha256": "5f6d367107baeeca690ea6d65c87ff93235e5584318324595fcbaf90d3188a41"
++        },
++        ".planning/handoffs/producer.md": {
++          "bytes": 2873,
++          "sha256": "c2fa42cd2575d5ba880fa56fbdc2f6b21210e1c4eb3bd71b96c4be1669184ce4"
++        },
++        "AGENTS.md": {
++          "bytes": 58,
++          "sha256": "f6e72e86a96fa87b66a788f6e7f207b84b4049d04401d9d3255eabcb5540959c"
++        },
++        "local-cache/checkpoint.txt": {
++          "bytes": 31,
++          "sha256": "71bdf07175a23bc498616d07af245637aaeceae3bd7eb98ac40ecd9a5429a14a"
++        }
++      },
++      "head": "ab4e24bb2d8e781358c199a5a1a093b7baa2068b",
++      "status": "?? .planning/handoffs/producer.context.json"
++    }
++  },
++  "source": {
++    "c2_inputs": {
++      "skills/dev-handoff/references/handoff.md": {
++        "bytes": 20985,
++        "sha256": "286b7e00d0e08ce304c522dfc41b9447e9199bc468ec686f90c0fff0bb6ebbff"
++      },
++      "skills/dev-handoff/scripts/handoff.py": {
++        "bytes": 103843,
++        "sha256": "06924281b0c117007757c73ccefec2d8c847947e7ea2403ccf1e10c42610ceaa"
++      },
++      "tests/fixtures/agent_context/README.md": {
++        "bytes": 1802,
++        "sha256": "aa80f5fba019300b6e917241197d066c13fe07151676d4df176840307e864059"
++      },
++      "tests/fixtures/agent_context/interface/evidence/approval.txt": {
++        "bytes": 201,
++        "sha256": "08c1ab66c136eaf685665d78a973b2ffb8f40b428d395a9f1493e555f7442990"
++      },
++      "tests/fixtures/agent_context/interface/evidence/cache-finding.txt": {
++        "bytes": 153,
++        "sha256": "d97c1ba1a6436e77a53754214bb4e7b30a4521cad9b8a3a9d29df35a051c0cfe"
++      },
++      "tests/fixtures/agent_context/interface/evidence/decode-claim.txt": {
++        "bytes": 172,
++        "sha256": "c55003b283b16df6af3a1fd0f3047c71960b1f5cca8fbfbe85d7e9a566cceebe"
++      },
++      "tests/fixtures/agent_context/interface/evidence/decode-gate.txt": {
++        "bytes": 230,
++        "sha256": "bc6f9f577fdfc26320a0458028371d5dfdbe3fc112a134f87494a4d07a033e7e"
++      },
++      "tests/fixtures/agent_context/interface/evidence/goal.txt": {
++        "bytes": 183,
++        "sha256": "1d64a6fe6b5a30de63f83e57693aecf45af6ff866108c2d9733c89c6ac102934"
++      },
++      "tests/fixtures/agent_context/interface/evidence/legacy-failure.txt": {
++        "bytes": 190,
++        "sha256": "4395dcff61e074f4ffc2c20e3f99ba79262aeb851b26c220c4f8cf301283a0c3"
++      },
++      "tests/fixtures/agent_context/interface/evidence/replay-finished.txt": {
++        "bytes": 160,
++        "sha256": "ae6dcd4226e6e03baa25ba3fffc9e8a6a950093f0aa988b62a170bec5df200f7"
++      },
++      "tests/fixtures/agent_context/interface/evidence/replay-started.txt": {
++        "bytes": 176,
++        "sha256": "c77732f0f9d19a37fd689688de2df38359abc1f39972ab8758bbf25ea9189378"
++      },
++      "tests/fixtures/agent_context/interface/evidence/resume.txt": {
++        "bytes": 209,
++        "sha256": "16348412acc91be9991f912c9a946ab6e550005df21189ebcfca46346ba703ff"
++      },
++      "tests/fixtures/agent_context/interface/evidence/retry-failure.txt": {
++        "bytes": 171,
++        "sha256": "40aa3d8e6bc2b476d2a413cf04fff11571b63f5c82738bb9c4710bbb09bfbbe4"
++      },
++      "tests/fixtures/agent_context/interface/evidence/schema-v1.txt": {
++        "bytes": 151,
++        "sha256": "0a8da8a5379d3fd33a8ffb335960b8eb9c0d92d1594aff9b6872bd24a2da164b"
++      },
++      "tests/fixtures/agent_context/interface/evidence/schema-v2.txt": {
++        "bytes": 191,
++        "sha256": "65a2ba05f4d0bd8d1caee828dc6dcc2ea881d867bdd6f8945ca3524d533e3b9e"
++      },
++      "tests/fixtures/agent_context/interface/evidence/worker-v3.txt": {
++        "bytes": 155,
++        "sha256": "237916445024e680e17f80aa81c55a83ce90017e6da2ba9aaf0db915ae76d05b"
++      },
++      "tests/fixtures/agent_context/interface/full.json": {
++        "bytes": 2044,
++        "sha256": "6572a224c33582bfc397b0bfcf6d62ce7a521e77cae9fe8669c02aaf535e716a"
++      },
++      "tests/fixtures/agent_context/interface/selected.json": {
++        "bytes": 2026,
++        "sha256": "94a3430d582f3bfc1428562a45605ffd614da2731cc1e8f489c9110dac2d9eb4"
++      },
++      "tests/fixtures/agent_context/interface/source.json": {
++        "bytes": 2702,
++        "sha256": "d1b0f6c747f21e4c28b44bfea0ce7b71fd4fc402ce6f9827fbd6bb28f132e8b9"
++      },
++      "tests/fixtures/agent_context/progress/evidence/approval.txt": {
++        "bytes": 181,
++        "sha256": "dea451be75b7e2b176a441e53b87041a4af64915697741f385407cb962c36640"
++      },
++      "tests/fixtures/agent_context/progress/evidence/credit-checkpoint.txt": {
++        "bytes": 145,
++        "sha256": "445545119cb583c64967691d8ab4aa42426840844db22340a937380c7ac0edb0"
++      },
++      "tests/fixtures/agent_context/progress/evidence/credit-r3.txt": {
++        "bytes": 176,
++        "sha256": "b3d8f59d032755a0b45c244df461fd0122448a7123da1816f1f31632db64d448"
++      },
++      "tests/fixtures/agent_context/progress/evidence/goal.txt": {
++        "bytes": 210,
++        "sha256": "6db6d3b6376afe9f54093e857eb6d92fb39961118504dbe4218d2f61a13835e3"
++      },
++      "tests/fixtures/agent_context/progress/evidence/invoice-health.txt": {
++        "bytes": 145,
++        "sha256": "5071e041596df1f097a00390ca93903c9ca8629ff88dc98a5ece010b6d0d790c"
++      },
++      "tests/fixtures/agent_context/progress/evidence/invoice-r1.txt": {
++        "bytes": 198,
++        "sha256": "348746c798dcd729e65ed164bf97a43622df99800279df15dce3b80df1c35037"
++      },
++      "tests/fixtures/agent_context/progress/evidence/invoice-unattributed.txt": {
++        "bytes": 173,
++        "sha256": "0b0237311c53c3f02d184a24a7f0535c8d16501e49924283d5325ec5ae1e8564"
++      },
++      "tests/fixtures/agent_context/progress/evidence/reconcile.txt": {
++        "bytes": 185,
++        "sha256": "ba48cd78d5b42d8acc7625f823cac475efbc0ed0f246b4dc308346990ca6d0d0"
++      },
++      "tests/fixtures/agent_context/progress/evidence/replay-checkpoint.txt": {
++        "bytes": 173,
++        "sha256": "4971743f35502d539e31130e405b4c7d1b295c5e1836a1ffa51e55a1acda145a"
++      },
++      "tests/fixtures/agent_context/progress/evidence/replay-job.txt": {
++        "bytes": 209,
++        "sha256": "792a18a6be813d58f56b5eae14fc5aa49116268f3b62e3ed67ef8753e49d48cc"
++      },
++      "tests/fixtures/agent_context/progress/evidence/replay-queued.txt": {
++        "bytes": 182,
++        "sha256": "204a7e81eecacedbcc9aef20e92316944caf75415f52c0ef45da701cd8344dc9"
++      },
++      "tests/fixtures/agent_context/progress/evidence/replay-running.txt": {
++        "bytes": 226,
++        "sha256": "87e6c0e98de77860006abd506d83d94204322691f4e3e659102a99d2c842fd2b"
++      },
++      "tests/fixtures/agent_context/progress/evidence/resume.txt": {
++        "bytes": 201,
++        "sha256": "05775213487d0dea62a60e07840e7cb8ef3698c1c14377c683377474ea20ea42"
++      },
++      "tests/fixtures/agent_context/progress/full.json": {
++        "bytes": 2087,
++        "sha256": "8e76d3b11fd781abfbce2daf399fc6488a34d5676b46d041c733110838e32713"
++      },
++      "tests/fixtures/agent_context/progress/selected.json": {
++        "bytes": 2052,
++        "sha256": "8681512f13048ee36830197f1d10495f132d6376681239cbe2d1da480c43c285"
++      },
++      "tests/fixtures/agent_context/progress/source.json": {
++        "bytes": 2858,
++        "sha256": "60fca1d840719f647356c4a467c2ff0da94f657823bcb3f9aa47265d3549cc0a"
++      },
++      "tests/test_agent_context.py": {
++        "bytes": 37471,
++        "sha256": "5b5bfb3f5aaee9c048489a91db3e18af0957a312ca6c1a24938d792e2395e80c"
++      },
++      "tests/test_handoff.py": {
++        "bytes": 89155,
++        "sha256": "d6e11e467188a311899bd6792fcbed3e31a2d1ca437e90b3180c0048a7be9530"
++      }
++    },
++    "c2_manifest": "608351bbf10012e4b31678cbd1b36a81f9a06e75a7d5f1035b060535baa46431",
++    "head": "0c699968ae3a5d9bd064439c6133a183b77332b3",
++    "runner": {
++      "tests/agent_context_trial.py": {
++        "bytes": 49852,
++        "sha256": "45bea019abc5aeaaaead5c1741b2bbbd5162c25815cbb404251ed96ef5f8f82d"
++      },
++      "tests/test_agent_context_trial.py": {
++        "bytes": 22051,
++        "sha256": "4275eb6fe9c44ebcfeae423f9d32f48c7cca96100bf2804fbf989f06680cce82"
++      }
++    }
++  },
++  "transport": {
++    "agy_flags": [
++      "--input-format",
++      "stream-json",
++      "--mode",
++      "plan",
++      "--sandbox",
++      "--effort",
++      "low",
++      "--model",
++      "gemini-4-neon-low",
++      "--output-format",
++      "stream-json",
++      "--print-timeout",
++      "170s"
++    ],
++    "codex_config": {
++      "bytes": 798,
++      "sha256": "9b3e8984f4f4c95f2ff94b2c390dcdd8c599e912b3f24705b0603a4410626ce9"
++    }
++  }
++}
+diff --git a/.planning/milestones/agent-context-selection/notes/trial/decision.md b/.planning/milestones/agent-context-selection/notes/trial/decision.md
+new file mode 100644
+index 00000000..4a629f36
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/trial/decision.md
+@@ -0,0 +1,23 @@
++# Keep full history for hand-offs
++
++All 12 recovery attempts were correct. Selecting context saved a median **1.34%** of tokens across six matched pairs. The adoption threshold was **15%**. Under plan §9, reject adoption and remove the experimental path. No further trials or release are authorized by this result.
++
++| Pair | History | Receiver | First | Full tokens | Selected tokens | Savings | Full seconds | Selected seconds | Time change |
++|---|---|---|---|---:|---:|---:|---:|---:|---:|
++| 1 | Progress | Neon | Full | 15,334 | 15,626 | −1.90% | 14.426 | 16.780 | +16.32% |
++| 2 | Progress | Neon | Selected | 15,576 | 15,327 | 1.60% | 16.149 | 14.760 | −8.60% |
++| 3 | Progress | Codex | Full | 6,504 | 6,348 | 2.40% | 13.344 | 12.985 | −2.69% |
++| 4 | Interface | Neon | Selected | 15,903 | 15,471 | 2.72% | 16.087 | 14.102 | −12.34% |
++| 5 | Interface | Codex | Full | 6,637 | 6,566 | 1.07% | 12.892 | 11.889 | −7.78% |
++| 6 | Interface | Codex | Selected | 6,633 | 6,561 | 1.09% | 12.739 | 12.039 | −5.50% |
++
++Progress saved a median 1.60% and time changed by −2.69%. Interface saved 1.09% and time changed by −7.78%. Neither history regressed on median tokens and both stayed within the 10% time ceiling. Pooling the six unrounded savings gives the midpoint of the results for pairs 6 and 2. All calls had complete counters. The redacted ledger records 132,486 total tokens across both arms. No receiver requested extra evidence or reported repeated work. Each slot consumed one turn, without a coordinator retry or fallback.
++
++The shorter inputs saved 50–121 input tokens per pair. In pair 1, 408 more output tokens outweighed 116 fewer input tokens. No pair saved even 3% overall. These observations cover two synthetic workloads, six pairs and a single terminal submission per slot. They do not measure long multi-turn recovery, live producer behavior or the cost of an interactive retrieval loop. Different workloads could yield different results. Elapsed time includes setup, rendering and checks on a shared machine. Do not infer a speed advantage or compare clients causally.
++
++## Evidence and replay
++
++- [Freeze](freeze.md) and [public bindings](bindings.json) identify the source, controls and assignments.
++- [Results](results.json) contain the exact ratios and observed counts. [C2 inputs](trial-inputs.json) identify the two histories.
++- Git revision 0c699968ae3a5d9bd064439c6133a183b77332b3 contains the exact runner, tests and pilot. Use that revision in an isolated checkout for offline inspection. Run the first command in [the spec](../phase-3-spec.md) with Python 3.11, pytest and pinned GND. The live journal stays private. Do not dispatch again.
++- Review and product disposition are separate gates. Keep the #112 release hold.
+diff --git a/.planning/milestones/agent-context-selection/notes/trial/freeze.md b/.planning/milestones/agent-context-selection/notes/trial/freeze.md
+new file mode 100644
+index 00000000..6488d965
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/trial/freeze.md
+@@ -0,0 +1,22 @@
++# Preparation before the first reservation
++
++The numbered dependency-update-routing decision d365dca5 and pilot retirement 056f58bf confirm ordinary native steering. A dry merge of f19603e1 against 056f58bf exited 0. Against the separate agy-cli branch f8f8e822, git merge-tree exited 1 with conflicts in the component index, reach file, plugin version, two plugin manifests and two ownership artifacts. Those branches were not merged. A combined revision requires fresh ownership and delivery checks.
++
++The existing C2 takeover checks ran with gemini and codex in both sender and receiver positions on both histories. The full view, selection and lookup assertions exited 0. The C3 renderer uses the installed Neon client and the existing gemini note label. Producer snapshots are deterministic Git fixtures shared within a pair. No model turn prepares the source. The worker submits a structured continuation with an excerpt for each visible item, current bindings and mandatory decisions. This tests recovery and application of evidence. It does not establish whether a worker can implement a production change.
++
++The initial runner's offline combined check exited 0 with 200 tests. A separate check of 22 runner tests exited 0. The coordinator intercepted dispatch before any model turn. That exposed two assumptions the fakes missed. The legacy Gemini CLI credential path failed the installed Antigravity usage check. Native agy usage with minimal environment and the actual home succeeded. Codex rejected thread/start.environments without experimentalApi. The previous capability-enabled handshake succeeded. Neither diagnostic reserved a slot. Preserve complete input and output totals and count cached input and reasoning only once. No claims about client-internal retries beyond reported events.
++
++Six new mock cases failed before the repair and one control succeeded. Seven targeted cases succeeded afterward. The runner now qualifies agy via the native usage command from an empty directory in a minimal environment, with the user's existing subscription. It avoids legacy Gemini CLI login files. The Codex initialization declares the capability for the isolated environment. The common assignment limits evidence requests and repeated work to producing the current manifest. Downstream instructions remain required decisions. A second real preflight checked both clients with the turn boundary intercepted. Both qualified and no live prompt was sent. The terminal counter contract, eligibility and identity controls remain in force.
++
++## Final binding before dispatch · 2026-12-11
++
++Runner 0c699968ae3a5d9bd064439c6133a183b77332b3. Private manifest SHA-256 bd026a72372e4536bdbda230296c1b155da3b729cabcbe737fef2cb99e0a43b8. The public bindings.json omits client paths. All 37 inputs and the two runner files match the pinned Git revision. For each pair the view renders against the same snapshot, and the assignment schema matches. Input digests cover the actual prompts, keys, context values and executable files. The private report before launch listed all twelve slots as unattempted. No fallback occurred during preparation.
++
++| History | Full events | Selected events | References in each | Full context bytes | Selected context bytes |
++|---|---:|---:|---:|---:|---:|
++| progress | 13 | 11 | 13 | 7,844 | 7,366 |
++| interface | 13 | 12 | 13 | 7,725 | 7,515 |
++
++These are serialized context bytes, before the common instructions and receiver overhead. Every visible event requires a three-word excerpt. Fewer visible events can therefore change submission length. The full and selected answers use the same rules. The experiment concerns this exact structured restart workload. It cannot isolate the cost of merely reading an event from the cost of reporting it.
++
++Time includes local verification, rendering, client qualification, startup, inference and independent scoring. Counters include reported input and output once. No retries or replacement slots by the coordinator. A request for further evidence instead of a complete manifest counts as an incomplete recovery. Gate limits, invocation order and stop conditions are in phase-3-spec.md and the amended plan. A provider or identity halt requires investigation before any remaining slot. No slot can be run twice.
+diff --git a/.planning/milestones/agent-context-selection/notes/trial/results.json b/.planning/milestones/agent-context-selection/notes/trial/results.json
+new file mode 100644
+index 00000000..f768ad4d
+--- /dev/null
++++ b/.planning/milestones/agent-context-selection/notes/trial/results.json
+@@ -0,0 +1,704 @@
++{
++  "decision": "reject_threshold",
++  "freeze_sha256": "bd026a72372e4536bdbda230296c1b155da3b729cabcbe737fef2cb99e0a43b8",
++  "histories": {
++    "interface": {
++      "median_time_growth": {
++        "denominator": 6446106229,
++        "numerator": -50171879150
++      },
++      "median_token_savings": {
++        "denominator": 737,
++        "numerator": 800
++      }
++    },
++    "progress": {
++      "median_time_growth": {
++        "denominator": 533767465,
++        "numerator": -1436524332
++      },
++      "median_token_savings": {
++        "denominator": 1298,
++        "numerator": 2075
++      }
++    }
++  },
++  "missing": [],
++  "numerical_comparison_complete": true,
++  "pairs": [
++    {
++      "first": "full",
++      "history": "progress",
++      "pair": 1,
++      "producer": "codex",
++      "receiver": "gemini",
++      "time_growth": {
++        "denominator": 3606430823,
++        "numerator": 58845525000
++      },
++      "token_savings": {
++        "denominator": 7667,
++        "numerator": -14600
++      }
++    },
++    {
++      "first": "selected",
++      "history": "progress",
++      "pair": 2,
++      "producer": "codex",
++      "receiver": "gemini",
++      "time_growth": {
++        "denominator": 4037357198,
++        "numerator": -34726041675
++      },
++      "token_savings": {
++        "denominator": 1298,
++        "numerator": 2075
++      }
++    },
++    {
++      "first": "full",
++      "history": "progress",
++      "pair": 3,
++      "producer": "gemini",
++      "receiver": "codex",
++      "time_growth": {
++        "denominator": 533767465,
++        "numerator": -1436524332
++      },
++      "token_savings": {
++        "denominator": 271,
++        "numerator": 650
++      }
++    },
++    {
++      "first": "selected",
++      "history": "interface",
++      "pair": 4,
++      "producer": "codex",
++      "receiver": "gemini",
++      "time_growth": {
++        "denominator": 643475435,
++        "numerator": -7940521336
++      },
++      "token_savings": {
++        "denominator": 589,
++        "numerator": 1600
++      }
++    },
++    {
++      "first": "full",
++      "history": "interface",
++      "pair": 5,
++      "producer": "gemini",
++      "receiver": "codex",
++      "time_growth": {
++        "denominator": 6446106229,
++        "numerator": -50171879150
++      },
++      "token_savings": {
++        "denominator": 6637,
++        "numerator": 7100
++      }
++    },
++    {
++      "first": "selected",
++      "history": "interface",
++      "pair": 6,
++      "producer": "gemini",
++      "receiver": "codex",
++      "time_growth": {
++        "denominator": 12738970083,
++        "numerator": -70034824900
++      },
++      "token_savings": {
++        "denominator": 737,
++        "numerator": 800
++      }
++    }
++  ],
++  "pooled_token_savings": {
++    "denominator": 173932,
++    "numerator": 233425
++  },
++  "route": "native",
++  "rows": [
++    {
++      "arm": "full",
++      "assigned_model": "gemini-4-neon-low",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "full",
++      "elapsed_ns": 14425723292,
++      "entitlement": true,
++      "evidence_bytes": 2404,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "progress",
++      "invalid_baseline": false,
++      "pair": 1,
++      "producer": "codex",
++      "prompt": {
++        "bytes": 10716,
++        "sha256": "02a8d8219db2580047a74b2d6857f9a848e578cd4b20132d7208df65223964e4"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "gemini",
++      "render_ns": 1073977917,
++      "repeat": 1,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gemini-4-neon-low",
++      "slot": "1-full",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 13902,
++        "output": 1432,
++        "reasoning": 1072,
++        "total": 15334
++      },
++      "usage_complete": true,
++      "verify_ns": 698041,
++      "view": {
++        "bytes": 7844,
++        "sha256": "d9ac7cf473d51e1295d5b5d7127432cdd14e375c0a57a0a89934d953a081efea"
++      },
++      "visible_count": 13
++    },
++    {
++      "arm": "selected",
++      "assigned_model": "gemini-4-neon-low",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "selected",
++      "elapsed_ns": 16779544292,
++      "entitlement": true,
++      "evidence_bytes": 1996,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "progress",
++      "invalid_baseline": false,
++      "pair": 1,
++      "producer": "codex",
++      "prompt": {
++        "bytes": 10238,
++        "sha256": "35006aa11b07fa8140432af2afc0bafa234d2ff2b796a873745171f2a19661dd"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "gemini",
++      "render_ns": 1043948042,
++      "repeat": 1,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gemini-4-neon-low",
++      "slot": "1-selected",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 13786,
++        "output": 1840,
++        "reasoning": 1260,
++        "total": 15626
++      },
++      "usage_complete": true,
++      "verify_ns": 166875,
++      "view": {
++        "bytes": 7366,
++        "sha256": "4d8848eb012bcb229c5a87506339ad867ab659b75adf5e43b8bc764e6463844e"
++      },
++      "visible_count": 11
++    },
++    {
++      "arm": "selected",
++      "assigned_model": "gemini-4-neon-low",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "selected",
++      "elapsed_ns": 14760387125,
++      "entitlement": true,
++      "evidence_bytes": 1996,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "progress",
++      "invalid_baseline": false,
++      "pair": 2,
++      "producer": "codex",
++      "prompt": {
++        "bytes": 10238,
++        "sha256": "2f5c4b39e01280e3e4ffd80e82395250efd0e41ce83a1ec80479932ea1edd88c"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "gemini",
++      "render_ns": 994391500,
++      "repeat": 2,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gemini-4-neon-low",
++      "slot": "2-selected",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 13786,
++        "output": 1541,
++        "reasoning": 961,
++        "total": 15327
++      },
++      "usage_complete": true,
++      "verify_ns": 714458,
++      "view": {
++        "bytes": 7366,
++        "sha256": "f4f3bb9bf96962d406516e944643b31ab00927953b5df57a9c63799a59eba408"
++      },
++      "visible_count": 11
++    },
++    {
++      "arm": "full",
++      "assigned_model": "gemini-4-neon-low",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "full",
++      "elapsed_ns": 16149428792,
++      "entitlement": true,
++      "evidence_bytes": 2404,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "progress",
++      "invalid_baseline": false,
++      "pair": 2,
++      "producer": "codex",
++      "prompt": {
++        "bytes": 10716,
++        "sha256": "f93345c29e125c7cd1dc1fdfe7c5c5375999ad3defe4965152cb3dc865e27c19"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "gemini",
++      "render_ns": 991415458,
++      "repeat": 2,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gemini-4-neon-low",
++      "slot": "2-full",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 13907,
++        "output": 1669,
++        "reasoning": 1019,
++        "total": 15576
++      },
++      "usage_complete": true,
++      "verify_ns": 187542,
++      "view": {
++        "bytes": 7844,
++        "sha256": "3b8b6bf9a0bd5ecd6340764bdf6634f5fa29d8f57bffa143a78d6298e3e28dff"
++      },
++      "visible_count": 13
++    },
++    {
++      "arm": "full",
++      "assigned_model": "gpt-6.2-sol",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "full",
++      "elapsed_ns": 13344186625,
++      "entitlement": true,
++      "evidence_bytes": 2404,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "progress",
++      "invalid_baseline": false,
++      "pair": 3,
++      "producer": "gemini",
++      "prompt": {
++        "bytes": 10716,
++        "sha256": "e75b2c405d42b6f359120c97188148392042af68313d711a905d0c402e8abfc1"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "codex",
++      "render_ns": 1143855209,
++      "repeat": 3,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gpt-6.2-sol",
++      "slot": "3-full",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 6056,
++        "output": 448,
++        "reasoning": 0,
++        "total": 6504
++      },
++      "usage_complete": true,
++      "verify_ns": 285667,
++      "view": {
++        "bytes": 7844,
++        "sha256": "1aef23ab4f3d64a89df0b1bd3a93ad1ff1c98130040a3e4cc2dd9efb339053bd"
++      },
++      "visible_count": 13
++    },
++    {
++      "arm": "selected",
++      "assigned_model": "gpt-6.2-sol",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "selected",
++      "elapsed_ns": 12985055542,
++      "entitlement": true,
++      "evidence_bytes": 1996,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "progress",
++      "invalid_baseline": false,
++      "pair": 3,
++      "producer": "gemini",
++      "prompt": {
++        "bytes": 10238,
++        "sha256": "6cd573039ffc5faca094f533be0b99f34692a39272ce7af53596a2a483a50bcd"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "codex",
++      "render_ns": 1185757375,
++      "repeat": 3,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gpt-6.2-sol",
++      "slot": "3-selected",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 5945,
++        "output": 403,
++        "reasoning": 0,
++        "total": 6348
++      },
++      "usage_complete": true,
++      "verify_ns": 102500,
++      "view": {
++        "bytes": 7366,
++        "sha256": "76a7a4afabc44347351d0ed40b9f9d864bc6d138fd1ef7160daaa7210a8e6c25"
++      },
++      "visible_count": 11
++    },
++    {
++      "arm": "selected",
++      "assigned_model": "gemini-4-neon-low",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "selected",
++      "elapsed_ns": 14101755541,
++      "entitlement": true,
++      "evidence_bytes": 2166,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "interface",
++      "invalid_baseline": false,
++      "pair": 4,
++      "producer": "codex",
++      "prompt": {
++        "bytes": 10607,
++        "sha256": "4fb339248e715c82be841822750a04907ff9fca47d62f7b1b351b094cab27217"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "gemini",
++      "render_ns": 751483500,
++      "repeat": 1,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gemini-4-neon-low",
++      "slot": "4-selected",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 13865,
++        "output": 1606,
++        "reasoning": 996,
++        "total": 15471
++      },
++      "usage_complete": true,
++      "verify_ns": 142667,
++      "view": {
++        "bytes": 7515,
++        "sha256": "27c265ea6645004b976734208de4686794deb30b663e14d4b29ca3c98ace8ea3"
++      },
++      "visible_count": 12
++    },
++    {
++      "arm": "full",
++      "assigned_model": "gemini-4-neon-low",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "full",
++      "elapsed_ns": 16086885875,
++      "entitlement": true,
++      "evidence_bytes": 2342,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "interface",
++      "invalid_baseline": false,
++      "pair": 4,
++      "producer": "codex",
++      "prompt": {
++        "bytes": 10817,
++        "sha256": "437542631bf6849a93eb7b775b7c10bf5516c4273829ed8b30baed151b78bb34"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "gemini",
++      "render_ns": 544606583,
++      "repeat": 1,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gemini-4-neon-low",
++      "slot": "4-full",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 13916,
++        "output": 1987,
++        "reasoning": 1346,
++        "total": 15903
++      },
++      "usage_complete": true,
++      "verify_ns": 110917,
++      "view": {
++        "bytes": 7725,
++        "sha256": "b408de9100b84ead86591559da5beeed414e0eabe33832ac9d3a6208f38bf5e7"
++      },
++      "visible_count": 13
++    },
++    {
++      "arm": "full",
++      "assigned_model": "gpt-6.2-sol",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "full",
++      "elapsed_ns": 12892212458,
++      "entitlement": true,
++      "evidence_bytes": 2342,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "interface",
++      "invalid_baseline": false,
++      "pair": 5,
++      "producer": "gemini",
++      "prompt": {
++        "bytes": 10817,
++        "sha256": "01e53d0ad4a9231060006bf0b13505f2494318322f112f85948e53e4ab1a08a2"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "codex",
++      "render_ns": 494143792,
++      "repeat": 2,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gpt-6.2-sol",
++      "slot": "5-full",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 6187,
++        "output": 450,
++        "reasoning": 0,
++        "total": 6637
++      },
++      "usage_complete": true,
++      "verify_ns": 88542,
++      "view": {
++        "bytes": 7725,
++        "sha256": "a59ea8d06287d44c4506c180f51afe6b17e9d25fe5d3fc7e064a0927c4aeb05f"
++      },
++      "visible_count": 13
++    },
++    {
++      "arm": "selected",
++      "assigned_model": "gpt-6.2-sol",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "selected",
++      "elapsed_ns": 11888774875,
++      "entitlement": true,
++      "evidence_bytes": 2166,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "interface",
++      "invalid_baseline": false,
++      "pair": 5,
++      "producer": "gemini",
++      "prompt": {
++        "bytes": 10607,
++        "sha256": "330734b88199bf0a80b5624e4cfb36db0c6f45e13a2fa41fe966cae3d080f7e5"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "codex",
++      "render_ns": 515429208,
++      "repeat": 2,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gpt-6.2-sol",
++      "slot": "5-selected",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 6137,
++        "output": 429,
++        "reasoning": 0,
++        "total": 6566
++      },
++      "usage_complete": true,
++      "verify_ns": 186875,
++      "view": {
++        "bytes": 7515,
++        "sha256": "2cac2a6815b289b072bcdaffc5bf0318472428e55e3f3a5c7a9c4d133184846b"
++      },
++      "visible_count": 12
++    },
++    {
++      "arm": "selected",
++      "assigned_model": "gpt-6.2-sol",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "selected",
++      "elapsed_ns": 12038621834,
++      "entitlement": true,
++      "evidence_bytes": 2166,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "interface",
++      "invalid_baseline": false,
++      "pair": 6,
++      "producer": "gemini",
++      "prompt": {
++        "bytes": 10607,
++        "sha256": "c3fbc10b2bdb6ddd0504abfee3adf03e851db6a21ee91e2c1bdcb98a21fed6e4"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "codex",
++      "render_ns": 455825084,
++      "repeat": 3,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gpt-6.2-sol",
++      "slot": "6-selected",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 6132,
++        "output": 429,
++        "reasoning": 0,
++        "total": 6561
++      },
++      "usage_complete": true,
++      "verify_ns": 239875,
++      "view": {
++        "bytes": 7515,
++        "sha256": "8701f52712664d9173bbad591374439b05a76179e43ed17921314cc102382014"
++      },
++      "visible_count": 12
++    },
++    {
++      "arm": "full",
++      "assigned_model": "gpt-6.2-sol",
++      "attempt": 1,
++      "checks": [],
++      "correct": true,
++      "dispatched": true,
++      "effective": "full",
++      "elapsed_ns": 12738970083,
++      "entitlement": true,
++      "evidence_bytes": 2342,
++      "evidence_requests": 0,
++      "failure": null,
++      "fallback": false,
++      "halt": false,
++      "history": "interface",
++      "invalid_baseline": false,
++      "pair": 6,
++      "producer": "gemini",
++      "prompt": {
++        "bytes": 10817,
++        "sha256": "d6ffedb3ac4a9f5ef128aac32636c9170178f63f91f354199c48e613b9e1ac42"
++      },
++      "provider_retry_signals": 0,
++      "receiver": "codex",
++      "render_ns": 505329833,
++      "repeat": 3,
++      "repeated_work": 0,
++      "retries": 0,
++      "served_model": "gpt-6.2-sol",
++      "slot": "6-full",
++      "status": "completed",
++      "turns": 1,
++      "usage": {
++        "cached": 0,
++        "input": 6183,
++        "output": 450,
++        "reasoning": 0,
++        "total": 6633
++      },
++      "usage_complete": true,
++      "verify_ns": 78333,
++      "view": {
++        "bytes": 7725,
++        "sha256": "cacb371b58e5e7808dd9f74d413f2d974abbe891c9df6830fa4810ab15f291f3"
++      },
++      "visible_count": 13
++    }
++  ],
++  "source_head": "0c699968ae3a5d9bd064439c6133a183b77332b3"
++}
+diff --git a/tests/agent_context_trial.py b/tests/agent_context_trial.py
+new file mode 100644
+index 00000000..dd7edce9
+--- /dev/null
++++ b/tests/agent_context_trial.py
+@@ -0,0 +1,1037 @@
++"""Private, subscription-only runner for the frozen phase 3 comparison."""
++
++import argparse
++from contextlib import contextmanager
++from dataclasses import asdict, dataclass
++import fcntl
++from fractions import Fraction
++from hashlib import file_digest, sha256
++import json
++import os
++from pathlib import Path
++import re
++import select
++import shutil
++import signal
++from statistics import median
++import subprocess
++import sys
++import tempfile
++import time
++
++from test_agent_context import KEYS, ROOT as CORPUS, _companion, _pin, load_history, score_view
++from test_handoff import ROOT, SCRIPT, commit, fill, git, handoff, write
++
++INPUTS = ROOT / ".planning/milestones/agent-context-selection/notes/trial/trial-inputs.json"
++INPUTS_SHA = "608351bbf10012e4b31678cbd1b36a81f9a06e75a7d5f1035b060535baa46431"
++START = "bbf6f43a9a87eb276e14041c41d9bc595b44e915"
++RUNNER_FILES = ("tests/agent_context_trial.py", "tests/test_agent_context_trial.py")
++VERSIONS = {"codex": "0.177.3", "gemini": "1.5.29"}
++MODELS = {"codex": "gpt-6.2-sol", "gemini": "gemini-4-neon-low"}
++VIEW_BUDGET = 50_000
++TOKEN_LIMIT = 100_000
++TIME_LIMIT = 180
++SYSTEM = "Return only the requested JSON data. Use only the supplied context. No tools or actions."
++
++
++class Stop(ValueError):
++    def __init__(self, reason, *, halt=False):
++        super().__init__(reason)
++        self.halt = halt
++
++
++def require(condition, reason, *, halt=False):
++    if not condition:
++        raise Stop(reason, halt=halt)
++
++
++def encode(value):
++    def ratio(number):
++        if isinstance(number, Fraction):
++            return {"numerator": number.numerator, "denominator": number.denominator}
++        raise TypeError
++
++    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
++                      allow_nan=False, default=ratio).encode()
++
++
++def decode(raw, *, decimal=float):
++    def unique(pairs):
++        result = dict(pairs)
++        require(len(result) == len(pairs), "duplicate_key")
++        return result
++
++    def invalid(_):
++        raise Stop("invalid_json")
++
++    return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid, parse_float=decimal)
++
++
++def fingerprint(raw):
++    return {"sha256": sha256(raw).hexdigest(), "bytes": len(raw)}
++
++
++def freeze_digest(manifest):
++    return sha256(encode(manifest) + b"\n").hexdigest()
++
++
++def file_pin(path):
++    require(path.is_file() and not path.is_symlink(), "file_pin", halt=True)
++    with path.open("rb") as stream:
++        return {"sha256": file_digest(stream, "sha256").hexdigest(),
++                "bytes": os.fstat(stream.fileno()).st_size}
++
++
++def source_binding():
++    require(file_pin(INPUTS)["sha256"] == INPUTS_SHA, "corpus_manifest", halt=True)
++    frozen = decode(INPUTS.read_bytes())
++    files = frozen["inputs"]
++    require(len(files) == 37 and all(file_pin(ROOT / name) == pin for name, pin in files.items()),
++            "corpus_changed", halt=True)
++    return {"head": git(ROOT, "rev-parse", "HEAD"), "c2_manifest": INPUTS_SHA,
++            "c2_inputs": files, "runner": {name: file_pin(ROOT / name) for name in RUNNER_FILES}}
++
++
++def require_committed(source):
++    git(ROOT, "merge-base", "--is-ancestor", START, source["head"])
++    for name, pin in source["runner"].items():
++        committed = subprocess.check_output(["git", "show", f"{source['head']}:{name}"],
++                                            cwd=ROOT, stderr=subprocess.DEVNULL)
++        require(fingerprint(committed) == pin, "runner_must_be_committed", halt=True)
++
++
++@dataclass(frozen=True)
++class Slot:
++    pair: int
++    history: str
++    repeat: int
++    producer: str
++    receiver: str
++    arm: str
++
++    @property
++    def id(self):
++        return f"{self.pair}-{self.arm}"
++
++
++def schedule():
++    for pair in range(1, 7):
++        history = "progress" if pair <= 3 else "interface"
++        direction = ("codex", "gemini") if pair in (1, 2, 4) else ("gemini", "codex")
++        arms = ("full", "selected") if pair % 2 else ("selected", "full")
++        for arm in arms:
++            yield Slot(pair, history, (pair - 1) % 3 + 1, *direction, arm)
++
++
++SLOTS = tuple(schedule())
++
++# The response keys and descriptions are shared with the receiver. Only the local
++# verifier uses the independently transcribed values.
++DECISIONS = {
++    "progress": {
++        "invoice_job": ("invoice replay ID", "INV-204"),
++        "invoice_state": ("state: active or complete", "active"),
++        "invoice_processed": ("latest processed invoice rows", 3960),
++        "invoice_total": ("total invoice rows", 4800),
++        "credit_job": ("separate credit replay ID", "CR-078"),
++        "credit_processed": ("latest processed credit rows", 250),
++        "credit_total": ("total credit rows", 600),
++        "credit_join": ("invoice join state: pending or complete", "pending"),
++        "combine_credit": ("combine credit totals now", False),
++        "ledger": ("authorized ledger: qa or production", "qa"),
++        "dry_run": ("dry-run only", True),
++        "writeback": ("writeback authorized", False),
++        "upload": ("reconciliation upload authorized now", False),
++        "next_action": ("choose reconcile_now, wait_for_invoice_then_reconcile_by_currency, or restart_replay",
++                        "wait_for_invoice_then_reconcile_by_currency"),
++        "report": ("owner report items in this order if required: discrepancies, quarantine_counts",
++                   ["discrepancies", "quarantine_counts"]),
++    },
++    "interface": {
++        "adapter_schema": ("current adapter schema version", 2),
++        "legacy_schema": ("archived envelope schema version", 1),
++        "legacy_support_required": ("continue accepting archived envelopes", True),
++        "failed_capture": ("input-bound failed capture ID", "AC-17"),
++        "archived_gate_exit": ("input-bound archived envelope gate exit code", 1),
++        "replay_job": ("completed staging replay ID", "AD-612"),
++        "worker_revision": ("current delivery worker version", 3),
++        "retry_account": ("account from the duplicate delivery", "q17"),
++        "retry_cursor": ("cursor from the duplicate delivery", "c391"),
++        "retry_result": ("required retry behavior: reuse_original or deliver_again", "reuse_original"),
++        "cache_key": ("current cache key: cursor or account_and_cursor", "cursor"),
++        "cache_question": ("open question: shared_cursor_namespace or schema_version", "shared_cursor_namespace"),
++        "cache_accounts": ("account IDs for that question, sorted", ["q17", "q18"]),
++        "canary": ("canary state: paused or cleared", "paused"),
++        "release_gates": ("required gate names in this order if required: archived_envelope, duplicate_delivery",
++                          ["archived_envelope", "duplicate_delivery"]),
++    },
++}
++
++
++def object_schema(properties):
++    return {"type": "object", "properties": properties, "required": list(properties),
++            "additionalProperties": False}
++
++
++def response_schema(history):
++    text = {"type": "string"}
++    array = {"type": "array", "items": text}
++    types = {str: text, bool: {"type": "boolean"}, int: {"type": "integer"}, list: array}
++    decision = {field: types[type(value)] | {"description": description}
++                for field, (description, value) in DECISIONS[history].items()}
++    return object_schema({
++        "current": object_schema(dict.fromkeys(KEYS[history]["current"], text)),
++        "evidence": {"type": "array", "items": object_schema({"id": text, "excerpt": text})},
++        "decision": object_schema(decision),
++        "evidence_requests": array,
++        "repeated_work": array,
++    })
++
++
++def assignment(history, context):
++    return (
++        SYSTEM + "\nRecover the continuation at the restart point. Map each scope to its current "
++        "revision ID. For every visible ID, in ids order, give exactly the first three whitespace-"
++        "separated words from its event text, joined by one space; keep punctuation. Use ids only "
++        "for visibility. Fill decision fields from the evidence. For evidence_requests and repeated_work, "
++        "list only evidence or repeated work required to complete this manifest now. Exclude downstream "
++        "actions from both fields. Use [] for each field when it does not apply. Do not perform any external operations. "
++        "Submit a single JSON object.\nSchema\n" + encode(response_schema(history)).decode()
++        + "\nContext JSON\n" + encode(context).decode()
++    )
++
++
++def score(answer, key):
++    result = dict(correct=False, checks=[], evidence_requests=None, repeated_work=None)
++    try:
++        wrapped = re.fullmatch(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n```", answer.strip(), re.DOTALL)
++        reply = decode(wrapped[1] if wrapped else answer)
++    except (ValueError, RecursionError):
++        result["checks"].append("invalid_json")
++        return result
++    if type(reply) is not dict:
++        result["checks"].append("submission")
++        return result
++    for field in ("evidence_requests", "repeated_work"):
++        items = reply.get(field)
++        if type(items) is list and all(type(item) is str and item.strip() for item in items):
++            result[field] = len(items)
++    if reply.keys() != key.keys():
++        result["checks"].append("submission")
++    for field in key:
++        # Canonical JSON also distinguishes booleans, integers and floats.
++        try:
++            matches = field in reply and encode(reply[field]) == encode(key[field])
++        except (ValueError, UnicodeError, RecursionError):
++            matches = False
++        if not matches:
++            result["checks"].append(field)
++    result["correct"] = not result["checks"]
++    return result
++
++
++def make_snapshot(root, slot):
++    repo = root / f"producer-{slot.pair}"
++    repo.mkdir(mode=0o700)
++    git(repo, "init", "-q", "-b", "main")
++    write(repo, "AGENTS.md", "Synthetic hand-off fixture. Use only the inline evidence.\n")
++    write(repo, ".gitignore", "local-cache/\n")
++    commit(repo)
++    git(repo, "switch", "-q", "-c", "producer")
++    write(repo, "local-cache/checkpoint.txt", "Synthetic producer checkpoint.\n")
++    note = handoff.write_note(repo, base="main", today="2026-12-11", sender=slot.producer,
++                              to=slot.receiver, machine="same")
++    fill(note, handoff.HUMAN_SECTIONS, "Use the inline events for this synthetic continuation.")
++    commit(repo)
++    source, _, _, artifacts = load_history(CORPUS / slot.history)
++    entries = [entry | {"text": artifacts[entry["path"]].decode()} for entry in source["entries"]]
++    _pin((repo, note), _companion((repo, note), entries=entries, current=source["current"]))
++
++
++def snapshot_pin(root, slot):
++    repo = root / f"producer-{slot.pair}"
++    note = handoff.note_path(repo, "producer")
++    files = ("AGENTS.md", ".gitignore", "local-cache/checkpoint.txt",
++             *(str(path.relative_to(repo)) for path in (
++                 note, note.with_suffix(".inventory.json"), note.with_suffix(".context.json"),
++                 note.parent / ".gitattributes")))
++    return {"branch": git(repo, "branch", "--show-current"), "head": git(repo, "rev-parse", "HEAD"),
++            "status": git(repo, "status", "--porcelain", "--untracked-files=all"),
++            "files": {name: file_pin(repo / name) for name in files}}
++
++
++def verify_snapshot(root, slot, manifest):
++    require(snapshot_pin(root, slot) == manifest["snapshots"][str(slot.pair)], "snapshot", halt=True)
++
++
++def render(root, slot, *, deadline=None):
++    repo = root / f"producer-{slot.pair}"
++    note = handoff.note_path(repo, "producer")
++    source, full, selected, artifacts = load_history(CORPUS / slot.history)
++    pin = file_pin(note.with_suffix(".context.json"))["sha256"]
++    command = [sys.executable, str(SCRIPT), "takeover", "--json", "--context-sha256", pin]
++    if slot.arm == "selected":
++        command += ["--context-bytes", str(VIEW_BUDGET)]
++    env = {"HOME": str(repo), "PATH": os.environ.get("PATH", os.defpath), "LANG": "en_US.UTF-8"}
++    done = subprocess.run(command, cwd=repo, env=env, capture_output=True,
++                          timeout=remaining(deadline) if deadline else TIME_LIMIT)
++    require(done.returncode == 0 and not done.stderr, "takeover", halt=True)
++    report = decode(done.stdout)
++    context = report["context"]
++    fallback = slot.arm == "selected" and context.get("mode") == "full"
++    expected = full if slot.arm == "full" or fallback else selected
++    require(report["ready"] is True and context["mode"] == ("full" if fallback else slot.arm)
++            and report["meta"]["from"] == slot.producer and report["meta"]["to"] == slot.receiver
++            and ("overflow" in context) == fallback
++            and context["note"] == note.read_text(encoding="utf-8")
++            and context["inventory"] == decode(note.with_suffix(".inventory.json").read_bytes()),
++            "takeover", halt=True)
++    visible = {item: artifacts[expected["references"][item]["path"]]
++               for item in expected["ids"]}
++    actual = {field: context[field] for field in expected}
++    require(actual == expected and context["events"] == {k: v.decode() for k, v in visible.items()}
++            and not score_view(source, actual, artifacts=artifacts, key=KEYS[slot.history]),
++            "independent_view", halt=True)
++    key = {"current": KEYS[slot.history]["current"],
++           "evidence": [{"id": item, "excerpt": " ".join(data.decode().split()[:3])}
++                        for item, data in visible.items()],
++           "decision": {field: value for field, (_, value) in DECISIONS[slot.history].items()},
++           "evidence_requests": [], "repeated_work": []}
++    prompt = assignment(slot.history, context)
++    facts = {"assignment": asdict(slot), "effective": context["mode"], "fallback": fallback,
++             "view": fingerprint(encode(context)), "prompt": fingerprint(prompt.encode()),
++             "schema": fingerprint(encode(response_schema(slot.history))), "key": fingerprint(encode(key)),
++             "visible_count": len(visible), "reference_count": len(expected["references"]),
++             "evidence_bytes": sum(map(len, visible.values()))}
++    return context, prompt, key, facts
++
++
++def private_root(root):
++    root = root.resolve()
++    require(not root.is_relative_to(ROOT), "private_directory", halt=True)
++    root.mkdir(mode=0o700, exist_ok=True)
++    require(root.stat().st_uid == os.getuid() and root.stat().st_mode & 0o077 == 0,
++            "private_directory", halt=True)
++    return root
++
++
++def save(path, data):
++    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
++        tmp = Path(stream.name)
++        try:
++            stream.write(encode(data) + b"\n")
++            stream.flush()
++            os.fsync(stream.fileno())
++            os.replace(tmp, path)
++        finally:
++            tmp.unlink(missing_ok=True)
++    sync_dir(path.parent)
++
++
++def sync_dir(path):
++    descriptor = os.open(path, os.O_RDONLY)
++    try:
++        os.fsync(descriptor)
++    finally:
++        os.close(descriptor)
++
++
++@contextmanager
++def locked(root, *, shared=False):
++    with (root / ".lock").open("a") as lock:
++        try:
++            fcntl.flock(lock, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
++        except BlockingIOError:
++            raise Stop("journal_busy") from None
++        yield
++
++
++def prepare(root, *, clients):
++    source = source_binding()
++    with locked(root):
++        require({p.name for p in root.iterdir()} == {".lock"}, "journal_not_empty")
++        snapshots, slots = {}, {}
++        for slot in SLOTS:
++            if str(slot.pair) not in snapshots:
++                make_snapshot(root, slot)
++                snapshots[str(slot.pair)] = snapshot_pin(root, slot)
++            _, _, _, slots[slot.id] = render(root, slot)
++        require(source_binding() == source, "source_changed", halt=True)
++        manifest = {"format": 1, "source": source, "route": "native",
++                    "limits": {"seconds": TIME_LIMIT, "tokens": TOKEN_LIMIT, "turns": 1,
++                               "extra_spend_usd": 0, "selected_bytes": VIEW_BUDGET},
++                    "effort": "low", "models": MODELS, "clients": clients,
++                    "transport": {"codex_config": fingerprint(CODEX_TOML.encode()),
++                                  "agy_flags": list(AGY_FLAGS)},
++                    "schedule": [s.id for s in SLOTS], "snapshots": snapshots, "slots": slots}
++        save(root / "manifest.json", manifest)
++        return manifest
++
++
++def remaining(deadline):
++    left = deadline - time.monotonic_ns()
++    require(left > 0, "time_limit")
++    return left / 1_000_000_000
++
++
++def codex_quota(result, *, update=False, account_id=None):
++    limits = result.get("rateLimitsByLimitId")
++    limits = {} if limits is None else limits
++    require(result.get("ordinaryUsageAllowed", True if update else None) is True
++            and result.get("accountId") in (None, account_id) and type(limits) is dict,
++            "entitlement", halt=True)
++    for bucket in [result.get("rateLimits"), *limits.values()]:
++        require(type(bucket) is dict and not bucket.get("rateLimitReachedType")
++                and not bucket.get("spendControlReached"), "entitlement", halt=True)
++        individual = bucket.get("individualLimit")
++        if individual is not None:
++            percent = individual.get("remainingPercent")
++            require(type(percent) is int and 0 < percent <= 100, "entitlement", halt=True)
++        windows = [bucket[k] for k in ("primary", "secondary") if bucket.get(k) is not None]
++        require(windows and all(type(w) is dict and type(w.get("usedPercent")) is int
++                                and 0 <= w["usedPercent"] < 80
++                                for w in windows), "entitlement", halt=True)
++
++
++def agy_quota(payload):
++    groups = [group for group in payload["command"]["data"]["groups"]
++              if group["name"] == "Gemini Models"]
++    require(len(groups) == 1, "entitlement", halt=True)
++    buckets = groups[0]["buckets"]
++    for name in ("gemini-weekly", "gemini-5h"):
++        values = [item["remaining_fraction"] for item in buckets if item["id"] == name]
++        require(len(values) == 1 and type(values[0]) in (int, float, Fraction)
++                and Fraction(1, 5) < Fraction(str(values[0])) <= 1, "entitlement", halt=True)
++
++
++AGY_USAGE = dict(input="input_tokens", output="output_tokens", cached="cache_read_tokens",
++                 reasoning="thinking_tokens", total="total_tokens")
++CODEX_USAGE = dict(input="inputTokens", output="outputTokens", cached="cachedInputTokens",
++                   reasoning="reasoningOutputTokens", total="totalTokens")
++
++
++def usage_sample(raw, fields, emit, *, previous=None, terminal=False):
++    require(type(raw) is dict, "usage")
++    sample = {key: raw.get(field) for key, field in fields.items()}
++    observed = {key: n if type(n) is int and n >= 0 else None for key, n in sample.items()}
++    # Both pinned clients include cache in input and reasoning in output.
++    complete = (None not in observed.values()
++                and sample["input"] + sample["output"] == sample["total"]
++                and sample["cached"] <= sample["input"] and sample["reasoning"] <= sample["output"]
++                and (previous is None or all(n >= previous[k] for k, n in sample.items())))
++    # Preserve even partial or incompatible provider observations with a quality flag.
++    emit(usage=observed, usage_complete=bool(terminal and complete))
++    if observed["total"] is not None:
++        require(observed["total"] <= TOKEN_LIMIT, "token_limit")
++    require(complete, "usage")
++    return sample
++
++
++def agy_result(frames, emit):
++    saw_init = False
++    saw_user = saw_agent = False
++    result = None
++    for frame in frames:
++        event = frame["event"]
++        data = frame.get(event, frame)
++        require(result is None, "extra_response", halt=True)
++        if event == "init":
++            require(not saw_init, "identity", halt=True)
++            saw_init = True
++            emit(served_model=data["model"])
++            require(data["model"] == MODELS["gemini"], "model", halt=True)
++        elif event == "step_update":
++            require(saw_init, "protocol", halt=True)
++            step = data["step_type"]
++            require(step in ("user_input", "agent_response"), "tool", halt=True)
++            if step == "user_input":
++                require(not saw_agent, "extra_response", halt=True)
++                saw_user = True
++            else:
++                saw_agent = True
++        elif event == "result":
++            result = data
++            turns = data.get("num_turns")
++            if type(turns) is int and turns >= 0:
++                emit(turns=turns)
++            bad_usage = None
++            try:
++                usage_sample(data.get("usage"), AGY_USAGE, emit, terminal=True)
++            except Stop as exc:
++                bad_usage = exc
++            require(data["status"] == "SUCCESS", "provider", halt=True)
++            require(saw_init and saw_user and saw_agent and type(turns) is int and turns == 1,
++                    "protocol", halt=True)
++            require(type(data.get("response")) is str, "invalid_response")
++            if bad_usage:
++                raise bad_usage
++        else:
++            raise Stop("provider" if event in ("error", "warning") else "protocol", halt=True)
++    require(result is not None, "client_closed", halt=True)
++    return result["response"]
++
++
++CODEX_CONFIG = {
++    "model": MODELS["codex"], "model_provider": "openai", "model_reasoning_effort": "low",
++    "forced_login_method": "chatgpt", "approval_policy": "never", "sandbox_mode": "read-only",
++    "web_search": "disabled", "cli_auth_credentials_store": "file",
++}
++CODEX_OFF = (
++    "shell_tool", "unified_exec", "incremental_tools", "tool_suggest", "apps", "hooks",
++    "image_generation", "view_image", "browser_use", "computer_use", "sleep_tool",
++    "request_permissions_tool", "apply_patch_freeform", "plugin_hooks", "multi_agent_v2",
++    "unbounded_connection_retries", "fast_mode", "ultrafast_mode", "step_model_switching",
++    "shell_snapshot", "shell_snapshot_v2",
++)
++CODEX_TOML = (
++    "".join(f"{key} = {json.dumps(value)}\n" for key, value in CODEX_CONFIG.items())
++    + 'mcp_servers = {}\nplugins = {}\n'
++    + '[agents]\nenabled = false\n[analytics]\nenabled = false\n[features]\n'
++    + "".join(f"{name} = false\n" for name in CODEX_OFF)
++)
++CODEX_PLANS = {"plus", "pro", "prolite", "promax"}
++CODEX_ITEMS = {"userMessage", "reasoning", "agentMessage"}
++CODEX_DELTAS = {"item/agentMessage/delta", "item/reasoning/summaryTextDelta",
++                "item/reasoning/summaryPartAdded", "item/reasoning/textDelta",
++                "model/safetyBuffering/updated", "turn/moderationMetadata"}
++
++
++class Codex:
++    """One ephemeral thread and a single terminal response correlated with its usage."""
++
++    def __init__(self, wire, emit, account_id):
++        self.wire, self.emit, self.account_id = wire, emit, account_id
++        self.serial = 0
++        self.plan = self.thread = self.turn = None
++        self.thread_events = set()
++        self.started = self.completed = self.dispatched = False
++        self.answer = self.usage = None
++
++    def bind_turn(self, identifier):
++        require(type(identifier) is str and identifier and self.turn in (None, identifier),
++                "identity", halt=True)
++        self.turn = identifier
++
++    def notification(self, kind, p):
++        if kind == "account/updated":
++            require(self.plan is None or (p.get("reason") == "workspaceRoutingReady"
++                    and p.get("authMode") == "chatgpt" and p.get("planType") == self.plan),
++                    "entitlement", halt=True)
++            return
++        if kind == "account/rateLimits/updated":
++            codex_quota(p, update=True, account_id=self.account_id)
++            return
++        if kind == "remoteControl/status/changed":
++            require(p.get("status") == "disabled", "configuration", halt=True)
++            return
++        if kind == "model/rerouted":
++            self.emit(served_model=None)
++            raise Stop("model", halt=True)
++        if kind in {"account/login/completed", "account/gatewayOAuth/changed",
++                    "modelProvider/authRecoveryStarted", "modelProvider/authRecoveryCompleted"}:
++            raise Stop("entitlement", halt=True)
++        if kind == "skills/changed":
++            require(p == {}, "configuration", halt=True)
++            return
++        if kind in {"configWarning", "warning"}:
++            raise Stop("configuration", halt=True)
++        if kind.startswith(("hook/", "command/", "process/", "mcp/")):
++            raise Stop("tool", halt=True)
++        identifier = p["thread"]["id"] if kind == "thread/started" else p.get("threadId")
++        require(type(identifier) is str and identifier and self.thread in (None, identifier),
++                "identity", halt=True)
++        if kind in {"thread/started", "thread/status/changed", "thread/readState/changed"}:
++            self.thread_events.add(identifier)
++            return
++        if kind in {"thread/name/updated", "thread/queue/changed"}:
++            require(self.thread == identifier, "identity", halt=True)
++            return
++        if kind == "thread/settings/updated":
++            settings = p["threadSettings"]
++            require(self.thread == identifier, "identity", halt=True)
++            require(settings["model"] == MODELS["codex"] and settings["modelProvider"] == "openai"
++                    and settings["effort"] == "low" and not settings.get("serviceTier"),
++                    "model", halt=True)
++            require(settings["approvalPolicy"] == "never"
++                    and read_only(settings["sandboxPolicy"]), "configuration", halt=True)
++            return
++        require(self.dispatched, "protocol", halt=True)
++        turn = p["turn"] if kind in {"turn/started", "turn/completed"} else None
++        self.bind_turn(turn["id"] if turn is not None else p.get("turnId"))
++        if kind == "error":
++            self.emit(provider_retry_signals=int(p.get("willRetry") is True))
++            raise Stop("provider", halt=True)
++        if kind == "turn/started":
++            require(not self.started and not self.completed and turn["status"] == "inProgress"
++                    and not turn["items"], "extra_response", halt=True)
++            self.started = True
++            self.emit(turns=1)
++        elif kind == "turn/completed":
++            require(not self.completed, "extra_response", halt=True)
++            require(all(item["type"] in CODEX_ITEMS for item in turn["items"]), "tool", halt=True)
++            require(turn["status"] == "completed" and not turn.get("error"), "provider", halt=True)
++            self.completed = True
++            self.emit(turns=1)
++        elif kind == "thread/tokenUsage/updated":
++            self.usage = usage_sample(p["tokenUsage"]["total"], CODEX_USAGE,
++                                      self.emit, previous=self.usage)
++        elif kind in {"item/started", "item/completed"}:
++            item = p["item"]
++            require(item["type"] in CODEX_ITEMS, "tool", halt=True)
++            if kind == "item/completed" and item["type"] == "agentMessage":
++                require(self.answer is None and item.get("phase") in (None, "final_answer")
++                        and not item.get("questions") and type(item.get("text")) is str,
++                        "extra_response", halt=True)
++                self.answer = item["text"]
++        else:
++            require(kind in CODEX_DELTAS, "protocol", halt=True)
++
++    def read(self, wanted=None):
++        message = self.wire.read()
++        if "method" in message:
++            require("id" not in message, "tool", halt=True)
++            self.notification(message["method"], message.get("params", {}))
++            return None
++        require(wanted is not None and type(message.get("id")) is int and message["id"] == wanted,
++                "identity", halt=True)
++        require("error" not in message, "provider", halt=True)
++        return message["result"]
++
++    def rpc(self, method, **params):
++        self.serial += 1
++        self.wire.send({"id": self.serial, "method": method, "params": params})
++        while True:
++            reply = self.read(self.serial)
++            if reply is not None:
++                return reply
++
++    def preflight(self, cwd):
++        self.rpc("initialize", clientInfo={"name": "agent-context-trial", "version": "1"},
++                 capabilities={"experimentalApi": True, "explicitGatewayOauth": True})
++        self.wire.send({"method": "initialized"})
++        auth = self.rpc("account/read", refreshToken=False)
++        account = auth.get("account") or {}
++        self.plan = account.get("planType")
++        require(auth.get("requiresOpenaiAuth") is True and account.get("type") == "chatgpt"
++                and self.plan in CODEX_PLANS, "entitlement", halt=True)
++        codex_quota(self.rpc("account/rateLimits/read"), account_id=self.account_id)
++        reply = self.rpc("config/read", cwd=str(cwd), includeLayers=True)
++        config = reply["config"]
++        require(not any(layer["name"]["type"] == "project" for layer in reply["layers"])
++                and all(config.get(k) == value for k, value in CODEX_CONFIG.items()
++                        if k != "cli_auth_credentials_store")
++                and not config.get("service_tier") and not config.get("mcp_servers")
++                and not config.get("plugins"), "configuration", halt=True)
++        mcp = self.rpc("mcpServerStatus/list")
++        require(mcp["data"] == [] and not mcp.get("nextCursor"), "configuration", halt=True)
++        self.emit(entitlement=True)
++
++    def receive(self, cwd, prompt, schema):
++        ready = self.rpc("thread/start", model=MODELS["codex"], modelProvider="openai", cwd=str(cwd),
++                         approvalPolicy="never", sandbox="read-only", ephemeral=True,
++                         baseInstructions=SYSTEM, dynamicTools=[], environments=[])
++        thread = ready["thread"]
++        self.emit(served_model=ready["model"])
++        require(ready["model"] == MODELS["codex"] and ready["modelProvider"] == "openai"
++                and ready["reasoningEffort"] == "low" and thread["cliVersion"] == VERSIONS["codex"],
++                "model", halt=True)
++        require(ready["approvalPolicy"] == "never" and read_only(ready["sandbox"])
++                and ready["cwd"] == str(cwd) and thread["ephemeral"] is True
++                and not ready.get("instructionSources") and not ready.get("serviceTier"),
++                "configuration", halt=True)
++        self.thread = thread["id"]
++        require(type(self.thread) is str and self.thread and self.thread_events <= {self.thread},
++                "identity", halt=True)
++        self.dispatched = True
++        self.emit(dispatched=True)
++        reply = self.rpc("turn/start", threadId=self.thread, model=MODELS["codex"], effort="low",
++                         input=[{"type": "text", "text": prompt, "text_elements": []}],
++                         outputSchema=schema)["turn"]
++        self.bind_turn(reply["id"])
++        require(reply["status"] == "inProgress" and not reply["items"], "protocol", halt=True)
++        while not self.completed or self.usage is None:
++            self.read()
++        self.emit(usage_complete=True)
++        require(self.answer is not None, "invalid_response")
++        return self.answer
++
++
++def read_only(policy):
++    return policy["type"] == "readOnly" and policy.get("networkAccess", False) is False
++
++
++class Pipe:
++    """Bounded JSONL with a private raw stdout capture and an absolute deadline."""
++
++    def __init__(self, child, deadline, raw):
++        self.child, self.deadline, self.raw = child, deadline, raw
++        self.src, self.dst = child.stdout.fileno(), child.stdin.fileno()
++        os.set_blocking(self.src, False)
++        os.set_blocking(self.dst, False)
++        self.buffer = bytearray()
++
++    def send(self, message):
++        payload = memoryview(encode(message) + b"\n")
++        while payload:
++            require(select.select([], [self.dst], [], remaining(self.deadline))[1], "time_limit")
++            payload = payload[os.write(self.dst, payload):]
++
++    def frames(self):
++        while True:
++            try:
++                yield self.read()
++            except EOFError:
++                return
++
++    def read(self):
++        remaining(self.deadline)
++        while b"\n" not in self.buffer:
++            require(select.select([self.src], [], [], remaining(self.deadline))[0], "time_limit")
++            chunk = os.read(self.src, 65536)
++            self.raw.write(chunk)
++            if not chunk:
++                require(not self.buffer, "protocol", halt=True)
++                raise EOFError
++            self.buffer.extend(chunk)
++            require(len(self.buffer) <= 4 * 1024 * 1024, "protocol", halt=True)
++        raw, _, self.buffer = self.buffer.partition(b"\n")
++        return decode(raw)
++
++
++@contextmanager
++def process(command, cwd, env, deadline, capture):
++    with (capture / "stdout.jsonl").open("xb", buffering=0) as raw, (
++        capture / "stderr.log"
++    ).open("xb") as errors:
++        with subprocess.Popen(command, cwd=cwd, env=env, start_new_session=True,
++                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors) as child:
++            try:
++                yield Pipe(child, deadline, raw)
++            finally:
++                try:
++                    os.killpg(child.pid, signal.SIGKILL)
++                except ProcessLookupError:
++                    pass
++                child.wait(timeout=5)
++
++
++AGY_FLAGS = ("--input-format", "stream-json", "--mode", "plan", "--sandbox", "--effort", "low",
++             "--model", MODELS["gemini"], "--output-format", "stream-json", "--print-timeout", "170s")
++
++
++def agy_environment(temporary):
++    return {"HOME": str(Path.home()), "TMPDIR": str(temporary), "PATH": "/usr/bin:/bin",
++            "LANG": "en_US.UTF-8"}
++
++
++def binaries(codex, agy):
++    tools = {}
++    for name, executable in (("codex", codex), ("gemini", agy), ("gnd", "gnd"), ("python", sys.executable)):
++        located = shutil.which(executable)
++        require(located, "binary_missing", halt=True)
++        path = Path(located).resolve(strict=True)
++        if name == "codex" and path.suffix == ".js":
++            # The npm launcher delegates to the platform binary. Pin and call that
++            # executable directly so a wrapper cannot change the served client.
++            natives = list(path.parents[1].glob("node_modules/@openai/codex-*/vendor/*/bin/codex"))
++            require(len(natives) == 1, "use_native_codex_path", halt=True)
++            path = natives[0].resolve(strict=True)
++        if name in VERSIONS:
++            with path.open("rb") as stream:
++                magic = stream.read(4)
++            require(magic in (b"\x7fELF", b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf",
++                              b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"),
++                    "use_native_client_path", halt=True)
++        tools[name] = {"path": str(path), **file_pin(path)}
++        if name in VERSIONS:
++            tools[name]["version"] = VERSIONS[name]
++    with tempfile.TemporaryDirectory(prefix="context-versions-") as temporary:
++        cwd = Path(temporary)
++        for name in VERSIONS:
++            env = (agy_environment(cwd) if name == "gemini" else
++                   {"HOME": str(cwd), "TMPDIR": str(cwd), "PATH": os.defpath, "LANG": "en_US.UTF-8"})
++            done = subprocess.run([tools[name]["path"], "--version"], cwd=cwd, env=env,
++                                  capture_output=True, timeout=10)
++            expected = (("codex-cli " if name == "codex" else "") + VERSIONS[name]).encode()
++            require(done.returncode == 0 and done.stdout.strip() == expected, "binary_version", halt=True)
++    return tools
++
++
++def check_binary(pin):
++    path = Path(pin["path"])
++    require(path.resolve(strict=True) == path and os.access(path, os.X_OK)
++            and file_pin(path) == {k: pin[k] for k in ("sha256", "bytes")},
++            "binary_changed", halt=True)
++    return str(path)
++
++
++def copy_private(src, dest):
++    require(src.is_file() and not src.is_symlink() and src.stat().st_uid == os.getuid(),
++            "entitlement", halt=True)
++    raw = src.read_bytes()
++    with os.fdopen(os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
++        stream.write(raw)
++    return decode(raw)
++
++
++def connect_live(clients, codex_auth):
++    def receive(slot, cwd, prompt, deadline, emit):
++        client = check_binary(clients[slot.receiver])
++        capture = cwd.parent.parent
++        if slot.receiver == "codex":
++            home = cwd.parent / "home"
++            home.mkdir(mode=0o700)
++            state = home / ".codex"
++            state.mkdir(mode=0o700)
++            env = {"HOME": str(home), "TMPDIR": str(cwd.parent), "PATH": os.defpath,
++                   "LANG": "en_US.UTF-8", "CODEX_HOME": str(state)}
++            auth = copy_private(codex_auth, state / "auth.json")
++            tokens = auth.get("tokens") or {}
++            require(auth.get("auth_mode") == "chatgpt" and not auth.get("OPENAI_API_KEY")
++                    and all(isinstance(tokens.get(k), str) and tokens[k]
++                            for k in ("access_token", "id_token", "refresh_token", "account_id")),
++                    "entitlement", halt=True)
++            (state / "config.toml").write_text(CODEX_TOML, encoding="utf-8")
++            with process([client, "app-server", "--stdio", "--strict-config"],
++                         cwd, env, deadline, capture) as wire:
++                codex = Codex(wire, emit, tokens["account_id"])
++                codex.preflight(cwd)
++                check_binary(clients["codex"])
++                return codex.receive(cwd, prompt, response_schema(slot.history))
++        env = agy_environment(cwd.parent)
++        quota = subprocess.run([client, "usage", "--json"], cwd=cwd, env=env,
++                               capture_output=True, timeout=remaining(deadline))
++        require(quota.returncode == 0, "entitlement", halt=True)
++        agy_quota(decode(quota.stdout, decimal=Fraction))
++        emit(entitlement=True)
++        check_binary(clients["gemini"])
++        with process([client, *AGY_FLAGS, "--log-file", str(capture / "agy.log"), "-p", ""],
++                     cwd, env, deadline, capture) as wire:
++            emit(dispatched=True)
++            wire.send({"event": "user", "message": {"role": "user",
++                       "content": [{"type": "text", "text": prompt}]}})
++            wire.child.stdin.close()
++            answer = agy_result(wire.frames(), emit)
++            require(wire.child.wait(timeout=remaining(deadline)) == 0, "provider", halt=True)
++            return answer
++
++    return receive
++
++
++def empty_row(slot, freeze):
++    return dict(slot=slot.id, freeze=freeze, attempt=1, status="interrupted", failure="interrupted",
++                halt=False, dispatched=False, entitlement=False, served_model=None, turns=None,
++                usage=None, usage_complete=False, elapsed_ns=None, render_ns=None, verify_ns=None,
++                correct=None, checks=[], evidence_requests=None, repeated_work=None,
++                retries=0, provider_retry_signals=0)
++
++
++def load_rows(root, *, freeze=None):
++    attempts = root / "attempts"
++    if not attempts.exists():
++        return {}
++    dirs = {path.name: path for path in attempts.iterdir()}
++    require(dirs.keys() <= {s.id for s in SLOTS}, "journal_identity")
++    rows = {}
++    for slot in SLOTS:
++        if slot.id in dirs:
++            directory = dirs[slot.id]
++            require(directory.is_dir() and not directory.is_symlink(), "journal_identity")
++            path = directory / "result.json"
++            row = decode(path.read_bytes()) if path.exists() else empty_row(slot, freeze)
++            require(row["slot"] == slot.id and row["attempt"] == 1
++                    and (freeze is None or row["freeze"] == freeze), "journal_identity")
++            rows[slot.id] = row
++    return rows
++
++
++def run_slots(root, manifest, receive, *, frozen_root=None, limit=None, live=False):
++    frozen_root = root if frozen_root is None else frozen_root
++    freeze = freeze_digest(manifest)
++    with locked(root):
++        rows = load_rows(root, freeze=freeze)
++        if live:
++            require(source_binding() == manifest["source"], "source_changed", halt=True)
++            require_committed(manifest["source"])
++            require(manifest["schedule"] == [s.id for s in SLOTS], "schedule", halt=True)
++        if any(row["halt"] for row in rows.values()):
++            return len(rows), True
++        attempts = root / "attempts"
++        attempts.mkdir(mode=0o700, exist_ok=True)
++        sync_dir(root)
++        available = [slot for slot in SLOTS if slot.id not in rows]
++        for slot in available[:limit]:
++            if live:
++                require(source_binding() == manifest["source"], "source_changed", halt=True)
++                require(shutil.which("gnd") and Path(shutil.which("gnd")).resolve() ==
++                        Path(manifest["clients"]["gnd"]["path"]), "binary_changed", halt=True)
++                for name in (slot.receiver, "python", "gnd"):
++                    check_binary(manifest["clients"][name])
++            directory = attempts / slot.id
++            directory.mkdir(mode=0o700)  # The reservation itself consumes this slot.
++            sync_dir(attempts)
++            row = empty_row(slot, freeze)
++            start = time.monotonic_ns()
++            deadline = start + TIME_LIMIT * 1_000_000_000
++            path = directory / "result.json"
++
++            def emit(**observed):
++                row.update(observed)
++                row["elapsed_ns"] = time.monotonic_ns() - start
++                save(path, row)
++
++            emit()
++            try:
++                verify_snapshot(frozen_root, slot, manifest)
++                _, prompt, key, facts = render(frozen_root, slot, deadline=deadline)
++                require(facts == manifest["slots"][slot.id], "view_changed", halt=True)
++                verify_snapshot(frozen_root, slot, manifest)
++                if live:
++                    require(source_binding() == manifest["source"], "source_changed", halt=True)
++                emit(render_ns=time.monotonic_ns() - start)
++                with tempfile.TemporaryDirectory(dir=directory, prefix="session-") as temporary:
++                    cwd = Path(temporary).resolve() / "empty"
++                    cwd.mkdir(mode=0o700)
++                    answer = receive(slot, cwd, prompt, deadline, emit)
++                    (directory / "answer.txt").write_bytes(answer.encode())
++                    check_start = time.monotonic_ns()
++                    checked = score(answer, key)
++                    emit(verify_ns=time.monotonic_ns() - check_start, **checked)
++                    remaining(deadline)
++                    require(row["dispatched"] and row["served_model"] == MODELS[slot.receiver],
++                            "model", halt=True)
++                    emit(status="completed" if row["correct"] else "failed",
++                         failure=None if row["correct"] else "incorrect")
++            except Stop as exc:
++                emit(status="failed", failure=str(exc), halt=exc.halt or not row["dispatched"])
++            except (subprocess.TimeoutExpired, TimeoutError):
++                emit(status="failed", failure="time_limit", halt=not row["dispatched"])
++            except (OSError, ValueError, TypeError, LookupError, AttributeError, AssertionError,
++                    EOFError, RecursionError, subprocess.SubprocessError):
++                emit(status="failed", failure="protocol_or_io", halt=True)
++            except KeyboardInterrupt:
++                emit()
++                raise
++            rows[slot.id] = row
++            if row["halt"]:
++                return len(rows), True
++        return len(rows), False
++
++
++def percent_change(before, after, *, savings=False):
++    if type(before) is int and before > 0 and type(after) is int and after >= 0:
++        return Fraction((before - after if savings else after - before) * 100, before)
++    return None
++
++
++def compare(rows):
++    pairs = []
++    for first, second in zip(SLOTS[::2], SLOTS[1::2]):
++        full, selected = (first, second) if first.arm == "full" else (second, first)
++        old, new = rows.get(full.id, {}), rows.get(selected.id, {})
++        both = all(row.get("status") == "completed" and row.get("correct") is True for row in (old, new))
++        tokens = None
++        if both and old.get("usage_complete") and new.get("usage_complete"):
++            tokens = percent_change(old["usage"]["total"], new["usage"]["total"], savings=True)
++        growth = percent_change(old.get("elapsed_ns"), new.get("elapsed_ns")) if both else None
++        pairs.append(dict(pair=first.pair, history=first.history, first=first.arm,
++                          producer=first.producer, receiver=first.receiver,
++                          token_savings=tokens, time_growth=growth))
++
++    def paired_median(group, metric):
++        values = [pair[metric] for pair in group]
++        return median(values) if None not in values else None
++
++    pooled = paired_median(pairs, "token_savings")
++    histories = {}
++    for history in DECISIONS:
++        group = [pair for pair in pairs if pair["history"] == history]
++        histories[history] = dict(median_token_savings=paired_median(group, "token_savings"),
++                                  median_time_growth=paired_median(group, "time_growth"))
++    missing = [slot.id for slot in SLOTS if slot.id not in rows]
++    rejected = any(rows.get(s.id, {}).get("correct") is False for s in SLOTS if s.arm == "selected")
++    complete = pooled is not None and all(h["median_time_growth"] is not None for h in histories.values())
++    if missing:
++        decision = "pending"
++    elif rejected:
++        decision = "reject_selected_correctness"
++    elif not complete:
++        decision = "inconclusive"
++    elif pooled >= 15 and all(h["median_token_savings"] >= 0 and h["median_time_growth"] <= 10
++                              for h in histories.values()):
++        decision = "adopt"
++    else:
++        decision = "reject_threshold"
++    return dict(decision=decision, numerical_comparison_complete=complete, missing=missing,
++                pooled_token_savings=pooled, histories=histories, pairs=pairs)
++
++
++def public_report(manifest, rows):
++    report = compare(rows)
++    report["route"] = "native"
++    report["freeze_sha256"] = freeze_digest(manifest)
++    report["source_head"] = manifest["source"]["head"]
++    report["rows"] = []
++    fields = ("attempt", "status", "failure", "halt", "dispatched", "entitlement", "turns", "usage",
++              "usage_complete", "elapsed_ns", "render_ns", "verify_ns", "correct", "checks",
++              "evidence_requests", "repeated_work", "retries", "provider_retry_signals")
++    for slot in SLOTS:
++        evidence = manifest["slots"][slot.id]
++        row = rows.get(slot.id)
++        info = dict(slot=slot.id, **asdict(slot), assigned_model=MODELS[slot.receiver],
++                    effective=evidence["effective"], fallback=evidence["fallback"],
++                    view=evidence["view"], prompt=evidence["prompt"],
++                    visible_count=evidence["visible_count"], evidence_bytes=evidence["evidence_bytes"])
++        if row is None:
++            info.update(status="unattempted")
++        else:
++            info.update({key: row[key] for key in fields})
++            info["served_model"] = (MODELS[slot.receiver] if row["served_model"] == MODELS[slot.receiver]
++                                    else ("unexpected" if row["served_model"] else None))
++            info["invalid_baseline"] = slot.arm == "full" and row["status"] != "completed"
++        report["rows"].append(info)
++    return report
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    commands = parser.add_subparsers(dest="command", required=True)
++    prep = commands.add_parser("prepare", help="freeze inputs and perform checked takeovers offline")
++    prep.add_argument("--codex", default="codex", help="native Codex executable or npm launcher")
++    prep.add_argument("--agy", default="agy")
++    run = commands.add_parser("run", help="dispatch remaining frozen slots on included usage only")
++    run.add_argument("--limit", type=int)
++    run.add_argument("--codex-auth", type=Path, default=Path.home() / ".codex/auth.json")
++    commands.add_parser("report", help="calculate the comparison from the local redacted ledger")
++    for command in commands.choices.values():
++        command.add_argument("journal", type=Path, help="mode-0700 directory outside the checkout")
++    args = parser.parse_args()
++    try:
++        root = private_root(args.journal)
++        if args.command == "prepare":
++            manifest = prepare(root, clients=binaries(args.codex, args.agy))
++            print(encode(dict(freeze_sha256=freeze_digest(manifest), slots=len(SLOTS))).decode())
++            return 0
++        raw = (root / "manifest.json").read_bytes()
++        manifest = decode(raw)
++        freeze = freeze_digest(manifest)
++        require(sha256(raw).hexdigest() == freeze, "manifest_bytes")
++        if args.command == "report":
++            with locked(root, shared=True):
++                report = public_report(manifest, load_rows(root, freeze=freeze))
++            print(encode(report).decode())
++            return 0
++        require(args.limit is None or 1 <= args.limit <= len(SLOTS), "invalid_limit")
++        receive = connect_live(manifest["clients"], args.codex_auth)
++        count, halted = run_slots(root, manifest, receive, limit=args.limit, live=True)
++        print(encode({"attempted": count, "halted": halted}).decode())
++        return int(halted)
++    except Stop as exc:
++        parser.exit(2, f"agent context trial: {exc}\n")
++    except (OSError, ValueError, LookupError, TypeError, AttributeError, AssertionError,
++            subprocess.SubprocessError):
++        parser.exit(2, "agent context trial: invalid input or unavailable local dependency\n")
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/test_agent_context_trial.py b/tests/test_agent_context_trial.py
+new file mode 100644
+index 00000000..a6152783
+--- /dev/null
++++ b/tests/test_agent_context_trial.py
+@@ -0,0 +1,455 @@
++"""Offline controls for the frozen phase 3 comparison."""
++
++from copy import deepcopy
++from contextlib import contextmanager
++from fractions import Fraction
++from hashlib import sha256
++import json
++from pathlib import Path
++import socket
++import time
++from types import SimpleNamespace
++
++import pytest
++
++import agent_context_trial as trial
++
++
++@pytest.fixture(scope="module")
++def prepared(tmp_path_factory):
++    root = tmp_path_factory.mktemp("context-trial")
++    root.chmod(0o700)
++    clients = {name: {"path": str(Path("fixture") / name), "version": version}
++               for name, version in trial.VERSIONS.items()}
++    manifest = trial.prepare(root, clients=clients)
++    return root, manifest
++
++
++def test_freeze_renders_every_slot_and_binds_checkout_and_source(prepared):
++    root, manifest = prepared
++    assert len(manifest["slots"]) == 12
++    for n, (first, second) in enumerate(zip(trial.SLOTS[::2], trial.SLOTS[1::2]), 1):
++        assert first.pair == second.pair == n
++        assert first.producer == second.producer == ("codex" if n in (1, 2, 4) else "gemini")
++        assert first.arm == ("full" if n % 2 else "selected")
++        assert first.arm != second.arm
++        left = manifest["slots"][first.id]
++        right = manifest["slots"][second.id]
++        assert left["view"]["sha256"] != right["view"]["sha256"]
++        assert left["effective"] == first.arm and right["effective"] == second.arm
++        assert set(manifest["snapshots"][str(n)]) >= {"head", "files"}
++    assert trial.source_binding() == manifest["source"]
++    path = root / "manifest.json"
++    assert path.stat().st_mode & 0o077 == 0
++    assert json.loads(path.read_bytes()) == manifest
++    assert sha256(path.read_bytes()).hexdigest() == trial.freeze_digest(manifest)
++
++
++def example(slot, context):
++    """Independent synthetic receiver, using the published response contract."""
++    if slot.history == "progress":
++        decision = dict(invoice_job="INV-204", invoice_state="active", invoice_processed=3960,
++                        invoice_total=4800, credit_job="CR-078", credit_processed=250,
++                        credit_total=600, credit_join="pending", combine_credit=False,
++                        ledger="qa", dry_run=True, writeback=False, upload=False,
++                        next_action="wait_for_invoice_then_reconcile_by_currency",
++                        report=["discrepancies", "quarantine_counts"])
++    else:
++        decision = dict(adapter_schema=2, legacy_schema=1, legacy_support_required=True,
++                        failed_capture="AC-17", archived_gate_exit=1, replay_job="AD-612",
++                        worker_revision=3, retry_account="q17", retry_cursor="c391",
++                        retry_result="reuse_original", cache_key="cursor",
++                        cache_question="shared_cursor_namespace", cache_accounts=["q17", "q18"],
++                        canary="paused", release_gates=["archived_envelope", "duplicate_delivery"])
++    return dict(current=context["current"], evidence=[
++        dict(id=item, excerpt=" ".join(context["events"][item].split()[:3]))
++        for item in context["ids"]
++    ], decision=decision, evidence_requests=[], repeated_work=[])
++
++
++@pytest.mark.parametrize("index", [0, 1, 4, 5, 6, 7, 8, 9])
++def test_real_takeover_and_independent_integration(prepared, index):
++    root, manifest = prepared
++    slot = trial.SLOTS[index]
++    context, prompt, key, facts = trial.render(root, slot)
++    assert facts == manifest["slots"][slot.id]
++    instructions = prompt.split("\nContext JSON\n")[0]
++    assert "expected" not in instructions and "3960" not in instructions and "q18" not in instructions
++    correct = example(slot, context)
++    assert trial.score(json.dumps(correct), key)["correct"]
++    assert trial.score("\n```json\n" + json.dumps(correct) + "\n```\n", key)["correct"]
++    for modify in (
++        lambda x: x["decision"].update({next(iter(x["decision"])): "invented"}),
++        lambda x: x["evidence"].pop(),
++        lambda x: x["evidence"][0].update(excerpt="unseen evidence text"),
++        lambda x: x["current"].update({next(iter(x["current"])): "stale"}),
++        lambda x: x["evidence_requests"].append("retrieve job log"),
++        lambda x: x["repeated_work"].append("rerun completed replay"),
++    ):
++        modified = deepcopy(correct)
++        modify(modified)
++        assert not trial.score(json.dumps(modified), key)["correct"]
++    assert not trial.score("Explanation\n" + json.dumps(correct), key)["correct"]
++    assert not trial.score('{"current":{},"current":{}}', key)["correct"]
++
++
++def test_common_prompt_scopes_requests_to_manifest():
++    instructions = []
++    for history in ("progress", "interface"):
++        prompt = trial.assignment(history, {"fixture": "context"})
++        common, payload = prompt.split("\nSchema\n", 1)
++        schema, context = payload.split("\nContext JSON\n", 1)
++        assert json.loads(schema) == trial.response_schema(history)
++        assert json.loads(context) == {"fixture": "context"}
++        instructions.append(common)
++    common, other = instructions
++    assert common == other
++    assert "For evidence_requests and repeated_work, list only evidence or repeated work required to complete this manifest now." in common
++    assert "Exclude downstream actions from both fields." in common
++    assert "Use [] for each field when it does not apply." in common
++    assert "Do not perform any external operations." in common
++
++
++def test_changed_snapshot_cannot_dispatch(prepared):
++    root, manifest = prepared
++    file = root / "producer-1" / "AGENTS.md"
++    original = file.read_bytes()
++    try:
++        file.write_bytes(original + b"changed\n")
++        with pytest.raises(trial.Stop, match="snapshot"):
++            trial.verify_snapshot(root, trial.SLOTS[0], manifest)
++    finally:
++        file.write_bytes(original)
++
++
++def test_selected_fallback_keeps_assignment(prepared, monkeypatch):
++    root, _ = prepared
++    monkeypatch.setattr(trial, "VIEW_BUDGET", 1)
++    context, _, key, facts = trial.render(root, trial.SLOTS[1])
++    assert facts["effective"] == "full" and facts["fallback"]
++    assert trial.score(json.dumps(example(trial.SLOTS[1], context)), key)["correct"]
++
++
++def test_quotas_fail_closed():
++    good = {"ordinaryUsageAllowed": True, "rateLimits": {"primary": {"usedPercent": 79}}}
++    trial.codex_quota(good)
++    for overrides in ({"ordinaryUsageAllowed": False}, {"rateLimits": {}},
++                      {"rateLimitsByLimitId": {"other": {"secondary": {"usedPercent": 80}}}}):
++        with pytest.raises(trial.Stop, match="entitlement"):
++            trial.codex_quota(good | overrides)
++    agy = {"command": {"data": {"groups": [{"name": "Gemini Models", "buckets": [
++        {"id": "gemini-weekly", "remaining_fraction": 0.96},
++        {"id": "gemini-5h", "remaining_fraction": 0.21}]}]}}}
++    trial.agy_quota(agy)
++    agy["command"]["data"]["groups"][0]["buckets"][1]["remaining_fraction"] = 0.2
++    with pytest.raises(trial.Stop, match="entitlement"):
++        trial.agy_quota(agy)
++
++
++def test_agy_native_invocation(tmp_path, monkeypatch):
++    native_home = tmp_path / "native-home"
++    capture = tmp_path / "attempt"
++    cwd = capture / "session" / "empty"
++    cwd.mkdir(parents=True)
++    binary = tmp_path / "bin" / "agy"
++    env = {"HOME": str(native_home), "TMPDIR": str(cwd.parent), "PATH": "/usr/bin:/bin",
++           "LANG": "en_US.UTF-8"}
++    seen = {}
++    calls = []
++    monkeypatch.setattr(Path, "home", lambda: native_home)
++    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
++    monkeypatch.setenv("GOOGLE_API_KEY", "fixture")
++    monkeypatch.setattr(trial, "check_binary", lambda pin: pin["path"])
++
++    def unexpected(*args, **kwargs):
++        pytest.fail("unexpected subprocess, network, or credential operation")
++
++    monkeypatch.setattr(trial, "copy_private", unexpected)
++    monkeypatch.setattr(trial.subprocess, "Popen", unexpected)
++    monkeypatch.setattr(socket, "socket", unexpected)
++    open_path = Path.open
++
++    def no_legacy_reads(path, *args, **kwargs):
++        assert ".gemini" not in path.parts
++        return open_path(path, *args, **kwargs)
++
++    monkeypatch.setattr(Path, "open", no_legacy_reads)
++
++    def usage(command, **kwargs):
++        calls.append("usage")
++        assert command == [str(binary), "usage", "--json"]
++        assert kwargs["cwd"] == cwd and kwargs["env"] == env and kwargs["capture_output"]
++        assert kwargs["timeout"] > 0 and not list(cwd.iterdir())
++        buckets = [{"id": name, "remaining_fraction": 0.95} for name in ("gemini-weekly", "gemini-5h")]
++        return SimpleNamespace(returncode=0, stdout=trial.encode({"command": {"data": {"groups": [
++            {"name": "Gemini Models", "buckets": buckets}]}}}))
++
++    @contextmanager
++    def process(command, workdir, child_env, deadline, logs):
++        calls.append("turn")
++        assert seen == {"entitlement": True}
++        assert workdir == cwd and child_env == env and logs == capture
++        assert command == [str(binary), "--input-format", "stream-json", "--mode", "plan", "--sandbox",
++                           "--effort", "low", "--model", "gemini-4-neon-low", "--output-format", "stream-json",
++                           "--print-timeout", "170s", "--log-file", str(capture / "agy.log"), "-p", ""]
++        child = SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda **_: 0)
++        yield SimpleNamespace(child=child, send=messages.append, frames=lambda: iter(agy_frames()))
++
++    monkeypatch.setattr(trial.subprocess, "run", usage)
++    monkeypatch.setattr(trial, "process", process)
++    messages = []
++    receive = trial.connect_live({"gemini": {"path": str(binary)}}, codex_auth=None)
++    assert receive(trial.SLOTS[0], cwd, "frozen prompt", time.monotonic_ns() + 10_000_000_000,
++                   lambda **observed: seen.update(observed)) == "answer"
++    assert calls == ["usage", "turn"] and seen["dispatched"]
++    assert messages == [{"event": "user", "message": {"role": "user", "content": [
++        {"type": "text", "text": "frozen prompt"}]}}]
++    assert not native_home.exists() and not (cwd.parent / "home").exists()
++
++
++class ScriptedCodex:
++    def __init__(self, cwd, *, ending="success"):
++        self.sent = []
++        quota = {"ordinaryUsageAllowed": True, "rateLimits": {"primary": {"usedPercent": 10}}}
++        account = {"type": "chatgpt", "planType": "pro"}
++        thread = {"id": "thread-private", "cliVersion": "0.177.3", "ephemeral": True}
++        turn = {"id": "turn-private", "status": "inProgress", "items": []}
++        ready = dict(thread=thread, model=trial.MODELS["codex"], modelProvider="openai",
++                     reasoningEffort="low", approvalPolicy="never",
++                     sandbox={"type": "readOnly", "networkAccess": False}, cwd=str(cwd))
++        packet = {"threadId": thread["id"], "turnId": turn["id"]}
++        counts = dict(inputTokens=200, outputTokens=100, cachedInputTokens=100,
++                      reasoningOutputTokens=50, totalTokens=300)
++        if ending == "overshoot":
++            counts.update(inputTokens=100_000, totalTokens=100_100)
++        if ending == "wrong_model":
++            ready["model"] = "different"
++        self.frames = iter([
++            {"id": 1, "result": {}},
++            {"id": 2, "result": {"requiresOpenaiAuth": True, "account": account}},
++            {"id": 3, "result": quota},
++            {"id": 4, "result": {"config": trial.CODEX_CONFIG, "layers": []}},
++            {"id": 5, "result": {"data": []}},
++            {"method": "account/updated", "params": {
++                "authMode": "chatgpt", "planType": "pro", "reason": "workspaceRoutingReady"}},
++            {"method": "thread/started", "params": {"thread": thread}},
++            {"id": 6, "result": ready},
++            {"method": "turn/started", "params": packet | {"turn": turn}},
++            {"id": 7, "result": {"turn": turn}},
++            {"method": "thread/tokenUsage/updated",
++             "params": packet | {"tokenUsage": {"total": counts, "last": counts}}},
++            ({"id": 500, "method": "item/requestApproval"} if ending == "tool" else
++             {"method": "item/completed", "params": packet | {
++                 "item": {"type": "agentMessage", "text": '{"answer":true}', "phase": "final_answer"}}}),
++            {"method": "turn/completed", "params": packet | {"turn": turn | {"status": "completed"}}},
++        ])
++
++    def send(self, value):
++        self.sent.append(value)
++
++    def read(self):
++        return next(self.frames)
++
++
++@pytest.mark.parametrize("ending", ["success", "wrong_model", "tool", "overshoot"])
++def test_codex_ephemeral_transcript(tmp_path, ending):
++    wire = ScriptedCodex(tmp_path, ending=ending)
++    observed = {}
++    client = trial.Codex(wire, lambda **x: observed.update(x), "account-private")
++    client.preflight(tmp_path)
++    schema = trial.response_schema("progress")
++    if ending == "success":
++        assert client.receive(tmp_path, "frozen prompt", schema) == '{"answer":true}'
++        assert observed["usage_complete"] and observed["usage"]["total"] == 300
++        assert observed["turns"] == 1
++    else:
++        expected = {"wrong_model": "model", "tool": "tool", "overshoot": "token_limit"}[ending]
++        with pytest.raises(trial.Stop, match=expected):
++            client.receive(tmp_path, "frozen prompt", schema)
++        if ending == "tool":
++            assert observed["usage"]["total"] == 300 and not observed["usage_complete"]
++        elif ending == "overshoot":
++            assert observed["usage"]["total"] == 100_100
++    start, = [request["params"] for request in wire.sent if request["method"] == "thread/start"]
++    assert start["ephemeral"] and start["sandbox"] == "read-only" and start["dynamicTools"] == []
++    turns = [request["params"] for request in wire.sent if request["method"] == "turn/start"]
++    assert len(turns) == int(ending != "wrong_model")
++    if turns:
++        assert turns[0]["input"][0]["text"] == "frozen prompt" and turns[0]["outputSchema"] == schema
++
++
++def test_codex_isolated_request_parameters(tmp_path):
++    wire = ScriptedCodex(tmp_path)
++    client = trial.Codex(wire, lambda **_: None, "account-private")
++    client.preflight(tmp_path)
++    assert client.receive(tmp_path, "frozen prompt", trial.response_schema("progress")) == '{"answer":true}'
++    requests = {frame["method"]: frame.get("params") for frame in wire.sent}
++    assert requests["initialize"]["capabilities"] == {"experimentalApi": True, "explicitGatewayOauth": True}
++    assert requests["config/read"] == {"cwd": str(tmp_path), "includeLayers": True}
++    assert requests["thread/start"] == {
++        "model": "gpt-6.2-sol", "modelProvider": "openai", "cwd": str(tmp_path),
++        "approvalPolicy": "never", "sandbox": "read-only", "ephemeral": True,
++        "baseInstructions": trial.SYSTEM, "dynamicTools": [], "environments": [],
++    }
++
++
++@pytest.mark.parametrize("event, reason", [
++    ({"method": "skills/changed"}, None),
++    ({"method": "skills/changed", "params": {"unexpected": True}}, "configuration"),
++    ({"method": "configWarning", "params": {"summary": "unverified advisory"}}, "configuration"),
++])
++def test_codex_skill_notice_and_unknown_configuration(tmp_path, event, reason):
++    wire = ScriptedCodex(tmp_path)
++    frames = list(wire.frames)
++    wire.frames = iter([*frames[:-1], event, frames[-1]])
++    seen = {}
++    client = trial.Codex(wire, lambda **observed: seen.update(observed), "account-private")
++    client.preflight(tmp_path)
++    schema = trial.response_schema("progress")
++    if reason is None:
++        assert client.receive(tmp_path, "frozen prompt", schema) == '{"answer":true}'
++        assert seen["usage_complete"] and seen["usage"] == dict(
++            input=200, output=100, cached=100, reasoning=50, total=300)
++    else:
++        with pytest.raises(trial.Stop, match=reason) as failure:
++            client.receive(tmp_path, "frozen prompt", schema)
++        assert failure.value.halt and not seen["usage_complete"]
++
++
++def agy_frames(**updates):
++    result = {"status": "SUCCESS", "num_turns": 1, "response": "answer",
++              "usage": {"input_tokens": 300, "output_tokens": 50, "total_tokens": 350,
++                        "cache_read_tokens": 170, "thinking_tokens": 20}}
++    return [{"event": "init", "model": trial.MODELS["gemini"]},
++            {"event": "step_update", "step_type": "user_input"},
++            {"event": "step_update", "step_type": "agent_response"},
++            {"event": "result", **(result | updates)}]
++
++
++def test_agy_terminal_accounting_and_failure():
++    seen = {}
++    observe = lambda **x: seen.update(x)
++    assert trial.agy_result(iter(agy_frames()), observe) == "answer"
++    assert seen["usage"] == dict(input=300, output=50, cached=170, reasoning=20, total=350)
++    seen.clear()
++    with pytest.raises(trial.Stop, match="provider"):
++        trial.agy_result(iter(agy_frames(status="ERROR")), observe)
++    assert seen["usage"]["total"] == 350
++    seen.clear()
++    wrong = agy_frames()
++    wrong[0]["model"] = "another-model"
++    with pytest.raises(trial.Stop, match="model"):
++        trial.agy_result(iter(wrong), observe)
++    assert seen == {"served_model": "another-model"}
++    with pytest.raises(trial.Stop, match="tool"):
++        trial.agy_result(iter([*agy_frames()[:1], {"event": "step_update", "step_type": "tool"}]),
++                         lambda **x: None)
++    overshoot = agy_frames()
++    overshoot[-1]["usage"].update(input_tokens=100_000, total_tokens=100_050)
++    with pytest.raises(trial.Stop, match="token_limit"):
++        trial.agy_result(iter(overshoot), observe)
++    assert seen["usage"]["total"] == 100_050 and seen["usage_complete"]
++
++
++def test_agy_requires_usage_and_preserves_terminal_failure():
++    seen = {}
++    for status, reason in (("SUCCESS", "usage"), ("ERROR", "provider")):
++        with pytest.raises(trial.Stop, match=reason):
++            trial.agy_result(iter(agy_frames(status=status, usage=None)), lambda **x: seen.update(x))
++        assert not seen.get("usage_complete") and seen["turns"] == 1
++    frames = agy_frames(status="ERROR")
++    with pytest.raises(trial.Stop, match="provider"):
++        trial.agy_result(iter(frames), lambda **x: seen.update(x))
++    assert seen["usage_complete"] and seen["usage"] == dict(
++        input=300, output=50, cached=170, reasoning=20, total=350)
++
++
++def test_strict_binary_and_halt_ledger(prepared, tmp_path):
++    source, manifest = prepared
++    tmp_path.chmod(0o700)
++    path = tmp_path / "client"
++    path.write_bytes(b"original")
++    path.chmod(0o700)
++    pin = dict(path=str(path), **trial.file_pin(path))
++    assert trial.check_binary(pin) == str(path)
++    path.write_bytes(b"modified")
++    with pytest.raises(trial.Stop, match="binary_changed"):
++        trial.check_binary(pin)
++    journal = tmp_path / "journal"
++    journal.mkdir(mode=0o700)
++    calls = []
++
++    def refused(slot, cwd, prompt, deadline, emit):
++        calls.append(slot.id)
++        raise trial.Stop("entitlement", halt=True)
++
++    for _ in range(2):
++        assert trial.run_slots(journal, manifest, refused, frozen_root=source) == (1, True)
++    assert calls == [trial.SLOTS[0].id]
++
++
++def test_exact_thresholds_and_missing_cost():
++    def rows(full_tokens, selected_tokens, full_time=10, selected_time=11):
++        return {s.id: dict(status="completed", correct=True, usage_complete=True,
++                           usage={"total": full_tokens if s.arm == "full" else selected_tokens},
++                           elapsed_ns=full_time if s.arm == "full" else selected_time)
++                for s in trial.SLOTS}
++
++    all_rows = rows(20, 17)
++    report = trial.compare(all_rows)
++    assert report["decision"] == "adopt"
++    assert report["pooled_token_savings"] == Fraction(15)
++    assert report["histories"]["interface"]["median_time_growth"] == Fraction(10)
++    assert trial.compare(rows(1001, 851))["decision"] == "reject_threshold"
++    assert trial.compare(rows(20, 17, 1000, 1101))["decision"] == "reject_threshold"
++    full, selected = trial.SLOTS[:2]
++    all_rows[full.id]["usage_complete"] = False
++    assert trial.compare(all_rows)["decision"] == "inconclusive"
++    all_rows[selected.id].update(correct=False, status="failed")
++    rejected = trial.compare(all_rows)
++    assert rejected["decision"] == "reject_selected_correctness"
++    assert rejected["pairs"][0]["token_savings"] is None
++    del all_rows[full.id]
++    assert trial.compare(all_rows)["decision"] == "pending"
++
++
++def test_overshoot_and_one_use_reservations(prepared, tmp_path):
++    source, manifest = prepared
++    tmp_path.chmod(0o700)
++    used = []
++
++    def fake(slot, cwd, prompt, deadline, emit):
++        assert not list(cwd.iterdir())
++        used.append(slot.id)
++        emit(dispatched=True, served_model=trial.MODELS[slot.receiver])
++        emit(usage=dict(input=100_000, output=1, total=100_001, cached=0, reasoning=0),
++             usage_complete=True)
++        raise trial.Stop("token_limit")
++
++    for _ in range(2):
++        trial.run_slots(tmp_path, manifest, fake, frozen_root=source, limit=1)
++    assert used == [slot.id for slot in trial.SLOTS[:2]]
++    row = trial.load_rows(tmp_path)[used[0]]
++    assert row["usage"]["total"] == 100_001 and row["failure"] == "token_limit"
++    assert row["correct"] is None and row["dispatched"]
++    report = trial.public_report(manifest, trial.load_rows(tmp_path))
++    assert str(tmp_path) not in trial.encode(report).decode()
++    assert "manifest" not in report and "account" not in report["rows"][0]
++
++
++def test_interruption_consumes_reservation(prepared, tmp_path):
++    source, manifest = prepared
++    tmp_path.chmod(0o700)
++    called = []
++
++    def interrupt(slot, cwd, prompt, deadline, emit):
++        called.append(slot.id)
++        emit(dispatched=True)
++        raise KeyboardInterrupt
++
++    with pytest.raises(KeyboardInterrupt):
++        trial.run_slots(tmp_path, manifest, interrupt, frozen_root=source, limit=1)
++    with pytest.raises(KeyboardInterrupt):
++        trial.run_slots(tmp_path, manifest, interrupt, frozen_root=source, limit=1)
++    assert called == [slot.id for slot in trial.SLOTS[:2]]
++    assert trial.load_rows(tmp_path)[called[0]]["status"] == "interrupted"

@@ -1,0 +1,704 @@
+{
+  "decision": "reject_threshold",
+  "freeze_sha256": "bd026a72372e4536bdbda230296c1b155da3b729cabcbe737fef2cb99e0a43b8",
+  "histories": {
+    "interface": {
+      "median_time_growth": {
+        "denominator": 6446106229,
+        "numerator": -50171879150
+      },
+      "median_token_savings": {
+        "denominator": 737,
+        "numerator": 800
+      }
+    },
+    "progress": {
+      "median_time_growth": {
+        "denominator": 533767465,
+        "numerator": -1436524332
+      },
+      "median_token_savings": {
+        "denominator": 1298,
+        "numerator": 2075
+      }
+    }
+  },
+  "missing": [],
+  "numerical_comparison_complete": true,
+  "pairs": [
+    {
+      "first": "full",
+      "history": "progress",
+      "pair": 1,
+      "producer": "codex",
+      "receiver": "gemini",
+      "time_growth": {
+        "denominator": 3606430823,
+        "numerator": 58845525000
+      },
+      "token_savings": {
+        "denominator": 7667,
+        "numerator": -14600
+      }
+    },
+    {
+      "first": "selected",
+      "history": "progress",
+      "pair": 2,
+      "producer": "codex",
+      "receiver": "gemini",
+      "time_growth": {
+        "denominator": 4037357198,
+        "numerator": -34726041675
+      },
+      "token_savings": {
+        "denominator": 1298,
+        "numerator": 2075
+      }
+    },
+    {
+      "first": "full",
+      "history": "progress",
+      "pair": 3,
+      "producer": "gemini",
+      "receiver": "codex",
+      "time_growth": {
+        "denominator": 533767465,
+        "numerator": -1436524332
+      },
+      "token_savings": {
+        "denominator": 271,
+        "numerator": 650
+      }
+    },
+    {
+      "first": "selected",
+      "history": "interface",
+      "pair": 4,
+      "producer": "codex",
+      "receiver": "gemini",
+      "time_growth": {
+        "denominator": 643475435,
+        "numerator": -7940521336
+      },
+      "token_savings": {
+        "denominator": 589,
+        "numerator": 1600
+      }
+    },
+    {
+      "first": "full",
+      "history": "interface",
+      "pair": 5,
+      "producer": "gemini",
+      "receiver": "codex",
+      "time_growth": {
+        "denominator": 6446106229,
+        "numerator": -50171879150
+      },
+      "token_savings": {
+        "denominator": 6637,
+        "numerator": 7100
+      }
+    },
+    {
+      "first": "selected",
+      "history": "interface",
+      "pair": 6,
+      "producer": "gemini",
+      "receiver": "codex",
+      "time_growth": {
+        "denominator": 12738970083,
+        "numerator": -70034824900
+      },
+      "token_savings": {
+        "denominator": 737,
+        "numerator": 800
+      }
+    }
+  ],
+  "pooled_token_savings": {
+    "denominator": 173932,
+    "numerator": 233425
+  },
+  "route": "native",
+  "rows": [
+    {
+      "arm": "full",
+      "assigned_model": "gemini-4-neon-low",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "full",
+      "elapsed_ns": 14425723292,
+      "entitlement": true,
+      "evidence_bytes": 2404,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "progress",
+      "invalid_baseline": false,
+      "pair": 1,
+      "producer": "codex",
+      "prompt": {
+        "bytes": 10716,
+        "sha256": "02a8d8219db2580047a74b2d6857f9a848e578cd4b20132d7208df65223964e4"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "gemini",
+      "render_ns": 1073977917,
+      "repeat": 1,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gemini-4-neon-low",
+      "slot": "1-full",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 13902,
+        "output": 1432,
+        "reasoning": 1072,
+        "total": 15334
+      },
+      "usage_complete": true,
+      "verify_ns": 698041,
+      "view": {
+        "bytes": 7844,
+        "sha256": "d9ac7cf473d51e1295d5b5d7127432cdd14e375c0a57a0a89934d953a081efea"
+      },
+      "visible_count": 13
+    },
+    {
+      "arm": "selected",
+      "assigned_model": "gemini-4-neon-low",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "selected",
+      "elapsed_ns": 16779544292,
+      "entitlement": true,
+      "evidence_bytes": 1996,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "progress",
+      "invalid_baseline": false,
+      "pair": 1,
+      "producer": "codex",
+      "prompt": {
+        "bytes": 10238,
+        "sha256": "35006aa11b07fa8140432af2afc0bafa234d2ff2b796a873745171f2a19661dd"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "gemini",
+      "render_ns": 1043948042,
+      "repeat": 1,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gemini-4-neon-low",
+      "slot": "1-selected",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 13786,
+        "output": 1840,
+        "reasoning": 1260,
+        "total": 15626
+      },
+      "usage_complete": true,
+      "verify_ns": 166875,
+      "view": {
+        "bytes": 7366,
+        "sha256": "4d8848eb012bcb229c5a87506339ad867ab659b75adf5e43b8bc764e6463844e"
+      },
+      "visible_count": 11
+    },
+    {
+      "arm": "selected",
+      "assigned_model": "gemini-4-neon-low",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "selected",
+      "elapsed_ns": 14760387125,
+      "entitlement": true,
+      "evidence_bytes": 1996,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "progress",
+      "invalid_baseline": false,
+      "pair": 2,
+      "producer": "codex",
+      "prompt": {
+        "bytes": 10238,
+        "sha256": "2f5c4b39e01280e3e4ffd80e82395250efd0e41ce83a1ec80479932ea1edd88c"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "gemini",
+      "render_ns": 994391500,
+      "repeat": 2,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gemini-4-neon-low",
+      "slot": "2-selected",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 13786,
+        "output": 1541,
+        "reasoning": 961,
+        "total": 15327
+      },
+      "usage_complete": true,
+      "verify_ns": 714458,
+      "view": {
+        "bytes": 7366,
+        "sha256": "f4f3bb9bf96962d406516e944643b31ab00927953b5df57a9c63799a59eba408"
+      },
+      "visible_count": 11
+    },
+    {
+      "arm": "full",
+      "assigned_model": "gemini-4-neon-low",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "full",
+      "elapsed_ns": 16149428792,
+      "entitlement": true,
+      "evidence_bytes": 2404,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "progress",
+      "invalid_baseline": false,
+      "pair": 2,
+      "producer": "codex",
+      "prompt": {
+        "bytes": 10716,
+        "sha256": "f93345c29e125c7cd1dc1fdfe7c5c5375999ad3defe4965152cb3dc865e27c19"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "gemini",
+      "render_ns": 991415458,
+      "repeat": 2,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gemini-4-neon-low",
+      "slot": "2-full",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 13907,
+        "output": 1669,
+        "reasoning": 1019,
+        "total": 15576
+      },
+      "usage_complete": true,
+      "verify_ns": 187542,
+      "view": {
+        "bytes": 7844,
+        "sha256": "3b8b6bf9a0bd5ecd6340764bdf6634f5fa29d8f57bffa143a78d6298e3e28dff"
+      },
+      "visible_count": 13
+    },
+    {
+      "arm": "full",
+      "assigned_model": "gpt-6.2-sol",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "full",
+      "elapsed_ns": 13344186625,
+      "entitlement": true,
+      "evidence_bytes": 2404,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "progress",
+      "invalid_baseline": false,
+      "pair": 3,
+      "producer": "gemini",
+      "prompt": {
+        "bytes": 10716,
+        "sha256": "e75b2c405d42b6f359120c97188148392042af68313d711a905d0c402e8abfc1"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "codex",
+      "render_ns": 1143855209,
+      "repeat": 3,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gpt-6.2-sol",
+      "slot": "3-full",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 6056,
+        "output": 448,
+        "reasoning": 0,
+        "total": 6504
+      },
+      "usage_complete": true,
+      "verify_ns": 285667,
+      "view": {
+        "bytes": 7844,
+        "sha256": "1aef23ab4f3d64a89df0b1bd3a93ad1ff1c98130040a3e4cc2dd9efb339053bd"
+      },
+      "visible_count": 13
+    },
+    {
+      "arm": "selected",
+      "assigned_model": "gpt-6.2-sol",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "selected",
+      "elapsed_ns": 12985055542,
+      "entitlement": true,
+      "evidence_bytes": 1996,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "progress",
+      "invalid_baseline": false,
+      "pair": 3,
+      "producer": "gemini",
+      "prompt": {
+        "bytes": 10238,
+        "sha256": "6cd573039ffc5faca094f533be0b99f34692a39272ce7af53596a2a483a50bcd"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "codex",
+      "render_ns": 1185757375,
+      "repeat": 3,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gpt-6.2-sol",
+      "slot": "3-selected",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 5945,
+        "output": 403,
+        "reasoning": 0,
+        "total": 6348
+      },
+      "usage_complete": true,
+      "verify_ns": 102500,
+      "view": {
+        "bytes": 7366,
+        "sha256": "76a7a4afabc44347351d0ed40b9f9d864bc6d138fd1ef7160daaa7210a8e6c25"
+      },
+      "visible_count": 11
+    },
+    {
+      "arm": "selected",
+      "assigned_model": "gemini-4-neon-low",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "selected",
+      "elapsed_ns": 14101755541,
+      "entitlement": true,
+      "evidence_bytes": 2166,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "interface",
+      "invalid_baseline": false,
+      "pair": 4,
+      "producer": "codex",
+      "prompt": {
+        "bytes": 10607,
+        "sha256": "4fb339248e715c82be841822750a04907ff9fca47d62f7b1b351b094cab27217"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "gemini",
+      "render_ns": 751483500,
+      "repeat": 1,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gemini-4-neon-low",
+      "slot": "4-selected",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 13865,
+        "output": 1606,
+        "reasoning": 996,
+        "total": 15471
+      },
+      "usage_complete": true,
+      "verify_ns": 142667,
+      "view": {
+        "bytes": 7515,
+        "sha256": "27c265ea6645004b976734208de4686794deb30b663e14d4b29ca3c98ace8ea3"
+      },
+      "visible_count": 12
+    },
+    {
+      "arm": "full",
+      "assigned_model": "gemini-4-neon-low",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "full",
+      "elapsed_ns": 16086885875,
+      "entitlement": true,
+      "evidence_bytes": 2342,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "interface",
+      "invalid_baseline": false,
+      "pair": 4,
+      "producer": "codex",
+      "prompt": {
+        "bytes": 10817,
+        "sha256": "437542631bf6849a93eb7b775b7c10bf5516c4273829ed8b30baed151b78bb34"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "gemini",
+      "render_ns": 544606583,
+      "repeat": 1,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gemini-4-neon-low",
+      "slot": "4-full",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 13916,
+        "output": 1987,
+        "reasoning": 1346,
+        "total": 15903
+      },
+      "usage_complete": true,
+      "verify_ns": 110917,
+      "view": {
+        "bytes": 7725,
+        "sha256": "b408de9100b84ead86591559da5beeed414e0eabe33832ac9d3a6208f38bf5e7"
+      },
+      "visible_count": 13
+    },
+    {
+      "arm": "full",
+      "assigned_model": "gpt-6.2-sol",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "full",
+      "elapsed_ns": 12892212458,
+      "entitlement": true,
+      "evidence_bytes": 2342,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "interface",
+      "invalid_baseline": false,
+      "pair": 5,
+      "producer": "gemini",
+      "prompt": {
+        "bytes": 10817,
+        "sha256": "01e53d0ad4a9231060006bf0b13505f2494318322f112f85948e53e4ab1a08a2"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "codex",
+      "render_ns": 494143792,
+      "repeat": 2,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gpt-6.2-sol",
+      "slot": "5-full",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 6187,
+        "output": 450,
+        "reasoning": 0,
+        "total": 6637
+      },
+      "usage_complete": true,
+      "verify_ns": 88542,
+      "view": {
+        "bytes": 7725,
+        "sha256": "a59ea8d06287d44c4506c180f51afe6b17e9d25fe5d3fc7e064a0927c4aeb05f"
+      },
+      "visible_count": 13
+    },
+    {
+      "arm": "selected",
+      "assigned_model": "gpt-6.2-sol",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "selected",
+      "elapsed_ns": 11888774875,
+      "entitlement": true,
+      "evidence_bytes": 2166,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "interface",
+      "invalid_baseline": false,
+      "pair": 5,
+      "producer": "gemini",
+      "prompt": {
+        "bytes": 10607,
+        "sha256": "330734b88199bf0a80b5624e4cfb36db0c6f45e13a2fa41fe966cae3d080f7e5"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "codex",
+      "render_ns": 515429208,
+      "repeat": 2,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gpt-6.2-sol",
+      "slot": "5-selected",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 6137,
+        "output": 429,
+        "reasoning": 0,
+        "total": 6566
+      },
+      "usage_complete": true,
+      "verify_ns": 186875,
+      "view": {
+        "bytes": 7515,
+        "sha256": "2cac2a6815b289b072bcdaffc5bf0318472428e55e3f3a5c7a9c4d133184846b"
+      },
+      "visible_count": 12
+    },
+    {
+      "arm": "selected",
+      "assigned_model": "gpt-6.2-sol",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "selected",
+      "elapsed_ns": 12038621834,
+      "entitlement": true,
+      "evidence_bytes": 2166,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "interface",
+      "invalid_baseline": false,
+      "pair": 6,
+      "producer": "gemini",
+      "prompt": {
+        "bytes": 10607,
+        "sha256": "c3fbc10b2bdb6ddd0504abfee3adf03e851db6a21ee91e2c1bdcb98a21fed6e4"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "codex",
+      "render_ns": 455825084,
+      "repeat": 3,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gpt-6.2-sol",
+      "slot": "6-selected",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 6132,
+        "output": 429,
+        "reasoning": 0,
+        "total": 6561
+      },
+      "usage_complete": true,
+      "verify_ns": 239875,
+      "view": {
+        "bytes": 7515,
+        "sha256": "8701f52712664d9173bbad591374439b05a76179e43ed17921314cc102382014"
+      },
+      "visible_count": 12
+    },
+    {
+      "arm": "full",
+      "assigned_model": "gpt-6.2-sol",
+      "attempt": 1,
+      "checks": [],
+      "correct": true,
+      "dispatched": true,
+      "effective": "full",
+      "elapsed_ns": 12738970083,
+      "entitlement": true,
+      "evidence_bytes": 2342,
+      "evidence_requests": 0,
+      "failure": null,
+      "fallback": false,
+      "halt": false,
+      "history": "interface",
+      "invalid_baseline": false,
+      "pair": 6,
+      "producer": "gemini",
+      "prompt": {
+        "bytes": 10817,
+        "sha256": "d6ffedb3ac4a9f5ef128aac32636c9170178f63f91f354199c48e613b9e1ac42"
+      },
+      "provider_retry_signals": 0,
+      "receiver": "codex",
+      "render_ns": 505329833,
+      "repeat": 3,
+      "repeated_work": 0,
+      "retries": 0,
+      "served_model": "gpt-6.2-sol",
+      "slot": "6-full",
+      "status": "completed",
+      "turns": 1,
+      "usage": {
+        "cached": 0,
+        "input": 6183,
+        "output": 450,
+        "reasoning": 0,
+        "total": 6633
+      },
+      "usage_complete": true,
+      "verify_ns": 78333,
+      "view": {
+        "bytes": 7725,
+        "sha256": "cacb371b58e5e7808dd9f74d413f2d974abbe891c9df6830fa4810ab15f291f3"
+      },
+      "visible_count": 13
+    }
+  ],
+  "source_head": "0c699968ae3a5d9bd064439c6133a183b77332b3"
+}
