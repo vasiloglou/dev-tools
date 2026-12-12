@@ -445,18 +445,18 @@
         "start": 1
       },
       {
-        "end": 3391,
+        "end": 3612,
         "path": "skills/phase/process-phase/scripts/phase_tool.py",
-        "sha256": "ae76710de234ac81a631ca4efe8113cf6ed1f8032dc36ddc57938c52ebba6e2a",
-        "start": 3373
+        "sha256": "c1782b55742e2aa32e41a0b99c36c3f2d47904457b8ba4c2f167207a57cee06e",
+        "start": 3594
       }
     ],
     "id": "phase.state",
     "relation": "owns",
     "responsibility": "phase.workflow_state",
-    "review_sha256": "493b99a87ea21105e58c35554a5466ebab55fad94e1e71a8201948de8b4deb61",
+    "review_sha256": "25e7289d819b60800c1f7dc0c9538f657ac0a14dde76a15171ba4fa578a3fd1b",
     "reviewer": "vasiloglou",
-    "ruling": "issue-126-refresh-phase.state"
+    "ruling": "pr-133-phase.state"
   },
   {
     "assertion": "Select pytest cases for the requested or already completed phases.",

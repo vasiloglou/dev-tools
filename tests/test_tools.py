@@ -1,5 +1,6 @@
 """Tests for the scripts a project runs after a sync: the phase state tool, the coder
 pool, the component index and the phase-selection plugin. Each test works in a new project made by the sync."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -4538,19 +4539,102 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     assert code == 1 and "missing artifact: 01-VERIFICATION.md" in env["data"]["problems"], env
 
 
+LEGACY_REUSE = r"""import re, runpy, sys
+sys.argv[0] = {script!r}
+module = runpy.run_path({script!r}, run_name="phase_tool_legacy")
+
+
+def plan_reuse_fields(text, *args, **kwargs):
+    # The ## Reuse reader before PR #133: fenced lines counted as declarations.
+    reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{{1,2}} |\Z)", text, re.M | re.S)
+    body = reuse[1] if reuse else ""
+    fields = {{}}
+    for key, value in re.findall(r"^[ \t]*(?:- )?(searched|external|reuse|new_component):[ \t]*([^\n]+)$",
+                                 body, re.M | re.I):
+        if value.strip():
+            fields.setdefault(key.lower(), []).append(value.strip())
+    return fields
+
+
+module["check_plan_reuse"].__globals__["plan_reuse_fields"] = plan_reuse_fields
+sys.exit(module["main"]())
+"""
+
+
+def test_plan_approved_before_fenced_reuse_parsing_still_replays(project):
+    """PR #133 r2 F7: a plan approved when fenced searched: lines still counted keeps its evidence."""
+    first = planned(project)
+    catalog = project / "docs/components"
+    index_settings(project, docs_dir="docs/components", require_search=True)
+    script = project / ".claude/skills/process-phase/scripts/phase_tool.py"
+    legacy = project.parent / "legacy_phase_tool.py"
+    legacy.write_text(LEGACY_REUSE.format(script=str(script)))
+
+    def search(query):
+        result = run_index(project, "search", "--record", query)
+        assert result.returncode == 0, result.stderr
+        return catalog / "receipts" / (result.stdout.split("receipt: ")[-1].strip() + ".json")
+
+    def run(*args, old=False):
+        code, out = tool(project, "--format", "json", *args, script=str(legacy if old else script))
+        return code, json.loads(out)
+
+    decisions = project / ".planning/DECISIONS.md"
+    decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    (project / "src/widget/jobs.py").write_text("def run(): return 1\n")
+    report = first.with_name("01-VERIFICATION.md")
+    commit(project)
+    active, example = search("jobs"), search("example only")
+    first.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py")
+                     .replace('"scan walk list files" (scripts/components_index.py search)', active.stem)
+                     .replace("external:", "```\nsearched: " + example.stem + "\n```\nexternal:"))
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert run("dedup-init", "01", old=True)[0] == 0
+    approve = ("advance", "--to", "plan_approved", "--override", "DEC-001")
+    code, env = run(*approve, old=True)
+    assert code == 0, env
+    commit(project)
+    accepted = json.loads(next((first.parent / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")).read_text())
+    assert sorted(accepted["searches"]) == sorted([active.stem, example.stem]), accepted
+    base = git_in(project, "rev-parse", "HEAD")
+    assert run("wave-start", "01", "1")[0] == 0
+    assert run("dedup-audit", "01-01", "--base", base, "--candidate", base, "--driver", "codex")[0] == 0
+    assert run("wave-accept", "01", "1", "--candidate", base)[0] == 0
+    assert run("advance", "--to", "implemented", "--override", "DEC-001")[0] == 0
+    report.write_text("Verification found a missing case in jobs.\n")
+    commit(project)
+    assert run("advance", "--to", "gaps_found")[0] == 0
+    gap = search("missing case")
+    second = first.with_name("01-02-PLAN.md")
+    second.write_text(PLAN.replace("01-01", "01-02").replace("wave: 1", "wave: 2")
+                      .replace("src/widget/scan.py", "src/widget/jobs.py")
+                      .replace('"scan walk list files" (scripts/components_index.py search)', gap.stem))
+    with decisions.open("a") as register:
+        register.write("| DEC-002 | Approve the gap plan |\n")
+    commit(project)
+    assert run("dedup-init", "01", "--gap-plan", "01-02", "--base", base)[0] == 0
+    code, env = run(*approve)
+    assert code == 0, env
+
+
 @pytest.mark.parametrize(("docs_dir", "receipt_case"), [
     pytest.param("docs/components", "new", id="docs/components"),
     pytest.param("custom/catalog", "new", id="custom-catalog"),
     pytest.param("docs/components", "overwrite", id="overwrite-bound-receipt"),
     pytest.param("docs/components", "existing", id="identical-bound-receipt"),
     pytest.param("docs/components", "omitted", id="omitted-bound-receipt"),
+    pytest.param("docs/components", "unbound", id="unbound-searched-receipt"),
+    pytest.param("docs/components", "unbound-crlf", id="unbound-crlf-plan"),
+    pytest.param("docs/components", "unbound-fenced", id="unbound-fenced-example"),
 ])
 def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_case):
     first = planned(project)
     catalog = project / docs_dir
     if docs_dir != "docs/components":
         shutil.copytree(project / "docs/components", catalog)
-    index_settings(project, docs_dir=docs_dir, require_search=True)
+    # Issue #132: without require_search, approval binds no receipt; the searched: line names it.
+    index_settings(project, docs_dir=docs_dir, require_search=not receipt_case.startswith("unbound"))
 
     plugin_settings = project / ".devtools/components_index.settings.json"
     plugin = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
@@ -4616,6 +4700,13 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
     second = first.with_name("01-02-PLAN.md")
     second.write_text(first.read_text().replace("01-01", "01-02").replace("wave: 1", "wave: 2")
                       .replace(initial.stem, receipt.stem))
+    if receipt_case == "unbound-crlf":
+        # PR #133 review: a CRLF plan keeps its searched: receipt.
+        second.write_bytes(second.read_bytes().replace(b"\n", b"\r\n"))
+    if receipt_case == "unbound-fenced":
+        # PR #133 review: a searched: example inside a fenced block names no receipt.
+        second.write_text(second.read_text().replace(f"searched: {receipt.stem}\n",
+                                                     f"searched: {initial.stem}\n```\nsearched: {receipt.stem}\n```\n"))
     with log.open("ab") as discussion:
         discussion.write(b"Owner approved the additional jobs plan.\n")
     with decisions.open("a") as register:
@@ -4626,6 +4717,13 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
     commit(project)
     gap_base = git_in(project, "rev-parse", "HEAD")
     start = ("wave-start", "01", "2")
+    if receipt_case == "unbound-fenced":
+        code, env = phase(project, *start)
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+        return
+    if receipt_case == "unbound-crlf":
+        succeeds(*start)
+        return
     if receipt_case in {"overwrite", "omitted"}:
         code, env = phase(project, *start)
         assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
@@ -4692,22 +4790,132 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
     succeeds(*implement)
 
 
-def test_ordinary_wave_refuses_verification_and_discussion_edits(project):
-    first, _ = admitted_project(project)
+def accept_plain_wave(project, number, plan):
+    """Admit, audit and accept one wave whose candidate is its own base; commit the evidence."""
     base = git_in(project, "rev-parse", "HEAD")
-    assert phase(project, "wave-start", "01", "1")[0] == 0
-    assert phase(project, "dedup-audit", "01-01", "--base", base, "--candidate", base, "--driver", "codex")[0] == 0
-    assert phase(project, "wave-accept", "01", "1", "--candidate", base)[0] == 0
+    code, env = phase(project, "wave-start", "01", number)
+    assert code == 0, env
+    assert phase(project, "dedup-audit", plan, "--base", base, "--candidate", base, "--driver", "codex")[0] == 0
+    code, env = phase(project, "wave-accept", "01", number, "--candidate", base)
+    assert code == 0, env
     commit(project)
+    return base
+
+
+def test_ordinary_wave_refuses_verification_and_discussion_edits(project):
+    """Issue #134 2b: append-only edits to the phase's planning notes are admitted between waves."""
+    first, _ = admitted_project(project)
+    inventory = first.with_name("01-INVENTORY.md")
+    inventory.write_text("# Inventory\n")
+    commit(project)
+    accept_plain_wave(project, "1", "01-01")
     accepted = git_in(project, "rev-parse", "HEAD")
-    for name in ("01-VERIFICATION.md", "01-DISCUSSION-LOG.md"):
-        with first.with_name(name).open("a") as artifact:
-            artifact.write("Ordinary wave supervisor note.\n")
+
+    def start(edit):
         commit(project)
         code, env = phase(project, "wave-start", "01", "2")
-        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
         git_in(project, "reset", "--hard", accepted)
-    assert phase(project, "wave-start", "01", "2")[0] == 0
+        return code, env
+
+    with first.with_name("01-VERIFICATION.md").open("a") as artifact:
+        artifact.write("Ordinary wave supervisor note.\n")
+    code, env = start("verification")
+    assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+    notes = [first.with_name(f"01-{suffix}.md") for suffix in ("CONTEXT", "TESTS", "INVENTORY", "DISCUSSION-LOG")]
+    for note in notes:
+        assert note.is_file(), note
+        note.write_bytes(b"Rewritten.\n" + note.read_bytes())
+        code, env = start(f"rewrite {note.name}")
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", (note.name, env)
+    for note in notes:
+        with note.open("a") as artifact:
+            artifact.write("Appended between waves.\n")
+    commit(project)
+    code, env = phase(project, "wave-start", "01", "2")
+    assert code == 0, env
+
+
+def test_owner_override_waives_planning_only_branch_movement(project):
+    """Issue #134 1: --override DEC-NNN waives 'phase branch moved' for planning and test paths only."""
+    first, module = admitted_project(project)
+    accept_plain_wave(project, "1", "01-01")
+    candidate = accept_plain_wave(project, "2", "01-02")
+    accepted = git_in(project, "rev-parse", "HEAD")
+    implement = ("advance", "--to", "implemented")
+    moved = "dedup: phase branch moved after reviewed integration"
+    roadmap = project / ".planning/ROADMAP.md"
+    lock = first.with_name("01-TESTLOCK.json")
+    test = project / "tests/acceptance/p01_scan/test_extra.py"
+    register = project / ".planning/DECISIONS.md"
+
+    def planning_edit():
+        roadmap.write_text(roadmap.read_text() + "\n<!-- renamed contract row -->\n")
+        test.parent.mkdir(parents=True, exist_ok=True)
+        test.write_text("def test_extra(): pass\n")
+        assert phase(project, "testlock", "--phase", "01", "--write")[0] == 0
+        register.write_text(register.read_text() + "| DEC-002 | Owner waives the planning-only movement |\n")
+        commit(project)
+
+    planning_edit()
+    code, env = phase(project, *implement, "--override", "DEC-001")
+    assert code == 0, env
+    assert env["data"]["override"] == "DEC-001"
+    # The appended DEC row is admitted on its own; the waiver lists only the unadmitted paths.
+    assert env["data"]["moved_override"]["paths"] == [
+        ".planning/ROADMAP.md", ".planning/phases/01-scan/01-TESTLOCK.json",
+        "tests/acceptance/p01_scan/test_extra.py"], env
+    assert any(moved in w for w in env["data"]["warnings"]), env
+    text = (project / ".planning/STATE.md").read_text()
+    recorded = json.loads(next(l for l in text.splitlines() if l.startswith("dedup_moved_overrides:"))
+                          .split(":", 1)[1])
+    assert recorded["01"][0]["dec"] == "DEC-001" and recorded["01"][0]["from"] == candidate, recorded
+    git_in(project, "reset", "--hard", accepted)
+
+    planning_edit()
+    code, env = phase(project, *implement)
+    assert code == 1 and moved in env["data"]["hard"], env
+    code, env = phase(project, *implement, "--override", "DEC-999")
+    assert code == 1 and env["error"]["code"] == "UNKNOWN_DEC", env
+
+    module.write_text("def run():\n    return 9\n")
+    commit(project)
+    code, env = phase(project, *implement, "--override", "DEC-001")
+    assert code == 1 and moved in env["data"]["hard"], env
+    assert "dedup_moved_overrides" not in (project / ".planning/STATE.md").read_text()
+
+
+@pytest.mark.parametrize("amended", ["unadmitted", "accepted", "accepted-restart", "accepted-renumber"])
+def test_unadmitted_plan_can_be_amended_and_reapproved(project, amended):
+    """Issue #134 2a: re-approve an edited plan whose wave is not admitted; accepted waves stay fixed."""
+    first, module = admitted_project(project)
+    base = accept_plain_wave(project, "1", "01-01")
+    plan = first if amended.startswith("accepted") else first.with_name("01-02-PLAN.md")
+    text = plan.read_text()
+    if amended == "accepted-renumber":
+        # PR #133 review r3 F1: moving an admitted plan into another wave must not admit it again.
+        text = text.replace("wave: 1", "wave: 2")
+    plan.write_text(text + "\nAmended: the track also updates the callers of run().\n")
+    commit(project)
+    code, env = phase(project, "advance", "--to", "gaps_found")
+    assert code == 0, env
+    code, env = phase(project, "dedup-init", "01", "--gap-plan", plan.name.removesuffix("-PLAN.md"), "--base", base)
+    assert code == 0, env
+    code, env = phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")
+    assert code == 0, env
+    commit(project)
+    if amended == "accepted-restart":
+        # PR #133 r2 F2: wave 1 has no earlier boundary, so its own start must refuse the new key.
+        code, env = phase(project, "wave-start", "01", "1")
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+        assert "already admitted with other plan bytes" in env["error"]["message"], env
+        return
+    code, env = phase(project, "wave-start", "01", "2")
+    if amended == "unadmitted":
+        assert code == 0, env
+    else:
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+    if amended == "accepted-renumber":
+        assert "already admitted with other plan bytes" in env["error"]["message"], env
 
 
 def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
@@ -5165,6 +5373,110 @@ def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
     assert phase(project,"wave-start","01","2","--restart")[0] == 1
 
 
+@pytest.mark.parametrize("case", ["candidate", "supervisor", "unknown-dec", "created", "history",
+                                  "phase-field", "stale-hash", "other-phase-test", "product",
+                                  "fixture-covers-test", "dropped-file", "not-object"])
+def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
+    """Issue #132: a gap wave raises phase 02's locked test; the 02 re-lock lands after acceptance."""
+    first, module = admitted_project(project)
+    foreign = project / "tests/acceptance/p02_dupes/test_dupes.py"
+    own = project / "tests/acceptance/p01_scan/test_scan.py"
+    for test in (foreign, own):
+        test.parent.mkdir(parents=True, exist_ok=True)
+        test.write_text("def test_limit(): assert 10 <= 10\n")
+    oracle = project / "tests/fixtures/dupes.json"
+    oracle.parent.mkdir(parents=True, exist_ok=True)
+    oracle.write_text("[]")
+    assert phase(project, "testlock", "--phase", "02", "--write", "--fixture", "tests/fixtures")[0] == 0
+    commit(project)
+    lock = project / ".planning/phases/02-dupes/02-TESTLOCK.json"
+    assert json.loads(lock.read_text())["phase"] == "02"
+
+    def head():
+        return git_in(project, "rev-parse", "HEAD")
+
+    def accept_wave(number, plan, edit=None):
+        base = head()
+        code, env = phase(project, "wave-start", "01", number)
+        assert code == 0, env
+        tip = base
+        if edit:
+            git_in(project, "switch", "-q", env["data"]["integration_branch"])
+            git_in(project, "add", *map(str, edit()))
+            git_in(project, "commit", "-qm", "track")
+            tip = head()
+            git_in(project, "switch", "-q", "main")
+        assert phase(project, "dedup-audit", plan, "--base", base, "--candidate", tip, "--driver", "codex")[0] == 0
+        code, env = phase(project, "wave-accept", "01", number, "--candidate", tip)
+        assert code == 0, env
+
+    def track_edit():
+        if case != "supervisor":
+            foreign.write_text("def test_limit(): assert 20 <= 20\n")
+        module.write_text("def run():\n    return 2\n")
+        return (module, foreign) if case != "supervisor" else (module,)
+
+    accept_wave("1", "01-01", track_edit)
+    commit(project)
+    accept_wave("2", "01-02")
+    commit(project)
+    implement = ("advance", "--to", "implemented", "--override", "DEC-001")
+    accepted = head()
+    code, env = phase(project, *implement)
+    assert code == 0, env
+    git_in(project, "reset", "--hard", accepted)
+
+    # The supervisor commit: an owner DEC row and the 02 re-lock that names it.
+    register = project / ".planning/DECISIONS.md"
+    register.write_text(register.read_text() + "| DEC-002 | Owner raises the 02 limit |\n")
+    if case == "supervisor":
+        foreign.write_text("def test_limit(): assert 20 <= 20\n")
+    assert phase(project, "testlock", "--phase", "02", "--write", "--relock", "--dec", "DEC-002")[0] == 0
+    data = json.loads(lock.read_text())
+    assert [row["dec"] for row in data["relocks"]] == ["DEC-002"]
+    if case == "unknown-dec":
+        data["relocks"][0]["dec"] = "DEC-777"
+    elif case == "created":
+        data["created"] = "1999-01-01"
+    elif case == "history":
+        data["relocks"] = []
+    elif case == "phase-field":
+        data["phase"] = "01"
+    elif case == "stale-hash":
+        foreign.write_text("def test_limit(): assert 30 <= 30\n")
+    elif case == "other-phase-test":
+        own.write_text("def test_limit(): assert 1\n")
+    elif case == "product":
+        module.write_text("def run():\n    return 3\n")
+    elif case == "fixture-covers-test":
+        # PR #133 review: a foreign lock's fixtures map must not cover another phase's acceptance test.
+        own.write_text("def test_limit(): assert 2\n")
+        data["fixtures"][own.relative_to(project).as_posix()] = hashlib.sha256(own.read_bytes()).hexdigest()
+    elif case == "dropped-file":
+        # PR #133 review: a re-lock must keep every listed file that still exists.
+        data["files"].pop(foreign.relative_to(project).as_posix())
+    elif case == "not-object":
+        # PR #133 review: a lock that is not a JSON object is refused, not an internal error.
+        data = []
+    lock.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+    commit(project)
+    code, env = phase(project, *implement)
+    if case in ("candidate", "supervisor"):
+        # Admitted on its own: no branch-movement waiver was needed (#134).
+        assert code == 0 and "moved_override" not in env["data"], env
+    elif case == "product":
+        assert code == 1 and any("phase branch moved after reviewed integration" in p
+                                 for p in env["data"]["hard"]), (case, env)
+    else:
+        # The boundary refuses the unsafe re-lock; since #134 only an owner DEC waives it, and it is recorded.
+        assert code == 0 and env["data"]["moved_override"]["paths"], (case, env)
+        git_in(project, "reset", "--hard", "HEAD")
+        state(project, phase_status="plan_approved")
+        code, env = phase(project, "advance", "--to", "implemented")
+        assert code == 1 and any("phase branch moved after reviewed integration" in p
+                                 for p in env["data"]["hard"]), (case, env)
+
+
 @pytest.mark.parametrize("direct", [True,False])
 def test_product_fixture_requires_review_before_supervisor_relock(project,direct):
     first, module = admitted_project(project)
@@ -5547,3 +5859,62 @@ def test_required_panel_dedup_refuses_legacy_review(project):
     receipt.write_text(json.dumps({"round_id": "absent", "packet_sha256": digest}))
     code, result = phase(project, "check", "--dedup", "01-01")
     assert code == 1 and "safety_state_unavailable" in json.dumps(result)
+
+
+# PR #133 review round 2 (pr-133-r2): F1, F8, F6, F12.
+
+def test_owner_override_does_not_waive_a_product_file_named_like_a_lock(project):
+    """pr-133-r2 F1: only a TESTLOCK directly inside a phase folder counts as a test lock."""
+    first, _ = admitted_project(project)
+    accept_plain_wave(project, "1", "01-01")
+    accept_plain_wave(project, "2", "01-02")
+    (project / "src/widget/01-TESTLOCK.json").write_text('{"phase": "01"}\n')
+    commit(project)
+    code, env = phase(project, "advance", "--to", "implemented", "--override", "DEC-001")
+    assert code == 1 and "dedup: phase branch moved after reviewed integration" in env["data"]["hard"], env
+
+
+@pytest.mark.parametrize("content", ["[]\n", '{"phase": "01", "files": null}\n',
+                                     '{"phase": "01", "files": {}, "fixtures": []}\n'])
+def test_malformed_active_lock_is_a_check_failure(project, content):
+    """pr-133-r2 F8: a lock that is not an object, or has non-object maps, fails the check cleanly."""
+    first = planned(project)
+    test = project / "tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True, exist_ok=True)
+    test.write_text("def test_lists_files(): pass\n")
+    first.with_name("01-TESTLOCK.json").write_text(content)
+    code, env = phase(project, "check", "--testlock", "01")
+    assert env.get("error", {}).get("code") != "INTERNAL", env
+    assert code == 1, json.dumps(env)
+    assert any("malformed lock" in m for m in messages(env)), env
+
+
+def load_phase_tool():
+    spec = importlib.util.spec_from_file_location("phase_tool_r2", ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize(("fence", "inner"), [("~~~~", "~~~"), ("````", "```"), ("```", "~~~"), ("~~~", "```")])
+def test_reuse_fields_follow_commonmark_fence_rules(fence, inner):
+    """pr-133-r2 F6: a fence closes only on the same character, at least as long as the opener."""
+    text = (f"## Reuse\nsearched: real\n{fence}markdown\n{inner}\nsearched: example\n{inner}\n{fence}\n"
+            "external: none checked\nnew_component: x.y because none\n\n## Tasks\n")
+    fields = load_phase_tool().plan_reuse_fields(text)
+    assert fields["searched"] == ["real"], fields
+    assert fields["external"] == ["none checked"], fields
+
+
+def test_search_receipt_version_must_be_an_integer(project):
+    """pr-133-r2 F12: "version": true is not version 1."""
+    plan = planned(project)
+    commit(project)
+    index_settings(project, require_search=True)
+    receipts = project / "docs/components/receipts"
+    receipts.mkdir(parents=True, exist_ok=True)
+    (receipts / "boolean-version.json").write_text(json.dumps({"id": "boolean-version", "version": True}))
+    plan.write_text(plan.read_text().replace('"scan walk list files" (scripts/components_index.py search)',
+                                             "boolean-version"))
+    code, env = phase(project, "check", "--plan", str(plan))
+    assert code == 1 and any("invalid search receipt: boolean-version" in m for m in messages(env)), env
