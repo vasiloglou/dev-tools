@@ -1069,6 +1069,10 @@ def check_testlock(pl: Planning, nn: str) -> list:
         payload = json.loads(lock.read_text(encoding="utf-8"))
     except ValueError as exc:
         return [issue(f, 0, "testlock", "unreadable lock: %s" % exc)]
+    if not (isinstance(payload, dict) and all(
+            isinstance(payload.get(key, {}), dict) and all(isinstance(v, str) for v in payload.get(key, {}).values())
+            for key in ("files", "fixtures"))):
+        return [issue(f, 0, "testlock", "malformed lock: expected an object whose files and fixtures map paths to digests")]
     locked = payload.get("files", {})
     current = acceptance_files(pl.root, nn)
     issues = []
@@ -1414,18 +1418,34 @@ def plan_index_settings(root, revision=None):
     return json.loads(raw) if raw is not None else {}
 
 
+def receipt_version_one(receipt) -> bool:
+    """A search receipt object at version 1; a JSON boolean is not an integer version."""
+    return isinstance(receipt, dict) and type(receipt.get("version")) is int and receipt["version"] == 1
+
+
 def plan_reuse_fields(text: str, *, legacy: bool = False) -> dict:
     """The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section.
 
-    Line endings are normalised and fenced code blocks are skipped, so an example inside a
-    fence never counts as a declaration. legacy reads the section as approvals before PR #133
-    did, fenced lines included; check_plan_reuse uses it only to replay their evidence."""
+    Line endings are normalised and fenced code blocks are skipped under CommonMark fence rules,
+    so an example inside a fence never counts as a declaration. legacy reads the section as
+    approvals before PR #133 did, fenced lines included; check_plan_reuse uses it only to replay
+    their evidence."""
     if not legacy:
-        text = text.replace("\r\n", "\n").replace("\r", "\n")
+        lines, fence = [], None
+        # A fence opener of 3+ backticks or tildes (indented at most 3 spaces) closes only on a
+        # line of the same character, at least as long, with nothing after it but spaces.
+        for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+            marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+            if fence is None and marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+                fence = marker[1]
+            elif fence is not None:
+                if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not line[marker.end():].strip():
+                    fence = None
+            else:
+                lines.append(line)
+        text = "\n".join(lines)
     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
     body = reuse[1] if reuse else ""
-    if not legacy:
-        body = re.sub(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1[^\n]*$|\Z)", "", body, flags=re.M | re.S)
     fields = {}
     for key, value in re.findall(r"^[ \t]*(?:- )?(searched|external|reuse|new_component):[ \t]*([^\n]+)$",
                                  body, re.M | re.I):
@@ -1483,7 +1503,7 @@ def plan_reuse_messages(root: Path, text: str, filename: str, accepted, fields: 
                     raw = path.read_bytes()
                     searches[rid] = {"sha256": dedup_digest(raw), "excerpt": raw.decode()}
                     receipt = json.loads(raw)
-                    if not isinstance(receipt, dict) or receipt.get("id") != rid or receipt.get("version") != 1:
+                    if not receipt_version_one(receipt) or receipt.get("id") != rid:
                         messages.append(f"invalid search receipt: {rid}")
         path = root / filename
         match = re.fullmatch(r"(\d{2,}(?:\.\d+)*)-\d+-PLAN\.md", path.name)
@@ -3329,7 +3349,7 @@ def wave_gap_receipts(pl, nn, old, current, changed, evidence, additions):
             dedup_require(dedup_digest(data) == binding["sha256"]
                           and data.decode() == binding["excerpt"], f"changed search receipt: {path}")
             receipt = json.loads(data)
-            dedup_require(receipt["id"] == rid and receipt["version"] == 1, f"invalid search receipt: {path}")
+            dedup_require(receipt_version_one(receipt) and receipt["id"] == rid, f"invalid search receipt: {path}")
             if path in changed:
                 dedup_require(not dedup_entry(pl.root, old, path), f"changed search receipt: {path}")
                 allowed.add(path)
@@ -3368,7 +3388,7 @@ def wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval
                 receipt = json.loads(data)
             except ValueError:
                 continue
-            if isinstance(receipt, dict) and receipt.get("id") == rid and receipt.get("version") == 1:
+            if receipt_version_one(receipt) and receipt.get("id") == rid:
                 allowed.add(path)
     return allowed
 
@@ -3544,7 +3564,7 @@ class WaveMoved(ValueError):
 def wave_moved_waivable(pl, nn, last, head):
     """The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134).
 
-    Only planning files, phase test locks and acceptance-test packages qualify; any other
+    Only planning files (phase test locks included) and acceptance-test packages qualify; any other
     moved path returns None, so product movement stays a hard refusal."""
     listing = git(pl.root, "diff", "--name-only", "--no-renames", "-z", last, head, "--")
     if listing is None or git(pl.root, "merge-base", "--is-ancestor", last, head) is None:
@@ -3552,7 +3572,9 @@ def wave_moved_waivable(pl, nn, last, head):
     directory = Path(SETTINGS["acceptance_dir"])
     def eligible(f):
         parts = Path(f).parts[len(directory.parts):]
-        return ((pl.root / f).is_relative_to(pl.dir) or Path(f).name.endswith("-TESTLOCK.json")
+        # Test locks live directly in phase folders under the planning directory, which this
+        # covers; a file elsewhere with a lock's name is product (pr-133-r2 F1).
+        return ((pl.root / f).is_relative_to(pl.dir)
                 or Path(f).is_relative_to(directory) and len(parts) > 1
                 and re.match(r"^p\d+(?:_\d+)*_(?![0-9]+_)", parts[0]))
     if not all(eligible(f) for f in filter(None, listing.split("\0"))):
