@@ -1,0 +1,1 @@
+Delivery worker v3 timed out after persisting cursor c391 for account q17. The retry delivered it again. This defect is open independently of the adapter decoder failure.

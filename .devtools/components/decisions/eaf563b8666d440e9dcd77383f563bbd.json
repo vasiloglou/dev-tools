@@ -1,0 +1,17 @@
+{
+  "action": "new",
+  "reason": "Neither the checkout readiness checker nor the review packet verifier provides an independent oracle for selected hand-off history.",
+  "files": [
+    "tests/test_agent_context.py"
+  ],
+  "receipts": [
+    "21580962de7a48a8bc52fe393fa64196",
+    "42b8274350564108b26ccc00983cad29",
+    "f5faa5cf15384dad87df513bec3c4183",
+    "6d391101393d4d95baec4a09c0d042ff",
+    "7e5db1688d4a4f5a9e576b5b3771b143",
+    "3c693eacf18240c58730fce97da2fe20"
+  ],
+  "version": 1,
+  "id": "eaf563b8666d440e9dcd77383f563bbd"
+}

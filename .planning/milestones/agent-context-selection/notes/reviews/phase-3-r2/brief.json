@@ -1,0 +1,211 @@
+{
+  "base": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
+  "base_commit": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
+  "claims": [
+    "Full hand-off is restored, the trial missed the predeclared 15 percent threshold, no new supported path or release is claimed."
+  ],
+  "created": "2026-12-12T01:02:44.945573+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/reviews/phase-3-r2/diff.patch",
+      "sha256": "9d48a2f8331d1087e4882be22b7c1bd59f098f018ad6218bb9b924af58d7b7db"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "76f2b8908a20c4be0610980c72c1c744ceec1b46e0f9b90a5d1d52fe6168c988"
+    },
+    {
+      "path": ".devtools/components/decisions/826d2e74d73e47e2b5a9684530764b8e.json",
+      "sha256": "fed2e624d9e9e4c3cc53c957a1d5b98c651001b2629120eab56cc8bfbeaf3a87"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "e88501eb5e0a2e1b12508f2e9f254e47b670faeba91a6d262e3ab0a8a13d50ba"
+    },
+    {
+      "path": ".devtools/components/receipts/0d5454bfcea1483b96f21c7d74c8a6ba.json",
+      "sha256": "4dfcc0813139eabea67671a46f3d6c90d8a954cf5091ecdcf46b26fc809c35e0"
+    },
+    {
+      "path": ".devtools/components/receipts/2580c0386b03445299cf734ab4f320cb.json",
+      "sha256": "120649c2b718e87e81410e3b512ac4683fa24cd33875476578fe3d177784db0a"
+    },
+    {
+      "path": ".devtools/components/receipts/44be065fb9b44def9798d03accc64f88.json",
+      "sha256": "7168190d6ebd342b552f0a9fb1da3ec6c162c692db277f3287a292b386b83620"
+    },
+    {
+      "path": ".devtools/components/receipts/e019144f49de4f05a937473dd740a5f5.json",
+      "sha256": "732b8a099142d029d30668451fe0b1bb9f7a5eb0b0bec2589d46bb3f695c23ee"
+    },
+    {
+      "path": ".devtools/components/receipts/f898707e3fb6490bafc4ea179e4ac9a6.json",
+      "sha256": "33c88340252e790b211b07540aadec8f73e1c28b4f3f218f04e3d936546526eb"
+    },
+    {
+      "path": ".devtools/ontology/mappings.json",
+      "sha256": "001997f79cab1b4ee84fbfa00263374dba4cad82b65da3f0de9863cdaa2aaea0"
+    },
+    {
+      "path": ".devtools/ontology/reviews/handoff.notes.json",
+      "sha256": "c51e331515cb2561ea9221e98408a2ab3bd511f47b2fa4e090dc99f3f7d25f7a"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "bd211843820b14bed290e00c03926311f11d8035da477c7d549eadaf0c06e7dd"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/004-plan.md",
+      "sha256": "280893388a2603157a23c67a2e2f20a8c2291983cd60fb6919417024b0a00c15"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md",
+      "sha256": "7377e1ab3a6ee347915c73d85979549f1b378edc5914571532226e40acb8ce4b"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/auto-intake.md",
+      "sha256": "c1cd03db161d8e80b24c50fe2f9fd33e4e87e006b11da3106d13f98e9975210e"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/history/plan-before-neon.md",
+      "sha256": "89ca6f03bda9be0832c5ddc3970eb8441ed53292c702794e45dd34a6c1839e3d"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3-gate.md",
+      "sha256": "3522e386c3a9386ef82d69f7f0716c0c5dcfa25155716ec84caf0edf8c72b9b8"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3-spec.md",
+      "sha256": "37a92e606d5cf8ba953d2aba8000f94fee4046ab27995022fe014f1156b74d0a"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/admission.json",
+      "sha256": "bd8b973673d07f74df08c6e12a6ae2d4f2f03366a814852bf7858043176b37ee"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/amendment.md",
+      "sha256": "304fecda63febbc3018d067c900818e04215a10d80f9f23e5dfbb94935bb52c5"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/capture.md",
+      "sha256": "48483b6d81b1d9d1ff85d0595c3eaf893a9b0f5f84168d5bf9e915cde67d999c"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/pending.json",
+      "sha256": "f3a89f08bf5568dedddc0c2cee0df7f5aaa79e91dfb646d164776dfa3147d6f0"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/preflight.md",
+      "sha256": "64246201447341f650da51052b6dad341dc77b039c4f1087794bc6ab9b8f6cc1"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/reach-report.json",
+      "sha256": "5594e486ef355027882e113bcc81f1a683a3a3f9b6fd0570792259a1d3a9df03"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/reach-start.json",
+      "sha256": "5fc1f26a8869e544035321cb34e9d314a11d705344d284c2a6e0d64432c5417a"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/readiness.json",
+      "sha256": "69b2bbcb1a14c62d629a96fff4120c839d9a434d56f784bedfd47a9f3eecc7e2"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/trial/bindings.json",
+      "sha256": "fe6119c2e4e21b47c76c28ebc2ac966061e6ed3a4fdc050fec66abd67da2d710"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/trial/decision.md",
+      "sha256": "d365b060eb75c8b93df735bb220c4ea414f77eac5d42fb118a5bdc470177bb6e"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/trial/freeze.md",
+      "sha256": "d125a6b8afb7e485cc49c27a0e82921f24023b4d012497e3fb63d5ede06a819c"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/trial/results.json",
+      "sha256": "4bbf9bb44d0624b8b990a785f75b6643dc092f4bbbc70ad9bbaf02e92a6769ba"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "152248a59faff71c8ca6c2e1dd771c803c821dcfafb176d3f6f93b1f5a100193"
+    },
+    {
+      "path": "docs/handoff.html",
+      "sha256": "22582da0fc4fb95c3196b63deb27461def945c94539abdd0195bcd6cf6219b4c"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "d92dffbecaa3b776e7d459e2e3c1d2b6a21a809e053c412b6e64f46cd7719fde"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-handoff/SKILL.md",
+      "sha256": "c1f49cf45ba3484c867fd8b970c3a29856094e804d33a47b2e37f92f5733c250"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-handoff/references/handoff.md",
+      "sha256": "e597956e05f1e64f22586427d66445251919ed29ed7eec02bf9a8cc92f37a381"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-handoff/scripts/handoff.py",
+      "sha256": "df6c6be018060fdbfd64bd537ab3600b21468c692ac8426ee87d6f2577cda27f"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-takeover/SKILL.md",
+      "sha256": "f5b9c7bfd7e80a16ceaacea116bd23a281b887d9109e8c03a523f43c7e0c5452"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "92fdcf723c4f85549922743a7779173a57a72fa0a5d65cf833c848442a49cf0d"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-handoff/SKILL.md",
+      "sha256": "238334c3014d1a0161e4ed800e585b9a2810c42d19268e116e8739c94d85b941"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-handoff/references/handoff.md",
+      "sha256": "e597956e05f1e64f22586427d66445251919ed29ed7eec02bf9a8cc92f37a381"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-handoff/scripts/handoff.py",
+      "sha256": "df6c6be018060fdbfd64bd537ab3600b21468c692ac8426ee87d6f2577cda27f"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-takeover/SKILL.md",
+      "sha256": "b89781382f75856666b5855cab2a4a005d35cd928dac0ec2973c6a6350c09c1b"
+    },
+    {
+      "path": "skills/dev-handoff/SKILL.md",
+      "sha256": "f3bc6153a9bfb8ebae5fd0dd784b6ef5f48f48550416497b0ae44af8a723686e"
+    },
+    {
+      "path": "skills/dev-handoff/references/handoff.md",
+      "sha256": "d2d61dc87428c1db9e0db24235a58985ec2373283ff6d15856d4ac5643899048"
+    },
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "df6c6be018060fdbfd64bd537ab3600b21468c692ac8426ee87d6f2577cda27f"
+    },
+    {
+      "path": "skills/dev-takeover/SKILL.md",
+      "sha256": "77b0e091f067d4d3a572c2c8d006e634256e8ef72605a8ef5aea2f2607f3ed04"
+    },
+    {
+      "path": "tests/test_agent_context.py",
+      "sha256": "beb0ad7797e9c4d0080ed05e7abf1a1b3705c29ea59b29b5000fcebf5d4bf765"
+    },
+    {
+      "path": "tests/test_handoff.py",
+      "sha256": "7da452031163889ffbbad670088bc8adfe5120d276283724e415ce4403038818"
+    }
+  ],
+  "head": "740fdde5d7099a3eded9a1654c54e26238fc717b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the disposition diff for C3 against the threshold decision. The trial runner existed at 0c699968 and is assessed separately. This scope is the actual pilot removal, restored full-history behavior, docs, tests, and whether the evidence warrants that disposition on these two fixtures. Identify consequential defects with reproductions and distinguish inspection limits. Include refactoring. APPROVE when warranted. Keep concise.",
+  "subject": "phase",
+  "version": 1
+}

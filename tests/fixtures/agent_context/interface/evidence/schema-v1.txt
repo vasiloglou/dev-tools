@@ -1,0 +1,1 @@
+Adapter schema v1 sends event_id and cursor at the top level with no schema_version field. The oldest retained customer captures still use this shape.

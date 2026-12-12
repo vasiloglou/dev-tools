@@ -1,0 +1,1 @@
+Prepare the adapter contract for a canary that reads old and new event envelopes and delivers each cursor once across retries. Leave the canary paused until both checks are verified.

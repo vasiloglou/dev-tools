@@ -1,3 +1,5 @@
+from collections.abc import Callable
+from dataclasses import dataclass
 import hashlib
 import json
 import runpy
@@ -209,9 +211,30 @@ def test_phase_setup_can_finish_after_midnight_if_admitted_before_it(tmp_path, m
     assert request["status"] == "admitted" and request["artifact"] == ".planning/STATE.md"
 
 
-@pytest.mark.parametrize("delivery", ["dvtm", "synced"])
-@pytest.mark.parametrize("source_name", ["core.py", "core.rs"])
-def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, delivery, source_name):
+@dataclass
+class OwnershipRepo:
+    root: Path
+    tools: Path
+    policy: dict
+    commit: Callable[[], None]
+
+    @property
+    def policy_file(self):
+        return self.root / ".devtools/ontology-policy.json"
+
+    def save(self):
+        self.policy_file.write_bytes(encoded(self.policy))
+        self.commit()
+
+    def run(self, action="start", target="01", *flags, expected=0, kind="phase"):
+        result = subprocess.run([sys.executable, str(self.tools / "ontology_admission.py"),
+                                 "--root", str(self.root), action, "--kind", kind, "--target", target, *flags],
+                                cwd=self.root, capture_output=True, text=True)
+        assert result.returncode == expected, result.stdout + result.stderr
+        return json.loads(result.stdout)
+
+
+def ownership_repo(tmp_path, delivery="synced", source_name="core.py"):
     root = tmp_path / "repo"
     root.mkdir()
 
@@ -220,7 +243,7 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
 
     def commit():
         git("add", "-A")
-        git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
+        git("-c", "core.hooksPath=/dev/null", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
 
     git("init", "-q")
     src = root / "src"
@@ -246,7 +269,7 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
         (tools / "components_index.settings.json").write_bytes(encoded(settings))
         shutil.copytree(ROOT / "skills/phase/process-phase", root / ".claude/skills/process-phase")
     else:
-        tools = ROOT / "plugins/dvtm/skills/components/scripts"
+        tools = ROOT / "plugins" / delivery / "skills/components/scripts"
 
     policy = {"format": FORMAT, "repository": "fixture",
               "sources": ["src"], "exclusions": {".devtools": "policy", "docs": "catalogue",
@@ -274,14 +297,18 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
                       "disposition": "accepted"})
     (reviews / "ruling.json").write_bytes(ruling)
     (reviews / "mappings.json").write_bytes(encoded([dict(mapping, review_sha256=sha(ruling))]))
-    state = root / ".git/dvt-ontology"
+    return OwnershipRepo(root, tools, policy, commit)
 
-    def run(action, target, expected=0, kind="phase"):
-        args = [sys.executable, str(tools / "ontology_admission.py"), "--root", str(root),
-                action, "--kind", kind, "--target", target]
-        result = subprocess.run(args, cwd=root, capture_output=True, text=True)
-        assert result.returncode == expected, result.stdout + result.stderr
-        return json.loads(result.stdout)
+
+@pytest.mark.parametrize("delivery", ["dvtm", "synced"])
+@pytest.mark.parametrize("source_name", ["core.py", "core.rs"])
+def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, delivery, source_name):
+    repo = ownership_repo(tmp_path, delivery, source_name)
+    root, run, policy, commit = repo.root, repo.run, repo.policy, repo.commit
+    policy_file = repo.policy_file
+    ruling_path = root / "review/ruling.json"
+    ruling = ruling_path.read_bytes()
+    state = root / ".git/dvt-ontology"
 
     phase_tool = ((root / ".claude/skills") if delivery == "synced" else
                   (ROOT / "plugins/dvtp/skills")) / "process-phase/scripts/phase_tool.py"
@@ -292,7 +319,6 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
         assert result.returncode == expected, result.stdout + result.stderr
         return json.loads(result.stdout)
 
-    ruling_path = reviews / "ruling.json"
     ruling_path.write_bytes(encoded({"disposition": "rejected"}))
     commit()
     pending = run("start", "phase-1", expected=3)
@@ -422,8 +448,8 @@ def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
     assert exit_code == 3 and "ruling must list every tracked path" in refused["reason"]
 
 
-@pytest.mark.parametrize("with_policy", [False, True])
-def test_complete_does_not_admit_the_next_phase(tmp_path, with_policy):
+@pytest.mark.parametrize("policy_mode", [None, "invalid", "required", "disabled"])
+def test_complete_does_not_admit_the_next_phase(tmp_path, policy_mode):
     root = tmp_path / "repo"
     root.mkdir()
     subprocess.run(["git", "init", "-qb", "main", str(root)], check=True)
@@ -471,9 +497,10 @@ def test_complete_does_not_admit_the_next_phase(tmp_path, with_policy):
                                 "phase_status: verified" if line.startswith("phase_status:") else line
                                 for line in lines) + "\n")
     (planning / "DECISIONS.md").write_text("| DEC-001 | Activate phase 13.7 |\n")
-    if with_policy:
+    if policy_mode:
         (root / ".devtools").mkdir()
-        (root / ".devtools/ontology-policy.json").write_text("{}\n")
+        policy = {} if policy_mode == "invalid" else dict(POLICY_V2, mode=policy_mode)
+        (root / ".devtools/ontology-policy.json").write_bytes(encoded(policy))
     subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
     subprocess.run(["git", "-C", str(root), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
                     "commit", "-qm", "verified phase with a selectable successor"], check=True)
@@ -481,11 +508,458 @@ def test_complete_does_not_admit_the_next_phase(tmp_path, with_policy):
     code, env = phase("complete", "--phase", "13.5")
     assert code == 0 and "13.5" in env["data"]["completed_phases"], env
     assert admission_state("06.16") == "absent"
+    if policy_mode in ("required", "disabled"):
+        subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                        "commit", "-qam", "complete the current phase"], cwd=root, check=True)
     code, env = phase("activate", "--phase", "13.7", "--dec", "DEC-001")
-    if with_policy:
+    if policy_mode in ("invalid", "required"):
         assert code == 3 and env["error"]["code"] == "ONTOLOGY_PENDING", env
         assert 'current_phase: "06.16"' in state.read_text()
     else:
         assert code == 0 and env["data"]["phase_status"] == "not_started", env
         assert 'current_phase: "13.7"' in state.read_text()
-    assert admission_state("13.7") == "pending"
+    assert admission_state("13.7") == ("admitted" if policy_mode == "disabled" else "pending")
+
+
+POLICY_V2 = {"format": "devtools-ontology-policy/2", "repository": "sample", "owner": "maintainer",
+             "reason": "Report missing ownership during adoption", "mode": "advisory"}
+
+
+@pytest.mark.parametrize("delivery", ["dvtm", "dvtp", "synced"])
+@pytest.mark.parametrize("legacy", ["admission", "grace"])
+def test_mode_migration_and_recovery(tmp_path, delivery, legacy):
+    repo = ownership_repo(tmp_path, delivery)
+    repo.policy_file.write_bytes(encoded(repo.policy if legacy == "admission" else {
+        "repository": "sample", "owner": "maintainer", "reason": "Prepare the census",
+        "format": "devtools-ontology-grace/1", "valid_until": "2099-12-31",
+    }))
+    repo.commit()
+    historical = repo.run(target="original")
+    repo.policy.update(POLICY_V2)
+    state = repo.root / ".git/dvt-ontology"
+    for mode in ("advisory", "required"):
+        repo.policy["mode"] = mode
+        repo.save()
+        first = repo.run(target=mode)
+        assert first["mode"] == mode and first["ownership"] == "verified"
+        assert first["policy_sha256"] == sha(repo.policy_file.read_bytes())
+        repeat = repo.run(target=mode)
+        assert repeat["current_ownership"] == "verified" and repeat["current_mode"] == mode
+        assert repeat["current_receipt_sha256"] == first["receipt_sha256"]
+        cache = (state / "verified.json").read_bytes()
+        proof = json.loads(cache)
+        assert proof["inputs"]["format"] == POLICY_V2["format"]
+        assert first["receipt_sha256"] == sha(encoded(dict(proof, mode=mode, ownership="verified")))
+        snapshot = state / f"snapshot-{proof['snapshot_sha256']}.json"
+        lookup = subprocess.check_output([sys.executable, str(repo.tools / "components_index.py"),
+                                          "--root", str(repo.root), "search", "--ontology", str(snapshot.relative_to(repo.root)),
+                                          "core.operation"], cwd=repo.root, text=True)
+        assert "component sample.core: owns sample.core" in lookup and "ruling one" in lookup
+    snapshots = {p.name: p.read_bytes() for p in state.glob("snapshot-*.json")}
+    (repo.root / "omitted.py").touch()
+    repo.commit()
+    for kind in ("milestone", "phase"):
+        pending = repo.run(target="repair", expected=3, kind=kind)
+        assert "omitted.py" in pending["reason"]
+        repo.run(target="cancelled", expected=3, kind=kind)
+        repo.run("cancel", "cancelled", kind=kind)
+        for mode, ownership in (("advisory", "unverified"), ("disabled", "skipped")):
+            repo.policy["mode"] = mode
+            repo.save()
+            repo.run("resume", "cancelled", expected=3, kind=kind)
+            result = repo.run("resume", "repair", kind=kind)
+            assert result["id"] == pending["id"]
+            if mode == "advisory":
+                original = result
+                assert result["ownership"] == ownership and "omitted.py" in result["warning"]
+                assert repo.run(target="repair", kind=kind)["current_warning"] == result["warning"]
+            else:
+                assert result["current_ownership"] == ownership and "current_warning" not in result
+                skipped = repo.run(target="disabled", kind=kind)
+                assert skipped["ownership"] == ownership and "warning" not in skipped
+        repo.policy["mode"] = "required"
+        repo.save()
+        repo.run(target="new", expected=3, kind=kind)
+        repo.run(target="repair", expected=3, kind=kind)
+        assert repo.run("status", "repair", kind=kind) == original
+    assert repo.run("status", "original") == historical
+    assert (state / "verified.json").read_bytes() == cache
+    assert {p.name: p.read_bytes() for p in state.glob("snapshot-*.json")} == snapshots
+
+
+@pytest.mark.parametrize("update", [
+    {"repository": " "}, {"owner": None}, {"reason": []}, {"mode": "off"}, {"format": "unknown"},
+    {"sources": "src"}, {"sources": [None]}, {"sources": ["../src"]},
+    {"exclusions": []}, {"exclusions": {".": "everything"}}, {"exclusions": {"docs": []}},
+    {"manual_sources": []}, {"manual_sources": {"../bad": "sample"}}, {"manual_sources": {"file": 1}},
+    {"reviews": {}}, {"reviews": [1]}, {"reviews": [{"record": "../rule"}]},
+    {"reviews": [{"record": ".", "signature": None}]}, {"reviews": [{"record": "rule", "signature": []}]},
+    {"reviewers": []}, {"reviewers": {"one": {"authors": "two"}}}, {"authors": {"me": []}},
+    {"mappings": False}, {"zero_source_review": []},
+    {"zero_source_review": {"author": "a", "reviewer": "b", "paths": [False]}},
+    *[{"mode": mode, "valid_until": expiry} for mode in ("advisory", "required", "disabled")
+      for expiry in (None, "2099-12-31")],
+])
+def test_mode_policy_validation(tmp_path, update):
+    repo = ownership_repo(tmp_path)
+    repo.policy = {**POLICY_V2, "mode": "disabled", **update}
+    repo.save()
+    assert repo.run(expected=3)["status"] == "pending"
+
+
+@pytest.mark.parametrize("damage,diagnostic", [
+    ("no scope", "scope"), ("no mappings", "mappings"), ("no review", "review/ruling"),
+    ("no authority", "authorization"), ("expired", "current"), ("stale", "core"),
+    ("different ruling", "ruling"), ("overlong locator", "src/core.py"), ("conflict", "core.py"),
+])
+def test_mode_ownership_diagnostics(tmp_path, damage, diagnostic):
+    repo = ownership_repo(tmp_path)
+    repo.policy.update(POLICY_V2)
+    if damage == "no scope":
+        repo.policy = POLICY_V2.copy()
+    elif damage == "no mappings":
+        (repo.root / repo.policy["mappings"]).unlink()
+    elif damage == "no review":
+        (repo.root / "review/ruling.json").unlink()
+    elif damage == "no authority":
+        del repo.policy["reviewers"]
+    elif damage == "expired":
+        repo.policy["reviewers"]["reviewer"]["valid_until"] = "2001-01-01"
+    elif damage == "stale":
+        (repo.root / "src/core.py").write_text("def other(): pass\n")
+    elif damage == "different ruling":
+        path = repo.root / repo.policy["mappings"]
+        rows = json.loads(path.read_bytes())
+        rows[0]["assertion"] += " changed"
+        path.write_bytes(encoded(rows))
+    elif damage == "overlong locator":
+        path = repo.root / repo.policy["mappings"]
+        row, = json.loads(path.read_bytes())
+        del row["review_sha256"]
+        row["evidence"][0]["end"] = 100
+        ruling = repo.root / "review/ruling.json"
+        ruling.write_bytes(encoded(dict(json.loads(ruling.read_bytes()), mapping_sha256=sha(encoded(row)))))
+        path.write_bytes(encoded([dict(row, review_sha256=sha(ruling.read_bytes()))]))
+    else:
+        repo.policy["exclusions"]["src/core.py"] = "another classification"
+    for mode in ("required", "advisory"):
+        repo.policy["mode"] = mode
+        repo.save()
+        result = repo.run(expected=3 if mode == "required" else 0)
+        assert diagnostic in result.get("warning", result.get("reason", ""))
+    assert result["ownership"] == "unverified"
+    assert not list((repo.root / ".git/dvt-ontology").glob("snapshot-*"))
+
+
+@pytest.mark.parametrize("damage", ["invalid json", "duplicate", "bad mapping", "bad review", "bad ruling schema",
+                                    "invalid mapping schema", "untracked source", "dirty policy", "untracked policy",
+                                    "missing exporter", "untracked exporter", "untracked settings", "missing managed settings", "failed exporter"])
+def test_mode_control_errors(tmp_path, damage):
+    repo = ownership_repo(tmp_path)
+    repo.policy.update(POLICY_V2)
+    if damage in ("missing exporter", "untracked exporter", "untracked settings", "missing managed settings"):
+        repo.policy = POLICY_V2.copy()  # installation integrity precedes missing scope
+    repo.save()
+    if damage in ("untracked settings", "untracked exporter", "untracked policy"):
+        path = {"untracked settings": repo.tools / "components_index.settings.json",
+                "untracked exporter": repo.tools / "components_index.py", "untracked policy": repo.policy_file}[damage]
+        raw = path.read_bytes()
+        path.unlink()
+        repo.commit()
+        path.write_bytes(encoded(dict(POLICY_V2, mode="disabled")) if path == repo.policy_file else raw)
+    elif damage == "untracked source":
+        (repo.root / "src/new.py").touch()
+    elif damage == "dirty policy":
+        repo.policy["mode"] = "required"
+        repo.save()
+        repo.policy_file.write_bytes(encoded(dict(repo.policy, mode="disabled")))
+    else:
+        if damage == "missing exporter":
+            (repo.tools / "components_index.py").unlink()
+        elif damage == "missing managed settings":
+            settings = repo.tools / "components_index.settings.json"
+            files = {str(settings.relative_to(repo.root)): {"origin": "settings", "sha256": sha(settings.read_bytes()),
+                                                           "mode": "0o644"}}
+            (repo.root / ".devtools-receipt.json").write_bytes(encoded({"files": files}))
+            settings.unlink()
+        elif damage == "failed exporter":
+            (repo.tools / "components_index.py").write_text("raise SystemExit(2)\n")
+        elif damage == "invalid json":
+            repo.policy_file.write_text("{")
+        elif damage == "duplicate":
+            repo.policy_file.write_bytes(b'{"mode":"required",' + encoded(repo.policy)[1:])
+        elif damage in ("bad mapping", "invalid mapping schema"):
+            (repo.root / repo.policy["mappings"]).write_text("[" if damage == "bad mapping" else "[{}]")
+        else:
+            (repo.root / "review/ruling.json").write_text("{" if damage == "bad review" else "{}")
+        repo.commit()
+    assert repo.run(expected=3)["status"] == "pending"
+
+
+@pytest.mark.parametrize("ignored", [False, True])
+def test_optional_local_sync_receipt(tmp_path, ignored):
+    repo = ownership_repo(tmp_path)
+    settings = repo.root / ".devtools/components_index.settings.json"
+    files = {settings.relative_to(repo.root).as_posix(): {"mode": "0o644", "sha256": sha(settings.read_bytes())}}
+    settings.unlink()
+    repo.save()
+    if ignored:
+        (repo.root / ".git/info/exclude").write_text(".devtools-receipt.json\n")
+    (repo.root / ".devtools-receipt.json").write_bytes(encoded({"files": files}))
+    plugin = ROOT / "plugins/dvtp/skills/components/scripts/components_index.py"
+    assert repo.run("start", "01", "--exporter", str(plugin))["status"] == "admitted"
+
+
+def test_committed_sync_receipt_requires_files_object(tmp_path):
+    repo = ownership_repo(tmp_path)
+    (repo.tools / "components_index.settings.json").unlink()
+    (repo.root / ".devtools-receipt.json").write_bytes(encoded({"files": []}))
+    repo.policy.update(POLICY_V2)
+    repo.save()
+    assert "files" in repo.run(expected=3)["reason"]
+
+
+def test_managed_settings_follow_committed_sync_receipt(tmp_path):
+    repo = ownership_repo(tmp_path)
+    settings = repo.tools / "components_index.settings.json"
+    files = {settings.relative_to(repo.root).as_posix(): {"mode": "0o644", "sha256": sha(settings.read_bytes())}}
+    settings.unlink()
+    receipt = repo.root / ".devtools-receipt.json"
+    receipt.write_bytes(encoded({"files": files}))
+    repo.policy.update(POLICY_V2)
+    repo.save()
+    subprocess.run(["git", "update-index", "--skip-worktree", receipt.name], cwd=repo.root, check=True)
+    receipt.unlink()
+    assert "missing installed exporter settings" in repo.run(expected=3)["reason"]
+
+
+@pytest.mark.parametrize("kind", ["malformed", "symlink", "managed"])
+def test_hidden_committed_settings(tmp_path, kind):
+    repo = ownership_repo(tmp_path)
+    settings = repo.tools / "components_index.settings.json"
+    name = settings.relative_to(repo.root).as_posix()
+    if kind == "managed":
+        digest = sha(settings.read_bytes())
+        receipt = repo.root / ".devtools-receipt.json"
+        receipt.write_bytes(encoded({"files": {name: {"mode": "0o644", "sha256": digest}}}))
+        repo.policy.update(POLICY_V2)
+        repo.policy["exclusions"][receipt.name] = "delivery receipt"
+    else:
+        repo.policy = POLICY_V2.copy()  # Missing scope must not mask invalid settings.
+        if kind == "malformed":
+            settings.write_text("{")
+        else:
+            settings.unlink()
+            settings.symlink_to("../.devtools/components_index.settings.json")
+    repo.save()
+    subprocess.run(["git", "update-index", "--skip-worktree", name], cwd=repo.root, check=True)
+    settings.unlink()
+    if kind == "managed":
+        assert repo.run()["ownership"] == "verified"
+        verified = json.loads((repo.root / ".git/dvt-ontology/verified.json").read_bytes())
+        assert verified["inputs"]["runtime"]["exporter_settings"] == digest
+    else:
+        assert repo.run(expected=3)["status"] == "pending"
+
+
+@pytest.mark.parametrize("external", [False, True])
+def test_exporter_parent_segments(tmp_path, external):
+    repo = ownership_repo(tmp_path)
+    repo.save()
+    if external:
+        shutil.copytree(repo.tools, tmp_path / "outside")
+        exporter = repo.tools / "../../outside/components_index.py"
+    else:
+        exporter = repo.root / "src/../scripts/components_index.py"
+    assert repo.run("start", "01", "--exporter", str(exporter))["status"] == "admitted"
+
+
+@pytest.mark.parametrize("path", ["file", "dir/components_index.py", "dir/../scripts/components_index.py",
+                                  "absent/../file"])
+def test_exporter_repository_symlinks(tmp_path, path):
+    repo = ownership_repo(tmp_path)
+    (repo.root / "file").symlink_to(repo.tools / "components_index.py")
+    (repo.root / "dir").symlink_to(repo.tools, target_is_directory=True)
+    repo.policy.update(POLICY_V2)
+    repo.save()
+    assert repo.run("start", "01", "--exporter", str(repo.root / path), expected=3)["status"] == "pending"
+
+
+@pytest.mark.parametrize("change", ["policy", "revision"])
+def test_mode_confirmation_binding(tmp_path, change):
+    repo = ownership_repo(tmp_path)
+    repo.policy = POLICY_V2.copy()
+    repo.save()
+    authorized = repo.run("start", "01", "--defer-start", "--admit-grace-at-start")
+    assert authorized["status"] == "authorized"
+    repo.run("confirm", "01", "--artifact", "absent", expected=3)
+    if change == "policy":
+        repo.policy["mode"] = "disabled"
+        repo.save()
+    else:
+        (repo.root / "added").touch()
+        repo.commit()
+    pending = repo.run("confirm", "01", "--artifact", "src/core.py", expected=3)
+    assert pending["status"] == "pending" and repo.run("status") == pending
+    assert change in pending["reason"]
+    retry = repo.run("resume")
+    assert retry["status"] == "authorized" and retry["id"] == authorized["id"]
+    assert repo.run("confirm", "01", "--artifact", "src/core.py")["artifact"] == "src/core.py"
+
+
+@pytest.mark.parametrize("fmt", ["json", "md"])
+def test_mode_phase_warning_and_ordinary_gates(tmp_path, fmt):
+    repo = ownership_repo(tmp_path)
+    repo.policy.update(POLICY_V2)
+    omitted = repo.root / "omitted.py"
+    omitted.touch()
+    repo.save()
+
+    def phase(*args, expected=0, warn=True):
+        result = subprocess.run([sys.executable, str(PHASE_TOOL), "--root", str(repo.root),
+                                 "--format", fmt, *args], capture_output=True, text=True)
+        assert result.returncode == expected, result.stdout + result.stderr
+        assert result.stderr.count("omitted.py") == int(warn), result.stderr
+        assert "omitted.py" not in result.stdout
+        if fmt == "json":
+            assert json.loads(result.stdout)["ok"] == (expected == 0)
+
+    repo.policy["mode"] = "required"
+    repo.save()
+    refused = subprocess.run([sys.executable, str(PHASE_TOOL), "--root", str(repo.root), "--format", fmt, "setup"],
+                             capture_output=True, text=True)
+    assert refused.returncode == 3 and not (repo.root / ".planning").exists()
+    pending = repo.run("status", "phase-roadmap", kind="milestone")
+    repo.policy["mode"] = "advisory"
+    repo.save()
+    phase("setup")
+    admitted = repo.run("status", "phase-roadmap", kind="milestone")
+    assert admitted["id"] == pending["id"] and admitted["artifact"] == ".planning/STATE.md"
+    phase("init", "--phase", "1")
+    planning = repo.root / ".planning"
+    (planning / "DECISIONS.md").write_text("| DEC-001 | Activate phase 1 |\n")
+    repo.commit()
+    phase("activate", "--phase", "1", "--dec", "DEC-001")
+    state = (planning / "STATE.md").read_bytes()
+    for mode in ("advisory", "disabled"):
+        repo.policy["mode"] = mode
+        repo.policy["reason"] = mode
+        repo.save()
+        phase("activate", "--phase", "1", "--dec", "DEC-999", expected=1, warn=False)
+        assert (planning / "STATE.md").read_bytes() == state
+    phase("init", "--phase", "1", warn=False)
+    omitted.unlink()
+    repo.policy["mode"] = "required"
+    repo.save()
+    phase("init", "--phase", "1", warn=False)
+    assert len(list((planning / "phases").glob("01-*"))) == 1
+
+
+@pytest.mark.parametrize("fault", ["git read", "changed revision", "snapshot write", "cache write"])
+def test_mode_infrastructure_failures(tmp_path, monkeypatch, fault):
+    repo = ownership_repo(tmp_path)
+    repo.policy.update(POLICY_V2)
+    repo.save()
+    monkeypatch.syspath_prepend(str(repo.tools))
+    operate = runpy.run_path(str(repo.tools / "ontology_admission.py"))["operate"]
+    env = operate.__globals__
+    git, publish = env["git"], env["publish"]
+    heads = 0
+
+    def flaky_git(root, *args):
+        nonlocal heads
+        if args == ("rev-parse", "--verify", "HEAD"):
+            heads += 1
+            if fault == "git read":
+                raise subprocess.CalledProcessError(128, "git")
+            if heads > 1 and fault == "changed revision":
+                return b"bad-head"
+        return git(root, *args)
+
+    def fail_write(path, raw):
+        if ((fault == "snapshot write" and path.name.startswith("snapshot-")) or
+                (fault == "cache write" and path.name == "verified.json")):
+            raise OSError(fault)
+        publish(path, raw)
+
+    monkeypatch.setitem(env, "git", flaky_git)
+    monkeypatch.setitem(env, "publish", fail_write)
+    result, code = operate(repo.root, repo.tools / "components_index.py", "start", "phase", "01")
+    assert code == 3 and result["status"] == "pending"
+    assert "incompatible owner policy" not in result["reason"]
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_mode_sync_preserves_policy_and_delivers_entry_instructions(tmp_path, workflow):
+    repo = ownership_repo(tmp_path, delivery="dvtm")
+    repo.policy = {"format": "devtools-ontology-grace/1", "repository": "sample", "owner": "maintainer",
+                   "reason": "Prepare the census", "valid_until": "2099-12-31"}
+    repo.save()
+    historical = repo.run(target="existing")
+    original = repo.policy_file.read_bytes()
+    shutil.copyfile(ROOT / f"examples/{workflow}-project.devtools.toml", repo.root / ".devtools.toml")
+    install = subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply", "--as-is",
+                              "--project", str(repo.root)], capture_output=True, text=True)
+    assert install.returncode == 0, install.stdout + install.stderr
+    assert repo.policy_file.read_bytes() == original
+    skills = repo.root / ".claude/skills"
+    repo.tools = repo.root / "scripts" if workflow == "phase" else skills / "components/scripts"
+    assert repo.run("status", "existing") == historical
+    if workflow == "milestone":
+        for skill in ("start-milestone", "process-milestone", "process-phase"):
+            instructions = (skills / skill / "SKILL.md").read_text()
+            assert "current_warning" in instructions and "owner gate" in instructions
+    else:
+        assert "advisory warning on stderr" in (skills / "process-phase/SKILL.md").read_text()
+    assert "search --ontology" in (skills / "components/SKILL.md").read_text()
+    exporter = ("--exporter", str(repo.root / "scripts/components_index.py"))
+    for mode, expected, target in (("required", 3, "entry"), ("advisory", 0, "entry"),
+                                   ("disabled", 0, "entry"), ("required", 3, "fresh")):
+        repo.policy = dict(POLICY_V2, mode=mode)
+        repo.save()
+        for kind in ("phase", "milestone"):
+            result = repo.run("start", target, *exporter, expected=expected, kind=kind)
+            if mode == "advisory":
+                assert result["ownership"] == "unverified" and "scope" in result["warning"]
+            if mode == "disabled":
+                assert result["current_ownership"] == "skipped"
+    assert repo.run("status", "existing") == historical
+
+
+def test_mode_guide_examples(tmp_path):
+    import html
+    import re
+
+    repo = ownership_repo(tmp_path, delivery="dvtp")
+    examples = []
+    for page in ("ontology", "adopt"):
+        blocks = re.findall(r"<pre>(.*?)</pre>", (ROOT / f"docs/{page}.html").read_text(), re.S)
+        policies = [json.loads(html.unescape(block)) for block in blocks if POLICY_V2["format"] in block]
+        assert policies and all(policy["mode"] == "advisory" for policy in policies)
+        examples.extend(policies)
+    assert POLICY_V2 in examples and any("sources" in policy for policy in examples)
+    for index, policy in enumerate(examples):
+        repo.policy = policy
+        repo.save()
+        outcome = repo.run(target=f"guide-{index}")
+        if "sources" not in policy:
+            assert outcome["ownership"] == "unverified" and "scope" in outcome["warning"]
+            continue
+        rule = policy["reviewers"]["reviewer"]
+        today = datetime.now(timezone.utc).date().isoformat()
+        if rule["approved_on"] <= today <= rule["valid_until"]:
+            assert outcome["ownership"] == "verified"
+        else:
+            assert outcome["ownership"] == "unverified" and "authorization is not current" in outcome["warning"]
+
+
+def test_disabled_mode_skips_broken_evidence_and_export(tmp_path):
+    repo = ownership_repo(tmp_path)
+    repo.policy.update(POLICY_V2, mode="disabled")
+    (repo.root / repo.policy["mappings"]).write_text("{")
+    (repo.tools / "components_index.py").unlink()
+    repo.save()
+    result = repo.run()
+    assert result["ownership"] == "skipped" and "warning" not in result
+    state = repo.root / ".git/dvt-ontology"
+    assert not (state / "verified.json").exists() and not list(state.glob("snapshot-*.json"))

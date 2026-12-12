@@ -1,0 +1,1 @@
+Delivery worker v3 acknowledges an envelope after persisting its cursor. A retry with the same account and cursor must reuse the original delivery result.

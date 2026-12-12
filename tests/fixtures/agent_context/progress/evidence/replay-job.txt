@@ -1,0 +1,1 @@
+Invoice replay INV-204 is still active against invoice import r1. The worker owns the replay lease and writes progress to qa-replay/INV-204. The incoming worker owns the reconciliation after the replay exits.

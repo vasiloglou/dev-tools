@@ -1,0 +1,1 @@
+The sync owner approved schema v2 for staging replay, with the decoder required to read v1 during rollout. Keep the canary paused until the archived-envelope and duplicate-delivery checks both exit 0.

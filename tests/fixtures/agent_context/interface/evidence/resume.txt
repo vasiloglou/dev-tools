@@ -1,0 +1,1 @@
+Use schema v2 as the current adapter contract. Add the compatibility branch for the v1 envelope and rerun AC-17. Reproduce the v3 retry for q17 and resolve the open cache finding before requesting the canary.

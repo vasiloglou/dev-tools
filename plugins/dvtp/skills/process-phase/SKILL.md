@@ -19,6 +19,11 @@ phase can select the next roadmap entry as `not_started` and leaves admission
 to the next explicit action. A pending request from an older release alone does
 not opt a repository in.
 
+The committed policy selects required, advisory or disabled ownership checks.
+An advisory warning on stderr identifies an ownership gap. Continue on exit 0
+and apply the ordinary phase and owner gates in every mode. Only verified
+ownership supplies a current snapshot for exact lookups.
+
 For a pending opted-in start, use the components skill's
 `ontology_admission.py --root . status --kind phase --target NN` to find the
 request. Repair the committed inputs and retry the original phase command.

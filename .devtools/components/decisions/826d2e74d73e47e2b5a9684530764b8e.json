@@ -1,0 +1,17 @@
+{
+  "action": "adapt",
+  "reason": "Reuse handoff.notes through the ordinary pinned takeover CLI, adapt C1 scoring and test_handoff fixtures. Reuse Codex native accounting and the agy stream protocol in isolated experimental clients. No existing index entry runs the paired recovery comparison.",
+  "files": [
+    "tests/agent_context_trial.py",
+    "tests/test_agent_context_trial.py"
+  ],
+  "receipts": [
+    "e019144f49de4f05a937473dd740a5f5",
+    "44be065fb9b44def9798d03accc64f88",
+    "0d5454bfcea1483b96f21c7d74c8a6ba",
+    "f898707e3fb6490bafc4ea179e4ac9a6",
+    "2580c0386b03445299cf734ab4f320cb"
+  ],
+  "version": 1,
+  "id": "826d2e74d73e47e2b5a9684530764b8e"
+}
