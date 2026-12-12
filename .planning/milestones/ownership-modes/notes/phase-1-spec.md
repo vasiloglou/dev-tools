@@ -110,3 +110,14 @@ Estimate 190 changed Python source lines, 360 test lines (r1) and 90 guidance an
 ## 11. Approval instrument
 
 Gate on this prose and D1–D3 after independent plan review. The owner gate precedes product code. Delegated ruling recorded December 11, 2026 (o).
+
+## 12. Implementation findings · December 11, 2026
+
+These observations supplement the approved spec. The gate and the copy under plan-r2-agy preserve the earlier text.
+
+- The legacy reader refused a policy/2 retry with exit 3. Retaining the old policy through delivery is necessary. The live assignment refresh has its own owner ruling in [auto-intake](auto-intake.md).
+- The snapshot verifier reports several kinds of failure through ValueError. The admission boundary translates only the specific ownership diagnostics. Canonical paths matter. An overlong locator for src/core.py warns in advisory. The spelling ./src/core.py remains malformed and blocks.
+- A deferred authorization can differ in revision and policy together. The implementation reports a policy change first. A second case moves only the revision. The guide fixture now checks a future top-level expiry as well.
+- The [first diff review](reviews/phase-1-r1/review.md) exposed two compatibility regressions. Authority over managed settings comes from the committed receipt. A local receipt has none. A valid exporter path can include parent segments, including a path leaving the repository. Inspect repository links before resolving those segments. Six regression cases failed before repair. Three link controls continued to refuse.
+- The source delta is 267 additions and 54 deletions and the test delta is 493 additions and 19 deletions against phase entry. The controls for input shapes, cache and confirmation boundaries and installation compatibility account for the increase over §10. There is no new product module.
+- The [follow-up review](reviews/phase-1-r2/review.md) found a missing parent could mask a link and hidden settings could contradict the committed tree. Four new cases reproduced both directions of the settings error and the path error. Resolve exporters strictly and consult the selected revision for managed settings.
