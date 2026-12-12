@@ -36,3 +36,7 @@ The frozen manifest at notes/trial/trial-inputs.json matches 7e293ced (SHA-256 6
 | 4 | interface | 1 | Codex → Claude Code | selected | full |
 | 5 | interface | 2 | Claude Code → Codex | full | selected |
 | 6 | interface | 3 | Claude Code → Codex | selected | full |
+
+## 2026-12-11 · Owner ruling and client substitution
+
+The owner answered “approve and use neon insted of Claude” to the hand-off evidence request and Claude quota report. The 117627ad handoff.notes evidence refresh is committed at bbf6f43a. The admission request previously pending on that digest resumed with the same ID. Gemini 4 Neon through Antigravity CLI replaces Claude Code in every C3 producer and receiver position in the table above. The same existing subscriptions, $0 extra spend, twelve slots and #112 hold apply. No Claude call or credit fallback. Independent review uses a separate fresh Neon high session with only the frozen review packet.

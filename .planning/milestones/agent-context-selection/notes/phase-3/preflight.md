@@ -1,0 +1,7 @@
+# Phase 3 entry checks · 2026-12-11
+
+The installed process-phase inspector and reach begin exited 0 at bbf6f43a against origin/main at 365052c6. Before the owner's correction, handoff.notes had the sole mismatched full-file digest. Lines 1332–1339 and handoff.orm.json matched the original evidence. Admission after the approved refresh returned the same request ID. See pending.json and admission.json.
+
+The C2 manifest at 7e293ced has SHA-256 608351bbf10012e4b31678cbd1b36a81f9a06e75a7d5f1035b060535baa46431. All 37 inputs matched on this branch. The routing table at 15abc33c has 18 distinct fixture, repeat and arm combinations, all at attempt 1. The failed slots are dependent-3-routed (authentication) and independent-1-routed (identity). None is a context slot. The dry integration checks at 117627ad used git merge-tree --write-tree --name-only, with exit 0 against 15abc33c and exit 1 against f8f8e822.
+
+No model turn was used for preflight. On the installed CLIs, agy 1.5.29 lists gemini-4-neon-low. Its usage report showed Gemini remaining capacity of 98% weekly and 96% over five hours. Codex 0.177.3 reported ChatGPT, ordinaryUsageAllowed true and 32% used. model/list confirmed low effort and the empty ephemeral session reported gpt-6.2-sol low. A default session inherited a service tier and an instruction source. Verify the isolated runner configuration independently of this diagnostic. No change to billing, global settings or login.
