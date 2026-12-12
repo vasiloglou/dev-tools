@@ -1,0 +1,161 @@
+diff --git a/.devtools/ontology/mappings.json b/.devtools/ontology/mappings.json
+index 9a7c871a..c2720122 100644
+--- a/.devtools/ontology/mappings.json
++++ b/.devtools/ontology/mappings.json
+@@ -252,7 +252,7 @@
+       {
+         "end": 191,
+         "path": "skills/components/scripts/ontology_admission.py",
+-        "sha256": "32c583df83f97026d317f96fb3e282dd38d177c4235ed990dcc1ba94503cfa90",
++        "sha256": "f4523d68715efca8e50a5cf8258c386e524b095867e5e8b307c9397df8c05dc7",
+         "start": 180
+       },
+       {
+@@ -265,9 +265,9 @@
+     "id": "components.ontology",
+     "relation": "owns",
+     "responsibility": "components.ontology_admission",
+-    "review_sha256": "c029c06e0a6fe17b9653594a936e1cf50ab4402f3d6b7f2dd13a242ab6152bda",
++    "review_sha256": "338fad83a0e6e4f0e8e13f9abb59620ac5fd352ccdbcf20e7ad39f412c909b20",
+     "reviewer": "vasiloglou",
+-    "ruling": "issue-126-refresh-components.ontology"
++    "ruling": "issue-126-repair-components.ontology"
+   },
+   {
+     "assertion": "Extract Python reachability facts and explain possible paths and analysis limits.",
+diff --git a/.devtools/ontology/reviews/components.ontology.json b/.devtools/ontology/reviews/components.ontology.json
+index 9f88e73d..4e32d25e 100644
+--- a/.devtools/ontology/reviews/components.ontology.json
++++ b/.devtools/ontology/reviews/components.ontology.json
+@@ -2,7 +2,7 @@
+   "author": "codex",
+   "disposition": "accepted",
+   "format": "devtools-ontology-review/1",
+-  "mapping_sha256": "2f8336a59717365727ad558cb9e2e682e82633c8bd4f071704506b74811c2d6e",
++  "mapping_sha256": "5e573f66c81d45b6142c4a1f13813d9125f1bc1a09d237d7ae23c9f42d9167b8",
+   "reviewer": "vasiloglou",
+-  "ruling": "issue-126-refresh-components.ontology"
++  "ruling": "issue-126-repair-components.ontology"
+ }
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 7977b63f..e9822155 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.93
++0.1.94
+diff --git a/skills/components/scripts/ontology_admission.py b/skills/components/scripts/ontology_admission.py
+index 9005c06c..7af15fb4 100644
+--- a/skills/components/scripts/ontology_admission.py
++++ b/skills/components/scripts/ontology_admission.py
+@@ -260,9 +260,10 @@ def runtime_inputs(root: Path, revision: str, exporter: Path) -> dict:
+         settings_bytes = installed_bytes(settings)
+         object_json(settings_bytes)
+         runtime["exporter_settings"] = digest(settings_bytes)
+-    elif settings.is_relative_to(root) and (root / ".devtools-receipt.json").is_file():
+-        delivery = object_json(installed_bytes(root / ".devtools-receipt.json"))
+-        if settings.relative_to(root).as_posix() in delivery["files"]:
++    elif settings.is_relative_to(root) and git(root, "ls-tree", revision, "--", ".devtools-receipt.json"):
++        delivery = object_json(tracked_bytes(root, revision, ".devtools-receipt.json"))
++        files = members(delivery.get("files"), dict, "sync receipt files")
++        if settings.relative_to(root).as_posix() in files:
+             raise Pending(f"missing installed exporter settings: {settings.relative_to(root)}")
+     return runtime
+ 
+@@ -312,6 +313,12 @@ def read_evidence(root: Path, revision: str, policy: dict) -> tuple[list, dict]:
+ 
+ def verify_ownership(root: Path, state: Path, exporter: Path, policy: dict, inputs: dict, today: date) -> dict:
+     revision = inputs["revision"]
++    # Check links before resolving '..', which can hide a link traversed inside the repository.
++    exporter = exporter.absolute()
++    for part in (*reversed(exporter.parents), exporter):
++        if part.is_symlink() and part.parent.resolve().is_relative_to(root):
++            raise Pending(f"exporter path traverses a repository symlink: {part}")
++    exporter = exporter.resolve()
+     runtime = runtime_inputs(root, revision, exporter)
+     try:
+         prefixes, included, tracked = selected_scope(root, policy)
+@@ -527,12 +534,7 @@ def main() -> None:
+         parser.error("--admit-grace-at-start requires start --defer-start")
+     try:
+         root = args.root.resolve()
+-        exporter = args.exporter.absolute()
+-        if exporter.is_relative_to(args.root.absolute()):
+-            exporter = root / exporter.relative_to(args.root.absolute())
+-        else:
+-            exporter = exporter.parent.resolve() / exporter.name
+-        result, code = operate(root, exporter, args.action, args.kind, args.target,
++        result, code = operate(root, args.exporter, args.action, args.kind, args.target,
+                                defer_start=args.defer_start, artifact=args.artifact,
+                                admit_grace_at_start=args.admit_grace_at_start)
+     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+diff --git a/tests/test_ontology_admission.py b/tests/test_ontology_admission.py
+index dde442ce..27b6a014 100644
+--- a/tests/test_ontology_admission.py
++++ b/tests/test_ontology_admission.py
+@@ -696,6 +696,65 @@ def test_mode_control_errors(tmp_path, damage):
+     assert repo.run(expected=3)["status"] == "pending"
+ 
+ 
++@pytest.mark.parametrize("ignored", [False, True])
++def test_optional_local_sync_receipt(tmp_path, ignored):
++    repo = ownership_repo(tmp_path)
++    settings = repo.root / ".devtools/components_index.settings.json"
++    files = {settings.relative_to(repo.root).as_posix(): {"mode": "0o644", "sha256": sha(settings.read_bytes())}}
++    settings.unlink()
++    repo.save()
++    if ignored:
++        (repo.root / ".git/info/exclude").write_text(".devtools-receipt.json\n")
++    (repo.root / ".devtools-receipt.json").write_bytes(encoded({"files": files}))
++    plugin = ROOT / "plugins/dvtp/skills/components/scripts/components_index.py"
++    assert repo.run("start", "01", "--exporter", str(plugin))["status"] == "admitted"
++
++
++def test_committed_sync_receipt_requires_files_object(tmp_path):
++    repo = ownership_repo(tmp_path)
++    (repo.tools / "components_index.settings.json").unlink()
++    (repo.root / ".devtools-receipt.json").write_bytes(encoded({"files": []}))
++    repo.policy.update(POLICY_V2)
++    repo.save()
++    assert "files" in repo.run(expected=3)["reason"]
++
++
++def test_managed_settings_follow_committed_sync_receipt(tmp_path):
++    repo = ownership_repo(tmp_path)
++    settings = repo.tools / "components_index.settings.json"
++    files = {settings.relative_to(repo.root).as_posix(): {"mode": "0o644", "sha256": sha(settings.read_bytes())}}
++    settings.unlink()
++    receipt = repo.root / ".devtools-receipt.json"
++    receipt.write_bytes(encoded({"files": files}))
++    repo.policy.update(POLICY_V2)
++    repo.save()
++    subprocess.run(["git", "update-index", "--skip-worktree", receipt.name], cwd=repo.root, check=True)
++    receipt.unlink()
++    assert "missing installed exporter settings" in repo.run(expected=3)["reason"]
++
++
++@pytest.mark.parametrize("external", [False, True])
++def test_exporter_parent_segments(tmp_path, external):
++    repo = ownership_repo(tmp_path)
++    repo.save()
++    if external:
++        shutil.copytree(repo.tools, tmp_path / "outside")
++        exporter = repo.tools / "../../outside/components_index.py"
++    else:
++        exporter = repo.root / "src/../scripts/components_index.py"
++    assert repo.run("start", "01", "--exporter", str(exporter))["status"] == "admitted"
++
++
++@pytest.mark.parametrize("path", ["file", "dir/components_index.py", "dir/../scripts/components_index.py"])
++def test_exporter_repository_symlinks(tmp_path, path):
++    repo = ownership_repo(tmp_path)
++    (repo.root / "file").symlink_to(repo.tools / "components_index.py")
++    (repo.root / "dir").symlink_to(repo.tools, target_is_directory=True)
++    repo.policy.update(POLICY_V2)
++    repo.save()
++    assert repo.run("start", "01", "--exporter", str(repo.root / path), expected=3)["status"] == "pending"
++
++
+ @pytest.mark.parametrize("change", ["policy", "revision"])
+ def test_mode_confirmation_binding(tmp_path, change):
+     repo = ownership_repo(tmp_path)
