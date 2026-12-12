@@ -1,0 +1,23 @@
+[
+  {
+    "entry_exit": 0,
+    "completed_exit": 0,
+    "status": "completed",
+    "observations": 39,
+    "driver": "codex/gpt-6.2-sol"
+  },
+  {
+    "entry_exit": 0,
+    "completed_exit": 0,
+    "status": "completed",
+    "observations": 8,
+    "driver": "codex/gpt-6.2-sol"
+  },
+  {
+    "entry_exit": 0,
+    "completed_exit": 0,
+    "status": "completed",
+    "observations": 9,
+    "driver": "codex/gpt-6.2-sol"
+  }
+]

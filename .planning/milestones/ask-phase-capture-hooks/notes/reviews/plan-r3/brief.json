@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-08T06:11:02.153010+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/ask-phase-capture-hooks/notes/ask-phase-capture-hooks-plan.md",
+      "sha256": "d9b7b3317967916a6290f9bf381fb0244beb47f991bec53ce0a9f013bc7ffd2a"
+    },
+    {
+      "path": ".planning/milestones/ask-phase-capture-hooks/notes/phase-1-spec.md",
+      "sha256": "c7804221732840ba293975093090ff66cf3454c0978bd072863c3533285c04c3"
+    }
+  ],
+  "head": "425b570f8119c7c2d089d5d05472a17687eb4f63",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the repaired plan reach its plan gate with the current constraints? Verify the prior findings against the revised bytes, and identify any remaining blocker affecting a required criterion or phase entry and completion.",
+  "subject": "plan",
+  "version": 1
+}

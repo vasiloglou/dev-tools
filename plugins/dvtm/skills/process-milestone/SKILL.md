@@ -38,7 +38,7 @@ project-specific record fields, and it governs project-specific matters.
 
 ## Phase token recording
 
-Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
+Include required private token capture in each numbered phase. Follow [required phase token recording](../process-phase/SKILL.md#required-phase-token-recording) for source reuse, explicit owner consent for setup even under `auto=true`, and the live entry check before implementation. Require its completed-run checks and gap recovery before accepting the phase record or advancing.
 
 ## Invocation and authority
 
@@ -151,9 +151,11 @@ For each phase, use `process-phase PHASE MILESTONE` with the effective auto sett
    collection-only checks and missing reviewer results are not completed gates.
 5. Recompute readiness. With auto=true, approval carries forward, but each native
    implementation phase still needs a fresh driver prompt after arming and a
-   completed measured turn before advancing. A stream controller may launch
-   those driver turns without another owner decision. Without a controller,
-   stop at the prompt boundary and resume on the next owner message. Do not
+   completed measured turn before advancing. Require explicit owner approval
+   for the stream controller in this scope before using or launching it. Once
+   authorized, that controller can launch later turns within the approval
+   without asking again. Without an authorized controller, stop at the prompt
+   boundary and resume on the next owner message. Do not
    treat auto approval as capture evidence.
 
 If a phase is blocked, name the exact missing input/decision/evidence and continue
