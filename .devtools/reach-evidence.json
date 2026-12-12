@@ -5922,6 +5922,23 @@
         "stdout": ""
       }
     },
+    "3b8d410707d12212ea385e4e722b96b876cc9ed4e193bf85d74c3005309595ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay plugin generation against main 9abb1f87 and 0.1.104, including both distributions of the multiline reference reader and quoted gate parser.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3b8ddc053e768e806818314422e26a05559f4b55a4605928237ae17bd80d8954": {
       "base": {
         "argv": [
