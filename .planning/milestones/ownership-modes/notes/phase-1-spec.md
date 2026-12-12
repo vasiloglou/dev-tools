@@ -1,6 +1,6 @@
 # Phase 1 — Choose how ownership affects a start
 
-Awaiting owner review.
+Owner-decided (2026-12-11) by delegated approval (auto=true). See [phase gate](phase-1-gate.md) for the approved digest. Administrative updates and subsequent evidence carry no earlier review opinion.
 
 ## 2. Provenance
 
@@ -75,9 +75,9 @@ Rehearse advisory for dev-tools in a test repository with the policy copied from
 
 | ID | Proposed ruling and cost | Status |
 | --- | --- | --- |
-| D1 | Default new examples to advisory and schedule dev-tools activation after release (r1). Silent migration of existing enforcement would change exit 3 to 0 without consent. | Open |
-| D2 | Keep control or infrastructure errors blocking. Allow missing ownership in advisory. Treat disabled as an explicit indefinite choice. | Open |
-| D3 | Require updated readers before switching formats. This costs an upgrade but protects older installations from silently misreading policy. | Open |
+| D1 | Default new examples to advisory and schedule dev-tools activation after release (r1). Silent migration of existing enforcement would change exit 3 to 0 without consent. | Approved by delegation, 2026-12-11 (o) |
+| D2 | Keep control or infrastructure errors blocking. Allow missing ownership in advisory. Treat disabled as an explicit indefinite choice. | Approved by delegation, 2026-12-11 (o) |
+| D3 | Require updated readers before switching formats. This costs an upgrade but protects older installations from silently misreading policy. | Approved by delegation, 2026-12-11 (o) |
 
 ## 8. Tests
 
@@ -109,4 +109,4 @@ Estimate 190 changed Python source lines, 360 test lines (r1) and 90 guidance an
 
 ## 11. Approval instrument
 
-Gate on this prose and D1–D3 after independent plan review. The owner gate precedes product code. No delegation has been recorded.
+Gate on this prose and D1–D3 after independent plan review. The owner gate precedes product code. Delegated ruling recorded December 11, 2026 (o).
