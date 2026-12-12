@@ -1,0 +1,1 @@
+Invoice import r1 reads invoice_id, currency and gross_cents from the ledger export and joins on invoice_id. Gross amounts are integer cents. The replay output reports sums in each source currency.

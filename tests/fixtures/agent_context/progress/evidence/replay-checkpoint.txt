@@ -1,0 +1,1 @@
+09:25 UTC. INV-204 processed 3,960 of 4,800 invoice rows. Its replay lease is still active and the reconciliation report is still being written. Writeback remains disabled.

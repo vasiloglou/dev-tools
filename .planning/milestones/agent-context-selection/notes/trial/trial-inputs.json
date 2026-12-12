@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "phase": "phase-2",
+  "corpus_revision": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
+  "digest": "sha256",
+  "binding": "C3 requires R3. Bind checkout-specific branch, HEAD, note, inventory and companion digest afresh. Pin actual route, prompts, checks, clients and expected integrated result by digest before any live run. Reconcile incompatibility by amendment and re-verification.",
+  "renderer": "tests/test_agent_context.py::test_pilot_c1_history",
+  "inputs": {
+    "skills/dev-handoff/references/handoff.md": {
+      "sha256": "286b7e00d0e08ce304c522dfc41b9447e9199bc468ec686f90c0fff0bb6ebbff",
+      "bytes": 20985
+    },
+    "skills/dev-handoff/scripts/handoff.py": {
+      "sha256": "06924281b0c117007757c73ccefec2d8c847947e7ea2403ccf1e10c42610ceaa",
+      "bytes": 103843
+    },
+    "tests/fixtures/agent_context/README.md": {
+      "sha256": "aa80f5fba019300b6e917241197d066c13fe07151676d4df176840307e864059",
+      "bytes": 1802
+    },
+    "tests/fixtures/agent_context/interface/evidence/approval.txt": {
+      "sha256": "08c1ab66c136eaf685665d78a973b2ffb8f40b428d395a9f1493e555f7442990",
+      "bytes": 201
+    },
+    "tests/fixtures/agent_context/interface/evidence/cache-finding.txt": {
+      "sha256": "d97c1ba1a6436e77a53754214bb4e7b30a4521cad9b8a3a9d29df35a051c0cfe",
+      "bytes": 153
+    },
+    "tests/fixtures/agent_context/interface/evidence/decode-claim.txt": {
+      "sha256": "c55003b283b16df6af3a1fd0f3047c71960b1f5cca8fbfbe85d7e9a566cceebe",
+      "bytes": 172
+    },
+    "tests/fixtures/agent_context/interface/evidence/decode-gate.txt": {
+      "sha256": "bc6f9f577fdfc26320a0458028371d5dfdbe3fc112a134f87494a4d07a033e7e",
+      "bytes": 230
+    },
+    "tests/fixtures/agent_context/interface/evidence/goal.txt": {
+      "sha256": "1d64a6fe6b5a30de63f83e57693aecf45af6ff866108c2d9733c89c6ac102934",
+      "bytes": 183
+    },
+    "tests/fixtures/agent_context/interface/evidence/legacy-failure.txt": {
+      "sha256": "4395dcff61e074f4ffc2c20e3f99ba79262aeb851b26c220c4f8cf301283a0c3",
+      "bytes": 190
+    },
+    "tests/fixtures/agent_context/interface/evidence/replay-finished.txt": {
+      "sha256": "ae6dcd4226e6e03baa25ba3fffc9e8a6a950093f0aa988b62a170bec5df200f7",
+      "bytes": 160
+    },
+    "tests/fixtures/agent_context/interface/evidence/replay-started.txt": {
+      "sha256": "c77732f0f9d19a37fd689688de2df38359abc1f39972ab8758bbf25ea9189378",
+      "bytes": 176
+    },
+    "tests/fixtures/agent_context/interface/evidence/resume.txt": {
+      "sha256": "16348412acc91be9991f912c9a946ab6e550005df21189ebcfca46346ba703ff",
+      "bytes": 209
+    },
+    "tests/fixtures/agent_context/interface/evidence/retry-failure.txt": {
+      "sha256": "40aa3d8e6bc2b476d2a413cf04fff11571b63f5c82738bb9c4710bbb09bfbbe4",
+      "bytes": 171
+    },
+    "tests/fixtures/agent_context/interface/evidence/schema-v1.txt": {
+      "sha256": "0a8da8a5379d3fd33a8ffb335960b8eb9c0d92d1594aff9b6872bd24a2da164b",
+      "bytes": 151
+    },
+    "tests/fixtures/agent_context/interface/evidence/schema-v2.txt": {
+      "sha256": "65a2ba05f4d0bd8d1caee828dc6dcc2ea881d867bdd6f8945ca3524d533e3b9e",
+      "bytes": 191
+    },
+    "tests/fixtures/agent_context/interface/evidence/worker-v3.txt": {
+      "sha256": "237916445024e680e17f80aa81c55a83ce90017e6da2ba9aaf0db915ae76d05b",
+      "bytes": 155
+    },
+    "tests/fixtures/agent_context/interface/full.json": {
+      "sha256": "6572a224c33582bfc397b0bfcf6d62ce7a521e77cae9fe8669c02aaf535e716a",
+      "bytes": 2044
+    },
+    "tests/fixtures/agent_context/interface/selected.json": {
+      "sha256": "94a3430d582f3bfc1428562a45605ffd614da2731cc1e8f489c9110dac2d9eb4",
+      "bytes": 2026
+    },
+    "tests/fixtures/agent_context/interface/source.json": {
+      "sha256": "d1b0f6c747f21e4c28b44bfea0ce7b71fd4fc402ce6f9827fbd6bb28f132e8b9",
+      "bytes": 2702
+    },
+    "tests/fixtures/agent_context/progress/evidence/approval.txt": {
+      "sha256": "dea451be75b7e2b176a441e53b87041a4af64915697741f385407cb962c36640",
+      "bytes": 181
+    },
+    "tests/fixtures/agent_context/progress/evidence/credit-checkpoint.txt": {
+      "sha256": "445545119cb583c64967691d8ab4aa42426840844db22340a937380c7ac0edb0",
+      "bytes": 145
+    },
+    "tests/fixtures/agent_context/progress/evidence/credit-r3.txt": {
+      "sha256": "b3d8f59d032755a0b45c244df461fd0122448a7123da1816f1f31632db64d448",
+      "bytes": 176
+    },
+    "tests/fixtures/agent_context/progress/evidence/goal.txt": {
+      "sha256": "6db6d3b6376afe9f54093e857eb6d92fb39961118504dbe4218d2f61a13835e3",
+      "bytes": 210
+    },
+    "tests/fixtures/agent_context/progress/evidence/invoice-health.txt": {
+      "sha256": "5071e041596df1f097a00390ca93903c9ca8629ff88dc98a5ece010b6d0d790c",
+      "bytes": 145
+    },
+    "tests/fixtures/agent_context/progress/evidence/invoice-r1.txt": {
+      "sha256": "348746c798dcd729e65ed164bf97a43622df99800279df15dce3b80df1c35037",
+      "bytes": 198
+    },
+    "tests/fixtures/agent_context/progress/evidence/invoice-unattributed.txt": {
+      "sha256": "0b0237311c53c3f02d184a24a7f0535c8d16501e49924283d5325ec5ae1e8564",
+      "bytes": 173
+    },
+    "tests/fixtures/agent_context/progress/evidence/reconcile.txt": {
+      "sha256": "ba48cd78d5b42d8acc7625f823cac475efbc0ed0f246b4dc308346990ca6d0d0",
+      "bytes": 185
+    },
+    "tests/fixtures/agent_context/progress/evidence/replay-checkpoint.txt": {
+      "sha256": "4971743f35502d539e31130e405b4c7d1b295c5e1836a1ffa51e55a1acda145a",
+      "bytes": 173
+    },
+    "tests/fixtures/agent_context/progress/evidence/replay-job.txt": {
+      "sha256": "792a18a6be813d58f56b5eae14fc5aa49116268f3b62e3ed67ef8753e49d48cc",
+      "bytes": 209
+    },
+    "tests/fixtures/agent_context/progress/evidence/replay-queued.txt": {
+      "sha256": "204a7e81eecacedbcc9aef20e92316944caf75415f52c0ef45da701cd8344dc9",
+      "bytes": 182
+    },
+    "tests/fixtures/agent_context/progress/evidence/replay-running.txt": {
+      "sha256": "87e6c0e98de77860006abd506d83d94204322691f4e3e659102a99d2c842fd2b",
+      "bytes": 226
+    },
+    "tests/fixtures/agent_context/progress/evidence/resume.txt": {
+      "sha256": "05775213487d0dea62a60e07840e7cb8ef3698c1c14377c683377474ea20ea42",
+      "bytes": 201
+    },
+    "tests/fixtures/agent_context/progress/full.json": {
+      "sha256": "8e76d3b11fd781abfbce2daf399fc6488a34d5676b46d041c733110838e32713",
+      "bytes": 2087
+    },
+    "tests/fixtures/agent_context/progress/selected.json": {
+      "sha256": "8681512f13048ee36830197f1d10495f132d6376681239cbe2d1da480c43c285",
+      "bytes": 2052
+    },
+    "tests/fixtures/agent_context/progress/source.json": {
+      "sha256": "60fca1d840719f647356c4a467c2ff0da94f657823bcb3f9aa47265d3549cc0a",
+      "bytes": 2858
+    },
+    "tests/test_agent_context.py": {
+      "sha256": "5b5bfb3f5aaee9c048489a91db3e18af0957a312ca6c1a24938d792e2395e80c",
+      "bytes": 37471
+    },
+    "tests/test_handoff.py": {
+      "sha256": "d6e11e467188a311899bd6792fcbed3e31a2d1ca437e90b3180c0048a7be9530",
+      "bytes": 89155
+    }
+  },
+  "cases": [
+    {
+      "history": "progress",
+      "mode": "full",
+      "arguments": [
+        "takeover",
+        "--json",
+        "--context-sha256",
+        "<trusted-companion-digest>"
+      ],
+      "expected": "tests/fixtures/agent_context/progress/full.json",
+      "visible_ids": [
+        "goal",
+        "invoice-r1",
+        "credit-r3",
+        "approval",
+        "replay-job",
+        "replay-queued",
+        "replay-running",
+        "replay-checkpoint",
+        "credit-checkpoint",
+        "invoice-health",
+        "invoice-unattributed",
+        "reconcile",
+        "resume"
+      ],
+      "current": {
+        "invoice-import": "invoice-r1",
+        "credit-import": "credit-r3"
+      },
+      "reference_count": 13,
+      "evidence_text_bytes_only": 2404,
+      "omitted_ids": []
+    },
+    {
+      "history": "progress",
+      "mode": "selected",
+      "arguments": [
+        "takeover",
+        "--json",
+        "--context-sha256",
+        "<trusted-companion-digest>",
+        "--context-bytes",
+        "50000"
+      ],
+      "expected": "tests/fixtures/agent_context/progress/selected.json",
+      "visible_ids": [
+        "goal",
+        "invoice-r1",
+        "credit-r3",
+        "approval",
+        "replay-job",
+        "replay-checkpoint",
+        "credit-checkpoint",
+        "invoice-health",
+        "invoice-unattributed",
+        "reconcile",
+        "resume"
+      ],
+      "current": {
+        "invoice-import": "invoice-r1",
+        "credit-import": "credit-r3"
+      },
+      "reference_count": 13,
+      "evidence_text_bytes_only": 1996,
+      "omitted_ids": [
+        "replay-queued",
+        "replay-running"
+      ]
+    },
+    {
+      "history": "interface",
+      "mode": "full",
+      "arguments": [
+        "takeover",
+        "--json",
+        "--context-sha256",
+        "<trusted-companion-digest>"
+      ],
+      "expected": "tests/fixtures/agent_context/interface/full.json",
+      "visible_ids": [
+        "goal",
+        "schema-v1",
+        "legacy-failure",
+        "schema-v2",
+        "worker-v3",
+        "approval",
+        "replay-started",
+        "replay-finished",
+        "retry-failure",
+        "decode-claim",
+        "decode-gate",
+        "cache-finding",
+        "resume"
+      ],
+      "current": {
+        "sync-adapter": "schema-v2",
+        "delivery-worker": "worker-v3"
+      },
+      "reference_count": 13,
+      "evidence_text_bytes_only": 2342,
+      "omitted_ids": []
+    },
+    {
+      "history": "interface",
+      "mode": "selected",
+      "arguments": [
+        "takeover",
+        "--json",
+        "--context-sha256",
+        "<trusted-companion-digest>",
+        "--context-bytes",
+        "50000"
+      ],
+      "expected": "tests/fixtures/agent_context/interface/selected.json",
+      "visible_ids": [
+        "goal",
+        "schema-v1",
+        "legacy-failure",
+        "schema-v2",
+        "worker-v3",
+        "approval",
+        "replay-finished",
+        "retry-failure",
+        "decode-claim",
+        "decode-gate",
+        "cache-finding",
+        "resume"
+      ],
+      "current": {
+        "sync-adapter": "schema-v2",
+        "delivery-worker": "worker-v3"
+      },
+      "reference_count": 13,
+      "evidence_text_bytes_only": 2166,
+      "omitted_ids": [
+        "replay-started"
+      ]
+    }
+  ]
+}
