@@ -357,16 +357,16 @@
       {
         "end": 1339,
         "path": "skills/dev-handoff/scripts/handoff.py",
-        "sha256": "df6c6be018060fdbfd64bd537ab3600b21468c692ac8426ee87d6f2577cda27f",
+        "sha256": "06924281b0c117007757c73ccefec2d8c847947e7ea2403ccf1e10c42610ceaa",
         "start": 1332
       }
     ],
     "id": "handoff.notes",
     "relation": "owns",
     "responsibility": "handoff.branch_transfer",
-    "review_sha256": "c51e331515cb2561ea9221e98408a2ab3bd511f47b2fa4e090dc99f3f7d25f7a",
+    "review_sha256": "c10d85acdea592575b9783c162cc30fb74ba7e8297716d6c0f6adbb4731d28bc",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-handoff.notes-1"
+    "ruling": "agent-context-selection-handoff.notes-1"
   },
   {
     "assertion": "Survey and convert a GSD planning tree while preserving the source material.",
