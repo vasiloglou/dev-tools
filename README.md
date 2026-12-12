@@ -38,8 +38,8 @@ prompt. The reasoning is on the site:
   is reused instead of written again. The agent can build it for a codebase that has
   none, check it against every change, and review it from the top: repair the index and
   list the code changes it would suggest.
-- **Architecture ontology.** Review component ownership and source evidence before a
-  governed workflow starts. Exact lookup opens a reviewed assertion with its ruling and
+- **Architecture ontology.** Choose whether reviewed ownership is required, advisory or
+  disabled at a workflow start. Exact lookup opens a reviewed assertion with its ruling and
   source lines. The component index remains the entry point for free-text discovery.
   [Component ontology walkthrough](https://vasiloglou.github.io/dev-tools/ontology.html).
 - **Recorded component searches.** Projects can turn on `require_search` to require
@@ -201,12 +201,12 @@ When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, re
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project
 settings and any saved commands that use the old namespace.
 
-Release 0.1.84 delivers ontology admission in both plugins. Update the installed
-plugin from the `dvt` marketplace or sync the updated components skill. The
-repository owner commits the source census policy and obtains independent signed
-ownership rulings before a governed start can proceed. Start requests with missing
-or stale evidence return `pending` with exit 3. Commit the repaired inputs and
-resume with the same kind and target.
+Update every installed plugin and synced admission reader before committing an
+ownership mode. A fresh policy can start in advisory mode and report gaps as the
+owner builds the census. Required mode keeps a start pending until the reviewed
+evidence is complete. Disabled skips the check until the owner re-enables it.
+Commit the repair or mode change and resume with the original kind and target.
+Existing enforced policies and dated grace periods keep their semantics.
 [Ontology adoption and upgrade](https://vasiloglou.github.io/dev-tools/adopt.html#ontology-admission).
 
 After updating dvtm or dvtp, complete the per-project upgrade with the

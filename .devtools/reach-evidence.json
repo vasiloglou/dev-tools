@@ -102,6 +102,23 @@
         "stdout": ""
       }
     },
+    "012fa75398dd8d9b9ad4d6200584dc8107cd57188fb0fed68debf7cb1066061b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0146bffe1a3473da28c0ce06dedc15fff22501aa03530878d839fa49d5bca093": {
       "base": {
         "argv": [
@@ -366,6 +383,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks both plugin snapshots. Tests cover all nine GitHub-filtered HTML tags, raw HTML attribute whitespace, and the end-to-end owner approval paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "03a3888e512c4fb2d857771eae7844305dedbc517e5fe9c1f5e7458de8ab2127": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -986,6 +1020,23 @@
         "stdout": ""
       }
     },
+    "0b23a924b7da35a3c3d6ef7fdaed0634b0545cb9dd9c12bc1f7eb0d2f996222c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0b351c0435c001ca93162ec881733268028cf9536d7670bcf09ca9b25b0ece86": {
       "base": {
         "argv": [
@@ -1029,6 +1080,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0bf20d0851cf8c30fb03a5201cad2ff6cceba23118f11ab67bfdd1e5edbbe879": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -1505,6 +1573,23 @@
         "stdout": ""
       },
       "disposition": "Doctor can report an explicitly configured command even when no required gate uses it. The builder copies this script without invoking doctor. Independent local fixtures exercise the provenance states and required-GND refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "12838390052a88b73cbfacc9c5436ef7d1e0972cd2cf9f3d2308f00374f5d3b0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -2703,6 +2788,23 @@
         "stdout": ""
       }
     },
+    "1f8108310ace3d186ae1992c219d3e6278d309b6ce515057def6ae7bbeb7c109": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1fd6337b0ba02c58c12f9f5c074c269627930cf934aad138c236546d0f17ff93": {
       "base": {
         "argv": [
@@ -3825,6 +3927,23 @@
         "stdout": ""
       }
     },
+    "2af6c78efeeac8d1701d67170809e9bcaa3ce467a6e28ae8180796bfae330cf1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2b7cf73c038e34edacc35c64a1584647e6ba4efbdf87f131cf9f8ae30ef929ba": {
       "base": {
         "argv": [
@@ -4089,6 +4208,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2f6f9a60678396319cc7fdbb4d91e531568495447685c597b8b4d557b6df4e49": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -4675,6 +4811,23 @@
         "stdout": ""
       }
     },
+    "3522ba1bf8b663f29a7b41000f8442e2450003fd3c280248e53fa2dd6c8fc53d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "353a1dfac30f80230430567ef065910a78539ae01f50fd4a39f84feabddb7796": {
       "base": {
         "argv": [
@@ -4981,6 +5134,23 @@
         "stdout": ""
       }
     },
+    "395b216c92618a2571df0f883fd621f4f0f7451ecf990b7b185d8bb6257db1ce": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "395d542abfa44421ba92e65524fc98c870fef0020c6a6ab609be4b806a9f67bb": {
       "base": {
         "argv": [
@@ -5228,6 +5398,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3c854d87e48f1a682f30dccc6a052df693328933f0b4171ab2b59875bb9e242a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
       "head": {
         "argv": [
           "--check"
@@ -8364,6 +8551,23 @@
         "stdout": ""
       }
     },
+    "5d43418d81caeee04f5c95517497acf1733f3e3b0cb30c538ffa8ba5941b029c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5d47d2453a2e36d9688c55544d17568cf1e276dada274f54dcca656d724eb1c2": {
       "base": {
         "argv": [
@@ -9979,6 +10183,23 @@
         "stdout": ""
       }
     },
+    "6b0866733e12648e4e156c15166cf3fa335bdcc39ec513ed8047728f158aeddc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6b2a7f3a13e4773cf7108cac6c69082d0e1baa0bfcf0a84cfa8b26617dfd844f": {
       "base": {
         "argv": [
@@ -10464,6 +10685,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "714ab94ae1c4c3fa743e6c94a8bed58d3792b3b5e4c7c9ff1c267bec897cbec8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -11390,6 +11628,23 @@
         "stdout": ""
       }
     },
+    "799106bc25124dbe15ee2e83aff67a0ed7bf16a13a8b8a7a0df15ddee0cda8fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages selected_scope without executing it. In test_ontology_admission.py, test_mode_ownership_diagnostics checks scope conflicts and omissions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "79f7dc37ceb817e7c927ce16a7899a17195bc14b0aeab25517484d0d8f49c2b6": {
       "base": {
         "argv": [
@@ -11824,6 +12079,23 @@
         "stdout": ""
       },
       "disposition": "The build root checks generated artifacts at both revisions. It does not exercise dev-handoff.scripts.handoff:_commit_check_rows directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7e7c1d1c13e81e7f7beefcc911877c2179b8edf0acee8576831a453cfafb9353": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
       "head": {
         "argv": [
           "--check"
@@ -14484,6 +14756,23 @@
         "stdout": ""
       }
     },
+    "9e0b0141e10bb56bf9fbc0abdebd4e81365984116da823a84355b31b2848a9f6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9e505ca564ae007a9cac4c40e71b9c2aafed82ab245f973880c878abcbd655b0": {
       "base": {
         "argv": [
@@ -14731,6 +15020,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a1e233dcdeabb5c7fbe7f9797db3187caab6fd8cc87b1fd9b4a83ecdfe67dff9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -15878,6 +16184,23 @@
         "stdout": ""
       }
     },
+    "ae4801c196304b844688f0a6cfd5c3fa6606ccb6a44a0e91ceb4d98d4d2975a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ae4e9fd5f4b976dc36ad10d23b247235ce91b0fd4d71b51baeb698dab8b35ed7": {
       "base": {
         "argv": [
@@ -16507,6 +16830,23 @@
         "stdout": ""
       }
     },
+    "b6169ada7d20c0f0a375c86e1fcec18353357a196c2d2e937def18a40a750b4d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b62c3688788d62a045b407875482a6471d6499486378d9dac8c002998475617d": {
       "base": {
         "argv": [
@@ -17034,6 +17374,23 @@
         "stdout": ""
       }
     },
+    "bd11aabbb98f6b3d5ced3ccae6ef35d61225d6060336ddaec3931ccfa3df1fc5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bd316ce16a17a7eb341a2ce711764a7707c7ed83dba667a0d6a763666296cee3": {
       "base": {
         "argv": [
@@ -17213,6 +17570,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "be61452f508721de11739bfdc9922cc5d9964f36559cecec8ed0b931dc97d0d0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -18615,6 +18989,23 @@
         "stdout": ""
       }
     },
+    "cd50ea1dc9a1093d783167921b888c3654b26a89868c49ad078699f286796443": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cd586defdf22a9dde71045f5c5395549284c61227005188759626dc796584faf": {
       "base": {
         "argv": [
@@ -18998,6 +19389,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks both plugin snapshots. Tests cover all nine GitHub-filtered HTML tags, raw HTML attribute whitespace, and the end-to-end owner approval paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d268d166dd528a89fb1d159c283466724ae3df0be36d2b93f79c15f50ae8610b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -20349,6 +20757,23 @@
         "stdout": ""
       }
     },
+    "e42da42d281c29c693f6100569ae4965da3f280d9b4f2db29ca3355b433ce687": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e44ba6f52c9ad3181e4c394bc28816ac2fbfece095e0c188ae41153ee45a338e": {
       "base": {
         "argv": [
@@ -20647,6 +21072,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e7c3bedc13ac38a5552a1c355db532ee44767dec74bdaa5821ea0aed7ea7f58a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
       "head": {
         "argv": [
           "--check"
@@ -21182,6 +21624,23 @@
         "stdout": ""
       }
     },
+    "ee505d0566efc4ac68b8c3c636f1707d4db73d5e80b98e26cf339d8445b23b9f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ee5ed92822162059d36b456e3ae2bcbadc51dfaac313a3a697f5b5f693c59ab0": {
       "base": {
         "argv": [
@@ -21582,6 +22041,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f29830a10b11f1672101df71a60317183e0d59f06c227f3876e36a45b09188a3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -22194,6 +22670,23 @@
         "stdout": ""
       },
       "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f809522d56078ec6b6f1cd66f0a127578a13da166a625dddddceb5fa84333d5f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
       "head": {
         "argv": [
           "--check"
@@ -23027,6 +23520,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ffda2be331f52d5b393cfc2dc6fef3443b5e03a7a679022c52234edb09a16276": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
       "head": {
         "argv": [
           "--check"

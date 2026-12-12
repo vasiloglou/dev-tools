@@ -14,15 +14,20 @@ import subprocess
 import sys
 
 from ontology_snapshot import check_current, check_mapping_review, digest, encode, git, git_environment
-from ontology_snapshot import publish, relative_path, selected_checkout, snapshot
+from ontology_snapshot import mapping_state, publish, relative_path, selected_checkout, snapshot
 
 
 POLICY = ".devtools/ontology-policy.json"
 FORMAT = "devtools-ontology-admission/1"
+MODE_FORMAT = "devtools-ontology-policy/2"
 
 
 class Pending(ValueError):
     """The start has no current verified ontology."""
+
+
+class OwnershipFailure(Pending):
+    """A valid policy lacks independently verified ownership coverage."""
 
 
 def object_json(data: bytes) -> dict:
@@ -32,10 +37,77 @@ def object_json(data: bytes) -> dict:
     return value
 
 
-def tracked_bytes(root: Path, revision: str, name: str) -> bytes:
+def unique_object(pairs: list) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise Pending("duplicate key in ontology policy")
+    return result
+
+
+def nonblank(value, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise Pending(f"{field} must be a nonblank string")
+    return value
+
+
+def members(value, kind: type, field: str):
+    if not isinstance(value, kind):
+        raise Pending(f"invalid {field}: expected {kind.__name__}")
+    return value
+
+
+def policy_path(value, *, allow_root: bool = False) -> str:
+    path = nonblank(value, "path")
+    if "\x00" in path or (path == "." and not allow_root):
+        raise Pending(f"invalid repository path: {path!r}")
+    relative_path(path)
+    return path
+
+
+def validate_policy(policy: dict) -> None:
+    for key in ("repository", "owner", "reason"):
+        nonblank(policy.get(key), key)
+    if policy.get("mode") not in ("required", "advisory", "disabled"):
+        raise Pending("policy/2 mode must be required, advisory or disabled")
+    if "valid_until" in policy:
+        raise Pending("policy/2 forbids a top-level valid_until")
+    for path in members(policy.get("sources", []), list, "sources"):
+        policy_path(path, allow_root=True)
+    for key in ("exclusions", "manual_sources"):
+        for path, value in members(policy.get(key, {}), dict, key).items():
+            policy_path(path)
+            nonblank(value, key)
+    if "mappings" in policy:
+        policy_path(policy["mappings"])
+    for entry in members(policy.get("reviews", []), list, "reviews"):
+        policy_path(members(entry, dict, "review").get("record"))
+        if "signature" in entry:
+            policy_path(entry["signature"])
+    for author, harness in members(policy.get("authors", {}), dict, "authors").items():
+        nonblank(author, "author")
+        nonblank(harness, "harness")
+    for reviewer, rule in members(policy.get("reviewers", {}), dict, "reviewers").items():
+        if not re.fullmatch(r"[a-zA-Z0-9_.@-]+", reviewer):
+            raise Pending("invalid reviewer ID")
+        nonblank(members(rule, dict, "reviewer rule").get("harness"), "harness")
+        for author in members(rule.get("authors"), list, "reviewer authors"):
+            nonblank(author, "author")
+        for key in ("approved_on", "valid_until"):
+            date.fromisoformat(nonblank(rule.get(key), key))
+    if "zero_source_review" in policy:
+        ruling = members(policy["zero_source_review"], dict, "zero-source ruling")
+        for key in ("author", "reviewer"):
+            nonblank(ruling.get(key), key)
+        for path in members(ruling.get("paths"), list, "zero-source paths"):
+            policy_path(path)
+
+
+def tracked_bytes(root: Path, revision: str, name: str, *, evidence: bool = False) -> bytes:
     path = relative_path(name)
     row = git(root, "--literal-pathspecs", "ls-tree", revision, "--", str(path))
     if not row.startswith((b"100644 blob ", b"100755 blob ")):
+        if evidence and not row:
+            raise OwnershipFailure(f"expected a tracked regular file: {name}")
         raise Pending(f"expected a tracked regular file: {name}")
     return git(root, "show", f"{revision}:{name}")
 
@@ -53,15 +125,21 @@ def repository_id(state: Path) -> str:
 
 
 def selected_scope(root: Path, policy: dict) -> tuple[list[str], set[str], set[str]]:
-    if not isinstance(policy["sources"], list) or not isinstance(policy["exclusions"], dict):
+    if not isinstance(policy.get("sources", []), list) or not isinstance(policy.get("exclusions", {}), dict):
         raise Pending("owner scope requires a source array and an exclusion object")
-    prefixes = [relative_path(path) for path in policy["sources"]]
-    exclusions = {relative_path(path): reason for path, reason in policy["exclusions"].items()}
+    prefixes = [relative_path(path) for path in policy.get("sources", [])]
+    exclusions = {relative_path(path): reason for path, reason in policy.get("exclusions", {}).items()}
     if Path(".") in exclusions:
         raise Pending("the entire repository cannot be excluded as one path")
     if any(not isinstance(reason, str) or not reason.strip() for reason in exclusions.values()):
         raise Pending("each excluded path needs a scope reason")
     tracked = {os.fsdecode(name) for name in git(root, "ls-files", "--cached", "-z").split(b"\0") if name}
+    untracked = git(root, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0")
+    if any(name and any(relative_path(os.fsdecode(name)).is_relative_to(prefix) for prefix in prefixes)
+           for name in untracked):
+        raise Pending("commit or remove untracked source in the governed scope")
+    if "sources" not in policy or "exclusions" not in policy:
+        raise OwnershipFailure("missing source scope: supply sources and exclusions")
     included = set()
     sources = set(prefixes)
     for name in sorted(tracked):
@@ -70,44 +148,56 @@ def selected_scope(root: Path, policy: dict) -> tuple[list[str], set[str], set[s
         excluded = not ancestry.isdisjoint(exclusions)
         in_scope = not ancestry.isdisjoint(sources)
         if excluded == in_scope:
-            raise Pending(f"census needs exactly one scope disposition for {name}")
+            raise OwnershipFailure(f"census needs exactly one scope disposition for {name}")
         if in_scope:
             included.add(name)
-    untracked = git(root, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0")
-    if any(name and any(relative_path(os.fsdecode(name)).is_relative_to(prefix) for prefix in prefixes)
-           for name in untracked):
-        raise Pending("commit or remove untracked source in the governed scope")
     return [str(prefix) for prefix in prefixes], included, tracked
 
 
 def require_reviewer(policy: dict, reviewer: str, author: str) -> None:
     """Check the owner-approved reviewer and its validity window."""
-    rule = policy["reviewers"].get(reviewer)
-    author_harness = policy["authors"].get(author)
+    rule = policy.get("reviewers", {}).get(reviewer)
+    author_harness = policy.get("authors", {}).get(author)
     if (not rule or not author_harness or reviewer == author or author not in rule["authors"]
             or (rule["harness"] != "human" and rule["harness"] == author_harness)
             or not re.fullmatch(r"[a-zA-Z0-9_.@-]+", reviewer)):
-        raise Pending(f"no independent reviewer authorization for {reviewer}")
+        raise OwnershipFailure(f"no independent reviewer authorization for {reviewer}")
     today = datetime.now(timezone.utc).date()
     if not date.fromisoformat(rule["approved_on"]) <= today <= date.fromisoformat(rule["valid_until"]):
-        raise Pending(f"reviewer authorization is not current: {reviewer}")
+        raise OwnershipFailure(f"reviewer authorization is not current: {reviewer}")
+
+
+def validate_ruling(ruling: dict) -> None:
+    fields = {"format", "author", "reviewer", "ruling", "disposition", "mapping_sha256"}
+    if (ruling.keys() != fields or ruling["format"] != "devtools-ontology-review/1"
+            or ruling["disposition"] not in ("accepted", "withdrawn")
+            or not re.fullmatch("[0-9a-f]{64}", nonblank(ruling["mapping_sha256"], "mapping digest"))):
+        raise Pending("invalid committed review schema")
+    for key in ("author", "reviewer", "ruling"):
+        nonblank(ruling[key], key)
 
 
 def verify_review(policy: dict, mapping: dict, reviewed: dict[str, bytes]) -> None:
     require_reviewer(policy, mapping["reviewer"], mapping["author"])
     sha = mapping["review_sha256"]
     if sha not in reviewed:
-        raise Pending(f"missing committed review artifact for {mapping['id']}")
-    check_mapping_review(mapping, reviewed[sha])
+        raise OwnershipFailure(f"missing committed review artifact for {mapping['id']}")
+    # The policy/2 reader has already validated the ruling JSON and schema.
+    try:
+        check_mapping_review(mapping, reviewed[sha])
+    except ValueError as exc:
+        if policy["format"] == MODE_FORMAT and str(exc) == f"ruling does not bind the selected mapping: {mapping['id']}":
+            raise OwnershipFailure(str(exc)) from exc
+        raise
 
 
 def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
-    """Verify the committed admission inputs or record a current owner grace period."""
+    """Evaluate the committed policy and return the receipt for this start."""
     revision = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     if git(root, "status", "--porcelain", "--untracked-files=no"):
         raise Pending("the selected Git checkout has tracked changes")
     policy_raw = tracked_bytes(root, revision, POLICY)
-    policy = object_json(policy_raw)
+    policy = members(json.loads(policy_raw, object_pairs_hook=unique_object), dict, "owner policy")
     policy_sha = digest(policy_raw)
     if not isinstance(policy.get("repository"), str) or not policy["repository"]:
         raise Pending("missing or incompatible owner policy")
@@ -126,30 +216,111 @@ def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
                        "policy_sha256": policy_sha},
             "grace": {key: policy[key] for key in ("owner", "reason", "valid_until")},
         }
+    inputs = {"format": policy.get("format"), "repository": identity, "revision": revision,
+              "policy_sha256": policy_sha}
+    if policy.get("format") == MODE_FORMAT:
+        validate_policy(policy)
+        mode = policy["mode"]
+        if mode == "disabled":
+            return dict(inputs=inputs, mode=mode, ownership="skipped")
+        try:
+            verified = verify_ownership(root, state, exporter, policy, inputs, today)
+        except OwnershipFailure as exc:
+            if mode == "required":
+                raise
+            return dict(inputs=inputs, mode=mode, ownership="unverified", warning=str(exc))
+        return dict(verified, mode=mode, ownership="verified")
     if policy.get("format") != FORMAT:
         raise Pending("missing or incompatible owner policy")
     if policy.get("valid_until") and date.fromisoformat(policy["valid_until"]) < today:
         raise Pending("the owner policy has expired")
-    prefixes, included, tracked = selected_scope(root, policy)
+    return verify_ownership(root, state, exporter, policy, inputs, today)
+
+
+def runtime_inputs(root: Path, revision: str, exporter: Path) -> dict:
     script = Path(__file__).resolve()
     release = script.parents[3] / ".claude-plugin/plugin.json" if len(script.parents) > 3 else None
+
+    def installed_bytes(path: Path) -> bytes:
+        if path.is_relative_to(root):
+            return tracked_bytes(root, revision, path.relative_to(root).as_posix())
+        return path.read_bytes()
+
     runtime = {
         "admission": digest(script.read_bytes()),
         "reconciler": digest(script.with_name("ontology_snapshot.py").read_bytes()),
-        "exporter": digest(exporter.read_bytes()),
+        "exporter": digest(installed_bytes(exporter)),
         "python": ".".join(map(str, sys.version_info[:3])),
         "release": digest(release.read_bytes()) if release and release.is_file() else "synced",
     }
     adjacent = exporter.with_suffix(".settings.json")
     exporter_release = exporter.parents[3] / ".claude-plugin/plugin.json" if len(exporter.parents) > 3 else None
     settings = root / ".devtools/components_index.settings.json" if exporter_release and exporter_release.is_file() else adjacent
-    if settings.is_file():
-        raw = (tracked_bytes(root, revision, settings.relative_to(root).as_posix())
-               if settings.is_relative_to(root) else settings.read_bytes())
-        runtime["exporter_settings"] = digest(raw)
-    inputs = {"format": FORMAT, "repository": identity, "revision": revision,
-              "policy_sha256": policy_sha, "runtime": runtime, "review_day": today.isoformat(),
-              "census_sha256": digest(encode([sorted(included), sorted(tracked - included)]))}
+    if settings.exists() or settings.is_symlink():
+        settings_bytes = installed_bytes(settings)
+        object_json(settings_bytes)
+        runtime["exporter_settings"] = digest(settings_bytes)
+    elif settings.is_relative_to(root) and (root / ".devtools-receipt.json").is_file():
+        delivery = object_json(installed_bytes(root / ".devtools-receipt.json"))
+        if settings.relative_to(root).as_posix() in delivery["files"]:
+            raise Pending(f"missing installed exporter settings: {settings.relative_to(root)}")
+    return runtime
+
+
+def read_evidence(root: Path, revision: str, policy: dict) -> tuple[list, dict]:
+    """Read every supplied record before a coverage warning can admit this request."""
+    missing = []
+
+    def evidence(path: str) -> bytes | None:
+        try:
+            return tracked_bytes(root, revision, path, evidence=True)
+        except OwnershipFailure as exc:
+            missing.append(exc)
+            return None
+
+    mappings = []
+    if "mappings" in policy:
+        raw = evidence(policy["mappings"])
+        if raw is not None:
+            mappings = members(json.loads(raw), list, "mappings")
+    reviewed = {}
+    for entry in policy.get("reviews", []):
+        raw = evidence(entry["record"])
+        if raw is not None:
+            if policy["format"] == MODE_FORMAT:
+                validate_ruling(object_json(raw))
+            reviewed[digest(raw)] = raw
+    if policy["format"] == MODE_FORMAT:
+        identifiers = set()
+        # Validate all declared mapping records independently of coverage. mapping_state
+        # checks reference membership here. verify_review binds the real committed bytes.
+        references = {row["review_sha256"] for row in mappings}
+        for row in mappings:
+            if not re.fullmatch("[0-9a-f]{64}", row["review_sha256"]):
+                raise Pending("invalid review digest")
+            for locator in members(row["evidence"], list, "mapping evidence"):
+                policy_path(locator["path"])
+                nonblank(locator["sha256"], "evidence digest")
+            mapping_state(row, set(), {}, references)
+            if row["id"] in identifiers:
+                raise Pending(f"duplicate mapping ID: {row['id']}")
+            identifiers.add(row["id"])
+    if missing:
+        raise missing[0]
+    return mappings, reviewed
+
+
+def verify_ownership(root: Path, state: Path, exporter: Path, policy: dict, inputs: dict, today: date) -> dict:
+    revision = inputs["revision"]
+    runtime = runtime_inputs(root, revision, exporter)
+    try:
+        prefixes, included, tracked = selected_scope(root, policy)
+    except OwnershipFailure:
+        if policy["format"] == MODE_FORMAT:
+            read_evidence(root, revision, policy)
+        raise
+    inputs = dict(inputs, runtime=runtime, review_day=today.isoformat(),
+                  census_sha256=digest(encode([sorted(included), sorted(tracked - included)])))
     receipt_path = state / "verified.json"
     if receipt_path.is_file():
         try:
@@ -159,28 +330,28 @@ def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
                 present = state / f"snapshot-{recorded}.json"
                 if present.is_file() and digest(present.read_bytes()) == recorded:
                     return receipt
-        except (OSError, ValueError):
+        except ValueError:
             pass  # A corrupt receipt has no authority; recompute it from the source view.
 
+    if included or policy["format"] == MODE_FORMAT:
+        mappings, reviewed = read_evidence(root, revision, policy)
     if not included:
         scope = policy.get("zero_source_review")
         if not isinstance(scope, dict):
-            raise Pending("the zero-source census needs an independent scope ruling")
+            raise OwnershipFailure("the zero-source census needs an independent scope ruling")
         require_reviewer(policy, scope["reviewer"], scope["author"])
         if scope.get("paths") != sorted(tracked):
-            raise Pending("the zero-source ruling must list every tracked path in sorted order under zero_source_review.paths")
+            raise OwnershipFailure("the zero-source ruling must list every tracked path in sorted order under zero_source_review.paths")
         result = {"format": "devtools-ontology/1", "revision": revision,
                   "tree": git(root, "rev-parse", f"{revision}^{{tree}}").decode().strip(),
                   "inventory": {name: {"disposition": "outside_scope"} for name in sorted(tracked)},
                   "mappings": {}, "history": [], "scope": sorted(set(prefixes))}
     else:
-        mappings = json.loads(tracked_bytes(root, revision, policy["mappings"]))
-        if not isinstance(mappings, list) or not mappings:
-            raise Pending("source exists and reviewed mappings are missing")
+        if not mappings:
+            raise OwnershipFailure("source exists and reviewed mappings are missing")
         with selected_checkout(root, False, revision) as view:
             if exporter.is_relative_to(root):
                 name = exporter.relative_to(root).as_posix()
-                tracked_bytes(root, revision, name)
                 selected_exporter = view / name
             else:
                 selected_exporter = exporter
@@ -188,36 +359,52 @@ def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
                 [sys.executable, str(selected_exporter), "--root", str(view), "facts", "--modules"],
                 cwd=view, env=git_environment(),
             )
-        reviewed = {}
-        for entry in policy["reviews"]:
-            raw = tracked_bytes(root, revision, entry["record"])
-            reviewed[digest(raw)] = raw
         manual = policy.get("manual_sources", {})
         if not isinstance(manual, dict) or not manual.keys() <= included:
-            raise Pending("manual source paths must be included in the independent census")
+            raise OwnershipFailure("manual source paths must be included in the independent census")
         for mapping in mappings:
             verify_review(policy, mapping, reviewed)
         active = [row for row in mappings if row.get("disposition", "accepted") == "accepted"]
         witnessed = {(locator["path"], row["components"][0]) for row in active if row["relation"] == "owns"
                      for locator in row["evidence"]}
         if set(manual.items()) - witnessed:
-            raise Pending("manual sources need committed rulings for every declared path")
-        result = snapshot(root, facts, active, prefixes, None, reviewed, manual=manual)
-        check_current(result)
+            raise OwnershipFailure("manual sources need committed rulings for every declared path")
+        try:
+            result = snapshot(root, facts, active, prefixes, None, reviewed, manual=manual)
+            check_current(result)
+        except ValueError as exc:
+            # The existing verifier also raises ValueError for schema and Git-view errors.
+            # Translate only its explicit ownership diagnostics. Unknown errors stay blocking.
+            coverage_errors = {"a source scope prefix has no paths in the selected Git tree",
+                               "stale reviewed mappings prevent verified publication",
+                               "unresolved source or missing mappings prevent verified publication"}
+            coverage_errors.update(f"new mapping has an unknown endpoint or stale evidence: {row['id']}" for row in active)
+            coverage_errors.update(f"source locator exceeds file length: {locator['path']}"
+                                   for row in active for locator in row["evidence"])
+            if str(exc) in coverage_errors:
+                raise OwnershipFailure(str(exc)) from exc
+            raise
         if set(result["inventory"]) != tracked:
-            raise Pending("exported inventory disagrees with the tracked census")
+            raise OwnershipFailure("exported inventory disagrees with the tracked census")
         if any(result["inventory"][path]["disposition"] != "indexed" for path in included):
-            raise Pending("governed source lacks reviewed coverage")
+            raise OwnershipFailure("governed source lacks reviewed coverage")
         components = {component for path in included for component in result["inventory"][path]["components"]}
         ownership = {row["components"][0] for row in active if row["relation"] == "owns"}
         if components - ownership:
-            raise Pending("governed components lack reviewed ownership: " + ", ".join(sorted(components - ownership)))
+            raise OwnershipFailure("governed components lack reviewed ownership: " + ", ".join(sorted(components - ownership)))
 
+    check_revision(root, revision)
     data = encode(result)
     receipt = {"inputs": inputs, "snapshot_sha256": digest(data), "source_count": len(included)}
     publish(state / f"snapshot-{receipt['snapshot_sha256']}.json", data)
     publish(receipt_path, encode(receipt))
     return receipt
+
+
+def check_revision(root: Path, revision: str) -> None:
+    current = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
+    if current != revision or git(root, "status", "--porcelain", "--untracked-files=no"):
+        raise Pending("the Git view changed during admission")
 
 
 def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
@@ -240,7 +427,7 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
             previous = object_json(path.read_bytes()) if path.exists() else {}
             if previous and any(previous.get(key) != value for key, value in request.items() if key != "action"):
                 raise ValueError("request identity does not match")
-        except (OSError, ValueError) as exc:
+        except ValueError as exc:
             previous = dict(request, status="pending", reason=f"invalid request record: {exc}")
         if defer_start or previous.get("workflow") is True:
             request["workflow"] = True
@@ -254,14 +441,18 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
             if not admitted and (previous.get("status") != "authorized" or not artifact):
                 return dict(request, status="pending", reason="no authorized workflow transition"), 3
             grace = previous.get("grace")
-            if grace is not None and not admitted:
+            if not admitted and (grace is not None or "mode" in previous):
                 try:
-                    if date.fromisoformat(grace["valid_until"]) < datetime.now(timezone.utc).date():
+                    if grace is not None and date.fromisoformat(grace["valid_until"]) < datetime.now(timezone.utc).date():
                         raise Pending("the ontology grace has expired")
-                    if digest(tracked_bytes(root, "HEAD", POLICY)) != previous.get("policy_sha256"):
+                    revision = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
+                    if digest(tracked_bytes(root, revision, POLICY)) != previous.get("policy_sha256"):
                         raise Pending("the committed ontology policy changed after authorization")
+                    if "mode" in previous and revision != previous["revision"]:
+                        raise Pending("the committed revision changed after authorization")
                 except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
-                    reason = str(exc) if isinstance(exc, Pending) else "cannot verify the authorized grace policy"
+                    reason = str(exc) if isinstance(exc, Pending) else (
+                        "cannot verify the authorized grace policy" if grace is not None else "cannot verify the authorized policy")
                     pending = dict(request, status="pending", reason=reason,
                                    next="resume this target with a current committed owner policy")
                     publish(path, encode(pending))
@@ -288,9 +479,7 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
             publish(path, encode(dict(request, status="pending", reason="verification in progress")))
         try:
             receipt = verify(root, state, exporter, identity)
-            current = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
-            if current != receipt["inputs"]["revision"] or git(root, "status", "--porcelain", "--untracked-files=no"):
-                raise Pending("the Git view changed during admission")
+            check_revision(root, receipt["inputs"]["revision"])
         except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as exc:
             pending = dict(request, status="pending", reason=str(exc),
                            next="repair the owner policy, source or review inputs and resume this target")
@@ -301,12 +490,20 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
         grace = receipt.get("grace")
         if previous.get("status") == "admitted":
             result = dict(previous, reuse=True, current_receipt_sha256=receipt_sha)
+            for key in ("mode", "ownership", "warning"):
+                if key in receipt:
+                    result["current_" + key] = receipt[key]
             if grace:
                 result["current_grace"] = grace
             return result, 0
         # A phase command is admitted before its first write. Its later confirmation records the artifact.
         status = "authorized" if request.get("workflow") and not (grace and admit_grace_at_start) else "admitted"
         result = dict(request, status=status, receipt_sha256=receipt_sha)
+        if "mode" in receipt:
+            result.update(mode=receipt["mode"], ownership=receipt["ownership"],
+                          policy_sha256=receipt["inputs"]["policy_sha256"], revision=receipt["inputs"]["revision"])
+            if "warning" in receipt:
+                result["warning"] = receipt["warning"]
         if grace:
             result["grace"] = grace
             result["policy_sha256"] = receipt["inputs"]["policy_sha256"]
@@ -329,7 +526,13 @@ def main() -> None:
     if args.admit_grace_at_start and (args.action != "start" or not args.defer_start):
         parser.error("--admit-grace-at-start requires start --defer-start")
     try:
-        result, code = operate(args.root.resolve(), args.exporter.resolve(), args.action, args.kind, args.target,
+        root = args.root.resolve()
+        exporter = args.exporter.absolute()
+        if exporter.is_relative_to(args.root.absolute()):
+            exporter = root / exporter.relative_to(args.root.absolute())
+        else:
+            exporter = exporter.parent.resolve() / exporter.name
+        result, code = operate(root, exporter, args.action, args.kind, args.target,
                                defer_start=args.defer_start, artifact=args.artifact,
                                admit_grace_at_start=args.admit_grace_at_start)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

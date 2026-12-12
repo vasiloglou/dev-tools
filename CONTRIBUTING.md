@@ -56,6 +56,31 @@ review round), which an agent working here reads first.
 A contribution needs none of it. A fix is a pull request, as above; if a change is large
 enough to need a plan, the issue is where that is agreed.
 
+### When ownership affects a start
+
+During the automatic-workflow-routing milestone, the component index exited 0
+at `414091d8` and phase 2 admission exited 3 on `routing-planning-root.md`.
+The index could find code by capability. The ownership census also asked who
+had reviewed responsibility for each governed file. Six additions needed a
+scope decision.
+
+- For `skills/workflow-routing/scripts/setup.py`, determine which component owns
+  setup and obtain a ruling bound to its source.
+- The `agents/openai.yaml` files under `skills/phase/process-phase/` and
+  `skills/route-roadmap-phase/` control invocation. The owner decides whether
+  those controls belong in scope.
+- `skills/milestone/process-phase/references/routing-planning-root.md` supplies
+  a planning template. Review its role in selecting the planning folder.
+- The `SKILL.md` files in `skills/route-roadmap-phase/` and
+  `skills/workflow-routing/` can reuse the established guidance exclusion when
+  its reason applies.
+
+A committed grace policy at `c9fe2620` let the same request resume. For the
+proposed advisory migration, upgrade all readers first, then rehearse on a
+disposable copy of the policy with the existing mappings, rulings and exclusions.
+Bring the live mode change to the owner after release. Restore the previous
+policy before rolling back a reader. [Ownership policy](docs/ontology.html#policy)
+
 ## What makes a change easy to accept
 
 The skill text is the product: changing a sentence changes how an agent behaves in every

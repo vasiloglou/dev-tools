@@ -2,7 +2,7 @@
   "author": "codex",
   "disposition": "accepted",
   "format": "devtools-ontology-review/1",
-  "mapping_sha256": "6ef481b468dc18046298891cd5807e29472cc852d39cce844fdb7568fbd2f9b1",
+  "mapping_sha256": "e986a1089588454bae9a2347635adf8623d272168e88d24029df8a12f6609f90",
   "reviewer": "vasiloglou",
-  "ruling": "issue-129-gap-wave-admission"
+  "ruling": "issue-126-refresh-phase.state"
 }

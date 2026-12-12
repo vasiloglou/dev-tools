@@ -250,10 +250,10 @@
         "start": 1
       },
       {
-        "end": 102,
+        "end": 191,
         "path": "skills/components/scripts/ontology_admission.py",
-        "sha256": "752af301bc57de8b44b561b2182466772a0573fbb939aba798fd3ae99787073c",
-        "start": 96
+        "sha256": "32c583df83f97026d317f96fb3e282dd38d177c4235ed990dcc1ba94503cfa90",
+        "start": 180
       },
       {
         "end": 137,
@@ -265,9 +265,9 @@
     "id": "components.ontology",
     "relation": "owns",
     "responsibility": "components.ontology_admission",
-    "review_sha256": "595fa4ee6d99295b9f2e2d615f7468bad6d04587ede98c3a42a20c444e38e6a1",
+    "review_sha256": "c029c06e0a6fe17b9653594a936e1cf50ab4402f3d6b7f2dd13a242ab6152bda",
     "reviewer": "vasiloglou",
-    "ruling": "issue-129-refresh-components.ontology"
+    "ruling": "issue-126-refresh-components.ontology"
   },
   {
     "assertion": "Extract Python reachability facts and explain possible paths and analysis limits.",
@@ -445,18 +445,18 @@
         "start": 1
       },
       {
-        "end": 3385,
+        "end": 3391,
         "path": "skills/phase/process-phase/scripts/phase_tool.py",
-        "sha256": "721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511",
-        "start": 3367
+        "sha256": "ae76710de234ac81a631ca4efe8113cf6ed1f8032dc36ddc57938c52ebba6e2a",
+        "start": 3373
       }
     ],
     "id": "phase.state",
     "relation": "owns",
     "responsibility": "phase.workflow_state",
-    "review_sha256": "2ecc2701357ac3f5891f7170ac447576f12afe267dc7853cf11ae7a10f20bc2b",
+    "review_sha256": "493b99a87ea21105e58c35554a5466ebab55fad94e1e71a8201948de8b4deb61",
     "reviewer": "vasiloglou",
-    "ruling": "issue-129-gap-wave-admission"
+    "ruling": "issue-126-refresh-phase.state"
   },
   {
     "assertion": "Select pytest cases for the requested or already completed phases.",
