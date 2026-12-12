@@ -287,9 +287,10 @@ def original(path):
         return b"", None
 
 
-def instruction_lines(content):
+def instruction_lines(content, *, imports=False):
     """Yield original offsets, lines and block starts outside Markdown code."""
     fence = None
+    comment = False
     offset = 0
     # Each container is a list content indentation or a blockquote marker.
     containers = []
@@ -347,6 +348,16 @@ def instruction_lines(content):
                 else:
                     break
                 paragraph = False
+        # Only the import reader skips HTML comments. The routing writer
+        # uses comments as its own delimiters in AGENTS.md.
+        if imports and fence is None and (comment or re.match(rb" {0,3}<!--", ordinary)):
+            end = ordinary.find(b"-->")
+            comment = end < 0
+            paragraph = False
+            if comment:
+                offset += len(line)
+                continue
+            ordinary = ordinary[end + 3:].lstrip(b" ")
         if fence is not None:
             closing = ordinary.strip(b" ")
             if (not ordinary.startswith(b"    ") and len(closing) >= len(fence)
@@ -359,9 +370,11 @@ def instruction_lines(content):
             underline = paragraph and not lazy and re.fullmatch(rb" {0,3}(?:=+|-+) *", ordinary)
             boundary = (not ordinary.strip() or heading.match(ordinary)
                         or thematic.fullmatch(ordinary) or underline)
-            yield offset, line, not paragraph or bool(boundary)
+            yield offset, ordinary + b"\n" if imports else line, not paragraph or bool(boundary)
             paragraph = not boundary
         offset += len(line)
+    if comment:
+        raise Conflict("close the HTML comment before applying routing guidance")
     if fence is not None:
         raise Conflict("close the Markdown code fence before applying routing guidance")
 
@@ -384,11 +397,21 @@ def section_offsets(agents):
 def claude_imports(content):
     # A code span may continue on a following line within the same paragraph.
     visible_lines = bytearray()
-    for _, raw, block_start in instruction_lines(content):
+    for _, raw, block_start in instruction_lines(content, imports=True):
         if block_start:
             visible_lines.extend(b"\n\n")
         visible_lines.extend(raw)
-    for line in re.split(rb"\r?\n[ \t]*\r?\n", bytes(visible_lines)):
+    # Definitions can precede a paragraph but cannot interrupt one. Consume
+    # only complete definitions, including a destination or title on the next line.
+    reference = re.compile(
+        rb""" {0,3}\[(?:[^\[\]\\\n]|\\.){1,999}\]: *(?:\n *)?"""
+        rb"""(?:<[^<>\n]*>|[^\s<>]+)(?:(?: +| *\n *)(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))? *(?:\n|$)""")
+    for line in re.split(rb"\n[ ]*\n", bytes(visible_lines)):
+        line = line.lstrip(b"\n")
+        pos = 0
+        while definition := reference.match(line, pos):
+            pos = definition.end()
+        line = line[pos:]
         # Pair maximal runs of equal length. Shorter runs are code content.
         spans = list(re.finditer(rb"`+", line))
         following = {}
@@ -405,10 +428,28 @@ def claude_imports(content):
                 pairs[mark.start() + escaped] = following[width - escaped]
             following[width] = mark.end()
         visible, start = [], 0
-        for opening in reversed(pairs):
-            if opening >= start:
-                visible.append(line[start:opening])
-                start = pairs[opening]
+        # Consume the first opener, so backticks in a comment and comment
+        # markers in a code span cannot hide later imports.
+        for token in re.finditer(rb"<!--|`+", line):
+            opening = token.start()
+            if opening < start:
+                continue
+            if token[0] == b"<!--":
+                before = opening
+                while before and line[before-1:before] == b"\\":
+                    before -= 1
+                if (opening - before) % 2:
+                    continue
+                end = line.find(b"-->", token.end())
+                if end < 0:
+                    break
+                end += 3
+            else:
+                end = pairs.get(opening) or pairs.get(opening + 1)
+                if end is None:
+                    continue
+            visible.append(line[start:opening])
+            start = end
         line = b" ".join([*visible, line[start:]])
         yield from re.finditer(rb"(?<![\w@/])@(?:\./)?AGENTS\.md(?![\w./-])", line)
 
@@ -454,8 +495,8 @@ def render_guidance(root, config, routes, agents, claude):
     begin, end = section or (len(agents), len(agents))
     outside = agents[:begin] + agents[end:]
     if workflow == "phase" and any(
-        TRIAL.encode() in b" ".join(b" ".join(line for _, line, _ in instruction_lines(doc)).split())
-        for doc in (outside, claude)
+        TRIAL.encode() in b" ".join(b" ".join(line for _, line, _ in instruction_lines(doc, imports=is_claude)).split())
+        for doc, is_claude in ((outside, False), (claude, True))
     ):
         block = block.replace((TRIAL + "\n").encode(), b"")
     if section:

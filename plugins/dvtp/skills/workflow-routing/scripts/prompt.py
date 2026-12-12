@@ -58,7 +58,7 @@ def frontmatter(content, fields):
     header = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", content, re.S)
     values = {}
     if header:
-        for key, value in re.findall(r"^([a-z_]+):[ \t]*(.*)$", header[1], re.M):
+        for key, value in re.findall(r"^([a-z_]+):(.*)$", header[1], re.M):
             if key in fields:
                 if key in values:
                     raise ValueError("conflicting front matter")
@@ -68,8 +68,15 @@ def frontmatter(content, fields):
                     quoted = re.fullmatch(r"'((?:[^']|'')*)'(?:\s+#.*)?", scalar)
                     values[key] = quoted[1].replace("''", "'") if quoted else scalar
                 else:
-                    scalar = re.sub(r"\s+#.*$", "", scalar)
-                    values[key] = scalar.strip().strip('"').strip("'")
+                    # Keep the separator in "gate: # note" until the comment
+                    # is removed. A quoted hash is data, even after a space.
+                    if scalar.startswith(("'", '"')):
+                        quoted = re.fullmatch(r"""('[^']*'|"(?:[^"\\]|\\.)*")\s*(?:#.*)?""", scalar)
+                        if quoted:
+                            scalar = quoted[1][1:-1]
+                    else:
+                        scalar = re.sub(r"\s+#.*$", "", value).strip()
+                    values[key] = scalar
     return values
 
 
