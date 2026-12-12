@@ -3910,6 +3910,23 @@
         "stdout": ""
       }
     },
+    "2ca7e60022b3d7a27c5825bb50e380c5bed6c1f4f812ee4aed2f43093773aa9b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Verify the shipped filter against main 365052c6 and the rebuilt 0.1.99 distribution. Check that the routing scripts with block-aware Markdown and quoted branch support and their invocation metadata match the generated plugin trees.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2cdea1057c24a6b54ceb4b5774ed86b4109d525320dcb5787219ffbb268f1152": {
       "base": {
         "argv": [
