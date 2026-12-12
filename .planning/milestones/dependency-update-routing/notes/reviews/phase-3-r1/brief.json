@@ -1,0 +1,49 @@
+{
+  "base": "c7cd5f9bd78c7ac36003601b0da7cdaaca4ade3d",
+  "base_commit": "c7cd5f9bd78c7ac36003601b0da7cdaaca4ade3d",
+  "claims": [],
+  "created": "2026-12-12T00:13:47.914496+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "6fc9964b3938f68014d4857e4f5956444d4e82983f04e551bff6b49fcd8b850a"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-3/freeze.md",
+      "sha256": "343f24c8265c77d4d8f37d3e21126a07236fa520af2a9b2c5e42744d4509d81f"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-3/preflight.md",
+      "sha256": "ff3d676f024686dadbccda004e576184a4f03de6be9e1ff7e124e5c193b72b41"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/trial/README.md",
+      "sha256": "cb642ec04a9a128ddf631b6b9ba2977dee53e33abecbfedabcff1fd1f9462504"
+    },
+    {
+      "path": "tests/dependency_trial.py",
+      "sha256": "ddcb65375eb33786340917310bb0cdb4bd3b10f2e9f32f95f2d8f25fd487ff16"
+    },
+    {
+      "path": "tests/test_dependency_trial.py",
+      "sha256": "c1c5e94f121eef321e3ea8dcf3f4c1c9e0134c1203df77e4479e6615f41367f9"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-3-spec.md",
+      "sha256": "901da8148769de98420c8572bfd61efdc42726f42cd34ef809ab620bbc0d51d2"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/dependency-update-routing-plan.md",
+      "sha256": "2d418cfed768d1f9607e1a0a1f91d71467529cc48e999fc178a1b0c252604a51"
+    }
+  ],
+  "head": "aa6afc2cdedf1a1cca8a6137127e700d87511b1c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute the controller, accounting and adoption rules using the normal frozen schedule. Check for accidental treatment differences, unsafe fallback, and unsupported outcomes. Report concrete consequential defects only, at most 250 words. The live results are outside this code review.",
+  "subject": "phase",
+  "version": 1
+}
