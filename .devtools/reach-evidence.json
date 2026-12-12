@@ -1683,6 +1683,23 @@
         "stdout": ""
       }
     },
+    "140c883677527a5a56381f74c35a4bd915a1223307f2087473673759f992a907": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder on main 365052c6 and on the 0.1.100 distribution. Verify both generated routing setup scripts include the Markdown container and thematic break repairs.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "143f2e7e7be803d19d081699cfb8b7e7bebf8da9c86ad06fb30f41ec04713f83": {
       "base": {
         "argv": [
