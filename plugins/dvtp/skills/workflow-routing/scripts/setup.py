@@ -292,7 +292,7 @@ def instruction_lines(content, *, imports=False):
     fence = None
     comment = False
     offset = 0
-    # Each container is a list content indentation or a blockquote marker.
+    # Track content indentation and marker type for list and quote containers.
     containers = []
     empty_item = None
     paragraph = False
@@ -305,7 +305,7 @@ def instruction_lines(content, *, imports=False):
     for line in content.splitlines(keepends=True):
         ordinary = line.rstrip(b"\r\n").expandtabs(4)
         lazy = False
-        for depth, width in enumerate(containers):
+        for depth, (width, kind) in enumerate(containers):
             if width is None and (prefix := quote.match(ordinary)):
                 ordinary = ordinary[prefix.end():]
             elif width and (ordinary.startswith(b" " * width) if ordinary.strip() else depth != empty_item):
@@ -313,11 +313,17 @@ def instruction_lines(content, *, imports=False):
             else:
                 # A paragraph can continue without the container prefix unless
                 # the new line interrupts it with a different block.
+                item = bullet.match(ordinary)
+                sibling = item and item[0][-1:] == kind
                 if paragraph and ordinary.strip() and not (
-                    quote.match(ordinary) or (bullet if width else interrupting_item).match(ordinary)
+                    quote.match(ordinary) or sibling or interrupting_item.match(ordinary)
                     or heading.match(ordinary) or thematic.fullmatch(ordinary)
-                    or opener.match(ordinary) or (imports and re.match(rb" {0,3}<!--", ordinary))
+                    or opener.match(ordinary) or re.match(rb" {0,3}<!--", ordinary)
                 ):
+                    if item:
+                        # A different marker may continue the same paragraph
+                        # without carrying the old indentation into later blocks.
+                        del containers[depth:]
                     lazy = True
                     break
                 # A fence cannot outlive its list item or blockquote. Blank
@@ -333,7 +339,7 @@ def instruction_lines(content, *, imports=False):
             # Thematic breaks take precedence over list markers at every depth.
             while not thematic.fullmatch(ordinary):
                 if prefix := quote.match(ordinary):
-                    containers.append(None)
+                    containers.append((None, b">"))
                     ordinary = ordinary[prefix.end():]
                 elif prefix := bullet.match(ordinary):
                     if paragraph and not interrupting_item.match(ordinary):
@@ -344,7 +350,7 @@ def instruction_lines(content, *, imports=False):
                     spaces = len(rest) - len(rest.lstrip(b" "))
                     # An empty item or indented code uses one column of padding.
                     padding = spaces if rest.strip() and spaces <= 4 else 1
-                    containers.append(prefix.end() + padding)
+                    containers.append((prefix.end() + padding, prefix[0][-1:]))
                     ordinary = rest[padding:]
                 else:
                     break
@@ -410,9 +416,9 @@ def claude_imports(content):
     # Definitions can precede a paragraph but cannot interrupt one. Consume
     # only complete definitions, including a destination or title on the next line.
     reference = re.compile(
-        rb""" {0,3}\[(?:[^\[\]\\]|\\.){1,999}\]: *(?:\n *)?"""
-        rb"""(?:<[^<>\n]*>|[^\s<>]+)"""
-        rb"""(?:(?: +| *\n *)(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))? *(?:\n|$)""")
+        rb""" {0,3}\[(?!\s*\])(?:[^\[\]\\]|\\.){1,999}\]: *(?:\n *)?"""
+        rb"""(?:<(?:[^<>\\\n]|\\.)*>|[^\s<>]+)"""
+        rb"""(?s:(?:(?: +| *\n *)(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?) *(?:\n|$)""")
     for line in re.split(rb"\n[ ]*\n", bytes(visible_lines)):
         line = line.lstrip(b"\n")
         pos = 0
@@ -447,7 +453,7 @@ def claude_imports(content):
                     before -= 1
                 if (opening - before) % 2:
                     continue
-                end = line.find(b"-->", token.end())
+                end = line.find(b"-->", token.start() + 2)
                 if end < 0:
                     continue
                 end += 3
@@ -458,7 +464,7 @@ def claude_imports(content):
             visible.append(line[start:opening])
             start = end
         line = b" ".join([*visible, line[start:]])
-        yield from re.finditer(rb"(?<![\w@/])@(?:\./)?AGENTS\.md(?=$|\s|`)", line)
+        yield from re.finditer(rb"(?<![\w@/(])@(?:\./)?AGENTS\.md(?=$|\s|`)", line)
 
 
 def render_guidance(root, config, routes, agents, claude):

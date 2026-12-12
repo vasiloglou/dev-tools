@@ -930,6 +930,16 @@ def test_pr135_duplicate_settings(project, install):
     ("Read @AGENTS.md: now\n", False),
     ("Read @AGENTS.md?\n", False),
     ("Read (@AGENTS.md) or [guide](@AGENTS.md)\n", False),
+    ("- Use `code\n2. @AGENTS.md`\n", False),
+    ("-   Item\n100. not a list\n\n    @AGENTS.md\n", False),
+    ('[guide](@AGENTS.md "Title")\n', False),
+    ("Read (@AGENTS.md for context)\n", False),
+    ("[shared\\\nguide]: @AGENTS.md\n", True),
+    ('[g]: page.md "See \\\nRead @AGENTS.md now"\n', False),
+    ('[g]: <a\\>b> "Read @AGENTS.md now"\n', False),
+    ("[ ]: @AGENTS.md\n", True),
+    ("See <!--> @AGENTS.md -->\n", True),
+    ("See <!---> @AGENTS.md -->\n", True),
 ])
 def test_pr135_markdown_boundaries(project, install, content, active):
     args, _ = install("phase", "plugin", "sync")
@@ -940,9 +950,10 @@ def test_pr135_markdown_boundaries(project, install, content, active):
         assert actual == (content if active else content + "\n@AGENTS.md\n")
 
 
-def test_pr135_empty_list_preserves_routing_example(project, install):
+@pytest.mark.parametrize("prefix", ["-\n\n", "-   Item\n<!-- note -->\n\n"])
+def test_pr135_empty_list_preserves_routing_example(project, install, prefix):
     args, _ = install("phase", "plugin", "sync")
-    example = ("-\n\n    <!-- dev-tools workflow routing -->\n"
+    example = (prefix + "    <!-- dev-tools workflow routing -->\n"
                "    example\n    <!-- /dev-tools workflow routing -->\n")
     write(project, "AGENTS.md", example)
     for _ in range(2):

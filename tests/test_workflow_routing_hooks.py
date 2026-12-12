@@ -265,7 +265,7 @@ def test_b5_roadmap_binds_state_to_worktree(project, install, tmp_path, variant)
     assert context["gate"] == ("context_approved" if variant in ("active", "sibling") else "unknown")
 
 
-@pytest.mark.parametrize("variant", ["bound", "inline", "comment", "list_hash", "quoted_hash", "missing", "stale", "duplicate", "scope", "edited", "prose"])
+@pytest.mark.parametrize("variant", ["bound", "inline", "comment", "list_hash", "brackets", "bad_list", "empty_list", "quoted_hash", "missing", "stale", "duplicate", "scope", "edited", "prose"])
 def test_b5_milestone_revision_and_scope(project, install, variant):
     args, _ = install("milestone", "plugin", "disabled")
     check_exit(setup(project, "apply", *args), 0)
@@ -275,9 +275,11 @@ def test_b5_milestone_revision_and_scope(project, install, variant):
     if variant in ("comment", "quoted_hash"):
         gate = "gate: # note" if variant == "comment" else "gate: '# note' # comment"
         write(project, record, (project / record).read_text().replace("gate:", gate))
-    if variant == "list_hash":
+    lists = {"list_hash": '["Gate #1"] # note', "brackets": '["Gate [1]"]',
+             "bad_list": "[A # comment]", "empty_list": "[ ]"}
+    if variant in lists:
         write(project, record, (project / record).read_text().split("gate:")[0]
-              + 'gates: ["Gate #1"] # note\n---\n')
+              + "gates: " + lists[variant] + "\n---\n")
     if variant == "inline":
         write(project, record, (project / record).read_text().split("gate:")[0] + "gates: [A]\n---\n")
     if variant == "duplicate":
@@ -290,9 +292,9 @@ def test_b5_milestone_revision_and_scope(project, install, variant):
         (project / record).write_text("Approved in prose\n")
     context = facts(callback(project))
     assert context["workflow"] == "milestone"
-    assert context["phase"] == ("phase-2" if variant in ("bound", "inline", "comment", "list_hash") else "unknown")
-    assert context["gate"] == ("recorded" if variant in ("bound", "inline", "comment", "list_hash") else "unknown")
-    if variant in ("bound", "inline", "comment", "list_hash"):
+    assert context["phase"] == ("phase-2" if variant in ("bound", "inline", "comment", "list_hash", "brackets") else "unknown")
+    assert context["gate"] == ("recorded" if variant in ("bound", "inline", "comment", "list_hash", "brackets") else "unknown")
+    if variant in ("bound", "inline", "comment", "list_hash", "brackets"):
         assert context["milestone"] == "example"
         assert context["revision"] == git(project, "rev-parse", "HEAD")
 
@@ -363,3 +365,20 @@ def test_pr135_quoted_frontmatter():
     result = parse(raw, {"phase_branch", "phase_status"})
     assert result["phase_branch"] == "feat/bob's"
     assert result["phase_status"] != "plan_approved"
+
+
+@pytest.mark.parametrize("metadata,active", [
+    (r'phase_branch: "phase\/01"', True),
+    ('phase_branch: primary\nregistered_branches: {"01":["phase/01"]} # ok', True),
+    ('phase_branch: primary\nregistered_branches: {"01":["phase/01"]}#junk', False),
+    ('phase_branch: primary\nregistered_branches: "{\\"01\\":[\\"phase/01\\"]}"#junk', False),
+    ("phase_branch: primary\nregistered_branches: '{" + '"01":["phase/01"]' + "} # junk'", False),
+])
+def test_pr135_branch_comments(project, metadata, active):
+    import runpy
+    git(project, "switch", "-c", "phase/01")
+    write(project, ".planning/ROADMAP.md", "## Phase 1: Example\n- **Status:** context_approved\n")
+    write(project, ".planning/STATE.md", "---\ncurrent_phase: 01\nphase_status: context_approved\n"
+          + metadata + "\n---\n")
+    reader = runpy.run_path(str(ENTRY.with_name("prompt.py")))["roadmap_facts"]
+    assert (reader(project, Path(".planning"))[0] == "01") is active

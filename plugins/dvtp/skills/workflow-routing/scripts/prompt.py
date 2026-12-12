@@ -67,18 +67,23 @@ def frontmatter(content, fields):
                 single = re.fullmatch(r"'((?:[^']|'')*)'(?:\s+#.*)?", scalar)
                 if single:
                     scalar = single[1].replace("''", "'")
+                    if key == "registered_branches":
+                        # Require the entire quoted payload to decode as JSON.
+                        scalar = json.dumps(scalar)
                 elif key == "registered_branches":
                     # The branch decoder consumes its own JSON and trailing comment.
                     pass
                 elif scalar.startswith('"'):
                     quoted = re.fullmatch(r'"((?:[^"\\]|\\.)*)"(?:\s+#.*)?', scalar)
                     if quoted:
-                        scalar = quoted[1]
+                        scalar = json.loads('"' + quoted[1] + '"')
                 elif key == "gates" and scalar.startswith("["):
                     # Only flat lists are supported. Preserve hashes within items.
-                    flow = re.fullmatch(r"(\[[^\[\]\n]+\])(?:\s+#.*)?", scalar)
-                    if flow:
-                        scalar = flow[1]
+                    # Match complete items so that an unquoted comment cannot
+                    # consume the closing bracket or turn an empty list into a gate.
+                    item = r""""(?:[^"\\]|\\.)+"|'(?:[^']|'')+'|[^\s,#\[\]'"]+(?:[ \t]+[^\s,#\[\]'"]+)*"""
+                    if re.fullmatch(rf"\[\s*(?:{item})(?:\s*,\s*(?:{item}))*\s*,?\s*\](?:\s+#.*)?", scalar):
+                        scalar = ""
                 elif not scalar.startswith("'"):
                     # Retain the separator in "gate: # note" until stripping comments.
                     scalar = re.sub(r"\s+#.*$", "", value).strip()
@@ -128,7 +133,7 @@ def roadmap_facts(root, planning, read=bounded_file):
                     branches = json.loads(branches, object_pairs_hook=unique_object)
             except ValueError:
                 return UNKNOWN
-            if not isinstance(branches, dict) or not re.fullmatch(r"\s*(?:#.*)?", raw[end:]):
+            if not isinstance(branches, dict) or not re.fullmatch(r"(?:\s+#.*)?", raw[end:]):
                 return UNKNOWN
             allowed = branches.get(phase, [])
             if not isinstance(allowed, list) or branch not in allowed:
@@ -167,8 +172,6 @@ def milestone_facts(root, planning):
         return UNKNOWN
     header = frontmatter(content.decode(), {"milestone", "station", "scope", "gate", "gates"})
     gate = "gate" if "gate" in header else "gates"
-    if gate == "gates" and re.fullmatch(r"\[[^\[\]\n]+\]", header.get(gate, "")):
-        header[gate] = ""
     if header != {"milestone": milestone, "station": scope, "scope": scope, gate: ""}:
         return UNKNOWN
     if git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
