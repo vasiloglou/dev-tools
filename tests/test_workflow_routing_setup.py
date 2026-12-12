@@ -873,6 +873,16 @@ def test_pr135_duplicate_settings(project, install):
     ("10. Outer\n    > ```md\n    > @AGENTS.md\n    > ```\n", False),
     ("10. Outer\n    > ~~~md\n    > @AGENTS.md\n    > ~~~\n", False),
     ("# Title `note\n@AGENTS.md\n## Heading `again\n", True),
+    ("***\n    @AGENTS.md\n", False),
+    ("___\n    @AGENTS.md\n", False),
+    ("Note `one\n***\n@AGENTS.md\n***\nNote `two\n", True),
+    ("Note `one\n* * *\n@AGENTS.md\n_ _ _\nNote `two\n", True),
+    ("10.\n    ~~~md\n    @AGENTS.md\n    ~~~\n", False),
+    ("-\n    @AGENTS.md\n", True),
+    ("> ```md\n> example\n\n@AGENTS.md\n", True),
+    ("> ~~~md\n> example\n\n> @AGENTS.md\n", True),
+    ("- ~~~md\n  example\n@AGENTS.md\n", True),
+    ("- ~~~md\n\n  @AGENTS.md\n  ~~~\n", False),
 ])
 def test_pr135_markdown_boundaries(project, install, content, active):
     args, _ = install("phase", "plugin", "sync")

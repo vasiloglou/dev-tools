@@ -295,24 +295,38 @@ def instruction_lines(content):
     containers = []
     paragraph = False
     quote = re.compile(rb" {0,3}> ?")
-    bullet = re.compile(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)]) (?: {0,3}(?=\S))?")
+    bullet = re.compile(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)])(?= |$)")
+    thematic = re.compile(rb" {0,3}([-*_])(?: *\1){2,} *")
     for line in content.splitlines(keepends=True):
-        ordinary = line.expandtabs(4)
-        if ordinary.strip():
-            for depth, width in enumerate(containers):
-                if width is None and (prefix := quote.match(ordinary)):
+        ordinary = line.rstrip(b"\r\n").expandtabs(4)
+        for depth, width in enumerate(containers):
+            if width is None and (prefix := quote.match(ordinary)):
+                ordinary = ordinary[prefix.end():]
+            elif width and (not ordinary.strip() or ordinary.startswith(b" " * width)):
+                ordinary = ordinary[width:]
+            else:
+                # A fence cannot outlive its list item or blockquote. Blank
+                # lines continue list items but need a marker inside quotes.
+                del containers[depth:]
+                fence = None
+                paragraph = False
+                break
+        if fence is None:
+            # Thematic breaks take precedence over list markers at every depth.
+            while not thematic.fullmatch(ordinary):
+                if prefix := quote.match(ordinary):
+                    containers.append(None)
                     ordinary = ordinary[prefix.end():]
-                elif width and ordinary.startswith(b" " * width):
-                    ordinary = ordinary[width:]
+                elif prefix := bullet.match(ordinary):
+                    rest = ordinary[prefix.end():]
+                    spaces = len(rest) - len(rest.lstrip(b" "))
+                    # An empty item or indented code uses one column of padding.
+                    padding = spaces if rest.strip() and spaces <= 4 else 1
+                    containers.append(prefix.end() + padding)
+                    ordinary = rest[padding:]
                 else:
-                    del containers[depth:]
-                    paragraph = False
                     break
-            if fence is None:
-                while prefix := quote.match(ordinary) or bullet.match(ordinary):
-                    containers.append(None if prefix.re is quote else prefix.end())
-                    ordinary = ordinary[prefix.end():]
-                    paragraph = False
+                paragraph = False
         marker = re.match(rb" {0,3}(`{3,}|~{3,})([^\r\n]*)", ordinary)
         if fence is None and marker and not (marker[1].startswith(b"`") and b"`" in marker[2]):
             fence = marker[1]
@@ -322,7 +336,8 @@ def instruction_lines(content):
                 fence = None
         elif paragraph or not ordinary.startswith((b"    ", b"\t")):
             heading = re.match(rb" {0,3}#{1,6}(?:\s|$)", ordinary)
-            boundary = not ordinary.strip() or heading or re.fullmatch(rb" {0,3}(?:=+|-+)\s*", ordinary)
+            boundary = (not ordinary.strip() or heading or thematic.fullmatch(ordinary)
+                        or re.fullmatch(rb" {0,3}(?:=+|-+)\s*", ordinary))
             yield offset, line, not paragraph or bool(boundary)
             paragraph = not boundary
         offset += len(line)

@@ -1405,11 +1405,11 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `active_routes(root, config, args)` | function | 243 | (no docstring) |
 | `original(path)` | function | 281 | (no docstring) |
 | `instruction_lines(content)` | function | 290 | Yield original offsets, lines and block starts outside Markdown code. |
-| `section_offsets(agents)` | function | 333 | (no docstring) |
-| `claude_imports(content)` | function | 348 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude)` | function | 380 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 437 | (no docstring) |
-| `configure(root, args)` | function | 455 | (no docstring) |
-| `inspect_route(root, args)` | function | 516 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 541 | (no docstring) |
-| `main(argv)` | function | 555 | (no docstring) |
+| `section_offsets(agents)` | function | 348 | (no docstring) |
+| `claude_imports(content)` | function | 363 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude)` | function | 395 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 452 | (no docstring) |
+| `configure(root, args)` | function | 470 | (no docstring) |
+| `inspect_route(root, args)` | function | 531 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 556 | (no docstring) |
+| `main(argv)` | function | 570 | (no docstring) |
