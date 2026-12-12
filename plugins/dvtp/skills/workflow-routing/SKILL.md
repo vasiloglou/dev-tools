@@ -42,6 +42,9 @@ Add `--write-guard` to preview and apply to also register a `PreToolUse`
 handler for each enabled harness. Subsequent applies preserve the selection.
 Apply with `--no-write-guard` to remove just that handler. A Codex companion
 upgrade changes the definition and requires a new trust review.
+Update older plugin or sync deliveries before enabling the guard if setup
+reports missing guard support. Disabling the last harness removes managed
+routing guidance and hooks while preserving existing Claude imports.
 
 The guard covers Codex `apply_patch` at the worktree root and Claude Code
 `Write` and `Edit`. A recognized pending gate blocks implementation writes.
@@ -51,10 +54,13 @@ current phase's planning files. For a milestone, use its phase spec or
 or phase-prefixed Markdown in the current phase folder.
 
 Roadmap approval requires corroborated committed `plan_approved` state on
-the named phase branch and unchanged plans bound to the status revision.
+the named phase branch and unchanged plans matching the committed plan set
+or, for older workflows, the original approval transition.
 Milestone approval support is limited to a current `docs(phase-N)` commit
 that adds the delegated ruling naming the exact committed phase spec's
 SHA-256 in `notes/auto-intake.md`. The working files must match that revision.
+The ruling accepts plain or backtick-quoted `auto=true` and digest tokens.
+Guard inputs larger than 1 MiB fail with a diagnostic. Split large writes.
 When phase authority is ambiguous or outside these conventions, the guard
 leaves the decision to the harness. A known pending gate also denies malformed
 or unbound destinations, including a mixed planning and implementation patch.

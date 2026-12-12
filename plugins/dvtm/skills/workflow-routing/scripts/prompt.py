@@ -1,3 +1,4 @@
+# dev-tools write-guard-v1
 """Read worktree-bound context and guard supported native write requests."""
 
 import hashlib
@@ -387,7 +388,7 @@ def milestone_gate(root, planning, head):
             if len(matches) == 1:
                 digest = hashlib.sha256(body).hexdigest()
                 pattern = (rf"(?:(?:[A-Z][a-z]+ [0-9]{{1,2}}, [0-9]{{4}}|[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}})\. )?"
-                           rf"Under (?:the owner's [^\n]*? and )?auto=true, "
+                           rf"Under (?:the owner's [^\n]*? and )?(?:auto=true|`auto=true`), "
                            rf"approve phase {phase} spec SHA-256 (?:{digest}|`{digest}`)(?:[ .].*)?")
                 start = matches[0].end()
                 body_start = re.match(r"(?:[ \t]*\n)*", text[start:]).end() + start
@@ -536,14 +537,17 @@ def main():
         if guarding and (sys.argv[2] != "--guard" or hashlib.sha256(script.read_bytes()).hexdigest() != sys.argv[3]):
             raise ValueError("guard definition does not match companion")
         raw = sys.stdin.buffer.read(1024 * 1024 + 1)
-        if len(raw) <= 1024 * 1024:
-            event = json.loads(raw, object_pairs_hook=unique_object)
-            # The dedicated command cannot be mistaken for the prompt handler.
-            callback = write_guard if guarding else context
-            result = callback(event, sys.argv[1], script)
-            if result is not None:
-                print(json.dumps(result))
-            return 0
+        if len(raw) > 1024 * 1024:
+            if guarding:
+                print("dev-tools: write guard input exceeds 1 MiB", file=sys.stderr)
+            return int(guarding)
+        event = json.loads(raw, object_pairs_hook=unique_object)
+        # The dedicated command cannot be mistaken for the prompt handler.
+        callback = write_guard if guarding else context
+        result = callback(event, sys.argv[1], script)
+        if result is not None:
+            print(json.dumps(result))
+        return 0
     except LOOKUP_ERRORS:
         if guarding:
             print("dev-tools: write guard could not verify its inputs", file=sys.stderr)

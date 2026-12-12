@@ -1396,25 +1396,25 @@ Read worktree-bound context and guard supported native write requests.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `bounded_file(root, relative)` | function | 29 | (no docstring) |
-| `unique_object(pairs)` | function | 40 | (no docstring) |
-| `git(cwd, *args)` | function | 47 | (no docstring) |
-| `frontmatter(content, fields)` | function | 56 | Extract unambiguous flat fields from an existing workflow artifact. |
-| `phase_number(value)` | function | 99 | (no docstring) |
-| `roadmap_facts(root, planning, read, *, check_branch)` | function | 106 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 149 | (no docstring) |
-| `opt_in(root, harness, script, guard)` | function | 187 | (no docstring) |
-| `event_root(event, script, name)` | function | 214 | (no docstring) |
-| `context(event, harness, script)` | function | 226 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 245 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 258 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 294 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 358 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 411 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 443 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 479 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 524 | (no docstring) |
-| `main()` | function | 528 | (no docstring) |
+| `bounded_file(root, relative)` | function | 30 | (no docstring) |
+| `unique_object(pairs)` | function | 41 | (no docstring) |
+| `git(cwd, *args)` | function | 48 | (no docstring) |
+| `frontmatter(content, fields)` | function | 57 | Extract unambiguous flat fields from an existing workflow artifact. |
+| `phase_number(value)` | function | 100 | (no docstring) |
+| `roadmap_facts(root, planning, read, *, check_branch)` | function | 107 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 150 | (no docstring) |
+| `opt_in(root, harness, script, guard)` | function | 188 | (no docstring) |
+| `event_root(event, script, name)` | function | 215 | (no docstring) |
+| `context(event, harness, script)` | function | 227 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 246 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 259 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 295 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 359 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 412 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 444 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 480 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 525 | (no docstring) |
+| `main()` | function | 529 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
@@ -1441,8 +1441,8 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `section_offsets(agents)` | function | 400 | (no docstring) |
 | `claude_imports(content)` | function | 415 | (no docstring) |
 | `render_guidance(root, config, routes, agents, claude)` | function | 476 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 533 | (no docstring) |
-| `configure(root, args)` | function | 551 | (no docstring) |
-| `inspect_route(root, args)` | function | 612 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 637 | (no docstring) |
-| `main(argv)` | function | 651 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 536 | (no docstring) |
+| `configure(root, args)` | function | 554 | (no docstring) |
+| `inspect_route(root, args)` | function | 615 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 640 | (no docstring) |
+| `main(argv)` | function | 654 | (no docstring) |

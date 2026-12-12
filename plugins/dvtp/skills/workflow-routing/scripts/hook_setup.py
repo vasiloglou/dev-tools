@@ -189,6 +189,9 @@ def plan(root, config, routes, original, *, doctor):
     if len(sources) != 1:
         raise ValueError(f"{COMPANION}: selected deliveries disagree; update both before applying")
     source, = sources
+    # Inspect the protocol declaration without executing an adopter's delivery.
+    if routes and config.get("write_guard") and source.partition(b"\n")[0].rstrip(b"\r") != b"# dev-tools write-guard-v1":
+        raise ValueError("selected companion lacks write guard v1 support; update the plugin or sync delivery")
     desired = {
         "config": config,
         "planning_dir": (next(iter(routes.values()))[2]["planning_dir"] if routes

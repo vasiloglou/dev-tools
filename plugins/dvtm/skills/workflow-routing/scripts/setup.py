@@ -474,6 +474,12 @@ def claude_imports(content):
 
 
 def render_guidance(root, config, routes, agents, claude):
+    section = section_offsets(agents)
+    begin, end = section or (len(agents), len(agents))
+    outside = agents[:begin] + agents[end:]
+    if not routes:
+        # An existing Claude import may belong to the adopter.
+        return outside, claude
     workflow = config["workflow"]
     lines = [
         "Use the route for the current harness. Open the owning skill before gathering task evidence "
@@ -510,9 +516,6 @@ def render_guidance(root, config, routes, agents, claude):
     if workflow == "phase":
         lines.append(TRIAL)
     block = BEGIN + b"\n" + "\n".join(lines).encode() + b"\n" + END
-    section = section_offsets(agents)
-    begin, end = section or (len(agents), len(agents))
-    outside = agents[:begin] + agents[end:]
     if workflow == "phase" and any(
         TRIAL.encode() in b" ".join(b" ".join(line for _, line, _ in instruction_lines(doc, imports=is_claude)).split())
         for doc, is_claude in ((outside, False), (claude, True))

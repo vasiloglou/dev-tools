@@ -478,3 +478,75 @@ def test_guard_reapproval_uses_committed_plan_set(project, install):
     state.write_text(state.read_text() + "\nProgress only\n")
     commit(project, "change plan with unrelated progress note")
     decision(guard(project, "codex"), "approval")
+
+
+@pytest.mark.parametrize("token", ["`auto=true`", "`auto=true", "auto=true`", "`auto=false`"])
+def test_inline_auto_approval(project, install, token):
+    args, _ = install("milestone", "disabled", "plugin")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    body = "# Fixture phase 3 spec\n"
+    write(project, SPEC, body)
+    digest = hashlib.sha256(body.encode()).hexdigest()
+    write(project, INTAKE, "## Phase 3 delegated approval\n\n"
+          f"Under {token}, approve phase 3 spec SHA-256 `{digest}`.\n")
+    commit(project, "docs(phase-3): approve spec")
+    decision(guard(project, "claude"), None if token == "`auto=true`" else "approval")
+
+
+def test_oversized_guard_diagnostic(project, install):
+    args, _ = install("milestone", "disabled", "plugin")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    milestone(project, approved=True)
+    request = event(project, "claude")
+    request["tool_input"]["content"] = "x" * (1024 * 1024 - len(json.dumps(request)) + len("fixture"))
+    decision(guard(project, "claude", request))
+    request["tool_input"]["content"] += "x"
+    result = guard(project, "claude", request)
+    assert result.returncode == 1 and not result.stdout
+    assert result.stderr == "dev-tools: write guard input exceeds 1 MiB\n"
+
+
+@pytest.mark.parametrize("delivery", ["plugin", "sync"])
+def test_prompt_only_companion(project, install, delivery):
+    args, locators = install("phase", delivery, "disabled")
+    directory = Path(locators[1]) / "skills" if locators else project / ".agents/skills"
+    source = directory / "workflow-routing/scripts/prompt.py"
+    original = source.read_bytes()
+
+    def deliver(content):
+        source.write_bytes(content)
+        if delivery == "sync":
+            receipt = project / ".devtools-receipt.json"
+            data = json.loads(receipt.read_bytes())
+            data["files"][source.relative_to(project).as_posix()]["sha256"] = hashlib.sha256(content).hexdigest()
+            receipt.write_text(json.dumps(data))
+
+    legacy = b'EVENT = "UserPromptSubmit"\n'
+    deliver(legacy)
+    check_exit(setup(project, "apply", *args), 0)
+    before = snapshot(project)
+    for action in ("preview", "apply"):
+        result = setup(project, action, *args, "--write-guard")
+        check_exit(result, 1)
+        assert "write guard" in result.stderr
+        assert snapshot(project) == before
+    deliver(original)
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    deliver(legacy)
+    check_exit(setup(project, "doctor", *locators), 1)
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_last_route_guidance(project, install, workflow):
+    args, _ = install(workflow, "plugin", "disabled")
+    agents = write(project, "AGENTS.md", "Owner policy\n")
+    claude = write(project, "CLAUDE.md", "Local rules\n@AGENTS.md\n")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    agents.write_bytes(agents.read_bytes() + b"Owner footer\n")
+    disable = ("--workflow", workflow, "--codex", "disabled")
+    check_exit(setup(project, "apply", *disable), 0)
+    assert agents.read_text().split() == "Owner policy Owner footer".split()
+    assert claude.read_bytes() == b"Local rules\n@AGENTS.md\n"
+    check_exit(setup(project, "doctor"), 0)
+    check_exit(setup(project, "apply", *args), 0)
+    assert agents.read_text().count("Open the owning skill") == 1
