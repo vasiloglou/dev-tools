@@ -953,6 +953,7 @@ def test_pr135_markdown_boundaries(project, install, content, active):
 @pytest.mark.parametrize("prefix", [
     "-\n\n", "-   Item\n<!-- note -->\n\n", "-   Item\n<!-- note -->\n",
     "<!-- note -->\n", "<!-- start\nend -->\n",
+    "<!--\n- note\n-->\n", "<!-- start\n- end -->\n", "<!--\n> note\n-->\n",
 ])
 def test_pr135_empty_list_preserves_routing_example(project, install, prefix):
     args, _ = install("phase", "plugin", "sync")

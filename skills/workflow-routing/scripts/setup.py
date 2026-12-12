@@ -335,7 +335,7 @@ def instruction_lines(content, *, imports=False):
                 break
         # Only the first continuation of an empty item must be nonblank.
         empty_item = None
-        if fence is None:
+        if fence is None and not comment:
             # Thematic breaks take precedence over list markers at every depth.
             while not thematic.fullmatch(ordinary):
                 if prefix := quote.match(ordinary):
