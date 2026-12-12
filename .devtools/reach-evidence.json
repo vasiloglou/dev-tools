@@ -3281,6 +3281,23 @@
         "stdout": ""
       }
     },
+    "24c1dc6384334f88983f21ef1a40e788d056c458882d7742bf141c6c306ab572": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Verify both generated plugin trees against main c12b11d8 and the merged 0.1.102 distribution, including the phase tool checksums and the routing scanner for ordered list markers.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "253da8ea0a70be0d80602cd6797510aed508e1b124dbdb607479aa4cba967448": {
       "base": {
         "argv": [
