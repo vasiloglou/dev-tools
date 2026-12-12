@@ -252,7 +252,7 @@
       {
         "end": 191,
         "path": "skills/components/scripts/ontology_admission.py",
-        "sha256": "32c583df83f97026d317f96fb3e282dd38d177c4235ed990dcc1ba94503cfa90",
+        "sha256": "fa1139ecff9f9e1cbc6ef11bff5631e8eaf667006e9f7787e6b6a6a0c2fcec15",
         "start": 180
       },
       {
@@ -265,9 +265,9 @@
     "id": "components.ontology",
     "relation": "owns",
     "responsibility": "components.ontology_admission",
-    "review_sha256": "c029c06e0a6fe17b9653594a936e1cf50ab4402f3d6b7f2dd13a242ab6152bda",
+    "review_sha256": "9656411df5748de4a7f402829e646588348d754ce4fb3ee3e0162149509c9f6f",
     "reviewer": "vasiloglou",
-    "ruling": "issue-126-refresh-components.ontology"
+    "ruling": "issue-126-repair-components.ontology"
   },
   {
     "assertion": "Extract Python reachability facts and explain possible paths and analysis limits.",

@@ -696,6 +696,95 @@ def test_mode_control_errors(tmp_path, damage):
     assert repo.run(expected=3)["status"] == "pending"
 
 
+@pytest.mark.parametrize("ignored", [False, True])
+def test_optional_local_sync_receipt(tmp_path, ignored):
+    repo = ownership_repo(tmp_path)
+    settings = repo.root / ".devtools/components_index.settings.json"
+    files = {settings.relative_to(repo.root).as_posix(): {"mode": "0o644", "sha256": sha(settings.read_bytes())}}
+    settings.unlink()
+    repo.save()
+    if ignored:
+        (repo.root / ".git/info/exclude").write_text(".devtools-receipt.json\n")
+    (repo.root / ".devtools-receipt.json").write_bytes(encoded({"files": files}))
+    plugin = ROOT / "plugins/dvtp/skills/components/scripts/components_index.py"
+    assert repo.run("start", "01", "--exporter", str(plugin))["status"] == "admitted"
+
+
+def test_committed_sync_receipt_requires_files_object(tmp_path):
+    repo = ownership_repo(tmp_path)
+    (repo.tools / "components_index.settings.json").unlink()
+    (repo.root / ".devtools-receipt.json").write_bytes(encoded({"files": []}))
+    repo.policy.update(POLICY_V2)
+    repo.save()
+    assert "files" in repo.run(expected=3)["reason"]
+
+
+def test_managed_settings_follow_committed_sync_receipt(tmp_path):
+    repo = ownership_repo(tmp_path)
+    settings = repo.tools / "components_index.settings.json"
+    files = {settings.relative_to(repo.root).as_posix(): {"mode": "0o644", "sha256": sha(settings.read_bytes())}}
+    settings.unlink()
+    receipt = repo.root / ".devtools-receipt.json"
+    receipt.write_bytes(encoded({"files": files}))
+    repo.policy.update(POLICY_V2)
+    repo.save()
+    subprocess.run(["git", "update-index", "--skip-worktree", receipt.name], cwd=repo.root, check=True)
+    receipt.unlink()
+    assert "missing installed exporter settings" in repo.run(expected=3)["reason"]
+
+
+@pytest.mark.parametrize("kind", ["malformed", "symlink", "managed"])
+def test_hidden_committed_settings(tmp_path, kind):
+    repo = ownership_repo(tmp_path)
+    settings = repo.tools / "components_index.settings.json"
+    name = settings.relative_to(repo.root).as_posix()
+    if kind == "managed":
+        digest = sha(settings.read_bytes())
+        receipt = repo.root / ".devtools-receipt.json"
+        receipt.write_bytes(encoded({"files": {name: {"mode": "0o644", "sha256": digest}}}))
+        repo.policy.update(POLICY_V2)
+        repo.policy["exclusions"][receipt.name] = "delivery receipt"
+    else:
+        repo.policy = POLICY_V2.copy()  # Missing scope must not mask invalid settings.
+        if kind == "malformed":
+            settings.write_text("{")
+        else:
+            settings.unlink()
+            settings.symlink_to("../.devtools/components_index.settings.json")
+    repo.save()
+    subprocess.run(["git", "update-index", "--skip-worktree", name], cwd=repo.root, check=True)
+    settings.unlink()
+    if kind == "managed":
+        assert repo.run()["ownership"] == "verified"
+        verified = json.loads((repo.root / ".git/dvt-ontology/verified.json").read_bytes())
+        assert verified["inputs"]["runtime"]["exporter_settings"] == digest
+    else:
+        assert repo.run(expected=3)["status"] == "pending"
+
+
+@pytest.mark.parametrize("external", [False, True])
+def test_exporter_parent_segments(tmp_path, external):
+    repo = ownership_repo(tmp_path)
+    repo.save()
+    if external:
+        shutil.copytree(repo.tools, tmp_path / "outside")
+        exporter = repo.tools / "../../outside/components_index.py"
+    else:
+        exporter = repo.root / "src/../scripts/components_index.py"
+    assert repo.run("start", "01", "--exporter", str(exporter))["status"] == "admitted"
+
+
+@pytest.mark.parametrize("path", ["file", "dir/components_index.py", "dir/../scripts/components_index.py",
+                                  "absent/../file"])
+def test_exporter_repository_symlinks(tmp_path, path):
+    repo = ownership_repo(tmp_path)
+    (repo.root / "file").symlink_to(repo.tools / "components_index.py")
+    (repo.root / "dir").symlink_to(repo.tools, target_is_directory=True)
+    repo.policy.update(POLICY_V2)
+    repo.save()
+    assert repo.run("start", "01", "--exporter", str(repo.root / path), expected=3)["status"] == "pending"
+
+
 @pytest.mark.parametrize("change", ["policy", "revision"])
 def test_mode_confirmation_binding(tmp_path, change):
     repo = ownership_repo(tmp_path)

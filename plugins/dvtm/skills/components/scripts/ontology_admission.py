@@ -256,14 +256,17 @@ def runtime_inputs(root: Path, revision: str, exporter: Path) -> dict:
     adjacent = exporter.with_suffix(".settings.json")
     exporter_release = exporter.parents[3] / ".claude-plugin/plugin.json" if len(exporter.parents) > 3 else None
     settings = root / ".devtools/components_index.settings.json" if exporter_release and exporter_release.is_file() else adjacent
-    if settings.exists() or settings.is_symlink():
+    settings_name = settings.relative_to(root).as_posix() if settings.is_relative_to(root) else None
+    if (settings.exists() or settings.is_symlink()
+            or (settings_name and git(root, "--literal-pathspecs", "ls-tree", revision, "--", settings_name))):
         settings_bytes = installed_bytes(settings)
         object_json(settings_bytes)
         runtime["exporter_settings"] = digest(settings_bytes)
-    elif settings.is_relative_to(root) and (root / ".devtools-receipt.json").is_file():
-        delivery = object_json(installed_bytes(root / ".devtools-receipt.json"))
-        if settings.relative_to(root).as_posix() in delivery["files"]:
-            raise Pending(f"missing installed exporter settings: {settings.relative_to(root)}")
+    elif settings_name and git(root, "ls-tree", revision, "--", ".devtools-receipt.json"):
+        delivery = object_json(tracked_bytes(root, revision, ".devtools-receipt.json"))
+        files = members(delivery.get("files"), dict, "sync receipt files")
+        if settings_name in files:
+            raise Pending(f"missing installed exporter settings: {settings_name}")
     return runtime
 
 
@@ -312,6 +315,12 @@ def read_evidence(root: Path, revision: str, policy: dict) -> tuple[list, dict]:
 
 def verify_ownership(root: Path, state: Path, exporter: Path, policy: dict, inputs: dict, today: date) -> dict:
     revision = inputs["revision"]
+    # Check links before resolving '..', which can hide a link traversed inside the repository.
+    exporter = exporter.absolute()
+    for part in (*reversed(exporter.parents), exporter):
+        if part.is_symlink() and part.parent.resolve().is_relative_to(root):
+            raise Pending(f"exporter path traverses a repository symlink: {part}")
+    exporter = exporter.resolve(strict=True)
     runtime = runtime_inputs(root, revision, exporter)
     try:
         prefixes, included, tracked = selected_scope(root, policy)
@@ -527,12 +536,7 @@ def main() -> None:
         parser.error("--admit-grace-at-start requires start --defer-start")
     try:
         root = args.root.resolve()
-        exporter = args.exporter.absolute()
-        if exporter.is_relative_to(args.root.absolute()):
-            exporter = root / exporter.relative_to(args.root.absolute())
-        else:
-            exporter = exporter.parent.resolve() / exporter.name
-        result, code = operate(root, exporter, args.action, args.kind, args.target,
+        result, code = operate(root, args.exporter, args.action, args.kind, args.target,
                                defer_start=args.defer_start, artifact=args.artifact,
                                admit_grace_at_start=args.admit_grace_at_start)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

@@ -485,11 +485,11 @@ Build and verify a repository's ontology before a governed start.
 | `verify_review(policy, mapping, reviewed) -> None` | function | 180 | (no docstring) |
 | `verify(root, state, exporter, identity) -> dict` | function | 194 | Evaluate the committed policy and return the receipt for this start. |
 | `runtime_inputs(root, revision, exporter) -> dict` | function | 240 | (no docstring) |
-| `read_evidence(root, revision, policy) -> tuple[list, dict]` | function | 270 | Read every supplied record before a coverage warning can admit this request. |
-| `verify_ownership(root, state, exporter, policy, inputs, today) -> dict` | function | 313 | (no docstring) |
-| `check_revision(root, revision) -> None` | function | 404 | (no docstring) |
-| `operate(root, exporter, action, kind, target, *, defer_start, artifact, admit_grace_at_start) -> tu…` | function | 410 | (no docstring) |
-| `main() -> None` | function | 514 | (no docstring) |
+| `read_evidence(root, revision, policy) -> tuple[list, dict]` | function | 273 | Read every supplied record before a coverage warning can admit this request. |
+| `verify_ownership(root, state, exporter, policy, inputs, today) -> dict` | function | 316 | (no docstring) |
+| `check_revision(root, revision) -> None` | function | 413 | (no docstring) |
+| `operate(root, exporter, action, kind, target, *, defer_start, artifact, admit_grace_at_start) -> tu…` | function | 419 | (no docstring) |
+| `main() -> None` | function | 523 | (no docstring) |
 
 ## skills.components.scripts.ontology_snapshot — `skills/components/scripts/ontology_snapshot.py`
 Components: components.ontology
