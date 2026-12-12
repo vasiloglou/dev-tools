@@ -4539,6 +4539,85 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     assert code == 1 and "missing artifact: 01-VERIFICATION.md" in env["data"]["problems"], env
 
 
+LEGACY_REUSE = r"""import re, runpy, sys
+sys.argv[0] = {script!r}
+module = runpy.run_path({script!r}, run_name="phase_tool_legacy")
+
+
+def plan_reuse_fields(text, *args, **kwargs):
+    # The ## Reuse reader before PR #133: fenced lines counted as declarations.
+    reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{{1,2}} |\Z)", text, re.M | re.S)
+    body = reuse[1] if reuse else ""
+    fields = {{}}
+    for key, value in re.findall(r"^[ \t]*(?:- )?(searched|external|reuse|new_component):[ \t]*([^\n]+)$",
+                                 body, re.M | re.I):
+        if value.strip():
+            fields.setdefault(key.lower(), []).append(value.strip())
+    return fields
+
+
+module["check_plan_reuse"].__globals__["plan_reuse_fields"] = plan_reuse_fields
+sys.exit(module["main"]())
+"""
+
+
+def test_plan_approved_before_fenced_reuse_parsing_still_replays(project):
+    """PR #133 r2 F7: a plan approved when fenced searched: lines still counted keeps its evidence."""
+    first = planned(project)
+    catalog = project / "docs/components"
+    index_settings(project, docs_dir="docs/components", require_search=True)
+    script = project / ".claude/skills/process-phase/scripts/phase_tool.py"
+    legacy = project.parent / "legacy_phase_tool.py"
+    legacy.write_text(LEGACY_REUSE.format(script=str(script)))
+
+    def search(query):
+        result = run_index(project, "search", "--record", query)
+        assert result.returncode == 0, result.stderr
+        return catalog / "receipts" / (result.stdout.split("receipt: ")[-1].strip() + ".json")
+
+    def run(*args, old=False):
+        code, out = tool(project, "--format", "json", *args, script=str(legacy if old else script))
+        return code, json.loads(out)
+
+    decisions = project / ".planning/DECISIONS.md"
+    decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    (project / "src/widget/jobs.py").write_text("def run(): return 1\n")
+    report = first.with_name("01-VERIFICATION.md")
+    commit(project)
+    active, example = search("jobs"), search("example only")
+    first.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py")
+                     .replace('"scan walk list files" (scripts/components_index.py search)', active.stem)
+                     .replace("external:", "```\nsearched: " + example.stem + "\n```\nexternal:"))
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert run("dedup-init", "01", old=True)[0] == 0
+    approve = ("advance", "--to", "plan_approved", "--override", "DEC-001")
+    code, env = run(*approve, old=True)
+    assert code == 0, env
+    commit(project)
+    accepted = json.loads(next((first.parent / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")).read_text())
+    assert sorted(accepted["searches"]) == sorted([active.stem, example.stem]), accepted
+    base = git_in(project, "rev-parse", "HEAD")
+    assert run("wave-start", "01", "1")[0] == 0
+    assert run("dedup-audit", "01-01", "--base", base, "--candidate", base, "--driver", "codex")[0] == 0
+    assert run("wave-accept", "01", "1", "--candidate", base)[0] == 0
+    assert run("advance", "--to", "implemented", "--override", "DEC-001")[0] == 0
+    report.write_text("Verification found a missing case in jobs.\n")
+    commit(project)
+    assert run("advance", "--to", "gaps_found")[0] == 0
+    gap = search("missing case")
+    second = first.with_name("01-02-PLAN.md")
+    second.write_text(PLAN.replace("01-01", "01-02").replace("wave: 1", "wave: 2")
+                      .replace("src/widget/scan.py", "src/widget/jobs.py")
+                      .replace('"scan walk list files" (scripts/components_index.py search)', gap.stem))
+    with decisions.open("a") as register:
+        register.write("| DEC-002 | Approve the gap plan |\n")
+    commit(project)
+    assert run("dedup-init", "01", "--gap-plan", "01-02", "--base", base)[0] == 0
+    code, env = run(*approve)
+    assert code == 0, env
+
+
 @pytest.mark.parametrize(("docs_dir", "receipt_case"), [
     pytest.param("docs/components", "new", id="docs/components"),
     pytest.param("custom/catalog", "new", id="custom-catalog"),
@@ -4805,12 +4884,12 @@ def test_owner_override_waives_planning_only_branch_movement(project):
     assert "dedup_moved_overrides" not in (project / ".planning/STATE.md").read_text()
 
 
-@pytest.mark.parametrize("amended", ["unadmitted", "accepted"])
+@pytest.mark.parametrize("amended", ["unadmitted", "accepted", "accepted-restart"])
 def test_unadmitted_plan_can_be_amended_and_reapproved(project, amended):
     """Issue #134 2a: re-approve an edited plan whose wave is not admitted; accepted waves stay fixed."""
     first, module = admitted_project(project)
     base = accept_plain_wave(project, "1", "01-01")
-    plan = first if amended == "accepted" else first.with_name("01-02-PLAN.md")
+    plan = first if amended.startswith("accepted") else first.with_name("01-02-PLAN.md")
     plan.write_text(plan.read_text() + "\nAmended: the track also updates the callers of run().\n")
     commit(project)
     code, env = phase(project, "advance", "--to", "gaps_found")
@@ -4820,6 +4899,12 @@ def test_unadmitted_plan_can_be_amended_and_reapproved(project, amended):
     code, env = phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")
     assert code == 0, env
     commit(project)
+    if amended == "accepted-restart":
+        # PR #133 r2 F2: wave 1 has no earlier boundary, so its own start must refuse the new key.
+        code, env = phase(project, "wave-start", "01", "1")
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+        assert "already admitted with other plan bytes" in env["error"]["message"], env
+        return
     code, env = phase(project, "wave-start", "01", "2")
     if amended == "unadmitted":
         assert code == 0, env
