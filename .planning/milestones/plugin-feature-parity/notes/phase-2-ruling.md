@@ -1,0 +1,9 @@
+# Phase 2 · Delegated approval (auto=true)
+
+On 2026-12-12 the coordinator exercised the owner's outstanding delegation from /dvt:process-milestone auto=true under [the approved intake](auto-intake.md). The owner personally ruled on the plan. This phase ruling covers [the spec](phase-2-spec.md) at SHA-256 `80aaf505ac1941f94656da56d10a37272be0bfd34147d02adf9bda959102ae89`.
+
+D7 retains explicit-only roadmap execution and discoverable milestone execution via canonical entries. Both aliases lose implicit tool grants. D8 requires one selected provider per enabled client, with conflicts stopped before writes. Keep dvtp default phase and dvtm default milestone only when unbound. Approve the exact migration and local version bump. Retain the independent split comparison and no new release tag.
+
+The phase uses the selected cases and local gates, no optional spec review, one measured driver at a time, one read-only Claude Code review of the phase diff with claude-fable-5-2 at high effort, local commits and no publication. Preserve the previous decisions. Reopen changed expected answers and material scope changes under the same delegation.
+
+Readiness SHA-256 `dde302ebaa9776d6a2ac8426d2111b17f7ae2701c524ae15e5085496d4a0768b`. Reach start SHA-256 `abe07e1636357b9e2f318c5abbebf31241511a31b6c3248fd2cbb059f27d5c9d`. No exceptions.
