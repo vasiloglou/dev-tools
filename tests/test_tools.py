@@ -6042,7 +6042,7 @@ None needed for a Git observation.
         ruling.write_text("Spec ruling.\n\ndvt-decision " + json.dumps(decision) + "\n")
         receipt["ruling_sha256"] = progress_digest(ruling)
 
-    def prepare(self, name="reader", delegated=False):
+    def prepare(self, name="reader", delegated=False, acceptance=None):
         notes = self.planning / "milestones" / name / "notes"
         notes.mkdir(parents=True)
         plan = notes / f"{name}-plan.md"
@@ -6060,6 +6060,9 @@ None needed for a Git observation.
                        delegation_sha256=None,
                        hook_exception="owner approved", previous=None, dependencies={}, paths=[f"src/{name}.py"],
                        obligations={"O1": ["REQ-1"]}, requirements={"REQ-1": "git rev-parse --is-inside-work-tree"})
+        if acceptance is not None:
+            spec.write_text(spec.read_text() + "dvt-acceptance " + json.dumps(acceptance) + "\n")
+            receipt.update(acceptance=acceptance, spec_sha256=progress_digest(spec))
         self.decide(notes, receipt)
         if delegated:
             commit(self.root)  # adopt existing committed notes by a separate explicit receipt
@@ -6101,6 +6104,7 @@ def native_progress(tmp_path, request):
 def test_progress_roadmap_restart_and_complete(tmp_path, side):
     p = ProgressProject(tmp_path, side, "phase")
     (p.plugin / "skills/process-phase/scripts/milestone_state.py").unlink(missing_ok=True)
+    (p.plugin / "skills/process-phase/scripts/milestone_tests.py").unlink(missing_ok=True)
     run, root = p.run, p.root
     run("setup", "--base-branch", "main")
     (p.planning / "ROADMAP.md").write_text(ROADMAP)
@@ -6121,11 +6125,17 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     module = root / "src/widget/scan.py"
     module.write_text("def scan(): return []\n")
     test.write_text("from src.widget.scan import scan\n\ndef test_lists_files(): assert 'scan.py' in scan()\n")
-    check = [sys.executable, "-m", "pytest", "-q", str(test.relative_to(root))]
+    shutil.copyfile(p.plugin / "skills/process-phase/pytest/phase_selection.py", root / "conftest.py")
+    (root / "test_other.py").write_text("def test_other(): assert False\n")
+    check = [p.plugin / "bin/dvt-python", "-m", "pytest", "-v", "--phase", "1"]
     red = subprocess.run(check, cwd=root, env=p.env, capture_output=True)
     assert red.returncode == 1 and b"AssertionError" in red.stdout
+    assert b"test_scan.py::test_lists_files FAILED" in red.stdout and b"1 deselected" in red.stdout
     (folder / "01-EVIDENCE/red.txt").write_bytes(red.stdout)
     run("testlock", "--phase", "1", "--write")
+    run("testlock", "--phase", "1", "--write", error="LOCK_EXISTS")
+    run("testlock", "--phase", "1", "--write", "--relock", "--dec", "DEC-001", error="UNKNOWN_DEC")
+    run("check", "--testlock", "1")
     proof = (p.plugin / "skills/process-phase/templates/PROVE.md").read_text()
     (folder / "01-EVIDENCE/prove.md").write_text(proof.split("| G1 | | | | | | | | | | | |")[0])
     (folder / "01-01-PLAN.md").write_text(PLAN)
@@ -6134,6 +6144,7 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     run("advance", "--to", "plan_approved")
     module.write_text("from pathlib import Path\ndef scan(): return [p.name for p in Path(__file__).parent.iterdir()]\n")
     green = subprocess.run(check, cwd=root, env=p.env, capture_output=True, check=True)
+    assert b"test_scan.py::test_lists_files PASSED" in green.stdout and b"1 deselected" in green.stdout
     (folder / "01-EVIDENCE/green.txt").write_bytes(green.stdout)
     commit(root)
     proposal = run("wave-adopt", "1", "--propose")
@@ -6834,3 +6845,353 @@ def test_progress_r1_literal_evidence(native_progress):
                           str(output.with_name(name).relative_to(p.root)) + "\n    sha256: " + progress_digest(output) + "\n"))
     commit(p.root)
     assert p.unit("complete")["status"] == "complete"
+
+
+class LockedUnit:
+    """The project selects one obligation, a failing contract and an already-green guard."""
+
+    def __init__(self, project, name="reader", delegated=False, goldens=None):
+        self.p, self.name = project, name
+        root = project.root
+        project.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir="checks",
+                                                    golden_dir="expected")))
+        shutil.copyfile(project.plugin / "skills/process-phase/pytest/phase_selection.py", root / "conftest.py")
+        (root / "pytest.ini").write_text("[pytest]\nphase_acceptance_dir = checks\nphase_planning_dir = my plans\n")
+        self.test = root / f"checks/milestones/{name}/phase-1/test_{name}.py"
+        self.test.parent.mkdir(parents=True)
+        self.helper = self.test.with_name("helper.txt")
+        self.fixture = root / f"data/{name}/original"
+        self.golden = root / f"expected/{name}.txt"
+        self.source = root / f"src/{name}.py"
+        for path in (self.helper, self.fixture, self.golden, self.source):
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_text("42\n")
+        self.source.write_text("answer = 0\n")
+        self.code = f"""from pathlib import Path
+
+def test_answer():
+    from src.{name} import answer
+    expected = Path('expected/{name}.txt').read_text()
+    assert str(answer) == expected.strip(), 'wrong total'
+
+def test_guard():
+    assert Path('data/{name}/original').read_text() == Path(__file__).with_name('helper.txt').read_text()
+"""
+        self.test.write_text(self.code)
+        self.node = f"{self.test.relative_to(root)}::test_answer"
+        self.guard = f"{self.test.relative_to(root)}::test_guard"
+        self.contract = dict(base=project.project, acceptance_dir="checks", golden_dir="expected",
+                             cases={self.node: dict(requirement="REQ-1", red="wrong total"),
+                                    self.guard: dict(requirement="REQ-1", red=None)},
+                             fixtures=[f"data/{name}"], goldens=goldens or [f"expected/{name}.txt"])
+        self.notes = project.prepare(name, delegated, self.contract)
+        self.red = self.notes / "phase-1-red.json"
+        self.green = self.notes / "phase-1-green.json"
+        self.ruling = self.notes / "phase-1-tests.md"
+        self.lock = self.notes / "phase-1-testlock.json"
+        self.approval = self.notes / "phase-1-approval.json"
+
+    def start(self):
+        data = self.p.unit("status", self.name)
+        assert data["acceptance"] == self.contract
+        self.p.move("start", self.name)
+
+    def act(self, action, *args, run=False, **options):
+        if action in ("red", "green", "lock", "relock"):
+            args += ("--expect", self.p.unit("status", self.name)["token"])
+        if run:
+            args += ("--run-pytest",)
+        return self.p.run("milestone", action, "--name", self.name, "--phase", "phase-1",
+                          "--harness", "claude", *args, **options)
+
+    def fail(self):
+        result = self.act("red", run=True)
+        report = json.loads(self.red.read_bytes())
+        assert result["red_sha256"] == progress_digest(self.red)
+        assert report["exit"] == 1 and set(report["selected"]) == {self.node, self.guard}
+        assert report["calls"] == {self.node: "wrong total", self.guard: None}
+        return result
+
+    def approve(self, dec=None, decision=None):
+        approval = json.loads(self.approval.read_bytes())
+        fields = {k: approval[k] for k in ("project", "planning_dir", "milestone", "phase")}
+        previous = progress_digest(self.lock) if self.lock.exists() else None
+        verdict = dict(fields, scope="testlock", decision=decision or approval["decision"],
+                       approval_sha256=progress_digest(self.approval), red_sha256=progress_digest(self.red),
+                       previous=previous, dec=dec)
+        self.ruling.write_text("Checked the failing assertion and guard.\ndvt-decision " + json.dumps(verdict) + "\n")
+        commit(self.p.root)
+
+    def initial(self):
+        self.start()
+        self.fail()
+        self.approve()
+        self.act("lock")
+        commit(self.p.root)
+        assert self.act("check-lock")["lock_sha256"] == progress_digest(self.lock)
+
+    def implement(self, answer=42):
+        self.source.write_text(f"answer = {answer}\n")
+        commit(self.p.root)
+        self.act("green", run=True)
+        result = json.loads(self.green.read_bytes())
+        assert result["exit"] == 0 and result["calls"] == {self.node: None, self.guard: None}
+        assert result["lock_sha256"] == progress_digest(self.lock)
+        commit(self.p.root)
+        assert self.act("verify")["green_sha256"] == progress_digest(self.green)
+
+    def record(self, omit=()):
+        record = self.p.finish(self.notes)
+        extra = "".join(f"  - path: {path.relative_to(self.p.root)}\n    sha256: {progress_digest(path)}\n"
+                        for path in (self.lock, self.ruling, self.red, self.green) if path not in omit)
+        record.write_text(record.read_text().replace("evidence:\n", "evidence:\n" + extra))
+        commit(self.p.root)
+        return record
+
+
+def test_acceptance_contract_and_authority(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    for path in ("skills/phase-tests/SKILL.md", "skills/process-milestone-phase/SKILL.md",
+                 "agents/phase-test-writer.md"):
+        guide = (p.plugin / path).read_text()
+        assert "dvt-acceptance" in guide and "milestones/" in guide and "human" in guide
+    a.act("red", run=True, error="INVALID_TRANSITION")
+    a.start()
+    a.act("red", error="USAGE", message="--run-pytest")
+    a.act("lock", error="MISSING_RED")
+    a.act("green", run=True, error="MISSING_LOCK")
+    a.fail()
+    commit(p.root)
+    a.act("lock", error="MISSING_RULING")
+    a.approve(decision="delegated (auto=true) approved")
+    a.act("lock", error="BAD_APPROVAL")
+    a.approve()
+    a.helper.write_text("changed since the red run")
+    commit(p.root)
+    a.act("lock", error="STALE_PROOF")
+    a.helper.write_text("42\n")
+    commit(p.root)
+    a.act("lock")
+    commit(p.root)
+    a.act("lock", error="LOCK_EXISTS")
+    a.act("green", run=True, error="TEST_OUTCOME")
+    a.source.write_text("import pytest\npytest.skip('missing implementation')\n")
+    commit(p.root)
+    a.act("green", run=True, error="TEST_OUTCOME")
+    a.act("verify", error="MISSING_GREEN")
+    assert not (p.planning / "STATE.md").exists()
+
+
+def test_acceptance_two_units_and_human_relock(native_progress):
+    p = native_progress
+    # Both golden files changed on the same topic since its native base.
+    goldens = ["expected/reader.txt", "expected/writer.txt"]
+    a = LockedUnit(p, delegated=True, goldens=goldens)
+    b = LockedUnit(p, "writer", goldens=goldens)
+    a.initial()
+    a.implement()
+    b.initial()
+    b.implement()
+    frozen = progress_files(b.notes)
+    original, old_green = a.lock.read_bytes(), a.green.read_bytes()
+    a.lock.write_bytes(b.lock.read_bytes())
+    a.act("check-lock", error="UNCOMMITTED")
+    a.lock.write_bytes(original)
+    a.test.write_text(a.code.replace("str(answer)", "str(answer - 1)"))
+    commit(p.root)
+    a.act("verify", error="LOCK_DRIFT")
+    a.act("lock", error="LOCK_EXISTS")
+    a.fail()
+    a.approve("DEC-002")
+    a.act("relock", "--dec", "DEC-002", error="BAD_APPROVAL")
+    a.approve("DEC-002", decision="owner approved")
+    a.act("relock", "--dec", "DEC-002", error="NEEDS_DEC")
+    register = p.planning / "DECISIONS.md"
+    marker = f"relock reader/phase-1 {progress_digest(a.lock)} {progress_digest(a.red)}"
+    row = f"| DEC-002 | 2026-01-01 | {marker} | test_answer omitted offset, subtract one | owner approved |\n"
+    register.write_text(row.replace("reader/", "writer/"))
+    commit(p.root)
+    a.act("relock", "--dec", "DEC-002", error="NEEDS_DEC")
+    register.write_text(row)
+    commit(p.root)
+    a.act("relock", "--dec", "DEC-002")
+    commit(p.root)
+    assert json.loads(a.lock.read_bytes())["previous"] == hashlib.sha256(original).hexdigest()
+    assert a.green.read_bytes() == old_green
+    a.act("verify", error="STALE_PROOF")
+    a.implement(43)
+    record = a.record()
+    assert p.unit("complete")["record_sha256"] == progress_digest(record)
+    assert progress_files(b.notes) == frozen
+    b.act("verify")
+    a.source.write_text("answer = 44\n")
+    commit(p.root)
+    assert p.unit("status")["status"] == "complete"
+    a.lock.write_bytes(original)
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+
+
+def test_acceptance_bad_runs(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    a.start()
+    for code in ("", "import no_such_module_on_collection", "def test_answer(missing_fixture): pass",
+                 "import pytest\ndef test_answer(): pytest.skip('later')",
+                 a.code.replace("test_answer", "test_elsewhere"),
+                 a.code.replace("wrong total", "unrelated assertion"), a.code.replace("str(answer)", "str(unknown)"),
+                 a.code.replace("str(answer)", "str(42)"),
+                 a.code.replace("def test_guard():", "def test_guard():\n    assert False")):
+        a.test.write_text(code)
+        commit(p.root)
+        a.act("red", run=True, error="TEST_OUTCOME")
+    a.test.write_text(a.code)
+    ini = p.root / "pytest.ini"
+    config = ini.read_text()
+    for opts in ("--collect-only", "-k answer", "--deselect=" + a.node):
+        ini.write_text(config + f"addopts = {opts}\n")
+        commit(p.root)
+        a.act("red", run=True, error="TEST_OUTCOME")
+    assert not a.red.exists() and not a.lock.exists()
+
+
+def test_acceptance_inventory(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    for path in (a.fixture, a.helper, a.test, a.golden):
+        data = path.read_bytes()
+        path.unlink()
+        a.act("check-lock", error="UNCOMMITTED")
+        path.write_bytes(data + b"# edit\n")
+        a.act("check-lock", error="UNCOMMITTED")
+        path.write_bytes(data)
+    for parent in (a.fixture.parent, a.test.parent, a.golden.parent):
+        extra = parent / "extra"
+        extra.write_text("untracked")
+        a.act("check-lock", error="UNCOMMITTED")
+        extra.unlink()
+        extra.symlink_to(a.source)
+        a.act("check-lock", error="UNSAFE_PATH")
+        extra.unlink()
+    extra = a.golden.with_name("forgotten")
+    extra.write_text("undeclared")
+    commit(p.root)
+    a.act("check-lock", error="GOLDENS_CHANGED")
+    extra.unlink()
+    commit(p.root)
+    for path in (a.fixture.with_name("new"), a.test.with_name("new"), a.helper, a.golden):
+        original = path.read_bytes() if path.exists() else None
+        path.write_text("changed")
+        commit(p.root)
+        a.act("check-lock", error="LOCK_DRIFT")
+        path.unlink() if original is None else path.write_bytes(original)
+        commit(p.root)
+    a.act("check-lock")
+    a.lock.unlink()
+    commit(p.root)
+    a.act("lock", error="BAD_LOCK")
+
+
+@pytest.mark.parametrize("problem", ["uncited", "stale", "foreign"])
+def test_acceptance_bad_history(native_progress, problem):
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    a.implement()
+    if problem == "stale":
+        a.source.write_text("answer = 0\n")
+        commit(p.root)
+        a.act("verify", error="STALE_PROOF")
+    elif problem == "foreign":
+        a.lock.write_text(a.lock.read_text().replace('"milestone": "reader"', '"milestone": "writer"'))
+        commit(p.root)
+        a.act("check-lock", error="BAD_LOCK")
+    record = a.record([a.green] if problem == "uncited" else [])
+    code = {"uncited": "BAD_RECORD", "stale": "STALE_PROOF", "foreign": "BAD_LOCK"}[problem]
+    p.unit("complete", error=code)
+    p.successor(a.notes, record, template={k: v for k, v in json.loads(a.approval.read_bytes()).items()
+                                         if k != "acceptance"})
+    p.unit("status", phase="phase-2", error=code)
+
+
+def test_acceptance_opt_in_cannot_disappear(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    a.start()
+    receipt = json.loads(a.approval.read_bytes())
+    receipt["previous"] = progress_digest(a.approval)
+    del receipt["acceptance"]
+    a.approval.write_text(json.dumps(receipt))
+    commit(p.root)
+    p.unit("status", error="BAD_ACCEPTANCE")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    spec = a.notes / "phase-1-spec.md"
+    spec.write_text(spec.read_text().split("dvt-acceptance")[0])
+    receipt["spec_sha256"] = progress_digest(spec)
+    p.decide(a.notes, receipt)
+    a.approval.write_text(json.dumps(receipt))
+    commit(p.root)
+    p.unit("status", error="BAD_ACCEPTANCE")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_acceptance_roadmap_inventory(tmp_path, side):
+    """Legacy locks retain their fields. A phase ID or directory membership change must surface."""
+    p = ProgressProject(tmp_path, side, "phase")
+    project = p.root
+    p.run("setup", "--base-branch", "main")
+    (p.planning / "ROADMAP.md").write_text(ROADMAP)
+    p.run("init", "--phase", "1")
+    test = project / "tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True, exist_ok=True)
+    test.write_text("def test_scan(): assert True\n")
+    folder = project / "data"
+    folder.mkdir(exist_ok=True)
+    (folder / "before").write_text("existing")
+    result = p.run("testlock", "--phase", "01", "--write", "--fixture", "data")
+    lock = project / result["lock"]
+    original = lock.read_bytes()
+    extra = folder / "after"
+    extra.write_text("new")
+    result = p.run("check", "--testlock", "01", error="CHECK_FAILED")
+    assert result["issues"][0]["message"] == "fixture added after lock"
+    assert lock.read_bytes() == original
+    extra.unlink()
+    payload = json.loads(original)
+    lock.write_text(json.dumps(dict(payload, phase="02")))
+    result = p.run("check", "--testlock", "01", error="CHECK_FAILED")
+    assert result["issues"][0]["message"] == "wrong phase in test lock"
+    del payload["fixture_sources"]
+    lock.write_text(json.dumps(payload))
+    p.run("check", "--testlock", "01")
+
+
+def test_acceptance_historical_base(native_progress):
+    """Moving main to the recorded revision cannot change the original merge base."""
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    a.implement()
+    record = a.record()
+    git_in(p.root, "switch", "-q", "main")
+    git_in(p.root, "merge", "--ff-only", "topic/work")
+    assert p.unit("complete")["record_sha256"] == progress_digest(record)
+    a.helper.write_text("tamper")
+    commit(p.root)
+    p.unit("complete", error="LOCK_DRIFT")
+
+
+def test_acceptance_branch_and_delivery(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    p.settings.write_text(json.dumps(dict(json.loads(p.settings.read_text()), phase_branch_check=True)))
+    commit(p.root)
+    git_in(p.root, "switch", "-qc", "other")
+    a.helper.write_text("unregistered work")
+    commit(p.root)
+    git_in(p.root, "switch", "-q", "topic/work")
+    p.unit("branch", error="UNREGISTERED_BRANCH")
+    (p.plugin / "skills/process-phase/scripts/milestone_tests.py").unlink()
+    p.unit("status", error="MISSING_HELPER")

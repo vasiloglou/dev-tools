@@ -162,6 +162,38 @@
     phase cannot serve as a prerequisite.</p>
 </div></section>
 
+<section id="acceptance" class="band"><div class="wrap">
+  <div class="section-head">
+    <h2>Lock acceptance tests for one phase</h2>
+    <p>Both plugins support this optional gate. A milestone name keeps two
+      phases numbered 1 separate. The owner selects the exact cases, expected
+      assertion messages, fixtures, golden files and base revision in a
+      <code>dvt-acceptance</code> line in the spec. The approval repeats the
+      declaration. Older records keep their existing gates.</p>
+  </div>
+  <p>Load the delivered pytest selector at the project root. Put tests in
+    <code>tests/acceptance/milestones/reader/phase-1/</code> or the equivalent
+    configured directory. Run <code>pytest --milestone reader/phase-1</code>
+    explicitly, including after completion. Plain pytest leaves these
+    packages out. Use <a href="phase.html">roadmap selection</a> for numbered
+    roadmap phases.</p>
+  <p>Use the milestone command above with an active, committed checkpoint.
+    The installed phase-tests guide gives the ruling format. With permission
+    to run project code, use <code>red --run-pytest</code> and inspect the
+    executed assertions before the initial ruling. Commit the proof and
+    ruling, then use <code>lock</code> and commit the lock. Check it with
+    <code>check-lock</code>. After implementing and committing the change,
+    use <code>green --run-pytest</code>, commit the result and run
+    <code>verify</code>. Supply a fresh status token with <code>--expect</code>
+    for each write. Cite both results, the ruling and the lock in the phase
+    record alongside its other evidence.</p>
+  <p>A replacement needs a separate human ruling and committed decision
+    even in auto mode. Record fresh red evidence, bind the prior lock and
+    replacement in the decision, run <code>relock --dec DEC-002</code> with
+    the actual decision ID and obtain a new focused green. Completion checks
+    the history without executing tests.</p>
+</div></section>
+
 <section class="band"><div class="wrap">
   <div class="section-head">
     <h2>Records that cannot be quietly rewritten</h2>

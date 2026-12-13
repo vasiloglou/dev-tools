@@ -138,6 +138,41 @@ inputs exactly. A pin alone proves nothing. If the original history is lost,
 leave the unit on its original protocol. Never reconstruct a checkpoint.
 Keep the independent review, capture and close requirements in force.
 
+### Optional locked acceptance
+
+Roadmap phase numbers repeat across milestones. When the owner selects this
+gate in either installed plugin, use the native unit above and the
+[phase-tests protocol](../phase-tests/SKILL.md). Keep all other gates.
+Without explicit selection, omit both the spec declaration and the receipt
+field. Older approvals and records continue unchanged.
+
+Before the spec ruling, include one unindented line like this. Copy its
+JSON object exactly to the additional `acceptance` field of the approval.
+
+```text
+dvt-acceptance {"base":"full Git merge base ID","acceptance_dir":"tests/acceptance","golden_dir":"tests/golden","cases":{"tests/acceptance/milestones/reader/phase-1/test_reader.py::test_total":{"requirement":"REQ-1","red":"wrong total"}},"fixtures":["tests/data/reader"],"goldens":["tests/golden/total.txt"]}
+```
+
+Use the full merge base of the registered local base branch and topic at
+start. Keep the base available. Match both roots to the phase settings.
+Each node names an approved requirement. Use an explicit assertion message
+as its expected first line, or JSON null for a guard. At least one case must
+fail as planned. Include every implementation input in the approval's
+`paths`. Keep external helpers and data in `fixtures`, listing a directory
+to freeze all its members. Declare every changed golden file individually.
+These are literal project-relative paths. Use separate ordinary directories
+without links, untracked files or generated caches in the selected inputs.
+
+After committing `start`, follow the phase-tests instructions for `red`,
+`lock`, `check-lock`, `green` and `verify`. A replacement requires a new
+human decision and DEC even under delegation. In addition to the usual
+phase output, cite all four committed notes by path and digest in the
+numbered record, namely `phase-N-red.json`, `phase-N-tests.md`,
+`phase-N-testlock.json` and `phase-N-green.json`. Completion and dependency
+checks replay the original evidence. Preserve the tests and all decisions,
+including the history of earlier locks. A later product change leaves the
+original verification claim scoped to the recorded revision.
+
 # Process Phase
 
 ## Check the existing spec gate

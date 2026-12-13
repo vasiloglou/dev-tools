@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Retain roadmap defaults and add explicit isolated milestone selection keyed by both name and phase.",
+  "files": [
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "receipts": [
+    "0326494250f1447496726381d1545d45",
+    "32569d2623f44abbb8631705bf49da0e"
+  ],
+  "version": 1,
+  "id": "b615a621660d49228ab7e016232c0bba"
+}

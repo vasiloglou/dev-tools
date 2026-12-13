@@ -6,6 +6,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
 
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
     phase_tool.py milestone ACTION --name NAME --phase phase-N --harness codex|claude [--expect TOKEN]
+                            [--run-pytest (red or green only)] [--dec DEC-NNN (relock only)]
     phase_tool.py status [--phase NN|next] [--brief]
     phase_tool.py init --phase NN
     phase_tool.py activate --phase NN --dec DEC-NNN
@@ -1057,8 +1058,14 @@ def fixture_files(root: Path, declared) -> dict:
     files = []
     for entry in declared:
         path = (root / entry) if not Path(entry).is_absolute() else Path(entry)
+        if not path.is_relative_to(root) or path.resolve() != path:
+            raise ToolError("UNSAFE_PATH", f"expected a literal fixture path inside the project: {entry}")
         if path.is_dir():
-            files.extend(p for p in path.rglob("*") if hashable(p))
+            for member in path.rglob("*"):
+                if member.is_symlink():
+                    raise ToolError("UNSAFE_PATH", f"redirected fixture: {member}")
+                if hashable(member):
+                    files.append(member)
         elif path.is_file():
             files.append(path)
         else:
@@ -1086,6 +1093,8 @@ def check_testlock(pl: Planning, nn: str) -> list:
             isinstance(payload.get(key, {}), dict) and all(isinstance(v, str) for v in payload.get(key, {}).values())
             for key in ("files", "fixtures"))):
         return [issue(f, 0, "testlock", "malformed lock: expected an object whose files and fixtures map paths to digests")]
+    if payload.get("phase") != nn:
+        return [issue(f, 0, "testlock", "wrong phase in test lock")]
     locked = payload.get("files", {})
     current = acceptance_files(pl.root, nn)
     issues = []
@@ -1097,10 +1106,22 @@ def check_testlock(pl: Planning, nn: str) -> list:
         elif locked[path] != current[path]:
             issues.append(issue(path, 0, "testlock", "locked test modified"))
     locked_fx = payload.get("fixtures", {})
-    current_fx = current_fixture_hashes(pl.root, locked_fx)
-    for path in sorted(locked_fx):
+    if "fixture_sources" in payload:
+        sources = payload["fixture_sources"]
+        if not isinstance(sources, list) or not all(isinstance(p, str) and p for p in sources):
+            return [issue(f, 0, "testlock", "malformed lock: expected fixture source paths")]
+        try:
+            current_fx = fixture_files(pl.root, sources)
+        except (ToolError, OSError, ValueError, RuntimeError) as exc:
+            return issues + [issue(f, 0, "testlock", f"unavailable fixture source: {exc}")]
+    else:
+        # Early locks recorded individual hashes without the directory declarations.
+        current_fx = current_fixture_hashes(pl.root, locked_fx)
+    for path in sorted(locked_fx.keys() | current_fx.keys()):
         if path not in current_fx:
             issues.append(issue(path, 0, "testlock", "locked fixture removed"))
+        elif path not in locked_fx:
+            issues.append(issue(path, 0, "testlock", "fixture added after lock"))
         elif locked_fx[path] != current_fx[path]:
             issues.append(issue(path, 0, "testlock", "locked fixture modified"))
     return issues
@@ -5115,7 +5136,10 @@ def build_parser() -> Parser:
     sub = parser.add_subparsers(dest="cmd", required=True, parser_class=Parser)
     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
                        help="check native milestone evidence or checkpoint a phase")
-    p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend", "complete"))
+    p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",
+                                      "complete", "red", "lock", "check-lock", "relock", "green", "verify"))
+    p.add_argument("--run-pytest", action="store_true", help="explicitly execute the selected unit for red or green")
+    p.add_argument("--dec", action=SingleValue, help="committed human decision authorizing a re-lock")
     p.add_argument("--name", action=SingleValue, required=True)
     p.add_argument("--phase", action=SingleValue, required=True, help="canonical phase ID, e.g. phase-1")
     p.add_argument("--harness", action=SingleValue, choices=("codex", "claude"), required=True)

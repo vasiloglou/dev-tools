@@ -23,6 +23,8 @@ SHA = r"[0-9a-f]{64}"
 DECISIONS = ("owner approved", "delegated (auto=true) approved")
 ACTIONS = {"start": ("ready", "active"), "pause": ("active", "paused"),
            "resume": ("paused", "active"), "amend": ("amendment_pending", "active")}
+TEST_WRITES = {"red", "lock", "relock", "green"}
+TEST_ACTIONS = TEST_WRITES | {"check-lock", "verify"}
 
 
 class Refusal(ValueError):
@@ -79,7 +81,11 @@ def safe(root, name):
             and all(p.casefold() not in ("", ".", "..", ".git") for p in name.split("/")),
             "UNSAFE_PATH", f"expected a literal project-relative path: {name!r}")
     path = root / name
-    require(path.resolve() == path and not path.is_symlink(), "UNSAFE_PATH", f"redirected path: {name}")
+    try:
+        literal = path.resolve() == path and not path.is_symlink()
+    except (OSError, RuntimeError):
+        literal = False
+    require(literal, "UNSAFE_PATH", f"redirected path: {name}")
     return path
 
 
@@ -122,8 +128,9 @@ def route(pl, args, tool):
 class Checkout:
     """One Git snapshot with byte checks independent of filters or assume-unchanged."""
 
-    def __init__(self, root):
+    def __init__(self, root, tool):
         self.root = root
+        self.tool = tool
         self.head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
         roots = git(root, "rev-list", "--max-parents=0", self.head).decode().splitlines()
         require(len(roots) == 1 and git(root, "rev-parse", "--is-shallow-repository").strip() == b"false",
@@ -387,6 +394,19 @@ class Milestone:
         safe(checkout.root, self.notes)
         self.unit = dict(project=checkout.project, planning_dir=planning, milestone=name, phase=phase)
         self.prerequisites = set()
+        self._tests = None
+
+    @property
+    def tests(self):
+        """Load only the selected installation's helper, sharing this run's refusal type and Git API."""
+        if self._tests is None:
+            script = Path(__file__).with_name("milestone_tests.py")
+            require(not script.is_symlink() and script.is_file() and script.stat().st_size,
+                    "MISSING_HELPER", "install milestone_tests.py beside milestone_state.py")
+            shared = dict(require=require, digest=digest, encode=encode, document=document,
+                          safe=safe, git=git, decision_note=decision_note)
+            self._tests = runpy.run_path(str(script), init_globals=shared)["Acceptance"](self)
+        return self._tests
 
     def read(self, rev, path, code):
         if rev == self.git.head:
@@ -527,6 +547,8 @@ class Milestone:
         for source in (self.progress, self.approval):
             require(self.git.history(self.git.head, source) == self.git.history(landing, source),
                     "BAD_RECORD", f"changed phase history after completion: {source}")
+        if "acceptance" in state.receipt:
+            self.tests.complete(state, rev, landing, evidence)
         result = dict(status="complete", record=name, record_sha256=sha, record_revision=rev)
         self.git.visiting.remove(self.phase)
         self.git.completed[self.phase] = Completion(state, result, frozenset(retained | self.prerequisites | {path}))
@@ -584,6 +606,13 @@ class Milestone:
         expected = dict(binding, format="milestone-phase/1", spec_sha256=digest(spec), ruling_sha256=digest(ruling))
         keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
                                   "previous", "dependencies", "paths", "obligations", "requirements"}
+        declarations = [line for line in spec.decode().splitlines() if re.match(r"^\s*dvt-acceptance\b", line)]
+        if "acceptance" in receipt or declarations:
+            require(len(declarations) == 1 and declarations[0].startswith("dvt-acceptance ")
+                    and document(declarations[0].removeprefix("dvt-acceptance ").encode(),
+                                 "BAD_ACCEPTANCE") == receipt.get("acceptance"),
+                    "BAD_ACCEPTANCE", "bind exactly one dvt-acceptance line in the spec and the approval")
+            keys.add("acceptance")
         require(receipt.keys() == keys and all(receipt[k] == v for k, v in expected.items()),
                 "BAD_APPROVAL", "wrong unit or stale plan, spec or ruling")
         require(receipt["decision"] in DECISIONS and receipt["hook_exception"] in (None, "owner approved"),
@@ -600,6 +629,8 @@ class Milestone:
         require(all(isinstance(receipt[k], str) and receipt[k].strip() for k in ("branch", "base_branch"))
                 and receipt["branch"] != receipt["base_branch"], "BAD_BRANCH", "expected distinct topic and base branches")
         self.coverage(rev, receipt, spec.decode())
+        if "acceptance" in receipt:
+            self.tests.validate(receipt)
         return binding, receipt, digest(raw)
 
     def state(self, revision):
@@ -614,6 +645,9 @@ class Milestone:
                     "BAD_APPROVAL", "approval history must retain the unit and cite the previous receipt")
             if previous:
                 old = versions[previous]
+                if "acceptance" in old:
+                    require("acceptance" in row and old["acceptance"]["cases"].keys() <= row["acceptance"]["cases"].keys(),
+                            "BAD_ACCEPTANCE", "amendments must retain the acceptance gate and selected cases")
                 require(all(all(i in row["obligations"].get(key, []) for i in ids)
                             for key, ids in old["obligations"].items())
                         and all(row["requirements"].get(k) == v for k, v in old["requirements"].items())
@@ -665,6 +699,8 @@ class Milestone:
             return
         paths = {":(literal)" + p for p in [*receipt["paths"], self.spec, self.approval, self.progress,
                                             f"{self.notes}/{self.phase}-ruling.md", f"{self.home}/evidence/{self.phase}"]}
+        if "acceptance" in receipt:
+            paths.update(":(literal)" + p for p in self.tests.paths(receipt["acceptance"]))
         paths.add(f":(glob){self.home}/[0-9]*-{self.phase}.md")
         facts = tool.scan_branch_paths(pl, self.target, tips, base, {branch}, set(), paths)
         findings = tool.judge_phase_facts(pl, facts, family="branches")
@@ -674,13 +710,16 @@ class Milestone:
 
     def publish(self, checkpoint):
         """Serialize cooperating writers and replace only after rechecking the snapshot."""
-        target = safe(self.git.root, self.progress)
-        stream = tempfile.NamedTemporaryFile(dir=target.parent, prefix=".progress-", delete=False)
+        self.publish_note(self.progress, checkpoint, checkpoint["previous"] is None, ".progress-")
+
+    def publish_note(self, path, value, create, prefix=".acceptance-"):
+        target = safe(self.git.root, path)
+        stream = tempfile.NamedTemporaryFile(dir=target.parent, prefix=prefix, delete=False)
         temp = Path(stream.name)
         identity = os.fstat(stream.fileno())
         try:
             with stream:
-                stream.write(encode(checkpoint))
+                stream.write(encode(value))
                 stream.flush()
                 os.fsync(stream.fileno())
             self.git.unchanged()
@@ -688,7 +727,7 @@ class Milestone:
                     "STALE", "numbered record inventory changed")
             require(os.path.samestat(identity, temp.lstat()) and temp.stat().st_nlink == 1,
                     "UNSAFE_PATH", "checkpoint temp changed before publication")
-            if checkpoint["previous"] is None:
+            if create:
                 os.link(temp, target)
             else:
                 os.replace(temp, target)
@@ -703,7 +742,7 @@ class Milestone:
 
 
 def observe(pl, args, tool):
-    checkout = Checkout(pl.root)
+    checkout = Checkout(pl.root, tool)
     milestone = Milestone(checkout, tool.PLANNING, args.name, args.phase)
     records = milestone.inventory(checkout.head)
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
@@ -726,10 +765,16 @@ def observe(pl, args, tool):
                   checkpoint=milestone.progress, checkpoint_sha256=previous, decision=receipt["decision"],
                   obligations=receipt["obligations"], requirements=receipt["requirements"],
                   dependencies=receipt["dependencies"], paths=receipt["paths"], base_branch=receipt["base_branch"])
+    if "acceptance" in receipt:
+        result["acceptance"] = receipt["acceptance"]
+    if args.action in TEST_ACTIONS:
+        require("acceptance" in receipt, "BAD_ACCEPTANCE", "the approved spec did not select locked tests")
+        require(not recorded and state.status == "active", "INVALID_TRANSITION", "need an active milestone phase")
     result["token"] = digest(encode(result))
-    if args.action in ACTIONS:
+    if args.action in ACTIONS or args.action in TEST_WRITES:
         require(args.expect == result["token"], "STALE", "use --expect with the current status token")
-        require(result["status"] == ACTIONS[args.action][0] and not any(r.endswith("-close.md") for r in records),
+        expected = ACTIONS[args.action][0] if args.action in ACTIONS else "active"
+        require(result["status"] == expected and not any(r.endswith("-close.md") for r in records),
                 "INVALID_TRANSITION", f"cannot {args.action} from {result['status']} or after close")
         if previous is None:
             ignored = subprocess.run(["git", "check-ignore", "-q", "--", milestone.progress],
@@ -738,6 +783,10 @@ def observe(pl, args, tool):
     judge = tool.SETTINGS["phase_branch_check"] and args.action not in ("status", "pause")
     if not recorded or args.action == "branch":
         milestone.branches(pl, tool, receipt, judge)
+    if args.action in TEST_ACTIONS:
+        details = milestone.tests.perform(state, args, lambda: route(pl, args, tool))
+        result.pop("token")
+        return dict(result, **details)
     if args.action not in ACTIONS:
         return result
 
@@ -770,7 +819,10 @@ def run(pl, args, tool):
         require(re.fullmatch(NAME, args.name) and re.fullmatch(PHASE, args.phase), "BAD_UNIT",
                 "use one milestone slug and its canonical phase-N")
         route(pl, args, tool)
-        if args.action not in ACTIONS:
+        require(args.run_pytest == (args.action in ("red", "green")),
+                "USAGE", "only red and green require --run-pytest")
+        require((args.dec is not None) == (args.action == "relock"), "USAGE", "only relock requires --dec DEC-NNN")
+        if args.action not in ACTIONS and args.action not in TEST_WRITES:
             require(args.expect is None, "USAGE", "--expect applies to transitions only")
             return observe(pl, args, tool)
         common = git(pl.root, "rev-parse", "--path-format=absolute", "--git-common-dir")

@@ -233,6 +233,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - migration check: phase.state
 - milestone override path: commits.check
 - milestone phase rollup: coders.usage
+- milestone pytest selection: phase.test_selection
+- milestone testlock: phase.state
 - minor version: plugins.release
 - missing judge: commits.check
 - module moved to another component: components.index
@@ -439,6 +441,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - validate catalog: components.index
 - verify committed phase approval: routing.prompt
 - verify isolated plugin: plugins.parity
+- verify locked acceptance evidence: phase.state
 - verify milestone approvals: phase.state
 - verify milestone dependencies: phase.state
 - verify phase capture: coders.capture
@@ -699,9 +702,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### phase.state
 - does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts.
-- verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies
+- verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence
 - status: canonical
-- modules: skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/milestone_state.py
+- modules: skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/milestone_state.py, skills/phase/process-phase/scripts/milestone_tests.py
 - uses: (none)
 - used_by: (none)
 - runs: components.rules, phase.coder_pool, review.rounds, routing.setup
@@ -710,7 +713,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.rules, routing.setup
 - tests: tests/test_tools.py, tests/test_phase_branches.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
-- reread: 2026-12-13. Validate native prerequisites at their original commits, check the latest required gate outcomes and preserve historical proof after verified merges, amendments and clean newline conversion.
+- reread: 2026-12-13. Bind a selected milestone acceptance contract to its approved unit, executed case outcomes, golden and fixture snapshots and verified lock history.
 
 ### phase.coder_pool
 - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
@@ -739,13 +742,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### phase.test_selection
 - does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py) Selects an exact phase ID of up to four numeric segments using underscore-separated package names.
-- verbs: select acceptance tests, acceptance tests by phase, pytest plugin, pytest phase option, deselect tests, completed phases, conftest, run tests of one phase, run a named acceptance test, inserted phase
+- verbs: select acceptance tests, acceptance tests by phase, pytest plugin, pytest phase option, deselect tests, completed phases, conftest, run tests of one phase, run a named acceptance test, inserted phase, milestone pytest selection
 - status: canonical
 - modules: skills/phase/pytest/phase_selection.py
 - uses: (none)
 - used_by: (none)
 - tests: tests/test_tools.py, tests/test_phase_selection.py
 - notes: tests/test_tools.py runs it as the sync delivers it (test_plain_pytest_leaves_out_phases_that_are_not_complete, test_phase_numbers_above_99_work_like_any_other); tests/test_phase_selection.py holds its other branches.
+- reread: 2026-12-13. Select an exact named milestone and phase with --milestone. Keep unfinished milestone cases out of ordinary collection and preserve roadmap selectors.
 
 ## Where one script runs another
 
@@ -767,7 +771,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: components.rules -> phase.state -> components.index
 - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
-- reread: 2026-12-13. The existing facts and component rules continue to use the roadmap contract. Native milestone progress has a separate explicit action and route validation.
+- reread: 2026-12-13. Native acceptance proof is optional for milestones and distinct from the existing roadmap facts and rule checks.
 
 ### subsystem.phase_status
 - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer.
@@ -777,4 +781,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-12-13. Both planning structures reuse local branch history and path checks. The milestone adapter reads its own receipts and never starts a coder pool implicitly.
+- reread: 2026-12-13. The explicit acceptance gate binds the milestone approval and fresh test outcomes independently of the coder pool.
