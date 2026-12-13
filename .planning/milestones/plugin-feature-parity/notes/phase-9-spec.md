@@ -92,3 +92,11 @@ Estimate 350–900 authored implementation lines, 350–800 tests plus independe
 ## 11. Approval instrument
 
 Spec and named cases, without an optional spec review. The implementation sweep located the inputs, stable entry points, explicit refusals and executable checks above. The trusted comparator protects inventory but phase 1 demonstrated it cannot reject a shared empty body. The phase 3 preview already supplies a disposable setup. Current cmd_tag validates files but has no paired behavior check. Keep the three callers aligned and compare negative artifacts and exit outcomes. The mandatory review uses one read-only Claude Code round at high effort. Record measured driver entry and completion, review, regression evidence, refactoring decision, limits and open questions before advancing.
+
+### Review repairs · phase-9-r1
+
+Reproduce F1–F7 in disposable candidates before accepting fixes. Cover actual installed command entry points with a concrete expected output or side effect and a real refusal. Exercise saved provider replacement and dual-enabled inspect. Include the reviewer’s no-op CLI mutations and route controls. Keep live launches and private setup out of tests.
+
+Bind the complete case definition, mode and result semantics to independent reviewed expectations. Check structured text, templates, executable file references including the launcher, required authority language and complete document bodies in both installations. Use explicit reviewed content locks or a comparably strong independent baseline for instruction-only assets. Explain how a legitimate change updates expectations. Preserve intentional differences and allow incidental mentions without mistaking them for an extra guard. Check actual observed signals against an independent expectation before accepting a summary. Make candidate runner or fixture changes reviewable and ensure an unchanged caller rejects a hollow result, incomplete runner or missing observations. Test workflow wiring for disabled and tolerated failures. Keep the three callers aligned.
+
+Retain the human review boundary for coupled policy edits and natural-language meaning. Do not require an additional paid review. Repeat the full selected groups and affected downstream checks.
