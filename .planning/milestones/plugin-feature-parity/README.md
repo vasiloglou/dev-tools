@@ -47,3 +47,4 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
 - [Phase 2](notes/phase-2-spec.md) began with [delegated approval](notes/phase-2-ruling.md). Establish mode selection before generating the shared catalog. Preserve the verified intermediate tree.
 - [Phase 2 record](003-phase-2.md) binds the original catalog migration and the paired entry guards. The subsequent routing phase runs under the [delegated phase 3 ruling](notes/phase-3-ruling.md).
 - [Phase 3 record](004-phase-3.md) covers both providers and all eight setup cells. The [phase 4 ruling](notes/phase-4-ruling.md) selects native progress with exact committed approvals and independent unit identities.
+- [Phase 4 record](005-phase-4.md) binds native unit progress. The [phase 5 ruling](notes/phase-5-ruling.md) covers optional milestone acceptance locks and separate human decisions for replacements.
