@@ -7,3 +7,5 @@
 - Keep the milestone helper loader separate from the cleanup tool environment and the roadmap facts command. It loads installed companions only when the native contract requires them. The two phase.state subsystems were reread. The final reference search grew from 126 to 127 paths with the new milestone_execution.py module.
 
 The staged name lead for components.rules concerns a distinct input schema. Keep native execution names restricted to its assignment grammar. The existing rules checker consumes the separate project rule files. The exact graph checks now require the loaded helpers and caller directions.
+
+The new decision_row match was the old wave supervisor re-lock lookup. The native reader now supplies one exact DEC matcher to both acceptance and execution. The exact path-prefix helper is reused. The audit question now names the supported rows directly and no longer depends on replacing a sentence.
