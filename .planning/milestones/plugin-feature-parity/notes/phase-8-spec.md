@@ -92,3 +92,9 @@ Spec and named cases, without an optional spec review. The implementation sweep 
 ### Preserve automatic upgrades from supported releases
 
 Five supported-release cases refused verification-selection.md from unmodified historical installations. Extend skills/commit-checks/references/upgrade-prior.json with missing exact released digests established from pinned Git objects. Verify the complete supported release selection and prior catalog integrity, including self-reference for earlier manifests. Preserve refusal for an altered old file. Avoid introducing permissive fallback or changes to historical objects. Regenerate both copies in this still-uncommitted delivery.
+
+### Review repairs · phase-8-r1
+
+Exercise full offline enable on switched installations including both legacy names from plugins-v0.1.53 with a supplied previous release. Resolve the old provider exactly as the existing checker does. For same-provider upgrades from plugins-v0.1.96 and plugins-v0.2.0, include the missing exact released hashes and exercise success without an external previous directory, plus refusal for a local edit. Use actionable recovery guidance for an unknown prior release. Keep the explicit previous-release requirement when crossing provider ownership.
+
+Exercise an interrupted apply followed by a changed delivery. Preserve the fail-closed forward-only recovery rule. Show how to retain and restore the exact original target outside the project, refuse wrong options or changed bytes without writing, and finish safely after restoration. Do not introduce a receipt bypass, deletion, implicit fallback or automatic rollback over user changes.

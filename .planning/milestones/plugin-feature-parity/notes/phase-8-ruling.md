@@ -11,3 +11,7 @@ Readiness SHA-256 `dde302ebaa9776d6a2ac8426d2111b17f7ae2701c524ae15e5085496d4a07
 ## 2026-12-13 · Delegated approval (auto=true)
 
 Under the same intake, scope, budget and instrument, approve the updated spec at SHA-256 `3c845a56db6dcc8796bf419dca3d6862e29211f100dcef3d2341eb6a7b107b49`. Approve the historical digest repair and repeat the full affected module gates.
+
+## 2026-12-13 · Delegated approval (auto=true)
+
+Under the same intake, scope, budget and instrument, approve the updated spec at SHA-256 `661387aa8941680de9e4d2f8e0a68ac1eb7fc5223f4e67145a6f6144354a195a`. Approve paired release compatibility fixes and documented exact-byte recovery. Retain the narrower authority of the original transfer.

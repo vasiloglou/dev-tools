@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "claude",
+    "-p",
+    "--model",
+    "claude-fable-5-2",
+    "--permission-mode",
+    "plan",
+    "--effort",
+    "high",
+    "--settings",
+    "{\"maxEffortLevel\":\"high\"}",
+    "--add-dir",
+    "{dir}",
+    "--",
+    "Read {dir}/BRIEF.md and follow it."
+  ],
+  "brief_sha256": "023761fbf9cdad434276a8a4443dcfe7b28960cfc6a0542b8024f703ef327a80",
+  "effort": "high",
+  "exit": 0,
+  "finished": "2026-12-13T12:16:44+00:00",
+  "model": "claude-fable-5-2",
+  "pid": 96787,
+  "review_sha256": "17d7efce1c081b413b686b000069d1a77db7ba0ade59eecd29054f98690c04d4",
+  "reviewer": "claude",
+  "started": "2026-12-13T12:05:44+00:00",
+  "state": "done",
+  "stdout": "review.md",
+  "timeout_minutes": 60
+}
