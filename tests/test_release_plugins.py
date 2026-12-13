@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -154,8 +155,34 @@ def release(repo: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def commit(repo: Path, message: str) -> None:
-    git(repo, "add", "-A")
+    # Both Git distributions on macOS intermittently fail to allocate a loose
+    # object during fixture setup. Only repeat this idempotent add, once.
+    try:
+        git(repo, "add", "-A")
+    except subprocess.CalledProcessError as exc:
+        diagnostic = "error: unable to create temporary file: Invalid argument"
+        if exc.returncode != 128 or diagnostic not in (exc.stderr or "").splitlines():
+            raise
+        git(repo, "add", "-A")
     git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", message)
+
+
+@pytest.mark.parametrize("problem", ["transient", "persistent", "other"])
+def test_parity_fixture_add(tmp_path, monkeypatch, problem):
+    stderr = "error: unable to create temporary file: Invalid argument"
+    if problem == "other":
+        stderr = "error: unable to create temporary file: Permission denied"
+    error = subprocess.CalledProcessError(128, ["git", "add", "-A"], stderr=stderr)
+    calls = Mock(side_effect=[error, error] if problem == "persistent" else [error, "", ""])
+    monkeypatch.setattr(sys.modules[__name__], "git", calls)
+    if problem == "transient":
+        commit(tmp_path, "fixture")
+        assert calls.call_count == 3 and "commit" in calls.call_args.args
+    else:
+        with pytest.raises(subprocess.CalledProcessError):
+            commit(tmp_path, "fixture")
+        assert calls.call_count == (2 if problem == "persistent" else 1)
+    assert all(call.args == (tmp_path, "add", "-A") for call in calls.call_args_list if "commit" not in call.args)
 
 
 def rebuild(root):
@@ -178,9 +205,31 @@ def break_route(root):
     commit(root, "Break just the unbound solo route")
 
 
+def review_append(repo, export, addition):
+    """Model review of one exact addition, independently of the candidate render."""
+    fixture, runner = repo / CELLS, repo / RUNNER
+    cases = json.loads(fixture.read_bytes())
+    approved = {}
+    for side in SIDES:
+        original = (ROOT / "plugins" / side / export).read_bytes()
+        approved[side] = hashlib.sha256(original + addition.encode()).hexdigest()
+    cases["documents"][export] = approved
+    old_cases = hashlib.sha256(fixture.read_bytes()).hexdigest()
+    old_runner = hashlib.sha256(runner.read_bytes()).hexdigest()
+    fixture.write_text(json.dumps(cases, indent=2) + "\n")
+    new_cases = hashlib.sha256(fixture.read_bytes()).hexdigest()
+    runner.write_text(runner.read_text().replace(old_cases, new_cases))
+    new_runner = hashlib.sha256(runner.read_bytes()).hexdigest()
+    for caller in ("devtools/release_plugins.py", "devtools/ci_local.sh"):
+        path = repo / caller
+        path.write_text(path.read_text().replace(old_cases, new_cases).replace(old_runner, new_runner))
+
+
 def change_a_skill(repo: Path) -> None:
     skill = repo / "skills/milestone/review-pr/SKILL.md"
-    skill.write_text(skill.read_text() + "\nOne more line.\n")
+    addition = "\nOne more line.\n"
+    skill.write_text(skill.read_text() + addition)
+    review_append(repo, "skills/review-pr/SKILL.md", addition)
     subprocess.run([sys.executable, str(repo / "devtools/build_plugins.py")], cwd=repo, check=True,
                    capture_output=True)
 
@@ -418,7 +467,8 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
             shutil.rmtree(root / "plugins")
             shutil.copytree(ROOT / "plugins", root / "plugins", ignore=shutil.ignore_patterns("__pycache__"))
             (root / CELLS).parent.mkdir(parents=True, exist_ok=True)
-            for name in (RUNNER, CELLS, INVENTORY, ".claude-plugin/marketplace.json"):
+            for name in (RUNNER, CELLS, INVENTORY, ".claude-plugin/marketplace.json", ".github/workflows/gates.yml"):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / name, root / name)
         (root / "devtools/PLUGIN_VERSION").write_text("0.2.1\n")
         for side in SIDES:
@@ -443,7 +493,8 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
         assert (output_state(root), git(root, "tag")) == before
 
 
-@pytest.mark.parametrize("fault", ["route", "missing", "empty", "incomplete", "missing-cases"])
+@pytest.mark.parametrize("fault", ["route", "missing", "empty", "incomplete", "missing-cases",
+                                    "hollow", "forged", "skipped", "fixture", "disabled", "tolerated"])
 def test_parity_behavior_before_tag(repo, fault):
     assert not git(repo, "remote")
     if fault == "route":
@@ -451,8 +502,10 @@ def test_parity_behavior_before_tag(repo, fault):
     else:
         if fault in ("missing", "missing-cases"):
             (repo / (RUNNER if fault == "missing" else CELLS)).unlink()
+        elif fault == "empty":
+            (repo / RUNNER).write_text("")
         else:
-            (repo / RUNNER).write_text("" if fault == "empty" else 'print("plugin parity: 8 solo")\n')
+            corrupt_behavior(repo, fault)
         commit(repo, "Remove required behavior evidence")
     # A local ignored replacement cannot supply a missing committed input.
     if fault in ("missing", "missing-cases"):
@@ -466,5 +519,41 @@ def test_parity_behavior_before_tag(repo, fault):
         assert done.returncode == 2 and "plugin parity" in done.stderr, done.stdout + done.stderr
         if fault == "route":
             assert "dvtm/phase/codex" in done.stderr and "single route disabled" in done.stderr
+        elif fault in ("disabled", "tolerated"):
+            assert "required PR step" in done.stderr
+        elif fault in ("fixture", "hollow", "forged"):
+            assert "unreviewed" in done.stderr
         assert "would tag" not in done.stdout and "tagged" not in done.stdout
         assert (output_state(repo), git(repo, "show-ref")) == before
+
+
+def corrupt_behavior(repo, fault):
+    """Change the candidate while leaving all consumers and counts alone."""
+    runner = repo / RUNNER
+    if fault == "hollow":
+        point = "def coders_tool(self, path):"
+        text = runner.read_text()
+        assert text.count(point) == 1
+        runner.write_text(text.replace(point, point + '\n        return ["hollow"], "hollow"'))
+        (repo / "skills/coders/scripts/coders_tool.py").write_text("raise SystemExit(0)\n")
+        rebuild(repo)
+    elif fault in ("disabled", "tolerated"):
+        workflow = repo / ".github/workflows/gates.yml"
+        line = "        run: bash devtools/ci_local.sh parity"
+        control = "if: ${{ false }}" if fault == "disabled" else "continue-on-error: true"
+        assert workflow.read_text().count(line) == 1
+        workflow.write_text(workflow.read_text().replace(line, "        " + control + "\n" + line))
+    elif fault == "fixture":
+        fixture = repo / CELLS
+        cases = json.loads(fixture.read_text())
+        cases["features"]["usage"]["positive"] = "Skipped until later"
+        fixture.write_text(json.dumps(cases, indent=2) + "\n")
+    else:
+        summary = "plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=" + "0" * 64
+        if fault == "skipped":
+            summary = summary.replace("0 skipped", "1 skipped")
+        elif fault == "incomplete":
+            summary = "plugin parity: 8 solo"
+        elif fault != "forged":
+            raise AssertionError(fault)
+        runner.write_text(f"print({summary!r})\n")

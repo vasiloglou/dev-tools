@@ -72,11 +72,17 @@
 bash devtools/ci_local.sh parity</pre>
   <p>The runner tests each installation alone with both workflows and both client
     configurations. With both plugins enabled it checks the two bindings and the
-    refusal when neither is chosen. It compares results and changed files.
+    refusal when neither is chosen. It inspects each saved route before and
+    after a provider transfer and checks that the former provider is refused.
     Identical packages can still contain a broken command.</p>
   <p>List the owning files and the success and refusal or absence cases in
     <a href="https://github.com/vasiloglou/dev-tools/blob/main/tests/fixtures/plugin-parity/cells.json">the case catalog</a>.
-    Exercise the installed behavior even when an existing command gains a new option.
+    Run the installed command and verify the output or changed files even
+    when an existing command gains a new option. Review the complete installed
+    text of changed instructions, templates and agents before updating their
+    digests. Follow the
+    <a href="https://github.com/vasiloglou/dev-tools/blob/main/CONTRIBUTING.md#reviewing-new-expectations">review procedure</a>
+    for new expected results and the runner and catalog checksums.
     The release preflight repeats the check on committed files before a dry run
     or a tag. Missing or skipped cases block release. Human review covers the
     meaning of instructions and the adequacy of the cases. Live clients require

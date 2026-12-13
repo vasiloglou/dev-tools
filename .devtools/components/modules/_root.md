@@ -125,63 +125,68 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `preview(provider, workflow, harness, *, both) -> int` | function | 44 | Check one read-only setup preview, optionally leaving two providers unbound. |
-| `require(condition, message)` | function | 110 | (no docstring) |
-| `digest(data)` | function | 115 | (no docstring) |
-| `matrix(dual)` | function | 119 | (no docstring) |
-| `catalog()` | function | 124 | Load the builder only for the full gate. Never use its render as a case list. |
-| `check_document(path, body, signal)` | function | 168 | (no docstring) |
-| `guidance(files, provider, owners)` | function | 185 | Read installed instructions, controls and links. Remove the required |
-| `environment(root)` | function | 234 | (no docstring) |
-| `install(root, provider)` | function | 240 | (no docstring) |
-| `invoke(cwd, *argv, code, env, stdin, reason)` | function | 245 | (no docstring) |
-| `project_at(root)` | function | 253 | (no docstring) |
-| `route_cell(cell, dual)` | function | 263 | One independent project per cell. Exercise both readers for unbound delivery. |
-| `exercise_route(project, plugins, provider, mode, client)` | function | 283 | (no docstring) |
-| `milestone_setup(project, plugin, client)` | function | 402 | Read a native plan gate, then request an unapproved unit in the same checkout. |
-| `observed(value, expected)` | function | 454 | (no docstring) |
-| `refused(reason, function, *args, error, **kwargs)` | function | 459 | (no docstring) |
-| `load(path, **shared)` | function | 468 | (no docstring) |
-| `command(path, *args, **kwargs)` | function | 472 | (no docstring) |
-| `Probes` | class | 476 | One isolated interpreter and Git fixture per installed provider. |
-| `Probes.dvt_python(self, path)` | method | 496 | (no docstring) |
-| `Probes.setup(self, path)` | method | 503 | (no docstring) |
-| `Probes.hook_setup(self, path)` | method | 514 | (no docstring) |
-| `Probes.prompt(self, path)` | method | 519 | (no docstring) |
-| `Probes.modes(self, reader)` | method | 526 | (no docstring) |
-| `Probes.coders_tool(self, path)` | method | 538 | (no docstring) |
-| `Probes.usage_accounting(self, path)` | method | 546 | (no docstring) |
-| `Probes.usage_capture(self, path)` | method | 554 | (no docstring) |
-| `Probes.check(self, path)` | method | 564 | (no docstring) |
-| `Probes.pre_commit(self, path)` | method | 574 | (no docstring) |
-| `Probes.worktree(self)` | method | 594 | (no docstring) |
-| `Probes.install(self, path)` | method | 599 | (no docstring) |
-| `Probes.python_contracts(self, path)` | method | 606 | (no docstring) |
-| `Probes.reach_adopt(self, path)` | method | 614 | (no docstring) |
-| `Probes.reach_upgrade(self, path)` | method | 625 | (no docstring) |
-| `Probes.reach_changes(self, path)` | method | 638 | (no docstring) |
-| `Probes.reach_evidence(self, path)` | method | 643 | (no docstring) |
-| `Probes.reach_gate(self, path)` | method | 648 | (no docstring) |
-| `Probes.reach_probe(self, path)` | method | 654 | (no docstring) |
-| `Probes.python_reach(self, path)` | method | 664 | (no docstring) |
-| `Probes.ontology_snapshot(self, path)` | method | 673 | (no docstring) |
-| `Probes.ontology_admission(self, path)` | method | 681 | (no docstring) |
-| `Probes.components_index(self, path)` | method | 688 | (no docstring) |
-| `Probes.rules_check(self, path)` | method | 693 | (no docstring) |
-| `Probes.handoff(self, path)` | method | 709 | (no docstring) |
-| `Probes.disk_cleanup(self, path)` | method | 725 | (no docstring) |
-| `Probes.phase_tool(self, path)` | method | 740 | (no docstring) |
-| `Probes.milestone_state(self, path)` | method | 749 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 755 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 765 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 771 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 781 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 797 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 818 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 830 | (no docstring) |
-| `worker()` | function | 841 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 862 | (no docstring) |
-| `check()` | function | 883 | (no docstring) |
-| `main()` | function | 914 | (no docstring) |
+| `require(condition, message)` | function | 114 | (no docstring) |
+| `digest(data)` | function | 119 | (no docstring) |
+| `matrix(dual)` | function | 123 | (no docstring) |
+| `required_pr_step(workflow)` | function | 128 | Accept only the reviewed PR job condition and whole unconditional step. |
+| `catalog()` | function | 145 | Load the builder only for the full gate. Never use its render as a case list. |
+| `check_document(path, body, signal)` | function | 196 | (no docstring) |
+| `document_digest(path, data)` | function | 210 | (no docstring) |
+| `guidance(files, provider, owners, documents)` | function | 219 | Check structure and references separately from reviewed content. |
+| `environment(root)` | function | 277 | (no docstring) |
+| `install(root, provider)` | function | 283 | (no docstring) |
+| `invoke(cwd, *argv, code, env, stdin, reason)` | function | 288 | (no docstring) |
+| `project_at(root)` | function | 296 | (no docstring) |
+| `route_cell(cell, dual)` | function | 306 | One independent project per cell. Exercise both readers for unbound delivery. |
+| `exercise_route(project, plugins, provider, mode, client)` | function | 326 | (no docstring) |
+| `milestone_setup(project, plugin, client)` | function | 481 | Read a native plan gate, then request an unapproved unit in the same checkout. |
+| `observed(value, expected)` | function | 533 | (no docstring) |
+| `refused(reason, function, *args, error, **kwargs)` | function | 538 | (no docstring) |
+| `load(path, **shared)` | function | 547 | (no docstring) |
+| `command(path, *args, **kwargs)` | function | 551 | (no docstring) |
+| `Probes` | class | 557 | One isolated interpreter and Git fixture per installed provider. |
+| `Probes.dvt_python(self, path)` | method | 577 | (no docstring) |
+| `Probes.setup(self, path)` | method | 584 | (no docstring) |
+| `Probes.hook_setup(self, path)` | method | 594 | (no docstring) |
+| `Probes.prompt(self, path)` | method | 599 | (no docstring) |
+| `Probes.save_route(self, mode)` | method | 610 | (no docstring) |
+| `Probes.modes(self, reader)` | method | 615 | (no docstring) |
+| `Probes.coders_tool(self, path)` | method | 625 | (no docstring) |
+| `Probes.usage_accounting(self, path)` | method | 633 | (no docstring) |
+| `Probes.usage_capture(self, path)` | method | 651 | (no docstring) |
+| `Probes.check(self, path)` | method | 672 | (no docstring) |
+| `Probes.pre_commit(self, path)` | method | 685 | (no docstring) |
+| `Probes.worktree(self)` | method | 705 | (no docstring) |
+| `Probes.install(self, path)` | method | 710 | (no docstring) |
+| `Probes.python_contracts(self, path)` | method | 728 | (no docstring) |
+| `Probes.reach_adopt(self, path)` | method | 742 | (no docstring) |
+| `Probes.reach_upgrade(self, path)` | method | 753 | (no docstring) |
+| `Probes.reach_changes(self, path)` | method | 769 | (no docstring) |
+| `Probes.reach_evidence(self, path)` | method | 779 | (no docstring) |
+| `Probes.reach_gate(self, path)` | method | 799 | (no docstring) |
+| `Probes.reach_probe(self, path)` | method | 809 | (no docstring) |
+| `Probes.python_reach(self, path)` | method | 819 | (no docstring) |
+| `Probes.ontology_snapshot(self, path)` | method | 828 | (no docstring) |
+| `Probes.ontology_admission(self, path)` | method | 850 | (no docstring) |
+| `Probes.components_index(self, path)` | method | 859 | (no docstring) |
+| `Probes.rules_check(self, path)` | method | 872 | (no docstring) |
+| `Probes.handoff(self, path)` | method | 890 | (no docstring) |
+| `Probes.disk_cleanup(self, path)` | method | 906 | (no docstring) |
+| `Probes.phase_tool(self, path)` | method | 925 | (no docstring) |
+| `Probes.milestone_state(self, path)` | method | 941 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 947 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 963 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 976 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 986 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 1002 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 1023 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 1035 | (no docstring) |
+| `probe_requests(cases)` | function | 1046 | (no docstring) |
+| `worker()` | function | 1051 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 1080 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 1101 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 1137 | (no docstring) |
+| `main()` | function | 1175 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
@@ -201,11 +206,11 @@ Release the Claude Code plugins in plugins/ (dvtp, dvtm).
 | `materialize(preview, exports) -> None` | function | 170 | (no docstring) |
 | `check_exports(checker, base, exports) -> None` | function | 180 | Run the Git blob in isolation on a disposable copy of the proposed package data. |
 | `check_behavior(head) -> None` | function | 192 | Exercise only committed files, without checkout filters, ignored replacements or release credentials. |
-| `release_build(tags, release) -> dict[Path, bytes]` | function | 219 | Validate the render before changing the version, generated files or refs. |
-| `cmd_bump(args) -> int` | function | 233 | (no docstring) |
-| `notes(previous, version) -> str` | function | 245 | The commits since the last release that touched what the plugins are built from. The first |
-| `cmd_tag(args) -> int` | function | 254 | (no docstring) |
-| `main(argv) -> int` | function | 299 | (no docstring) |
+| `release_build(tags, release) -> dict[Path, bytes]` | function | 226 | Validate the render before changing the version, generated files or refs. |
+| `cmd_bump(args) -> int` | function | 240 | (no docstring) |
+| `notes(previous, version) -> str` | function | 252 | The commits since the last release that touched what the plugins are built from. The first |
+| `cmd_tag(args) -> int` | function | 261 | (no docstring) |
+| `main(argv) -> int` | function | 306 | (no docstring) |
 
 ## devtools.sync — `devtools/sync.py`
 Components: sync.copies

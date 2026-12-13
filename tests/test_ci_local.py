@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shlex
 import shutil
 import subprocess
@@ -169,14 +170,14 @@ def test_parity_bootstrap_history(tmp_path, case):
         assert (READER if case == "deletion" else "process-milestone-phase") in done.stderr
 
 
-@pytest.mark.parametrize("fault", ["healthy", "route", "empty", "missing"])
+@pytest.mark.parametrize("fault", ["healthy", "route", "empty", "missing", "hollow",
+                                  "forged", "incomplete", "skipped", "fixture", "disabled", "tolerated"])
 def test_parity_behavior_callers(repo, fault):
     """Run the actual PR step and the command in the local clone's gate list."""
     from test_plugin_parity import check_summary
-    from test_release_plugins import RUNNER, break_route
+    from test_release_plugins import RUNNER, break_route, corrupt_behavior
 
-    phase = WORKFLOW.split("\n  phase:\n")[1].split("\n  gates:\n")[0]
-    pr, = re.findall(r"^        run: (bash devtools/ci_local.sh parity)$", phase, re.M)
+    pr = parity_step(WORKFLOW)
     body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
     local = body.split("\npython3 plugins/dvtm/skills/components/scripts/components_index.py", 1)[0]
     assert local.splitlines() == ["set -e", "python3 devtools/build_plugins.py --check", pr]
@@ -187,8 +188,10 @@ def test_parity_behavior_callers(repo, fault):
         path = repo / RUNNER
         if fault == "empty":
             path.write_text("")
-        else:
+        elif fault == "missing":
             path.unlink()
+        else:
+            corrupt_behavior(repo, fault)
         commit(repo, "Break runner")
     env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])
     before = output_state(repo), git(repo, "show-ref")
@@ -200,4 +203,25 @@ def test_parity_behavior_callers(repo, fault):
             assert done.returncode == 1 and "plugin parity" in done.stderr, done.stderr
             if fault == "route":
                 assert "dvtm/phase/codex" in done.stderr and "single route disabled" in done.stderr
+            elif fault in ("disabled", "tolerated"):
+                assert "required PR step" in done.stderr
+            elif fault in ("fixture", "hollow", "forged"):
+                assert "unreviewed" in done.stderr
         assert (output_state(repo), git(repo, "show-ref")) == before
+
+
+def parity_step(workflow):
+    runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
+    return runner["required_pr_step"](workflow)
+
+
+@pytest.mark.parametrize("extra", ["continue-on-error: true", "if: ${{ false }}"])
+def test_parity_wiring(extra):
+    assert "tests/test_ci_local.py -q -k parity_wiring" in WORKFLOW
+    assert parity_step(WORKFLOW) == "bash devtools/ci_local.sh parity"
+    run = "        run: bash devtools/ci_local.sh parity"
+    for replacement in (f"        {extra}\n{run}", f"{run}\n        {extra}"):
+        with pytest.raises(ValueError, match="required PR step"):
+            parity_step(WORKFLOW.replace(run, replacement))
+    with pytest.raises(ValueError, match="required PR job"):
+        parity_step(WORKFLOW.replace("  phase:\n", f"  phase:\n    {extra}\n"))

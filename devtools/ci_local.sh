@@ -31,6 +31,21 @@ uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 if [ "$#" -eq 1 ] && [ "$1" = parity ]; then
+  # Verify the reviewed program and selection before accepting any report.
+  # Keep these independent of the copies in release_plugins.py.
+  python3 -I -S -B - <<'PY' || exit 1
+from hashlib import sha256
+from pathlib import Path
+import sys
+
+for name, expected in {
+    "devtools/plugin_parity.py": "c1984aec36dde5bcc95980078cf65b3fb5e90d3e50b7ff8b611a32958b9a01a9",
+    "tests/fixtures/plugin-parity/cells.json": "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762",
+}.items():
+    path = Path(name)
+    if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+        sys.exit(f"plugin parity: missing or unreviewed {name}")
+PY
   expected='^plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
     echo "plugin parity failed or returned incomplete evidence" >&2

@@ -192,7 +192,11 @@ def check_exports(checker: bytes, base: str, exports: dict[str, tuple[bytes, int
 def check_behavior(head: str) -> None:
     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
     runner = "devtools/plugin_parity.py"
-    inputs = [runner, "tests/fixtures/plugin-parity/cells.json", "devtools/build_plugins.py",
+    reviewed = {
+        runner: "c1984aec36dde5bcc95980078cf65b3fb5e90d3e50b7ff8b611a32958b9a01a9",
+        "tests/fixtures/plugin-parity/cells.json": "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762",
+    }
+    inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
     packages, inventory = build_plugins.git_packages(ROOT, head)
     if not inventory:
@@ -203,7 +207,10 @@ def check_behavior(head: str) -> None:
     for name in inputs:
         if not git("ls-tree", head, "--", name).startswith("100644 blob "):
             raise Stop(f"plugin parity: missing committed regular file {name}")
-        exports[name] = (build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{head}:{name}"), 0o644)
+        data = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{head}:{name}")
+        if name in reviewed and hashlib.sha256(data).hexdigest() != reviewed[name]:
+            raise Stop(f"plugin parity: unreviewed committed {name}")
+        exports[name] = (data, 0o644)
     with tempfile.TemporaryDirectory() as folder:
         materialize(Path(folder), exports)
         env = dict(HOME=folder, PATH=os.environ.get("PATH", os.defpath), GIT_CONFIG_NOSYSTEM="1")

@@ -92,6 +92,8 @@ jobs:
         run: uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_toolchain.py -q -k shipped_entry_inventory
       - name: Check generated plugins
         run: python3 devtools/build_plugins.py --check
+      - name: Require the installed behavior check on pull requests
+        run: uv run --offline --no-project --python 3.11 --with pytest python -m pytest tests/test_ci_local.py -q -k parity_wiring
       - name: Exercise both installed plugins offline
         run: bash devtools/ci_local.sh parity
       - name: Check the component index

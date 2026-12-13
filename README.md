@@ -397,9 +397,12 @@ selected milestone acceptance suite, `pytest --milestone NAME/phase-N`.
 In a dev-tools checkout with Git and Python 3.11 or newer, run
 `bash devtools/ci_local.sh parity`. It exercises each generated installation
 alone with the roadmap and milestone workflows under both client configurations.
-It also checks both providers enabled with each possible binding and with none.
-The PR check and release preflight require all cases. The result applies to
-the tested tree. Check the installed version before using a new entry and
+With both providers enabled it checks unbound refusal and inspects saved
+routes before and after replacing each provider. The PR and release checks
+require the reviewed runner, catalog, instruction content and observed results.
+See [how to review a changed expectation](CONTRIBUTING.md#reviewing-new-expectations).
+The result applies to the tested tree. Check the installed version before
+using a new entry and
 [upgrade existing routes](https://vasiloglou.github.io/dev-tools/adopt.html#provider-upgrade)
 without changing the saved workflow. Live client behavior and changes to the
 meaning of instructions need separate verification.

@@ -87,6 +87,10 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
+WORKFLOW = ".github/workflows/gates.yml"
+# The independent case review includes owner assignments, both controls,
+# applicability, static content and the observed answers for every probe.
+CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -121,14 +125,34 @@ def matrix(dual):
     return [f"{provider}/{mode}/{client}" for mode in ENTRIES for client in CLIENTS for provider in providers]
 
 
+def required_pr_step(workflow):
+    """Accept only the reviewed PR job condition and whole unconditional step."""
+    require("on:\n  pull_request:\n  workflow_dispatch:" in workflow, "missing pull request trigger")
+    _, phase = workflow.split("\n  phase:\n")
+    phase, _ = phase.split("\n  gates:\n")
+    job, steps = phase.split("    steps:\n")
+    condition = "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'"
+    require([s for s in job.splitlines() if s.startswith("    if:")] == [condition]
+            and "continue-on-error:" not in job, "required PR job disabled or allowed to fail")
+    command = "bash devtools/ci_local.sh parity"
+    blocks = steps.removeprefix("      - ").split("\n      - ")
+    selected = [block.splitlines() for block in blocks if command in block]
+    require(selected == [["name: Exercise both installed plugins offline", "        run: " + command]],
+            "required PR step must run unconditionally and fail the PR")
+    return command
+
+
 def catalog():
     """Load the builder only for the full gate. Never use its render as a case list."""
     spec = importlib.util.spec_from_file_location("build_plugins", ROOT / "devtools/build_plugins.py")
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
     try:
-        cases = builder.json_object((ROOT / CASES).read_bytes())
-        require(cases.keys() == {"solo", "dual", "features"}, "unexpected selection")
+        required_pr_step((ROOT / WORKFLOW).read_text())
+        raw = (ROOT / CASES).read_bytes()
+        require(digest(raw) == CASE_SHA256, "unreviewed case catalog")
+        cases = builder.json_object(raw)
+        require(cases.keys() == {"solo", "dual", "features", "documents", "observations"}, "unexpected selection")
         for lane in ("solo", "dual"):
             require(sorted(cases[lane]) == sorted(matrix(lane == "dual")), f"incomplete {lane} matrix")
         for mode, groups in MODES.items():
@@ -144,6 +168,10 @@ def catalog():
             for path, signal in feature["owners"].items():
                 require(path not in owners and isinstance(signal, str) and signal.strip(), f"invalid owner {path}")
                 owners[path] = signal
+        documents = {p for p, label in owners.items() if not label.startswith("@") and label != "sha256"}
+        probes = {label[1:] for label in owners.values() if label.startswith("@")}
+        require(documents == cases["documents"].keys(), "incomplete document controls")
+        require(probes == cases["observations"].keys(), "incomplete observation controls")
         baseline = "".join(f"{p}\n" for p in sorted(owners.keys() - ADDITIONS))
         require(ADDITIONS <= owners.keys() and digest(baseline.encode()) == UNION, "missing or unreviewed export")
         inv = builder.read_inventory(ROOT / builder.INVENTORY)
@@ -156,19 +184,16 @@ def catalog():
     errors.extend(builder.metadata_errors(packages, builder.MARKETPLACE.read_bytes(), builder.version(), rendered=False))
     require(not errors, "\n".join(errors))
     for provider in PROVIDERS:
-        guidance(packages[provider], provider, owners)
+        guidance(packages[provider], provider, owners, cases["documents"])
     inputs = {side: {p: (file.git_mode, digest(file.data)) for p, file in package.items()}
               for side, package in packages.items()}
-    for path in (Path(__file__), Path(builder.__file__), ROOT / CASES, ROOT / builder.INVENTORY,
+    for path in (Path(__file__), Path(builder.__file__), ROOT / CASES, ROOT / WORKFLOW, ROOT / builder.INVENTORY,
                  builder.MARKETPLACE, builder.VERSION_FILE):
         inputs[path.name] = digest(path.read_bytes())
     return cases, owners, inputs
 
 
 def check_document(path, body, signal):
-    if signal == "sha256":
-        require(re.fullmatch("[0-9a-f]{64}", body.strip()), f"{path}: missing digest")
-        return
     require(signal in body, f"{path}: missing {signal}")
     if path.endswith(".json"):
         doc = json.loads(body)
@@ -182,10 +207,19 @@ def check_document(path, body, signal):
         require(len(body.splitlines()) > 3, f"{path}: incomplete instructions")
 
 
-def guidance(files, provider, owners):
-    """Read installed instructions, controls and links. Remove the required
-    signal in memory for an absence control, never changing an installation."""
+def document_digest(path, data):
+    if path == ".claude-plugin/plugin.json":
+        # The metadata check independently requires the exact release version.
+        fields = json.loads(data)
+        del fields["version"]
+        data = json.dumps(fields, sort_keys=True).encode()
+    return digest(data)
+
+
+def guidance(files, provider, owners, documents):
+    """Check structure and references separately from reviewed content."""
     roles = set()
+    skills = {Path(p).parent.name for p in files if p.endswith("/SKILL.md")}
     for path, signal in owners.items():
         data = files[path].data
         require(data.strip(), f"{provider}/{path}: empty payload")
@@ -196,14 +230,12 @@ def guidance(files, provider, owners):
             continue
         signal = signal.replace("{legacy}", str(provider == "dvtm").lower())
         body = data.decode()
-        check_document(path, body, signal)
         if signal == "sha256":
-            require(body.strip() == digest(files["skills/process-phase/scripts/phase_tool.py"].data),
+            require(body == digest(files["skills/process-phase/scripts/phase_tool.py"].data),
                     f"{path}: stale phase tool digest")
-        # Exercise the same reader with a required field or instruction withheld.
-        stripped = "" if signal == "sha256" else body.replace(signal, "")
-        refused("missing", check_document, path, stripped, signal)
+            continue
         if not path.endswith(".md"):
+            check_document(path, body, signal)
             continue
         require("{{devtools:" not in body, f"{path}: unresolved template")
         if path.startswith("agents/"):
@@ -218,22 +250,33 @@ def guidance(files, provider, owners):
                          "resolve", "--project", ".", "--harness", "HARNESS"]
                 if name != "process-phase":
                     guard.extend(["--requested", "phase" if name == ENTRIES["phase"] else "milestone"])
-                lines = [line for line in body.splitlines() if "setup.py" in line and " resolve " in line]
-                require(len(lines) == 1 and shlex.split(lines[0]) == guard
+                commands = [shlex.split(line) for line in body.splitlines()
+                            if line.lstrip().lstrip("\"'").startswith(guard[0]) and ROUTER in line]
+                require([args for args in commands if args[1:3] == guard[1:3]] == [guard]
                         and "verbatim" in body and "stop without writing" in body, f"{path}: missing workflow guard")
                 if name == "process-phase":
                     original = "phase" if provider == "dvtp" else "milestone"
                     require(f"Only if the result is `{original}`" in body, f"{path}: wrong alias mode")
-        for target in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+\.(?:md|py|json))\b", body):
-            require(target in files, f"{path}: missing target {target}")
-        roles.update(re.findall(r"`(dvt[pm]):(phase-[\w-]+)`", body))
+        for target in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./+-]+)", body):
+            target = target.removesuffix(".").rstrip("/")
+            require(target in files or any(p.startswith(target + "/") for p in files),
+                    f"{path}: missing target {target}")
+        for namespace, role in re.findall(r"`(dvt[pm]):(phase-[\w-]+)`", body):
+            if role not in skills:
+                roles.add((namespace, role))
+        check_document(path, body, signal)
     require(roles == {(provider, Path(p).stem) for p in files if p.startswith("agents/")},
             f"{provider}: unresolved agent references")
+    for path, expected in documents.items():
+        if isinstance(expected, dict):
+            require(expected.keys() == set(PROVIDERS), f"missing identity control for {path}")
+            expected = expected[provider]
+        require(document_digest(path, files[path].data) == expected, f"{provider}/{path}: unreviewed content")
 
 
 def environment(root):
     return dict(HOME=str(root), PATH=str(root / "bin") + os.pathsep + os.defpath, DVT_PYTHON=sys.executable,
-                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_OPTIONAL_LOCKS="0",
                 PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", LC_ALL="C")
 
 
@@ -283,12 +326,14 @@ def route_cell(cell, dual):
 def exercise_route(project, plugins, provider, mode, client):
     root = project.parent
     events = []
+
     def call(owner, action, *args, reason="", writes=False):
         plugin = plugins[owner]
         env = environment(root)
         if client == "claude":
             env["CLAUDE_PLUGIN_ROOT"] = str(plugin)
-        before = _snapshot(root)
+        if not writes:
+            before = _snapshot(root)
         code = 1 if reason else 0
         launcher = plugin / "bin/dvt-python" if action == "resolve" else sys.executable
         out, err = invoke(project, launcher, "-I", "-S", "-B", plugin / ROUTER,
@@ -348,21 +393,50 @@ def exercise_route(project, plugins, provider, mode, client):
     require(call(provider, "resolve", *selector, "--requested", mode).strip() == mode, "wrong canonical workflow")
     other = "milestone" if mode == "phase" else "phase"
     call(provider, "resolve", *selector, "--requested", other, reason=f"conflicts with the existing {mode} workflow")
+
+    def inspect(owner):
+        if mode == "milestone":
+            call(owner, "inspect", *selector, "--phase", "1", reason="roadmap routing is not enabled")
+            return
+        reply = json.loads(call(owner, "inspect", *selector, "--phase", "1"))
+        skill = f"{owner}:{ENTRIES[mode]}"
+        observed(reply, dict(phase="01", skill=skill, next_step="discuss",
+                             continuation=f"Owner invokes {skill} explicitly"))
+
+    if mode == "phase":
+        templates = plugin / "skills/process-phase/templates/planning"
+        (project / ".planning").mkdir()
+        for name in ("STATE.md", "ROADMAP.md"):
+            text = (templates / name).read_text().replace("{{BASE}}", "main")
+            (project / ".planning" / name).write_text(text)
+    inspect(provider)
     if len(plugins) == 2:
         foreign, = plugins.keys() - {provider}
         call(foreign, "resolve", *selector, reason=f"wrong provider {foreign}; use the selected provider {provider}")
+        transfer = ["--workflow", mode, locator, plugins[foreign], "--replace-provider", client, provider, foreign]
+        diff = call(foreign, "preview", *transfer)
+        replacement = f"{foreign}:{ENTRIES[mode]}"
+        require(any(line.startswith(f"+- {client}:") and replacement in line for line in diff.splitlines()),
+                "missing provider replacement preview")
+        before = _snapshot(root)
+        updates = call(foreign, "apply", *transfer, writes=True)
+        replaced = _snapshot(root)
+        allowed = {"AGENTS.md", CONFIG, RECEIPT}
+        reported = {line.removeprefix("update ") for line in updates.splitlines() if line.startswith("update ")}
+        actual = {p for p in before.keys() | replaced.keys() if before.get(p) != replaced.get(p)}
+        require(reported == allowed and actual == {project.relative_to(root) / name for name in allowed}
+                and all(before[p][0] == replaced[p][0] for p in actual), "unexpected replacement effects")
+        transferred = dict(config, providers={client: foreign})
+        observed(json.loads((project / CONFIG).read_bytes()), transferred)
+        observed(json.loads((project / RECEIPT).read_bytes()),
+                 dict(version=1, current=dict(receipt, config=transferred)))
+        observed((project / "AGENTS.md").read_text(), guide.replace(f"{provider}:", f"{foreign}:"))
+        call(foreign, "apply", *transfer, reason=f"expected {provider}, but the saved provider is {foreign}")
+        observed(call(foreign, "resolve", *selector).strip(), mode)
+        call(provider, "resolve", *selector, reason=f"wrong provider {provider}; use the selected provider {foreign}")
+        inspect(foreign)
     else:
-        if mode == "phase":
-            templates = plugin / "skills/process-phase/templates/planning"
-            (project / ".planning").mkdir()
-            for name in ("STATE.md", "ROADMAP.md"):
-                text = (templates / name).read_text().replace("{{BASE}}", "main")
-                (project / ".planning" / name).write_text(text)
-            reply = json.loads(call(provider, "inspect", *selector, "--phase", "1"))
-            require(reply["phase"] == "01" and reply["skill"] == entry and reply["next_step"]
-                    and entry in reply["continuation"] and "explicitly" in reply["continuation"], "incorrect intake")
-        else:
-            call(provider, "inspect", *selector, "--phase", "1", reason="roadmap routing is not enabled")
+        if mode == "milestone":
             events.append(milestone_setup(project, plugin, client))
         event = dict(cwd=str(project), hook_event_name="UserPromptSubmit", prompt="status")
         before = _snapshot(root)
@@ -371,8 +445,10 @@ def exercise_route(project, plugins, provider, mode, client):
                               stdin=json.dumps(event), env=environment(root))
             if selected == client:
                 context = json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
-                require(context.pop("worktree") == digest(os.fsencode(project))[:16]
-                        and context["workflow"] == mode, "wrong context")
+                observed(context.pop("worktree"), digest(os.fsencode(project))[:16])
+                observed(context, dict(source="dev-tools/workflow-routing", workflow=mode,
+                                       phase="01" if mode == "phase" else "unknown",
+                                       gate="not_started" if mode == "phase" else "unknown"))
                 events.append(context)
             else:
                 require(not out and not err, "disabled client received context")
@@ -380,13 +456,16 @@ def exercise_route(project, plugins, provider, mode, client):
 
     # Keep file modes and line endings. Only the namespace and temporary root vary.
     def normalize(text):
-        text = text.replace(str(root), "ROOT").replace(f"{provider}:", "SELECTED:")
-        text = text.replace(f'"{client}": "{provider}"', f'"{client}": "SELECTED"')
-        text = text.replace(f"plugin {provider} ", "plugin SELECTED ")
+        text = text.replace(str(root), "ROOT")
+        for owner in plugins:
+            label = "SELECTED" if owner == provider else "OTHER"
+            text = text.replace(f"{owner}:", f"{label}:")
+            text = re.sub(rf'("{client}"\s*:\s*"){owner}"', rf'\g<1>{label}"', text)
+            for prefix in ("plugin ", "wrong provider ", "selected provider ", "expected ", "saved provider is "):
+                text = text.replace(prefix + owner, prefix + label)
         if len(plugins) == 1:
             return text.replace(provider + "@dvt", "SELECTED@dvt")
-        return text.replace(f"wrong provider {foreign}", "wrong provider OTHER").replace(
-            f"selected provider {provider}", "selected provider SELECTED")
+        return text
 
     normalized = [[normalize(v) if isinstance(v, str) else v for v in event]
                   if isinstance(event, tuple) else event for event in events]
@@ -470,7 +549,9 @@ def load(path, **shared):
 
 
 def command(path, *args, **kwargs):
-    return invoke(Path.cwd(), sys.executable, "-I", "-S", "-B", path, *args, **kwargs)
+    # Direct script invocation includes its installed siblings (e.g. check.py).
+    # No project imports, site packages or Python environment overrides.
+    return invoke(Path.cwd(), sys.executable, "-E", "-s", "-S", "-B", path, *args, **kwargs)
 
 
 class Probes:
@@ -487,7 +568,7 @@ class Probes:
         self.source = self.root / "src/sample.py"
         self.source.parent.mkdir()
         self.source.write_text("def twice(n):\n    return 2 * n\n")
-        invoke(self.root, "git", "add", "src/sample.py")
+        invoke(self.root, "git", "add", "src/sample.py", ".devtools/project.md")
         invoke(self.root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
                "commit", "-qm", "Initial source")
         for name in ("components", "commit-checks", "coders"):
@@ -501,15 +582,14 @@ class Probes:
         return observed(out, "one argument\n"), err
 
     def setup(self, path):
-        resolve = load(path)["resolve_workflow"]
-        default = resolve(self.root, plugin=self.plugin)
+        args = ["--project", ".", "--harness", "codex"]
+        default = command(path, "resolve", *args)[0].strip()
         expected = "phase" if self.plugin.name == "dvtp" else "milestone"
         observed(default, expected)
         other = "milestone" if default == "phase" else "phase"
-        explicit = resolve(self.root, plugin=self.plugin, requested=other)
-        observed(explicit, other)
-        return sorted([default, explicit]), refused("unknown workflow harness", resolve, self.root,
-                                                   plugin=self.plugin, harness="unknown")
+        explicit = command(path, "resolve", *args, "--requested", other)[0].strip()
+        _, err = command(path, "inspect", *args, "--phase", "1", code=1, reason="roadmap routing is not enabled")
+        return sorted([default, observed(explicit, other)]), err.strip()
 
     def hook_setup(self, path):
         doc = load(path)["document"]
@@ -521,18 +601,25 @@ class Probes:
         event = {"cwd": str(self.root), "tool_input": {"file_path": "src/sample.py"}}
         result = targets(self.root, event, "claude")
         event["tool_input"]["file_path"] = "../sample.py"
-        return observed([str(p) for p in result], ["src/sample.py"]), refused("outside", targets, self.root, event, "claude")
+        refused("outside", targets, self.root, event, "claude")
+        # The applied companion is called with positive events in the solo cells.
+        _, err = command(path, "claude", "--guard", "0" * 64, stdin=json.dumps(event),
+                         code=1, reason="could not verify its inputs")
+        return [str(p) for p in result], err.strip()
+
+    def save_route(self, mode):
+        config = dict(version=1, workflow=mode, providers={"codex": self.plugin.name},
+                      delivery={"codex": "plugin", "claude": "disabled"})
+        (self.root / CONFIG).write_text(json.dumps(config))
 
     def modes(self, reader):
-        config = self.root / CONFIG
         results = []
         for mode in ENTRIES:
-            config.write_text(json.dumps(dict(version=1, workflow=mode, providers={"codex": self.plugin.name},
-                                              delivery={"codex": "plugin", "claude": "disabled"})))
+            self.save_route(mode)
             before = _snapshot(self.root)
             results.append(reader())
             require(_snapshot(self.root) == before, "mode reader changed the project")
-        config.unlink()
+        (self.root / CONFIG).unlink()
         return observed(results, [True, False])
 
     def coders_tool(self, path):
@@ -549,25 +636,49 @@ class Probes:
         args = [dict(response_id="example", usage=usage), dict(cli_version="1.0.0", model_provider="openai"), {}]
         values = parse(*args)[-1]
         usage["cached_input_tokens"] = 12
-        return observed(values, (8, 3, None, 7, 2)), refused("invalid inclusive usage", parse, *args)
+        refused("invalid inclusive usage", parse, *args)
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as folder:
+            snapshot = Path(folder) / "snapshot.json"
+            out, _ = command(path, "import", "--start", "2026-01-01", "--end", "2026-01-02",
+                             "--snapshot", snapshot, "--codex-root", folder)
+            observed(json.loads(snapshot.read_bytes())["observations"], [])
+            before = _snapshot(Path(folder))
+            _, err = command(path, "report", "--snapshot", snapshot, "--sha256", "0" * 64,
+                             code=1, reason="invalid private snapshot or digest")
+            require(_snapshot(Path(folder)) == before, "digest refusal changed snapshot")
+            return [values, json.loads(out)["coverage"]["observations"]], err.strip()
 
     def usage_capture(self, path):
-        coverage = load(path)["driver_coverage"]
+        # Read synthetic completed coverage only. Never arm capture or invoke a hook.
+        key = digest(os.fsencode(self.root))
+        binding = dict(project=digest(os.fsencode(self.root / ".git")), milestone="fixture",
+                       phase="phase-1", role="implementation", activation="fixture")
         tokens = dict(fresh_input=12, cache_read=4, cache_write=0, output=5, reasoning_output=2)
         row = dict(role="implementation", tokens=tokens)
-        sample = dict(id="fixture", status="complete", observations=[row, dict(row, role="review")])
-        actual = coverage(sample)
-        observed(actual["tokens"]["fresh_input"]["known"], 12)
-        sample["observations"].pop(0)
-        return observed(actual["observations"], 1), observed(coverage(sample)["observations"], 0)
+        sample = dict(binding, id="fixture", status="completed", worktree=key, harness="codex",
+                      session=digest(b"codex:fixture"), observations=[row, dict(row, role="review")])
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as folder:
+            journal = Path(folder) / "synthetic.json"
+            journal.write_text(json.dumps(dict(version=1, worktrees={key: binding}, runs=[sample])))
+            journal.chmod(0o600)
+            args = ["check", "--runs", "--journal", journal, "--milestone", "fixture",
+                    "--harness", "codex", "--session", "fixture", "--phase"]
+            before = _snapshot(Path(folder))
+            actual, = json.loads(command(path, *args, "phase-1")[0])
+            _, err = command(path, *args, "phase-2", code=1, reason="arm the implementation worktree")
+            require(_snapshot(Path(folder)) == before, "check changed synthetic journal")
+            return [actual["observations"], actual["tokens"]["fresh_input"]["known"]], err.strip()
 
     def check(self, path):
         tool = load(path)
         active = self.modes(lambda: tool["locations"](self.root)[0][tool["PHASE"]] is not None)
+        args = ["--doctor-gnd", "--passive"]
+        info = json.loads(command(path, *args)[0])
         bad = self.settings / "commit-checks.settings.json"
         bad.write_text('{"project_rules":0}')
         try:
-            return active, refused("project_rules must be true or false", tool["requirements"], self.root)
+            _, err = command(path, *args, code=2, reason="project_rules must be true or false")
+            return [active, info], err.strip()
         finally:
             bad.unlink()
 
@@ -600,8 +711,19 @@ class Probes:
         sources = load(path)["delivery_sources"]
         key = Path("plugin") / ROUTER
         origin = path.parents[1]
-        return (observed(sources(origin, "plugin")[key] == self.plugin / ROUTER, True),
-                observed(key in sources(origin, "sync"), False))
+        observed(sources(origin, "plugin")[key] == self.plugin / ROUTER, True)
+        observed(key in sources(origin, "sync"), False)
+        # Diagnose a configured destination without installing or enabling hooks.
+        config = self.root / ".devtools.toml"
+        entry = '[[sync]]\nsource="skills/commit-checks"\ndest="{}"\n'
+        args = ["--doctor", "--passive"]
+        config.write_text(entry.format("checks"))
+        row, = json.loads(command(path, *args)[0])
+        require(str(path) in row["fix"], "doctor missed installed remedy")
+        config.write_text(entry.format(".."))
+        _, err = command(path, *args, code=2, reason="inside the project")
+        config.unlink()
+        return [row["name"], row["ok"], row["detail"]], err.strip()
 
     def python_contracts(self, path):
         parse = load(path)["policy"]
@@ -609,7 +731,13 @@ class Probes:
                     watch=["src/sample.py"], inputs=["tests/test_sample.py"], required=True)
         accepted = parse(json.dumps(dict(version=1, contracts=[case])))[0]
         bad = json.dumps(dict(version=1, contracts=[case, case]))
-        return observed(accepted, {"sample": case}), refused("duplicate ID", parse, bad)
+        observed(accepted, {"sample": case})
+        refused("duplicate ID", parse, bad)
+        args = ["compare", "--inspect", "--target"]
+        report = json.loads(command(path, *args, "HEAD")[0])
+        missing = json.loads(command(path, *args, "absent", code=2)[0])
+        require("git rev-parse" in missing["reason"], "wrong missing revision refusal")
+        return [report["status"], report["executed"]], missing["status"]
 
     def reach_adopt(self, path):
         preference = load(path)["preference"]
@@ -629,27 +757,54 @@ class Probes:
         config.write_text(entry)
         mapping = parse(self.root)[1]
         config.write_text(entry * 2)
-        try:
-            reason = refused("ambiguous mapping", parse, self.root)
-            return observed(mapping, {"skills/commit-checks": "custom checks"}), reason.replace(str(self.root), "ROOT")
-        finally:
-            config.unlink()
+        refused("ambiguous mapping", parse, self.root)
+        observed(mapping, {"skills/commit-checks": "custom checks"})
+        config.unlink()
+        head = invoke(self.root, "git", "rev-parse", "HEAD")[0].strip()
+        report = json.loads(command(path, "inspect", "--target", head)[0])
+        require(report["target"] == report["base"] == report["head"] == head, "wrong upgrade target")
+        _, err = command(path, "inspect", code=2, reason="supply --target")
+        return [report["state"], report["next_actions"]], err.strip()
 
     def reach_changes(self, path):
         scope = load(path)["scope"]
         threshold, selected = scope(dict(include=["src"], exclude=["**/vendor"], threshold=4))
-        return observed([threshold, selected("src/sample.py")], [4, True]), observed(selected("src/vendor/a.py"), False)
+        observed([threshold, selected("src/sample.py"), selected("src/vendor/a.py")], [4, True, False])
+        # The policy-only subtree lacks the committed module and its definition.
+        tree = invoke(self.root, "git", "rev-parse", "HEAD:.devtools")[0].strip()
+        rows = json.loads(command(path, "HEAD", tree)[0])
+        _, err = command(path, "HEAD", tree, "--policy", '{"threshold":0}', code=2, reason="positive integer")
+        return [[r["kind"], r["path"], r["name"]] for r in rows], err.strip()
 
     def reach_evidence(self, path):
         module = load(path)["module_name"]
-        return (observed(module("src/pkg/__init__.py", ["src"]), "pkg"),
-                refused("exactly one", module, "src/pkg/mod.py", ["src", "src/pkg"]))
+        observed(module("src/pkg/__init__.py", ["src"]), "pkg")
+        refused("exactly one", module, "src/pkg/mod.py", ["src", "src/pkg"])
+        target = dict(target="sample:twice", path="src/sample.py", line=1)
+        binding = dict(version=1, status="complete", revision="head", snapshot="sample",
+                       console="double", scenario_digest="scenario", source_dirs=["src"], argv=[])
+        runtime = dict(binding, outcome_matches=True, targets=[dict(target, observation="entered")])
+        analysis = dict(binding, query_mode="forward", target_filter=None, targets=[target],
+                        results=[dict(root="console:double", target=target["target"], relationship="reachable")])
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as folder:
+            actual, planned = Path(folder) / "observed", Path(folder) / "analyzed"
+            args = ["--join-console", "--observed", actual, "--analyzed", planned]
+            actual.write_text(json.dumps(runtime))
+            planned.write_text(json.dumps(analysis))
+            joined, = json.loads(command(path, *args)[0])["targets"]
+            planned.write_text(json.dumps(dict(analysis, revision="other")))
+            denied = json.loads(command(path, *args, code=2)[0])
+            return [joined["observation"], joined["static"]], denied["reason"]
 
     def reach_gate(self, path):
         blob = load(path)["blob"]
         content = blob(self.root, "HEAD", "src/sample.py", True)
-        return (observed(digest(content), digest(self.source.read_bytes())),
-                refused("missing required artifact", blob, self.root, "HEAD", "src/lost.py", True))
+        observed(content, self.source.read_bytes())
+        refused("missing required artifact", blob, self.root, "HEAD", "src/lost.py", True)
+        args = ["phase", "--state", "absent", "--summary", "--target"]
+        out, _ = command(path, *args, "HEAD")
+        _, err = command(path, *args, "nonexistent-ref", code=2, reason="reach gate refused: git rev-parse:")
+        return json.loads(out), ": ".join(err.split(": ", 2)[:2])
 
     def reach_probe(self, path):
         request = dict(dirs=["src"], paths=[], entry=dict(path="src/sample.py", name="twice"),
@@ -662,33 +817,57 @@ class Probes:
         return observed(result["observation"]["value"], 18), observed(json.loads(out)["outcome"], "missing callable gone")
 
     def python_reach(self, path):
-        report = load(path)["report"]
         query = dict(root=str(self.root), mode="safety", entry=["sample:twice"], profile="selected",
                      source_dir=["src"], script=[], console=[], context=None, target=[])
-        result = report(query)
+        result = json.loads(command(path, stdin=json.dumps(query))[0])
         require(result["snapshot"] and result["findings"] == [] and not result["unresolved"], "wrong safety report")
         query["entry"] = ["sample:gone"]
-        return observed(result["status"], "complete"), refused("unknown root", report, query)
+        denied = json.loads(command(path, code=2, stdin=json.dumps(query))[0])
+        return result["status"], denied["reason"]
 
     def ontology_snapshot(self, path):
-        build = load(path)["build_inventory"]
         name = "src/sample.py"
-        facts = build(self.root, "HEAD", ["src"], {name: ["double"]}, {})[name]
-        require(facts["sha256"] == digest(self.source.read_bytes()) and facts["components"] == ["double"],
-                "missing ownership facts")
-        return observed(facts["disposition"], "indexed"), refused("no paths", build, self.root, "HEAD", ["absent"], {}, {})
+        head = invoke(self.root, "git", "rev-parse", "HEAD")[0].strip()
+        facts = dict(component_is_listed=[dict(component="double")],
+                     component_has_module=[dict(component="double", path=name)])
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as folder:
+            source, maps, report = (Path(folder) / f for f in ("facts", "mappings", "snapshot"))
+            source.write_text(json.dumps(dict(format="devtools-facts/1", revision=head, facts=facts)))
+            maps.write_text("[]")
+            args = ["--root", ".", "--facts", source, "--mappings", maps, "--source"]
+            command(path, *args, "src", "--output", report)
+            item = json.loads(report.read_bytes())["inventory"][name]
+            require(item["sha256"] == digest(self.source.read_bytes()) and item["components"] == ["double"],
+                    "missing ownership facts")
+            before = _snapshot(Path(folder))
+            _, err = command(path, *args, "absent", "--check-only", code=2, reason="no paths")
+            require(_snapshot(Path(folder)) == before, "ownership refusal changed files")
+            # The exporter inherits Git's stderr. Keep the tool's exact refusal
+            # independent of host diagnostics (e.g. Apple Git's temp-dir warning).
+            refusal, = [line for line in err.splitlines() if not line.startswith("git: warning:")]
+            return item["disposition"], refusal
 
     def ontology_admission(self, path):
         tool = load(path)
         policy = dict(mode="required", owner="fixture", repository="sample", reason="case", sources=["src"])
         tool["validate_policy"](policy)
-        return (observed(tool["policy_path"]("src/sample.py"), "src/sample.py"),
-                refused("invalid repository path", tool["validate_policy"], dict(policy, sources=["../outside"])))
+        refused("invalid repository path", tool["validate_policy"], dict(policy, sources=["../outside"]))
+        args = ["status", "--kind", "phase", "--target"]
+        result = json.loads(command(path, *args, "case")[0])
+        return result, json.loads(command(path, *args, "!", code=2)[0])["reason"]
 
     def components_index(self, path):
-        parse = load(path)["parse_components"]
-        entry, = parse("### double\n- does: twice\n- modules: src/sample.py\n")
-        return observed([entry["id"], entry["does"]], ["double", "twice"]), observed(parse("## prose\n"), [])
+        with tempfile.TemporaryDirectory(dir=self.root) as folder:
+            settings = self.settings / "components_index.settings.json"
+            settings.write_text(json.dumps({"docs_dir": Path(folder).name}))
+            catalog = Path(folder) / "COMPONENTS.md"
+            catalog.write_text("### double\n- does: twice\n- modules: src/sample.py\n")
+            out, _ = command(path, "--no-cache", "search", "twice")
+            before = _snapshot(self.root)
+            _, err = command(path, "--no-cache", "show", "missing", code=1, reason="no component missing")
+            require(_snapshot(self.root) == before, "missing component changed files")
+            settings.unlink()
+            return [s.strip() for s in out.splitlines() if s.strip().startswith(("component ", "symbol "))], err.strip()
 
     def rules_check(self, path):
         tool = load(path)
@@ -704,7 +883,9 @@ class Probes:
             seen[file.name] = len(rules)
         require(len(seen) == 4 and all(seen.values()), "missing rule examples")
         malformed = examples({"examples": {"fails": {"fact": "invalid"}}})
-        return [seen, active], observed(malformed is None, True)
+        observed(malformed is None, True)
+        _, err = command(path, "check", "--phase", "01", "--base", "HEAD", code=2, reason="leave out --base")
+        return [seen, active], err.strip().split(": ")[-1]
 
     def handoff(self, path):
         listing = ["list", "--json"]
@@ -723,28 +904,39 @@ class Probes:
         return observed([item["branch"], item["next_step"]], ["main", "Read the spec"]), observed(missing, [])
 
     def disk_cleanup(self, path):
-        tool = load(path)
-        paths = tool["parse_status"](b" M changed\0!! cache\0")
-        plan = self.root / "scan.json"
-        plan.write_text('{"version":1,"rows":[]}')
-        observed(tool["read_plan"](plan), {"version": 1, "rows": []})
-        plan.write_text('{"version":0,"rows":[]}')
-        before = _snapshot(self.root)
-        with redirect_stderr(StringIO()) as err:
-            refused("2", tool["read_plan"], plan, error=SystemExit)
-        require(_snapshot(self.root) == before, "rejecting the plan changed project files")
-        reason = err.getvalue().split(": ")[-1].strip()
-        plan.unlink()
-        return observed(paths, (["changed"], ["cache"])), observed(reason, "not a version 1 report of scan")
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as folder:
+            scratch = Path(folder) / "fixture"
+            scratch.write_text("temporary data")
+            env = dict(os.environ, DISK_CLEANUP_TEMP=folder)
+            plan = self.root / "scan.json"
+            out, _ = command(path, "scan", "--kinds", "scratch", "--json", plan.name, env=env)
+            report = json.loads(plan.read_bytes())
+            row, = report["rows"]
+            require(row["path"] == str(scratch) and row["id"] in out and scratch.read_text() == "temporary data",
+                    "scan missed or changed scratch input")
+            plan.write_text('{"version":0,"rows":[]}')
+            before = _snapshot(self.root.parent)
+            _, err = command(path, "remove", "--plan", plan.name, "--ids", row["id"],
+                             code=2, reason="not a version 1 report", env=env)
+            require(_snapshot(self.root.parent) == before, "rejecting the plan changed files")
+            plan.unlink()
+            return [report["version"], row["kind"], row["tier"], Path(row["path"]).name], err.strip()
 
     def phase_tool(self, path):
         tool = load(path)
-        text = (path.parents[1] / "templates/planning/ROADMAP.md").read_text()
-        entry, = tool["parse_roadmap"](text)
+        planning = self.root / ".planning"
+        planning.mkdir()
+        shutil.copyfile(path.parents[1] / "templates/planning/ROADMAP.md", planning / "ROADMAP.md")
+        entry = json.loads(command(path, "roadmap", "get", "1", "--format", "json")[0])["data"]
         observed([entry["id"], entry["status"], entry["requirements"]], ["01", "not_started", ["REQ-CORE-001"]])
         observed(set(tool["gates_for"]("01")), {"PG1", "PG2", "PG3", "PG5", "PG6", "PG8", "PG9",
                                                    "PG10", "PG11", "PG12", "PG13", "PG14"})
-        return entry["id"], observed(tool["parse_roadmap"]("## A milestone\n"), [])
+        before = _snapshot(self.root)
+        denied = json.loads(command(path, "roadmap", "get", "2", "--format", "json", code=1)[0])
+        require(_snapshot(self.root) == before, "missing phase changed files")
+        (planning / "ROADMAP.md").unlink()
+        planning.rmdir()
+        return entry["id"], denied["error"]["code"]
 
     def milestone_state(self, path):
         read = load(path)["record_header"]
@@ -759,14 +951,27 @@ class Probes:
         missing = tool["resolve"](cfg, {})
         observed(missing["coders"]["effective_tracks"], 0)
         require("trials" not in active, "unrequested trial policy")
-        denial = refused("nonnegative", tool["trial_policy"], {"trials": {"every": -1}}, error=SystemExit)
-        return observed(active["coders"]["effective_tracks"], 2), denial
+        refused("nonnegative", tool["trial_policy"], {"trials": {"every": -1}}, error=SystemExit)
+        settings = self.settings / "coders.toml"
+        settings.write_text("[parallel]\nmax_tracks = 3\n")
+        pool = json.loads(command(path, "show", "--json")[0])["coders"]
+        settings.write_text("[roles]\ncoders = 4\n")
+        _, err = command(path, "show", "--json", code=1, reason="roles.coders must be a list")
+        settings.unlink()
+        return [active["coders"]["effective_tracks"], pool["max_tracks"]], err.strip()
 
     def codex_gate(self, path):
         check = load(path)["scope_violations"]
         good = check(["src/sample.py"], 3, ["src/sample.py"], 3, literal=True)
         bad = check(["src/sample.py"], 4, ["src/*"], 3, literal=True)
-        return observed(good, []), observed(bad, ["outside allowlist: src/sample.py", "added 4 lines exceeds max-added 3"])
+        observed(good, [])
+        observed(bad, ["outside allowlist: src/sample.py", "added 4 lines exceeds max-added 3"])
+        proposal = self.source.with_name("proposed.py")
+        proposal.write_text("n = 1\n")
+        positive = json.loads(command(path, "--json", "--allow", "src/proposed.py", "--max-added", "1")[0])
+        denial = json.loads(command(path, "--json", "--allow", "docs/*", "--max-added", "0", code=1)[0])
+        proposal.unlink()
+        return positive, denial["violations"]
 
     def milestone_execution(self, path):
         helpers = load(path.with_name("milestone_state.py"))
@@ -838,20 +1043,33 @@ class Probes:
         return [valid, answered], [refusal, refused("OPEN_QUESTIONS", sweep, {"Q"}, {})]
 
 
+def probe_requests(cases):
+    return {path: (label[1:], feature["mode"]) for feature in cases["features"].values()
+            for path, label in feature["owners"].items() if label.startswith("@")}
+
+
 def worker():
     """Run only from the disposable copy, with no sibling plugin or checkout on sys.path."""
     plugin = Path(sys.argv[1])
     probes = Probes(plugin)
     outcomes = {}
-    for name, probe in json.load(sys.stdin).items():
+    # Leave the intentional staged/worktree mismatch until all clean-tree checks finish.
+    for name, (probe, mode) in sorted(json.load(sys.stdin).items(), key=lambda item: item[1][0] == "pre_commit"):
         try:
             path = plugin / name
+            if mode != "both":
+                probes.save_route(mode)
             before = _snapshot(Path.cwd())
+            if mode != "both":
+                resolved, _ = command(plugin / ROUTER, "resolve", "--project", ".", "--harness", "codex")
+                observed(resolved.strip(), mode)
             pair = getattr(probes, probe)(path)
             require(isinstance(pair, (tuple, list)) and len(pair) == 2
                     and all(value not in (None, "", "skip", "skipped") for value in pair), "incomplete result")
             if probe not in ("handoff", "pre_commit"):
                 require(_snapshot(Path.cwd()) == before, "changed the disposable project")
+            if mode != "both":
+                (probes.root / CONFIG).unlink()
             outcomes[name] = pair
         except (Exception, SystemExit) as exc:
             raise ValueError(f"{name}: {exc}") from exc
@@ -880,35 +1098,78 @@ def installed_probes(provider, requests):
         return results
 
 
+def route_observations(lane, cell, result):
+    """Require actual diagnostics, outcomes and effects for the selected workflow."""
+    owner, mode, client = cell.split("/")
+    if owner == "unbound":
+        reason = f"{client}: multiple enabled providers; bind dvtp or dvtm with --{client}-provider\n"
+        observed(result, [("preview", 1, "", reason), ("apply", 1, "", reason)] * 2)
+        return
+    events, effects = result
+    inspect = ("inspect", int(mode == "milestone"))
+    expected = [("preview", 0), ("apply", 0), ("doctor", 0), ("resolve", 0), ("resolve", 0),
+                ("resolve", 1), inspect]
+    if lane == "dual":
+        expected += [("resolve", 1), ("preview", 0), ("apply", 0), ("apply", 1),
+                     ("resolve", 0), ("resolve", 1), inspect]
+    else:
+        if mode == "milestone":
+            expected.append(("milestone", 0))
+        expected.append(("context", 0))
+    actual = []
+    for event in events:
+        if isinstance(event, dict):
+            if "milestone" in event:
+                positive, negative = event["milestone"]
+                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == "NO_PLAN",
+                        "missing native setup controls")
+                actual.append(("milestone", 0))
+            else:
+                require(event["workflow"] == mode, "wrong workflow in prompt context")
+                actual.append(("context", 0))
+        else:
+            action, code, out, err = event
+            require(err and not out if code else out, f"{lane} {cell}: empty {action} observation")
+            actual.append((action, code))
+    require(actual == expected and len(effects) == 7, f"incomplete route observations: {lane} {cell}")
+
+
 def check():
     cases, owners, inputs = catalog()
-    requests = {path: label[1:] for path, label in owners.items() if label.startswith("@")}
+    requests = probe_requests(cases)
     require(len(requests) == 42, "coverage: expected 42 executable probes")
-    tools = {provider: installed_probes(provider, requests) for provider in PROVIDERS}
-    for path in requests:
-        require(tools["dvtp"][path] == tools["dvtm"][path], f"divergent probe: {path}")
-    evidence = {"inputs": inputs, "tools": tools}
     with ThreadPoolExecutor(max_workers=4) as pool:
+        workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
+        tools = {p: worker.result() for p, worker in workers.items()}
+        verified = set()
+        for path, (probe, mode) in requests.items():
+            require(tools["dvtp"][path] == tools["dvtm"][path], f"divergent probe: {path}")
+            expected = cases["observations"][probe]
+            for provider in PROVIDERS:
+                actual = tools[provider][path]
+                require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                        f"{provider}/{path}: unexpected {mode} observation {actual!r}")
+            verified.add(path)
+        evidence = {"inputs": inputs, "tools": tools}
         for lane in ("solo", "dual"):
             pending = {cell: pool.submit(route_cell, cell, lane == "dual") for cell in cases[lane]}
             rows = {}
             for cell, future in pending.items():
                 result = future.result()
-                if cell.startswith("unbound/"):
-                    require(isinstance(result, list) and len(result) == 4, f"missing refusals: {lane} {cell}")
-                else:
-                    require(isinstance(result, tuple) and len(result) == 2 and all(result),
-                            f"missing result: {lane} {cell}")
+                route_observations(lane, cell, result)
                 rows[cell] = result
             for client in CLIENTS:
                 for mode in ENTRIES:
                     left, right = (rows[f"{provider}/{mode}/{client}"] for provider in PROVIDERS)
                     require(left == right, f"divergent {lane} results for {mode}/{client}")
             evidence[lane] = rows
-    require(len(evidence["solo"]) == 8 and len(evidence["dual"]) == 12, "incomplete route results")
+    skipped = len(requests.keys() - verified)
+    for lane in ("solo", "dual"):
+        skipped += len(set(matrix(lane == "dual")) - evidence[lane].keys())
+    require(not skipped, f"missing observations: {skipped} skipped")
     checksum = digest(json.dumps(evidence, sort_keys=True).encode())
     return (f"{len(evidence['solo'])} solo, {len(evidence['dual'])} dual, {len(owners)} paths, "
-            f"{len(requests)} executable pairs, 0 skipped, sha256={checksum}")
+            f"{len(verified)} executable pairs, {skipped} skipped, sha256={checksum}")
 
 
 def main():

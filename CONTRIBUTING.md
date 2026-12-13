@@ -123,38 +123,66 @@ python -m pytest -q tests/test_release_plugins.py tests/test_ci_local.py -k pari
 
 #### Installed behavior
 
-The inventory accepts two matching copies of an empty script. The offline
-gate checks, for example, that the installed coder tool produces the expected
-trailer and refuses an unknown tool. Run it directly with
-`python3 -I -S -B devtools/plugin_parity.py`. The PR and local checks use
-`bash devtools/ci_local.sh parity`, which also requires the complete summary.
+Two identical commands can both exit 0 without doing any work. The offline
+gate runs installed entry points in disposable projects and compares their
+results to reviewed answers. For example, component search must find a
+particular symbol and refuse to show a missing component. The hook installer
+runs passive diagnosis. Usage checks read synthetic records.
+Run the probes directly with `python3 -I -S -B devtools/plugin_parity.py`.
+The PR and local checks use `bash devtools/ci_local.sh parity`, which also
+verifies the runner and catalog before requiring the complete summary.
 The local matrix runs it in the clone of HEAD. Before a dry run or tag,
-`release_plugins.py tag` reads the runner, cases and installations from the
-commit being tagged. A failed or incomplete check exits 2 before changing refs.
+`release_plugins.py tag` reads the runner, cases, PR workflow and installations
+from the commit being tagged. A failed or incomplete check exits 2 before
+changing refs. A disabled PR step or one that tolerates failure blocks the
+local and release checks too.
 
 - In [cells.json](tests/fixtures/plugin-parity/cells.json), name each feature's
   owning paths, applicable workflow, expected effect and refusal or absence.
-  The path list covers the first paired tree and later additions. Keep the
+  Workflow-specific probes use the declared saved workflow. Shared readers
+  exercise both settings. The paths cover the first paired tree and later additions. Keep the
   original minimum intact and register new paths alongside their controls.
 - Pair each executable with a probe in [plugin_parity.py](devtools/plugin_parity.py).
   Use its filename without the extension, replace hyphens with underscores
-  and prefix the method name with `@` in the case catalog. Check a result
-  or file change and the specific negative outcome. When adding
+  and prefix the method name with `@` in the case catalog. Exercise the CLI
+  when the file has one. For an imported helper, call its public interface.
+  Specify both expected results under `observations`. Check output or file
+  changes and the specific refusal or absence. When adding
   an export, update the independent counts and their consumers in the same PR.
   For example, changing attribution in place still needs paired cases even
   though the inventory stays the same. Show a failing mutation in
   [test_plugin_parity.py](tests/test_plugin_parity.py) before the repair.
 - Exercise both workflows and clients in each installation alone (eight cases).
   For each workflow and client enable both providers, bind each in turn and
-  leave them unbound (12 controls). Require the selected namespace, preserved
-  settings, matching effects and refusals without writes. A skip, missing
+  leave them unbound (12 controls). Inspect both saved bindings, transfer
+  each with `--replace-provider`, then inspect again. Verify that the former
+  provider and a stale transfer are refused without writes. Require the
+  selected namespace, preserved settings and matching effects. A skip, missing
   runner or divergent result blocks shipment. Rerun the gate after a change.
   Its digest covers the inputs and observations for that run.
-- Review the gate, its callers, expected answers and changed instructions
-  together. A heading or link check cannot establish that a human or agent
-  will follow the intended protocol. These checks exercise local files,
-  commands and synthetic inputs. Live discovery, trusted hooks, paid runs
-  and independent reviews require separate evidence and authority.
+
+##### Reviewing new expectations
+
+1. Review the source change, the intended installed diff in each namespace
+   and a failing mutation. Check instructions for authority, tool restrictions,
+   guard commands, links and template fields. Even a legitimate prose edit
+   requires review. An incidental mention of `setup.py` leaves the guard intact.
+2. Update only the reviewed entries in `cells.json`. The `documents` section
+   locks full installed bytes with SHA-256. Use one digest for identical
+   files and one per provider where identity or policy differs. Start from
+   the last reviewed bytes and apply the intended edit. The manifest digest
+   uses sorted Python JSON after removing the separately verified version.
+   The phase tool checksum must match the installed script exactly.
+3. After reviewing the complete catalog, update `CASE_SHA256` in the runner.
+   Review the runner changes and update the two SHA-256 values in **both**
+   `ci_local.sh` and `release_plugins.py`. Calculate them with
+   `shasum -a 256 devtools/plugin_parity.py tests/fixtures/plugin-parity/cells.json`.
+   Run the PR command and the focused parity tests, including the disposable
+   release fixtures. Keep the PR step unconditional and required.
+
+Reviewers must judge the meaning of prose and any change to the checks and
+their expected answers together. Live discovery, trusted hooks, paid runs
+and independent reviews require separate evidence and authority.
 
 #### Plugin metadata and invocation controls
 
