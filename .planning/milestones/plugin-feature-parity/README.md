@@ -33,7 +33,7 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
 |---|---|---|---|---|---|
 | 1 | Plan approved | [Delegated approval](notes/phase-1-ruling.md) | 1A–1C | [Review](notes/reviews/phase-1-r1/FINDINGS.md) · [Record](002-phase-1.md) | Closed by phase 9 |
 | 2 | 1 | [Delegated approval](notes/phase-2-ruling.md) | 2A–2C | [Review](notes/reviews/phase-2-r1/FINDINGS.md) · [Record](003-phase-2.md) | Recorded |
-| 3 | 2 | [Delegated approval](notes/phase-3-ruling.md) | 3A–3C | [Review](notes/reviews/phase-3-r1/FINDINGS.md) · [Record](004-phase-3.md) | Recorded |
+| 3 | 2 | [Delegated approval](notes/phase-3-ruling.md) | 3A–3D | [Review](notes/reviews/phase-3-r1/FINDINGS.md) · [Record](004-phase-3.md) | Recorded |
 | 4 | 3 | [Delegated approval](notes/phase-4-ruling.md) | 4A–4C | [Review](notes/reviews/phase-4-r1/FINDINGS.md) · [Record](005-phase-4.md) | Recorded |
 | 5 | 4 | [Delegated approval](notes/phase-5-ruling.md) | 5A–5C | [Review](notes/reviews/phase-5-r1/FINDINGS.md) · [Record](006-phase-5.md) | Recorded |
 | 6 | 5 | [Delegated approval](notes/phase-6-ruling.md) | 6A–6C | [Review](notes/reviews/phase-6-r1/FINDINGS.md) · [Record](007-phase-6.md) | Recorded |

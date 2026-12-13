@@ -1,0 +1,584 @@
+WARN `--no-project` was provided, but no project was found
+cumulative reachability: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I PRIVATE/trusted/skills/commit-checks/scripts/reach_gate.py pr --target 166725738f8ccb14381760555aeb06475b8f4da9 --head c888d6d3364758905b75219601f2bae0a1d8a64d --summary
+enforced cumulative: 175 obligations, 0 missing
+cumulative reachability exited 0
+checking 10decd40a8572288f7ca9ebd52eb9419f251af18
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 166725738f8ccb14381760555aeb06475b8f4da9 --strict --index-only
+changed against 166725738f8ccb14381760555aeb06475b8f4da9 (1667257): 19 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 166725738f8ccb14381760555aeb06475b8f4da9..10decd40a8572288f7ca9ebd52eb9419f251af18
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking 83bf388f83920ebfb784bcbece54f6928a0bb7f3
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 10decd40a8572288f7ca9ebd52eb9419f251af18 --strict --index-only
+changed against 10decd40a8572288f7ca9ebd52eb9419f251af18 (10decd4): 3 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 10decd40a8572288f7ca9ebd52eb9419f251af18..83bf388f83920ebfb784bcbece54f6928a0bb7f3
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking 1eab082899ce272c7f18a8a3ddf6a0986179dfd5
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 83bf388f83920ebfb784bcbece54f6928a0bb7f3 --strict --index-only
+capability: devtools/build_plugins.py:source_errors matches sync.copies / devtools/sync.py:resolve_source (error, file, source). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:skill_parts matches plugins.build / devtools/build_plugins.py:note (note, read, skill). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:union_controls matches migrate.from_gsd / devtools/from_gsd.py:tool_folders (keep, name, tool). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:git_packages matches sync.copies / devtools/sync.py:read_commit (archive, git, read). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:release_floor matches plugins.release / devtools/release_plugins.py:changed_since (release, tree, working). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:check_exports matches components.index / skills/components/scripts/components_index.py:git (check, git, run). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:merged_union matches plugins.release / devtools/release_plugins.py:released (first, release, tag). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:release_build matches plugins.release / devtools/release_plugins.py:changed_since (file, release, version). Record reuse/adapt/reject.
+changed against 83bf388f83920ebfb784bcbece54f6928a0bb7f3 (83bf388): 31 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 83bf388f83920ebfb784bcbece54f6928a0bb7f3..1eab082899ce272c7f18a8a3ddf6a0986179dfd5
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking 538e435a5fbde2fb3a698c59afbf76feaac51693
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 1eab082899ce272c7f18a8a3ddf6a0986179dfd5 --strict --index-only
+capability: devtools/build_plugins.py:check_description matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:plan_reuse_fields (check, field, new). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:header_scalar matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:scalar (comment, quote, scalar, trailing). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:skill_fields matches plugins.build / devtools/build_plugins.py:implicit_invocation (field, read, subset). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:skill_parts matches plugins.build / devtools/build_plugins.py:note (note, read, skill). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:reject_tracked_caches matches sync.copies / devtools/sync.py:walk_project (cache, file, tracked, tree). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:git_packages matches plugins.release / devtools/release_plugins.py:check_exports (blob, git, package). Record reuse/adapt/reject.
+capability: devtools/build_plugins.py:migration_floor matches plugins.release / devtools/release_plugins.py:merged_union (first, migration, union). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:release_floor matches plugins.release / devtools/release_plugins.py:changed_since (release, tree, working). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:release_build matches plugins.release / devtools/release_plugins.py:changed_since (file, release, version). Record reuse/adapt/reject.
+changed against 1eab082899ce272c7f18a8a3ddf6a0986179dfd5 (1eab082): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 1eab082899ce272c7f18a8a3ddf6a0986179dfd5..538e435a5fbde2fb3a698c59afbf76feaac51693
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking 6bee665a06bea1f754a7298d8d7305ed5207b5ea
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 538e435a5fbde2fb3a698c59afbf76feaac51693 --strict --index-only
+changed against 538e435a5fbde2fb3a698c59afbf76feaac51693 (538e435): 9 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 538e435a5fbde2fb3a698c59afbf76feaac51693..6bee665a06bea1f754a7298d8d7305ed5207b5ea
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking bdece9dad0137482db38c46e052cfa098656db61
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 6bee665a06bea1f754a7298d8d7305ed5207b5ea --strict --index-only
+changed against 6bee665a06bea1f754a7298d8d7305ed5207b5ea (6bee665): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 6bee665a06bea1f754a7298d8d7305ed5207b5ea..bdece9dad0137482db38c46e052cfa098656db61
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking 18581a8565f772b1154cc747fabd569ed42590e4
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base bdece9dad0137482db38c46e052cfa098656db61 --strict --index-only
+changed against bdece9dad0137482db38c46e052cfa098656db61 (bdece9d): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range bdece9dad0137482db38c46e052cfa098656db61..18581a8565f772b1154cc747fabd569ed42590e4
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking b868fec5302b09b28fb86f7f4a1c5caff0f74604
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 18581a8565f772b1154cc747fabd569ed42590e4 --strict --index-only
+capability: devtools/build_plugins.py:source_errors matches sync.copies / devtools/sync.py:resolve_source (error, file, source). Record reuse/adapt/reject.
+capability: skills/commit-checks/scripts/check.py:locations matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:plan_index_settings (location, plugin, setting). Record reuse/adapt/reject.
+capability: skills/commit-checks/scripts/reach_adopt.py:prepare matches components.index / skills/components/scripts/components_index.py:resolve_loads (checkout, file, index). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:provider_settings matches components.index / skills/components/scripts/components_index.py:run_loads (nothing, read, say, setting). Record reuse/adapt/reject.
+changed against 18581a8565f772b1154cc747fabd569ed42590e4 (18581a8): 222 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 18581a8565f772b1154cc747fabd569ed42590e4..b868fec5302b09b28fb86f7f4a1c5caff0f74604
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking f546b6b4d5ac63e938820d5cd2836d0a257b3a82
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base b868fec5302b09b28fb86f7f4a1c5caff0f74604 --strict --index-only
+changed against b868fec5302b09b28fb86f7f4a1c5caff0f74604 (b868fec): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range b868fec5302b09b28fb86f7f4a1c5caff0f74604..f546b6b4d5ac63e938820d5cd2836d0a257b3a82
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 0b7cdd89af86d5a8c464270fb6bab8e009678f29
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base f546b6b4d5ac63e938820d5cd2836d0a257b3a82 --strict --index-only
+capability: skills/commit-checks/scripts/check.py:locations matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:plan_index_settings (location, plugin, setting). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:provider_settings matches components.index / skills/components/scripts/components_index.py:run_loads (nothing, read, say, setting). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:project_route matches commits.check / skills/commit-checks/scripts/check.py:project_route (project, route, selected). Record reuse/adapt/reject.
+changed against f546b6b4d5ac63e938820d5cd2836d0a257b3a82 (f546b6b): 29 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range f546b6b4d5ac63e938820d5cd2836d0a257b3a82..0b7cdd89af86d5a8c464270fb6bab8e009678f29
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 31e50804bdfec7f584fbd9625896eaa15fc64bc9
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 0b7cdd89af86d5a8c464270fb6bab8e009678f29 --strict --index-only
+changed against 0b7cdd89af86d5a8c464270fb6bab8e009678f29 (0b7cdd8): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 0b7cdd89af86d5a8c464270fb6bab8e009678f29..31e50804bdfec7f584fbd9625896eaa15fc64bc9
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking fafe5400d04c66cea5c37f0f877566cdd127a9ae
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 31e50804bdfec7f584fbd9625896eaa15fc64bc9 --strict --index-only
+changed against 31e50804bdfec7f584fbd9625896eaa15fc64bc9 (31e5080): 6 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 31e50804bdfec7f584fbd9625896eaa15fc64bc9..fafe5400d04c66cea5c37f0f877566cdd127a9ae
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 1d41164fab757847ca7c92dff63a76c67745bc83
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base fafe5400d04c66cea5c37f0f877566cdd127a9ae --strict --index-only
+changed against fafe5400d04c66cea5c37f0f877566cdd127a9ae (fafe540): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range fafe5400d04c66cea5c37f0f877566cdd127a9ae..1d41164fab757847ca7c92dff63a76c67745bc83
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking f3dc89f3c7e646129ba1ecf1e7dc2f337723bb95
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 1d41164fab757847ca7c92dff63a76c67745bc83 --strict --index-only
+changed against 1d41164fab757847ca7c92dff63a76c67745bc83 (1d41164): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 1d41164fab757847ca7c92dff63a76c67745bc83..f3dc89f3c7e646129ba1ecf1e7dc2f337723bb95
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking c943481194fb543bbbd069b8898dd9062c15a37a
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base f3dc89f3c7e646129ba1ecf1e7dc2f337723bb95 --strict --index-only
+capability: skills/workflow-routing/scripts/hook_setup.py:plan matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (ordinary, plan, receipt). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/prompt.py:provider_active matches routing.setup / skills/workflow-routing/scripts/setup.py:provider_settings (enablement, project, provider). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:provider_settings matches components.index / skills/components/scripts/components_index.py:run_loads (nothing, read, say, setting). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:project_route matches commits.check / skills/commit-checks/scripts/check.py:project_route (project, route, selected). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:project_workflow matches routing.setup / skills/workflow-routing/scripts/setup.py:project_route (project, saved, workflow). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:check_plugin_skill matches routing.setup / skills/workflow-routing/scripts/setup.py:verified_provider (check, installation, provider). Record reuse/adapt/reject.
+changed against f3dc89f3c7e646129ba1ecf1e7dc2f337723bb95 (f3dc89f): 43 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range f3dc89f3c7e646129ba1ecf1e7dc2f337723bb95..c943481194fb543bbbd069b8898dd9062c15a37a
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 9086d6b5905a7e0196c8e135d2a6121b0dce8ea5
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base c943481194fb543bbbd069b8898dd9062c15a37a --strict --index-only
+changed against c943481194fb543bbbd069b8898dd9062c15a37a (c943481): 5 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range c943481194fb543bbbd069b8898dd9062c15a37a..9086d6b5905a7e0196c8e135d2a6121b0dce8ea5
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 9e95cd50dc4273b823247e0ea98ed50a3833f938
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 9086d6b5905a7e0196c8e135d2a6121b0dce8ea5 --strict --index-only
+capability: skills/workflow-routing/scripts/prompt.py:provider_active matches routing.setup / skills/workflow-routing/scripts/setup.py:provider_settings (enablement, project, provider). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:plugin_owner matches routing.setup / skills/workflow-routing/scripts/setup.py:project_route (provider, route, workflow). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:project_route matches commits.check / skills/commit-checks/scripts/check.py:project_route (project, route, selected). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:header_scalar matches plugins.build / devtools/build_plugins.py:header_scalar (comment, header, outside, quote, scalar). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:routing_fields matches components.index / skills/components/scripts/components_index.py:entry_commits (entry, field, read). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:check_plugin_skill matches routing.setup / skills/workflow-routing/scripts/setup.py:verified_provider (check, installation, provider). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:plugin_route matches routing.setup / skills/workflow-routing/scripts/setup.py:project_route (provider, route, selected). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:check_retirement matches routing.setup / skills/workflow-routing/scripts/setup.py:saved_route (route, target, verify). Record reuse/adapt/reject.
+changed against 9086d6b5905a7e0196c8e135d2a6121b0dce8ea5 (9086d6b): 26 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 9086d6b5905a7e0196c8e135d2a6121b0dce8ea5..9e95cd50dc4273b823247e0ea98ed50a3833f938
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 6246fbdb08d243ccc38984304d646b18973a3b78
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 9e95cd50dc4273b823247e0ea98ed50a3833f938 --strict --index-only
+changed against 9e95cd50dc4273b823247e0ea98ed50a3833f938 (9e95cd5): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 9e95cd50dc4273b823247e0ea98ed50a3833f938..6246fbdb08d243ccc38984304d646b18973a3b78
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 9eae0ed71815666cc7a78eba6b784d25421b4e1d
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 6246fbdb08d243ccc38984304d646b18973a3b78 --strict --index-only
+changed against 6246fbdb08d243ccc38984304d646b18973a3b78 (6246fbd): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 6246fbdb08d243ccc38984304d646b18973a3b78..9eae0ed71815666cc7a78eba6b784d25421b4e1d
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking e2188fc56ae83489c1882026447ffe4e5060a531
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 9eae0ed71815666cc7a78eba6b784d25421b4e1d --strict --index-only
+changed against 9eae0ed71815666cc7a78eba6b784d25421b4e1d (9eae0ed): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 9eae0ed71815666cc7a78eba6b784d25421b4e1d..e2188fc56ae83489c1882026447ffe4e5060a531
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking f37f20efb991c9586ee8982ab9ddfdcbf0d63adf
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base e2188fc56ae83489c1882026447ffe4e5060a531 --strict --index-only
+capability: skills/phase/process-phase/scripts/milestone_state.py:safe matches sync.copies / devtools/sync.py:ignored_by_git (git, path, repository). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:route matches routing.setup / skills/workflow-routing/scripts/setup.py:verified_provider (check, installation, provider, workflow). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:record_fields matches plugins.build / devtools/build_plugins.py:implicit_invocation (field, subset, yaml). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.phase_record matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:check_scope (check, phase, unit). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:run matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:cmd_facts (check, run, unit). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_tool.py:branch_facts matches components.index / skills/components/scripts/components_index.py:resolve_base (base, branch, commit, local). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_tool.py:scan_branch_paths matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:check_scope (branch, path, planning, unit). Record reuse/adapt/reject.
+changed against e2188fc56ae83489c1882026447ffe4e5060a531 (e2188fc): 44 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range e2188fc56ae83489c1882026447ffe4e5060a531..f37f20efb991c9586ee8982ab9ddfdcbf0d63adf
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking e48ea3a9c9c8f7be667857fbc42129a285c4301a
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base f37f20efb991c9586ee8982ab9ddfdcbf0d63adf --strict --index-only
+changed against f37f20efb991c9586ee8982ab9ddfdcbf0d63adf (f37f20e): 5 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range f37f20efb991c9586ee8982ab9ddfdcbf0d63adf..e48ea3a9c9c8f7be667857fbc42129a285c4301a
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking d82a4cabf44b9508617e8560ea6f483d2bdfc065
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base e48ea3a9c9c8f7be667857fbc42129a285c4301a --strict --index-only
+reread: subsystem.rule_check (entry not edited): its members changed: phase.state
+reread: subsystem.phase_status (entry not edited): its members changed: phase.state
+capability: skills/phase/process-phase/scripts/milestone_state.py:safe matches sync.copies / devtools/sync.py:ignored_by_git (git, path, repository). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:route matches routing.setup / skills/workflow-routing/scripts/setup.py:verified_provider (check, installation, provider, workflow). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Checkout.history matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_supervisor_relock (file, follow, history). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Checkout.crlf_checkout matches plugins.build / devtools/build_plugins.py:git_packages (checkout, filter, git, without). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:scalar matches migrate.from_gsd / devtools/from_gsd.py:gsd_entries (json, read, string). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:record_header matches phase.state / skills/phase/process-phase/scripts/milestone_state.py:record_fields (coercion, record, yaml). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:record_fields matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_supervisor_relock (md, phase, recognize). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.inventory matches components.index / skills/components/scripts/components_index.py:resolve_base (base, merge, order). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.original matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (but, byte, require). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.approval_at matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (approval, plan, receipt). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:run matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:cmd_facts (check, run, unit). Record reuse/adapt/reject.
+changed against e48ea3a9c9c8f7be667857fbc42129a285c4301a (e48ea3a): 16 file(s) differ; 0 to fix, 0 warning(s), 2 to reread, 2 of them subsystem(s)
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range e48ea3a9c9c8f7be667857fbc42129a285c4301a..d82a4cabf44b9508617e8560ea6f483d2bdfc065
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking fd2f45b4f20bd667eae98cb1dd7ff047504caa70
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base d82a4cabf44b9508617e8560ea6f483d2bdfc065 --strict --index-only
+changed against d82a4cabf44b9508617e8560ea6f483d2bdfc065 (d82a4ca): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range d82a4cabf44b9508617e8560ea6f483d2bdfc065..fd2f45b4f20bd667eae98cb1dd7ff047504caa70
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking be85f789afb8357591ee3d857fb2f3898c45c70b
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base fd2f45b4f20bd667eae98cb1dd7ff047504caa70 --strict --index-only
+changed against fd2f45b4f20bd667eae98cb1dd7ff047504caa70 (fd2f45b): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range fd2f45b4f20bd667eae98cb1dd7ff047504caa70..be85f789afb8357591ee3d857fb2f3898c45c70b
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking b8490744926ebb771700ba50539f4f20c91339bf
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base be85f789afb8357591ee3d857fb2f3898c45c70b --strict --index-only
+changed against be85f789afb8357591ee3d857fb2f3898c45c70b (be85f78): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range be85f789afb8357591ee3d857fb2f3898c45c70b..b8490744926ebb771700ba50539f4f20c91339bf
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 77f4974c707067e86d6285cb55a0d726792753e2
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base b8490744926ebb771700ba50539f4f20c91339bf --strict --index-only
+capability: skills/phase/process-phase/scripts/milestone_state.py:safe matches sync.copies / devtools/sync.py:ignored_by_git (git, path, repository). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.tests matches cleanup.scan / skills/disk-cleanup/scripts/disk_cleanup.py:tool_env (git, helper, run). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.approval_at matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (approval, plan, receipt). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:run matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:cmd_facts (check, run, unit). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:snapshot matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:rehearsal_snapshot (git, including, mode, snapshot). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:Acceptance.check_proof matches commits.check / skills/commit-checks/scripts/python_contracts.py:replay (product, replay, test). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:Acceptance.history matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_supervisor_relock (dec, history, lock, new). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_tool.py:fixture_files matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:check_scope (declared, file, fixture). Record reuse/adapt/reject.
+capability: skills/phase/pytest/phase_selection.py:pytest_ignore_collect matches sync.copies / devtools/sync.py:walk_project (ignore, keep, run). Record reuse/adapt/reject.
+changed against b8490744926ebb771700ba50539f4f20c91339bf (b849074): 51 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range b8490744926ebb771700ba50539f4f20c91339bf..77f4974c707067e86d6285cb55a0d726792753e2
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 306b3541ad0fa946446d5e7a10be4fc7bd4b5a57
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 77f4974c707067e86d6285cb55a0d726792753e2 --strict --index-only
+changed against 77f4974c707067e86d6285cb55a0d726792753e2 (77f4974): 3 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 77f4974c707067e86d6285cb55a0d726792753e2..306b3541ad0fa946446d5e7a10be4fc7bd4b5a57
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 90b43f287b56228ca16ecf3c038c85278774ff7d
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 306b3541ad0fa946446d5e7a10be4fc7bd4b5a57 --strict --index-only
+reread: subsystem.rule_check (entry not edited): its members changed: phase.state
+reread: subsystem.phase_status (entry not edited): its members changed: phase.state
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.inventory matches components.index / skills/components/scripts/components_index.py:resolve_base (base, merge, order). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.approval_at matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (approval, plan, receipt). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:run matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:cmd_facts (check, run, unit). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:materialize matches plugins.release / devtools/release_plugins.py:check_exports (blob, copy, export). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:interpreter_libraries matches cleanup.scan / skills/disk-cleanup/scripts/disk_cleanup.py:remove_rows (keep, order, without). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:check_reports matches components.rules / skills/components/scripts/rules_check.py:judge (against, check, report). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:snapshot matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:rehearsal_snapshot (git, including, mode, snapshot). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:check_live matches components.index / skills/components/scripts/components_index.py:changed (check, file, index). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:Acceptance.frozen_files matches sync.copies / devtools/sync.py:walk_project (data, file, project). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_tests.py:Acceptance.complete matches phase.state / skills/phase/process-phase/scripts/milestone_tests.py:Acceptance.check_proof (later, product, replay). Record reuse/adapt/reject.
+capability: skills/phase/pytest/phase_selection.py:pytest_ignore_collect matches sync.copies / devtools/sync.py:walk_project (ignore, keep, run). Record reuse/adapt/reject.
+changed against 306b3541ad0fa946446d5e7a10be4fc7bd4b5a57 (306b354): 39 file(s) differ; 0 to fix, 0 warning(s), 2 to reread, 2 of them subsystem(s)
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 306b3541ad0fa946446d5e7a10be4fc7bd4b5a57..90b43f287b56228ca16ecf3c038c85278774ff7d
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking be1e685e679f58cea6c291087ecdc8dc4367423c
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 90b43f287b56228ca16ecf3c038c85278774ff7d --strict --index-only
+changed against 90b43f287b56228ca16ecf3c038c85278774ff7d (90b43f2): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 90b43f287b56228ca16ecf3c038c85278774ff7d..be1e685e679f58cea6c291087ecdc8dc4367423c
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 0c2bbf7e9333cbd9ba00e695d81e3d97baf6136d
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base be1e685e679f58cea6c291087ecdc8dc4367423c --strict --index-only
+changed against be1e685e679f58cea6c291087ecdc8dc4367423c (be1e685): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range be1e685e679f58cea6c291087ecdc8dc4367423c..0c2bbf7e9333cbd9ba00e695d81e3d97baf6136d
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking ee7f97d64211fa5861da1f1ee7df071f92b4001f
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 0c2bbf7e9333cbd9ba00e695d81e3d97baf6136d --strict --index-only
+changed against 0c2bbf7e9333cbd9ba00e695d81e3d97baf6136d (0c2bbf7): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 0c2bbf7e9333cbd9ba00e695d81e3d97baf6136d..ee7f97d64211fa5861da1f1ee7df071f92b4001f
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 2194087fa086d3dd891b1d65b5172a17be13a46f
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base ee7f97d64211fa5861da1f1ee7df071f92b4001f --strict --index-only
+capability: skills/phase/process-phase/scripts/milestone_execution.py:Execution.pool matches components.index / skills/components/scripts/components_index.py:base_snapshot (override, path, resolve). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_execution.py:Execution.inputs matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (approval, bind, commit). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_execution.py:Execution.project_checks matches components.rules / skills/components/scripts/rules_check.py:index_script (index, project, script). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_execution.py:Execution.review matches review.rounds / skills/milestone/process-phase/scripts/review_tool.py:freeze_panel_packet (answer, brief, review). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_execution.py:Execution.integration matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:require_dec (decision, missing, require). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.tests matches cleanup.scan / skills/disk-cleanup/scripts/disk_cleanup.py:tool_env (git, helper, run). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.approval_at matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (approval, plan, receipt). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:run matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:cmd_facts (check, run, unit). Record reuse/adapt/reject.
+changed against ee7f97d64211fa5861da1f1ee7df071f92b4001f (ee7f97d): 80 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range ee7f97d64211fa5861da1f1ee7df071f92b4001f..2194087fa086d3dd891b1d65b5172a17be13a46f
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking aed65b3cea9cf109d39c97ced2543286e8066186
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 2194087fa086d3dd891b1d65b5172a17be13a46f --strict --index-only
+changed against 2194087fa086d3dd891b1d65b5172a17be13a46f (2194087): 3 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 2194087fa086d3dd891b1d65b5172a17be13a46f..aed65b3cea9cf109d39c97ced2543286e8066186
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 8cb3e7876c1b8c0cfe8eb202cf4d0be6dba04743
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base aed65b3cea9cf109d39c97ced2543286e8066186 --strict --index-only
+reread: subsystem.rule_check (entry not edited): its members changed: phase.state
+reread: subsystem.phase_status (entry not edited): its members changed: phase.state
+capability: skills/phase/process-phase/scripts/milestone_execution.py:Execution.review matches review.rounds / skills/milestone/process-phase/scripts/review_tool.py:freeze_panel_packet (answer, brief, review). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.decision_row matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_supervisor_relock (decision, lock, re, row). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.approval_at matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (approval, plan, receipt). Record reuse/adapt/reject.
+changed against aed65b3cea9cf109d39c97ced2543286e8066186 (aed65b3): 48 file(s) differ; 0 to fix, 0 warning(s), 2 to reread, 2 of them subsystem(s)
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range aed65b3cea9cf109d39c97ced2543286e8066186..8cb3e7876c1b8c0cfe8eb202cf4d0be6dba04743
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 14b36cf260075eb4986f80986fd1aa13c3f59253
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 8cb3e7876c1b8c0cfe8eb202cf4d0be6dba04743 --strict --index-only
+changed against 8cb3e7876c1b8c0cfe8eb202cf4d0be6dba04743 (8cb3e78): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 8cb3e7876c1b8c0cfe8eb202cf4d0be6dba04743..14b36cf260075eb4986f80986fd1aa13c3f59253
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking d421fc3a51cdfb75ec2befd1d2a8d52568c6c7a9
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 14b36cf260075eb4986f80986fd1aa13c3f59253 --strict --index-only
+changed against 14b36cf260075eb4986f80986fd1aa13c3f59253 (14b36cf): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 14b36cf260075eb4986f80986fd1aa13c3f59253..d421fc3a51cdfb75ec2befd1d2a8d52568c6c7a9
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking ee019375433d0ba9d7635c110b667d77026e2e3f
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base d421fc3a51cdfb75ec2befd1d2a8d52568c6c7a9 --strict --index-only
+changed against d421fc3a51cdfb75ec2befd1d2a8d52568c6c7a9 (d421fc3): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range d421fc3a51cdfb75ec2befd1d2a8d52568c6c7a9..ee019375433d0ba9d7635c110b667d77026e2e3f
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking cccd7ed628977e756db4e4426b70cf2dc5cb0669
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base ee019375433d0ba9d7635c110b667d77026e2e3f --strict --index-only
+capability: skills/phase/process-phase/scripts/milestone_state.py:route matches routing.setup / skills/workflow-routing/scripts/setup.py:verified_provider (check, installation, provider, workflow). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.decision_row matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_supervisor_relock (decision, lock, re, row). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:Milestone.approval_at matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_searched_receipts (approval, plan, receipt). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:run matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:cmd_facts (check, run, unit). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_tool.py:phase_safety_contracts matches commits.install / skills/commit-checks/scripts/install.py:report_hook (contract, entry, phase). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_tool.py:phase_reach_evidence matches cleanup.scan / skills/disk-cleanup/scripts/disk_cleanup.py:measure (entry, phase, reach). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_tool.py:cmd_evidence_check matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:cmd_facts (check, cmd, evidence). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_tool.py:native_adapter matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:cmd_milestone (native, partial, sync). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_verification.py:roadmap_replay matches phase.state / skills/phase/process-phase/scripts/milestone_tests.py:Acceptance.complete (change, later, replay). Record reuse/adapt/reject.
+changed against ee019375433d0ba9d7635c110b667d77026e2e3f (ee01937): 72 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range ee019375433d0ba9d7635c110b667d77026e2e3f..cccd7ed628977e756db4e4426b70cf2dc5cb0669
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 0c56f40b6eeefe2210e160e9cdd85ab602464a34
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base cccd7ed628977e756db4e4426b70cf2dc5cb0669 --strict --index-only
+changed against cccd7ed628977e756db4e4426b70cf2dc5cb0669 (cccd7ed): 3 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range cccd7ed628977e756db4e4426b70cf2dc5cb0669..0c56f40b6eeefe2210e160e9cdd85ab602464a34
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 8aca949622134f193c4896c72e0a60528c32bce8
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 0c56f40b6eeefe2210e160e9cdd85ab602464a34 --strict --index-only
+reread: subsystem.rule_check (entry not edited): its members changed: phase.state
+reread: subsystem.phase_status (entry not edited): its members changed: phase.state
+capability: skills/milestone/process-phase/scripts/review_tool.py:load_settings matches components.index / skills/components/scripts/components_index.py:run_loads (file, load, run, script, setting). Record reuse/adapt/reject.
+capability: skills/milestone/process-phase/scripts/review_tool.py:review_diff matches components.index / skills/components/scripts/components_index.py:git_paths (byte, git, text). Record reuse/adapt/reject.
+capability: skills/milestone/process-phase/scripts/review_tool.py:git_links matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:dedup_entry (git, link, submodule, target). Record reuse/adapt/reject.
+capability: skills/milestone/process-phase/scripts/review_tool.py:split_diff matches review.rounds / skills/milestone/process-phase/scripts/review_tool.py:header_paths (diff, git, header, line, path). Record reuse/adapt/reject.
+capability: skills/milestone/process-phase/scripts/review_tool.py:review_packet matches review.rounds / skills/milestone/process-phase/scripts/review_tool.py:freeze_panel_packet (brief, packet, review). Record reuse/adapt/reject.
+capability: skills/milestone/process-phase/scripts/review_tool.py:freeze_panel_packet matches review.rounds / skills/milestone/process-phase/scripts/review_tool.py:panel_caller_packet (brief, caller, packet, panel). Record reuse/adapt/reject.
+capability: skills/milestone/process-phase/scripts/review_tool.py:panel_gate_evidence matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_admitted_plans (admitted, current, evidence). Record reuse/adapt/reject.
+capability: skills/milestone/process-phase/scripts/review_tool.py:panel_caller_packet matches review.rounds / skills/milestone/process-phase/scripts/review_tool.py:freeze_panel_packet (brief, caller, packet, panel). Record reuse/adapt/reject.
+capability: skills/milestone/process-phase/scripts/review_tool.py:check_ledger matches phase.state / skills/phase/process-phase/scripts/milestone_tests.py:check_live (check, file, live). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:safe matches sync.copies / devtools/sync.py:ignored_by_git (git, path, repository). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:record_header matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:parse_plan (block, list, parse). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/milestone_state.py:record_fields matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_supervisor_relock (md, phase, recognize). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_verification.py:Verification.review_round matches phase.state / skills/phase/process-phase/scripts/milestone_tests.py:snapshot (actual, git, including). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_verification.py:Verification.policy_checks matches components.ontology / skills/components/scripts/ontology_admission.py:verify (committed, policy, start). Record reuse/adapt/reject.
+capability: skills/phase/process-phase/scripts/phase_verification.py:roadmap_replay matches phase.state / skills/phase/process-phase/scripts/milestone_tests.py:Acceptance.complete (change, later, replay). Record reuse/adapt/reject.
+changed against 0c56f40b6eeefe2210e160e9cdd85ab602464a34 (0c56f40): 37 file(s) differ; 0 to fix, 0 warning(s), 2 to reread, 2 of them subsystem(s)
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 0c56f40b6eeefe2210e160e9cdd85ab602464a34..8aca949622134f193c4896c72e0a60528c32bce8
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 6f66f2668fb1006e06d3141478255b82028a8732
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 8aca949622134f193c4896c72e0a60528c32bce8 --strict --index-only
+changed against 8aca949622134f193c4896c72e0a60528c32bce8 (8aca949): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 8aca949622134f193c4896c72e0a60528c32bce8..6f66f2668fb1006e06d3141478255b82028a8732
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 1997b87f3df82d54eeb50a1a739017b1b1fc124d
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 6f66f2668fb1006e06d3141478255b82028a8732 --strict --index-only
+changed against 6f66f2668fb1006e06d3141478255b82028a8732 (6f66f26): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 6f66f2668fb1006e06d3141478255b82028a8732..1997b87f3df82d54eeb50a1a739017b1b1fc124d
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 6294f73b7072021d00717b2a1fba0c4fab0f0621
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 1997b87f3df82d54eeb50a1a739017b1b1fc124d --strict --index-only
+changed against 1997b87f3df82d54eeb50a1a739017b1b1fc124d (1997b87): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 1997b87f3df82d54eeb50a1a739017b1b1fc124d..6294f73b7072021d00717b2a1fba0c4fab0f0621
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 7c6f8a59ca1f000d3766aca7faec0145bdb36ce4
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 6294f73b7072021d00717b2a1fba0c4fab0f0621 --strict --index-only
+capability: skills/commit-checks/scripts/reach_adopt.py:proposed_index_controls matches components.ontology / skills/components/scripts/ontology_snapshot.py:selected_checkout (checkout, index, selected). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:plugin_route matches routing.setup / skills/workflow-routing/scripts/setup.py:plugin_owner (binding, plugin, provider, route). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:remember_inputs matches sync.copies / devtools/sync.py:open_source (keep, read, remember). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/setup.py:check_prior_guidance matches plugins.build / devtools/build_plugins.py:workflow_guard (check, entry, workflow). Record reuse/adapt/reject.
+changed against 6294f73b7072021d00717b2a1fba0c4fab0f0621 (6294f73): 42 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 6294f73b7072021d00717b2a1fba0c4fab0f0621..7c6f8a59ca1f000d3766aca7faec0145bdb36ce4
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 3ace0a6969babc2907ecd6c9988fbbe15d4d7353
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 7c6f8a59ca1f000d3766aca7faec0145bdb36ce4 --strict --index-only
+changed against 7c6f8a59ca1f000d3766aca7faec0145bdb36ce4 (7c6f8a5): 5 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 7c6f8a59ca1f000d3766aca7faec0145bdb36ce4..3ace0a6969babc2907ecd6c9988fbbe15d4d7353
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 667655931e8fae24293691c0fd89418d01628e39
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 3ace0a6969babc2907ecd6c9988fbbe15d4d7353 --strict --index-only
+capability: skills/commit-checks/scripts/reach_adopt.py:prepare matches commits.install / skills/commit-checks/scripts/reach_adopt.py:proposed_index_controls (checkout, disposable, file, index, prepare). Record reuse/adapt/reject.
+changed against 3ace0a6969babc2907ecd6c9988fbbe15d4d7353 (3ace0a6): 22 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 3ace0a6969babc2907ecd6c9988fbbe15d4d7353..667655931e8fae24293691c0fd89418d01628e39
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 3aa8b621d36715825e85d2c2ed3ffcfe48b74e7e
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 667655931e8fae24293691c0fd89418d01628e39 --strict --index-only
+changed against 667655931e8fae24293691c0fd89418d01628e39 (6676559): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 667655931e8fae24293691c0fd89418d01628e39..3aa8b621d36715825e85d2c2ed3ffcfe48b74e7e
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 300ca41190150dd7e93bbd7903eafbfce7951522
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 3aa8b621d36715825e85d2c2ed3ffcfe48b74e7e --strict --index-only
+changed against 3aa8b621d36715825e85d2c2ed3ffcfe48b74e7e (3aa8b62): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 3aa8b621d36715825e85d2c2ed3ffcfe48b74e7e..300ca41190150dd7e93bbd7903eafbfce7951522
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking af43a3f5765a15ac8bd1247596001cd59810a528
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 300ca41190150dd7e93bbd7903eafbfce7951522 --strict --index-only
+changed against 300ca41190150dd7e93bbd7903eafbfce7951522 (300ca41): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 300ca41190150dd7e93bbd7903eafbfce7951522..af43a3f5765a15ac8bd1247596001cd59810a528
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 48022f636aed04f0464640b7d0df7ed67a241f85
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base af43a3f5765a15ac8bd1247596001cd59810a528 --strict --index-only
+capability: devtools/plugin_parity.py:catalog matches components.index / skills/components/scripts/components_index.py:facts (catalog, list, load). Record reuse/adapt/reject.
+capability: devtools/plugin_parity.py:guidance matches plugins.build / devtools/build_plugins.py:skill_parts (installation, read, remove). Record reuse/adapt/reject.
+capability: devtools/plugin_parity.py:worker matches commits.install / skills/commit-checks/scripts/reach_adopt.py:proposed_index_controls (checkout, disposable, path, run). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:check_exports matches commits.install / skills/commit-checks/scripts/reach_adopt.py:proposed_index_controls (check, disposable, proposed, run). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:check_behavior matches handoff.notes / skills/dev-handoff/scripts/handoff.py:ignored_inventory (checkout, credential, file, ignored). Record reuse/adapt/reject.
+changed against af43a3f5765a15ac8bd1247596001cd59810a528 (af43a3f): 33 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range af43a3f5765a15ac8bd1247596001cd59810a528..48022f636aed04f0464640b7d0df7ed67a241f85
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking 5b8fff101bf131420bc087d3b36b0f83ed4f2146
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 48022f636aed04f0464640b7d0df7ed67a241f85 --strict --index-only
+changed against 48022f636aed04f0464640b7d0df7ed67a241f85 (48022f6): 3 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 48022f636aed04f0464640b7d0df7ed67a241f85..5b8fff101bf131420bc087d3b36b0f83ed4f2146
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking ba420efb8234d3bac75419ca9d2ef06b4826439a
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base 5b8fff101bf131420bc087d3b36b0f83ed4f2146 --strict --index-only
+capability: devtools/plugin_parity.py:catalog matches components.index / skills/components/scripts/components_index.py:facts (catalog, list, load). Record reuse/adapt/reject.
+capability: devtools/plugin_parity.py:worker matches commits.install / skills/commit-checks/scripts/reach_adopt.py:proposed_index_controls (checkout, disposable, path, run). Record reuse/adapt/reject.
+capability: devtools/plugin_parity.py:route_observations matches routing.setup / skills/workflow-routing/scripts/setup.py:project_route (route, selected, workflow). Record reuse/adapt/reject.
+capability: devtools/release_plugins.py:check_behavior matches handoff.notes / skills/dev-handoff/scripts/handoff.py:ignored_inventory (checkout, credential, file, ignored). Record reuse/adapt/reject.
+changed against 5b8fff101bf131420bc087d3b36b0f83ed4f2146 (5b8fff1): 14 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range 5b8fff101bf131420bc087d3b36b0f83ed4f2146..ba420efb8234d3bac75419ca9d2ef06b4826439a
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking c67644a96d278c9132ed0c20575a3a27373694f9
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base ba420efb8234d3bac75419ca9d2ef06b4826439a --strict --index-only
+changed against ba420efb8234d3bac75419ca9d2ef06b4826439a (ba420ef): 10 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range ba420efb8234d3bac75419ca9d2ef06b4826439a..c67644a96d278c9132ed0c20575a3a27373694f9
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+checking c888d6d3364758905b75219601f2bae0a1d8a64d
+component index: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --base c67644a96d278c9132ed0c20575a3a27373694f9 --strict --index-only
+changed against c67644a96d278c9132ed0c20575a3a27373694f9 (c67644a): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: HOME/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I TEMP/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root TEMP/checkout changed --range c67644a96d278c9132ed0c20575a3a27373694f9..c888d6d3364758905b75219601f2bae0a1d8a64d
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
