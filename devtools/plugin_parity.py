@@ -88,6 +88,7 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
+WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
 CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
@@ -126,7 +127,7 @@ def matrix(dual):
 
 
 def required_pr_step(workflow):
-    """Accept only the reviewed PR job condition and whole unconditional step."""
+    """Diagnose PR wiring errors before checking the entire reviewed workflow."""
     require("on:\n  pull_request:\n  workflow_dispatch:" in workflow, "missing pull request trigger")
     _, phase = workflow.split("\n  phase:\n")
     phase, _ = phase.split("\n  gates:\n")
@@ -139,6 +140,7 @@ def required_pr_step(workflow):
     selected = [block.splitlines() for block in blocks if command in block]
     require(selected == [["name: Exercise both installed plugins offline", "        run: " + command]],
             "required PR step must run unconditionally and fail the PR")
+    require(digest(workflow.encode()) == WORKFLOW_SHA256, "unreviewed PR workflow")
     return command
 
 
@@ -148,7 +150,7 @@ def catalog():
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
     try:
-        required_pr_step((ROOT / WORKFLOW).read_text())
+        required_pr_step((ROOT / WORKFLOW).read_bytes().decode())
         raw = (ROOT / CASES).read_bytes()
         require(digest(raw) == CASE_SHA256, "unreviewed case catalog")
         cases = builder.json_object(raw)

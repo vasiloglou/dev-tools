@@ -18,7 +18,7 @@ from test_plugins import coordinated_deletion, migration_history, parity_history
 from test_release_plugins import BUILDER, READER, RELEASE, commit, git, install_checker, output_state, repo, split_repo
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = (ROOT / ".github/workflows/gates.yml").read_text()
+WORKFLOW = (ROOT / ".github/workflows/gates.yml").read_bytes().decode()
 SCRIPT = (ROOT / "devtools/ci_local.sh").read_text()
 
 
@@ -171,7 +171,7 @@ def test_parity_bootstrap_history(tmp_path, case):
 
 
 @pytest.mark.parametrize("fault", ["healthy", "route", "empty", "missing", "hollow",
-                                  "forged", "incomplete", "skipped", "fixture", "disabled", "tolerated"])
+                                  "forged", "incomplete", "skipped", "fixture", "disabled", "tolerated", "needs"])
 def test_parity_behavior_callers(repo, fault):
     """Run the actual PR step and the command in the local clone's gate list."""
     from test_plugin_parity import check_summary
@@ -205,6 +205,8 @@ def test_parity_behavior_callers(repo, fault):
                 assert "dvtm/phase/codex" in done.stderr and "single route disabled" in done.stderr
             elif fault in ("disabled", "tolerated"):
                 assert "required PR step" in done.stderr
+            elif fault == "needs":
+                assert "unreviewed PR workflow" in done.stderr
             elif fault in ("fixture", "hollow", "forged"):
                 assert "unreviewed" in done.stderr
         assert (output_state(repo), git(repo, "show-ref")) == before
@@ -225,3 +227,16 @@ def test_parity_wiring(extra):
             parity_step(WORKFLOW.replace(run, replacement))
     with pytest.raises(ValueError, match="required PR job"):
         parity_step(WORKFLOW.replace("  phase:\n", f"  phase:\n    {extra}\n"))
+
+
+@pytest.mark.parametrize("before,addition", [
+    pytest.param("    name: Phase checks", "    needs: [gates]", id="needs"),
+    pytest.param("jobs:", "defaults:\n  run:\n    shell: 'true {0}'", id="workflow-shell"),
+    pytest.param("    name: Phase checks", "    defaults:\n      run:\n        shell: 'true {0}'", id="job-shell"),
+    pytest.param("      - name: Exercise both installed plugins offline",
+                 "      - run: echo 'exit 0' > devtools/ci_local.sh", id="overwrite"),
+])
+def test_parity_wiring_reviewed_workflow(before, addition):
+    assert WORKFLOW.count(before) == 1
+    with pytest.raises(ValueError, match="unreviewed PR workflow"):
+        parity_step(WORKFLOW.replace(before, addition + "\n" + before))

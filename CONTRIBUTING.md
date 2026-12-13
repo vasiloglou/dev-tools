@@ -174,8 +174,15 @@ local and release checks too.
    uses sorted Python JSON after removing the separately verified version.
    The phase tool checksum must match the installed script exactly.
 3. After reviewing the complete catalog, update `CASE_SHA256` in the runner.
-   Review the runner changes and update the two SHA-256 values in **both**
-   `ci_local.sh` and `release_plugins.py`. Calculate them with
+4. For any change to `.github/workflows/gates.yml`, review the entire workflow.
+   Check that every pull request runs the phase job, its dependencies allow
+   it to run, the default shell executes the command and earlier steps leave
+   the parity script intact. Even a comment changes the digest. After review,
+   run `shasum -a 256 .github/workflows/gates.yml` and set `WORKFLOW_SHA256`
+   in `devtools/plugin_parity.py` to that value.
+5. Review the runner changes and refresh its SHA-256 in **both**
+   `ci_local.sh` and `release_plugins.py`. Update the catalog pins there
+   only if the reviewed catalog changed. Calculate both digests with
    `shasum -a 256 devtools/plugin_parity.py tests/fixtures/plugin-parity/cells.json`.
    Run the PR command and the focused parity tests, including the disposable
    release fixtures. Keep the PR step unconditional and required.

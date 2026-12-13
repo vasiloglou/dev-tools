@@ -360,6 +360,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - report repairs: coders.attribution
 - report rewrites: coders.attribution
 - repository discovery: cleanup.scan
+- require reviewed workflow: subsystem.release
 - requirements coverage: phase.state
 - reserve trial: coders.attribution
 - resolve workflow: routing.setup
@@ -460,6 +461,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uv cache clean: cleanup.scan
 - validate catalog: components.index
 - verify committed phase approval: routing.prompt
+- verify committed workflow: plugins.release
 - verify isolated plugin: plugins.parity
 - verify locked acceptance evidence: phase.state
 - verify milestone approvals: phase.state
@@ -469,6 +471,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - verify phase capture: coders.capture
 - verify phase evidence: phase.state
 - verify plugin provider: routing.setup
+- verify workflow digest: plugins.parity
 - version cadence: coders.attribution
 - watched module origin: commits.check
 - what removing it would lose: cleanup.scan
@@ -533,7 +536,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ### plugins.parity
 - does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
 - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
@@ -541,11 +544,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Compare paired CLI outcomes and approvals, static content digests, dual intake, replacement and malformed inputs. Verify recorded results under both providers.
+- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
-- verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior, verify offline runner
+- verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior, verify offline runner, verify committed workflow
 - status: canonical
 - modules: devtools/release_plugins.py
 - uses: (none)
@@ -555,7 +558,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Verify independent runner and case hashes inside the disposable candidate before release. Preserve the trusted export floor.
+- reread: 2026-12-13. Verify the reviewed runner hash, including its PR workflow assertion, on the committed preflight input.
 
 ## Taking the skills into a project
 
@@ -789,13 +792,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### subsystem.release
 - does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
-- verbs: release flow, bump and rebuild plugins, paired release gate, pinned behavior checks
+- verbs: release flow, bump and rebuild plugins, paired release gate, pinned behavior checks, require reviewed workflow
 - status: canonical
 - components: plugins.release, plugins.build
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Local and release callers pin the runner and case definitions before accepting paired observations.
+- reread: 2026-12-13. Run the independent workflow check at both local and release boundaries after a policy change.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

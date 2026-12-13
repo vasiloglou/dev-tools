@@ -494,7 +494,7 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
 
 
 @pytest.mark.parametrize("fault", ["route", "missing", "empty", "incomplete", "missing-cases",
-                                    "hollow", "forged", "skipped", "fixture", "disabled", "tolerated"])
+                                    "hollow", "forged", "skipped", "fixture", "disabled", "tolerated", "needs"])
 def test_parity_behavior_before_tag(repo, fault):
     assert not git(repo, "remote")
     if fault == "route":
@@ -521,6 +521,8 @@ def test_parity_behavior_before_tag(repo, fault):
             assert "dvtm/phase/codex" in done.stderr and "single route disabled" in done.stderr
         elif fault in ("disabled", "tolerated"):
             assert "required PR step" in done.stderr
+        elif fault == "needs":
+            assert "unreviewed PR workflow" in done.stderr
         elif fault in ("fixture", "hollow", "forged"):
             assert "unreviewed" in done.stderr
         assert "would tag" not in done.stdout and "tagged" not in done.stdout
@@ -537,6 +539,11 @@ def corrupt_behavior(repo, fault):
         runner.write_text(text.replace(point, point + '\n        return ["hollow"], "hollow"'))
         (repo / "skills/coders/scripts/coders_tool.py").write_text("raise SystemExit(0)\n")
         rebuild(repo)
+    elif fault == "needs":
+        workflow = repo / ".github/workflows/gates.yml"
+        phase = "  phase:\n"
+        assert workflow.read_text().count(phase) == 1
+        workflow.write_text(workflow.read_text().replace(phase, phase + "    needs: [gates]\n"))
     elif fault in ("disabled", "tolerated"):
         workflow = repo / ".github/workflows/gates.yml"
         line = "        run: bash devtools/ci_local.sh parity"
