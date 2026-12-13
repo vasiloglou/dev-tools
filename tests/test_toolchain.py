@@ -86,7 +86,7 @@ def test_shipped_entry_inventory_smoke(tmp_path):
     plugin_entries = list((ROOT / "plugins").glob("**/scripts/*.py"))
     for side in ("dvtp", "dvtm"):
         plugin = ROOT / "plugins" / side
-        expected = {"phase_tool.py", "codex_gate.py", "coder_pool.py", "review_tool.py"}
+        expected = {"phase_tool.py", "milestone_state.py", "codex_gate.py", "coder_pool.py", "review_tool.py"}
         scripts = plugin / "skills/process-phase/scripts"
         assert {path.name for path in scripts.glob("*.py")} == expected
         assert (plugin / "skills/process-phase/pytest/phase_selection.py").is_file()

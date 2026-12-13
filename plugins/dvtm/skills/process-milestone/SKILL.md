@@ -145,6 +145,21 @@ Use the same phase target as the direct phase workflow for each dispatched phase
 
 ## Run the ready phases
 
+When the project selects [native milestone progress](../process-milestone-phase/SKILL.md#native-milestone-progress),
+check each unit offline with the selected plugin. Substitute the actual NAME,
+phase-1 and HARNESS (`codex` or `claude`). Use the same planning_dir as the plan.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" milestone status --name NAME --phase phase-1 --harness HARNESS --format json
+```
+
+Use `setup` for a plan awaiting its first spec. A missing receipt leaves
+execution pending. After both approvals, run `check` and `branch`, then
+`start` with the current token. Use `pause` and `resume` across interruptions.
+Observe `complete` after the record commit before dispatching dependents.
+Keep all independent admission, capture, review and close gates. Installation
+alone changes no existing project or synced workflow.
+
 Select the first unfinished phase whose hard prerequisites are discharged.
 Follow the plan's dependency order; do not launch parallel implementation merely
 because phases look independent. Optional phases cannot supply required inputs.

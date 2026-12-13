@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Keep roadmap processing unchanged. Provide a native milestone adapter beside phase_tool and use its existing planning settings and envelope.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py"
+  ],
+  "receipts": [
+    "45f76376cea04850acd390ecd8d027c8",
+    "11d6d875f66941b79020bc0742636d9e"
+  ],
+  "version": 1,
+  "id": "dd20f6608fa8456f8b1296f12b5b8246"
+}

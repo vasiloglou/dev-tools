@@ -145,7 +145,9 @@ def test_the_index_shows_which_script_runs_which():
     for runner, run in (("plugins.release", "plugins.build"), ("migrate.from_gsd", "sync.copies")):
         assert f"- runs: {run}\n" in entry(runner), f"{runner} runs {run}: read from the code"
         assert runner in reverse_edges(run)
-    assert "- runs: components.rules, phase.coder_pool, review.rounds\n" in entry("phase.state")
+    state = entry("phase.state")
+    assert "- runs: components.rules, phase.coder_pool, review.rounds, routing.setup\n" in state
+    assert "- also_runs: components.rules, routing.setup\n" in state
     assert "phase.state" in reverse_edges("review.rounds")
     assert "phase.state" in reverse_edges("phase.coder_pool")
     rules = entry("components.rules")
@@ -156,22 +158,27 @@ def test_the_index_shows_which_script_runs_which():
     assert "- also_runs: components.index, components.rules, phase.state, routing.setup\n" in checks
     assert "- runs: routing.setup\n" in entry("plugins.parity")
     assert reverse_edges("routing.setup") == [
-        "coders.attribution", "commits.check", "components.rules", "plugins.parity"]
+        "coders.attribution", "commits.check", "components.rules", "phase.state", "plugins.parity"]
     assert "- runs: commits.install, components.rules\n" in entry("handoff.notes")
     assert "- run_by: commits.check, components.index, handoff.notes, phase.codex_gate, phase.state\n" in rules
     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
     review = index(ROOT, "review", "--all").stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
-    # The three new resolver calls have static paths. None adds an unresolved dependency.
-    assert "## Run-time loads an entry states and the code does not show (15)\n" in review
+    # The milestone adapter resolves the routing script from the installed plugin at runtime.
+    assert "## Run-time loads an entry states and the code does not show (16)\n" in review
+    assert "phase.state: also_runs routing.setup\n" in review
+    assert "## Run-time loads the script cannot read (a setting, a computed path) (22)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script, phase_script = "skills/components/scripts/rules_check.py", "skills/phase/process-phase/scripts/phase_tool.py"
+    milestone_script = "skills/phase/process-phase/scripts/milestone_state.py"
     found = []
     for row in unread:  # path:line (component): how
         place, _, how = row.rpartition(": ")
         path, _, rest = place.partition(":")
         line, _, component = rest.partition(" ")
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
+        if path == milestone_script:
+            assert "runpy.run_path(" in call
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
     assert len({row.split(" ")[0] for row in unread}) == len(unread), "each run-time call site should occupy its own line"
     assert sorted(found) == sorted([("skills/components/scripts/ontology_admission.py", "(components.ontology)", "runs", False, False),
@@ -179,6 +186,7 @@ def test_the_index_shows_which_script_runs_which():
                                     ("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
                                     ("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
                                     ("skills/phase/process-phase/scripts/codex_gate.py", "(phase.codex_gate)", "runs", False, True),
+                                    (milestone_script, "(phase.state)", "runs", False, True),
                                     (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
                                    + [(phase_script, "(phase.state)", "runs", False, True)] * 5

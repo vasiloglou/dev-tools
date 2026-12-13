@@ -202,6 +202,19 @@ Before that record exists, say in the plan's status line and in the report
 whether the plan review ran (instrument and reviewed SHA-256) or did not (and
 why), so an unreviewed plan never reads as reviewed.
 
+For a project that explicitly chooses native progress checks in either plugin,
+verify the committed plan gate offline from the project root. Replace NAME,
+phase-1 and HARNESS with the actual milestone, phase and `codex` or `claude`.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" milestone setup --name NAME --phase phase-1 --harness HARNESS --format json
+```
+
+This reads the selected planning folder and reports the project, plan and
+record digests for the [phase receipt](../process-milestone-phase/SKILL.md#native-milestone-progress).
+It creates no roadmap, approval or phase start. Keep earlier records intact.
+Synced projects without this plugin command continue their existing protocol.
+
 Report the canonical plan and first draft spec, phase count, readiness, decisions
 and next action. Default `auto=false`; implementation follows the concrete spec's
 owner gate. Existing explicit delegation remains effective within its scope.

@@ -1040,6 +1040,8 @@ def test_paired_catalog(installed, side):
             if origin == "dvtp" and (path in shared - {PHASE} or "/pytest/" in path):
                 continue
             paths[path.replace("process-phase", canonical)] = paths[path]
+    for entry in ("process-phase", "process-roadmap-phase"):
+        paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths

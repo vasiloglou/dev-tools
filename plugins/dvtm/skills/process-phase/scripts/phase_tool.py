@@ -5,6 +5,7 @@ Stdlib only; requires Python 3.11 or newer. Every command prints exactly one JSO
 envelope with ``--format json`` or a short human summary with ``--format md`` (default).
 
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
+    phase_tool.py milestone ACTION --name NAME --phase phase-N --harness codex|claude [--expect TOKEN]
     phase_tool.py status [--phase NN|next] [--brief]
     phase_tool.py init --phase NN
     phase_tool.py activate --phase NN --dec DEC-NNN
@@ -4252,15 +4253,20 @@ def switched_phase_branches(state, nn):
             "phase_branch": state.get("base_branch")}
 
 
-def branch_facts(pl, nn, state, trials=None):
-    """Observe local commits relative to the base and the phase's other registered heads."""
+def local_branch_tips(pl, base):
     refs = git(pl.root, "for-each-ref", "--format=%(refname)%09%(objectname)", "refs/heads/")
     if refs is None:
         raise ToolError("BRANCH_SCAN", "could not read local Git branch names; check the checkout and UTF-8 ref names", exit_code=2)
     tips = dict(line.removeprefix("refs/heads/").split("\t", 1) for line in refs.splitlines())
-    base = state.get("base_branch")
     if tips and base not in tips:
         raise ToolError("BRANCH_SCAN", f"configured base branch {base!r} does not exist locally", exit_code=2)
+    return tips
+
+
+def branch_facts(pl, nn, state, trials=None):
+    """Observe local commits relative to the base and the phase's other registered heads."""
+    base = state.get("base_branch")
+    tips = local_branch_tips(pl, base)
     registered = set(phase_registrations(state).get(nn, []))
     if trials is None:
         trials = trial_status(pl, nn)
@@ -4278,7 +4284,6 @@ def branch_facts(pl, nn, state, trials=None):
             if branch != f"trial/{nn}/{TRIAL_ID.fullmatch(ident)[1]}":
                 raise ToolError("BRANCH_SCAN", f"branch {branch} does not match registration {ident}", exit_code=2)
             trial_refs.add(branch)
-    covered = registered | trial_refs
     directory = pl.phase_dir(nn)
     if directory is None:
         phase = pl.phase(nn) or {}
@@ -4296,6 +4301,12 @@ def branch_facts(pl, nn, state, trials=None):
                 # The plan grammar admits * patterns as well as literal paths and directories.
                 paths.add((":()" if "*" in name else ":(literal)") + name)
 
+    return scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)
+
+
+def scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths):
+    """Observe the supplied unit's paths, independently of its planning format."""
+    covered = registered | trial_refs
     # The phase plan defines case-sensitive literal paths and * patterns. Shell-wide
     # Git pathspec overrides must not change those semantics for the history walk.
     history_env = os.environ.copy()
@@ -5066,7 +5077,25 @@ def cmd_facts(pl: Planning, args) -> dict:
 # --------------------------------------------------------------------------- CLI
 
 
+def cmd_milestone(pl, args):
+    """Only the explicit native command needs this companion in a partial sync."""
+    helper = SCRIPT_DIR / "milestone_state.py"
+    if helper.is_symlink() or not helper.is_file() or not helper.stat().st_size:
+        raise ToolError("MISSING_HELPER", "install milestone_state.py beside phase_tool.py")
+    return runpy.run_path(str(helper))["run"](pl, args, sys.modules[__name__])
+
+
+class SingleValue(argparse.Action):
+    """Reject conflicting unit selectors instead of silently using the last."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(f"duplicate {option_string}")
+        setattr(namespace, self.dest, values)
+
+
 COMMANDS = {
+    "milestone": cmd_milestone,
     "wave-start": cmd_wave, "wave-accept": cmd_wave, "wave-adopt": cmd_wave_adopt, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
     "complete": cmd_complete, "branch": cmd_branch, "migration-check": cmd_migration_check,
@@ -5084,6 +5113,13 @@ def build_parser() -> Parser:
     common.add_argument("--format", choices=["json", "md"], default=argparse.SUPPRESS)
     common.add_argument("--root", default=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="cmd", required=True, parser_class=Parser)
+    p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
+                       help="check native milestone evidence or checkpoint a phase")
+    p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend", "complete"))
+    p.add_argument("--name", action=SingleValue, required=True)
+    p.add_argument("--phase", action=SingleValue, required=True, help="canonical phase ID, e.g. phase-1")
+    p.add_argument("--harness", action=SingleValue, choices=("codex", "claude"), required=True)
+    p.add_argument("--expect", action=SingleValue, help="token from status, required for start, pause, resume and amend")
     p = sub.add_parser("setup", parents=[common])
     p.add_argument("--name")
     p.add_argument("--base-branch")

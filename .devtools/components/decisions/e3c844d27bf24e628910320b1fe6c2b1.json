@@ -1,0 +1,15 @@
+{
+  "action": "reuse",
+  "reason": "Preserve the milestone coordinator, explicit approval gates and numbered records as the source of progress. Document how the new check consumes these sources.",
+  "files": [
+    "skills/milestone/start-milestone/SKILL.md",
+    "skills/milestone/process-milestone/SKILL.md",
+    "skills/milestone/process-phase/SKILL.md"
+  ],
+  "receipts": [
+    "8f61e1a2365f46ce8f0013be1b4bb6fd",
+    "b86f8d6aeeda468da0bb3b10f10d4323"
+  ],
+  "version": 1,
+  "id": "e3c844d27bf24e628910320b1fe6c2b1"
+}

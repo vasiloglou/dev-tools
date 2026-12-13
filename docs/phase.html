@@ -112,6 +112,10 @@
 <section><div class="wrap">
   <div class="section-head">
     <h2>Registering a branch that holds phase work</h2>
+    <p>These commands use the roadmap's STATE.md. With a milestone plan, use
+      <a href="milestone.html#progress">native milestone progress</a> in either
+      plugin. The milestone and phase together identify the branch registration.
+      Changing plugins leaves the planning folder and workflow choice intact.</p>
     <p>The installed hook checks what is staged. The delivered pull-request workflow repeats the checks for every commit in the proposed range. Phase-branch registration remains a local gate at <code>advance</code> and <code>complete</code> because another clone can have unpushed branches.</p>
     <p>The phase example checks local branches when a phase advances or completes. In this fixture, a commit on a second branch changes a file named by the plan. Registering that branch lets the phase proceed.</p>
   </div>

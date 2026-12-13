@@ -3,6 +3,73 @@ name: process-phase
 description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
 ---
 
+## Native milestone progress
+
+Roadmap status reads STATE.md. For offline checks of a native milestone in
+either plugin, use the explicit command below only when the project adopts it.
+The existing protocol below still applies, including in sync-only projects.
+Run at the project root. Substitute the installed plugin root in Codex or
+use Claude Code's plugin root, and replace HARNESS with `codex` or `claude`.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" milestone status --name NAME --phase phase-1 --harness HARNESS --format json
+```
+
+Use a full Git history with one root commit. Use the project's configured
+`planning_dir` and a local topic branch with its base present locally. Use the
+canonical plan and spec paths. After the plan gate commit, replace `status`
+with `setup` for a read-only plan check. Copy its identity and digests into
+`notes/phase-N-approval.json` **only at an authorized spec ruling**. For prior
+notes, have the owner explicitly adopt the exact bytes under the current gates.
+Keep the old evidence. Leave already recorded or incompatible units on their
+original protocol. Never infer a ruling from prose or convert automatically.
+
+Use exactly these fields, replacing example values with the approved inputs.
+Each SHA is lowercase SHA-256 of the named bytes. Commit the receipt with or
+after its inputs and before starting. The ruling note must cite the spec SHA.
+
+```json
+{
+  "format": "milestone-phase/1", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
+  "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
+  "branch": "topic/reader", "base_branch": "main", "paths": ["src/reader.py"],
+  "plan_record": "001-plan.md", "plan_record_sha256": "record SHA", "plan_sha256": "plan SHA",
+  "spec_sha256": "spec SHA", "ruling_sha256": "phase-1-ruling.md SHA",
+  "decision": "owner approved", "delegation_sha256": null, "hook_exception": null,
+  "previous": null, "dependencies": {}, "obligations": {"O1": ["REQ-1"]},
+  "requirements": {"REQ-1": "pytest tests/test_reader.py"}
+}
+```
+
+For an authorized delegated ruling use `delegated (auto=true) approved` and
+the digest of the committed `notes/auto-intake.md` containing the grant.
+Check scope and revocation separately. Only an explicit phase-scoped owner
+exception to the missing commit hook permits `"hook_exception": "owner approved"`.
+Map each prerequisite phase ID to its verified native phase record SHA. List literal
+project-relative paths. Map all harvested obligations to requirements and each
+requirement to an exact command in the spec. Include their IDs in the spec
+as alphanumeric words, optionally joined by hyphens, periods or underscores.
+The check reads these strings as data. Audit completeness against the plan.
+
+`check` validates the binding and coverage. `branch` checks local ownership.
+For `start`, `pause`, `resume` or `amend`, append `--expect TOKEN` from fresh
+`status`. Each writes only `notes/phase-N-progress.json` in the planning tree.
+Commit it on that head before continuing. After interruption, check the diff
+against the last returned checkpoint digest before committing. If that result
+was lost, inspect the pending change before restoring and retrying. Keep the
+first-parent history and each checkpoint commit intact.
+For an approved amendment, cite the prior receipt SHA in `previous`, retain
+all mappings and paths, renew the ruling and use a new numbered plan gate if
+the plan changed. Recheck affected evidence. A token grants no authority.
+
+After verification and the record commit, `complete` checks the numbered
+record without writing. Cite the spec, receipt, committed active checkpoint
+and fresh output under `evidence/phase-N/` by path and SHA. Retain new output
+after the start or amendment checkpoint commit. Use the record
+format's block lists, plain or JSON-quoted strings and numeric exits. This
+check requires one phase record, all selected commands and zero exits.
+Keep the independent review, capture and close requirements in force.
+
 # Process Phase
 
 ## Check the existing spec gate
