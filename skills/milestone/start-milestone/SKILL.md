@@ -47,6 +47,11 @@ Before writing a new workflow start, run the shared ontology admission command. 
 
 ## Phase token recording
 
+For installed native progression, include the `dvt-close` selection from
+the process-milestone close protocol in the plan before its ruling. Select
+the driver, focused gates and slow cadence at each version 2 spec gate.
+The earlier native checkpoint alone could not establish the final review.
+
 Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
 
 ## Resolve the milestone and scope

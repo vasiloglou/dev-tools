@@ -150,14 +150,19 @@ def test_the_index_shows_which_script_runs_which():
     execution_script = f"{scripts}/milestone_execution.py"
     milestone_script = f"{scripts}/milestone_state.py"
     phase_script = f"{scripts}/phase_tool.py"
+    verification_script = f"{scripts}/phase_verification.py"
     state = entry("phase.state")
-    assert f"- modules: {execution_script}, {milestone_script}, {scripts}/milestone_tests.py, {phase_script}\n" in state
-    state_targets = ["coders.attribution", "components.index", "components.rules", "phase.coder_pool",
+    state_modules = [execution_script, milestone_script, f"{scripts}/milestone_tests.py", phase_script, verification_script]
+    assert f"- modules: {', '.join(state_modules)}\n" in state
+    state_targets = ["coders.attribution", "coders.capture", "coders.usage",
+                     "components.index", "components.rules", "phase.coder_pool",
                      "phase.codex_gate", "review.rounds", "routing.setup"]
     for field in ("runs", "also_runs"):
         assert f"- {field}: {', '.join(state_targets)}\n" in state
     assert reverse_edges("phase.state") == ["commits.check", "components.rules", "phase.codex_gate"]
     assert reverse_edges("coders.attribution") == ["phase.state"]
+    assert reverse_edges("coders.capture") == ["phase.state"]
+    assert reverse_edges("coders.usage") == ["commits.check", "phase.state"]
     assert reverse_edges("components.index") == [
         "coders.attribution", "commits.check", "commits.install", "components.rules", "phase.codex_gate", "phase.state"]
     for target in ("phase.coder_pool", "phase.codex_gate", "review.rounds"):
@@ -179,14 +184,15 @@ def test_the_index_shows_which_script_runs_which():
     review = result.stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
-    assert "## Run-time loads an entry states and the code does not show (19)\n" in review
+    assert "## Run-time loads an entry states and the code does not show (21)\n" in review
     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
         f"phase.state: also_runs {target}" for target in state_targets
         if target not in ("phase.coder_pool", "review.rounds")]
-    assert "## Run-time loads the script cannot read (a setting, a computed path) (25)\n" in review
+    assert "## Run-time loads the script cannot read (a setting, a computed path) (27)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script = "skills/components/scripts/rules_check.py"
     execution_calls = []
+    verification_calls = []
     found = []
     for row in unread:  # path:line (component): how
         place, _, how = row.rpartition(": ")
@@ -197,10 +203,15 @@ def test_the_index_shows_which_script_runs_which():
             assert "runpy.run_path(" in call
         if path == execution_script:
             execution_calls.append(call)
+        if path == verification_script:
+            verification_calls.append(call)
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
     assert len({row.split(" ")[0] for row in unread}) == len(unread), "each run-time call site should occupy its own line"
     assert sum("runpy.run_path(" in call for call in execution_calls) == 1
     assert sum("subprocess.run([sys.executable," in call for call in execution_calls) == 1
+    # Both computed paths use review_tool.py. The private capture check runs inline with Python -c.
+    assert sum("runpy.run_path(" in call for call in verification_calls) == 1
+    assert sum("subprocess.run([sys.executable," in call and '"status"' in call for call in verification_calls) == 1
     assert sorted(found) == sorted([("skills/components/scripts/ontology_admission.py", "(components.ontology)", "runs", False, False),
                                     ("skills/components/scripts/ontology_snapshot.py", "(components.ontology)", "runs", False, False),
                                     ("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
@@ -211,6 +222,7 @@ def test_the_index_shows_which_script_runs_which():
                                    + [(execution_script, "(phase.state)", "runs", False, True)] * 2
                                    + [(milestone_script, "(phase.state)", "runs", False, True)] * 2
                                    + [(phase_script, "(phase.state)", "runs", False, True)] * 5
+                                   + [(verification_script, "(phase.state)", "runs", False, True)] * 2
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, False)] * 2
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, True),
                                       ("skills/commit-checks/scripts/reach_adopt.py", "(commits.install)", "runs", False, True),

@@ -26,7 +26,8 @@ ACTIONS = {"start": ("ready", "active"), "pause": ("active", "paused"),
 TEST_WRITES = {"red", "lock", "relock", "green"}
 TEST_ACTIONS = TEST_WRITES | {"check-lock", "verify"}
 WAVE_WRITES = {"wave-start", "wave-accept"}
-WRITES = ACTIONS.keys() | TEST_WRITES | WAVE_WRITES
+ATTEST = {"attest", "attest-close"}
+WRITES = ACTIONS.keys() | TEST_WRITES | WAVE_WRITES | ATTEST
 
 
 class Refusal(ValueError):
@@ -104,7 +105,7 @@ def git(root, *args, data=None):
     return result.stdout
 
 
-def route(pl, args, tool):
+def route(pl, args, tool, workflow="milestone"):
     """Use the invoking installation's existing provider and workflow checks."""
     root = pl.root
     require(root == tool.PROJECT_ROOT and not any(os.environ.get(k) for k in
@@ -114,7 +115,7 @@ def route(pl, args, tool):
             "BAD_PROJECT", "run from the selected Git worktree without Git path overrides")
     safe(root, tool.PLANNING)
     require(not re.search(r"[:*?\[\]]", tool.PLANNING), "UNSAFE_PATH", "expected a literal planning directory")
-    require(tool.PLUGIN is not None, "WORKFLOW", "use the milestone command from an installed plugin")
+    require(tool.PLUGIN is not None, "WORKFLOW", "use the selected command from an installed plugin")
     for name in (".devtools/phase_tool.settings.json", ".devtools/workflow-routing.json",
                  ".devtools/workflow-routing/hooks.json", ".devtools-receipt.json", ".devtools.toml"):
         path = safe(root, name)
@@ -126,7 +127,7 @@ def route(pl, args, tool):
     require(script.is_file(), "WORKFLOW", "missing workflow routing companion")
     routing = runpy.run_path(str(script))
     try:
-        routing["resolve_workflow"](root, plugin=tool.PLUGIN, harness=args.harness, requested="milestone")
+        routing["resolve_workflow"](root, plugin=tool.PLUGIN, harness=args.harness, requested=workflow)
         _, state = routing["saved_route"](root)
         if state and state["planning_dir"] != tool.PLANNING:
             raise ValueError("planning_dir conflicts with the routing receipt")
@@ -251,6 +252,35 @@ class Checkout:
                 and self.branch == git(self.root, "branch", "--show-current").decode().strip(),
                 "STALE", "the branch or revision changed during the check")
 
+    def publish_note(self, path, value, create, prefix, milestone=None):
+        target = safe(self.root, path)
+        stream = tempfile.NamedTemporaryFile(dir=target.parent, prefix=prefix, delete=False)
+        temp = Path(stream.name)
+        identity = os.fstat(stream.fileno())
+        try:
+            with stream:
+                stream.write(encode(value))
+                stream.flush()
+                os.fsync(stream.fileno())
+            self.unchanged()
+            if milestone is not None:
+                require(milestone.inventory(self.head) == milestone.inventory(self.head, refresh=True),
+                        "STALE", "numbered record inventory changed")
+            require(os.path.samestat(identity, temp.lstat()) and temp.stat().st_nlink == 1,
+                    "UNSAFE_PATH", "checkpoint temp changed before publication")
+            if create:
+                os.link(temp, target)
+            else:
+                os.replace(temp, target)
+                temp = None
+        finally:
+            if temp is not None:
+                try:
+                    if os.path.samestat(identity, temp.lstat()):
+                        temp.unlink()
+                except FileNotFoundError:
+                    pass
+
 
 def scalar(text):
     """Read one plain, single-quoted or JSON string, with an optional comment."""
@@ -336,10 +366,13 @@ def check_sections(body, scope):
             visible.append(line)
     require(not fence, "BAD_RECORD", "unterminated output fence")
     body = "\n".join(visible) + "\n"
+    content = {}
     for title in sections:
         matches = re.findall(r"^" + re.escape(title) + r"(?: [^\n]*)?\n((?:(?!^#).)*)", body, re.M | re.S)
         require(len(matches) == 1 and (matches[0].strip() or title == "## Open questions"),
                 "BAD_RECORD", f"missing or ambiguous record section: {title}")
+        content[title] = matches[0].strip()
+    return content
 
 
 def record_fields(raw, name, scope):
@@ -390,6 +423,26 @@ def decision_note(raw, expected, *, decisions=None):
             "BAD_APPROVAL", "need an exact dvt-decision for this scope and revision; obtain explicit adoption of prior notes")
 
 
+def verification():
+    return Milestone.companion("phase_verification.py", record_header=record_header,
+                               check_sections=check_sections, Milestone=Milestone, PHASE=PHASE)
+
+
+def roadmap(pl, args, tool, nn, state, path, replay):
+    try:
+        if replay:
+            return verification()["roadmap_replay"](Checkout(pl.root, tool), pl, nn, path)
+        require(args.harness, "BAD_DRIVER", "provide --harness for the approved verification contract")
+        route(pl, args, tool, "phase")
+        db = Checkout(pl.root, tool)
+        check, result = verification()["roadmap"](db, pl, args, nn, state, path)
+        route(pl, args, tool, "phase")
+        db.publish_note(check.receipt, result, True, ".verification-")
+        return result
+    except Refusal as exc:
+        raise tool.ToolError(*exc.args) from exc
+
+
 class Milestone:
     def __init__(self, checkout, planning, name, phase):
         self.git, self.name, self.phase = checkout, name, phase
@@ -410,12 +463,13 @@ class Milestone:
         self._tests = None
         self._execution = None
 
-    def companion(self, name):
+    @staticmethod
+    def companion(name, **extra):
         script = Path(__file__).with_name(name)
         require(not script.is_symlink() and script.is_file() and script.stat().st_size,
                 "MISSING_HELPER", f"install {name} beside milestone_state.py")
         shared = dict(require=require, digest=digest, encode=encode, document=document,
-                      safe=safe, git=git, decision_note=decision_note, Refusal=Refusal)
+                      safe=safe, git=git, decision_note=decision_note, Refusal=Refusal, **extra)
         return runpy.run_path(str(script), init_globals=shared)
 
     @property
@@ -441,10 +495,14 @@ class Milestone:
 
     def decision_row(self, rev, dec, marker):
         """Return the unique human ruling for this exact re-lock, spend or adoption."""
-        tool, code = self.git.tool, "NEEDS_DEC"
+        register = self.read(rev, self.unit["planning_dir"] + "/DECISIONS.md", "NEEDS_DEC")
+        return self.owner_row(self.git.tool, register, dec, marker)
+
+    @staticmethod
+    def owner_row(tool, register, dec, marker):
+        code = "NEEDS_DEC"
         require(isinstance(dec, str) and tool.DEC_ID.fullmatch(dec), code, "expected DEC-NNN")
-        register = self.read(rev, self.unit["planning_dir"] + "/DECISIONS.md", code).decode()
-        rows = [line for line in register.splitlines() if tool.DEC_ROW.findall(line) == [dec]]
+        rows = [line for line in register.decode().splitlines() if tool.DEC_ROW.findall(line) == [dec]]
         cells = [s.strip() for s in tool.decision_cells(rows[0])] if len(rows) == 1 else []
         require(len(cells) == 6 and cells[1] and cells[2] == marker and cells[3]
                 and cells[4:] == ["owner approved", ""], code, f"need one human-approved {dec} row for {marker}")
@@ -588,6 +646,8 @@ class Milestone:
         if "execution" in state.receipt:
             result.update(self.execution.frontier(state, rev, evidence=evidence, landing=landing))
             retained.update(self.execution.artifacts)
+        if "verification" in state.receipt:
+            result["verification"] = verification()["replay"](self, state, rev, path, evidence)
         self.git.visiting.remove(self.target)
         self.git.completed[self.target] = Completion(state, result, frozenset(retained | self.prerequisites | {path}))
         return self.git.completed[self.target]
@@ -642,14 +702,15 @@ class Milestone:
         spec = self.read(rev, self.spec, "NO_SPEC")
         ruling = self.read(rev, self.ruling, "BAD_APPROVAL")
         binding = self.binding(rev)
-        expected = dict(binding, format="milestone-phase/1", spec_sha256=digest(spec), ruling_sha256=digest(ruling))
+        version = "milestone-phase/2" if "verification" in receipt else "milestone-phase/1"
+        expected = dict(binding, format=version, spec_sha256=digest(spec), ruling_sha256=digest(ruling))
         keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
                                   "previous", "dependencies", "paths", "obligations", "requirements"}
         # Markdown decoration cannot hide a declaration. A sentence about the option is prose.
         # Only physical Markdown line endings delimit declarations. JSON strings
         # can contain raw NEL, line separator and paragraph separator characters.
         lines = re.split(r"\r\n?|\n", spec.decode())
-        for field in ("acceptance", "execution"):
+        for field in ("acceptance", "execution", "verification"):
             label, code = "dvt-" + field, "BAD_" + field.upper()
             declarations = [line for line in lines
                             if re.search(rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*[\[{{]", line)
@@ -675,6 +736,8 @@ class Milestone:
         require(all(isinstance(receipt[k], str) and receipt[k].strip() for k in ("branch", "base_branch"))
                 and receipt["branch"] != receipt["base_branch"], "BAD_BRANCH", "expected distinct topic and base branches")
         self.coverage(rev, receipt, spec.decode())
+        if "verification" in receipt:
+            verification()["validate"](receipt)
         if "acceptance" in receipt:
             self.tests.validate(receipt)
         if "execution" in receipt:
@@ -694,6 +757,9 @@ class Milestone:
                     "BAD_APPROVAL", "approval history must retain the unit and cite the previous receipt")
             if previous:
                 old = versions[previous]
+                if "verification" in old:
+                    require(old["verification"] == row.get("verification"), "VERIFICATION_REQUIRED",
+                            "keep the approved verification contract through amendments")
                 if "execution" in old:
                     past = old["execution"]
                     require("execution" in row and row["execution"]["base"] == past["base"]
@@ -813,32 +879,7 @@ class Milestone:
         self.publish_note(self.progress, checkpoint, checkpoint["previous"] is None, ".progress-")
 
     def publish_note(self, path, value, create, prefix=".acceptance-"):
-        target = safe(self.git.root, path)
-        stream = tempfile.NamedTemporaryFile(dir=target.parent, prefix=prefix, delete=False)
-        temp = Path(stream.name)
-        identity = os.fstat(stream.fileno())
-        try:
-            with stream:
-                stream.write(encode(value))
-                stream.flush()
-                os.fsync(stream.fileno())
-            self.git.unchanged()
-            require(self.inventory(self.git.head) == self.inventory(self.git.head, refresh=True),
-                    "STALE", "numbered record inventory changed")
-            require(os.path.samestat(identity, temp.lstat()) and temp.stat().st_nlink == 1,
-                    "UNSAFE_PATH", "checkpoint temp changed before publication")
-            if create:
-                os.link(temp, target)
-            else:
-                os.replace(temp, target)
-                temp = None
-        finally:
-            if temp is not None:
-                try:
-                    if os.path.samestat(identity, temp.lstat()):
-                        temp.unlink()
-                except FileNotFoundError:
-                    pass
+        self.git.publish_note(path, value, create, prefix, self)
 
 
 def observe(pl, args, tool):
@@ -867,6 +908,8 @@ def observe(pl, args, tool):
                   dependencies=receipt["dependencies"], paths=receipt["paths"], base_branch=receipt["base_branch"])
     if "acceptance" in receipt:
         result["acceptance"] = receipt["acceptance"]
+    if "verification" in receipt and not recorded:
+        result.update(verification=receipt["verification"], review_base=state.activation)
     wave = args.action.startswith("wave-")
     if "execution" in receipt:
         result["execution"] = receipt["execution"]
@@ -880,6 +923,18 @@ def observe(pl, args, tool):
         require("acceptance" in receipt, "BAD_ACCEPTANCE", "the approved spec did not select locked tests")
         require(not recorded and state.status == "active", "INVALID_TRANSITION", "need an active milestone phase")
     result["token"] = digest(encode(result))
+    if args.action in ATTEST or args.action == "close":
+        close = args.action != "attest"
+        require("verification" in receipt and recorded == close, "VERIFICATION_REQUIRED",
+                "attest an active version 2 phase or use its completed terminal phase for close")
+        if args.action == "close":
+            return verification()["close_record"](milestone, state)
+        require(args.expect == result["token"], "STALE", "use --expect with the current status token")
+        require(state.status == "active" and not any(r.endswith("-close.md") for r in records),
+                "INVALID_TRANSITION", "attest before recording completion or close")
+        require(checkout.branch == receipt["branch"], "BAD_BRANCH", "use the approved local topic branch")
+        milestone.branches(pl, tool, receipt, tool.SETTINGS["phase_branch_check"])
+        return verification()["attest"](milestone, state, pl, args, close, lambda: route(pl, args, tool))
     if args.action in WRITES:
         require(args.expect == result["token"], "STALE", "use --expect with the current status token")
         expected = ACTIONS[args.action][0] if args.action in ACTIONS else "active"
@@ -927,10 +982,17 @@ def observe(pl, args, tool):
             raise tool.ToolError("HOOK_REQUIRED", "install commit checks or record a phase-scoped owner exception",
                                  data={"readiness": readiness})
         result.update(readiness=readiness, readiness_exit=code, hook_exception=receipt["hook_exception"])
+        if args.action == "start":
+            require("verification" in receipt, "VERIFICATION_REQUIRED",
+                    "new starts require milestone-phase/2 and an approved dvt-verification selection")
+            require(receipt["verification"]["driver"] == args.harness, "BAD_DRIVER",
+                    "start with the approved implementation harness")
         # The approved spec already exists. Confirm that artifact before changing progress.
         tool.require_ontology_start(pl, "phase", milestone.target)
         tool.ontology_call(pl, "confirm", *pl.ontology_confirmation, "--artifact", milestone.spec)
         pl.ontology_confirmation = None
+        if args.action == "start":
+            verification()["begin"](milestone, pl, receipt, args)
     change = dict(**milestone.unit, head=checkout.head, previous=previous, approval_sha256=latest, action=args.action)
     route(pl, args, tool)
     milestone.publish(change)
@@ -945,6 +1007,9 @@ def run(pl, args, tool):
         require(re.fullmatch(NAME, args.name) and re.fullmatch(PHASE, args.phase), "BAD_UNIT",
                 "use one milestone slug and its canonical phase-N")
         route(pl, args, tool)
+        require(not args.usage_stdin or args.action == "attest", "USAGE", "--usage-stdin applies to attest only")
+        require(not args.safety_python or args.action in ATTEST | {"start"},
+                "USAGE", "--safety-python applies to start and live attestation only")
         require(args.action in ("verify", "complete") or args.run_pytest == (args.action in ("red", "green")),
                 "USAGE", "--run-pytest is required for red and green and optional for verify and complete")
         require((args.dec is not None) == (args.action in ("relock", "wave-accept")),

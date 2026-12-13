@@ -456,3 +456,63 @@ else:
                             "--journal", self.journal]))
         self.assertEqual(combined["totals"]["fresh_input"]["known"], 22)
         self.assertEqual(combined["coverage"]["issues"]["overlap_suppressed"], 1)
+
+
+def fixture_driver(project, milestone="reader", phase="phase-1", harness="codex"):
+    """A synthetic, already completed driver. No hooks, operator locations or settings."""
+    history = runpy.run_path(str(project.plugin / "skills/coders/scripts/usage_accounting.py"))
+    root = project.root.resolve()
+    key = history["digest"](str(root))
+    binding = dict(milestone=milestone, phase=phase, project=history["project_identity"](root),
+                   activation=event_time(), role="implementation")
+    journal = root.parent / "fixture private" / "synthetic.json"
+    journal.parent.mkdir(mode=0o700, exist_ok=True)
+    private = dict(journal=str(journal), session="synthetic-driver-marker", completed="d" * 64)
+    row = dict(role="implementation", tokens={k: 1 for k in history["BUCKETS"]})
+    run = dict(binding, id=private["completed"], worktree=key, harness=harness,
+               session=history["digest"](harness + ":" + private["session"]), status="completed",
+               measurement="observed", observations=[row], issues={})
+    journal.write_text(json.dumps(dict(version=1, worktrees={key: binding}, runs=[run])))
+    journal.chmod(0o600)
+    return private
+
+
+class VerifiedDriverTest(unittest.TestCase):
+    def test_verified_native_capture(self):
+        from test_tools import ProgressProject, progress_files, verified_candidate, attest
+
+        for side in ("dvtp", "dvtm"):
+            with tempfile.TemporaryDirectory() as folder:
+                project = ProgressProject(Path(folder).resolve(), side, "milestone")
+                verified_candidate(project)
+                private = fixture_driver(project)
+                journal = Path(private["journal"])
+                healthy = journal.read_bytes()
+                for field, value in (("session", "wrong-driver"), ("completed", "f" * 64),
+                                     ("journal", str(journal.with_name("absent")))):
+                    attest(project, private | {field: value}, error="CAPTURE_REQUIRED")
+                for edit in ({"role": "review"}, {"measurement": "unavailable"}, {"status": "interrupted"},
+                             {"observations": []}, {"phase": "phase-2"}, {"harness": "claude"},
+                             {"activation": "expired"}):
+                    data = json.loads(healthy)
+                    data["runs"][0].update(edit)
+                    journal.write_text(json.dumps(data))
+                    before = journal.read_bytes()
+                    attest(project, private, error="CAPTURE_REQUIRED")
+                    self.assertEqual(before, journal.read_bytes())
+                data = json.loads(healthy)
+                data["runs"].append(dict(data["runs"][0], id="e"*64, status="interrupted"))
+                journal.write_text(json.dumps(data))
+                attest(project, private, error="CAPTURE_REQUIRED")
+                journal.write_bytes(healthy)
+                script = project.plugin / "skills/coders/scripts/usage_capture.py"
+                saved = script.read_bytes()
+                script.unlink()
+                attest(project, private, error="MISSING_HELPER")
+                script.write_bytes(saved)
+                receipt = attest(project, private)
+                self.assertEqual(healthy, journal.read_bytes())
+                self.assertEqual(receipt["usage"], "observed")
+                for content in progress_files(project.root).values():
+                    for marker in private.values():
+                        self.assertNotIn(marker.encode(), content)

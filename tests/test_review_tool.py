@@ -2383,3 +2383,118 @@ def test_panel_wire_gateway_closes_admission_on_shutdown(panel):
         pytest.skip("host sandbox disallows loopback listeners")
     with pytest.raises(module["PanelRefusal"], match="authorization_invalid"):
         admission.send(path, raw, forward)
+
+
+def fixture_round(project, out, base=None, files=(), driver="codex", answer="No findings.\nVERDICT: APPROVE\n"):
+    """Render a real installed brief, then supply only local fixture data, never dispatch."""
+    import runpy
+    helper = project.plugin / "skills/process-phase/scripts/review_tool.py"
+    args = ["brief", str(out.relative_to(project.root)), "--subject", "phase" if base else "close",
+            "--question", "Try to refute the approved requirements."]
+    if base:
+        args.extend(["--base", base])
+    for path in files:
+        args.extend(["--file", str(path.relative_to(project.root))])
+    subprocess.run([project.plugin / "bin/dvt-python", helper, *args], check=True, cwd=project.root,
+                   env=project.env, capture_output=True)
+    m = runpy.run_path(str(helper))
+    settings = m["load_settings"](project.root / ".devtools/review_tool.settings.json")
+    (out / "FINDINGS.md").write_text("No findings.\n")
+    (out / "review.md").write_text(answer)
+    if settings["panel_policy"] == "required":
+        return
+    name = "claude" if driver == "codex" else "codex"
+    argv, stdout = m["command"](name, settings)
+    run = dict(state="done", reviewer=name, exit=0, model=settings[name + "_model"] or "codex default",
+               effort=settings["codex_effort"] if name == "codex" else settings["max_review_effort"],
+               argv=argv, stdout=stdout, brief_sha256=m["sha256"](out / "BRIEF.md"),
+               review_sha256=m["sha256"](out / "review.md"))
+    (out / "run.json").write_text(json.dumps(run))
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_verified_native_review(tmp_path, side):
+    from test_tools import ProgressProject, verified_candidate, attest, commit, git_in, progress_digest
+    from test_usage_capture import fixture_driver
+
+    project = ProgressProject(tmp_path, side, "milestone")
+    _, _, out = verified_candidate(project)
+    private = fixture_driver(project)
+    run = json.loads((out / "run.json").read_bytes())
+    brief = json.loads((out / "brief.json").read_bytes())
+    for file, value in [("run.json", None), ("run.json", dict(run, reviewer="codex")),
+                        ("run.json", dict(run, state="failed")), ("run.json", dict(run, exit=1)),
+                        ("run.json", dict(run, model="wrong")), ("brief.json", dict(brief, subject="close")),
+                        ("brief.json", dict(brief, files=brief["files"][:1])),
+                        ("brief.json", dict(brief, base_commit=project.project)),
+                        ("diff.patch", "incomplete"), ("review.md", "edited"), ("BRIEF.md", "edited")]:
+        path = out / file
+        if value is None:
+            path.unlink()
+        else:
+            path.write_text(json.dumps(value))
+        commit(project.root)
+        attest(project, private, error="BAD_REVIEW")
+        git_in(project.root, "reset", "--hard", "HEAD~")
+
+    newer = out.with_name("phase-1-r2")
+    newer.mkdir()
+    (newer / "FINDINGS.md").write_text("Open blocking finding.")
+    commit(project.root)
+    attest(project, private, error="BAD_REVIEW")
+    git_in(project.root, "reset", "--hard", "HEAD~")
+    review = out / "review.md"
+    review.write_text("F1. Review the fixture.\nVERDICT: CHANGES_REQUESTED\n")
+    (out / "run.json").write_text(json.dumps(dict(run, review_sha256=progress_digest(review))))
+    commit(project.root)
+    attest(project, private, error="FINDINGS")
+    ledger = out / "FINDINGS.md"
+    header = "| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |\n|---|---|---|---|---|---|---|\n"
+    for row in ("F1 | Risk | yes | blocking | open | | investigate",
+                "F1 | Risk | yes | blocking | deferred | | later", "F1 | Risk | no | blocking | fixed | | case",
+                "F1 | Risk | no | other | rejected | | reason", "F2 | Risk | no | blocking | rejected | | reason"):
+        ledger.write_text(header + "| " + row + " |\n")
+        commit(project.root)
+        attest(project, private, error="FINDINGS")
+    ledger.write_text(header + "| F1 | Risk | no | blocking | rejected | | Fixture reproduced the expected output. |\n")
+    commit(project.root)
+    assert attest(project, private)["reviewer"] == "claude"
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_verified_native_required_panel(panel, tmp_path, side):
+    """Read existing synthetic outcomes. Neither a consent record nor a transport gets called."""
+    from test_tools import ProgressProject, verified_candidate, attest, commit, git_in
+    from test_usage_capture import fixture_driver
+
+    p = ProgressProject(tmp_path, side, "milestone")
+    m, settings, seen, *_ = panel
+    coordinator = settings["coordinator"]
+    configure_panel(p.root, coordinator)
+    commit(p.root)
+    git_in(p.root, "branch", "-f", "main", "HEAD")
+    _, _, out = verified_candidate(p)
+    private = fixture_driver(p)
+    attest(p, private, error="BAD_REVIEW")
+    brief = json.loads((out / "brief.json").read_bytes())
+    ref = "refs/tags/review-fixture"
+    git_in(p.root, "update-ref", ref, brief["head"])
+    packet = m["panel_caller_packet"](p.root, out, brief, "full", [ref])
+    binding = dict(ref=ref, round_id="fixture", packet_sha256=packet.sha256)
+    (out / "panel-round.json").write_text(json.dumps(binding))
+    commit(p.root)
+    attest(p, private, error="BAD_REVIEW")
+    with coordinator.transaction() as state:
+        seats = ("codex", "claude", "kimi")
+        state["rounds"]["fixture"] = dict(
+            attempts={k: dict(status="completed", answer=(out / "review.md").read_text()) for k in seats},
+            purpose="project_panel", eligibility="eligible", gate_bearing="claude", packet=packet.sha256,
+            root=str(p.root.resolve()), inventory=json.loads(packet.inventory), seats={s: 0 for s in seats})
+        state["seats"]["kimi"]["hold"] = "stale"
+    attest(p, private, error="BAD_REVIEW")
+    with coordinator.transaction() as state:
+        state["seats"]["kimi"]["hold"] = ""
+    before = coordinator.database.read_bytes(), coordinator.witness.read_bytes()
+    assert attest(p, private)["panel"] is True
+    assert before == (coordinator.database.read_bytes(), coordinator.witness.read_bytes())
+    assert not seen

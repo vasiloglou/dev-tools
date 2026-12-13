@@ -248,6 +248,23 @@
         "stdout": ""
       }
     },
+    "014b604d738054da89dfeedf8b5ddc2b28307a2f9b7b49420b8a600e2d3f531d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:main (subject, line 680). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "0150d9de0cba7837813f2dad177126a2b886d763a99d49dc0f6f8c980591d576": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -1093,6 +1110,16 @@
         "stdout": ""
       }
     },
+    "04e84b21fc4d8583a43edbd0fac3ce91c7e5d5d7c09f4b600dc7dd1809e13899": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "04f4ab624ff8e7177bc59ed4a1732aba9bfe8e7aa576ab0c1877396a395af128": {
       "base": {
         "argv": [
@@ -1669,6 +1696,23 @@
         "stdout": ""
       },
       "disposition": "Phase 4. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4323). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "085b006af842f4dfcd4f08771c248971c3bfdd1eebe4849a0f4e416829c38184": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_safety_contracts (subject, line 4472). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -2802,6 +2846,23 @@
         "stdout": ""
       }
     },
+    "0f9273885b4274ff478b10fb310fd33575d30353f31af936e0e0fbe49a5bdb34": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 146). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "0fa7feac578dff39e5d3e309dc47e2556f21ee327d0ad8387696b80270cc8826": {
       "base": {
         "argv": [
@@ -3750,6 +3811,23 @@
         "stdout": ""
       }
     },
+    "163b1c2d1e6f7e47b94842a4b0068537d28f6163ec7a2c8efa3decdf78c4aebc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin (subject, line 223). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "165a5d1f6028beec0a40110abcd64ef5e917bc1748c26e98f0629643e1e5a0f0": {
       "base": {
         "argv": [
@@ -4090,6 +4168,16 @@
         "stdout": ""
       }
     },
+    "178ddb27d6fb0f1870e520b7b77a829c7672c45c3d25f11f32724212fc914d8d": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "1796da72ec7256d53f29770dcce7ef9f6fe9bae00f4b96daba95724173df30e9": {
       "base": {
         "argv": [
@@ -4104,6 +4192,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "17a1bc2724e9835dac87b3227f5a5a02d5d1bc82a30bc75dd1799c7b845c75c1": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -4226,6 +4324,23 @@
         "stdout": ""
       }
     },
+    "17f7e7b10e5ee0d158f6deae9ff754a2456841cd068aae38aab16cd7a134eb20": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4323). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "180fe37a11a815d12619a7dd448f826e427ca817d71d9eb9d13d828d0668e823": {
       "base": {
         "argv": [
@@ -4274,6 +4389,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "183a4858bef231acb0c38240e186a6140091b0b6716e6ddc3fdaa7dc11708495": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:main (subject, line 671). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -4646,6 +4778,23 @@
     },
     "1a59f293488495ca0a710d207e5105fd29051b0fc0b5213088853316059c1cb6": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 251). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1a721e50973521c370a722a7f87e9849027dc8dbbc6331aa37e18e59a75ddbb8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:main (subject, line 325). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -6031,6 +6180,16 @@
         "stdout": ""
       }
     },
+    "226c7fb2ff94155ffaaccb6294875d55175b5db64be2308b6cdd67f5659f4b0f": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "227a7f129da0c3672d98f9ce76aa47ccbf4a62d212f016f39e6e7009d2519573": {
       "base": {
         "argv": [
@@ -6062,6 +6221,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "22a9f69e54030c8a6864f88b6cf081ecc615b974f533ceb0ae78d9d9a6792df6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/reach_upgrade.py:inspect_project (subject, line 265). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -6260,6 +6436,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "23b851afc7a88a02b48cafebcec725744088217f4b92f1f7a99076a7a4cf6d47": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/reach_adopt.py:release_plugin (subject, line 83). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -7318,6 +7511,33 @@
         "stdout": ""
       }
     },
+    "28e963e42f4768ab62020ed42fbf5ca09260ad05168e96e8793203c89b0eacc7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:check_testlock (subject, line 1103). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "2904b84292eea893b595b301938c3d60fcd4111422dc6525370f71cb6a2874ea": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 234). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "2916c969fe7e87c880070850a5c33dc7bd1b0f8a7de5cf1cfd5792469d5bdc5d": {
       "base": {
         "argv": [
@@ -8167,6 +8387,16 @@
         "stdout": ""
       }
     },
+    "2db057a6a8036f379b626b633e552e8f044f21c31f4b9d4eaecc2d5c64d75e9b": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "2db0f21fbdda46324b937e8fdad326863c64e2a7cdb41ed2e6d2b3d65d6f6e7a": {
       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -8673,6 +8903,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "308fdc9de97c078b2e8017654b129b810b1b61fb0ab9d19a65d34068cb19316a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 256). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -9638,6 +9885,16 @@
         "stdout": ""
       }
     },
+    "34a4eae72ada30d20b77aff2e4536b33d31e2944698e2c384c3fa0ea3632ec48": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 250). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "34b66e89cba25e09e8b1c87dc41d23d04ddab00c18e414583345cf29fb95c032": {
       "base": {
         "argv": [
@@ -9840,6 +10097,23 @@
         "stdout": ""
       }
     },
+    "35effce62ee5938acf663b70f7e1f62d8e22827af58423d1b9beaaa37b699e59": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_reach_evidence (subject, line 4562). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "361ac6fd41247b6e9d9306a7dae5a56c9aa63fe69915a22e4110e3d9766d09a1": {
       "base": {
         "argv": [
@@ -10010,6 +10284,23 @@
         "stdout": ""
       }
     },
+    "36c11b940c9f0a875fb989a97758f3845da36ee59c7e037584932811528c8ea6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_reach_evidence (subject, line 4520). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "36c5d051336390e4e0e97a51f042d10cef84e77e3765f475f6b32e8f5bc5d347": {
       "base": {
         "argv": [
@@ -10024,6 +10315,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "36c6ebbff4945a7c36a801d49c488904568c218b46ae36b38404a42647dad8de": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/reach_adopt.py:prepare (subject, line 171). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -10275,6 +10583,23 @@
         "stdout": ""
       }
     },
+    "3865b2d4e6900636465e78f0d2aa923e499d340873ac24b202d4f4c33148148f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4320). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "38667ca1f1b1b5e95ad6789155634a0ab3fc709bdd9819186df0617e8326c080": {
       "base": {
         "argv": [
@@ -10284,6 +10609,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:main (subject, line 661). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "388fb4ea9585ab24471ef4610c1c35b0c29b0169a88bf36648a588d6b3c08c13": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin (subject, line 224). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -10781,6 +11123,23 @@
         "stdout": ""
       }
     },
+    "3b41f43e7af42ddc96e26f0e6e66beb47d87f5451c627ca7ce15d09e998dbf8c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 261). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "3b817b91bd798434f51a4223a339339f1932366046c25e807146e10686747915": {
       "base": {
         "argv": [
@@ -10880,6 +11239,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3bdacb54a3bb5c962d5914c4572c2888ae8f837707795b160cf588c118e0f7cf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4303). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -11807,6 +12183,23 @@
         "stdout": ""
       }
     },
+    "4119d07e64e6832c7dbee68711ec221206567946c277bb64d7c1d836e169bba8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_reach_evidence (subject, line 4559). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "414c8ab74d50de0fb4f8128571edc1962ac36aaefed795fbf730b84477abb725": {
       "base": {
         "argv": [
@@ -11816,6 +12209,23 @@
         "stdout": ""
       },
       "disposition": "Phase 4. Replay the build root for removed_arm in skills/workflow-routing/scripts/prompt.py:opt_in (subject, line 192). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "41523095dac5b58c7b3eb8e222bcb8e8e14e09693f76fd5f3fb764f66f0fd30c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/coders/scripts/coders_tool.py:version_roles (subject, line 617). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -12003,6 +12413,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. Replay the build root for removed_arm in skills/components/scripts/rules_check.py:load_settings (subject, line 254). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "429d6b33d36351828fb3fecb6f6494d468ad0aa502029daa68266e53e3600cca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 277). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -12908,6 +13335,23 @@
         "stdout": ""
       }
     },
+    "46b366b58ea1d08c014e1dcda8072e1934b52dc4f09aab03396dee006b8d9e9d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.publish_note (subject, line 821). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "46c0901d41583d343d0e0bd4ffd6e2982ba50a5379f9786ba787107b946d70e4": {
       "base": {
         "argv": [
@@ -13010,6 +13454,23 @@
         "stdout": ""
       }
     },
+    "4762ca2035bcdbd34d30eddfcb06d77ab4b592f979acb2d8599fcfccf5fd0e05": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build (subject, line 282). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "47677d3cc8038a95938731e45359478ba870cea7a9a8226101ea0b7606850d4a": {
       "base": {
         "argv": [
@@ -13092,6 +13553,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "478ee2863954fcfc145fcf065beb8097f7f36eaa4a9bd948089cf921250c1672": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 223). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -13370,6 +13841,23 @@
         "stdout": ""
       }
     },
+    "487495cc7fefe7e2941c703fcd0a7f8f949ac19f5ebd1e8df4b053f615580cef": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.approval_at (subject, line 653). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "487ac76087f5f81f40edacad370c0d7d7a7723fd5b82531a3e2643e47502dbad": {
       "base": {
         "argv": [
@@ -13445,6 +13933,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "48a3415811f101d5097c1e39630a5219d7f06e87862aa1c3180f86563a15d937": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:main (subject, line 329). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -15457,6 +15962,23 @@
         "stdout": ""
       }
     },
+    "537d59e7ab0831ef8d3a5a13de11e05bfefaaa7082998f3f5a0e486df3552158": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 141). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "5384d13d6e76e37a20c445c7c486d8cc707cb8ca0257113ca244886b9e840a8e": {
       "base": {
         "argv": [
@@ -15692,6 +16214,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "546206d91b47b8a76fca3e0b7ec300fe5892367985632ada8ccb0f92707ea089": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:main (subject, line 327). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -16626,6 +17165,16 @@
         "stdout": ""
       }
     },
+    "5886de7ba6fc2caee68890543c9a4d3c271254d34486a0f4436220a3e38ed289": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "5893ba61009a6b518421c49385dfe9f587dd9657f9adfe879eaa5af8b4ee77cb": {
       "base": {
         "argv": [
@@ -16898,6 +17447,23 @@
         "stdout": ""
       }
     },
+    "5a8274ea9a41a9c0932f0c7d5f448f2b6aee275df15638a7f86209c64bdf46d1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:cmd_milestone (subject, line 5112). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "5a8c9b99e16ca890e362c6cbfdab50451ebc63144938442ea80e45f721fb54c6": {
       "base": {
         "argv": [
@@ -17026,6 +17592,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5b7c0295bd08e47c715992df6b4b851a7297c8e12b6c4cab93a1d41faae101d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/coders/scripts/coders_tool.py:trial (subject, line 1087). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -17213,6 +17796,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. Replay the build root for removed_arm in skills/commit-checks/scripts/check.py:check_view (subject, line 392). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5c71ca9c320d29944d3741e59ac6e135fb3c7753a76ad47d97d2033c265f2ad4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.publish_note (subject, line 839). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -17472,6 +18072,16 @@
         "stdout": ""
       }
     },
+    "5da232cb0b79e09dd816eaa597e77b0a492c044677b1a4b14719298bd06e456c": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "5dad2e0e4f40f5976224bb2d472faf844a5c20423b5c3b8b6a173689116aa004": {
       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -17686,6 +18296,23 @@
         "stdout": ""
       }
     },
+    "5eaec19fc7fa1fd6a5a45825e517b4a26f1dff957a26f07a600f5c089280a9ab": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:inspect_route (subject, line 624). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "5ef06684ee4209f3dc2b17df15074740e1cec9db90515e6eb36148fe40d69b5b": {
       "base": {
         "argv": [
@@ -17822,6 +18449,23 @@
         "stdout": ""
       }
     },
+    "5f87f7053296af33f310ff95debdfda6ea48296f333f711c9dd30886face9812": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:main (subject, line 665). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "5fa1d52c8fb74bd1e46b6f0e8aa3610d6f9c43e762c27528e15d1f4dd7fcddfe": {
       "base": {
         "argv": [
@@ -17887,6 +18531,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "600713d997e51fc1733383eecf5a3ec30080d8482b108128888bc000897ba95f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.publish_note (subject, line 837). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -18101,6 +18762,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "614c08f99d3bbea68ffd868fd8ab726e74e30f8277225a91a48940c0fdac332f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:main (subject, line 323). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -19684,6 +20362,23 @@
         "stdout": ""
       }
     },
+    "67d2a57b2d670b86b96ecdfec49790aa23944047a0aea728c9c3a69b3afd950f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 271). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "67e79299c4b1e4319f369ba77ef483df71977e32ebfa09e0932284e5c8c5b75c": {
       "base": {
         "argv": [
@@ -19791,6 +20486,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "68541f3f6bd056d639de0a968894a96f1e74838f1a56bcf7719d770996737726": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/prompt.py:opt_in (subject, line 204). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -20185,6 +20897,23 @@
         "stdout": ""
       }
     },
+    "6a00d4c468867e7cd8d447f659aa65f2789ed3e0ab54d57dcc12cc591c94bd89": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 123). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "6a0d02dd46cad57ff959f38a0c0c619f4d518419612555b5f8ba66a46a9e54e4": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -20442,6 +21171,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. Replay the build root for removed_arm in skills/commit-checks/scripts/reach_upgrade.py:inspect_project (subject, line 257). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6ba883470d92d5b7af3ccbbac21bf6078e0ede950904f129ca2fa5a262003200": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/check.py:check_view (subject, line 392). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -21129,6 +21875,23 @@
         "stdout": ""
       }
     },
+    "6f428aa341ba98ec7e5e6e3d581ab2d15c429e93b814f60e29b68c3bfd815354": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4311). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "6f4528f6e169454c4020d6b93863d3c3b053a5e7aa2b5410a80a03631fb4152f": {
       "base": {
         "argv": [
@@ -21275,6 +22038,23 @@
         "stdout": ""
       }
     },
+    "6fe143c1e67fa6113a4f4cee1ca13bba2b21b5623e8c6f30f74a51479fc8136c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin (subject, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "6ff4bd79d14af46bcce234781c7999390a575563932e24d9ffbb40d571e95379": {
       "base": {
         "argv": [
@@ -21284,6 +22064,23 @@
         "stdout": ""
       },
       "disposition": "Phase 4. Replay the build root for removed_arm in skills/workflow-routing/scripts/prompt.py:opt_in (subject, line 209). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6ff8886d12293714dc461d2b40fb3070e7a976f4ac8dfaf88b77cc935fc0f83d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/prompt.py:opt_in (subject, line 190). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -21360,6 +22157,16 @@
         "stdout": ""
       }
     },
+    "71322e84a6ca9e922debe845b4188927d566d69aa281530deb6da9f01a175b20": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 230). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "71366b820819acc359dea5fc7a0e3ce4b345d82cebe2ca73675e43a16c82146f": {
       "base": {
         "argv": [
@@ -21394,6 +22201,23 @@
         "stdout": ""
       }
     },
+    "7153fce5afab0bf2d57922d1d6096a14624756172d17847610e58e589446689b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:main (subject, line 319). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "7168397008c550f760bbb188daf95f696d9e6767dcd760796b5c6bbecbd45cff": {
       "base": {
         "argv": [
@@ -21403,6 +22227,23 @@
         "stdout": ""
       },
       "disposition": "Phase 2. Replay the build root for removed_arm in skills/commit-checks/scripts/reach_adopt.py:prepare (subject, line 171). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "719586221f69ee37703dd0046c55ff83fce6aa1a94a734d9b05fed52b230581e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_reach_evidence (subject, line 4523). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -21496,6 +22337,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "720c3c735ffe4fc505226e811ae20efdec8803815a3165b205d67c27518fda81": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -21618,6 +22469,40 @@
         "stdout": ""
       }
     },
+    "72fe5469bef5a2568009a93ae42d797b547d129b098bce253b65238e6f4b49c4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.approval_at (subject, line 658). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7316132845963271729fa9f541594ac80057f75044bd2cc7641f3fdf6201066c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/release_plugins.py:main (subject, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "731856a5d34fef91245e726e411ca18d62557d8f82ae2c73a8e19748cd566226": {
       "base": {
         "argv": [
@@ -21649,6 +22534,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "732e31c43aed5f0ec19c8414872cfe9feb4c9bc4d633ccb0a43bfe9a138c62c8": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 235). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -21700,6 +22595,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "736e27ab201f214b3408358092269b6ce5774be339703b316799899ab02ec937": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:main (subject, line 667). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -21931,6 +22843,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "74495237d7ebc61004f4c6095cae83f3e7e9a656cf2c842ff9172a066dd37578": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_safety_contracts (subject, line 4511). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -22185,6 +23114,23 @@
         "stdout": ""
       }
     },
+    "751d1f1b4826d5c8e80ece74f14e96c656f731a878ba7bccabbd1b609240f382": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:observe (subject, line 876). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "752de164399802301b1cff7901c160d7f3da79bf82f18467fe084a6fb6108c8f": {
       "base": {
         "argv": [
@@ -22296,6 +23242,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:check_testlock (subject, line 1102). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "75de2b153390172f8463a9e61a10932574e42b0915f92cd5a5d07a372c996499": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:observe (subject, line 880). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -22638,6 +23601,23 @@
         "stdout": ""
       }
     },
+    "778fd5a3998da5a50e7f37fa14b212819ee9ba75f3577d5cd57926aa89f396e1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build (subject, line 286). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "779b68812cf13e2334b16f8bd3519d61f58ce97a1a597391b0a5176ffc4aa791": {
       "base": {
         "argv": [
@@ -22845,6 +23825,23 @@
         "stdout": ""
       }
     },
+    "787a66cea033f08d36540642eea2262c4f2c46ace1d4894e5f9d561200e292b3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 264). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "788fec6950cf2ddecddbff6705985b057c5d50092aa999a81f3e278b6f2961e3": {
       "base": {
         "argv": [
@@ -22927,6 +23924,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "78f43adc61f50cb1fee417a26d6c2ddd444210b9dc7359df55a570d01c0e9bb7": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 251). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -24272,6 +25279,23 @@
         "stdout": ""
       }
     },
+    "7f704ca18392f9212188c1370461e06e1dcddea141a7708730feb5a421e82c08": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:main (subject, line 670). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "7fa0718f9bf2274fa72ae3318d9981e6742ccc1b08a036fab4d21712bdd26a04": {
       "base": {
         "argv": [
@@ -24323,6 +25347,23 @@
         "stdout": ""
       }
     },
+    "801a8960740acea904b34f1f454dc63c9b3855f3201a1aff9009d9081ae8ffaa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.publish_note (subject, line 831). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "80258befdcc280a9142f22bd5c8c122e588a28ad8c04cee4a351767268564c37": {
       "base": {
         "argv": [
@@ -24342,6 +25383,23 @@
     },
     "8026f1b7906825e39687d2bfdc5cd7108fe6e419d8358dd2b0e1f0d8315634d5": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (subject, line 215). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "805b42382907a3d91c0c2fa7cab33dbe04f4f2b2a69e68a0c8158a5aea40ad2d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin.add (subject, line 210). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -24445,6 +25503,23 @@
         "stdout": ""
       }
     },
+    "80d6034d0e60f1420555c7d7f9a2ecfa5b1c0641c4775751d68ff58f0d752e42": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.publish_note (subject, line 838). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "80d906d00804ef664e3c35a87e8802bb788777398df99ae00e19bbc8bdeddbe2": {
       "base": {
         "argv": [
@@ -24504,6 +25579,23 @@
       "disposition": "The branch at devtools/build_plugins.py:329 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
       "head": {
         "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "81222c9dee3e494cda78818c7786862f929f61fe635797ecf281138044e68422": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.publish_note (subject, line 833). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
@@ -24683,6 +25775,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "81da2572e0ac356f37fb582dc752b752fab94f2c1e8ac53bb91ed5540e8d3298": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4259). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -24878,6 +25987,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8319c895aa9e0b55359f8d1b158f29f1ab15f83cfe073f3bb6c46ce14108b015": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/coders/scripts/coders_tool.py:version_roles (subject, line 612). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -25180,6 +26306,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "84db2de2b060f64e60796b4273e91747c64301f8bc1c0465b4d779d3edcc0fed": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -25543,6 +26679,16 @@
         "stdout": ""
       }
     },
+    "865a06281d2fbe863c90e4babc1f4f5915281e4b9f49c7885ca65bcccbd817c0": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 246). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "865bd113691590b378cbdf3b3265b333ac2f62085a4ede9ea8786069bf32c9cd": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -25882,6 +27028,23 @@
       "disposition": "The branch at devtools/build_plugins.py:329 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
       "head": {
         "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "88866c849b72dceb5fd2744e7a03648341ca582292d4f944aa54e10a549fd69a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4263). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
@@ -26484,6 +27647,23 @@
         "stdout": ""
       }
     },
+    "8b7812c836784f9f7328fb2fd8c71e1b932b1f80859082472c1f8f1e2ce6f472": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 251). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "8b7d24748f39b351deeb1b4e4a208863e76edd89efca0ad5b76fbe150989ea60": {
       "base": {
         "argv": [
@@ -26873,6 +28053,23 @@
         "stdout": ""
       }
     },
+    "8d738d14f5114167bb9080ddb511b863c7c316324dfd86f442e0200650956b1b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/reach_upgrade.py:inspect_project (subject, line 257). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "8d745bfa5ec5c59577b7b7bea06ef34cb412a3c98b461e79d2d861ac44870c65": {
       "base": {
         "argv": [
@@ -27141,6 +28338,23 @@
         "stdout": ""
       }
     },
+    "8ec265abacc2bc9e68a4c25f6c72935c7ed240a172a7dbacd9799ff89942d370": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/reach_upgrade.py:inspect_project (subject, line 263). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "8ed8f005a123518ec41554c16144e86816d33afd2fb7df7b1e09f8f96a59cc70": {
       "base": {
         "argv": [
@@ -27359,6 +28573,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8fe0538ee3fd555c902883adf112f201d4e46f6dab4d848a2e0f18796b44238d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/check.py:locations (subject, line 108). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -27603,6 +28834,40 @@
         "stdout": ""
       }
     },
+    "90ca3847167acfe952f986644062bd01eaac1b038c7278ba1e0ee25e3144631b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/prompt.py:opt_in (subject, line 201). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "90db5fc5d028ebfee0a623c360af7111410e264fc43d7b142e56dff18960ad35": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/coders/scripts/coders_tool.py:version_roles (subject, line 608). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "910582a62eb8e4a228b10a63567fca76e3f15d86ae4588b424b4d9e5ff3796fe": {
       "base": {
         "argv": [
@@ -27739,6 +29004,16 @@
         "stdout": ""
       }
     },
+    "91a3bd49bd3e0994e1a4be223238f42182e76537ed01d0ccac15815669254b93": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "91a439b32de5f5073e69ea3c8e414c3ca15993cdf2e2be647025668f6b2ff16a": {
       "base": {
         "argv": [
@@ -27787,6 +29062,40 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "91f3c50376e8b1f0a67967f8745d1d3d7affd8537370be4a806065ba2ce9333f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:render_guidance (subject, line 500). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "91f83cc52dcd85512fa5999d500930c3c7386efd4ea1cd2789ac27bffcd8327c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:main (subject, line 661). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -28782,6 +30091,23 @@
         "stdout": ""
       }
     },
+    "978055aa4d18636ea81c88e5dce2e9539650e4cd05f3f5f9d5819fda4e91bc65": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 147). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "9781ab7ae39d23ad0efccb8f6276209b60eaf1c7aeafe2142bfd3f0abcf5163b": {
       "base": {
         "argv": [
@@ -28966,6 +30292,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "986d73ae18b31facb2c75d720bad61744761ed7e31a8e64a6ab9b860d446a6b6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4316). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -29492,6 +30835,23 @@
         "stdout": ""
       }
     },
+    "9b1f9932bb8935d15caa755a098d1c17eb0dfc12e9b199de896649778a46d5f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 260). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "9b38edf42c428811f0cb9627fba6880cb9facac635589c312ebd95a4537abcac": {
       "base": {
         "argv": [
@@ -29727,6 +31087,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9c28c34809333724d95fb4325e0dade649b266815ae1d22714039b3b585c422d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/check.py:locations (subject, line 112). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -30242,6 +31619,23 @@
         "stdout": ""
       },
       "disposition": "Phase 3. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:project_route (subject, line 192). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9f25506ef90c72751a996139b3cac51bb87029537edabf85e531b8a28e8eaa3f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build (subject, line 281). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -30994,6 +32388,23 @@
         "stdout": ""
       }
     },
+    "a37c289a5628612252f87ce66c63cc4ade9b1c84f692eb45a1019c5973bea3f3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for deleted_definition in skills/phase/process-phase/scripts/phase_tool.py:branch_facts.rows (subject, line 4325). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "a37f1aaa9d9b6ce69fcc1974d442b0b0ce288356bbef9dc6ca70b63e320dfe3d": {
       "base": {
         "argv": [
@@ -31054,6 +32465,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4320). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a39e91f74373a67c78a7004440f6b3584e5ce60f59316ffdd4b16b0c8a8768fe": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:check_testlock (subject, line 1101). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -31442,6 +32870,23 @@
         "stdout": ""
       }
     },
+    "a56846dee164f50137d89dc191fe8a0255e42bb9fb4db8c210c8bb102c302c16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:main (subject, line 330). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "a56be87f51309dc2024949289bbfc06199c0985377e50aebfbd35b7029e2d6fb": {
       "base": {
         "argv": [
@@ -31476,6 +32921,23 @@
         "stdout": ""
       }
     },
+    "a58ca6cfc1584f3934d4a557b77652dee19fbb513b736081e61505b7a07455c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 269). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "a5950c1616c580da257fa88ffe96b9b378905ed07a89069f40273ba204f7d670": {
       "base": {
         "argv": [
@@ -31493,6 +32955,23 @@
         "stdout": ""
       }
     },
+    "a5b628b2614559d84f21af37ca48d714004e6e2ee19228af9c2986e3e839d1c9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4308). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "a5b9dbf901ff7de292b8454451962da26b5e92a7d7af78611d29f66dbf41bcbc": {
       "base": {
         "argv": [
@@ -31502,6 +32981,23 @@
         "stdout": ""
       },
       "disposition": "Phase 3. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 146). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a5d5a02f77739e7e06ed0fd9187185dd556fe3bf291239ea0678cc77f3fe54c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:inspect_route (subject, line 627). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -31680,6 +33176,23 @@
         "stdout": ""
       }
     },
+    "a6419cb56f5777fdff6ee4fb57fc9fbd9a4fca1ce0213f00f2379548157e12ad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 267). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "a66aeb33a702896928815d8c543f26df50318bf39a942d460c442bb3d3fe5466": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 250). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -31789,6 +33302,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a6925ac7a3d8c5353352d9b3f11aee7ea7e2aecd4edb1506b21a7a636aea18d5": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -32597,6 +34120,23 @@
         "stdout": ""
       }
     },
+    "aae286c863f08508da4315ae258e6d0a482e8ae74d7606f235048797f9cb56d9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/install.py:delivery_sources (subject, line 92). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "ab1cd151ba6464bcbb775272a8eab6b2a9534551d640902974e4b3aff8b11ef2": {
       "base": {
         "argv": [
@@ -32662,6 +34202,33 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ab8098f36242251d429d9bc76a1d0ef844840523bf9cbe7a1537e586985d0191": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/check.py:locations (subject, line 114). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "aba34f0db6973b3d09cbe046fda899fbc1dc1994c891a73b68e698b293a56aa8": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -32750,6 +34317,23 @@
         "stdout": ""
       }
     },
+    "abeab34b3e76ea0752330c3402e555e99a42d072c344dd2691582e7b4151b586": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_safety_contracts (subject, line 4515). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "ac164703677d7fdc547008367b5733762bb9d6307c102fee16aeb5a7695172b0": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -32769,6 +34353,23 @@
         "stdout": ""
       },
       "disposition": "Phase 3. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin (subject, line 219). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ac46f2d5b4a917f05084851a1441c39494c6232ef2c724bc6474f93da55ca9b2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:check_testlock (subject, line 1102). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -33363,6 +34964,16 @@
         "stdout": ""
       },
       "disposition": "Phase 3. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:render_guidance (subject, line 684). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b012b3caec5150b3cee736725436288c89d30457f3d3a859934bfcfac9738720": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -34086,6 +35697,23 @@
         "stdout": ""
       }
     },
+    "b3f88768915fa31a4ae311be0ed3a74a6cbdba28f8f56549169d05448ad5b7b7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:chosen_config (subject, line 110). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "b43acc0d5c68f183edb557d7da810b8b456db67890803ba482c8a9366b7faf4b": {
       "base": {
         "argv": [
@@ -34112,6 +35740,23 @@
         "stdout": ""
       },
       "disposition": "Phase 4. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 141). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b47f9df7e9fc32af4e7584adf919d0d5de94abb3004ee13aee62447aa4e516f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/check.py:locations (subject, line 111). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -34783,6 +36428,23 @@
         "stdout": ""
       }
     },
+    "b7648d495119157c3f9e93e1b7f2c5ae037c5674e9a3b4f0a74cb549f37fbb52": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:chosen_config (subject, line 104). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "b766e783845d36fc1d1b78927f0a03c6df47f128236044bf6ccba3016c1d2243": {
       "base": {
         "argv": [
@@ -35116,6 +36778,23 @@
         "stdout": ""
       }
     },
+    "b9596d9698649f5258385775f3b3e5877ba51d5ebbe2957ac2ad110e46deffbf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin.add (subject, line 208). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "b9700d4f9c4875a98d3e8932598673c89df34451c8dcea4890a5d34edc12f760": {
       "base": {
         "argv": [
@@ -35142,6 +36821,23 @@
         "stdout": ""
       },
       "disposition": "Phase 3. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 441). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b9908fe312d716eac78f289918c919a68bdcbca72e616b42c754b5e990edf003": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 266). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -36205,6 +37901,23 @@
         "stdout": ""
       }
     },
+    "bfa75d929e9eb6ce4475ec7696bc04253b158960a8b40008add2910839d5b5da": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_safety_contracts (subject, line 4455). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "c0023ab32b30ab1ffe793a12b1d1d068f075e50203ec5e4973853d643d9e1ecc": {
       "base": {
         "argv": [
@@ -36708,6 +38421,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c30a5b5fb096eeb19f75ad5e27a5e02e125fea34227aa6a68bb2c52719bdb221": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:observe (subject, line 896). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -37447,6 +39177,23 @@
         "stdout": ""
       }
     },
+    "c698e39e0e5bdb79e150c9a1cccb735fe35798dbc8701c8e8c6212b70db4d500": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/coders/scripts/coders_tool.py:trial (subject, line 1119). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "c6bcd69d25d0a86545170678ce57276a8b485a0e0b3673de9c2f28efb365d84c": {
       "base": {
         "argv": [
@@ -37875,6 +39622,23 @@
         "stdout": ""
       }
     },
+    "c8a24a23d5bfbd54f811bd6605b4cb0fade5e5f44621f6cc72edd2c0574ec498": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:render_guidance (subject, line 497). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "c8bddf651929c74844aaa95f43465f236bfefb716874ec3bc4a261e29129ba92": {
       "base": {
         "argv": [
@@ -38157,6 +39921,23 @@
         "stdout": ""
       }
     },
+    "c9f4befe0359e1b1ae9ec26b277a0035126be1ccb524584e0d8117d2d002db88": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin (subject, line 219). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "ca25aa13d5d62c5a2b211dd050d6bd179323fd3d5a52881dab5da2f561e3b662": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (subject, line 215). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -38181,6 +39962,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ca3d9c8d0d9b78ce6999417745b21340cea20cb6deb8ff2f74af936f8d5fab50": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:chosen_config (subject, line 101). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -38300,6 +40098,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cae3d7c29f4f8a826f972142430372de8b1cdec75f416547a3da04dbf38120a0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/components/scripts/rules_check.py:load_settings (subject, line 254). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -39349,6 +41164,23 @@
         "stdout": ""
       }
     },
+    "d028c0833dcdf1d4d9125eb9ca52d7c93a25f3cb52e5eead8d2ba546750a2e80": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/prompt.py:opt_in (subject, line 192). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "d05b754c5ea36f749aa14b86997dc7b2c8c8e7c16b7fea5a477d3cd45a912950": {
       "base": {
         "argv": [
@@ -39572,6 +41404,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 123). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d1107cbc5f639e264810db9249ace80b03f6e547ac9b52c8ded15e94783ccba1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 258). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -40377,6 +42226,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d586f54167447e502f1552279ce4539fe419ab0c7aaf070c62b49cfd041a1f58": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/prompt.py:opt_in (subject, line 211). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -41242,6 +43108,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 146). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "da4039fe6f1da006d0f126b04789a6d61c618f09a1aa8c8acb6c580356551f00": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.publish_note (subject, line 836). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -42336,6 +44219,40 @@
         "stdout": ""
       }
     },
+    "e0a06fa084f448e667f9d530384586144ae56d79123a6e68e047d678cb784b87": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/coders/scripts/coders_tool.py:version_roles (subject, line 607). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e0b081c423c5698e392e9299a93d31baef4cb791441a1e290d6976906864d16a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:check_testlock (subject, line 1104). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "e0dcc9c89639e5dbad827b2b2c4aee0861c289dfd0642a0ac28d2fe6357dafa3": {
       "base": {
         "argv": [
@@ -42378,6 +44295,23 @@
       "disposition": "The branch at devtools/build_plugins.py:323 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
       "head": {
         "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e12c24f8b20d2778d121c9980689b8a035efb65fb3c77e04eb1b3d79110ce8f6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:observe (subject, line 908). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
@@ -43012,6 +44946,16 @@
         "stdout": ""
       }
     },
+    "e47fc49cfc84a1af051aa8230c97dee042ec4744e55b74fb975f64c4b03695a4": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "e4869d6b3a9d53fadbb9ea2599129bf6186d2bc7e7ad90e933140b23f51d728c": {
       "base": {
         "argv": [
@@ -43043,6 +44987,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e502f5c58b1c67d95db352b89bb70e47bd118fb843ddd1e8e9fc9461cee5eef0": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -43128,6 +45082,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e533b950b6b097a1ad21ae7a13d6fd199ff306b19eb433aa236d28eff9f4bb95": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:read_config (subject, line 93). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -43430,6 +45401,23 @@
         "stdout": ""
       }
     },
+    "e693789ff5f6a26f5b3aa4184df8d666a411dcf885ec15182ffe8fac3e0cd974": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/prompt.py:opt_in (subject, line 209). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "e6a4e9e003c785da86435f4b55330dd632ff10acc72e09f993099c0d2953854c": {
       "base": {
         "argv": [
@@ -43439,6 +45427,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:plugin_install (subject, line 147). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e6b0388211a163f4e3999dcb88943137bd0763a24b535f2e66a9e2cc96abc72e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/milestone_state.py:Milestone.publish_note (subject, line 841). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -43488,6 +45493,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e6e5f4d942e2c1e1429f84561bee18796c871ac19bbaa1901b02699215a5c8ad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:main (subject, line 318). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -43554,6 +45576,16 @@
         "stdout": ""
       },
       "disposition": "Phase 5. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:render_guidance (subject, line 500). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e765f9af16d75017f2b71772874abc618e92e013782a9674b6d6ddf37c08608d": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 246). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -43980,6 +46012,23 @@
         "stdout": ""
       }
     },
+    "e9bcd230986636c6f50ab82bf575cbbe43e957188e85e9d47e6ae8579ff9f25d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_safety_contracts (subject, line 4476). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "ea19da89532e333288589437ec78f4f9bd15bdcc1bafa7497fbd7d7b24aed2af": {
       "base": {
         "argv": [
@@ -44057,6 +46106,23 @@
         "stdout": ""
       },
       "disposition": "Phase 2. Replay the build root for removed_arm in skills/coders/scripts/coders_tool.py:version_roles (subject, line 617). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ea4ecfe366fff54cfeb7e14c759b44c2cfd762a20601ce36f9b1ca0233d9cd37": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:branch_facts (subject, line 4307). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -44755,6 +46821,23 @@
         "stdout": ""
       }
     },
+    "eec5407bd9f3def80846a9ed3dcbb2c40367108c980358bf32f99599573e1dc9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:inspect_route (subject, line 621). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "eec66cd1692acff934b69f32f219bf9ec8a40d54f8aa7a727b4303fa61e3ad72": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 246). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -45180,6 +47263,16 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f11625a12c82afcbd26b9d8bda6f6408d74ea2ab632efff0d3baae890b39dc84": {
+      "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (subject, line 215). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -45655,6 +47748,23 @@
         "stdout": ""
       }
     },
+    "f40b55edc5f8c36cea34bb97dccb5f03406fe534f409bc8d96f6e568e615a927": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:inspect_route (subject, line 618). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "f40ff26ff833c950fa4f0e0f4926834d680a08ffdbf50b3503aeeeeceeacd1ac": {
       "base": {
         "argv": [
@@ -45703,6 +47813,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f43d37b51773dac779a740e388ede63d2bc47498926a61dd423cd67467216929": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 254). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -46002,6 +48129,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f5980655e1bf6d045780b56e090b7b24d0d15aa33bedea577dc156724588309d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:active_routes (subject, line 262). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -46392,6 +48536,23 @@
         "stdout": ""
       }
     },
+    "f7ed2d292a53166890de5f9291362787f1722b8a2f9f04952b1cfd2539ee0767": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/codex_gate.py:main (subject, line 191). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "f7f553f0ab3976164def653f30bab9ce915ced672e02d9ef4d073b932273b772": {
       "base": {
         "argv": [
@@ -46411,6 +48572,23 @@
     },
     "f7faa71d9a9d93ecb479ff16460c086b06dbee69e383d588411af428ba7c784c": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 230). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f8046d16d0002748570fbfae5973b2250750a6dfe8e8f15741bfe2baf7edb90d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/phase/process-phase/scripts/phase_tool.py:phase_safety_contracts (subject, line 4494). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -46771,6 +48949,23 @@
         "stdout": ""
       }
     },
+    "f9d14d317a3c85285ee410e3717dccb04f5bd8d7f51922b115e543cc70509a75": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/commit-checks/scripts/reach_upgrade.py:inspect_project (subject, line 255). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "f9e5cbd2e6fc064089487966cb22ac4e4e134c6fcc9973f5a5ffbc4cfd1c0cb5": {
       "base": {
         "argv": [
@@ -46933,6 +49128,23 @@
         "stdout": ""
       },
       "disposition": "Phase 2. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin (subject, line 221). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fac68e02a3ab7f4de38ad3ce54dd0a78c0fd144caef1858e8220051d936a594c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:main (subject, line 321). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"
@@ -47119,6 +49331,23 @@
         "stdout": ""
       }
     },
+    "fbcd90f358b98f66daf2d9311c1d28fd07a2f091ced5f41a2ae89fecffe6a01b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:rewrite (subject, line 181). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "fbce152ef1541464467203c70811ef0b71fa03f5755f1f39c947d0efd21f99f6": {
       "base": {
         "argv": [
@@ -47187,6 +49416,23 @@
         "stdout": ""
       }
     },
+    "fc0220f9823b33c5f7e6c51a06e723493eedf5376bc1dab4c46f93fa15c50f53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in devtools/build_plugins.py:build_plugin (subject, line 221). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "fc0efc98ca289e94e0ff8fdc8978b0eb2186935ae199c8892f4e34e9a01931d4": {
       "base": {
         "argv": [
@@ -47213,6 +49459,23 @@
         "stdout": ""
       },
       "disposition": "Phase 2. Replay the build root for removed_arm in skills/commit-checks/scripts/install.py:delivery_sources (subject, line 92). The phase starts after inventory adoption. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fc48cbdbce309429cd82127404e4f307592ee5a44e09beb77f241619c72deec5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 7. Replay the build root for removed_arm in skills/workflow-routing/scripts/setup.py:main (subject, line 658). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
         "argv": [
           "--check"

@@ -6,6 +6,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
 
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
     phase_tool.py milestone ACTION --name NAME --phase phase-N --harness codex|claude [--expect TOKEN]
+                            [--usage-stdin (attest)] [--safety-python PYTHON (start, attest or attest-close)]
                             [--run-pytest (red, green, verify or complete)] [--dec DEC-NNN (relock or wave-accept)]
                             [--wave W] [--candidate SHA --track ID=SHA ... [--adopt TRIAL]]
     phase_tool.py status [--phase NN|next] [--brief]
@@ -18,7 +19,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
     phase_tool.py req-coverage
     phase_tool.py testlock --phase NN [--write [--fixture PATH ...] [--relock --dec DEC-NNN]]
     phase_tool.py advance --to STATUS [--override DEC-NNN]
-    phase_tool.py complete --phase NN
+    phase_tool.py complete --phase NN [--harness codex|claude] [--usage-stdin]
     phase_tool.py branch [--set NAME | --register NAME --phase NN]
     phase_tool.py migration-check | golden-diff [--base REF] | evidence-check [--phase NN]
     phase_tool.py facts --phase NN
@@ -4484,13 +4485,13 @@ def protected_safety_tool(root, revision, directory):
             return directory / "python_contracts.py"
     raise ToolError("PYTHON_SAFETY", "install the Python safety runner at the protected base")
 
-def phase_safety_contracts(pl, nn, target, mode, python):
+def phase_safety_contracts(pl, nn, target, mode, python, *, folder=None):
     """Use the shared comparison at regular phase entry and completion."""
     name = ".devtools/python-safety.json"
     base = (git(pl.root, "merge-base", target, "HEAD") or "").strip()
     protected = next((rev for rev in (base, target) if rev and git(pl.root,"ls-tree",rev,"--",name)), None)
     enabled = bool(protected or (pl.root / name).is_file() or git(pl.root,"ls-tree","HEAD","--",name))
-    if not enabled and (mode != "begin" or not base):
+    if not enabled and (folder is not None or mode != "begin" or not base):
         return
     candidates = [Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py",
                   pl.root / ".devtools/commit-checks/scripts/python_contracts.py",
@@ -4501,43 +4502,47 @@ def phase_safety_contracts(pl, nn, target, mode, python):
             candidates.append(inspector.with_name("python_contracts.py"))
     if not enabled and not any(path.is_file() for path in candidates[1:]):
         return
-    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-SAFETY-START.json")
+    anchor = (folder or pl.phase_dir(nn) or pl.dir) / (nn + "-SAFETY-START.json")
     with tempfile.TemporaryDirectory() as temp:
         tool = (protected_safety_tool(pl.root, protected, Path(temp)) if protected
+                else candidates[0] if folder is not None
                 else next((path for path in candidates if path.is_file()), None))
         if tool is None and not enabled:
             return
-        if tool is None:
+        if tool is None or folder is not None and (not tool.is_file() or tool.is_symlink()):
             raise ToolError("PYTHON_SAFETY", "install the Python safety commit-checks runner")
         command = [sys.executable, "-I", str(tool), mode, "--repo", str(pl.root),
                    "--target", target, "--state", str(anchor), "--python", python or sys.executable]
-        if mode == "phase":
+        if mode == "phase" and folder is None:
             command.extend(("--output", str(anchor.with_name(nn + "-SAFETY-REPORT.json"))))
         result = subprocess.run(command, cwd=pl.root, capture_output=True, text=True, timeout=200)
     if result.returncode:
         raise ToolError("PYTHON_SAFETY", (result.stderr or result.stdout).strip(),
                         "resolve the selected Python safety case and replay the phase")
+    return True
 
 
-def phase_reach_evidence(pl, nn, state, mode, python=None):
+def phase_reach_evidence(pl, nn, state, mode, python=None, *, folder=None):
     """Capture the reach baseline on entry and verify it before marking completion."""
     config = ".devtools/reachability.json"
     branch = state.get("base_branch") or "main"
     remote = "origin/" + branch
     target = remote if git(pl.root,"rev-parse","--verify","--quiet",remote+"^{commit}") else branch
-    phase_safety_contracts(pl, nn, target, mode, python)
-    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
+    gates = {}
+    if phase_safety_contracts(pl, nn, target, mode, python, folder=folder):
+        gates["python_safety"] = 0
+    anchor = (folder or pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
     if anchor.is_file() and json.loads(anchor.read_bytes()).get("target") != target:
         raise ToolError("REACH_EVIDENCE","restore the phase target recorded at entry")
     bases = (git(pl.root,"merge-base","--all",target,"HEAD") or "").split()
     enabled = [b for b in bases if git(pl.root,"ls-tree",b,"--",config)]
     if not (pl.root / config).exists() and not enabled and not anchor.is_file():
-        return
+        return gates
     candidates = [pl.root / ".devtools/commit-checks/scripts/reach_gate.py",
                   pl.root / "skills/commit-checks/scripts/reach_gate.py",
                   Path(__file__).resolve().parents[2] / "commit-checks/scripts/reach_gate.py"]
     with tempfile.TemporaryDirectory() as temp:
-        tool = next((p for p in candidates if p.is_file()),None)
+        tool = candidates[-1] if folder is not None else next((p for p in candidates if p.is_file()),None)
         if enabled:
             base = enabled[0]
             units = [".devtools/commit-checks", "skills/commit-checks"]
@@ -4550,20 +4555,36 @@ def phase_reach_evidence(pl, nn, state, mode, python=None):
             if not unit:
                 raise ToolError("REACH_EVIDENCE","install the commit-checks coordinator at the policy base")
             for name in ("reach_gate.py","reach_changes.py","check.py"):
-                data = subprocess.run(["git","show",base+":"+unit+"/scripts/"+name],cwd=pl.root,capture_output=True)
+                path = unit + "/scripts/" + name
+                if not (git(pl.root,"ls-tree",base,"--",path) or "").startswith(("100644 blob ", "100755 blob ")):
+                    raise ToolError("REACH_EVIDENCE","missing trusted base component " + name)
+                data = subprocess.run(["git","show",base+":"+path],cwd=pl.root,capture_output=True)
                 if data.returncode:
                     raise ToolError("REACH_EVIDENCE","missing trusted base component " + name)
                 (Path(temp)/name).write_bytes(data.stdout)
             tool = Path(temp)/"reach_gate.py"
-        if tool is None:
+        if tool is None or folder is not None and (not tool.is_file() or tool.is_symlink()):
             raise ToolError("REACH_EVIDENCE","enabled reachability policy needs the commit-checks companion")
         command = [sys.executable,"-I",str(tool),mode,"--repo",str(pl.root),"--target",target,"--state",str(anchor),"--summary"]
-        if mode == "phase":
+        if mode == "phase" and folder is None:
             command.extend(["--output",str(anchor.with_name(nn+"-REACH-REPORT.json"))])
         result = subprocess.run(command,cwd=pl.root,capture_output=True,text=True)
     if result.returncode:
         raise ToolError("REACH_EVIDENCE",(result.stderr or result.stdout).strip(),
                         "resolve the reported refusal and run the phase reach gate again")
+    return dict(gates, reach=0)
+
+
+def roadmap_verification(pl, nn, state, args, *, replay=False):
+    """Only a scoped selection opts in. Deleting it does not withdraw the decision."""
+    path = f"{PLANNING}/{nn}-DVT-VERIFICATION.json"
+    selection = pl.root / path
+    history = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", ":(literal)" + path)
+    if not selection.exists() and not selection.is_symlink() and not history:
+        if getattr(args, "usage_stdin", False):
+            raise ToolError("VERIFICATION_REQUIRED", "private input needs an approved verification contract")
+        return None
+    return native_adapter()["roadmap"](pl, args, sys.modules[__name__], nn, state, path, replay)
 
 
 def cmd_complete(pl: Planning, args) -> dict:
@@ -4588,7 +4609,9 @@ def cmd_complete(pl: Planning, args) -> dict:
             tables = markdown_tables(ledger.read_text(encoding="utf-8")) if ledger.is_file() else []
             if not any(len(table) > 1 and any(any(c for c in row[1]) for row in table[1:]) for table in tables):
                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
-    phase_reach_evidence(pl, nn, state, "phase", getattr(args, "safety_python", None))
+    verified = roadmap_verification(pl, nn, state, args)
+    if verified is None:
+        phase_reach_evidence(pl, nn, state, "phase", getattr(args, "safety_python", None))
     completed = phase_list(state.get("completed_phases", ""))
     if nn not in completed:
         completed.append(nn)
@@ -4608,6 +4631,8 @@ def cmd_complete(pl: Planning, args) -> dict:
     data = {"phase": nn, "completed_phases": completed,
             "current_phase": later[0] if later else nn, "validated_reqs": validated, "updated": updated,
             "readiness": phase_readiness(pl, state)[1]}
+    if verified is not None:
+        data["verification"] = verified
     if later:
         waiting = [d for d in (pl.phase(later[0]) or {}).get("depends_on", []) if d not in completed]
         if waiting:
@@ -4979,6 +5004,11 @@ def cmd_evidence_check(pl: Planning, args) -> dict:
     if unsupported:
         raise ToolError("UNSUPPORTED_CLAIM", "%d evidence path(s) missing" % len(unsupported),
                         "save the run output under %s-EVIDENCE/" % nn, 1, data)
+    state = pl.state() if (pl.dir / "STATE.md").is_file() else {}
+    if nn in phase_list(state.get("completed_phases", "")):
+        verified = roadmap_verification(pl, nn, state, args, replay=True)
+        if verified is not None:
+            data["verification"] = verified
     return data
 
 
@@ -5105,12 +5135,16 @@ def cmd_facts(pl: Planning, args) -> dict:
 # --------------------------------------------------------------------------- CLI
 
 
-def cmd_milestone(pl, args):
-    """Only the explicit native command needs this companion in a partial sync."""
+def native_adapter():
+    """Keep partial syncs usable without the optional progress adapter."""
     helper = SCRIPT_DIR / "milestone_state.py"
     if helper.is_symlink() or not helper.is_file() or not helper.stat().st_size:
         raise ToolError("MISSING_HELPER", "install milestone_state.py beside phase_tool.py")
-    return runpy.run_path(str(helper))["run"](pl, args, sys.modules[__name__])
+    return runpy.run_path(str(helper))
+
+
+def cmd_milestone(pl, args):
+    return native_adapter()["run"](pl, args, sys.modules[__name__])
 
 
 class SingleValue(argparse.Action):
@@ -5144,7 +5178,8 @@ def build_parser() -> Parser:
     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
                        help="check native milestone evidence or checkpoint a phase")
     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",
-                                      "complete", "red", "lock", "check-lock", "relock", "green", "verify",
+                                      "complete", "attest", "attest-close", "close",
+                                      "red", "lock", "check-lock", "relock", "green", "verify",
                                       "wave-start", "wave-resume", "wave-rehearse", "wave-audit",
                                       "wave-review", "wave-accept"))
     p.add_argument("--run-pytest", action="store_true",
@@ -5158,6 +5193,8 @@ def build_parser() -> Parser:
     p.add_argument("--phase", action=SingleValue, required=True, help="canonical phase ID, e.g. phase-1")
     p.add_argument("--harness", action=SingleValue, choices=("codex", "claude"), required=True)
     p.add_argument("--expect", action=SingleValue, help="token from status, required for every write")
+    p.add_argument("--usage-stdin", action="store_true", help="read private driver check inputs on stdin for attest")
+    p.add_argument("--safety-python", action=SingleValue, help="project test interpreter for Python safety replay")
     p = sub.add_parser("setup", parents=[common])
     p.add_argument("--name")
     p.add_argument("--base-branch")
@@ -5242,7 +5279,9 @@ def build_parser() -> Parser:
     p.add_argument("--override")
     p.add_argument("--allow-missing-hook", metavar="DEC-NNN")
     p = sub.add_parser("complete", parents=[common])
-    p.add_argument("--phase", required=True)
+    p.add_argument("--phase", required=True, action=SingleValue)
+    p.add_argument("--harness", choices=("codex", "claude"), action=SingleValue)
+    p.add_argument("--usage-stdin", action="store_true", help="read private driver check inputs on stdin")
     p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
     p = sub.add_parser("branch", parents=[common])
     group = p.add_mutually_exclusive_group()
@@ -5291,6 +5330,11 @@ def main(argv=None) -> int:
         args = build_parser().parse_args(argv)
         fmt, cmd = args.format, args.cmd
         env["tool"] = "phase_tool." + cmd
+        if getattr(args, "usage_stdin", False):
+            # Consume the private object before any project or gate subprocess.
+            args.private_input = sys.stdin.buffer.read(65537)
+            if len(args.private_input) > 65536:
+                raise ToolError("CAPTURE_REQUIRED", "supply only the private driver check fields")
         if SETTINGS_ERROR:  # after parsing, so the format and the command are the parser's; exit 2, status too
             raise ToolError("SETTINGS", SETTINGS_ERROR, "fix or remove the settings file", exit_code=2)
         pl = Planning(find_root(args.root))

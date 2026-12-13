@@ -1044,6 +1044,7 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_execution.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
+        paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
@@ -1359,3 +1360,18 @@ def test_paired_milestone_links(installed, side):
                     assert f"(../{target}/SKILL.md#{anchor})" in text
                     assert f"## {title}" in phase.splitlines()
         assert f"`{target} PHASE MILESTONE [auto=true|auto=false]`" in phase
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_verified_native_guidance(installed, side):
+    package, _ = installed(side)
+    def skill(name):
+        return (package / "skills" / name / "SKILL.md").read_text()
+    for name in ("process-milestone-phase", "process-roadmap-phase"):
+        assert "--usage-stdin" in skill(name) and "verification.json" in skill(name)
+    assert "attest-close" in skill("process-milestone")
+    assert "milestone-phase/2" in skill("process-milestone-phase")
+    issue = skill("handle-issue")
+    offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
+    assert "verification" in offline and "approval" in offline and "gh " not in offline
+    assert "ROADMAP" in issue and "start-milestone" in issue and "explicit approval for that" in issue

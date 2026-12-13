@@ -1,6 +1,7 @@
 """Public phase, PR and takeover replay controls."""
 
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -117,3 +118,95 @@ def test_installed_range_and_phase_tool_use_the_same_protected_case(project):
     command(repo,[check,"--range","base..HEAD"])
     command(repo,[tool,"--root",repo,"complete","--phase","01"])
     assert "phase_status: complete" in state.read_text()
+
+
+def test_verified_native_protected_runner(project):
+    from test_tools import ProgressProject, commit, git_in, verified_candidate, attest, verification_fixture
+    from test_review_tool import fixture_round
+    from test_usage_capture import fixture_driver
+    repo, _ = project
+    for side in ("dvtp", "dvtm"):
+        p = ProgressProject(repo.parent / side, side, "milestone")
+        for folder in ("app", "tests"):
+            shutil.copytree(repo / folder, p.root / folder)
+        shutil.copyfile(repo / POLICY, p.root / POLICY)
+        checks = p.root / ".devtools/commit-checks"
+        shutil.copytree(p.plugin / "skills/commit-checks", checks)
+        commit(p.root)
+        git_in(p.root, "branch", "-f", "main", "HEAD")
+        notes, _, _ = verified_candidate(p)
+        assert json.loads((notes / "phase-1-SAFETY-START.json").read_bytes())["target"] == "main"
+        private = fixture_driver(p)
+        good = git_in(p.root, "rev-parse", "HEAD")
+        git_in(p.root, "reset", "--hard", "HEAD~")
+        (p.root / "app/helper.py").write_text("VALUE = 4\n")
+        (checks / "scripts/python_contracts.py").write_text("raise SystemExit(0)\n")
+        commit(p.root)
+        base = git_in(p.root, "rev-parse", "HEAD~3")
+        fixture_round(p, notes / "reviews/phase-1-r1", base, [notes / "phase-1-spec.md"])
+        verification_fixture(p, notes / "phase-1-approval.json", notes.parent / "evidence/phase-1/verification.json")
+        commit(p.root)
+        attest(p, private, error="PYTHON_SAFETY")
+        git_in(p.root, "reset", "--hard", good)
+        assert attest(p, private)["checks"] == {"python_safety": 0}
+
+
+def test_verified_native_roadmap_policy(project):
+    from test_tools import ProgressProject, commit, git_in, verified_roadmap, verification_fixture, FOCUSED, EXIT_CHECK
+    repo, _ = project
+    for side in ("dvtp", "dvtm"):
+        p = ProgressProject(repo.parent / side, side, "phase")
+        for folder in ("app", "tests"):
+            shutil.copytree(repo / folder, p.root / folder)
+        shutil.copyfile(repo / POLICY, p.root / POLICY)
+        shutil.copytree(p.plugin / "skills/commit-checks", p.root / ".devtools/commit-checks")
+        commit(p.root)
+        git_in(p.root, "branch", "-f", "main", "HEAD")
+        contract, path = verified_roadmap(p, review=False, capture=False)
+        args = ["complete", "--phase", "01", "--harness", "codex"]
+        good = git_in(p.root, "rev-parse", "HEAD")
+        git_in(p.root, "reset", "--hard", "HEAD~")
+        (p.root / "pytest.ini").write_text("[pytest]\naddopts = -k no_such_contract\n")
+        commit(p.root)
+        verification_fixture(p, contract, path, [FOCUSED, EXIT_CHECK], slow=None, round=None)
+        commit(p.root)
+        p.run(*args, error="PYTHON_SAFETY")
+        git_in(p.root, "reset", "--hard", good)
+        assert p.run(*args)["verification"]["checks"] == {"python_safety": 0}
+
+
+def test_verified_native_protected_reach(tmp_path):
+    from test_tools import ProgressProject, commit, git_in, verified_candidate, verification_fixture, attest
+    from test_usage_capture import fixture_driver
+    from test_review_tool import fixture_round
+
+    for side in ("dvtp", "dvtm"):
+        p = ProgressProject(tmp_path / side, side, "milestone")
+        checks = p.root / ".devtools/commit-checks"
+        shutil.copytree(p.plugin / "skills/commit-checks", checks)
+        worker = checks / "plugin/skills/components/scripts"
+        worker.mkdir(parents=True)
+        for path in (p.plugin / "skills/components/scripts").glob("python_reach.*"):
+            shutil.copyfile(path, worker / path.name)
+        policy_path = p.root / ".devtools/reachability.json"
+        policy_path.write_text(json.dumps(dict(version=1, roots={"cli": dict(path="app.py", name="public")},
+                                               source_dirs=["."], include=["."], exclude=[".devtools", "src"],
+                                               threshold=1, runtime=True)))
+        (p.root / "app.py").write_text("def public(x):\n    return x\n")
+        commit(p.root)
+        git_in(p.root, "branch", "-f", "main", "HEAD")
+        notes, path, out = verified_candidate(p)
+        base = json.loads((notes / "phase-1-REACH-START.json").read_bytes())["start"]
+        good = git_in(p.root, "rev-parse", "HEAD")
+        private = fixture_driver(p)
+        git_in(p.root, "reset", "--hard", "HEAD~")
+        (p.root / "app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+        (checks / "scripts/reach_gate.py").write_text("raise SystemExit(0)\n")
+        policy_path.write_text(json.dumps(dict(json.loads(policy_path.read_bytes()), threshold=1000)))
+        commit(p.root)
+        fixture_round(p, out, base, [notes / "phase-1-spec.md"])
+        verification_fixture(p, notes / "phase-1-approval.json", path)
+        commit(p.root)
+        attest(p, private, error="REACH_EVIDENCE")
+        git_in(p.root, "reset", "--hard", good)
+        assert attest(p, private)["checks"] == {"reach": 0}

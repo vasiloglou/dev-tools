@@ -1,0 +1,14 @@
+{
+  "action": "reuse",
+  "reason": "Read the existing review format with its independent status and findings checks. Do not invoke a reviewer or issue implied approval.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "aadc26c2393e47bf8486677c7f7f6b59",
+    "a4a8fac2801d44b183682378a2629c42"
+  ],
+  "version": 1,
+  "id": "9f5ace618f3d415b89a050eda49e7e06"
+}

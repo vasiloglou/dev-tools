@@ -153,6 +153,22 @@
     in order, including red runs. The latest attempt for each selected command
     must exit 0. Keep the broad run or its cadence separate. Use committed
     blob digests even with a CRLF checkout.</p>
+  <p>New native starts use <code>milestone-phase/2</code> and a matching
+    <code>dvt-verification</code> line in the spec. Existing version 1 records
+    remain readable. After the selected gates and independent diff review,
+    commit <code>evidence/phase-N/verification.json</code> and the round.
+    Use <code>milestone attest --expect TOKEN --usage-stdin</code> with
+    the same unit selectors and the <a href="coders.html#verification">private
+    driver check</a>. Resolve every blocking finding, retain the refactoring
+    rationale and restore any missing safety or reach evidence. Commit the
+    attestation with the numbered record on the verified revision.</p>
+  <p>Bind the phase list, questions and exit checks with <code>dvt-close</code>
+    in the approved plan. After the terminal phase, commit the exit evidence
+    and question sweep. Obtain a distinct independent close review. Run
+    <code>milestone attest-close</code> with a fresh status token, obtain the
+    separate close ruling and commit both with the numbered close record.
+    Verify it with <code>milestone close</code>. These commands authorize no
+    payment, issue action or publication.</p>
   <p>Completion checks every prerequisite at its original record commit and
     compares retained evidence with the checkout. Later plan amendments and
     project edits leave those approvals intact. Merge commits preserve the

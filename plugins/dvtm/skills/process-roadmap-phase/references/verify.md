@@ -61,3 +61,35 @@ outstanding (a human acceptance criterion, or a failure that cannot be
 attributed), leave the status at `implemented`, write `human_needed` and the
 open question in `NN-VERIFICATION.md`, and ask the user. A delegated verifier (the `dvtm:phase-verifier` agent) reports the result to the supervisor and
 does not change status or fix code.
+
+## Installed selection
+
+An explicit owner decision can require stronger completion evidence.
+Commit one selection at the configured planning root before the tested
+revision. Use the root Git commit for `project`, the full merge base for
+`base`, and the committed context digest. Use canonical phase numbering.
+
+```json
+{
+  "format":"roadmap-verification/1", "planning_dir":".planning",
+  "project":"root commit", "phase":"01", "branch":"phase/01-reader",
+  "base_branch":"main", "base":"merge base", "context_sha256":"SHA",
+  "dec":"DEC-007", "driver":"codex", "review":true, "capture":false,
+  "refactoring":true, "requirements":{"focused":"pytest tests/test_reader.py"},
+  "regression":"pytest -rfE"
+}
+```
+
+In the unique DECISIONS.md row use `verification 01 SHA` as the Decision
+with the SHA-256 of the selection, date, reason and `owner approved` in
+Approved by. Retain the committed selection. Deleting it blocks completion.
+Use the installed process-phase reference `verification-selection.md` for
+the verification object. Include the final regression in `gates` and set
+`slow` to null. Use null for an unselected refactoring or review round.
+A required project panel still applies. For review use the full diff from
+`base` and `NN-EVIDENCE/reviews/phase-NN-r1`. For capture use the separate
+private binding `--milestone roadmap.NN --phase phase-MAJOR` with the first
+padded numeric segment as MAJOR. Retain the full phase in NN, including
+insertions. A DEC does not authorize setup, paid work or a reviewer launch.
+Restore missing evidence before retrying. Preserve
+`NN-EVIDENCE/attestation.json` with the completion commit.

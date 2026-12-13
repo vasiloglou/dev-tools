@@ -33,16 +33,56 @@ before starting.
 
 ```json
 {
-  "format": "milestone-phase/1", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
+  "format": "milestone-phase/2", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
   "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
   "branch": "topic/reader", "base_branch": "main", "paths": ["src/reader.py"],
   "plan_record": "001-plan.md", "plan_record_sha256": "record SHA", "plan_sha256": "plan SHA",
   "spec_sha256": "spec SHA", "ruling_sha256": "phase-1-ruling.md SHA",
   "decision": "owner approved", "delegation_sha256": null, "hook_exception": null,
   "previous": null, "dependencies": {}, "obligations": {"O1": ["REQ-1"]},
-  "requirements": {"REQ-1": "pytest tests/test_reader.py"}
+  "requirements": {"REQ-1": "pytest tests/test_reader.py"},
+  "verification": {"driver":"codex","slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"phase checks the reader"}}
 }
 ```
+
+### Verified completion in an installed plugin
+
+The earlier checkpoint proved approval and progress but could reach a record
+without checking the final review or observed driver turn. New native starts
+require version 2. Keep version 1 checkpoints and records on their original
+protocol. To adopt a pending spec explicitly, renew the approval and cite the
+previous receipt. Add one line to the spec matching the receipt exactly.
+
+```text
+dvt-verification {"driver":"codex","slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"phase checks the reader"}}
+```
+
+Use the actual driver. Keep the focused selection ledger and list each run
+in `requirements`. For a separately selected slow run keep just `command`
+in `slow`. This declaration grants no permission to run it. Retain the
+selection across amendments. Commit any numbered SAFETY and REACH start
+files under `notes/` with the checkpoint. Keep their original Git refs.
+
+1. Commit the tested work, including selected locks and wave evidence.
+   On this clean revision, use the installed review helper's
+   `brief notes/reviews/phase-N-r1 --subject phase --base BASE --file SPEC --question QUESTION`
+   with repository-relative paths including the milestone folder, the full
+   `review_base` from status and the approved spec. Obtain the independently
+   authorized review. Keep the brief, patch, answer and completed ledger.
+2. Follow the [verification contract](references/verification-selection.md#installed-verification).
+   Commit `evidence/phase-N/verification.json` and the round. After the
+   measured driver stops, run the same milestone command with
+   `attest --expect TOKEN --usage-stdin` and fresh status. Supply the private
+   check on stdin. Use `--safety-python PYTHON` for the project interpreter
+   when needed. This reads existing observations and runs configured safety
+   and reach checks. It never starts capture, buys a run or launches a reviewer.
+3. Cite every returned evidence path, the attestation and ordinary phase
+   artifacts. Copy the gate outputs and refactoring rationale into the
+   record. Commit **only** the new numbered record and
+   `evidence/phase-N/attestation.json` together on that exact parent.
+   Run `complete`. A later status or dependency check replays the public
+   evidence without the journal. Inspect an interrupted write before retrying.
+   Changed inputs need new evidence and any required new authorization.
 
 **Decisions.** A refusal can mention the right hash or quote `auto=true`.
 Keep the normal dated ruling and authorization evidence. End
@@ -82,8 +122,8 @@ The check reads these strings as data. Audit completeness against the plan.
 
 `check` validates the binding and coverage. `branch` checks local ownership.
 For `start`, `pause`, `resume` or `amend`, append `--expect TOKEN` from fresh
-`status`. Each writes only `notes/phase-N-progress.json` in the planning tree.
-Commit it on that head before continuing. After interruption, check the diff
+`status`. Each writes `notes/phase-N-progress.json` in the planning tree.
+Commit it and any configured start anchors on that head. After interruption, check the diff
 against the last returned checkpoint digest before committing. If that result
 was lost, inspect the pending change before restoring and retrying.
 If a first write left two names for one file, stop writers. Verify the named

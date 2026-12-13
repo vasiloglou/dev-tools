@@ -198,6 +198,38 @@ without explicit owner authorization for that action. Preserve unrelated user ch
 
 ## Close the named milestone
 
+For installed native progress the phase record alone cannot establish
+closure. Bind the required phases in order, inherited questions, exit gates
+and slow selection to the approved plan with one line of this form.
+
+```text
+dvt-close {"phases":["phase-1"],"questions":["Who maintains the reader?"],"requirements":{"exit":"pytest tests/test_reader.py"},"slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"bounded exit checks"}}
+```
+
+Use the completed terminal phase, its branch and driver. Commit only
+`evidence/close/verification.json` after testing. Use the phase format with
+the plan digest and add `sweep`. Map each plan question and each nonempty
+open-question line from earlier records (except `None.`) to an object with
+`answer` and its evidence in the text, both `residual` and `owner` for an
+accepted residual, or all three of `deferred`, `owner` and `target`.
+Use one question per line. Record new product work in a phase before
+the close checks. Leave no unanswered question in the close record.
+Give the distinct `close-r1` round `--subject close` and one `--file` for
+the plan, every earlier numbered record and the verification file. Commit
+the finished round under `notes/reviews/`. Run `milestone attest-close`
+with the same selectors and a fresh `--expect TOKEN`. It reads existing
+review evidence. It grants no authority.
+
+Obtain the separate ruling. End `notes/close-ruling.md` with `dvt-decision`
+and a JSON object containing `project`, `planning_dir`, `milestone`, `scope`
+set to `close`, `plan_sha256`, `attestation_sha256` and `decision` set to
+`owner approved`. For delegated close retain the same object with decision
+`owner delegated (auto=true)` in `notes/close-delegation.md` under its own
+`dvt-decision` line. Use `delegated (auto=true) approved` and include that
+file's `delegation_sha256` in the ruling. Cite all inputs and evidence.
+Commit just the ruling, applicable delegation, close attestation and
+numbered close record on the attested parent. Verify with `milestone close`.
+
 After all mandatory phases have their own completed gates and records, evaluate
 the milestone's actual exit predicates and impact closure. Perform the required
 independent close review; phase reviews do not substitute for it. Before

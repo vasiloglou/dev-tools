@@ -24,6 +24,20 @@ contract belongs to the installed milestone phase guide. Its `milestone
 wave-start` reads a committed spec and checkpoint. Keep the following
 roadmap commands, trial registrations and approvals with their own history.
 
+## Optional installed completion checks
+
+Both plugins include review and capture tools. Their presence grants no
+permission. Ordinary roadmaps keep their existing verification policy.
+To require additional checks, use the owner's scoped decision and commit
+`NN-DVT-VERIFICATION.json` in the planning root. See the
+[selection fields](references/verify.md#installed-selection). Keep the
+usual report and final regression. Commit `NN-EVIDENCE/verification.json`
+and the selected review. Run `complete --phase NN --harness HARNESS`
+on a clean branch. Only for explicitly selected capture add
+`--usage-stdin` with the private completed check. Commit the returned
+attestation with the ordinary state changes. Later `evidence-check --phase NN`
+checks that public record without accessing the driver journal.
+
 # process-phase
 
 ## Ontology admission

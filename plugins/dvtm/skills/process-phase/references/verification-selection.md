@@ -1,5 +1,54 @@
 # Verification selection and inheritance
 
+## Installed verification
+
+For the installed native commands, commit one `verification.json` per unit.
+Use the tested commit for `head` and the committed approval file's SHA-256
+for `approval_sha256` (the plan for close, the selection for a roadmap).
+The following shows the field shapes. Substitute the observed results.
+
+```json
+{
+  "head": "full tested commit", "approval_sha256": "SHA",
+  "gates": [{"command": "pytest tests/test_reader.py", "exit": 0, "output": "verbatim summary"}],
+  "slow": {"command": "pytest tests", "trigger": "separately selected CI", "reason": "phase checks the reader"},
+  "refactoring": {"decision": "none needed", "reason": "Rationale from the changed code"},
+  "round": 1
+}
+```
+
+Include each selected command once with its final exit and nonempty output.
+Keep prior attempts in the record. Copy the approved cadence verbatim or
+give the selected slow run's command, exit and output. Record `executed`
+or `none needed` with a reason. Carry deferred work into open questions.
+The checker reads command strings as data. It checks recorded outcomes,
+not the truth of a manually reported observation. Retain the actual logs.
+Commit all tested inputs before preparing a clean diff review. Reconcile
+project settings with the protected target first. An ignored override
+cannot establish a public policy. Keep private data outside those settings.
+After testing only the verification file and its selected round can change.
+
+Use the other harness and the configured read-only model and effort.
+Check `review_tool.py status ROUND` for a legacy round. Keep a single
+terminal verdict and one disposition per F-number. Record `No findings.`
+only for a review without findings. Resolve every blocking finding.
+Keep every numbered round and close its ledger. Select the latest round.
+After a change, even a revert, obtain review of the final bytes within
+the authorized budget or leave completion pending. Keep private logs
+outside Git and the review folder. For a required Full project panel,
+retain the current gate seat answer as `review.md` and use
+`panel-round.json` with `round_id`, `packet_sha256` and, for a diff,
+`ref` naming the preserved reviewed ref. The installed gate reads the
+coordinator. A single review cannot replace a required panel.
+
+For selected capture, pipe a private JSON object with exactly `journal`
+(absolute private location), `session` and `completed` from the driver's
+entry check into `--usage-stdin`. Never put that object in argv, a log or
+the repository. Keep the journal outside every worktree. Use the latest
+completed observed implementation turn for the active binding. Retain
+interruption gaps and re-verify affected work before retrying. An
+attestation reports only the observation result for the unit.
+
 Use this reference when authoring a phase's verification contract and when
 executing step 3. Its purpose is to make the repository health check
 proportional to the phase without turning an old green result into evidence for
