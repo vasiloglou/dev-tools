@@ -1,0 +1,3109 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 117f389e..36923a14 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -87,6 +87,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - command override: commits.check
+ - compare before replacing: sync.copies
+ - compare planning roots: routing.setup
++- compare plugin exports: plugins.build
+ - compare trials: coders.attribution
+ - complete phase: phase.state
+ - completed phases: phase.test_selection
+@@ -256,6 +257,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - package cache: cleanup.scan
+ - parallel tracks: phase.coder_pool
+ - parent commit: commits.check
++- parity base: plugins.build
+ - parked phases: migrate.from_gsd
+ - parse cache: components.index
+ - patch version: plugins.release
+@@ -274,7 +276,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - plan waves: subsystem.phase_status
+ - plugin agents: plugins.build
+ - plugin copy of a skill: plugins.build
++- plugin inventory: plugins.build
+ - plugin manifest: plugins.build
++- plugin parity: plugins.build
++- plugin release parity: plugins.release
+ - plugin version: plugins.release
+ - plugin_version: plugins.release
+ - plugins-v tag: plugins.release
+@@ -313,6 +318,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - release flow: subsystem.release
+ - release notes: plugins.release
+ - release plugins: plugins.release
++- release preflight: plugins.release
+ - release status: plugins.release
+ - remedy: components.rules
+ - remove rows: cleanup.scan
+@@ -460,21 +466,21 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_usage_capture.py
+ 
+ ### plugins.build
+-- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) Both plugin builds take review-panel from the shared skill directory. Builds workflow-routing in both plugins and preserves selected Codex invocation metadata for roadmap execution and intake. Resolve skill root tokens directly to the plugin directory while retaining project-local settings.
+-- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
++- does: Render dvtp, dvtm and the marketplace from the skills, agents and plugin version. Check the exported paths, modes, source ownership, invocation settings and shared content against devtools/plugin_inventory.json. Detect stale copies with --check and lost exports against a Git revision with --parity-base.
++- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files, plugin parity, plugin inventory, compare plugin exports, parity base
+ - status: canonical
+ - modules: devtools/build_plugins.py
+ - uses: (none)
+ - used_by: (none)
+ - run_by: plugins.release
+ - part_of: subsystem.release
+-- tests: tests/test_plugins.py, tests/test_release_plugins.py
++- tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
+-- reread: 2026-12-11. Both plugin skill registries now include the canonical gnd-application instructions. The builder emits each copy with its distribution-specific installation note.
++- reread: 2026-12-12. Validate rendered files before writing. Compare the candidate on disk to an earlier Git tree separately from freshness and preserve both phase protocols.
+ 
+ ### plugins.release
+-- does: Release dvtm and dvtp: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
+-- verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION
++- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
++- verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity
+ - status: canonical
+ - modules: devtools/release_plugins.py
+ - uses: (none)
+@@ -482,7 +488,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: plugins.build
+ - part_of: subsystem.release
+ - tests: tests/test_release_plugins.py
+-- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). bump starts from the higher of PLUGIN_VERSION and the last tag, and writes PLUGIN_VERSION before the build runs. Nothing leaves the machine without --push or --github; a failed push or gh call leaves the local tag made. It loads build_plugins.py with importlib when imported, and every command uses it (subsystem.release).
++- notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+ 
+ ## Taking the skills into a project
+ 
+@@ -705,14 +711,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## Where one script runs another
+ 
+ ### subsystem.release
+-- does: Release dvtm and dvtp: release_plugins.py builds plugins/ through build_plugins.py, in memory for status and tag and on disk for bump The same shared review-panel source ships with both plugin variants.
++- does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
+ - verbs: release flow, bump and rebuild plugins
+ - status: canonical
+ - components: plugins.release, plugins.build
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-11. Plugin root substitution leaves the release to builder dependency unchanged.
++- reread: 2026-12-12. Release preflight renders the proposed version and checks the candidate with the Git comparator before a bump or tag.
+ 
+ ### subsystem.rule_check
+ - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.
+diff --git a/.devtools/components/decisions/0142ec1265d1407aab5b111b22ad9491.json b/.devtools/components/decisions/0142ec1265d1407aab5b111b22ad9491.json
+new file mode 100644
+index 00000000..b2ab6089
+--- /dev/null
++++ b/.devtools/components/decisions/0142ec1265d1407aab5b111b22ad9491.json
+@@ -0,0 +1,13 @@
++{
++  "action": "reuse",
++  "reason": "Use the isolated installation fixtures to check the routing and sync consumers of generated paths.",
++  "files": [
++    "tests/test_plugins.py"
++  ],
++  "receipts": [
++    "95f619fc8b434c96ac2ec27fe6502cac",
++    "c3ab02b6d293498aa6829b85c70e90ec"
++  ],
++  "version": 1,
++  "id": "0142ec1265d1407aab5b111b22ad9491"
++}
+diff --git a/.devtools/components/decisions/21118ab2bb264244b6d3ac19c4a0f8f9.json b/.devtools/components/decisions/21118ab2bb264244b6d3ac19c4a0f8f9.json
+new file mode 100644
+index 00000000..7c10d4e5
+--- /dev/null
++++ b/.devtools/components/decisions/21118ab2bb264244b6d3ac19c4a0f8f9.json
+@@ -0,0 +1,13 @@
++{
++  "action": "adapt",
++  "reason": "Reuse plugins.release tag checks and move candidate validation ahead of version changes in bump.",
++  "files": [
++    "devtools/release_plugins.py"
++  ],
++  "receipts": [
++    "4849e921c79441cbb2b95604425ec925",
++    "92d77e6fefa14de1880df62b0a89f03e"
++  ],
++  "version": 1,
++  "id": "21118ab2bb264244b6d3ac19c4a0f8f9"
++}
+diff --git a/.devtools/components/decisions/5f0fa552e0d3423a9e59e4886c35dbf1.json b/.devtools/components/decisions/5f0fa552e0d3423a9e59e4886c35dbf1.json
+new file mode 100644
+index 00000000..30203058
+--- /dev/null
++++ b/.devtools/components/decisions/5f0fa552e0d3423a9e59e4886c35dbf1.json
+@@ -0,0 +1,13 @@
++{
++  "action": "adapt",
++  "reason": "Adapt the phase job merge-base pattern used by commits.check for an independent comparison against the parent inventory.",
++  "files": [
++    ".github/workflows/gates.yml"
++  ],
++  "receipts": [
++    "5f9f1f3268994d5d8faa36ad2dd1e8b8",
++    "7d7bbb5942dd4a48be1e52abd5c50bb3"
++  ],
++  "version": 1,
++  "id": "5f0fa552e0d3423a9e59e4886c35dbf1"
++}
+diff --git a/.devtools/components/decisions/ca9dc73596fb4f9998256641c3310e81.json b/.devtools/components/decisions/ca9dc73596fb4f9998256641c3310e81.json
+new file mode 100644
+index 00000000..f43953f2
+--- /dev/null
++++ b/.devtools/components/decisions/ca9dc73596fb4f9998256641c3310e81.json
+@@ -0,0 +1,14 @@
++{
++  "action": "adapt",
++  "reason": "Validate the rendered pair in plugins.build before it writes output. Retain its rendering and stale-file checks.",
++  "files": [
++    "devtools/build_plugins.py"
++  ],
++  "receipts": [
++    "148e00046b25440a8f6d54e3fa667481",
++    "e23c2a690bad41e1ab993435bac27ac5",
++    "a9e196e6c5194920848f9726153547e4"
++  ],
++  "version": 1,
++  "id": "ca9dc73596fb4f9998256641c3310e81"
++}
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 8b9f1ec5..e9d1e710 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -8,15 +8,47 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `version() -> str` | function | 51 | (no docstring) |
+-| `note(plugin) -> str` | function | 160 | What a skill installed from the plugin reads first: where the project's own files are. |
+-| `rewrite(text, plugin, origin, hits) -> str` | function | 172 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+-| `shipped(folder)` | function | 186 | (no docstring) |
+-| `build_plugin(name, spec, hits, toolchain_files) -> dict[str, bytes]` | function | 199 | (no docstring) |
+-| `toolchain_outputs() -> dict[Path, bytes]` | function | 243 | (no docstring) |
+-| `build() -> dict[Path, bytes]` | function | 277 | (no docstring) |
+-| `stale(wanted) -> list[str]` | function | 298 | (no docstring) |
+-| `main(argv) -> int` | function | 305 | (no docstring) |
++| `version() -> str` | function | 72 | (no docstring) |
++| `note(plugin) -> str` | function | 181 | What a skill installed from the plugin reads first: where the project's own files are. |
++| `rewrite(text, plugin, origin, hits) -> str` | function | 193 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
++| `shipped(folder)` | function | 207 | (no docstring) |
++| `manifest(name, spec, release) -> dict` | function | 225 | (no docstring) |
++| `build_plugin(name, spec, hits, toolchain_files, origins, release) -> dict[str, bytes]` | function | 230 | (no docstring) |
++| `toolchain_outputs() -> dict[Path, bytes]` | function | 278 | (no docstring) |
++| `unique_fields(pairs) -> dict` | function | 312 | (no docstring) |
++| `json_object(data) -> dict` | function | 319 | (no docstring) |
++| `fingerprint(fields) -> str` | function | 326 | (no docstring) |
++| `literal_path(path) -> bool` | function | 330 | (no docstring) |
++| `Inventory` | class(NamedTuple) | 335 | (no docstring) |
++| `Inventory.paths(self, side) -> set[str]` | method | 340 | (no docstring) |
++| `Inventory.mode(self, path) -> int` | method | 343 | (no docstring) |
++| `Inventory.split(self) -> bool` | method | 347 | (no docstring) |
++| `read_inventory(path) -> Inventory` | function | 351 | (no docstring) |
++| `parse_inventory(data) -> Inventory` | function | 359 | (no docstring) |
++| `Export` | class(NamedTuple) | 391 | (no docstring) |
++| `Export.git_mode(self) -> int` | method | 396 | (no docstring) |
++| `source_errors(origins, inv) -> list[str]` | function | 405 | Check declared ownership against the files actually consumed by this render. |
++| `metadata_errors(packages, marketplace, release, *, rendered) -> list[str]` | function | 444 | (no docstring) |
++| `skill_parts(data, side, path) -> tuple[dict, bytes, bytes]` | function | 480 | Read the flat skill header and remove exactly the injected installation note. |
++| `implicit_invocation(data) -> bool` | function | 499 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
++| `union_controls(side, files) -> list[str]` | function | 509 | The old names keep different invocation policies, but neither confers tools. |
++| `peer_payload(data) -> bytes` | function | 551 | Only the five qualified helper references may change namespace in the union. |
++| `package_errors(packages, inv) -> list[str]` | function | 557 | (no docstring) |
++| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 595 | (no docstring) |
++| `build(*, release) -> dict[Path, bytes]` | function | 615 | (no docstring) |
++| `render(release) -> dict[Path, bytes]` | function | 622 | (no docstring) |
++| `wrong_mode(path) -> bool` | function | 651 | (no docstring) |
++| `stale(wanted) -> list[str]` | function | 660 | (no docstring) |
++| `git_bytes(root, *args, data) -> bytes` | function | 667 | (no docstring) |
++| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 674 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
++| `bootstrap_inventory(packages) -> Inventory` | function | 703 | (no docstring) |
++| `verify_bootstrap(inv) -> None` | function | 712 | (no docstring) |
++| `disk_packages(candidate) -> Packages` | function | 718 | (no docstring) |
++| `minimum_errors(before, after) -> list[str]` | function | 736 | (no docstring) |
++| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 748 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
++| `parity_base_errors(*, base, candidate) -> list[str]` | function | 770 | Compare the candidate as data only. Never render it or import its builder. |
++| `main(argv) -> int` | function | 810 | (no docstring) |
++| `write(wanted) -> None` | function | 835 | Write exactly the render checked by preflight. |
+ 
+ ## devtools.from_gsd — `devtools/from_gsd.py`
+ Components: migrate.from_gsd
+@@ -86,18 +118,22 @@ Release the Claude Code plugins in plugins/ (dvtp, dvtm).
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `Stop` | class(Exception) | 51 | The step cannot run; exit 2 with this message. |
+-| `git(*args, check) -> str` | function | 55 | (no docstring) |
+-| `released() -> list[tuple[tuple[int, int, int], str]]` | function | 62 | Every release tag, oldest first, as (version, tag). |
+-| `parse(version) -> tuple[int, int, int]` | function | 72 | (no docstring) |
+-| `next_version(current, part) -> str` | function | 79 | (no docstring) |
+-| `only_version(tag, path) -> bool` | function | 94 | True when a plugin manifest differs from the tag's in its version alone. |
+-| `changed_since(tag) -> list[str]` | function | 110 | Files under plugins/ that differ between the tag and the working tree. A manifest whose |
+-| `cmd_status(args) -> int` | function | 117 | (no docstring) |
+-| `cmd_bump(args) -> int` | function | 142 | (no docstring) |
+-| `notes(previous, version) -> str` | function | 153 | The commits since the last release that touched what the plugins are built from. The first |
+-| `cmd_tag(args) -> int` | function | 162 | (no docstring) |
+-| `main(argv) -> int` | function | 203 | (no docstring) |
++| `Stop` | class(Exception) | 53 | The step cannot run; exit 2 with this message. |
++| `git(*args, check) -> str` | function | 57 | (no docstring) |
++| `released() -> list[tuple[tuple[int, int, int], str]]` | function | 64 | Every release tag, oldest first, as (version, tag). |
++| `parse(version) -> tuple[int, int, int]` | function | 74 | (no docstring) |
++| `next_version(current, part) -> str` | function | 81 | (no docstring) |
++| `only_version(tag, path) -> bool` | function | 96 | True when a plugin manifest differs from the tag's in its version alone. |
++| `changed_since(tag) -> list[str]` | function | 112 | Files under plugins/ that differ between the tag and the working tree. A manifest whose |
++| `cmd_status(args) -> int` | function | 119 | (no docstring) |
++| `release_floor(tags) -> tuple[str, bytes]` | function | 144 | Select the previous release and its comparator independently of the working tree. |
++| `check_exports(checker, base, exports) -> None` | function | 162 | Run the Git blob in isolation on a disposable copy of the proposed package data. |
++| `merged_union(base, checker) -> str` | function | 180 | A release can span the migration and later paired edits. Replay the first |
++| `release_build(tags, release) -> dict[Path, bytes]` | function | 202 | Validate the render before changing the version, generated files or refs. |
++| `cmd_bump(args) -> int` | function | 218 | (no docstring) |
++| `notes(previous, version) -> str` | function | 230 | The commits since the last release that touched what the plugins are built from. The first |
++| `cmd_tag(args) -> int` | function | 239 | (no docstring) |
++| `main(argv) -> int` | function | 280 | (no docstring) |
+ 
+ ## devtools.sync — `devtools/sync.py`
+ Components: sync.copies
+diff --git a/.devtools/components/receipts/148e00046b25440a8f6d54e3fa667481.json b/.devtools/components/receipts/148e00046b25440a8f6d54e3fa667481.json
+new file mode 100644
+index 00000000..fe9ddc82
+--- /dev/null
++++ b/.devtools/components/receipts/148e00046b25440a8f6d54e3fa667481.json
+@@ -0,0 +1,75 @@
++{
++  "query": "plugin build",
++  "time": "2026-12-13T01:48:51.792427+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.release"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.release"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/build_plugins.py",
++      "symbols": [
++        "devtools.build_plugins.build_plugin",
++        "devtools.build_plugins.note",
++        "devtools.build_plugins.rewrite",
++        "devtools.build_plugins.build"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "devtools/release_plugins.py",
++      "symbols": [
++        "devtools.release_plugins.only_version",
++        "devtools.release_plugins.changed_since",
++        "devtools.release_plugins.notes"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "148e00046b25440a8f6d54e3fa667481"
++}
+diff --git a/.devtools/components/receipts/4849e921c79441cbb2b95604425ec925.json b/.devtools/components/receipts/4849e921c79441cbb2b95604425ec925.json
+new file mode 100644
+index 00000000..3e8e161d
+--- /dev/null
++++ b/.devtools/components/receipts/4849e921c79441cbb2b95604425ec925.json
+@@ -0,0 +1,64 @@
++{
++  "query": "marketplace release",
++  "time": "2026-12-13T01:48:58.018973+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.release"
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "component",
++      "id": "commits.install"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.release"
++    }
++  ],
++  "version": 1,
++  "id": "4849e921c79441cbb2b95604425ec925"
++}
+diff --git a/.devtools/components/receipts/5f9f1f3268994d5d8faa36ad2dd1e8b8.json b/.devtools/components/receipts/5f9f1f3268994d5d8faa36ad2dd1e8b8.json
+new file mode 100644
+index 00000000..9d363e57
+--- /dev/null
++++ b/.devtools/components/receipts/5f9f1f3268994d5d8faa36ad2dd1e8b8.json
+@@ -0,0 +1,78 @@
++{
++  "query": "commit range",
++  "time": "2026-12-13T01:48:58.313917+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/components_index.py",
++      "symbols": [
++        "skills.components.scripts.components_index.answered",
++        "skills.components.scripts.components_index.text_imports",
++        "skills.components.scripts.components_index.text_loads",
++        "skills.components.scripts.components_index.search_views",
++        "skills.components.scripts.components_index.files_at"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
++        "skills.phase.process-phase.scripts.phase_tool.synced_commit_inspector",
++        "skills.phase.process-phase.scripts.phase_tool.audit_commit",
++        "skills.phase.process-phase.scripts.phase_tool.wave_supervisor_relock",
++        "skills.phase.process-phase.scripts.phase_tool.wave_searched_receipts"
++      ]
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    },
++    {
++      "kind": "component",
++      "id": "coders.attribution"
++    }
++  ],
++  "version": 1,
++  "id": "5f9f1f3268994d5d8faa36ad2dd1e8b8"
++}
+diff --git a/.devtools/components/receipts/7d7bbb5942dd4a48be1e52abd5c50bb3.json b/.devtools/components/receipts/7d7bbb5942dd4a48be1e52abd5c50bb3.json
+new file mode 100644
+index 00000000..efe7fb50
+--- /dev/null
++++ b/.devtools/components/receipts/7d7bbb5942dd4a48be1e52abd5c50bb3.json
+@@ -0,0 +1,67 @@
++{
++  "query": "pull request checks",
++  "time": "2026-12-13T01:48:58.388368+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "component",
++      "id": "review.rounds"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/release_plugins.py",
++      "symbols": [
++        "devtools.release_plugins.git"
++      ]
++    },
++    {
++      "kind": "component",
++      "id": "components.ontology"
++    },
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    }
++  ],
++  "version": 1,
++  "id": "7d7bbb5942dd4a48be1e52abd5c50bb3"
++}
+diff --git a/.devtools/components/receipts/92d77e6fefa14de1880df62b0a89f03e.json b/.devtools/components/receipts/92d77e6fefa14de1880df62b0a89f03e.json
+new file mode 100644
+index 00000000..243de24f
+--- /dev/null
++++ b/.devtools/components/receipts/92d77e6fefa14de1880df62b0a89f03e.json
+@@ -0,0 +1,70 @@
++{
++  "query": "release plugins",
++  "time": "2026-12-13T01:48:58.092293+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.release"
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "component",
++      "id": "commits.install"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.release"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/release_plugins.py",
++      "symbols": [
++        "devtools.release_plugins.changed_since",
++        "devtools.release_plugins.notes",
++        "devtools.release_plugins.released",
++        "devtools.release_plugins.only_version"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "92d77e6fefa14de1880df62b0a89f03e"
++}
+diff --git a/.devtools/components/receipts/95f619fc8b434c96ac2ec27fe6502cac.json b/.devtools/components/receipts/95f619fc8b434c96ac2ec27fe6502cac.json
+new file mode 100644
+index 00000000..4338b660
+--- /dev/null
++++ b/.devtools/components/receipts/95f619fc8b434c96ac2ec27fe6502cac.json
+@@ -0,0 +1,75 @@
++{
++  "query": "workflow routing",
++  "time": "2026-12-13T01:48:58.165643+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    },
++    {
++      "kind": "component",
++      "id": "routing.setup"
++    },
++    {
++      "kind": "module",
++      "id": "skills/workflow-routing/scripts/hook_setup.py",
++      "symbols": []
++    },
++    {
++      "kind": "module",
++      "id": "skills/workflow-routing/scripts/prompt.py",
++      "symbols": [
++        "skills.workflow-routing.scripts.prompt.frontmatter"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/workflow-routing/scripts/setup.py",
++      "symbols": [
++        "skills.workflow-routing.scripts.setup.plugin_install",
++        "skills.workflow-routing.scripts.setup.sync_install",
++        "skills.workflow-routing.scripts.setup.route_files",
++        "skills.workflow-routing.scripts.setup.route_origin",
++        "skills.workflow-routing.scripts.setup.runtime_settings"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "95f619fc8b434c96ac2ec27fe6502cac"
++}
+diff --git a/.devtools/components/receipts/a9e196e6c5194920848f9726153547e4.json b/.devtools/components/receipts/a9e196e6c5194920848f9726153547e4.json
+new file mode 100644
+index 00000000..e97e44f4
+--- /dev/null
++++ b/.devtools/components/receipts/a9e196e6c5194920848f9726153547e4.json
+@@ -0,0 +1,43 @@
++{
++  "query": "parity",
++  "time": "2026-12-13T01:48:57.946966+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [],
++  "version": 1,
++  "id": "a9e196e6c5194920848f9726153547e4"
++}
+diff --git a/.devtools/components/receipts/c3ab02b6d293498aa6829b85c70e90ec.json b/.devtools/components/receipts/c3ab02b6d293498aa6829b85c70e90ec.json
+new file mode 100644
+index 00000000..78f1fd08
+--- /dev/null
++++ b/.devtools/components/receipts/c3ab02b6d293498aa6829b85c70e90ec.json
+@@ -0,0 +1,71 @@
++{
++  "query": "sync copies",
++  "time": "2026-12-13T01:48:58.239937+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "commits.install"
++    },
++    {
++      "kind": "component",
++      "id": "sync.copies"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/sync.py",
++      "symbols": [
++        "devtools.sync.entry_paths",
++        "devtools.sync.warn_if_ignored",
++        "devtools.sync.advise_reachability",
++        "devtools.sync.default_source",
++        "devtools.sync.walk_project"
++      ]
++    },
++    {
++      "kind": "component",
++      "id": "components.ontology"
++    },
++    {
++      "kind": "component",
++      "id": "components.rules"
++    }
++  ],
++  "version": 1,
++  "id": "c3ab02b6d293498aa6829b85c70e90ec"
++}
+diff --git a/.devtools/components/receipts/e23c2a690bad41e1ab993435bac27ac5.json b/.devtools/components/receipts/e23c2a690bad41e1ab993435bac27ac5.json
+new file mode 100644
+index 00000000..b4cedd92
+--- /dev/null
++++ b/.devtools/components/receipts/e23c2a690bad41e1ab993435bac27ac5.json
+@@ -0,0 +1,77 @@
++{
++  "query": "check plugins stale",
++  "time": "2026-12-13T01:48:57.875794+00:00",
++  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.release"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/build_plugins.py",
++      "symbols": [
++        "devtools.build_plugins.note",
++        "devtools.build_plugins.rewrite",
++        "devtools.build_plugins.build_plugin",
++        "devtools.build_plugins.stale"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/components_index.py",
++      "symbols": [
++        "skills.components.scripts.components_index.plugin_root",
++        "skills.components.scripts.components_index.ontology_receipt_current",
++        "skills.components.scripts.components_index.check_search_brief",
++        "skills.components.scripts.components_index.stale_files",
++        "skills.components.scripts.components_index.write_or_check"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "e23c2a690bad41e1ab993435bac27ac5"
++}
+diff --git a/.devtools/project.md b/.devtools/project.md
+index bf74e317..b74fc8bb 100644
+--- a/.devtools/project.md
++++ b/.devtools/project.md
+@@ -63,6 +63,7 @@ Run from the repository root. The commands select Python 3.11. Use the pinned GN
+ | All tests (milestone close) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` |
+ | One test file (a focused gate) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests/<file>.py -q` |
+ | The plugins match the skills | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check` |
++| The packages preserve the merge base's exports | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"` |
+ | The three hand-off rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require` |
+ | The search requirement rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --search --require` |
+ | The trial and rehearsal rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require` |
+@@ -91,6 +92,11 @@ For a phase, run the focused tests for the change and the applicable command gat
+ 
+ ## Standing design rules
+ 
++Apply the [plugin contribution rule](../CONTRIBUTING.md#every-feature-ships-in-both-plugins)
++to every feature. Review changes to `devtools/plugin_inventory.json` alongside
++the shared source, isolated installation cases for both plugins and compatibility
++guidance. Keep the phase-specific exceptions frozen until the complete migration.
++
+ The rules are the seven under "What makes a change easy to accept" in `CONTRIBUTING.md`,
+ which is where they are stated. A spec discharges each one by name, or says in one
+ sentence why it does not apply.
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 99e1617b..0008c38a 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -1878,6 +1878,18 @@
+         "stdout": ""
+       }
+     },
++    "13410ba81b76f3acbd914020840abba3d444799cd0262d165a60687282457ba0": {
++      "base": {
++        "argv": [],
++        "expect": 0
++      },
++      "disposition": "The branch at devtools/build_plugins.py:323 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "136804e3d6edd50f36e38487c298a79f9635529af786fea16d2b0895ee908a1a": {
+       "base": {
+         "argv": [
+@@ -2116,6 +2128,18 @@
+         "stdout": ""
+       }
+     },
++    "1568d4241673b823ed75b512ce724cd17689ef617260c65dd0d42392acf11255": {
++      "base": {
++        "argv": [],
++        "expect": 0
++      },
++      "disposition": "The branch at devtools/build_plugins.py:318 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "1594d6bf933542ae7f6e842cf64aca51ef8743fa57cd5193d7c509b3c2bfd29d": {
+       "base": {
+         "argv": [
+@@ -2830,6 +2854,18 @@
+         "stdout": ""
+       }
+     },
++    "1b056aae7f63eb6baa407112c1aab4fac06716de1e067e5c47f53d94c29f8e07": {
++      "base": {
++        "argv": [],
++        "expect": 0
++      },
++      "disposition": "The branch at devtools/build_plugins.py:319 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "1b34fad941cefeefeb97837d2ac4affa6d13e0cab230d3502c7abd551fd89929": {
+       "base": {
+         "argv": [
+@@ -5370,6 +5406,23 @@
+         "stdout": ""
+       }
+     },
++    "335edbcacedc9fe7249655d6a11394a1b00d6babf9e075f18bef483e62de3596": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "The branch at devtools/build_plugins.py:282 moved into render. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "33654230443b0ea49fd2ad5c28e1cbdce70162ef0209c246a99d3cc2cb61e6a5": {
+       "base": {
+         "argv": [
+@@ -9874,6 +9927,18 @@
+         "stdout": ""
+       }
+     },
++    "5ab2a59f6c25bf8fc923537c1cc4530e9be1398bcd085b672f4a49ed5471fdfa": {
++      "base": {
++        "argv": [],
++        "expect": 0
++      },
++      "disposition": "The branch at devtools/build_plugins.py:330 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "5b23d12647a27a5f20d0fec9203b435b71e4cb13ebf80947d02780fcdd358d30": {
+       "base": {
+         "argv": [
+@@ -9976,6 +10041,18 @@
+         "stdout": ""
+       }
+     },
++    "5c3c4c4ccfe9016fd6c9ff1dcf470fea8b2ee34af2a304b8cfcbd784caa982f9": {
++      "base": {
++        "argv": [],
++        "expect": 0
++      },
++      "disposition": "The branch at devtools/build_plugins.py:327 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "5c516744e4fd0640ca0f844b046982d2335239f7c30ce6a33611e1c038e132c7": {
+       "base": {
+         "argv": [
+@@ -14353,6 +14430,18 @@
+         "stdout": ""
+       }
+     },
++    "811cbc41bb98ef46f5dbb4348facb86568fa4296291838998342df1e13bdd7c9": {
++      "base": {
++        "argv": [],
++        "expect": 0
++      },
++      "disposition": "The branch at devtools/build_plugins.py:329 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "813405080aa50fe86030db547b34c95d747d6b28696b95ccad46fc55b8bc16e3": {
+       "base": {
+         "argv": [
+@@ -14370,6 +14459,23 @@
+         "stdout": ""
+       }
+     },
++    "814e1358d2f27fb84f534d34865cd0f6e72c0378191306cebaffe2e97ec821bc": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "The wrapper at devtools/release_plugins.py:218 handles preflight errors before release. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "8156d4d65af4127a3962734622c947f49d441d8ce3961221f1d9f50fe0151d7e": {
+       "base": {
+         "argv": [
+@@ -15585,6 +15691,18 @@
+         "stdout": ""
+       }
+     },
++    "8d56f9371359d2ec94d9a55b436455e752fcdefa068baccad59870a498edd371": {
++      "base": {
++        "argv": [],
++        "expect": 0
++      },
++      "disposition": "The branch at devtools/build_plugins.py:325 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "8d6abd8843173cf2fcfa4561e8b988dd585da72b9d389e2fec492f2b8a9b6287": {
+       "base": {
+         "argv": [
+@@ -16112,6 +16230,23 @@
+         "stdout": ""
+       }
+     },
++    "91a439b32de5f5073e69ea3c8e414c3ca15993cdf2e2be647025668f6b2ff16a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "The branch at devtools/build_plugins.py:286 moved into render. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "91db71398cbd67aefd4f62e57d121fbb3fa135efafd2945f5c5103e904e8322d": {
+       "base": {
+         "argv": [
+@@ -21458,6 +21593,23 @@
+         "stdout": ""
+       }
+     },
++    "c880290a80ff245fb4a16e423723bd0d539ccbac58188d3eb2707ce084d07b3b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "The branch at devtools/build_plugins.py:281 moved into render. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "c89d0b57f0dc3da8ca97d886a71ebd2723ed6af77c6cd3ed535c3949f260e2fb": {
+       "base": {
+         "argv": [
+@@ -26540,6 +26692,18 @@
+         "stdout": ""
+       }
+     },
++    "f96fff8666b75919b9ab74d995a2fd115358a2b171df2d91f59db9597b7be850": {
++      "base": {
++        "argv": [],
++        "expect": 0
++      },
++      "disposition": "The branch at devtools/build_plugins.py:321 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
++      "head": {
++        "argv": [],
++        "expect": "devtools/plugin_inventory.json: missing inventory",
++        "stdout": ""
++      }
++    },
+     "f9b10d496026ff1489081ca3cf1162c4d1db3e7b9bfb1768a90dcc38731d3ad5": {
+       "base": {
+         "argv": [
+diff --git a/.devtools/reachability.json b/.devtools/reachability.json
+index de72b6b1..a06b7d0d 100644
+--- a/.devtools/reachability.json
++++ b/.devtools/reachability.json
+@@ -6,5 +6,5 @@
+   "source_dirs": ["devtools", "skills"],
+   "roots": {"build": {"path": "devtools/build_plugins.py", "name": ""}},
+   "runtime": true,
+-  "runtime_inputs": ["devtools/PLUGIN_VERSION", "skills", "agents", "plugins", ".claude-plugin"]
++  "runtime_inputs": ["devtools/PLUGIN_VERSION", "devtools/plugin_inventory.json", "skills", "agents", "plugins", ".claude-plugin"]
+ }
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index 0c7b588f..6ee8500e 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -52,6 +52,27 @@ jobs:
+       - uses: actions/setup-python@v6
+         with:
+           python-version: "3.14"
++      - name: Compare plugin exports with the trusted merge base
++        run: |
++          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
++          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
++          runner=devtools/build_plugins.py
++          case "$merge_base" in
++            34a215028cf9b008d1c143000f123f1d19031f8d|166725738f8ccb14381760555aeb06475b8f4da9)
++              # Only these pre-inventory trees lack the comparator. Pin its
++              # reviewed bootstrap bytes before running any pull-request code.
++              echo "933da7cf0e64b3b1c01dccaad82a694f9999c1cf454963767f0dfc4748a2c4a5  $runner" | sha256sum -c -
++              ;;
++            *)
++              git worktree add --quiet --detach "$RUNNER_TEMP/parity-base" "$merge_base"
++              runner="$RUNNER_TEMP/parity-base/$runner"
++              ;;
++          esac
++          if [[ ! -f "$runner" || -L "$runner" ]]; then
++            echo "Missing trusted comparator build_plugins.py" >&2
++            exit 1
++          fi
++          python3 -I -S -B "$runner" --check --parity-base "$merge_base"
+       - uses: astral-sh/setup-uv@v6
+         with:
+           enable-cache: true
+diff --git a/.planning/milestones/plugin-feature-parity/README.md b/.planning/milestones/plugin-feature-parity/README.md
+index 677768e1..7439adb1 100644
+--- a/.planning/milestones/plugin-feature-parity/README.md
++++ b/.planning/milestones/plugin-feature-parity/README.md
+@@ -21,9 +21,9 @@ One read-only Claude Code plan review was authorized. The 2.1.150 client refused
+ 
+ The [independent review](notes/reviews/plan-r1/review.md) requested changes on plan SHA-256 `968a60881b4b65a2e3016c63b445b0362b7a6d17ea73a6c72e9ba7686bd5b201` and comparison SHA-256 `8f52b016e2eb5ab6f975f48b13c5afb21a629343afcf3e41f15a269fb2ef9a7e`. The reviewer reported using and removing a temporary stderr file outside the repository. Review output is retained verbatim.
+ 
+-The revised proposal has SHA-256 `186b1ba8e92b6c3d070d33b157d814490c788d3bd30f5ec44ee0aeec2a63a88a`. Its [eight findings](notes/reviews/plan-r1/FINDINGS.md) have responses in the approved plan and remain open for commit-backed dispositions. No second review was authorized or run. The [reverse diff](notes/reviews/plan-r1/plan-to-reviewed.patch) reconstructs the exact reviewed plan from the revised proposal. Local checks verified the comparison, links, phase coverage, generated copies and routing baseline. They do not establish product parity.
++The revised proposal has SHA-256 `186b1ba8e92b6c3d070d33b157d814490c788d3bd30f5ec44ee0aeec2a63a88a`. Its [eight findings](notes/reviews/plan-r1/FINDINGS.md) have planning dispositions in commit 10decd40. Implementation evidence is still required. No second review was authorized or run. The [reverse diff](notes/reviews/plan-r1/plan-to-reviewed.patch) reconstructs the exact reviewed plan from the revised proposal. Local checks verified the comparison, links, phase coverage, generated copies and routing baseline. They do not establish product parity.
+ 
+-**Phase 1 has delegated approval.** The [owner plan ruling](001-plan.md) remains unchanged. The [phase ruling](notes/phase-1-ruling.md) selects D2, D4, D6 and the 20-case corpus. The [automatic execution log](notes/auto-intake.md) records preflight results, outstanding permissions and the measured implementation prerequisite. No product changes yet.
++**Phase 1 has delegated approval.** The [owner plan ruling](001-plan.md) remains unchanged. The [phase ruling](notes/phase-1-ruling.md) selects D2, D4, D6 and the 20-case corpus. The [automatic execution log](notes/auto-intake.md) records preflight results, outstanding permissions and the measured implementation prerequisite. Phase 1 starts from the planning commit 10decd40 on the 0.2.0 release base.
+ 
+ ## Execution readiness · December 12, 2026
+ 
+@@ -31,7 +31,7 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
+ 
+ | Phase | Requires | Spec and owner gate | Completed criteria | Phase review and record | Next action |
+ |---|---|---|---|---|---|
+-| 1 | Plan approved | Delegated approval recorded | None | None | Verify a measured implementation turn before edits |
++| 1 | Plan approved | Delegated approval recorded | None | None | Exercise the red cases before changing the builder |
+ | 2 | 1 | Pending | None | None | Check both layouts before combining them |
+ | 3 | 2 | Pending | None | None | Exercise client and provider routing |
+ | 4 | 3 | Pending | None | None | Verify state transitions and recovery |
+diff --git a/.planning/milestones/plugin-feature-parity/notes/phase-1-ruling.md b/.planning/milestones/plugin-feature-parity/notes/phase-1-ruling.md
+index 285f8177..868854bc 100644
+--- a/.planning/milestones/plugin-feature-parity/notes/phase-1-ruling.md
++++ b/.planning/milestones/plugin-feature-parity/notes/phase-1-ruling.md
+@@ -19,3 +19,7 @@ On December 12, 2026 the owner invoked `/dvt:process-milestone auto=true` for pl
+ - Verification is limited to the named focused gates, affected consumers, temporary release repositories and the required project checks. Record direct red observations before the production change. No optional spec review, extra gates or paid operations are authorized by this ruling.
+ - The phase spec can be implemented against the measured trees. Both use the same 117 paths. The first release comparator must bootstrap from trusted Git bytes because the current merge base lacks the proposed inventory. Later comparators must run from the trusted base. Check the two caller exit contracts independently.
+ - The phase remains incomplete until verified implementation turns, required review, refactoring review, gates and the phase record are available. Follow the [intake](auto-intake.md) for independent authorization limits.
++
++### Amendment on December 12, 2026
++
++Delegated approval (auto=true) under the same milestone instruction for the [spec with the runtime input amendment](phase-1-spec.md) at SHA-256 `8969269774da4f1473529badbd6a07e0caa33ca6a335c952fcf41d2f101c8df0`. Preserve the original trusted snapshot and test its missing-inventory refusal. Include the inventory in subsequent policy snapshots. The corpus, answers, independent review selection, cost and publication limits remain unchanged. The original spec and ruling remain available in 10decd40.
+diff --git a/.planning/milestones/plugin-feature-parity/notes/phase-1-spec.md b/.planning/milestones/plugin-feature-parity/notes/phase-1-spec.md
+index 09fb2b03..c3e6b1c3 100644
+--- a/.planning/milestones/plugin-feature-parity/notes/phase-1-spec.md
++++ b/.planning/milestones/plugin-feature-parity/notes/phase-1-spec.md
+@@ -157,3 +157,20 @@ Proposed instrument for D4 is the [20 narrated cases](phase-1-corpus/README.md)
+ The owner's milestone-wide auto instruction supersedes the manual procedure in the original proposal. The draft at 6b03bdc0574efa3ad829eb0f9fcc9d6f6ee1bfbf78bf600632e9b47364641322 had open decisions and a pending status. The selected instrument is the 20-case corpus and separate answers. No optional spec review is selected. The mandatory independent diff review remains a separate gate. No expected answer changed.
+ 
+ The [readiness inspector](phase-1/readiness-initial.json) exited 0 against origin/main. Its managed hook is active. Both configured index and reachability checks are available. No phase exception is needed. Verify each negative fixture reaches its intended check and assert the exact refusal. The original check for B01 alone cannot establish protection of the inventory. G03 and G04 must exercise the parent comparator with isolated Git histories. Hold implementation if the observed worktree, command inputs or reachability anchor differ.
++
++## Implementation findings
++
++The original approved bytes are in 10decd40. These observations do not change the approved answers.
++
++- On December 12, 2026, the measured test turn ended with 61 observed usage rows. At the final test bytes in 83bf388f the coordinator ran `uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugins.py tests/test_release_plugins.py tests/test_ci_local.py -k parity --tb=short` against the unmodified product. It exited 1 with `82 failed, 9 passed, 43 deselected in 77.34s (0:01:17)`. The driver reported ten successful controls across its checks. Use the coordinator's count for this exact command. Each of the three file digests matched before and after execution.
++- Broken assertions comprised one missing inventory, 16 membership and registration checks, 16 payload checks, 21 schema and metadata checks, 15 comparison checks, eight release refusals and five PR checks. The underlying release attempts used disposable repositories. These are distinct test outcomes, not a count of missing features. The full diagnostic log contains private working paths and stays outside history. Its SHA-256 is `068df3e1620b4e75414c28898868a9e22a247b0df382224c296d4d759d3da6cf`. Only holders of the original log can verify that digest.
++
++### Runtime input amendment · delegated approval (auto=true), December 12, 2026
++
++The owner delegated in-scope amendments in this milestone. The policy at 16672573 lists the version, skills, agents and generated trees as runtime inputs. Its verifier also copies Python sources. It cannot copy the new JSON inventory into its sandbox. On an isolated export of 16672573 with the updated builder, `python3.13 devtools/build_plugins.py --check` exited 1 without the inventory and 0 with the inventory. The first reachability diagnosis identified three removed arms in build after extracting render. The obligations are tied to the exact source blobs and must be enumerated again after the final edit.
++
++Add devtools/plugin_inventory.json to .devtools/reachability.json for future snapshots. The existing trusted verifier still uses the original input set. Preserve that boundary. Require a stable missing-inventory diagnostic and verify it on the original-policy replay, alongside successful checks with the inventory on disk. Keep all existing roots, thresholds, checks and test expectations. This adds one project runtime input and its replay evidence, without changing any product export, cost authorization or release scope.
++
++### Findings after the runtime input amendment
++
++The measured builder run exposed an existing symbolic link and explicit mapping for the same review helper. The renderer keeps the declared mapping and skips that link only if it targets the shared source. A subsequent local mutation adding a one-sided helper to the transitional list exposed a second gap. The renderer now checks the exact approved transitional fingerprint before allowing exceptions. The implementation exceeds the estimate because it includes a Git comparator, migration replay, output validation and release preflight. The measured follow-up verified the stable missing-inventory refusal before and after the repair. The [component decisions](phase-1/component-review.md) and [combined branch reproduction](phase-1/migration-replay.md) record additional checks. The latter integration finding remains open for the phase review. The original amendment is the prefix ending before this heading and its preceding blank line.
+diff --git a/.planning/milestones/plugin-feature-parity/notes/phase-1/component-review.md b/.planning/milestones/plugin-feature-parity/notes/phase-1/component-review.md
+new file mode 100644
+index 00000000..96d8d5d5
+--- /dev/null
++++ b/.planning/milestones/plugin-feature-parity/notes/phase-1/component-review.md
+@@ -0,0 +1,16 @@
++# Phase 1 component review
++
++The component comparison against 10decd40 identified these candidates. The decisions below supplement the recorded searches for plugins.build and plugins.release.
++
++| Pair | Decision |
++|---|---|
++| source_errors and sync.resolve_source | Reject reuse. The sync operation can fetch and pick a different checkout. The check must stay on the actual local render and compare its inputs without fetching. |
++| skill_parts and build_plugins.note | Reuse note. Compare the exact per-plugin banner before removing it for the payload comparison. |
++| union_controls and from_gsd.tool_folders | Reject reuse. Finding top-level client directories says nothing about the invocation permissions of an individual skill. |
++| git_packages and sync.read_commit | Adapt the Git tree and mode approach. The sync primitive materializes the whole checkout, rejecting unrelated symbolic links. The comparator reads the selected Git objects without writing a checkout. |
++| release_build and release_plugins.changed_since | Preserve changed_since for the existing tag decision. Its diff omits a version-only change by design and says nothing about proposed bytes before a bump. Use the renderer and prior inventory to check those. |
++| release_floor and changed_since | Keep both. Selecting the previously released comparator needs the release history and committed inventory. A working-tree diff cannot supply them. |
++| check_exports and components_index.git | Reject reuse. The release tool must run a fixed checker on isolated candidate files. A component index subprocess wrapper would add a dependency on a skill without isolating the comparator. |
++| merged_union and released | Reuse released for selecting the tag. Determining when the migration happened additionally needs the inventory history and a validated intermediate tree. |
++
++Other staged search suggestions involved reading an unrelated hand-off inventory, loading repository metadata and rendering cleanup and trial output. Those are separate formats and cannot substitute for strict parsing, Git object reads or plugin rendering.
+diff --git a/.planning/milestones/plugin-feature-parity/notes/phase-1/migration-replay.md b/.planning/milestones/plugin-feature-parity/notes/phase-1/migration-replay.md
+new file mode 100644
+index 00000000..f5aad7b5
+--- /dev/null
++++ b/.planning/milestones/plugin-feature-parity/notes/phase-1/migration-replay.md
+@@ -0,0 +1,9 @@
++# More than one phase in the first pull request
++
++On December 12 the coordinator reproduced an integration limit on a disposable local history without a remote. The builder and release helper in the measured implementation output had SHA-256 e43b87ff110bbf90a2bf562da4946b9a33c434b60e60a058378006878b9e688d and 065df31c4e794b88cc23276a5a0da761bb0d11a091ed2d6bac35a296836cd096, respectively. These intermediate bytes are outside history.
++
++1. Use test_plugins.parity_history to create a split parent on the 16672573 release, then test_plugins.migrate_packages to commit the exact union. Change both copies of skills/process-milestone-phase/SKILL.md by appending the same paragraph. Commit this paired edit.
++2. The comparator invoked with --check --parity-base on the split parent exited 1 with `dvtm/skills/process-milestone-phase/SKILL.md: missing or changed original payload from skills/process-phase/SKILL.md`. Against the migration commit it exited 0.
++3. Construct a disposable two-parent Git commit whose tree is the edited union, with first parent 16672573 and second parent the edited union. Calling release_floor([]) at that commit exited 1 with `ValueError: devtools/plugin_inventory.json: unrecognized bootstrap minimum`.
++
++A migration followed by paired edits can be valid and still fail when the first integration includes both. The first-parent-only release lookup sees the combined tree. The PR also compares the updated protocol directly with the split parent. This matters before releasing later changes on the same milestone branch. Preserve an independently checkable migration within the ancestry, prove its exact frozen protocols and then compare against the verified union. Refuse an absent or fabricated transition and avoid executing untrusted historical code. A squash with no verifiable intermediate evidence must not silently invent that proof. Keep no assumptions about an owner merging between phases.
+diff --git a/.planning/milestones/plugin-feature-parity/notes/reviews/plan-r1/FINDINGS.md b/.planning/milestones/plugin-feature-parity/notes/reviews/plan-r1/FINDINGS.md
+index c20857fe..7ea5c9b8 100644
+--- a/.planning/milestones/plugin-feature-parity/notes/reviews/plan-r1/FINDINGS.md
++++ b/.planning/milestones/plugin-feature-parity/notes/reviews/plan-r1/FINDINGS.md
+@@ -1,14 +1,14 @@
+ # Findings ledger · plan round 1
+ 
+-The reviewer requested changes. The owner authorized one review. The plan includes proposed repairs for F1–F7. They remain open for the owner gate and a commit that can identify the repaired bytes. No reviewed status transfers to the revisions. F8 concerns two artifacts completed during the review and outside its packet.
++The reviewer requested changes. The owner authorized one review. The owner approved the amended plan recorded in 10decd40. The dispositions below cover planning defects only. The implementation obligations remain assigned to the indicated phases. No reviewed status transfers to the revisions. F8 concerns two artifacts completed during the review and outside its packet.
+ 
+ | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+ |---|---|---|---|---|---|---|
+-| F1 | One static alias cannot carry both invocation policies | yes | blocking | open | Pending D7 | Phase frontmatter and Codex metadata differ. Plan §2 separates canonical entries and tests legacy invocation and permission boundaries in §9. |
+-| F2 | Bundling scripts changes project behavior | yes | blocking | open | Pending phase 2 prerequisite | In a temporary empty Git project, copied dvtm coders_tool.py stamp --from-pool codex --model m1 exited 2. Adding only the dvtp coder_pool.py to the sibling path changed it to exit 0. Confirmed file-based tests in rules_check.py, check.py and tests/test_plugins.py. Plan §§3 and 9 require old and union fixture outcomes before the package change. |
+-| F3 | Behavioral checks absent from PR and release paths | yes | blocking | open | Pending §§5 and 9 | The PR job runs shipped_entry_inventory and freshness. cmd_tag checks stale outputs. Require a paired runner in the PR job, ci_local.sh and tag preflight with a one-cell negative control. |
+-| F4 | Release refusal exit is 2 | yes | hardening | open | Pending D6 | release_plugins.py main translates a nonnumeric build SystemExit to 2. Plan §9 and spec §8 separate the two exits. |
+-| F5 | Candidate can weaken its own inventory | yes | hardening | open | Pending §5 and phase 1 spec | gates.yml runs the head builder. The commit checker already uses a merge-base runner. Require the base inventory to detect paired deletion plus inventory edits. |
+-| F6 | Historical rehearsal has no plugin dimension | yes | hardening | open | Pending §§5 and 9 | Inspected all 80 rows of phase-4-cells.json. The new suite owns a different matrix. Preserve the older evidence. |
+-| F7 | Co-enabled plugins are ambiguous | yes | hardening | open | Pending D8 | reach_upgrade.py checks enabled dvtm before dvtp. Add 12 controls covering two bindings and absent binding in each workflow and client. |
+-| F8 | Status and spec were unavailable at initial review | yes | completeness | open | Pending planning commit | Both were pending when the brief was prepared. README.md and notes/phase-1-spec.md now exist. Their links and required sections were checked separately. |
++| F1 | One static alias cannot carry both invocation policies | yes | blocking | fixed | 10decd40 | Phase frontmatter and Codex metadata differ. Plan §2 separates canonical entries and tests legacy invocation and permission boundaries in §9. |
++| F2 | Bundling scripts changes project behavior | yes | blocking | fixed | 10decd40 | In a temporary empty Git project, copied dvtm coders_tool.py stamp --from-pool codex --model m1 exited 2. Adding only the dvtp coder_pool.py to the sibling path changed it to exit 0. Confirmed file-based tests in rules_check.py, check.py and tests/test_plugins.py. Plan §§3 and 9 require old and union fixture outcomes before the package change. |
++| F3 | Behavioral checks absent from PR and release paths | yes | blocking | fixed | 10decd40 | The PR job runs shipped_entry_inventory and freshness. cmd_tag checks stale outputs. Require a paired runner in the PR job, ci_local.sh and tag preflight with a one-cell negative control. |
++| F4 | Release refusal exit is 2 | yes | hardening | fixed | 10decd40 | release_plugins.py main translates a nonnumeric build SystemExit to 2. Plan §9 and spec §8 separate the two exits. |
++| F5 | Candidate can weaken its own inventory | yes | hardening | fixed | 10decd40 | gates.yml runs the head builder. The commit checker already uses a merge-base runner. Require the base inventory to detect paired deletion plus inventory edits. |
++| F6 | Historical rehearsal has no plugin dimension | yes | hardening | fixed | 10decd40 | Inspected all 80 rows of phase-4-cells.json. The new suite owns a different matrix. Preserve the older evidence. |
++| F7 | Co-enabled plugins are ambiguous | yes | hardening | fixed | 10decd40 | reach_upgrade.py checks enabled dvtm before dvtp. Add 12 controls covering two bindings and absent binding in each workflow and client. |
++| F8 | Status and spec were unavailable at initial review | yes | completeness | fixed | 10decd40 | Both were pending when the brief was prepared. README.md and notes/phase-1-spec.md now exist. Their links and required sections were checked separately. |
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index ea415079..141d6624 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -56,6 +56,41 @@ review round), which an agent working here reads first.
+ A contribution needs none of it. A fix is a pull request, as above; if a change is large
+ enough to need a plan, the issue is where that is agreed.
+ 
++### Every feature ships in both plugins
++
++Both plugins listed 14 skills at the start of the parity work. Four of eight
++[setup previews](.planning/milestones/plugin-feature-parity/notes/comparison.md#reproduced-routing-failure)
++still refused the selected workflow. Matching names alone cannot prove that
++either installation can run a feature.
++
++- Implement each feature once and ship it in both `dvtp` and `dvtm`. Test each
++  installation in isolation, including a refusal case. Document compatibility
++  with existing commands, project settings and invocation permissions.
++- [The inventory](devtools/plugin_inventory.json) defines the exported paths
++  and executable files. Review every inventory change with the implementation
++  and its independent regression cases in the same pull request. Keep the
++  [baseline](.planning/milestones/plugin-feature-parity/notes/file-inventory.csv)
++  intact. Never regenerate the expected results from the proposed packages.
++- Existing one-sided files and the two `process-phase` protocols are frozen by
++  digest. Retire these exceptions together when both plugins carry the complete
++  catalog, preserve both original protocols under their canonical names and keep
++  the old names as compatible entry points. No new exceptions are allowed.
++
++After fetching the target branch, run both checks from the repository root.
++The first checks the build. The second compares the installed files with the
++merge base, so deleting an export from both packages and their inventory fails.
++
++```bash
++uv run --no-project --python 3.11 python devtools/build_plugins.py --check
++uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
++```
++
++The PR job runs the second check with the merge base's own builder. For the
++initial adoption it pins the checker and verifies the original Git tree.
++Release `bump` and `tag` check the proposed exports against the latest release,
++or the reviewed bootstrap inventory before the first release. A build refusal
++exits 1. A release refusal exits 2 before changing the version or creating a tag.
++
+ ### When ownership affects a start
+ 
+ During the automatic-workflow-routing milestone, the component index exited 0
+diff --git a/README.md b/README.md
+index 2a5fd93e..997038d3 100644
+--- a/README.md
++++ b/README.md
+@@ -357,6 +357,11 @@ its own code; its plan, specs, review rounds and records are in
+   one entry for each module of `devtools/` and `skills/`, searched before a module or a
+   function is written. `search-cases.md` beside it holds the questions it was tested
+   against.
++- **How a feature ships.** Use one implementation and test it in each plugin
++  installed alone. The [export inventory](devtools/plugin_inventory.json)
++  protects existing paths and freezes the remaining differences between the
++  workflows. The [contribution rule](CONTRIBUTING.md#every-feature-ships-in-both-plugins)
++  explains how to register paired additions and check compatibility before release.
+ - **What it changes for a contributor.** One thing: a test fails while that index is out
+   of date, which a change to a script usually makes it, and the failure names the command
+   that regenerates it. Otherwise a fix is a pull request, as
+diff --git a/devtools/build_plugins.py b/devtools/build_plugins.py
+index caf1c319..02d86cf0 100644
+--- a/devtools/build_plugins.py
++++ b/devtools/build_plugins.py
+@@ -3,6 +3,7 @@
+ 
+     python3 devtools/build_plugins.py          # write plugins/ and .claude-plugin/marketplace.json
+     python3 devtools/build_plugins.py --check  # exit 1 if they differ from what a build writes
++    python3 devtools/build_plugins.py --check --parity-base REV  # compare the current directory to Git
+ 
+ Each workflow is its own plugin, because both have a skill called process-phase:
+ ``dvtp`` (the phase workflow, its agents and the component index) and
+@@ -31,9 +32,12 @@ if sys.version_info < (3, 11):  # toolchain minimum
+ 
+ import argparse
+ import hashlib
++import io
+ import json
+ import re
++import subprocess
+ from pathlib import Path
++from typing import NamedTuple
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ OUT = ROOT / "plugins"
+@@ -46,6 +50,23 @@ LICENSE = "Apache-2.0"
+ # devtools/release_plugins.py bump raises it (and rebuilds), release_plugins.py tag releases it.
+ VERSION_FILE = ROOT / "devtools" / "PLUGIN_VERSION"
+ SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
++INVENTORY = "devtools/plugin_inventory.json"
++SIDES = ("dvtp", "dvtm")
++MANIFEST = ".claude-plugin/plugin.json"
++CHECKSUM = "skills/commit-checks/references/phase_tool.sha256"
++GENERATED = {MARKETPLACE} | {OUT / s / p for s in SIDES for p in (MANIFEST, CHECKSUM)}
++PHASE = "skills/process-phase/SKILL.md"
++POLICY = "skills/process-phase/agents/openai.yaml"
++CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
++REPOSITORY_ONLY = {"skills/adopt-devtools/SKILL.md", "skills/move-from-gsd/SKILL.md"}
++
++# From the reviewed 0.1.111 rows of file-inventory.csv. Paired additions
++# may extend the shared set. No local build can extend the exceptions.
++FROZEN_TRANSITIONS = "030eba1478d3dc3e3578d925c1b1b0bea2c64b38fb1fb7ae72fd525db229916a"
++INITIAL_SHARED_MODES = "ac37f1dc0b2d811ba21b9458e7414ec1e307a90f105066f32516f201186b69b4"
++BOOTSTRAP = "34a215028cf9b008d1c143000f123f1d19031f8d"
++FIRST_RELEASE = "166725738f8ccb14381760555aeb06475b8f4da9"
++HISTORICAL = "9d289256ecb8a70d2b7c803e5620b8b85a0b9c5e"
+ 
+ 
+ def version() -> str:
+@@ -186,6 +207,11 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
+ def shipped(folder: Path):
+     for path in sorted(folder.rglob("*")):
+         relative = path.relative_to(folder)
++        # The synced roadmap skill links to the shared helper. The plugin
++        # ships its regular target via the explicit files mapping instead.
++        if (path == ROOT / "skills/phase/process-phase/scripts/review_tool.py"
++                and path.is_symlink() and path.resolve() == ROOT / "skills/milestone/process-phase/scripts/review_tool.py"):
++            continue
+         invocation_metadata = (
+             relative.as_posix() == "agents/openai.yaml"
+             and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase"}
+@@ -196,12 +222,23 @@ def shipped(folder: Path):
+             yield path, relative
+ 
+ 
+-def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, bytes]) -> dict[str, bytes]:
++def manifest(name: str, spec: dict, release: str) -> dict:
++    return {"name": name, "version": release, "description": spec["description"], "author": OWNER,
++            "repository": REPOSITORY, "license": LICENSE, "keywords": spec["keywords"]}
++
++
++def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, bytes],
++                 origins: dict[Path, Path], release: str) -> dict[str, bytes]:
+     phase_tool = ROOT / "skills/phase/process-phase/scripts/phase_tool.py"
+-    files = {"skills/commit-checks/references/phase_tool.sha256": hashlib.sha256(phase_tool.read_bytes()).hexdigest().encode()}
++    files = {CHECKSUM: hashlib.sha256(phase_tool.read_bytes()).hexdigest().encode()}
+ 
+     def add(dest: str, source: Path, skill: bool = False) -> None:
+-        data = toolchain_files.get(source, source.read_bytes())
++        if dest in files or dest == MANIFEST:
++            raise SystemExit(f"{name}/{dest}: duplicate destination")
++        if not literal_path(dest) or not source.is_file() or source.resolve() != source or not source.is_relative_to(ROOT):
++            raise SystemExit(f"{name}/{dest}: invalid destination or missing regular source")
++        origins[OUT / name / dest] = source
++        data = toolchain_files[source] if source in toolchain_files else source.read_bytes()
+         if source.suffix == ".md" or source.name == "gates.json":
+             text = rewrite(data.decode("utf-8"), name, str(source.relative_to(ROOT)), hits)
+             if skill and source.name == "SKILL.md":
+@@ -222,9 +259,7 @@ def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path,
+     if spec["agents"]:
+         for path in sorted((ROOT / spec["agents"]).glob("*.md")):
+             add(f"agents/{path.name}", path)
+-    manifest = {"name": name, "version": version(), "description": spec["description"], "author": OWNER,
+-                "repository": REPOSITORY, "license": LICENSE, "keywords": spec["keywords"]}
+-    files[".claude-plugin/plugin.json"] = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
++    files[MANIFEST] = (json.dumps(manifest(name, spec, release), indent=2) + "\n").encode("utf-8")
+     return files
+ 
+ 
+@@ -274,11 +309,326 @@ def toolchain_outputs() -> dict[Path, bytes]:
+     return out
+ 
+ 
+-def build() -> dict[Path, bytes]:
++def unique_fields(pairs: list[tuple]) -> dict:
++    fields = dict(pairs)
++    if len(fields) != len(pairs):
++        raise ValueError("duplicate field")
++    return fields
++
++
++def json_object(data: bytes) -> dict:
++    value = json.loads(data, object_pairs_hook=unique_fields)
++    if not isinstance(value, dict):
++        raise ValueError("expected a JSON object")
++    return value
++
++
++def fingerprint(fields: dict) -> str:
++    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
++
++
++def literal_path(path: str) -> bool:
++    return (isinstance(path, str) and bool(path) and not re.search(r"[\x00-\x1f\\:*?\[\]]", path)
++            and all(part not in {"", ".", ".."} for part in path.split("/")))
++
++
++class Inventory(NamedTuple):
++    shared: set[str]
++    executable: set[str]
++    transitional: dict[str, dict[str, str]]
++
++    def paths(self, side: str) -> set[str]:
++        return self.shared | self.transitional[side].keys() | {MANIFEST}
++
++    def mode(self, path: str) -> int:
++        return 0o755 if path in self.executable else 0o644
++
++    @property
++    def split(self) -> bool:
++        return any(self.transitional.values())
++
++
++def read_inventory(path: Path) -> Inventory:
++    try:
++        data = path.read_bytes()
++    except FileNotFoundError:
++        raise ValueError("missing inventory") from None
++    return parse_inventory(data)
++
++
++def parse_inventory(data: bytes) -> Inventory:
++    obj = json_object(data)
++    if set(obj) != {"version", "shared", "executable", "transitional"}:
++        raise ValueError("unknown or missing required inventory field")
++    if type(obj["version"]) is not int or obj["version"] != 1:
++        raise ValueError("unsupported inventory version")
++    frozen = obj["transitional"]
++    if not isinstance(frozen, dict) or set(frozen) != set(SIDES):
++        raise ValueError("transitional requires dvtp and dvtm")
++    for group in ("shared", "executable"):
++        paths = obj[group]
++        if not isinstance(paths, list) or not all(literal_path(p) for p in paths):
++            raise ValueError(f"{group} requires literal relative string paths")
++        if len(set(paths)) != len(paths):
++            raise ValueError(f"duplicate path in {group}")
++    inv = Inventory(set(obj["shared"]), set(obj["executable"]), frozen)
++    for side, entries in frozen.items():
++        if not isinstance(entries, dict):
++            raise ValueError(f"transitional/{side} requires a path to digest map")
++        for path, digest in entries.items():
++            if not literal_path(path) or path in inv.shared or path == MANIFEST:
++                raise ValueError(f"{side}/{path}: invalid or duplicate path")
++            if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
++                raise ValueError(f"{side}/{path}: invalid SHA256 digest")
++    if not inv.shared or MANIFEST in inv.shared or inv.executable - inv.shared:
++        raise ValueError("expected shared exports, including each executable, excluding the manifest")
++    overlap = frozen["dvtp"].keys() & frozen["dvtm"].keys()
++    if inv.split and overlap != {PHASE}:
++        raise ValueError(f"only {PHASE} must have two transitional origins")
++    return inv
++
++
++class Export(NamedTuple):
++    data: bytes
++    mode: int
++
++    @property
++    def git_mode(self) -> int:
++        # Git records the owner's execute bit. Keep the full mode for
++        # source-to-copy checks, including files made with a private umask.
++        return 0o755 if self.mode & 0o100 else 0o644
++
++
++Packages = dict[str, dict[str, Export]]
++
++
++def source_errors(origins: dict[Path, Path], inv: Inventory) -> list[str]:
++    """Check declared ownership against the files actually consumed by this render."""
++    errors = []
++    sources = {src.relative_to(ROOT).as_posix() for dest, src in origins.items()
++               if dest.name == "SKILL.md" or dest.parent.name == "agents"}
++    roots = {p.relative_to(ROOT).as_posix() for p in (ROOT / "skills").rglob("SKILL.md")}
++    agents = {f"agents/{p.name}" for p in (ROOT / "agents").iterdir() if p.is_file() or p.is_symlink()}
++    for path in (roots | agents) - sources - REPOSITORY_ONLY:
++        errors.append(f"{path}: unclassified source")
++    for dest, origin in origins.items():
++        side, path = dest.relative_to(OUT).as_posix().split("/", 1)
++        spec = PLUGINS[side]
++        if path == "bin/dvt-python":
++            expected = "skills/commit-checks/hooks/dvt-python"
++        elif path == "skills/process-phase/pytest/phase_selection.py":
++            expected = "skills/phase/pytest/phase_selection.py"
++        elif inv.split and path.startswith("skills/process-phase/"):
++            # The shared review resources are owned by the milestone skill,
++            # even in the roadmap package. Each legacy entry owns its own body.
++            workflow = "phase" if side == "dvtp" and path in inv.transitional[side] else "milestone"
++            expected = path.replace("skills/", f"skills/{workflow}/", 1)
++        elif path in spec["files"]:
++            expected = spec["files"][path]
++        elif path.startswith("skills/"):
++            _, skill, suffix = path.split("/", 2)
++            expected = f"{spec['skills'][skill]}/{suffix}"
++        else:
++            expected = path
++        if origin != ROOT / expected or expected in REPOSITORY_ONLY:
++            errors.append(f"{side}/{path}: unexpected source {origin.relative_to(ROOT)}")
++        if MODES.get(dest) != origin.stat().st_mode & 0o777:
++            errors.append(f"{side}/{path}: mode differs from source")
++    for path in inv.shared - {CHECKSUM}:
++        left, right = (origins.get(OUT / side / path) for side in SIDES)
++        if left is None or left != right:
++            errors.extend(f"{side}/{path}: missing or different shared source origins" for side in SIDES)
++    return errors
++
++
++def metadata_errors(packages: Packages, marketplace: bytes, release: str, *, rendered: bool) -> list[str]:
++    errors = []
++    if not SEMVER.fullmatch(release):
++        return ["devtools/PLUGIN_VERSION: invalid version"]
++    for side in SIDES:
++        try:
++            actual = json_object(packages[side][MANIFEST].data)
++            expected = manifest(side, PLUGINS[side], release)
++            # Description and keywords may evolve in a later release.
++            fields = actual.keys() | expected.keys() if rendered else {"name", "repository", "version"}
++            for field in fields:
++                if field not in expected or actual.get(field) != expected[field]:
++                    errors.append(f"{side}/{MANIFEST}: wrong {field}")
++        except (KeyError, ValueError) as exc:
++            errors.append(f"{side}/{MANIFEST}: missing or invalid manifest ({exc})")
++    try:
++        market = json_object(marketplace)
++        entries = market.get("plugins")
++        if market.get("name") != MARKETPLACE_NAME or market.get("owner") != OWNER or not isinstance(entries, list):
++            raise ValueError("incorrect marketplace identity or plugins")
++        if len(entries) != len(SIDES) or not all(isinstance(item, dict) for item in entries):
++            raise ValueError("expected one entry per plugin")
++        for side in SIDES:
++            matches = [item for item in entries if item.get("name") == side]
++            if len(matches) != 1 or matches[0].get("source") != f"./plugins/{side}":
++                errors.append(f"{side}/marketplace.json: wrong name or source")
++            elif rendered:
++                spec = PLUGINS[side]
++                for field in ("description", "keywords"):
++                    if matches[0].get(field) != spec[field]:
++                        errors.append(f"{side}/marketplace.json: wrong {field}")
++    except (KeyError, ValueError) as exc:
++        errors.append(f"marketplace.json: {exc}")
++    return errors
++
++
++def skill_parts(data: bytes, side: str, path: str) -> tuple[dict, bytes, bytes]:
++    """Read the flat skill header and remove exactly the injected installation note."""
++    text = data.decode("utf-8")
++    head = FRONTMATTER.match(text)
++    banner = note(side)
++    if not head or not text.startswith(banner, head.end()) or text.count(banner) != 1:
++        raise ValueError("missing, duplicate or misplaced installation banner")
++    pairs = []
++    for line in head[0].splitlines()[1:-1]:
++        field, sep, value = line.partition(": ")
++        if not sep or not re.fullmatch("[a-z][a-z-]*", field) or not value.strip():
++            raise ValueError("invalid skill frontmatter")
++        pairs.append((field, value))
++    fields = unique_fields(pairs)
++    if fields.get("name") != Path(path).parent.name:
++        raise ValueError("skill name differs from its directory")
++    return fields, head[0].encode(), text[head.end() + len(banner):].encode()
++
++
++def implicit_invocation(data: bytes) -> bool:
++    """Read the closed YAML subset used by agents/openai.yaml. Reject extra fields."""
++    root, setting = data.decode("utf-8").splitlines()
++    key, sep, value = setting.partition(":")
++    if (root.rstrip() != "policy:" or not key.startswith(" ") or key.lstrip() != "allow_implicit_invocation"
++            or not sep or not value.startswith(" ") or value.strip() not in {"true", "false"}):
++        raise ValueError("expected one boolean policy.allow_implicit_invocation")
++    return value.strip() == "true"
++
++
++def union_controls(side: str, files: dict[str, Export]) -> list[str]:
++    """The old names keep different invocation policies, but neither confers tools."""
++    errors = []
++    for origin, name in CANONICAL.items():
++        path = f"skills/{name}/SKILL.md"
++        try:
++            fields, _, body = skill_parts(files[path].data, side, path)
++            if not body.strip():
++                raise ValueError("empty protocol body")
++            explicit = fields.get("disable-model-invocation", "false")
++            if explicit != ("true" if origin == "dvtp" else "false"):
++                raise ValueError("wrong invocation policy")
++            if origin == "dvtm" and "allowed-tools" in fields:
++                raise ValueError("unexpected tool grant")
++        except (KeyError, ValueError) as exc:
++            errors.append(f"{side}/{path}: missing or invalid protocol ({exc})")
++    try:
++        fields, _, body = skill_parts(files[PHASE].data, side, PHASE)
++        allowed = {"name", "description", "argument-hint", "disable-model-invocation"}
++        if "description" not in fields or fields.keys() - allowed or fields.get("disable-model-invocation", "false") != (
++                "true" if side == "dvtp" else "false"):
++            raise ValueError("unexpected alias permissions")
++        targets = re.findall(rb"\b(dvt[pm]):(process-(?:roadmap|milestone)-phase)\b", body)
++        if set(targets) != {(side.encode(), name.encode()) for name in CANONICAL.values()}:
++            raise ValueError("expected both qualified continuations in the installed namespace")
++    except (KeyError, ValueError) as exc:
++        errors.append(f"{side}/{PHASE}: missing or invalid alias ({exc})")
++
++    # These files have a closed two-level YAML schema. No other keys or grants.
++    for entry, implicit in (("process-phase", side == "dvtm"), (CANONICAL["dvtp"], False),
++                            (CANONICAL["dvtm"], True), ("route-roadmap-phase", True)):
++        path = f"skills/{entry}/agents/openai.yaml"
++        if entry == CANONICAL["dvtm"] and path not in files:
++            continue  # The milestone default allows discovery without an override.
++        try:
++            if implicit_invocation(files[path].data) != implicit:
++                raise ValueError(f"expected allow_implicit_invocation to be {implicit}")
++        except (KeyError, ValueError) as exc:
++            errors.append(f"{side}/{path}: missing or invalid invocation policy ({exc})")
++    return errors
++
++
++def peer_payload(data: bytes) -> bytes:
++    """Only the five qualified helper references may change namespace in the union."""
++    return re.sub(rb"`dvtp:(phase-(?:researcher|implementer|test-writer|verifier|code-reviewer))`",
++                  rb"`dvtm:\1`", data)
++
++
++def package_errors(packages: Packages, inv: Inventory) -> list[str]:
++    errors = []
++    for side, files in packages.items():
++        required = inv.paths(side)
++        for path in required - files.keys():
++            errors.append(f"{side}/{path}: missing export")
++        for path in files.keys() - required:
++            errors.append(f"{side}/{path}: unregistered export")
++        for path, export in files.items():
++            if export.git_mode != inv.mode(path):
++                errors.append(f"{side}/{path}: wrong mode, expected {inv.mode(path):o}")
++            digest = inv.transitional[side].get(path)
++            if digest and hashlib.sha256(export.data).hexdigest() != digest:
++                errors.append(f"{side}/{path}: changed transitional SHA256 digest")
++        if not inv.split:
++            errors.extend(union_controls(side, files))
++
++    for path in inv.shared & packages["dvtp"].keys() & packages["dvtm"].keys():
++        if not inv.split and path in {PHASE, POLICY}:
++            continue  # Validated by union_controls.
++        payloads = []
++        for side in SIDES:
++            data = packages[side][path].data
++            if Path(path).match("skills/*/SKILL.md"):
++                try:
++                    _, header, body = skill_parts(data, side, path)
++                    data = header + body
++                except ValueError as exc:
++                    errors.append(f"{side}/{path}: {exc}")
++            payloads.append(data)
++        left, right = payloads
++        if not inv.split and path.endswith(".md"):
++            left = peer_payload(left)
++        if left != right:
++            errors.extend(f"{side}/{path}: shared payload differs" for side in SIDES)
++    return errors
++
++
++def parity_errors(wanted: dict[Path, bytes], *, inventory: Path, origins: dict[Path, Path],
++                  release: str) -> list[str]:
++    try:
++        if inventory.is_symlink():
++            raise ValueError("inventory must be a regular file")
++        inv = read_inventory(inventory)
++    except (OSError, ValueError) as exc:
++        return [f"{INVENTORY}: {exc}"]
++    packages: Packages = {side: {} for side in SIDES}
++    for dest, data in wanted.items():
++        if dest.is_relative_to(OUT):
++            side, path = dest.relative_to(OUT).as_posix().split("/", 1)
++            packages[side][path] = Export(data, MODES.get(dest, 0))
++    errors = source_errors(origins, inv) + package_errors(packages, inv)
++    if inv.split and fingerprint(inv.transitional) != FROZEN_TRANSITIONS:
++        errors.append(f"{INVENTORY}: unapproved change to frozen transitional paths or digests")
++    errors.extend(metadata_errors(packages, wanted[MARKETPLACE], release, rendered=True))
++    return sorted(errors)
++
++
++def build(*, release: str | None = None) -> dict[Path, bytes]:
++    try:
++        return render(version() if release is None else release)
++    except (OSError, ValueError) as exc:
++        raise SystemExit(f"plugin build: {exc}") from exc
++
++
++def render(release: str) -> dict[Path, bytes]:
++    if set(PLUGINS) != set(SIDES):
++        raise SystemExit("expected exactly the dvtp and dvtm plugins")
++    MODES.clear()
++    MODES.update(dict.fromkeys(GENERATED, 0o644))
++    origins: dict[Path, Path] = {}
+     hits: dict[str, int] = {}
+     out = toolchain_outputs()
+     for name, spec in PLUGINS.items():
+-        for dest, data in build_plugin(name, spec, hits, out).items():
++        for dest, data in build_plugin(name, spec, hits, out, origins, release).items():
+             out[OUT / name / dest] = data
+     every = REWRITES + [rule for spec in PLUGINS.values() for rule in spec["rewrites"]]
+     unused = [pattern for pattern, _ in every if not hits.get(pattern)]
+@@ -292,28 +642,199 @@ def build() -> dict[Path, bytes]:
+                      "category": "development", "keywords": spec["keywords"]} for name, spec in PLUGINS.items()],
+     }
+     out[MARKETPLACE] = (json.dumps(marketplace, indent=2) + "\n").encode("utf-8")
++    errors = parity_errors(out, inventory=ROOT / INVENTORY, origins=origins, release=release)
++    if errors:
++        raise SystemExit("\n".join(errors))
+     return out
+ 
+ 
++def wrong_mode(path: Path) -> bool:
++    if path not in MODES:
++        return False
++    mode = path.stat().st_mode & 0o777
++    if path in GENERATED:
++        return bool(mode & 0o111)  # Generated files have no source's read/write permissions to copy.
++    return mode != MODES[path]
++
++
+ def stale(wanted: dict[Path, bytes]) -> list[str]:
+     present = {p for p in OUT.rglob("*") if p.is_file() and not SKIP & set(p.parts)} if OUT.is_dir() else set()
+     names = [p for p in wanted if p.is_symlink() or not p.is_file() or p.read_bytes() != wanted[p]
+-             or (p in MODES and p.stat().st_mode & 0o777 != MODES[p])]
++             or wrong_mode(p)]
+     return sorted(str(p.relative_to(ROOT)) for p in names + sorted(present - set(wanted)))
+ 
+ 
++def git_bytes(root: Path, *args: str, data: bytes = b"") -> bytes:
++    proc = subprocess.run(["git", "--no-replace-objects", *args], cwd=root, input=data, capture_output=True)
++    if proc.returncode:
++        raise ValueError(f"git {args[0]}: {proc.stderr.decode(errors='replace').strip()}")
++    return proc.stdout
++
++
++def git_packages(root: Path, revision: str) -> tuple[Packages, bytes | None]:
++    """Read regular Git blobs without checkout filters, archive exclusions or Python imports."""
++    tree = git_bytes(root, "ls-tree", "-rz", revision, "--", "plugins", INVENTORY)
++    entries = []
++    for item in tree.rstrip(b"\0").split(b"\0"):
++        meta, _, name = item.partition(b"\t")
++        mode, kind, oid = meta.split()
++        if kind != b"blob" or mode not in {b"100644", b"100755"}:
++            raise ValueError(f"{name!r}: expected a tracked regular file")
++        entries.append((name.decode(), int(mode, 8) & 0o777, oid))
++    batch = b"".join(oid + b"\n" for _, _, oid in entries)
++    blobs = io.BytesIO(git_bytes(root, "cat-file", "--batch", data=batch))
++    packages: Packages = {side: {} for side in SIDES}
++    inventory = None
++    for name, mode, oid in entries:
++        actual, kind, size = blobs.readline().split()
++        data = blobs.read(int(size))
++        if actual != oid or kind != b"blob" or blobs.read(1) != b"\n":
++            raise ValueError(f"{name}: missing base blob")
++        if name == INVENTORY:
++            inventory = data
++        else:
++            _, side, path = name.split("/", 2)
++            if side not in packages:
++                raise ValueError(f"{name}: unregistered base plugin")
++            packages[side][path] = Export(data, mode)
++    return packages, inventory
++
++
++def bootstrap_inventory(packages: Packages) -> Inventory:
++    left, right = packages.values()
++    shared = (left.keys() & right.keys()) - {PHASE, MANIFEST}
++    executable = {p for p, export in left.items() if export.git_mode == 0o755}
++    frozen = {side: {p: hashlib.sha256(export.data).hexdigest() for p, export in files.items()
++                     if p not in shared and p != MANIFEST} for side, files in packages.items()}
++    return Inventory(shared, executable, frozen)
++
++
++def verify_bootstrap(inv: Inventory) -> None:
++    modes = {path: inv.mode(path) for path in inv.shared}
++    if fingerprint(modes) != INITIAL_SHARED_MODES or fingerprint(inv.transitional) != FROZEN_TRANSITIONS:
++        raise ValueError(f"{INVENTORY}: unrecognized bootstrap minimum")
++
++
++def disk_packages(candidate: Path) -> Packages:
++    packages: Packages = {side: {} for side in SIDES}
++    folder = candidate / "plugins"
++    if folder.is_symlink() or not folder.is_dir():
++        raise ValueError("missing or linked plugins directory")
++    for file in folder.rglob("*"):
++        relative = file.relative_to(folder)
++        if file.is_symlink():
++            raise ValueError(f"{relative}: linked export")
++        if file.is_dir() or SKIP.intersection(relative.parts):
++            continue
++        side = relative.parts[0]
++        if side not in packages or len(relative.parts) < 2 or not file.is_file():
++            raise ValueError(f"{relative}: unexpected export")
++        packages[side][relative.relative_to(side).as_posix()] = Export(file.read_bytes(), file.stat().st_mode)
++    return packages
++
++
++def minimum_errors(before: Packages, after: Packages) -> list[str]:
++    errors = []
++    for side, files in before.items():
++        for path, original in files.items():
++            current = after[side].get(path)
++            if current is None:
++                errors.append(f"{side}/{path}: missing base export")
++            elif current.git_mode != original.git_mode:
++                errors.append(f"{side}/{path}: changed base mode")
++    return errors
++
++
++def transition_errors(before: Packages, parent: Inventory, after: Packages, proposed: Inventory) -> list[str]:
++    """Allow exactly one complete migration. Once shared, ordinary paired edits resume."""
++    errors = []
++    if proposed.split:
++        for side in SIDES:
++            old, new = parent.transitional[side], proposed.transitional[side]
++            for path in old.keys() | new.keys():
++                if old.get(path) != new.get(path):
++                    errors.append(f"{side}/{path}: changed transitional inventory or digest")
++    elif parent.split:
++        for side, name in CANONICAL.items():
++            for path in parent.transitional[side]:
++                target, expected = path, before[side][path].data
++                if path == PHASE:
++                    # Paired payload and invocation controls are checked separately.
++                    target = f"skills/{name}/SKILL.md"
++                    expected = expected.replace(b"name: process-phase\n", f"name: {name}\n".encode(), 1)
++                if target not in after[side] or after[side][target].data != expected:
++                    errors.append(f"{side}/{target}: missing or changed original payload from {path}")
++    return errors
++
++
++def parity_base_errors(*, base: str, candidate: Path) -> list[str]:
++    """Compare the candidate as data only. Never render it or import its builder."""
++    try:
++        candidate = candidate.resolve()
++        revision = git_bytes(candidate, "rev-parse", "--verify", "--end-of-options",
++                             f"{base}^{{commit}}").decode().strip()
++        before, data = git_packages(candidate, revision)
++        after = disk_packages(candidate)
++        errors = minimum_errors(before, after)
++        if revision == HISTORICAL:
++            # Retain the older tag's paths and modes. Its payloads predate the freeze.
++            revision = BOOTSTRAP
++            before, data = git_packages(candidate, revision)
++            errors.extend(minimum_errors(before, after))
++        if data is None:
++            if revision not in {BOOTSTRAP, FIRST_RELEASE}:
++                raise ValueError(f"missing base {INVENTORY}")
++            parent = bootstrap_inventory(before)
++            verify_bootstrap(parent)
++        else:
++            parent = parse_inventory(data)
++        invalid = package_errors(before, parent)
++        if invalid:
++            return [f"invalid base: {error}" for error in sorted(invalid)]
++        inventory = candidate / INVENTORY
++        if inventory.resolve() != inventory:
++            raise ValueError(f"{INVENTORY}: linked inventory")
++        proposed = read_inventory(inventory)
++        market = candidate / MARKETPLACE.relative_to(ROOT)
++        version_file = candidate / VERSION_FILE.relative_to(ROOT)
++        if market.resolve() != market or version_file.resolve() != version_file:
++            raise ValueError("linked marketplace or version file")
++        errors.extend(metadata_errors(after, market.read_bytes(), version_file.read_text().strip(), rendered=False))
++        errors.extend(package_errors(after, proposed))
++        errors.extend(transition_errors(before, parent, after, proposed))
++        return sorted(errors)
++    except (OSError, ValueError) as exc:
++        return [f"parity base {base!r} ({INVENTORY}): {exc}"]
++
++
+ def main(argv=None) -> int:
+     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+     parser.add_argument("--check", action="store_true", help="report files a build would change; write nothing")
++    parser.add_argument("--parity-base", metavar="REV", nargs="?", const="",
++                        help="check installed exports against a trusted Git tree")
+     args = parser.parse_args(argv)
++    if args.parity_base is not None:
++        if not args.check or not args.parity_base:
++            raise SystemExit("expected --check --parity-base REV")
++        errors = parity_base_errors(base=args.parity_base, candidate=Path.cwd())
++        if errors:
++            raise SystemExit("\n".join(errors))
++        return 0
+     wanted = build()
+-    changed = stale(wanted)
+     if args.check:
++        changed = stale(wanted)
+         for path in changed:
+             print(f"stale: {path}")
+         if changed:
+             print("run: python3 devtools/build_plugins.py", file=sys.stderr)
+         return 1 if changed else 0
++    write(wanted)
++    return 0
++
++
++def write(wanted: dict[Path, bytes]) -> None:
++    """Write exactly the render checked by preflight."""
++    changed = stale(wanted)
+     for path in sorted(p for p in (OUT.rglob("*") if OUT.is_dir() else []) if p.is_file()):
+         if path not in wanted:
+             path.unlink()
+@@ -323,13 +844,12 @@ def main(argv=None) -> int:
+             path.unlink()
+         if not path.is_file() or path.read_bytes() != data:
+             path.write_bytes(data)
+-        if path in MODES and path.stat().st_mode & 0o777 != MODES[path]:
++        if wrong_mode(path):
+             path.chmod(MODES[path])
+     for path in sorted((p for p in OUT.rglob("*") if p.is_dir()), reverse=True):
+         if not any(path.iterdir()):
+             path.rmdir()
+     print(f"{len(changed)} file(s) written or removed" if changed else "plugins are up to date")
+-    return 0
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+new file mode 100644
+index 00000000..61c554c1
+--- /dev/null
++++ b/devtools/plugin_inventory.json
+@@ -0,0 +1,136 @@
++{
++  "version": 1,
++  "shared": [
++    "bin/dvt-python",
++    "skills/coders/SKILL.md",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/SKILL.md",
++    "skills/commit-checks/hooks/dvt-python",
++    "skills/commit-checks/hooks/pre-commit",
++    "skills/commit-checks/references/components-check.yml",
++    "skills/commit-checks/references/phase_tool.sha256",
++    "skills/commit-checks/references/toolchain.json",
++    "skills/commit-checks/references/upgrade-prior.json",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.orm.json",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/SKILL.md",
++    "skills/components/references/build.md",
++    "skills/components/references/handoff-rules.json",
++    "skills/components/references/phase-branch-rules.json",
++    "skills/components/references/phase-trial-rules.json",
++    "skills/components/references/reach.md",
++    "skills/components/references/reader-brief.md",
++    "skills/components/references/review.md",
++    "skills/components/references/rules.md",
++    "skills/components/references/search-rules.json",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.orm.json",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/SKILL.md",
++    "skills/dev-handoff/references/handoff.md",
++    "skills/dev-handoff/references/handoff.orm.json",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/dev-takeover/SKILL.md",
++    "skills/disk-cleanup/SKILL.md",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/gnd-application/SKILL.md",
++    "skills/handle-issue/SKILL.md",
++    "skills/process-phase/references/agent-delegation.md",
++    "skills/process-phase/references/milestone-record-format.md",
++    "skills/process-phase/references/review-and-record.md",
++    "skills/process-phase/references/review-convergence.md",
++    "skills/process-phase/references/review-tool.md",
++    "skills/process-phase/references/standing-rules.md",
++    "skills/process-phase/scripts/review_tool.py",
++    "skills/review-panel/SKILL.md",
++    "skills/review-pr/SKILL.md",
++    "skills/workflow-routing/SKILL.md",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "executable": [
++    "bin/dvt-python",
++    "skills/commit-checks/hooks/dvt-python",
++    "skills/commit-checks/hooks/pre-commit",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/process-phase/scripts/review_tool.py"
++  ],
++  "transitional": {
++    "dvtp": {
++      "agents/phase-code-reviewer.md": "278e8205a1764935834f4a9800d4b0192d9696b566051fa57dfaf7a2db4d3a36",
++      "agents/phase-implementer.md": "e17c5135b29f9f6ae3dfb5fe7f66b892bde4165326684260318779531ee398ae",
++      "agents/phase-researcher.md": "90b8685b2a3e195d6b347941fbfbbc1f55c907e8a49cf9e7206e7e9ed50748b5",
++      "agents/phase-test-writer.md": "d4268f0b6b35141aca00b7349a67018a475306df49afbb92921a65244f2b22a0",
++      "agents/phase-verifier.md": "0ecea29e1ec2bc687a4bb988e6dbb37e8ba2931ab412abf82082734b4eb40afe",
++      "skills/phase-tests/SKILL.md": "5fc4aff6542a7778788eed6d30117533c7bac8febb75dbbbff039e75ddf707bf",
++      "skills/phase-tests/references/checklist.md": "10874b8c6adb50eb728c6b6452c681a7773785b6921eb57ebdc9d41577c9bc96",
++      "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
++      "skills/process-phase/SKILL.md": "8cabf1ea4f35c31d339e6c9f04c42c97223eedd6096c143c5651c18a881957f8",
++      "skills/process-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
++      "skills/process-phase/pytest/phase_selection.py": "fb3aa9072b96e0f994059f99a031ef9593374ba57db30926b39850cfb2303e8b",
++      "skills/process-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
++      "skills/process-phase/references/close.md": "fc778b2eb0e35ebfe91b39c4cb544010f0f974083796352b6bb2f6ab58e2ccd0",
++      "skills/process-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
++      "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
++      "skills/process-phase/references/implement.md": "293ed557e707a096164726e268bab0f017474f092673e8c81d8fab430b1b6482",
++      "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
++      "skills/process-phase/references/plan.md": "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
++      "skills/process-phase/references/specify.md": "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855",
++      "skills/process-phase/references/trials.md": "83c1e024d030694ce635a002a68a4fb00eb417b23cfacd61eb9ecffc267676c7",
++      "skills/process-phase/references/verify.md": "b0a9167bfd901feb73e293e6d1aa991321e33a5bd1a7fbbeb395e586013b65e9",
++      "skills/process-phase/scripts/coder_pool.py": "2c2aceb1fd50a81e653404033630a7faabeb6652179bb0729bdf967089d61e79",
++      "skills/process-phase/scripts/codex_gate.py": "b395000778edd894e3a7f194d0fa8f401ab050b02cd622070c26c6068a88ebdb",
++      "skills/process-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
++      "skills/process-phase/scripts/phase_tool.py": "d8857d9006f8f2aff9bbc2923fe3e5c9dcb5b0b2c3e4380a7b9a1077f22d7016",
++      "skills/process-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
++      "skills/process-phase/templates/CONTEXT.md": "b160128f6f74fd47b2cc904e0daf0a4eaa3cdec264f52f69398da52daed064ab",
++      "skills/process-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
++      "skills/process-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
++      "skills/process-phase/templates/PLAN.md": "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0",
++      "skills/process-phase/templates/PROVE.md": "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7",
++      "skills/process-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
++      "skills/process-phase/templates/SUMMARY.md": "b4b3b0c63b1014d0a1b4787cb9120277a5bb71abe3c785d3f5be2dc18badb6d3",
++      "skills/process-phase/templates/TESTS.md": "f13d5a436a3ba3f1bfcd508426d5ad12c4e07b819e5fb77b55ea58de20c472c5",
++      "skills/process-phase/templates/UAT.md": "e915f1c8120c3784d89f474aa57a2a1068fb5b05b855274e8781c3c0518c7ccd",
++      "skills/process-phase/templates/VERIFICATION.md": "9f9415fa7e27a29d2878c8021a907fa42690c6856e78ff384479a3da18c527db",
++      "skills/process-phase/templates/continue-here.md": "aedf5ce00543908cfa432cfa8ef01def9fed1f2c0a180c1957b92f0c789b77b7",
++      "skills/process-phase/templates/planning/DECISIONS.md": "13c00fee4527425568d8606d8ab649207e1332594d9a9b56b4de6e5210124d05",
++      "skills/process-phase/templates/planning/GLOSSARY.md": "52fb3c314fc650505aa0d2e21eb69792e130d787a70baa103954b5fe1691da87",
++      "skills/process-phase/templates/planning/MANIFESTO.md": "4ed2f1b4cd85a1100891fa5c5a610cc5aa32fa17dab4264d57c6dbfa58e4da8e",
++      "skills/process-phase/templates/planning/MIGRATION.md": "32736fdf3c52e43dc5e3b935771d3263d57a74f8995926c4608a5279af61b583",
++      "skills/process-phase/templates/planning/OPEN-QUESTIONS.md": "2e8f279ed419e8342dc67ca43784efb41e668a2035199c022d80b63e8bd4d4e8",
++      "skills/process-phase/templates/planning/README.md": "d34b90fa8975bcf3125ead79b7fd5e13710fb3599d28e90f268cb3b0bc846f50",
++      "skills/process-phase/templates/planning/REQUIREMENTS.md": "ea9c527ddd1a84fe8a9293ff2ec4ad70e0fb5249fe5e91f40e9253704f9b8869",
++      "skills/process-phase/templates/planning/RISKS.md": "ecbd01057ac80ee25771ac13b559ead6f2d3e1aa54bfea329286fc7dba38118a",
++      "skills/process-phase/templates/planning/ROADMAP.md": "026b3d95481d18870e1e336a24b9b992b45db6f197aaee730a0d976de2ff42e2",
++      "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
++      "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
++      "skills/route-roadmap-phase/SKILL.md": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
++      "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
++    },
++    "dvtm": {
++      "skills/process-milestone/SKILL.md": "3c2a4b5d0ca6d59f31f855f62c4c365f686e6ecd4ec112147fa0a8cce55f8584",
++      "skills/process-phase/SKILL.md": "8d0409456a7e6e277b13def63a690cb9c7d2571a15617e2679543ed5fb8d053a",
++      "skills/process-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
++      "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
++      "skills/process-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
++      "skills/process-phase/references/verification-selection.md": "d3d3474d848df9cc6b80e4ac1d04a53daae2c4e8d41e6c1606fb2a6aaa098165",
++      "skills/start-milestone/SKILL.md": "d13b99f705a59d85b744d5e96f1f34e62b91f26098fd998df34ad13f901584cf"
++    }
++  }
++}
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index dee7cd6a..2b171fd7 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -33,8 +33,10 @@ if sys.version_info < (3, 11):  # toolchain minimum
+ import argparse
+ import importlib.util
+ import json
++import os
+ import shutil
+ import subprocess
++import tempfile
+ from pathlib import Path
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -44,7 +46,7 @@ SPEC.loader.exec_module(build_plugins)
+ PREFIX = "plugins-v"
+ RELEASE_BRANCH = "main"
+ # What a plugin is built from: a change here changes plugins/.
+-SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", "devtools/PLUGIN_VERSION",
++SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", build_plugins.INVENTORY, "devtools/PLUGIN_VERSION",
+            "devtools/toolchain.json", "devtools/dvt-python"]
+ 
+ 
+@@ -139,13 +141,88 @@ def cmd_status(args) -> int:
+     return 1
+ 
+ 
++def release_floor(tags: list[tuple[tuple[int, int, int], str]]) -> tuple[str, bytes]:
++    """Select the previous release and its comparator independently of the working tree."""
++    inventory = build_plugins.INVENTORY
++    base = git("rev-parse", "--verify", f"refs/tags/{tags[-1][1]}^{{commit}}") if tags else None
++    runner = base
++    if not base or base in {build_plugins.BOOTSTRAP, build_plugins.FIRST_RELEASE, build_plugins.HISTORICAL}:
++        # Earlier tags have no checker. Use the reviewed introduction of the
++        # inventory, also the minimum when this repository has no release.
++        revisions = git("rev-list", "--first-parent", "--reverse", "HEAD", "--", inventory).splitlines()
++        if not revisions:
++            raise Stop(f"missing committed bootstrap {inventory}")
++        runner = revisions[0]
++        raw = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{runner}:{inventory}")
++        build_plugins.verify_bootstrap(build_plugins.parse_inventory(raw))
++        base = base or runner
++    return base, build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{runner}:devtools/build_plugins.py")
++
++
++def check_exports(checker: bytes, base: str, exports: dict[str, tuple[bytes, int]]) -> None:
++    """Run the Git blob in isolation on a disposable copy of the proposed package data."""
++    with tempfile.TemporaryDirectory() as folder:
++        preview = Path(folder)
++        for path, (data, mode) in exports.items():
++            if not build_plugins.literal_path(path):
++                raise Stop(f"invalid export path: {path}")
++            copy = preview / path
++            copy.parent.mkdir(parents=True, exist_ok=True)
++            copy.write_bytes(data)
++            copy.chmod(mode)
++        env = dict(os.environ, GIT_DIR=git("rev-parse", "--absolute-git-dir"), GIT_WORK_TREE=str(preview))
++        done = subprocess.run([sys.executable, "-I", "-S", "-B", "-", "--check", "--parity-base", base],
++                              input=checker, cwd=preview, env=env, capture_output=True)
++        if done.returncode:
++            raise Stop(done.stderr.decode(errors="replace").strip() or "plugin parity comparison failed")
++
++
++def merged_union(base: str, checker: bytes) -> str:
++    """A release can span the migration and later paired edits. Replay the first
++    merged union against the tag before using it as the minimum for those edits."""
++    tip = git("merge-base", "HEAD", f"refs/heads/{RELEASE_BRANCH}", check=False)
++    if not tip:
++        return base
++    inventory = build_plugins.INVENTORY
++    for rev in git("rev-list", "--reverse", "--first-parent", f"{base}..{tip}", "--", inventory).splitlines():
++        raw = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{rev}:{inventory}")
++        if build_plugins.parse_inventory(raw).split:
++            continue
++        packages, _ = build_plugins.git_packages(ROOT, rev)
++        exports = {f"plugins/{side}/{path}": export for side, files in packages.items()
++                   for path, export in files.items()}
++        exports[inventory] = (raw, 0o644)
++        for path in ("devtools/PLUGIN_VERSION", ".claude-plugin/marketplace.json"):
++            exports[path] = (build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{rev}:{path}"), 0o644)
++        check_exports(checker, base, exports)
++        return rev
++    return base
++
++
++def release_build(tags: list[tuple[tuple[int, int, int], str]], release: str) -> dict[Path, bytes]:
++    """Validate the render before changing the version, generated files or refs."""
++    wanted = build_plugins.build(release=release)
++    base, checker = release_floor(tags)
++    raw = (ROOT / build_plugins.INVENTORY).read_bytes()
++    if not build_plugins.parse_inventory(raw).split:
++        base = merged_union(base, checker)
++    exports = {path.relative_to(ROOT).as_posix(): (data, build_plugins.MODES[path])
++               for path, data in wanted.items() if path.is_relative_to(build_plugins.OUT)
++               or path == build_plugins.MARKETPLACE}
++    exports[build_plugins.INVENTORY] = (raw, 0o644)
++    exports["devtools/PLUGIN_VERSION"] = ((release + "\n").encode(), 0o644)
++    check_exports(checker, base, exports)
++    return wanted
++
++
+ def cmd_bump(args) -> int:
+     current = build_plugins.version()
+     tags = released()
+     floor = max(parse(current), tags[-1][0] if tags else (0, 0, 0))
+     new = next_version(".".join(map(str, floor)), args.part)
++    wanted = release_build(tags, new)
+     build_plugins.VERSION_FILE.write_text(new + "\n", encoding="utf-8")
+-    build_plugins.main([])
++    build_plugins.write(wanted)
+     print(f"plugins: {current} -> {new}; commit devtools/PLUGIN_VERSION and plugins/ with the change")
+     return 0
+ 
+@@ -165,12 +242,12 @@ def cmd_tag(args) -> int:
+         raise Stop(f"on {branch}: tag releases from {RELEASE_BRANCH} (--any-branch to override)")
+     if git("status", "--porcelain"):
+         raise Stop("the working tree has changes: commit or set them aside first")
+-    stale = build_plugins.stale(build_plugins.build())
++    tags = released()
++    version = build_plugins.version()
++    stale = build_plugins.stale(release_build(tags, version))
+     if stale:
+         raise Stop(f"plugins/ is stale ({len(stale)} file(s)): run `python3 devtools/build_plugins.py` and commit")
+-    version = build_plugins.version()
+     tag = PREFIX + version
+-    tags = released()
+     if any(name == tag for _, name in tags):
+         raise Stop(f"{tag} exists: run `release_plugins.py bump` on a branch first")
+     if tags and parse(version) <= tags[-1][0]:
+@@ -214,7 +291,7 @@ def main(argv=None) -> int:
+     args = parser.parse_args(argv)
+     try:
+         return {"status": cmd_status, "bump": cmd_bump, "tag": cmd_tag}[args.command](args)
+-    except Stop as exc:
++    except (Stop, OSError, ValueError) as exc:
+         print(f"release_plugins.py {args.command}: {exc}", file=sys.stderr)
+         return 2
+     except SystemExit as exc:  # the build could not run
+diff --git a/tests/test_ci_local.py b/tests/test_ci_local.py
+index 26d04676..4a12d6ad 100644
+--- a/tests/test_ci_local.py
++++ b/tests/test_ci_local.py
+@@ -1,12 +1,20 @@
+ """devtools/ci_local.sh runs the jobs of .github/workflows/gates.yml on this machine. These
+ tests keep the two in step: the same gate commands, the same GND, the same jobs."""
++import json
++import os
+ import re
++import shlex
+ import shutil
+ import subprocess
++import sys
++import textwrap
+ from pathlib import Path
+ 
+ import pytest
+ 
++from test_plugins import coordinated_deletion, parity_history
++from test_release_plugins import BUILDER, READER, commit, git, install_checker, output_state
++
+ ROOT = Path(__file__).resolve().parents[1]
+ WORKFLOW = (ROOT / ".github/workflows/gates.yml").read_text()
+ SCRIPT = (ROOT / "devtools/ci_local.sh").read_text()
+@@ -78,3 +86,62 @@ def test_the_script_has_a_job_for_each_job_of_the_matrix():
+ def test_the_script_parses():
+     done = subprocess.run(["bash", "-n", str(ROOT / "devtools/ci_local.sh")], capture_output=True, text=True)
+     assert done.returncode == 0, done.stderr
++
++
++@pytest.mark.parametrize("base_kind, deleted", [
++    ("bootstrap", False), ("bootstrap", True), ("adopted", False),
++    ("adopted", True), ("missing-runner", False),
++], ids=["bootstrap", "bootstrap-G01", "adopted", "adopted-G01", "missing-runner"])
++def test_parity_job(tmp_path, base_kind, deleted):
++    """G02/G04. Run the actual PR shell with a base tip distinct from the fork point."""
++    phase = WORKFLOW.split("\n  phase:\n")[1].split("\n  gates:\n")[0]
++    assert "BASE_SHA: ${{ github.event.pull_request.base.sha }}" in phase
++    assert "HEAD_SHA: ${{ github.event.pull_request.head.sha" in phase
++    assert "ref: ${{ env.HEAD_SHA }}" in phase and "fetch-depth: 0" in phase
++    freshness, = re.findall(r"^        run: (python3 devtools/build_plugins.py --check)$", phase, re.M)
++    root, fork = parity_history(tmp_path, bootstrap=base_kind == "bootstrap",
++                                missing_runner=base_kind == "missing-runner")
++    if base_kind == "missing-runner":
++        install_checker(root)
++    if deleted:
++        coordinated_deletion(root)
++    (root / "proposal.txt").write_text("proposal\n")
++    commit(root, "Propose packages")
++    head = git(root, "rev-parse", "HEAD")
++    git(root, "switch", "-q", "--detach", fork)
++    (root / "upstream.txt").write_text("unrelated change\n")
++    commit(root, "Upstream advances")
++    tip = git(root, "rev-parse", "HEAD")
++    git(root, "switch", "-q", "--detach", head)
++    assert git(root, "merge-base", tip, head) == fork
++    event = tmp_path / "event.json"
++    event.write_text(json.dumps({"pull_request": {"base": {"sha": tip}, "head": {"sha": head}}}))
++    env = dict(os.environ, BASE_SHA=tip, HEAD_SHA=head, GITHUB_EVENT_NAME="pull_request",
++               PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
++               GITHUB_EVENT_PATH=str(event), RUNNER_TEMP=str(tmp_path), GITHUB_WORKSPACE=str(root))
++    # Ordinary head freshness alone accepts the coordinated deletion.
++    before = output_state(root)
++    fresh = subprocess.run(["bash", "-e", "-c", freshness], cwd=root, env=env, capture_output=True, text=True)
++    assert fresh.returncode == 0, fresh.stdout + fresh.stderr
++    assert output_state(root) == before
++    blocks = re.findall(r"^        run: \|\n((?:          .*\n|\n)+)", phase, re.M)
++    checks = [textwrap.dedent(block) for block in blocks if "--parity-base" in block]
++    assert len(checks) == 1, "phase job lacks a separate trusted parity comparison"
++    done = subprocess.run(["bash", "-ex", "-c", checks[0]], cwd=root, env=env, capture_output=True, text=True)
++    assert output_state(root) == before
++    assert done.returncode == int(deleted or base_kind == "missing-runner"), done.stderr
++    calls = [shlex.split(line[2:]) for line in done.stderr.splitlines()
++             if line.startswith("+ ") and "--parity-base " in line]
++    if base_kind == "missing-runner":
++        diagnostics = "\n".join(line for line in done.stderr.splitlines() if not line.startswith("+"))
++        assert not calls and re.search("build_plugins.py|comparator|runner", diagnostics, re.I), diagnostics
++        return
++    call, = calls
++    assert call[-3:] == ["--check", "--parity-base", fork]
++    runner = (root / call[-4]).resolve()
++    if base_kind == "bootstrap":
++        assert runner == root / BUILDER
++    else:
++        assert runner != root / BUILDER and git(runner.parent, "rev-parse", "HEAD") == fork
++    if deleted:
++        assert READER in done.stderr
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 03212fc0..e06482a4 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -2,9 +2,12 @@
+ the skills. Scripts that run from a plugin install read the project's settings in .devtools/;
+ each test copies a plugin out of the repository, as Claude Code's install cache does, and runs
+ its scripts in a new git project."""
++import hashlib
+ import importlib.util
+ import json
++import os
+ import re
++import runpy
+ import shutil
+ import subprocess
+ import sys
+@@ -13,6 +16,10 @@ from pathlib import Path
+ import pytest
+ 
+ from test_ontology_admission import install_empty_policy
++from test_release_plugins import (
++    BUILDER, COPIED, EXTRA, INVENTORY, MANIFEST, NOTES, ORIGINAL, PHASE, READER, RELEASE, SIDES,
++    commit, drop_export, frozen_exports, frozen_inventory, git, install_checker, output_state, paired_addition,
++)
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ SPEC = importlib.util.spec_from_file_location("build_plugins", ROOT / "devtools/build_plugins.py")
+@@ -28,9 +35,9 @@ def markdown(plugin: str):
+ @pytest.fixture
+ def installed(tmp_path):
+     """Copy a plugin out of the repository (a cache install) and make an empty git project."""
+-    def install(plugin: str) -> tuple[Path, Path]:
++    def install(plugin: str, root=ROOT) -> tuple[Path, Path]:
+         copy = tmp_path / "cache" / plugin
+-        shutil.copytree(ROOT / "plugins" / plugin, copy)
++        shutil.copytree(root / "plugins" / plugin, copy)
+         project = tmp_path / "project"
+         project.mkdir(exist_ok=True)
+         subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+@@ -309,3 +316,440 @@ def test_pr135_plugin_skill_token():
+     for suffix in ("", "/commit-checks/scripts/check.py", "/review-panel/SKILL.md"):
+         rendered = build_plugins.rewrite("{{devtools:skill_root}}" + suffix, "dvtm", "test", {})
+         assert rendered == "$" + "{CLAUDE_PLUGIN_ROOT}/skills" + suffix
++
++
++POLICY = "skills/process-phase/agents/openai.yaml"
++
++
++def test_parity_frozen_inventory():
++    expected = frozen_inventory()
++    assert (ROOT / INVENTORY).is_file(), INVENTORY
++    actual = json.loads((ROOT / INVENTORY).read_text())
++    assert actual["version"] == expected["version"]
++    assert sorted(actual["shared"]) == expected["shared"]
++    assert actual["transitional"] == expected["transitional"]
++
++
++@pytest.fixture
++def candidate(tmp_path, request):
++    revision = getattr(request, "param", ORIGINAL)
++    archive = subprocess.check_output(["git", "-c", "tar.umask=0022", "archive", revision, "--",
++                                       *COPIED, "CONTRIBUTING.md"], cwd=ROOT)
++    subprocess.run(["tar", "-xpf", "-"], cwd=tmp_path, input=archive, check=True)
++    install_checker(tmp_path)
++    answers = json.loads((NOTES / "phase-1-answers.json").read_text())
++    expected = "0.2.0" if revision == RELEASE else answers["inventory_version"]
++    assert (tmp_path / "devtools/PLUGIN_VERSION").read_text().strip() == expected
++    done = run(tmp_path, BUILDER, "--check")
++    assert done.returncode == 0, done.stdout + done.stderr
++    return tmp_path
++
++
++@pytest.mark.parametrize("candidate", [ORIGINAL, RELEASE], indirect=True, ids=["A01", "A02"])
++def test_parity_baseline(candidate, installed):
++    version = (candidate / "devtools/PLUGIN_VERSION").read_text().strip()
++    expected = frozen_exports(RELEASE if version == "0.2.0" else ORIGINAL)
++    assert len(set(expected["dvtp"]) | set(expected["dvtm"])) == 117
++    assert expected["dvtp"][PHASE] != expected["dvtm"][PHASE]
++    headers = {}
++    for side, count in zip(SIDES, (111, 68)):
++        package, project = installed(side, candidate)
++        paths = {p.relative_to(package).as_posix(): (f"{p.lstat().st_mode:o}", hashlib.sha256(p.read_bytes()).hexdigest())
++                 for p in package.rglob("*") if p.is_file()}
++        assert paths == expected[side]
++        assert len(paths) == count and sum(mode == "100755" for mode, _ in paths.values()) == 6
++        assert len(list((package / "agents").glob("*.md"))) == (5 if side == "dvtp" else 0)
++        assert json.loads((package / MANIFEST).read_text())["version"] == version
++        names = set()
++        for skill in (package / "skills").glob("*/SKILL.md"):
++            text = skill.read_text()
++            head = text.index("\n---\n") + 5
++            note = build_plugins.note(side)
++            assert text.startswith(note, head) and text.count(note) == 1
++            name = re.search(r"^name: (\S+)$", text, re.M)[1]
++            assert name == skill.parent.name
++            names.add(name)
++            if name != "process-phase":
++                headers.setdefault(name, []).append(text.replace(note, "", 1))
++        assert len(names) == 14
++        done = subprocess.run([package / "bin/dvt-python", package / "skills/components/scripts/components_index.py",
++                               "--help"], env=dict(os.environ, DVT_PYTHON=sys.executable), cwd=project,
++                              text=True, capture_output=True)
++        assert done.returncode == 0 and "usage:" in done.stdout, done.stderr
++        shutil.rmtree(package)  # Neither install can satisfy the other's imports.
++    pairs = [bodies for bodies in headers.values() if len(bodies) == 2]
++    assert len(pairs) == 11 and all(left == right for left, right in pairs)
++
++
++def test_parity_paired_addition(candidate):
++    paired_addition(candidate)  # A03
++
++
++def assert_refused(root, path, reason, *sides, setup=""):
++    """Run the entire sequence before asserting, including after an unexpected write."""
++    before = output_state(root)
++    results = []
++    for args in (("--check",), (), ("--check",)):
++        if setup:
++            code = "from devtools import build_plugins as b\n" + setup + "\nraise SystemExit(b.main())"
++            done = run(root, "-c", code, *args)
++        else:
++            done = run(root, BUILDER, *args)
++        after = output_state(root)
++        changed = sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
++        results.append((done.returncode, done.stderr, changed))
++    assert [status for status, _, _ in results] == [1, 1, 1], results
++    for _, error, changed in results:
++        assert not changed, changed
++        assert "Traceback" not in error and path in error and re.search(reason, error.replace(path, ""), re.I), error
++        for side in sides:
++            assert any(side in line and path in line and re.search(reason, line, re.I)
++                       for line in error.splitlines()), error
++        if len(sides) > 1:
++            assert [error.index(s) for s in sorted(sides)] == sorted(error.index(s) for s in sides), error
++
++
++@pytest.mark.parametrize("case", ["B01", "B02", "B03", "B04", "B05", "B06", "C01"])
++def test_parity_membership(candidate, case):
++    researcher = candidate / "agents/phase-researcher.md"
++    tests = candidate / "skills/phase/phase-tests"
++    if case == "B01":
++        path = "agents/phase-verifier.md"
++        (candidate / path).unlink()
++        assert_refused(candidate, "references/project", "rewrites that matched nothing")
++        # Supply the lost rewrite example in shared prose without restoring the agent.
++        with (candidate / READER).open("a") as f:
++            f.write("\nSee `references/project.md`\nbeside the process-phase skill.\n")
++        assert_refused(candidate, path, "missing|removed", "dvtp")
++    elif case == "B02":
++        (candidate / READER).unlink()
++        assert_refused(candidate, READER, "missing|removed", *SIDES)
++    elif case == "B03":
++        path = "agents/phase-probe.md"
++        shutil.copy2(researcher, candidate / path)
++        assert_refused(candidate, path, "unexpected|unregistered|undeclared|extra", "dvtp")
++    elif case == "B04":
++        (tests / "references/examples.md").rename(tests / "references/examples-renamed.md")
++        assert_refused(candidate, "skills/phase-tests/references/examples.md", "missing|removed", "dvtp")
++    elif case == "B05":
++        source = candidate / "skills/unregistered/SKILL.md"
++        source.parent.mkdir()
++        shutil.copy2(tests / "SKILL.md", source)
++        assert_refused(candidate, "skills/unregistered", "unclassified|unmapped|unregistered|undeclared")
++    elif case == "B06":
++        researcher.unlink()
++        assert_refused(candidate, "agents/phase-researcher.md", "missing|removed", "dvtp")
++    else:
++        with (tests / "references/checklist.md").open("a") as f:
++            f.write("\nParity fixture.\n")
++        assert_refused(candidate, "skills/phase-tests/references/checklist.md", "digest|changed|sha256", "dvtp")
++
++
++def test_parity_unregistered_pair(candidate):
++    (candidate / EXTRA).write_text("One shared reference.\n")
++    assert_refused(candidate, EXTRA, "unexpected|unregistered|undeclared|extra", *SIDES)
++
++
++def render_on(side, path, fault):
++    """Inject a fault after one renderer returns, before the real build validates or writes."""
++    return f"""
++render = b.build_plugin
++path = {path!r}
++def altered(name, *args, **kwargs):
++    files = render(name, *args, **kwargs)
++    if name == {side!r}:
++        {fault}
++    return files
++b.build_plugin = altered
++"""
++
++
++@pytest.mark.parametrize("side", SIDES)
++@pytest.mark.parametrize("fault, path, reason", [
++    ("add", EXTRA, "unexpected|unregistered|undeclared|extra"),
++    ("remove", READER, "missing|removed"),
++    ("redirect", READER, "source|origin"),
++    ("collision", READER, "duplicate|collision"),
++])
++def test_parity_membership_one_side(candidate, side, fault, path, reason):
++    if fault == "add":
++        setup = f"b.PLUGINS[{side!r}]['files'][{path!r}] = {READER!r}"
++    elif fault == "remove":
++        setup = render_on(side, path, "del files[path]")
++    elif fault == "collision":
++        # Even identical bytes must not silently overwrite a destination.
++        setup = f"b.PLUGINS[{side!r}]['files'][{path!r}] = {path!r}"
++    else:
++        # Only the source path differs. Preserve bytes, permissions and destination.
++        shutil.copy2(candidate / READER, candidate / "shadow.md")
++        setup = f"""
++render, shipped = b.build_plugin, b.shipped
++def altered(name, *args, **kwargs):
++    def sources(folder):
++        for source, relative in shipped(folder):
++            if name == {side!r} and source == b.ROOT / {path!r}:
++                source = b.ROOT / "shadow.md"
++            yield source, relative
++    b.shipped = sources
++    return render(name, *args, **kwargs)
++b.build_plugin = altered
++"""
++    assert_refused(candidate, path, reason, side, setup=setup)
++
++
++@pytest.mark.parametrize("side", SIDES)
++@pytest.mark.parametrize("fault, path, reason", [
++    ("protocol", PHASE, "digest|sha256|protocol|changed"),
++    ("mode", "bin/dvt-python", "mode|execut"),
++    ("mode", "skills/components/scripts/rules_check.py", "mode|execut"),
++    ("script", "skills/components/scripts/components_index.py", "differ|mismatch|bytes|payload"),
++    ("prose", "skills/components/SKILL.md", "differ|mismatch|bytes|payload"),
++    ("banner", "skills/components/SKILL.md", "banner|note|position"),
++])
++def test_parity_payload(candidate, side, fault, path, reason):
++    # C02. A namespace outside the one generated banner is ordinary payload.
++    other, = set(SIDES) - {side}
++    if fault == "prose":
++        with (candidate / path).open("a") as f:
++            f.write(f"\nRun {other}:components.\n")
++    change = {
++        "protocol": f"files[path] = (b.OUT / {other!r} / path).read_bytes().replace("
++                    f"b.note({other!r}).encode(), b.note(name).encode(), 1)",
++        "mode": "b.MODES[b.OUT / name / path] &= ~0o100",
++        "script": "files[path] += b'# unilateral change'",
++        "prose": f"files[path] = files[path].replace(b'{other}:components', b'{side}:components')",
++        "banner": "files[path] = files[path].replace(b.note(name).encode(), b'', 1) + b.note(name).encode()",
++    }[fault]
++    assert_refused(candidate, path, reason, side, setup=render_on(side, path, change))
++
++
++def test_parity_payload_swap(candidate):
++    roadmap, milestone = (candidate / f"skills/{workflow}/process-phase/SKILL.md"
++                          for workflow in ("phase", "milestone"))
++    left, right = roadmap.read_bytes(), milestone.read_bytes()
++    roadmap.write_bytes(right)
++    milestone.write_bytes(left)
++    assert_refused(candidate, PHASE, "digest|sha256|protocol|changed", *SIDES)
++
++
++@pytest.mark.parametrize("path", [POLICY, "skills/route-roadmap-phase/agents/openai.yaml",
++                                  "agents/phase-implementer.md"])
++def test_parity_payload_roadmap(candidate, path):
++    if path.startswith("agents/"):
++        change = "files[path] = files[path].replace(b'dvtp:', b'dvtm:')"
++        reason = "digest|sha256|namespace|changed"
++    else:
++        change, reason = "del files[path]", "missing|removed"
++    assert_refused(candidate, path, reason, "dvtp", setup=render_on("dvtp", path, change))
++
++
++@pytest.mark.parametrize("fault, reason", [
++    ("missing", "missing|not found|no such file|required"),
++    ("malformed", "json|parse|expecting"), ("version", "version|schema"),
++    ("duplicate-key", "duplicate|repeated"), ("unknown", "unknown|unexpected|field"),
++    ("missing-group", "shared|required|missing"), ("missing-side", "dvtm|transitional"),
++    ("type", "string|path|type"), ("traversal", "path|relative|traversal"),
++    ("absolute", "path|relative|absolute"), ("wildcard", "path|literal|glob"),
++    ("duplicate-path", "duplicate|repeated"), ("digest", "digest|sha256"),
++])
++def test_parity_invalid_inventory(candidate, fault, reason):
++    path = candidate / INVENTORY
++    data = json.loads(path.read_text())
++    if fault == "missing":
++        path.unlink()
++    elif fault == "malformed":
++        path.write_text("{")
++    elif fault == "duplicate-key":
++        path.write_text('{"version": 1,' + json.dumps(data)[1:])
++    else:
++        if fault == "version":
++            data["version"] += 1
++        elif fault == "unknown":
++            data["exceptions"] = []
++        elif fault == "missing-group":
++            del data["shared"]
++        elif fault == "missing-side":
++            del data["transitional"]["dvtm"]
++        elif fault == "digest":
++            data["transitional"]["dvtp"][PHASE] = data["transitional"]["dvtp"][PHASE][:-1]
++        else:
++            item = {"type": 7, "traversal": "../escape", "absolute": "/tmp/escape",
++                    "wildcard": "skills/*/SKILL.md", "duplicate-path": READER}[fault]
++            data["shared"].append(item)
++        path.write_text(json.dumps(data))
++    assert_refused(candidate, "plugin_inventory.json", reason)
++    if fault == "missing":
++        main = runpy.run_path(str(candidate / BUILDER))["main"]
++        with pytest.raises(SystemExit) as refusal:
++            main(["--check"])
++        assert refusal.value.code == f"{INVENTORY}: missing inventory"
++
++
++@pytest.mark.parametrize("side", SIDES)
++@pytest.mark.parametrize("field", ["name", "version", "repository", "source"])
++def test_parity_invalid_metadata(candidate, side, field):
++    # D02. Alter the serialized metadata, leaving the declarations intact.
++    setup = f"""
++encode = b.json.dumps
++def corrupt(obj, *args, **kwargs):
++    if isinstance(obj, dict) and obj.get("name") == {side!r} and {field!r} != "source":
++        obj = dict(obj, {field}="wrong")
++    if isinstance(obj, dict) and "plugins" in obj and {field!r} == "source":
++        entry, = [p for p in obj["plugins"] if p["name"] == {side!r}]
++        entry["source"] = "./plugins/wrong"
++    return encode(obj, *args, **kwargs)
++b.json.dumps = corrupt
++"""
++    assert_refused(candidate, "marketplace.json" if field == "source" else MANIFEST, field, side, setup=setup)
++
++
++@pytest.mark.parametrize("side", SIDES)
++@pytest.mark.parametrize("fault", ["stale", "symlink"])
++def test_parity_no_writes(candidate, side, fault):
++    path = Path("plugins") / side / READER
++    copy = candidate / path
++    if fault == "stale":
++        copy.write_text("stale\n")
++    else:
++        target = candidate / "devtools/identical.md"
++        copy.rename(target)
++        copy.symlink_to(target)
++    before = output_state(candidate)
++    done = run(candidate, BUILDER, "--check")
++    assert done.returncode == 1 and done.stdout.splitlines() == [f"stale: {path}"]
++    assert output_state(candidate) == before
++
++
++def parity_history(tmp_path, *, bootstrap=False, missing_runner=False):
++    """G. Local full history, separate refs. Never create a worktree in the project."""
++    root = tmp_path / "head"
++    git(tmp_path, "clone", "-q", "--shared", "--no-checkout", "--no-tags", str(ROOT), str(root))
++    git(root, "remote", "remove", "origin")
++    git(root, "checkout", "-q", "--detach", RELEASE)
++    assert git(root, "rev-parse", "--is-shallow-repository") == "false"
++    install_checker(root)
++    # Give the parent its own independent evidence, also editable in the proposed tree.
++    evidence = root / NOTES.relative_to(ROOT)
++    evidence.mkdir(parents=True)
++    for name in ("file-inventory.csv", "phase-1-answers.json"):
++        shutil.copy2(NOTES / name, evidence / name)
++    for module in ("test_plugins.py", "test_release_plugins.py"):
++        shutil.copy2(ROOT / "tests" / module, root / "tests" / module)
++    if missing_runner:
++        (root / BUILDER).unlink()
++    if not bootstrap:
++        commit(root, "Adopt the inventory")
++    return root, git(root, "rev-parse", "HEAD")
++
++
++def coordinated_deletion(root):
++    drop_export(root, READER, amend_inventory=True)
++    csv_file = root / NOTES.relative_to(ROOT) / "file-inventory.csv"
++    rows = csv_file.read_text().splitlines(keepends=True)
++    csv_file.write_text("".join(row for row in rows if f",{READER}," not in row))
++    answers = csv_file.with_name("phase-1-answers.json")
++    key = json.loads(answers.read_text())
++    key["inputs_sha256"][csv_file.name] = hashlib.sha256(csv_file.read_bytes()).hexdigest()
++    answers.write_text(json.dumps(key))
++    git(root, "restore", "--source", RELEASE, "--", "tests/test_plugins.py", "tests/test_release_plugins.py")
++
++
++CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
++
++
++def migrate_packages(root):
++    """G03. Keep each original body under its canonical name, with thin legacy aliases."""
++    packages = {s: root / "plugins" / s for s in SIDES}
++    protocols = {s: (p / PHASE).read_text() for s, p in packages.items()}
++    policy = (packages["dvtp"] / POLICY).read_text()
++    inventory = json.loads((root / INVENTORY).read_text())
++    for side, package in packages.items():
++        for origin, name in CANONICAL.items():
++            for rel in inventory["transitional"][origin]:
++                if rel in (PHASE, POLICY) or side == origin:
++                    continue
++                source, target = packages[origin] / rel, package / rel
++                target.parent.mkdir(parents=True, exist_ok=True)
++                data = source.read_bytes().replace(build_plugins.note(origin).encode(), build_plugins.note(side).encode())
++                target.write_bytes(data.replace(f"{origin}:phase-".encode(), f"{side}:phase-".encode()))
++                shutil.copymode(source, target)
++            canonical = package / "skills" / name / "SKILL.md"
++            canonical.parent.mkdir()
++            text = protocols[origin].replace(build_plugins.note(origin), build_plugins.note(side), 1)
++            canonical.write_text(text.replace("name: process-phase\n", f"name: {name}\n", 1))
++        roadmap = package / POLICY.replace("process-phase", CANONICAL["dvtp"])
++        roadmap.parent.mkdir()
++        roadmap.write_text(policy)
++        (package / POLICY).parent.mkdir(exist_ok=True)
++        (package / POLICY).write_text(policy if side == "dvtp" else policy.replace("false", "true"))
++        controls = "disable-model-invocation: true\n" if side == "dvtp" else ""
++        (package / PHASE).write_text(
++            f"---\nname: process-phase\ndescription: Legacy phase entry.\n{controls}---\n"
++            f"{build_plugins.note(side)}\nUse {side}:{CANONICAL[side]} with the original arguments. "
++            f"For the other mode return {side}:{CANONICAL['dvtm' if side == 'dvtp' else 'dvtp']} without writing.\n")
++    paths = [{p.relative_to(package).as_posix() for p in package.rglob("*") if p.is_file()}
++             for package in packages.values()]
++    assert paths[0] == paths[1]
++    inventory.update(shared=sorted(paths[0] - {MANIFEST}), transitional={s: {} for s in SIDES})
++    (root / INVENTORY).write_text(json.dumps(inventory))
++
++
++@pytest.mark.parametrize("case, side", [
++    ("clean", None), ("paired", None), ("deletion", None), ("unavailable", None),
++    ("growth", "dvtp"), ("growth", "dvtm"), ("mode", "dvtp"), ("mode", "dvtm"),
++    ("digest", "dvtp"), ("digest", "dvtm"), ("migration", None),
++    ("lost-protocol", "dvtp"), ("lost-protocol", "dvtm"),
++    ("alias-grant", "dvtm"), ("implicit-roadmap", "dvtp"),
++])
++def test_parity_merge_base(tmp_path, case, side):
++    root, base = parity_history(tmp_path)
++    trusted = tmp_path / "trusted"
++    git(root, "worktree", "add", "-q", "--detach", str(trusted), base)
++    reason = None
++    if case == "paired":
++        paired_addition(root)
++    elif case == "deletion":
++        coordinated_deletion(root)
++        reason = READER
++    elif case == "unavailable":
++        reason = base = "missing-parity-base"
++    elif case == "growth":
++        (root / "plugins" / side / EXTRA).write_text("Unilateral addition\n")
++        reason = EXTRA
++    elif case == "mode":
++        reason = "bin/dvt-python"
++        (root / "plugins" / side / reason).chmod(0o644)
++    elif case == "digest":
++        # The proposed digest agrees with the rewritten protocol. The parent's does not.
++        reason = PHASE
++        path = root / "plugins" / side / PHASE
++        path.write_bytes(path.read_bytes() + b"\nChanged.\n")
++        inventory = json.loads((root / INVENTORY).read_text())
++        inventory["transitional"][side][PHASE] = hashlib.sha256(path.read_bytes()).hexdigest()
++        (root / INVENTORY).write_text(json.dumps(inventory))
++    elif case != "clean":
++        migrate_packages(root)
++        if case == "lost-protocol":
++            # Both packages agree and both names survive. Only the body is lost.
++            reason = CANONICAL[side]
++            for package in SIDES:
++                path = root / "plugins" / package / "skills" / reason / "SKILL.md"
++                path.write_text(path.read_text().split("\n---\n", 1)[0] + "\n---\n" + build_plugins.note(package))
++        elif case == "alias-grant":
++            reason = PHASE
++            path = root / "plugins" / side / PHASE
++            path.write_text(path.read_text().replace("description:", "allowed-tools: Bash\ndescription:", 1))
++        elif case == "implicit-roadmap":
++            reason = POLICY
++            path = root / "plugins" / side / POLICY
++            path.write_text(path.read_text().replace("false", "true"))
++    # A parent comparison may read the candidate as data only.
++    (root / BUILDER).write_text("raise SystemExit('candidate Python executed')\n")
++    commit(root, "Propose candidate")
++    before = output_state(root)
++    done = run(root, trusted / BUILDER, "--check", "--parity-base", base)
++    assert output_state(root) == before
++    assert done.returncode == (1 if reason else 0), done.stdout + done.stderr
++    assert "candidate Python executed" not in done.stderr and "Traceback" not in done.stderr
++    if reason:
++        assert reason in done.stderr, done.stderr
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 0084a008..6974c42e 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -1,5 +1,8 @@
+ """Tests for devtools/release_plugins.py. Each test runs the script in a copy of this
+ repository with its own git history, so no tag or push reaches the real one."""
++import csv
++import hashlib
++import json
+ import shutil
+ import subprocess
+ import sys
+@@ -9,6 +12,73 @@ import pytest
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ COPIED = ["devtools", "skills", "agents", "plugins", ".claude-plugin", "docs", "examples", ".github"]
++INVENTORY = "devtools/plugin_inventory.json"
++READER = "skills/components/references/reader-brief.md"
++SIDES = ("dvtp", "dvtm")
++EXTRA = "skills/components/references/paired.md"
++
++
++# Phase 1. The reviewed observations are independent of the builder's export maps.
++NOTES = ROOT / ".planning/milestones/plugin-feature-parity/notes"
++ORIGINAL = "34a215028cf9b008d1c143000f123f1d19031f8d"
++RELEASE = "166725738f8ccb14381760555aeb06475b8f4da9"
++BUILDER = "devtools/build_plugins.py"
++PHASE = "skills/process-phase/SKILL.md"
++MANIFEST = ".claude-plugin/plugin.json"
++
++
++def frozen_exports(revision):
++    answers = json.loads((NOTES / "phase-1-answers.json").read_text())
++    evidence = NOTES / "file-inventory.csv"
++    assert hashlib.sha256(evidence.read_bytes()).hexdigest() == answers["inputs_sha256"][evidence.name]
++    with evidence.open(newline="") as stream:
++        rows = [r for r in csv.DictReader(stream) if r["revision"] == ORIGINAL]
++    exports = {side: {r["path"]: (r[side + "_mode"], r[side + "_sha256"])
++                      for r in rows if r[side + "_mode"]} for side in SIDES}
++    if revision == RELEASE:
++        for side, replacements in answers["release_0.2.0_replacements_mode_sha256"].items():
++            exports[side].update({path: tuple(pair) for path, pair in replacements.items()})
++    return exports
++
++
++def frozen_inventory():
++    exports = frozen_exports(ORIGINAL)
++    shared = (exports["dvtp"].keys() & exports["dvtm"].keys()) - {PHASE, MANIFEST}
++    return {"version": 1, "shared": sorted(shared),
++            "transitional": {side: {p: digest for p, (_, digest) in paths.items()
++                                    if p not in shared and p != MANIFEST}
++                             for side, paths in exports.items()}}
++
++
++def install_checker(root):
++    # Keep the historical inputs and supply the reviewed contract for mutation
++    # cases even before the production file exists. Its presence is tested separately.
++    shutil.copy2(ROOT / BUILDER, root / BUILDER)
++    if (ROOT / INVENTORY).exists():
++        shutil.copy2(ROOT / INVENTORY, root / INVENTORY)
++    else:
++        (root / INVENTORY).write_text(json.dumps(frozen_inventory()))
++
++
++def output_state(root):
++    """Include the materialized toolchain inputs, modes and links as well as both packages."""
++    files = [root / "CONTRIBUTING.md"]
++    for name in COPIED:
++        files.extend((root / name).rglob("*"))
++    return {str(p.relative_to(root)): (p.lstat().st_mode, p.readlink() if p.is_symlink()
++                                      else hashlib.sha256(p.read_bytes()).digest())
++            for p in files if "__pycache__" not in p.parts and (p.is_symlink() or p.is_file())}
++
++
++def drop_export(root, path, *, amend_inventory):
++    """Leave an otherwise fresh candidate, as if the missing export were intentional."""
++    for prefix in ("", "plugins/dvtp", "plugins/dvtm"):
++        (root / prefix / path).unlink()
++    inventory = root / INVENTORY
++    if amend_inventory:
++        data = json.loads(inventory.read_text())
++        data["shared"].remove(path)
++        inventory.write_text(json.dumps(data))
+ 
+ 
+ def git(repo: Path, *args: str) -> str:
+@@ -50,6 +120,70 @@ def change_a_skill(repo: Path) -> None:
+                    capture_output=True)
+ 
+ 
++def paired_addition(root):
++    (root / EXTRA).write_text("One shared reference.\n")
++    inventory = root / INVENTORY
++    data = json.loads(inventory.read_text())
++    data["shared"].append(EXTRA)
++    inventory.write_text(json.dumps(data))
++    shutil.rmtree(root / "plugins")
++    for args in ((), ("--check",)):
++        done = subprocess.run([sys.executable, "devtools/build_plugins.py", *args],
++                              cwd=root, capture_output=True, text=True)
++        assert done.returncode == 0, done.stdout + done.stderr
++    for side in SIDES:
++        assert (root / "plugins" / side / EXTRA).read_bytes() == (root / EXTRA).read_bytes()
++
++
++@pytest.mark.parametrize("prior", [False, True], ids=["bootstrap", "prior-release"])
++@pytest.mark.parametrize("command, amended", [
++    ((), False), (("bump",), False), (("tag", "--dry-run"), False),
++    (("bump",), True), (("tag", "--dry-run"), True),
++], ids=["valid", "bump", "preview", "bump-amended", "preview-amended"])
++def test_parity_release_refusal(repo, prior, command, amended):
++    # F01. No remote. Give the previous release a paired export specific to that tag.
++    assert not git(repo, "remote")
++    install_checker(repo)
++    if prior:
++        paired_addition(repo)
++        commit(repo, "Add paired reference")
++        git(repo, "tag", "plugins-v0.1.0")
++
++    path = "skills/review-pr/SKILL.md"
++    source = repo / "skills/milestone/review-pr/SKILL.md"
++    source.write_text(source.read_text() + "\nPaired release change.\n")
++    refs = git(repo, "show-ref")
++    bump = release(repo, "bump")
++    assert bump.returncode == 0, bump.stderr
++    assert git(repo, "show-ref") == refs
++    assert (repo / "devtools/PLUGIN_VERSION").read_text().strip() == "0.1.1"
++    for plugin in SIDES:
++        package = repo / "plugins" / plugin
++        assert (package / path).read_text().endswith("Paired release change.\n")
++        assert json.loads((package / ".claude-plugin/plugin.json").read_text())["version"] == "0.1.1"
++    commit(repo, "Bump with a real change")
++
++    if not command:
++        before = output_state(repo), git(repo, "show-ref")
++        preview = release(repo, "tag", "--dry-run")
++        assert preview.returncode == 0 and "would tag plugins-v0.1.1" in preview.stdout, preview.stderr
++        assert (output_state(repo), git(repo, "show-ref")) == before
++        return
++
++    # F02. First lose B02, then independently lower the proposed minimum. A prior
++    # tag protects even the reference which was absent from the bootstrap tree.
++    lost = EXTRA if amended and prior else READER
++    drop_export(repo, lost, amend_inventory=amended)
++    commit(repo, "Drop " + lost)
++    assert git(repo, "branch", "--show-current") == "main"
++    assert not git(repo, "status", "--porcelain")
++    before = output_state(repo), git(repo, "show-ref")
++    refused = release(repo, *command)
++    after = output_state(repo), git(repo, "show-ref")
++    assert (refused.returncode, before == after) == (2, True), refused.stdout + refused.stderr
++    assert lost in refused.stderr and "stale" not in refused.stderr
++
++
+ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     assert release(repo, "status").returncode == 1
+     preview = release(repo, "tag", "--dry-run")
+@@ -117,7 +251,6 @@ def test_nothing_to_release_without_a_plugin_change(repo):
+ 
+ 
+ def test_toolchain_pin_regenerates_source_and_both_plugin_copies(repo):
+-    import json
+     declaration = repo / "devtools/toolchain.json"
+     before = json.loads(declaration.read_text())
+     previous = before["gnd-revision"]
