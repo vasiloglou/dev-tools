@@ -682,6 +682,12 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>dvtp</code> or <code>dvtm</code>. With one provider, its verified
     root suffices. Setup saves each selection in the routing configuration
     and hook receipt. A disabled or conflicting selection stops setup.</p>
+  <p>Setup reads project flags only. If both providers are enabled across
+    settings scopes, specify the provider explicitly. A missing flag keeps
+    the saved binding and guard active. An explicit disable stops that
+    provider's callbacks. Older plugin routes without a provider belong to
+    <code>dvtp</code> for phase and <code>dvtm</code> for milestone. When
+    both are enabled, bind the original provider first.</p>
   <p>Apply the same arguments with <code>apply</code>. The setup keeps existing
     repository guidance and adds a managed section to <code>AGENTS.md</code>.
     Claude Code reads it through <code>CLAUDE.md</code>. For a synced route
@@ -690,6 +696,12 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>.claude/skills/</code> for Claude Code. Routing setup owns its delimited
     block, the import it adds and <code>.devtools/workflow-routing.json</code>.
     The adopting repository owns the remaining instructions and project policy.</p>
+  <p>For guard changes and upgrades, select every active delivery explicitly.
+    To disable or replace a route, use that client's current setup script
+    while it is still installed. Supply the other client's plugin root if it
+    has one. Retire different installations one at a time. To switch providers,
+    disable the old route before applying from the new provider. Retry an
+    interrupted apply from the original installation with the same options.</p>
   <p>Setup registers one <code>UserPromptSubmit</code> handler per enabled
     harness in <code>.codex/hooks.json</code> or <code>.claude/settings.json</code>.
     Keep the hook settings with the companion and ownership receipt under
@@ -720,11 +732,11 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
   <p>For noninteractive Claude Code (<code>claude -p</code>), use
     <code>--allowedTools</code> before <code>--</code> and the prompt. For a synced
     phase 1 inspection, grant <code>Skill(route-roadmap-phase)</code> and
-    <code>Bash(.devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py inspect --project . --harness claude --phase 1)</code>
+    <code>Bash(".devtools/bin/dvt-python" ".claude/skills/workflow-routing/scripts/setup.py" inspect --project . --harness claude --phase 1)</code>
     as individually quoted arguments. Match the actual project and phase.
     For plugin delivery use <code>Skill(dvtp:route-roadmap-phase)</code> or
     <code>Skill(dvtm:route-roadmap-phase)</code> with that installation's
-    absolute launcher and script paths. Inspection returns the selected
+    absolute launcher and script paths in double quotes. Inspection returns the selected
     provider's <code>process-roadmap-phase</code> entry. The owner still
     invokes the execution skill explicitly.</p>
   <p>In a fresh clone, deliver the selected artifacts before checking routing.

@@ -1424,41 +1424,47 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Conflict` | class(ValueError) | 55 | A selected route needs adopter action. |
-| `InvalidInput` | class(ValueError) | 59 | An unsafe path or invalid settings document was supplied. |
-| `Route` | class(NamedTuple) | 63 | (no docstring) |
-| `repository(path)` | function | 71 | (no docstring) |
-| `inside(root, path)` | function | 84 | (no docstring) |
-| `routing_hooks()` | function | 92 | (no docstring) |
-| `read_object(path)` | function | 99 | (no docstring) |
-| `read_config(root)` | function | 107 | (no docstring) |
-| `validate_config(value)` | function | 114 | (no docstring) |
-| `provider_settings(root, harness)` | function | 130 | Read project enablement only. A downloaded copy says nothing about enablement. |
-| `gsd_archive(directory)` | function | 168 | Recognize only GSD's versioned snapshots and archived phase folders. |
-| `saved_route(root, *, editing)` | function | 189 | Only a retry may see an in-flight transition. The writer verifies the exact target. |
-| `selected_provider(root, client, bound, provider)` | function | 212 | (no docstring) |
-| `project_route(root, *, harness, provider)` | function | 229 | Return the saved or historical workflow and the selected providers, before defaults. |
-| `project_workflow(root, config)` | function | 249 | Honor the native sync sources and saved workflow before looking for unbound history. |
-| `verified_provider(document)` | function | 302 | Check the installation identity independently of the project's workflow. |
-| `resolve_workflow(root, *, plugin, harness, requested)` | function | 313 | Resolve an invocation without installing, converting or writing anything. |
-| `chosen_config(root, args)` | function | 337 | (no docstring) |
-| `plugin_install(root, harness, workflow, requested, *, bound, diagnostics)` | function | 373 | (no docstring) |
-| `check_launcher(root, relative, harness)` | function | 421 | (no docstring) |
-| `check_plugin_skill(path, provider, harness)` | function | 429 | A renamed manifest cannot turn another installation's entries into this provider's. |
-| `sync_install(root, harness, workflow)` | function | 450 | (no docstring) |
-| `route_files(workflow, harness, *, plugin)` | function | 485 | (no docstring) |
-| `route_origin(workflow, path)` | function | 513 | (no docstring) |
-| `read_runtime_settings(root, script)` | function | 518 | (no docstring) |
-| `runtime_settings(root, skill_root, artifact, workflow)` | function | 534 | (no docstring) |
-| `active_routes(root, config, args)` | function | 566 | (no docstring) |
-| `check_invoking_plugin(root, config, routes, entry)` | function | 622 | (no docstring) |
-| `original(path)` | function | 643 | (no docstring) |
-| `instruction_lines(content, *, imports)` | function | 652 | Yield original offsets, lines and block starts outside Markdown code. |
-| `section_offsets(agents)` | function | 758 | (no docstring) |
-| `claude_imports(content)` | function | 773 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude)` | function | 834 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 895 | (no docstring) |
-| `configure(root, args)` | function | 913 | (no docstring) |
-| `inspect_route(root, args)` | function | 974 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 994 | (no docstring) |
-| `main(argv)` | function | 1009 | (no docstring) |
+| `Conflict` | class(ValueError) | 60 | A selected route needs adopter action. |
+| `InvalidInput` | class(ValueError) | 64 | An unsafe path or invalid settings document was supplied. |
+| `Route` | class(NamedTuple) | 68 | (no docstring) |
+| `repository(path)` | function | 76 | (no docstring) |
+| `inside(root, path)` | function | 89 | (no docstring) |
+| `routing_hooks()` | function | 97 | (no docstring) |
+| `read_object(path)` | function | 104 | (no docstring) |
+| `read_config(root)` | function | 112 | (no docstring) |
+| `validate_config(value)` | function | 119 | (no docstring) |
+| `provider_settings(root, harness)` | function | 135 | Read project enablement only. A downloaded copy says nothing about enablement. |
+| `gsd_archive(directory)` | function | 173 | Recognize only GSD's versioned snapshots and archived phase folders. |
+| `saved_route(root, *, editing)` | function | 194 | Return the effective config and the state authorized to change it during a retry. |
+| `plugin_owner(config, client)` | function | 221 | Before per-client bindings, only the workflow's original provider could install a route. |
+| `selected_provider(root, client, bound, provider, *, legacy)` | function | 228 | (no docstring) |
+| `project_route(root, *, harness, provider)` | function | 244 | Return the saved or historical workflow and the selected providers, before defaults. |
+| `project_workflow(root, config)` | function | 265 | Honor the native sync sources and saved workflow before looking for unbound history. |
+| `verified_provider(document)` | function | 318 | Check the installation identity independently of the project's workflow. |
+| `resolve_workflow(root, *, plugin, harness, requested)` | function | 329 | Resolve an invocation without installing, converting or writing anything. |
+| `chosen_config(root, args, previous)` | function | 353 | (no docstring) |
+| `plugin_install(root, harness, workflow, requested, *, bound, legacy, diagnostics)` | function | 389 | (no docstring) |
+| `check_launcher(root, relative, harness)` | function | 437 | (no docstring) |
+| `header_scalar(value)` | function | 445 | Use the builder's one-line scalar grammar, including comments outside quotes. |
+| `routing_fields(header)` | function | 459 | Read the builder's closed subset for routed entries. None allows list grants. |
+| `valid_invocation(fields, name, provider)` | function | 492 | (no docstring) |
+| `check_plugin_skill(path, provider, harness)` | function | 505 | A renamed manifest cannot turn another installation's entries into this provider's. |
+| `sync_install(root, harness, workflow)` | function | 527 | (no docstring) |
+| `route_files(workflow, harness, *, plugin)` | function | 562 | (no docstring) |
+| `route_origin(workflow, path)` | function | 590 | (no docstring) |
+| `read_runtime_settings(root, script)` | function | 595 | (no docstring) |
+| `runtime_settings(root, skill_root, artifact, workflow)` | function | 611 | (no docstring) |
+| `plugin_route(root, config, previous, harness, requested, action)` | function | 643 | Validate the selected provider before saving a binding supported by its companion. |
+| `active_routes(root, config, args, previous)` | function | 662 | (no docstring) |
+| `check_retirement(root, previous, client, entry)` | function | 710 | A disappearing route has no target locator. Verify its old delivery through the caller. |
+| `check_invoking_plugin(root, previous, config, routes, args, changed, hooks)` | function | 726 | (no docstring) |
+| `original(path)` | function | 753 | (no docstring) |
+| `instruction_lines(content, *, imports)` | function | 762 | Yield original offsets, lines and block starts outside Markdown code. |
+| `section_offsets(agents)` | function | 868 | (no docstring) |
+| `claude_imports(content)` | function | 883 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude)` | function | 944 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 1005 | (no docstring) |
+| `configure(root, args)` | function | 1023 | (no docstring) |
+| `inspect_route(root, args)` | function | 1087 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 1107 | (no docstring) |
+| `main(argv)` | function | 1122 | (no docstring) |

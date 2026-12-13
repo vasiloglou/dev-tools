@@ -24,6 +24,13 @@ enabled for one client, bind that client with `--codex-provider dvtm` or
 `--claude-provider dvtp`, substituting the selected name. Use one provider
 per plugin client. A cached copy alone establishes no choice.
 
+Setup reads project enablement only. If both providers are enabled across
+settings scopes, name the selected one. A missing project flag leaves a saved
+binding in force. An explicit disable blocks that provider. Older plugin
+routes without a binding belong to `dvtp` for phase and `dvtm` for milestone.
+If both names are enabled for an older route, bind its original provider
+before continuing.
+
 Apply the same arguments with `apply` when the owner requests setup. Setup
 saves the provider names with the workflow and hook receipt. Run
 `doctor --project .` with the same plugin roots to check existing wiring.
@@ -35,6 +42,14 @@ installs its portable companion and ownership receipt under
 hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
+
+For a guard change or companion upgrade, select every active client again
+and supply its plugin root where applicable. To disable or replace a route,
+run preview and apply from **that client's current installation** while
+it is still available. Keep the other client's root on the command line.
+Retire different installations one at a time. For a provider change, disable
+the old route first, then select the new installation and provider. If
+interrupted, retry from the original installation with the same options.
 
 The managed instructions tell both harnesses to read the installed owning
 skill first, then read each authoritative file in its own tool call. A direct

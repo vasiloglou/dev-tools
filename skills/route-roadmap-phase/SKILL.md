@@ -1,7 +1,7 @@
 ---
 name: route-roadmap-phase
 description: Read-only dev-tools roadmap intake for an explicit natural-language request to start, resume or advance a numbered roadmap phase in a repository that opted into routing. Use the repository's selected delivery. For routine edits, use the project's ordinary lane.
-allowed-tools: Read Grep Glob Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/workflow-routing/scripts/setup.py inspect --project * --harness claude --phase *)
+allowed-tools: Read Grep Glob Bash(".devtools/bin/dvt-python" "{{devtools:skill_root}}/workflow-routing/scripts/setup.py" inspect --project * --harness claude --phase *)
 ---
 
 Read the project's workflow routing instructions. Run the read-only entry using the delivered dev-tools Python launcher:

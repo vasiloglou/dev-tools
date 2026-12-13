@@ -270,6 +270,13 @@ for that client. With a single provider, the verified root identifies it.
 Setup saves the names under `providers` in the project configuration and
 hook receipt. A conflicting root stops setup before writes.
 
+Project plugin flags can be partial. Enabling another plugin leaves the
+saved route and guard in force. Explicitly disabling the bound plugin stops
+its callbacks. Setup reads only project flags, so supply the provider yourself
+when multiple installations are enabled across settings scopes. Older plugin
+routes without a saved provider belong to `dvtp` for phase and `dvtm` for
+milestone. With both enabled, bind that original provider first.
+
 Apply the same arguments with `apply`. Setup owns the delimited routing block,
 the Claude import when it adds one, and `.devtools/workflow-routing.json`.
 It registers one managed `UserPromptSubmit` handler in each enabled harness's
@@ -299,13 +306,28 @@ After a delivery upgrade, preview and reapply. Migrate obsolete `dvt-phase` or
 `dvt-milestone` selections to `dvtp` or `dvtm` before applying routing.
 For noninteractive Claude Code (`claude -p`), grant the selected intake and its
 read-only inspection command. For example, for phase 1 in a synced checkout,
-pass `--allowedTools 'Skill(route-roadmap-phase)' 'Bash(.devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py inspect --project . --harness claude --phase 1)'`
+pass `--allowedTools 'Skill(route-roadmap-phase)' 'Bash(".devtools/bin/dvt-python" ".claude/skills/workflow-routing/scripts/setup.py" inspect --project . --harness claude --phase 1)'`
 before `--` and the prompt. Match the project and phase arguments that the
 command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` or
 `Skill(dvtm:route-roadmap-phase)` with the selected plugin's absolute launcher
-and script paths. Inspection returns the selected provider's
+and script paths, keeping the double quotes around each path. Inspection returns the selected provider's
 `process-roadmap-phase` command. The owner must invoke it explicitly.
 
+To disable or replace a route, run its current setup script before removing
+its delivery. Retire one installation at a time. For example, to disable
+Codex while keeping a different Claude Code provider, set `C` and `P` to
+the current Codex and Claude Code plugin roots respectively.
+
+```bash
+"$C/bin/dvt-python" "$C/skills/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex disabled --claude plugin --claude-plugin-root "$P"
+```
+
+Repeat with `apply` after checking the preview. For sync, run the retiring
+client's synced script. To switch providers, disable the old route first,
+then preview and apply from the new provider with its explicit binding.
+If interrupted, retry from the original installation with the same arguments.
+
+For guard changes and upgrades, select each active delivery explicitly.
 For mixed delivery, upgrade the plugin and sync the tracked copies first. Preview
 with both harness selections, reapply from the selected installed launcher,
 and run doctor with the current plugin roots. In a fresh session, ask to

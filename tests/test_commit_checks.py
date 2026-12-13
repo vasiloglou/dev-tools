@@ -535,7 +535,8 @@ def test_paired_custom_override(repo, side):
     runpy.run_path(str(plugin / "skills/commit-checks/scripts/install.py"))["deliver"](unit, "plugin")
     checks = runpy.run_path(str(unit / "scripts/check.py"))
     put(repo, ".devtools/workflow-routing.json", {
-        "version": 1, "workflow": "milestone", "delivery": {"claude": "plugin", "codex": "disabled"}})
+        "version": 1, "workflow": "milestone", "delivery": {"claude": "plugin", "codex": "disabled"},
+        "providers": {"claude": side}})
     put(repo, ".devtools/phase_tool.settings.json", {
         "planning_dir": "plan", "phase_branch_check": True, "paid_entry_points": {"unused": {}}})
     put(repo, "plan/DECISIONS.md", "| DEC-007 | owner accepted |\n")
@@ -554,6 +555,11 @@ def test_paired_custom_override(repo, side):
     put(repo, "plan/STATE.md", "Existing state\n")
     with pytest.raises(ValueError, match="existing decision id in plan/DECISIONS.md"):
         checks["check_view"](*args)
+    if side == "dvtp":
+        put(repo, ".devtools/workflow-routing.json", {
+            "version": 1, "workflow": "milestone", "delivery": {"claude": "plugin", "codex": "disabled"}})
+        with pytest.raises(ValueError, match="wrong provider dvtp; use dvtm"):
+            checks["locations"](repo)
 
 
 def test_paired_mode_bound_bundle_beats_old_label(repo):

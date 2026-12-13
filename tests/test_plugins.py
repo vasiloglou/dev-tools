@@ -1144,6 +1144,7 @@ def test_paired_catalog_missing_resource(monkeypatch, side):
 
 def test_paired_mode_legacy_receipt_and_planning_root(installed):
     plugin, root = installed("dvtp")
+    owner, _ = installed("dvtm")
     resolve = runpy.run_path(str(ROOT / "skills/workflow-routing/scripts/setup.py"))["resolve_workflow"]
     settings = root / ".devtools"
     (settings / "phase_tool.settings.json").write_text('{"planning_dir":"plan"}')
@@ -1158,7 +1159,9 @@ def test_paired_mode_legacy_receipt_and_planning_root(installed):
     config = dict(version=1, workflow="milestone", delivery=delivery)
     receipt.write_text(json.dumps(dict(version=1, current=dict(
         config=config, handlers={}, planning_dir="plan", sha256="0" * 64))))
-    assert resolve(root, plugin=plugin, harness="codex") == "milestone"
+    with pytest.raises(ValueError, match="wrong provider dvtp; use the selected provider dvtm"):
+        resolve(root, plugin=plugin, harness="codex")
+    assert resolve(root, plugin=owner, harness="codex") == "milestone"
     assert resolve(root, plugin=None, harness="claude") == "milestone"
     with pytest.raises(ValueError, match="sync"):
         resolve(root, plugin=plugin, harness="claude")
@@ -1182,6 +1185,14 @@ def test_paired_mode_per_client(installed):
     flags = root / ".claude/settings.json"
     flags.parent.mkdir()
     flags.write_text('{"enabledPlugins":{"dvtm@dvt":true}}')
+    # A pre-binding phase route still belongs to dvtp. A project flag cannot move it.
+    assert resolve(root, plugin=p, harness="claude") == "phase"
+    with pytest.raises(ValueError, match="wrong provider dvtm; use the selected provider dvtp"):
+        resolve(root, plugin=m, harness="claude")
+    # Fresh selection still uses the sole enabled plugin and the project's history.
+    route.unlink()
+    (root / ".planning").mkdir()
+    (root / ".planning/STATE.md").write_text("phase 1")
     assert resolve(root, plugin=m, harness="claude") == "phase"
     with pytest.raises(ValueError, match="wrong provider"):
         resolve(root, plugin=p, harness="claude")

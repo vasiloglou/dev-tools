@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from test_workflow_routing_setup import (
-    ENTRY, check_exit, install, project, setup, snapshot, write,
+    ENTRY, PLUGIN_ENTRY, check_exit, install, project, setup, snapshot, write,
 )
 
 HOOK = ".devtools/workflow-routing/prompt.py"
@@ -146,22 +146,24 @@ def test_b2_preserves_existing_and_disabled_handlers(project, install):
         assert current["extra"] == initial["extra"]
         command(project, harness)
     codex = (project / FILES["codex"]).read_bytes()
-    check_exit(setup(project, "apply", *args, "--claude", "disabled"), 0)
+    synced = project / ".claude/skills/workflow-routing/scripts/setup.py"
+    check_exit(setup(project, "apply", *args, "--claude", "disabled", entry=synced), 0)
     assert json.loads((project / FILES["claude"]).read_bytes()) == initial
     assert (project / FILES["codex"]).read_bytes() == codex
 
 
 def test_b2_disabling_last_harness_removes_its_owned_entry(project, install):
-    args, _ = install("phase", "plugin", "disabled")
+    args, roots = install("phase", "plugin", "disabled")
+    entry = Path(roots[1]) / PLUGIN_ENTRY
     initial = {"hooks": {"Stop": [{"hooks": [OTHER]}]}}
     path = write(project, FILES["codex"], json.dumps(initial))
     check_exit(setup(project, "apply", *args), 0)
     disable = ("--workflow", "phase", "--codex", "disabled")
-    check_exit(setup(project, "apply", *disable), 0)
+    check_exit(setup(project, "apply", *disable, entry=entry), 0)
     assert json.loads(path.read_bytes()) == initial
     assert callback(project) == ""
     before = snapshot(project)
-    check_exit(setup(project, "apply", *disable), 0)
+    check_exit(setup(project, "apply", *disable, entry=entry), 0)
     check_exit(setup(project, "doctor"), 0)
     assert snapshot(project) == before
 
@@ -192,7 +194,7 @@ def test_b3_receipt_bound_upgrade_preserves_lookalike(project, install, tmp_path
 
 
 def test_b3_interrupted_handler_write_reconverges(project, install):
-    args, _ = install("phase", "plugin", "plugin")
+    args, roots = install("phase", "plugin", "plugin")
     interrupt = """
 import os, runpy, sys
 from pathlib import Path
@@ -205,7 +207,7 @@ os.replace = fail
 sys.argv = sys.argv[1:]
 runpy.run_path(sys.argv[0], run_name="__main__")
 """
-    attempt = subprocess.run([sys.executable, "-c", interrupt, str(ENTRY), "apply", "--project",
+    attempt = subprocess.run([sys.executable, "-c", interrupt, str(Path(roots[1]) / PLUGIN_ENTRY), "apply", "--project",
                               str(project), *args], cwd=project, text=True, capture_output=True)
     assert attempt.returncode == 2 and "fixture interruption" in attempt.stderr
     check_exit(setup(project, "apply", *args), 0)
@@ -235,7 +237,7 @@ def test_b4_relocatable_command_and_actionable_doctor(project, install, tmp_path
     check_exit(result, 1)
     assert HOOK in result.stderr and "apply" in result.stderr
     shutil.rmtree(roots[1])
-    result = setup(moved, "doctor", *roots)
+    result = setup(moved, "doctor", *roots, entry=Path(roots[3]) / PLUGIN_ENTRY)
     assert result.returncode != 0 and "plugin" in result.stderr
 
 
@@ -392,7 +394,7 @@ def test_pr135_branch_comments(project, metadata, active):
 @pytest.mark.parametrize("harness", FILES)
 @pytest.mark.parametrize("provider", ("dvtp", "dvtm"))
 def test_paired_callback(project, tmp_path, harness, provider):
-    from test_workflow_routing_setup import SETTINGS, PLUGIN_ENTRY, client_settings, paired_plugin, installed_setup
+    from test_workflow_routing_setup import SETTINGS, client_settings, paired_plugin, installed_setup
 
     client_settings(project, harness, dvtp=True, dvtm=True)
     plugin = paired_plugin(tmp_path, provider)
@@ -433,15 +435,11 @@ def test_paired_callback(project, tmp_path, harness, provider):
 
 
 def test_paired_legacy_receipt(project, install):
-    from test_workflow_routing_setup import SETTINGS, client_settings
+    from test_workflow_routing_setup import client_settings, legacy_config
 
     args, roots = install("phase", "plugin", "disabled")
     check_exit(setup(project, "apply", *args), 0)
-    config, receipt = (json.loads((project / path).read_bytes()) for path in (SETTINGS, RECEIPT))
-    config.pop("providers", None)
-    receipt["current"]["config"] = config
-    write(project, SETTINGS, json.dumps(config, indent=2, sort_keys=True) + "\n")
-    write(project, RECEIPT, json.dumps(receipt))
+    legacy_config(project)
     client_settings(project, "codex", dvtp=True)
     assert facts(callback(project))["workflow"] == "phase"
     before = snapshot(project)
@@ -458,3 +456,45 @@ def test_paired_legacy_receipt(project, install):
     assert facts(callback(project))["workflow"] == "phase"
     check_exit(setup(project, "doctor", *roots), 0)
     assert len(groups(project, "codex")) == 1
+
+
+def partial_settings(project, harness, provider, *, disabled=False):
+    from test_workflow_routing_setup import client_settings
+
+    flags = {"dvtm" if provider == "dvtp" else "dvtp": True}
+    if disabled:
+        flags[provider] = False
+    if harness == "codex":
+        client_settings(project, harness, **flags)
+    else:
+        write(project, ".claude/settings.local.json",
+              json.dumps({"enabledPlugins": {f"{key}@dvt": value for key, value in flags.items()}}))
+
+
+@pytest.mark.parametrize("harness", FILES)
+@pytest.mark.parametrize("legacy", (False, True))
+def test_paired_partial_callback(project, tmp_path, harness, legacy):
+    from test_workflow_routing_setup import installed_setup, legacy_config, paired_plugin
+
+    selected = "dvtp" if legacy else "dvtm"
+    plugin = paired_plugin(tmp_path, selected)
+    roots = (f"--{harness}-plugin-root", plugin)
+    options = ("--workflow", "phase", f"--{harness}", "plugin", *roots)
+    check_exit(installed_setup(project, plugin, "apply", *options), 0)
+    if legacy:
+        legacy_config(project)
+    roadmap(project)
+    assert facts(callback(project, harness))["phase"] == "01"
+    partial_settings(project, harness, selected)
+    before = snapshot(tmp_path)
+    assert facts(callback(project, harness))["phase"] == "01"
+    check_exit(installed_setup(project, plugin, "resolve", "--harness", harness), 0)
+    check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
+    assert snapshot(tmp_path) == before
+    partial_settings(project, harness, selected, disabled=True)
+    before = snapshot(tmp_path)
+    assert callback(project, harness) == ""
+    result = installed_setup(project, plugin, "apply", *options)
+    check_exit(result, 1)
+    assert result.stderr.strip() == f"{harness}: provider {selected} is disabled"
+    assert snapshot(tmp_path) == before

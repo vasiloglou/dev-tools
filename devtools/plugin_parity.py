@@ -58,12 +58,17 @@ def preview(provider, workflow, harness, *, both=False) -> int:
             before = _snapshot(root)
             with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
                 code = runpy.run_path(str(SETUP))["main"](args)
-            assert _snapshot(root) == before, "preview changed the disposable tree"
+            if _snapshot(root) != before:
+                raise AssertionError("preview changed the disposable tree")
             if both:
-                assert code == 1 and "multiple enabled providers" in err.getvalue(), "expected unbound refusal"
+                expected = f"{harness}: multiple enabled providers; bind dvtp or dvtm with --{harness}-provider"
+                if code != 1 or err.getvalue().strip() != expected:
+                    raise AssertionError("expected unbound refusal")
             else:
-                assert code == 0, f"preview exited {code}"
+                if code != 0:
+                    raise AssertionError(f"preview exited {code}")
                 entry = f"`{provider}:{ENTRIES[workflow]}`"
-                assert any(line.startswith(f"+- {harness}:") and entry in line
-                           for line in out.getvalue().splitlines()), f"missing guidance for {entry}"
+                if not any(line.startswith(f"+- {harness}:") and entry in line
+                           for line in out.getvalue().splitlines()):
+                    raise AssertionError(f"missing guidance for {entry}")
             return code

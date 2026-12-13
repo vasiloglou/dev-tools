@@ -1,6 +1,7 @@
 """Owner-approved offline corpus for workflow routing setup."""
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -113,8 +114,18 @@ def install(tmp_path, project):
     return prepare
 
 
-def setup(project, action, *args):
-    return invoke(ENTRY, project, action, "--project", project, *args)
+def setup(project, action, *args, entry=None):
+    # Exercise the selected delivery. Opt-out and replacement tests specify the old entry.
+    if entry is None:
+        for harness, prefix in DESTINATIONS.items():
+            locator = f"--{harness}-plugin-root"
+            if locator in args:
+                entry = Path(args[args.index(locator) + 1]) / PLUGIN_ENTRY
+                break
+            if f"--{harness}" in args and args[args.index(f"--{harness}") + 1] == "sync":
+                entry = project / prefix / "workflow-routing/scripts/setup.py"
+                break
+    return invoke(entry or ENTRY, project, action, "--project", project, *args)
 
 
 @pytest.mark.parametrize("workflow", PLUGINS)
@@ -207,14 +218,14 @@ def test_a4_rejects_invalid_or_missing_inputs(project, install, tmp_path, bad_in
         args = ["--workflow", "phase", "--codex", "sync"]
         expected = ANSWERS["A4"]["missing"]
     before = snapshot(project)
-    check_exit(setup(project, "apply", *args), expected)
+    check_exit(setup(project, "apply", *args, entry=ENTRY), expected)
     assert snapshot(project) == before
     if bad_input == "link_escape":
         assert outside.read_text() == "untouched\n"
 
 
 def test_a5_reapply_after_partial_instruction_write(project, install):
-    args, _ = install("phase", "plugin", "disabled")
+    args, roots = install("phase", "plugin", "disabled")
     interrupt = """
 import os
 from pathlib import Path
@@ -233,7 +244,7 @@ sys.argv = sys.argv[1:]
 runpy.run_path(sys.argv[0], run_name="__main__")
 """
     interrupted = subprocess.run(
-        [sys.executable, "-c", interrupt, str(ENTRY), "apply", "--project", str(project), *args],
+        [sys.executable, "-c", interrupt, str(Path(roots[1]) / PLUGIN_ENTRY), "apply", "--project", str(project), *args],
         cwd=project, capture_output=True, text=True, check=False,
     )
     assert interrupted.returncode != 0
@@ -369,7 +380,8 @@ def test_g3_upgrade_without_setup_trace_controls(tmp_path, intake, execution, mu
 
 @pytest.mark.parametrize("changed", ["codex", "claude"])
 def test_a10_upgrade_one_route_preserves_the_other(project, install, changed):
-    args, _ = install("phase", "plugin", "plugin")
+    args, originals = install("phase", "plugin", "plugin")
+    entry = Path(originals[originals.index(f"--{changed}-plugin-root") + 1]) / PLUGIN_ENTRY
     check_exit(setup(project, "apply", *args), 0)
     agents = project / "AGENTS.md"
     current = agents.read_text()
@@ -380,7 +392,7 @@ def test_a10_upgrade_one_route_preserves_the_other(project, install, changed):
     codex, claude = ("sync", "plugin") if changed == "codex" else ("plugin", "sync")
     _, locators = install("phase", codex, claude)
     check_exit(
-        setup(project, "apply", "--workflow", "phase", f"--{changed}", "sync", *locators),
+        setup(project, "apply", "--workflow", "phase", f"--{changed}", "sync", *locators, entry=entry),
         ANSWERS["A10"]["compatible_upgrade"],
     )
     config = json.loads((project / SETTINGS).read_bytes())
@@ -619,12 +631,12 @@ def test_synced_gate_commands_use_delivered_directory(project, install, monkeypa
 
 
 def test_setup_honors_restrictive_umask_and_preserves_existing_mode(project, install):
-    args, _ = install("phase", "plugin", "disabled")
+    args, roots = install("phase", "plugin", "disabled")
     agents = project / "AGENTS.md"
     agents.write_text("# House rules\n")
     agents.chmod(0o640)
     result = subprocess.run(
-        [sys.executable, str(ENTRY), "apply", "--project", str(project), *args],
+        [sys.executable, str(Path(roots[1]) / PLUGIN_ENTRY), "apply", "--project", str(project), *args],
         cwd=project, capture_output=True, text=True, umask=0o077,
     )
     check_exit(result, 0)
@@ -697,10 +709,9 @@ def test_synced_rules_read_sibling_phase_facts(project, install, monkeypatch, pr
 
 
 def test_a5_detected_concurrent_edit_is_retained(project, install, monkeypatch):
-    import runpy
-    args, _ = install("phase", "plugin", "disabled")
+    args, roots = install("phase", "plugin", "disabled")
     monkeypatch.chdir(project)
-    main = runpy.run_path(str(ENTRY))["main"]
+    main = runpy.run_path(str(Path(roots[1]) / PLUGIN_ENTRY))["main"]
     original_write = main.__globals__["atomic_write"]
 
     def write_then_edit(path, content, mode):
@@ -750,12 +761,21 @@ def test_a9_intake_tool_list(project, install):
     install("phase", "disabled", "sync")
     for folder, launcher, skills in (
         (ROOT / "plugins/dvtp/skills", "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python", "${CLAUDE_PLUGIN_ROOT}/skills"),
+        (ROOT / "plugins/dvtm/skills", "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python", "${CLAUDE_PLUGIN_ROOT}/skills"),
         (project / ".claude/skills", ".devtools/bin/dvt-python", ".claude/skills"),
     ):
-        line, = [line for line in (folder / "route-roadmap-phase/SKILL.md").read_text().splitlines()
-                 if line.startswith("allowed-tools:")]
-        assert line == (f"allowed-tools: Read Grep Glob Bash({launcher} {skills}/workflow-routing/scripts/setup.py "
-                        "inspect --project * --harness claude --phase *)")
+        lines = (folder / "route-roadmap-phase/SKILL.md").read_text().splitlines()
+        command, = [line for line in lines if " inspect --project PATH" in line]
+        assert command == (f'"{launcher}" "{skills}/workflow-routing/scripts/setup.py" '
+                           "inspect --project PATH --harness HARNESS --phase PHASE")
+        inspection = command.replace("HARNESS", "claude")
+        line, = [line for line in lines if line.startswith("allowed-tools:")]
+        pattern = inspection.replace("PATH", "*").replace("PHASE", "*")
+        assert line == f"allowed-tools: Read Grep Glob Bash({pattern})"
+    # Use the exact synced command as a single argument in both noninteractive examples.
+    example = "Bash(" + inspection.replace("PATH", ".").replace("PHASE", "1") + ")"
+    assert f"'{example}'" in (ROOT / "README.md").read_text()
+    assert f"<code>{example}</code>" in (ROOT / "docs/adopt.html").read_text()
 
 
 def test_a6_grader_rejects_wrong_namespace(project):
@@ -998,6 +1018,7 @@ def test_mixed_process_skill_must_identify_delivered_rules(project, install, cod
 PHASE_ENTRIES = {"phase": "process-roadmap-phase", "milestone": "process-milestone-phase"}
 PLUGIN_ENTRY = "skills/workflow-routing/scripts/setup.py"
 HOOK_RECEIPT = ".devtools/workflow-routing/hooks.json"
+UNSELECTED = "the invoking setup script is not a selected installation; run setup from the active delivery"
 
 
 def paired_plugin(tmp_path, provider):
@@ -1021,6 +1042,174 @@ def installed_setup(project, plugin, action, *options, target=None):
          action, "--project", target or project, *options],
         cwd=project, text=True, capture_output=True, env={**env, "DVT_PYTHON": sys.executable},
     )
+
+
+def legacy_config(project):
+    """Represent the original workflow-only opt-in and its matching ownership receipt."""
+    config = json.loads((project / SETTINGS).read_bytes())
+    del config["providers"]
+    receipt = json.loads((project / HOOK_RECEIPT).read_bytes())
+    receipt["current"]["config"] = config
+    write(project, SETTINGS, json.dumps(config, indent=2, sort_keys=True) + "\n")
+    write(project, HOOK_RECEIPT, json.dumps(receipt))
+
+
+def split_install(project, tmp_path):
+    codex, claude = (paired_plugin(tmp_path, name) for name in ("dvtp", "dvtm"))
+    roots = ("--codex-plugin-root", codex, "--claude-plugin-root", claude)
+    check_exit(installed_setup(project, codex, "apply", "--workflow", "phase", "--codex", "plugin",
+                               "--claude", "plugin", *roots, "--write-guard"), 0)
+    receipt = json.loads((project / HOOK_RECEIPT).read_bytes())["current"]
+    assert receipt["config"]["providers"] == {"codex": "dvtp", "claude": "dvtm"}
+    assert set(receipt["guards"]) == set(receipt["handlers"]) == {"claude", "codex"}
+    return codex, claude, roots
+
+
+@pytest.mark.parametrize("client", DESTINATIONS)
+@pytest.mark.parametrize("both", (False, True))
+def test_paired_split_ownership(project, tmp_path, client, both):
+    codex, claude, _ = split_install(project, tmp_path)
+    owners = {"codex": (codex, "dvtp"), "claude": (claude, "dvtm")}
+    other = "claude" if client == "codex" else "codex"
+    plugin, provider = owners[client]
+    options = ["--workflow", "phase", f"--{other}", "disabled", f"--{client}"]
+    options += ["disabled"] if both else ["plugin", f"--{client}-plugin-root", plugin]
+    before = snapshot(tmp_path)
+    result = installed_setup(project, plugin, "apply", *options)
+    check_exit(result, 1)
+    assert result.stderr.strip() == f"{other}: wrong provider {provider}; use the selected provider {owners[other][1]}"
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("change", ("remove", "guard"))
+def test_paired_unselected_source(project, tmp_path, change):
+    _, _, roots = split_install(project, tmp_path)
+    options = ("--codex", "disabled", "--claude", "disabled") if change == "remove" else (
+        *roots, "--no-write-guard")
+    before = snapshot(tmp_path)
+    result = invoke(ENTRY, project, "apply", "--project", project, "--workflow", "phase", *options)
+    check_exit(result, 1)
+    assert result.stderr.strip() == UNSELECTED
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("interrupt", ("settings", "final receipt", "missing opt-in"))
+def test_paired_split_recovery(project, tmp_path, monkeypatch, interrupt):
+    codex, claude, roots = split_install(project, tmp_path)
+    # Retire each client from its own installation. Keep the other root selected.
+    options = ["--workflow", "phase", "--codex", "disabled", *map(str, roots[2:])]
+    if interrupt == "missing opt-in":
+        (project / SETTINGS).unlink()
+        options.extend(["--claude", "plugin", "--write-guard"])
+    monkeypatch.chdir(project)
+    main = runpy.run_path(str(codex / PLUGIN_ENTRY))["main"]
+    atomic_write = main.__globals__["atomic_write"]
+
+    def interrupt_write(path, content, mode):
+        if ((interrupt != "final receipt" and path == project / SETTINGS)
+                or (interrupt == "final receipt" and path == project / HOOK_RECEIPT
+                    and "previous" not in json.loads(content))):
+            raise OSError("interrupted retirement")
+        atomic_write(path, content, mode)
+
+    monkeypatch.setitem(main.__globals__, "atomic_write", interrupt_write)
+    assert main(["apply", "--project", ".", *options]) == 2
+    assert "previous" in json.loads((project / HOOK_RECEIPT).read_bytes())
+    before = snapshot(tmp_path)
+    wrong = installed_setup(project, claude, "apply", *options)
+    check_exit(wrong, 1)
+    assert wrong.stderr.strip() == "codex: wrong provider dvtm; use the selected provider dvtp"
+    assert snapshot(tmp_path) == before
+    check_exit(installed_setup(project, codex, "apply", *options), 0)
+    check_exit(installed_setup(project, claude, "doctor", *roots[2:]), 0)
+    record = json.loads((project / HOOK_RECEIPT).read_bytes())
+    assert "previous" not in record
+    assert set(record["current"]["guards"]) == set(record["current"]["handlers"]) == {"claude"}
+    assert not json.loads((project / ".codex/hooks.json").read_bytes())["hooks"]
+    check_exit(installed_setup(project, claude, "apply", "--workflow", "phase", "--claude", "disabled"), 0)
+    assert not json.loads((project / ".claude/settings.json").read_bytes())["hooks"]
+
+
+@pytest.mark.parametrize("caller", ("plugin", "sync", "copy"))
+def test_paired_sync_ownership(project, tmp_path, install, caller):
+    args, roots = install("phase", "plugin", "sync")
+    plugin = Path(roots[1])
+    synced = project / ".claude/skills/workflow-routing/scripts/setup.py"
+    check_exit(installed_setup(project, plugin, "apply", *args, "--write-guard"), 0)
+    options = ("--workflow", "phase", "--claude", "disabled", *roots)
+    before = snapshot(tmp_path)
+    if caller == "plugin":
+        result = installed_setup(project, plugin, "apply", *options)
+    elif caller == "sync":
+        result = invoke(synced, project, "apply", "--project", ".", "--workflow", "phase", "--codex", "disabled")
+    else:
+        copy = shutil.copytree(synced.parent, tmp_path / "other/scripts")
+        before = snapshot(tmp_path)
+        result = invoke(copy / "setup.py", project, "apply", "--project", ".", *options)
+    check_exit(result, 1)
+    assert result.stderr.strip() == UNSELECTED
+    assert snapshot(tmp_path) == before
+    check_exit(invoke(synced, project, "apply", "--project", ".", *options), 0)
+    check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
+    assert not json.loads((project / ".claude/settings.json").read_bytes())["hooks"]
+    assert set(json.loads((project / ".codex/hooks.json").read_bytes())["hooks"]) == {"UserPromptSubmit", "PreToolUse"}
+
+
+def test_paired_sync_replacement(project, tmp_path, install):
+    codex, claude, roots = split_install(project, tmp_path)
+    install("phase", "disabled", "sync")
+    options = ("--workflow", "phase", "--claude", "sync", *roots[:2])
+    before = snapshot(tmp_path)
+    result = installed_setup(project, codex, "apply", *options)
+    check_exit(result, 1)
+    assert result.stderr.strip() == "claude: wrong provider dvtp; use the selected provider dvtm"
+    assert snapshot(tmp_path) == before
+    check_exit(installed_setup(project, claude, "apply", *options), 0)
+    check_exit(installed_setup(project, codex, "doctor", *roots[:2]), 0)
+    assert json.loads((project / SETTINGS).read_bytes())["providers"] == {"codex": "dvtp"}
+
+
+@pytest.mark.parametrize("delivery", ("sync", "plugin"))
+def test_paired_retiring_installation(project, tmp_path, install, delivery):
+    args, roots = install("phase", delivery, "disabled")
+    skills = Path(roots[1]) / "skills" if roots else project / ".agents/skills"
+    entry = skills / "workflow-routing/scripts/setup.py"
+    check_exit(setup(project, "apply", *args, "--write-guard", entry=entry), 0)
+    (skills / "process-phase/scripts/phase_tool.py").unlink()
+    before = snapshot(tmp_path)
+    result = setup(project, "apply", "--workflow", "phase", "--codex", "disabled", entry=entry)
+    check_exit(result, 1)
+    assert "process-phase/scripts/phase_tool.py" in result.stderr
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize("explicit", (False, True))
+def test_paired_legacy_provider(project, tmp_path, workflow, explicit):
+    provider = PLUGINS[workflow]
+    other = "dvtm" if provider == "dvtp" else "dvtp"
+    selected, foreign = (paired_plugin(tmp_path, name) for name in (provider, other))
+    options = ("--workflow", workflow, "--claude", "plugin", "--claude-plugin-root")
+    check_exit(installed_setup(project, selected, "apply", *options, selected, "--write-guard"), 0)
+    legacy_config(project)
+    before = snapshot(tmp_path)
+    choice = ("--claude-provider", other) if explicit else ()
+    result = installed_setup(project, foreign, "apply", *options, foreign, *choice)
+    check_exit(result, 1)
+    expected = (f"claude: provider conflicts with the saved binding {provider}" if explicit else
+                f"claude: wrong provider {other}; use the selected provider {provider}")
+    assert result.stderr.strip() == expected
+    for action, args in (("doctor", ("--claude-plugin-root", foreign)), ("resolve", ("--harness", "claude")),
+                         ("apply", ("--workflow", workflow, "--claude", "disabled"))):
+        result = installed_setup(project, foreign, action, *args)
+        check_exit(result, 1)
+        assert result.stderr.strip() == f"claude: wrong provider {other}; use the selected provider {provider}"
+    assert snapshot(tmp_path) == before
+    check_exit(installed_setup(project, selected, "doctor", "--claude-plugin-root", selected), 0)
+    # An intentional provider change retires the original route first.
+    check_exit(installed_setup(project, selected, "apply", "--workflow", workflow, "--claude", "disabled"), 0)
+    check_exit(installed_setup(project, foreign, "apply", *options, foreign, "--claude-provider", other), 0)
+    assert json.loads((project / SETTINGS).read_bytes())["providers"] == {"claude": other}
 
 
 @pytest.mark.parametrize("harness", DESTINATIONS)
@@ -1083,7 +1272,8 @@ def test_paired_providers(tmp_path, project, harness, workflow, provider):
         for action in ("preview", "apply"):
             result = installed_setup(project, selected, action, *args)
             check_exit(result, 1)
-            assert "multiple enabled providers" in result.stderr
+            assert result.stderr.strip() == (
+                f"{harness}: multiple enabled providers; bind dvtp or dvtm with --{harness}-provider")
             assert snapshot(tmp_path) == before
         return
     check_exit(installed_setup(project, selected, "apply", *args, f"--{harness}-provider", provider), 0)
@@ -1091,11 +1281,15 @@ def test_paired_providers(tmp_path, project, harness, workflow, provider):
     before = snapshot(tmp_path)
     check_exit(installed_setup(project, selected, "doctor", locator, selected), 0)
     check_exit(installed_setup(project, selected, "apply", *args), 0)
-    for action, opts in (("resolve", ("--harness", harness)), ("doctor", (locator, other)),
-                         ("apply", (*args[:-1], other)), ("apply", args)):
+    foreign = "dvtp" if provider == "dvtm" else "dvtm"
+    mismatch = f"{harness}: wrong provider {foreign}; use the selected provider {provider}"
+    for action, opts, reason in (
+        ("resolve", ("--harness", harness), mismatch), ("doctor", (locator, other), mismatch),
+        ("apply", (*args[:-1], other), mismatch), ("apply", args, UNSELECTED),
+    ):
         result = installed_setup(project, other, action, *opts)
         check_exit(result, 1)
-        assert "provider" in result.stderr or "invoking plugin" in result.stderr
+        assert result.stderr.strip() == reason
         assert snapshot(tmp_path) == before
 
 
@@ -1118,7 +1312,9 @@ def test_paired_intake(project, tmp_path, provider, harness):
     assert state["skill"] in state["continuation"] and "explicitly" in state["continuation"]
     result = installed_setup(project, other, "inspect", *args)
     check_exit(result, 1)
-    assert "provider" in result.stderr and not result.stdout
+    foreign = "dvtp" if provider == "dvtm" else "dvtm"
+    assert result.stderr.strip() == f"{harness}: wrong provider {foreign}; use the selected provider {provider}"
+    assert not result.stdout
     assert snapshot(tmp_path) == before
     (project / ".devtools/phase_tool.settings.json").write_text('{"planning_dir":"other"}')
     before = snapshot(tmp_path)
@@ -1129,14 +1325,16 @@ def test_paired_intake(project, tmp_path, provider, harness):
 
 
 @pytest.mark.parametrize("problem,diagnostic,code", [
-    ("missing manifest", "manifest", 1), ("obsolete", "obsolete", 1), ("renamed", "provider", 1),
-    ("disabled", "disabled", 1), ("different", "provider", 1), ("workflow", "existing milestone", 1),
+    ("missing manifest", "cannot read the selected plugin manifest", 1),
+    ("obsolete", "incompatible or obsolete plugin", 1), ("renamed", "provider or skill identity mismatch", 1),
+    ("disabled", "provider dvtp is disabled", 1), ("different", "wrong provider dvtp", 1),
+    ("workflow", "existing milestone", 1),
     ("ambiguous", "ambiguous", 1), ("bad settings", "config.toml", 2),
-    ("invalid binding", "schema", 2), ("foreign root", "invoking plugin", 1),
+    ("invalid binding", "schema", 2), ("foreign root", UNSELECTED, 1),
     ("competing", "competing", 1), ("wrong policy", "invocation", 1),
     ("skills/workflow-routing/scripts/hook_setup.py", "hook_setup.py", 1),
     ("nonexecutable", "dvt-python", 1), ("wrong grant", "invocation", 1),
-    ("stale companion", "provider", 1),
+    ("stale companion", "update the companion for provider binding support", 1),
     ("bin/dvt-python", "dvt-python", 1),
     ("skills/process-roadmap-phase/SKILL.md", "process-roadmap-phase", 1),
     ("skills/process-roadmap-phase/agents/openai.yaml", "openai.yaml", 1),
@@ -1198,6 +1396,55 @@ def test_paired_refusal(tmp_path, project, problem, diagnostic, code):
         assert snapshot(tmp_path) == before
 
 
+@pytest.mark.parametrize("name,change", [
+    ("process-phase", "allowed-tools : Write"),
+    ("process-phase", '"allowed-tools": Write'),
+    ("process-phase", "'allowed-tools': Write"),
+    ("process-phase", "allowed-tools :\n  - Write"),
+    ("process-phase", "allowed-tools\t: Write"),
+    ("process-phase", "disable-model-invocation : false"),
+    ("process-phase", "  allowed-tools: Write"),
+    ("process-phase", "<<: {allowed-tools: Write}"),
+    ("process-milestone-phase", "allowed-tools : Write"),
+    ("process-roadmap-phase", "allowed-tools : Write"),
+    ("process-roadmap-phase", "replace grant"),
+    ("route-roadmap-phase", "replace grant"),
+])
+def test_paired_header_policy(project, tmp_path, name, change):
+    workflow = "milestone" if name == "process-milestone-phase" else "phase"
+    plugin = paired_plugin(tmp_path, "dvtp")
+    skill = plugin / "skills" / name / "SKILL.md"
+    header, body = skill.read_text().split("\n---\n", 1)
+    if change == "replace grant":
+        header, grant = header.split("\nallowed-tools: ")
+        assert grant.startswith("Read Grep Glob ")
+        header += "\nallowed-tools: Write"
+    else:
+        header += "\n" + change
+    skill.write_text(header + "\n---\n" + body)
+    before = snapshot(tmp_path)
+    for action in ("apply", "preview"):
+        done = installed_setup(project, plugin, action, "--workflow", workflow, "--codex", "plugin",
+                               "--codex-plugin-root", plugin)
+        check_exit(done, 1)
+        assert done.stderr.strip() == f"codex: incompatible invocation policy: {name}/SKILL.md"
+        assert snapshot(tmp_path) == before
+
+
+def test_paired_header_builder_subset(project, tmp_path):
+    plugin = paired_plugin(tmp_path, "dvtm")
+    path = plugin / "skills/process-roadmap-phase/SKILL.md"
+    header, body = path.read_text().split("\n---\n", 1)
+    revised = header.replace("allowed-tools:", "allowed-tools  :").replace(
+        "disable-model-invocation: true", "disable-model-invocation : true  # required")
+    revised = revised.replace("description: ", "description: >-\n  ")
+    reader = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["skill_fields"]
+    assert reader(revised.splitlines()[1:])["allowed-tools"] == reader(header.splitlines()[1:])["allowed-tools"]
+    path.write_text(revised + "\n---\n" + body)
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", "--codex", "plugin",
+                               "--codex-plugin-root", plugin), 0)
+
+
 @pytest.mark.parametrize("delivery", ("plugin", "sync"))
 def test_paired_refusal_foreign_project(project, tmp_path, install, delivery):
     args, roots = install("phase", delivery, "disabled")
@@ -1247,7 +1494,7 @@ def test_paired_opt_out(project, tmp_path):
     before = snapshot(tmp_path)
     result = installed_setup(project, other, "apply", *disable)
     check_exit(result, 1)
-    assert "provider" in result.stderr or "invoking plugin" in result.stderr
+    assert result.stderr.strip() == "codex: wrong provider dvtp; use the selected provider dvtm"
     assert snapshot(tmp_path) == before
     check_exit(installed_setup(project, plugin, "apply", *disable), 0)
     assert "providers" not in json.loads((project / SETTINGS).read_bytes())
@@ -1274,8 +1521,6 @@ def test_paired_missing_opt_in(project, tmp_path):
 ])
 @pytest.mark.parametrize("both,expected", [(False, 0), (True, 1)])
 def test_snapshot_preview(tmp_path, monkeypatch, provider, workflow, harness, both, expected):
-    import runpy
-
     # Only the authored scripts and selected package accompany the helper.
     root = tmp_path / "extracted snapshot"
     (root / "devtools").mkdir(parents=True)
@@ -1293,3 +1538,27 @@ def test_snapshot_preview(tmp_path, monkeypatch, provider, workflow, harness, bo
     assert os.environ["CLAUDE_PLUGIN_ROOT"] == str(root)
     assert os.environ["GIT_DIR"] == str(tmp_path / "outside")
     assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("fault,reason", [
+    ("write", "preview changed the disposable tree"), ("refusal", "expected unbound refusal"),
+    ("exit", "preview exited 1"), ("guidance", "missing guidance for"),
+])
+def test_snapshot_preview_optimized(fault, reason):
+    probe = """
+import runpy, sys
+from pathlib import Path
+from unittest.mock import patch
+preview = runpy.run_path(sys.argv[1])['preview']
+fault = sys.argv[2]
+def broken(args):
+    if fault == 'write':
+        Path('unexpected').touch()
+    return int(fault in ('exit', 'refusal'))
+with patch('runpy.run_path', return_value={'main': broken}):
+    preview('dvtm', 'phase', 'codex', both=fault == 'refusal')
+"""
+    result = subprocess.run([sys.executable, "-I", "-B", "-O", "-c", probe, ROOT / "devtools/plugin_parity.py", fault],
+                            capture_output=True, text=True)
+    check_exit(result, 1)
+    assert reason in result.stderr

@@ -221,14 +221,14 @@ def provider_active(root, harness, config):
             if type(value) is not bool:
                 return False
             selected[provider] = value
-    enabled = {name for name, value in selected.items() if value}
     bound = config.get("providers", {}).get(harness)
     if not bound:
-        # Older installations recorded only the workflow and one provider.
-        if len(enabled) > 1:
+        # Preserve the original owner, but keep ambiguous unbound installs inert.
+        if sum(selected.values()) > 1:
             return False
-        bound = next(iter(enabled), "dvtp" if config["workflow"] == "phase" else "dvtm")
-    return selected.get(bound) is not False and (not enabled or bound in enabled)
+        bound = "dvtp" if config["workflow"] == "phase" else "dvtm"
+    # Project flags are partial. A different enabled plugin cannot silence the owner.
+    return selected.get(bound) is not False
 
 
 def opt_in(root, harness, script, guard=False):
