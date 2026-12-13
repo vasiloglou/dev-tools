@@ -71,10 +71,16 @@ either installation can run a feature.
   and its independent regression cases in the same pull request. Keep the
   [baseline](.planning/milestones/plugin-feature-parity/notes/file-inventory.csv)
   intact. Never regenerate the expected results from the proposed packages.
-- Existing one-sided files and the two `process-phase` protocols are frozen by
-  digest. Retire these exceptions together when both plugins carry the complete
-  catalog, preserve both original protocols under their canonical names and keep
-  the old names as compatible entry points. No new exceptions are allowed.
+- Add skills to the shared `SKILLS` catalog in `devtools/build_plugins.py`.
+  Keep both transitional maps empty. The build copies canonical phase resources
+  to their original `skills/process-phase/` paths for existing commands. Edit
+  the source once. Keep the alias template in `skills/process-phase.md` outside
+  skill discovery. Only the installed namespace, package identity and legacy
+  invocation policy vary.
+- Exercise both installations with the same saved workflow. The shared readers
+  must select plan rules, commit checks, reach wiring and automatic pool use
+  from that workflow. An additional installed script cannot authorize execution.
+  Test a mixed history and a conflicting provider without changing project files.
 
 After fetching the target branch, run both checks from the repository root.
 The first checks the build. The second compares the installed files with the
@@ -93,13 +99,22 @@ compare with the latest release, or the verified initial inventory in a
 tagless repository. A build refusal exits 1. A release refusal exits 2 before
 changing the version or creating a tag.
 
-Commit the complete migration **before** editing the paired protocols. Keep
+Commit the complete migration **before** editing the paired protocols or any formerly one-sided file. Keep
 that commit reachable through the merge. The checker reads the first union
 from Git, verifies the original payloads and invocation controls against the
 split packages, then preserves every path and mode in that union. Squashing
 away the proof can cause later edits to be refused. Keep local caches
 untracked. The build rejects tracked exports under `__pycache__` or
 `.DS_Store`, even if Git normally ignores them.
+
+The split regression cases use the guarded tree at `bdece9da` and its verified
+comparator. Keep those cases separate from the current paired catalog tests.
+Run the focused migration checks with Python 3.11 or newer.
+
+```bash
+python -m pytest -q tests/test_plugins.py -k paired
+python -m pytest -q tests/test_release_plugins.py tests/test_ci_local.py -k parity
+```
 
 The inventory checks paths, modes, metadata and paired bytes. Two copies of
 an empty script can still agree. Demonstrate the behavior and a refusal in

@@ -820,6 +820,9 @@ def test_installed_resume_contract_precedes_planning_writes(project, install, tm
     process = (root / "process-milestone/SKILL.md").read_text()
     assert "Read the first unfinished phase's existing spec and its ruling evidence before dispatching" in process
     phase = (root / "process-phase/SKILL.md").read_text()
+    if delivery == "plugin":
+        assert "dvtm:process-milestone-phase" in phase and "owner gates" in phase
+        phase = (root / "process-milestone-phase/SKILL.md").read_text()
     assert phase.index("## Check the existing spec gate") < phase.index("## Step 1")
     assert "Preserve existing spec bytes while its owner gate is pending" in phase
     takeover = (root / "dev-takeover/SKILL.md").read_text()

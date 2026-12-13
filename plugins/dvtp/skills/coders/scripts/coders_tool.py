@@ -18,6 +18,7 @@ import math
 import os
 from pathlib import Path
 import re
+import runpy
 import signal
 import shutil
 import sqlite3
@@ -59,6 +60,10 @@ def git(root, *args):
 
 def load_settings(root):
     installed = len(HERE.parents) > 3 and (HERE.parents[3] / ".claude-plugin/plugin.json").is_file()
+    workflow = None
+    if installed:
+        resolver = HERE.parents[2] / "workflow-routing/scripts/setup.py"
+        workflow = runpy.run_path(str(resolver))["resolve_workflow"](root, plugin=HERE.parents[3])
     path = root / ".devtools/coders_tool.settings.json" if installed else HERE.with_suffix(".settings.json")
     values = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     if not isinstance(values, dict):
@@ -91,6 +96,10 @@ def load_settings(root):
         if not isinstance(value, str) or Path(value).is_absolute():
             raise ValueError(f"{key}: expected a project-relative path")
         settings[key] = root / value if value else HERE.parents[2] / relative
+        if workflow == "milestone" and not value and key in ("pool_script", "scope_script"):
+            # Explicit attribution can read the pool. Discovery and trials
+            # must not start using it just because the installation grew.
+            settings[key] = None
     phases = settings["phases_dir"]
     if not isinstance(phases, str) or not phases or Path(phases).is_absolute() or ".." in Path(phases).parts:
         raise ValueError("phases_dir must be project-relative")
@@ -178,7 +187,7 @@ def stamp(root, args, settings):
     tool, model, effort = args.tool, args.model, args.effort
     if args.from_pool:
         tool, _, account = args.from_pool.partition("/")
-        script = settings["pool_script"]
+        script = settings["pool_script"] or HERE.parents[2] / "process-phase/scripts/coder_pool.py"
         if not script.is_file():
             raise ValueError("pool_script is missing")
         entries = sibling_json(root, script, "show", "--json")["coders"]["pool"]
@@ -603,7 +612,7 @@ def version_roles(root, driver, settings):
     roles = []
     if driver:
         roles.append(dict(role="driver", tool=driver, model="", model_source="session"))
-    if settings["pool_script"].is_file():
+    if settings["pool_script"] and settings["pool_script"].is_file():
         try:
             pool = sibling_json(root, settings["pool_script"], "show", "--json")
             configured = [(r["tool"], r["model"]) for r in pool["configured_coders"]]
@@ -1083,7 +1092,7 @@ def trial(root, args, settings):
     task_id(args.task)
     if not args.primary:
         raise ValueError("--primary is required")
-    if not settings["pool_script"].is_file():
+    if not settings["pool_script"] or not settings["pool_script"].is_file():
         return dict(selected=[])
     policy = sibling_json(root, settings["pool_script"], "show", "--json").get("trials")
     if not policy:
@@ -1115,7 +1124,7 @@ def trial(root, args, settings):
         raise ValueError("use separate arguments for the model selector")
     if not args.allow or args.max_added is None or args.max_added < 0 or args.timeout <= 0:
         raise ValueError("supply --allow, a nonnegative --max-added and a positive --timeout")
-    if not args.base or not args.brief or not settings["scope_script"].is_file():
+    if not args.base or not args.brief or not settings["scope_script"] or not settings["scope_script"].is_file():
         raise ValueError("trial needs a base, a brief and the scope gate")
     base = git(root, "rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").decode().strip()
     brief = (root / args.brief).read_bytes()

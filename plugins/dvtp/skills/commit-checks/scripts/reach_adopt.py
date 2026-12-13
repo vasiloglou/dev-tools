@@ -10,7 +10,7 @@ import tempfile
 
 from install import delivery_sources
 from reach_upgrade import (INDEX, POLICY, RELEASE, WORKER, WORKFLOW, blob, git,
-                           inventory, local, locations, policy_for, read_config, root_report)
+                           inventory, local, locations, policy_for, project_route, read_config, root_report)
 
 PREFERENCE = ".devtools/reach-upgrade.json"
 
@@ -78,10 +78,17 @@ def select_policy(repo, base, head, choices):
     return cfg
 
 
-def release_plugin(mapped):
-    if (RELEASE/".claude-plugin/plugin.json").is_file():
+def release_plugin(project):
+    mode, providers = project_route(project)
+    manifest = RELEASE/".claude-plugin/plugin.json"
+    if manifest.is_file():
+        name = json.loads(manifest.read_bytes())["name"]
+        if providers and name not in providers:
+            raise ValueError(f"wrong upgrade provider {name}; use {', '.join(sorted(providers))}")
         return RELEASE
-    name = "dvtp" if "skills/phase/process-phase" in mapped else "dvtm"
+    if len(providers) > 1:
+        raise ValueError("run upgrade from the selected client's provider")
+    name = next(iter(providers), "dvtp" if mode == "phase" else "dvtm")
     plugin = RELEASE/"plugins"/name
     if not (plugin/".claude-plugin/plugin.json").is_file():
         raise ValueError("run upgrade from an installed plugin or trusted dev-tools checkout")
@@ -145,7 +152,7 @@ def prepare(project, shadow, base, head, choices, previous=None):
         raise ValueError("project declined reachability; explicitly reconsider first")
     cfg, mapped = read_config(shadow)
     policy = select_policy(shadow, base, head, choices)
-    plugin = release_plugin(mapped)
+    plugin = release_plugin(shadow)
     historic = json.loads((plugin/"skills/commit-checks/references/upgrade-prior.json").read_bytes())
     wanted = companions(project, mapped, cfg.get("declined", []), previous, plugin, historic)
     for dest, (src, old) in wanted.items():
@@ -167,7 +174,7 @@ def prepare(project, shadow, base, head, choices, previous=None):
                                           "extra_source_dirs":policy["source_dirs"][1:]}, indent=2)+"\n").encode())
     paths, _, settings = locations(shadow)
     writer = paths[INDEX]
-    if not writer.is_file() or writer.read_bytes() != (release_plugin(mapped)/INDEX).read_bytes():
+    if not writer.is_file() or writer.read_bytes() != (plugin/INDEX).read_bytes():
         raise ValueError(f"reconcile component index writer at {writer.relative_to(shadow)}")
     for directory in [settings[INDEX].get("package_dir", "src"), *settings[INDEX].get("extra_source_dirs", [])]:
         local(shadow, directory)
@@ -250,8 +257,7 @@ def verify_base_tools(repo, base, previous):
     from reach_gate import pinned_verifier
     if blob(repo, base, POLICY) is None:
         return
-    _, mapped = read_config(repo)
-    plugin = release_plugin(mapped)
+    plugin = release_plugin(repo)
     prior = json.loads((plugin/"skills/commit-checks/references/upgrade-prior.json").read_bytes())
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -282,11 +288,14 @@ def enable(project, target, choices, extra, previous=None):
     head = git(project, "rev-parse", "HEAD").decode().strip()
     base = merge_base(project, target, head)
     read_config(project)
+    release_plugin(project)
     scripts, _, settings = locations(project)
     adjacent = str(scripts[INDEX].relative_to(project).with_suffix(".settings.json"))
     catalog = str(Path(settings[INDEX].get("docs_dir", "docs/components"))/"COMPONENTS.md")
     controls = {".devtools.toml", ".devtools-receipt.json", POLICY, PREFERENCE, catalog,
-                ".devtools/components_index.settings.json", adjacent}
+                ".devtools/components_index.settings.json", adjacent, ".devtools/workflow-routing.json",
+                ".devtools/workflow-routing/hooks.json", ".devtools/phase_tool.settings.json",
+                ".claude/settings.json", ".codex/config.toml"}
     selected = sorted(set(extra) | {p for p in controls if local(project,p).is_file() or blob(project,head,p) is not None})
     staged_overlap(project, selected)
     with tempfile.TemporaryDirectory() as tmp:

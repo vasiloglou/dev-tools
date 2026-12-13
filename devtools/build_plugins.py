@@ -5,10 +5,9 @@
     python3 devtools/build_plugins.py --check  # exit 1 if they differ from what a build writes
     python3 devtools/build_plugins.py --check --parity-base REV  # compare the current directory to Git
 
-Each workflow is its own plugin, because both have a skill called process-phase:
-``dvtp`` (the phase workflow, its agents and the component index) and
-``dvtm`` (the milestone workflow and the component index). The marketplace at the
-root of this repository lists both; a project installs one.
+The two marketplace names share one catalog. Both process-phase protocols
+retain their original resources and have distinct canonical names. The legacy
+name selects a continuation under the installed plugin's invocation policy.
 
 A plugin is one copy shared by every project, so the build rewrites what in a synced copy
 points into the project. Script paths become ``${CLAUDE_PLUGIN_ROOT}/skills/...``, which
@@ -83,71 +82,32 @@ VALUES = {
 EXCLUDE = {"evals", "agents"}
 SKIP = {"__pycache__", ".DS_Store"}
 PROJECT_RULES = ".devtools/project.md"
-PLUGINS = {
-    "dvtp": {
-        "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ "
-                       "contract (process-phase, phase-tests), its helper agents, independent PR reviews "
-                       "(review-pr), the component index, GitHub issue handling (handle-issue), "
-                       "hand-offs between assistants and machines (dev-handoff, dev-takeover), "
-                       "and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
-        "keywords": ["workflow", "planning", "tdd", "phases", "components"],
-        "skills": {"process-phase": "skills/phase/process-phase",
-                   "phase-tests": "skills/phase/phase-tests",
-                   "route-roadmap-phase": "skills/route-roadmap-phase",
-                   "review-pr": "skills/milestone/review-pr",
-                   "review-panel": "skills/review-panel",
-                   "workflow-routing": "skills/workflow-routing",
-                   "components": "skills/components",
-                   "commit-checks": "skills/commit-checks",
-                   "coders": "skills/coders",
-                   "gnd-application": "skills/gnd-application",
-                   "handle-issue": "skills/handle-issue",
-                   "dev-handoff": "skills/dev-handoff",
-                   "dev-takeover": "skills/dev-takeover",
-                   "disk-cleanup": "skills/disk-cleanup"},
-        "files": {
-            "skills/process-phase/pytest/phase_selection.py": "skills/phase/pytest/phase_selection.py",
-            **{f"skills/process-phase/{path}": f"skills/milestone/process-phase/{path}" for path in (
-                "scripts/review_tool.py",
-                "references/review-tool.md",
-                "references/review-and-record.md",
-                "references/review-convergence.md",
-                "references/standing-rules.md",
-                "references/agent-delegation.md",
-                "references/milestone-record-format.md",
-            )},
-        },
-        "agents": "agents",
-        # A plugin's agents are named after the plugin.
-        "rewrites": [(r"`\.claude/agents/(phase-[\w-]+)\.md`", r"the `dvtp:\1` agent"),
-                     (r"`(phase-(?:implementer|researcher|test-writer|verifier|code-reviewer))`", r"`dvtp:\1`")],
-    },
-    "dvtm": {
-        "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase "
-                       "(start-milestone, process-milestone, process-phase), independent PR reviews "
-                       "(review-pr), the component index, GitHub issue handling (handle-issue), "
-                       "hand-offs between assistants and machines (dev-handoff, dev-takeover), "
-                       "and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
-        "keywords": ["workflow", "planning", "milestones", "review", "components"],
-        "skills": {"start-milestone": "skills/milestone/start-milestone",
-                   "process-milestone": "skills/milestone/process-milestone",
-                   "process-phase": "skills/milestone/process-phase",
-                   "review-pr": "skills/milestone/review-pr",
-                   "review-panel": "skills/review-panel",
-                   "workflow-routing": "skills/workflow-routing",
-                   "components": "skills/components",
-                   "commit-checks": "skills/commit-checks",
-                   "coders": "skills/coders",
-                   "gnd-application": "skills/gnd-application",
-                   "handle-issue": "skills/handle-issue",
-                   "dev-handoff": "skills/dev-handoff",
-                   "dev-takeover": "skills/dev-takeover",
-                   "disk-cleanup": "skills/disk-cleanup"},
-        "files": {},
-        "agents": None,
-        "rewrites": [],
-    },
+SKILLS = {
+    "process-phase": "skills/process-phase.md",
+    "process-roadmap-phase": "skills/phase/process-phase",
+    "process-milestone-phase": "skills/milestone/process-phase",
+    "phase-tests": "skills/phase/phase-tests",
+    "route-roadmap-phase": "skills/route-roadmap-phase",
+    "start-milestone": "skills/milestone/start-milestone",
+    "process-milestone": "skills/milestone/process-milestone",
+    "review-pr": "skills/milestone/review-pr",
+    **{name: f"skills/{name}" for name in (
+        "review-panel", "workflow-routing", "components", "commit-checks", "coders",
+        "gnd-application", "handle-issue", "dev-handoff", "dev-takeover", "disk-cleanup",
+    )},
 }
+PLUGINS = {
+    name: {
+        "description": f"Dev-tools for roadmap phases and milestones. Defaults to {default} in unbound projects. "
+                       "Includes test planning, helper agents, review, commit checks and the component index.",
+        "keywords": ["workflow", "planning", "tdd", "phases", "milestones", "review", "components"],
+    }
+    for name, default in (("dvtp", "roadmap phases"), ("dvtm", "milestones"))
+}
+AGENT_REWRITES = [
+    (r"`\.claude/agents/(phase-[\w-]+)\.md`", r"the `{plugin}:\1` agent"),
+    (r"`(phase-(?:implementer|researcher|test-writer|verifier|code-reviewer))`", r"`{plugin}:\1`"),
+]
 # (pattern, replacement), applied in order to every Markdown file. The phrases come first,
 # then the paths they contain.
 REWRITES = [
@@ -200,7 +160,8 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
         return VALUES[match.group(1)]
 
     text = TOKEN.sub(fill, text)
-    for pattern, replacement in REWRITES + PLUGINS[plugin]["rewrites"]:
+    for pattern, replacement in REWRITES + AGENT_REWRITES:
+        replacement = replacement.replace("{plugin}", plugin)
         text, count = re.subn(pattern, replacement, text)
         hits[pattern] = hits.get(pattern, 0) + count
     return text
@@ -241,9 +202,23 @@ def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, 
             raise SystemExit(f"{name}/{dest}: invalid destination or missing regular source")
         origins[OUT / name / dest] = source
         data = toolchain_files[source] if source in toolchain_files else source.read_bytes()
+        if dest == POLICY and name == "dvtm":
+            data = data.replace(b"allow_implicit_invocation: false", b"allow_implicit_invocation: true")
         if source.suffix == ".md" or source.name == "gates.json":
             text = rewrite(data.decode("utf-8"), name, str(source.relative_to(ROOT)), hits)
-            if skill and source.name == "SKILL.md":
+            if dest == PHASE:
+                roadmap = name == "dvtp"
+                controls = ""
+                if roadmap:
+                    protocol = (ROOT / SKILLS[CANONICAL["dvtp"]] / "SKILL.md").read_text(encoding="utf-8")
+                    hint, = re.findall(r"^argument-hint: .*", protocol, re.M)
+                    controls = f"{hint}\ndisable-model-invocation: true\n"
+                text = (text.replace("@plugin@", name).replace("@controls@", controls)
+                        .replace("@workflow@", "roadmap" if roadmap else "milestone")
+                        .replace("@mode@", "phase" if roadmap else "milestone"))
+            elif skill and Path(dest).parent.name in CANONICAL.values():
+                text = text.replace("name: process-phase\n", f"name: {Path(dest).parent.name}\n", 1)
+            if skill:
                 head = FRONTMATTER.match(text)
                 if not head:
                     raise SystemExit(f"{source}: no frontmatter")
@@ -253,14 +228,20 @@ def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, 
         MODES[OUT / name / dest] = source.stat().st_mode & 0o777
 
     add("bin/dvt-python", ROOT / "skills/commit-checks/hooks/dvt-python")
-    for skill, source in spec["skills"].items():
+    add("skills/process-phase/pytest/phase_selection.py", ROOT / "skills/phase/pytest/phase_selection.py")
+    for skill, source in SKILLS.items():
+        if skill == "process-phase":
+            add(PHASE, ROOT / source, skill=True)
+            continue
         for path, relative in shipped(ROOT / source):
-            add(f"skills/{skill}/{relative.as_posix()}", path, skill=relative.as_posix() == "SKILL.md")
-    for dest, source in spec["files"].items():
-        add(dest, ROOT / source)
-    if spec["agents"]:
-        for path in sorted((ROOT / spec["agents"]).glob("*.md")):
-            add(f"agents/{path.name}", path)
+            main = relative.as_posix() == "SKILL.md"
+            add(f"skills/{skill}/{relative.as_posix()}", path, skill=main)
+            if skill in CANONICAL.values() and not main:
+                # Keep the stable direct paths as well as the relative paths
+                # read from inside each unmodified canonical protocol.
+                add(f"skills/process-phase/{relative.as_posix()}", path)
+    for path in sorted((ROOT / "agents").glob("*.md")):
+        add(f"agents/{path.name}", path)
     files[MANIFEST] = (json.dumps(manifest(name, spec, release), indent=2) + "\n").encode("utf-8")
     return files
 
@@ -415,21 +396,20 @@ def source_errors(origins: dict[Path, Path], inv: Inventory) -> list[str]:
         errors.append(f"{path}: unclassified source")
     for dest, origin in origins.items():
         side, path = dest.relative_to(OUT).as_posix().split("/", 1)
-        spec = PLUGINS[side]
         if path == "bin/dvt-python":
             expected = "skills/commit-checks/hooks/dvt-python"
         elif path == "skills/process-phase/pytest/phase_selection.py":
             expected = "skills/phase/pytest/phase_selection.py"
-        elif inv.split and path.startswith("skills/process-phase/"):
-            # The shared review resources are owned by the milestone skill,
-            # even in the roadmap package. Each legacy entry owns its own body.
-            workflow = "phase" if side == "dvtp" and path in inv.transitional[side] else "milestone"
-            expected = path.replace("skills/", f"skills/{workflow}/", 1)
-        elif path in spec["files"]:
-            expected = spec["files"][path]
+        elif path == PHASE:
+            expected = SKILLS["process-phase"]
         elif path.startswith("skills/"):
             _, skill, suffix = path.split("/", 2)
-            expected = f"{spec['skills'][skill]}/{suffix}"
+            if skill == "process-phase":
+                # Legacy assets must come from the canonical source, including
+                # the milestone-owned review tool linked by the synced roadmap.
+                roadmap = ROOT / SKILLS[CANONICAL["dvtp"]] / suffix
+                skill = CANONICAL["dvtp"] if roadmap.is_file() and not roadmap.is_symlink() else CANONICAL["dvtm"]
+            expected = f"{SKILLS[skill]}/{suffix}"
         else:
             expected = path
         if origin != ROOT / expected or expected in REPOSITORY_ONLY:
@@ -683,8 +663,8 @@ def parity_errors(wanted: dict[Path, bytes], *, inventory: Path, origins: dict[P
             side, path = dest.relative_to(OUT).as_posix().split("/", 1)
             packages[side][path] = Export(data, MODES.get(dest, 0))
     errors = source_errors(origins, inv) + package_errors(packages, inv)
-    if inv.split and fingerprint(inv.transitional) != FROZEN_TRANSITIONS:
-        errors.append(f"{INVENTORY}: unapproved change to frozen transitional paths or digests")
+    if inv.split:
+        errors.append(f"{INVENTORY}: the paired catalog allows no transitional exports")
     errors.extend(metadata_errors(packages, wanted[MARKETPLACE], release, rendered=True))
     return sorted(errors)
 
@@ -708,14 +688,14 @@ def render(release: str) -> dict[Path, bytes]:
     for name, spec in PLUGINS.items():
         for dest, data in build_plugin(name, spec, hits, out, origins, release).items():
             out[OUT / name / dest] = data
-    every = REWRITES + [rule for spec in PLUGINS.values() for rule in spec["rewrites"]]
+    every = REWRITES + AGENT_REWRITES
     unused = [pattern for pattern, _ in every if not hits.get(pattern)]
     if unused:
         raise SystemExit("rewrites that matched nothing (update REWRITES):\n  " + "\n  ".join(unused))
     marketplace = {
         "name": MARKETPLACE_NAME,
         "owner": OWNER,
-        "description": "The dev-tools development-process skills as Claude Code plugins. Install one workflow.",
+        "description": "Dev-tools skills for roadmap phases and milestones. Choose one plugin for the project.",
         "plugins": [{"name": name, "source": f"./plugins/{name}", "description": spec["description"],
                      "category": "development", "keywords": spec["keywords"]} for name, spec in PLUGINS.items()],
     }

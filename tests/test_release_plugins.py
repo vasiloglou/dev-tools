@@ -22,6 +22,8 @@ EXTRA = "skills/components/references/paired.md"
 NOTES = ROOT / ".planning/milestones/plugin-feature-parity/notes"
 ORIGINAL = "34a215028cf9b008d1c143000f123f1d19031f8d"
 RELEASE = "166725738f8ccb14381760555aeb06475b8f4da9"
+GUARDED = "bdece9dad0137482db38c46e052cfa098656db61"
+COMPARATOR = "bcc8860f79bcf807a253042211c23522981af9f4"
 BUILDER = "devtools/build_plugins.py"
 PHASE = "skills/process-phase/SKILL.md"
 MANIFEST = ".claude-plugin/plugin.json"
@@ -50,14 +52,27 @@ def frozen_inventory():
                              for side, paths in exports.items()}}
 
 
+def guarded_file(name):
+    return subprocess.check_output(["git", "--no-replace-objects", "cat-file", "blob", f"{GUARDED}:{name}"],
+                                   cwd=ROOT)
+
+
+def comparator():
+    data = guarded_file(BUILDER)
+    assert git(ROOT, "rev-parse", f"{GUARDED}:{BUILDER}") == COMPARATOR
+    assert hashlib.sha256(data).hexdigest() == "00449693c2f962864f10e21fc708f16b399d0feadb9216a7a52497887ed7b81e"
+    return data
+
+
+def provision_comparator(root):
+    # A synthetic Git repository has no historical objects or alternates.
+    oid = subprocess.check_output(["git", "hash-object", "-w", "--stdin"], input=comparator(), cwd=root)
+    assert oid.decode().strip() == COMPARATOR
+
+
 def install_checker(root):
-    # Keep the historical inputs and supply the reviewed contract for mutation
-    # cases even before the production file exists. Its presence is tested separately.
-    shutil.copy2(ROOT / BUILDER, root / BUILDER)
-    if (ROOT / INVENTORY).exists():
-        shutil.copy2(ROOT / INVENTORY, root / INVENTORY)
-    else:
-        (root / INVENTORY).write_text(json.dumps(frozen_inventory()))
+    (root / BUILDER).write_bytes(comparator())
+    (root / INVENTORY).write_bytes(guarded_file(INVENTORY))
 
 
 def output_state(root):
@@ -86,8 +101,25 @@ def git(repo: Path, *args: str) -> str:
 
 
 @pytest.fixture
-def repo(tmp_path):
+def split_repo(tmp_path):
+    archive = subprocess.check_output(["git", "-c", "tar.umask=0022", "archive", GUARDED, "--",
+                                       *COPIED, "CONTRIBUTING.md", ".gitignore"], cwd=ROOT)
+    subprocess.run(["tar", "-xpf", "-"], cwd=tmp_path, input=archive, check=True)
+    git(tmp_path, "init", "-q", "-b", "main")
+    provision_comparator(tmp_path)
+    (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.0\n")
+    subprocess.run([sys.executable, BUILDER], cwd=tmp_path, check=True, capture_output=True)
+    commit(tmp_path, "start")
+    return tmp_path
+
+
+@pytest.fixture
+def repo(split_repo):
+    # Retain the real bootstrap for a tagless repository, then exercise the
+    # current builder on the actual migration and all subsequent releases.
+    tmp_path = split_repo
     for name in COPIED:
+        shutil.rmtree(tmp_path / name)
         shutil.copytree(ROOT / name, tmp_path / name, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     # The repository's own ignores, or the bytecode the script's imports write makes the tree dirty
     # wherever PYTHONDONTWRITEBYTECODE is not set.
@@ -97,9 +129,7 @@ def repo(tmp_path):
     (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.0\n")
     subprocess.run([sys.executable, str(tmp_path / "devtools/build_plugins.py")], cwd=tmp_path, check=True,
                    capture_output=True)
-    git(tmp_path, "init", "-q", "-b", "main")
-    git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@example.com", "add", "-A")
-    git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start")
+    commit(tmp_path, "Deliver the paired catalog")
     return tmp_path
 
 
@@ -140,7 +170,8 @@ def paired_addition(root):
     ((), False), (("bump",), False), (("tag", "--dry-run"), False),
     (("bump",), True), (("tag", "--dry-run"), True),
 ], ids=["valid", "bump", "preview", "bump-amended", "preview-amended"])
-def test_parity_release_refusal(repo, prior, command, amended):
+def test_parity_release_refusal(split_repo, prior, command, amended):
+    repo = split_repo
     # F01. No remote. Give the previous release a paired export specific to that tag.
     assert not git(repo, "remote")
     install_checker(repo)
@@ -306,8 +337,7 @@ def test_parity_untrusted_bootstrap_runner(tmp_path):
     assert refused.returncode == 2 and READER in refused.stderr, refused.stderr
 
 
-# Phase 2's renderer is not installed yet. Feed the real release commands the
-# prepared union, changing only the version fields as a bump would.
+# Replay the phase 1 synthetic migration independently of today's renderer.
 UNION_RENDER = """
 from devtools import release_plugins as r
 import json

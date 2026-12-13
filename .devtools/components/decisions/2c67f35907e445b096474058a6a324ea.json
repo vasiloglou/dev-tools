@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Guard plan and branch selection with the resolved workflow before loading plugin helpers.",
+  "files": [
+    "skills/commit-checks/scripts/check.py",
+    "skills/components/scripts/rules_check.py"
+  ],
+  "receipts": [
+    "a915f9f8fd124bb7a332fa63560f4d0a",
+    "999c2e138381480f9fc0140c8d2c0267"
+  ],
+  "version": 1,
+  "id": "2c67f35907e445b096474058a6a324ea"
+}

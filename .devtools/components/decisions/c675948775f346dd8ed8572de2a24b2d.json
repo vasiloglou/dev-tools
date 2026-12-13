@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use one skill catalog and renderer for both names with a single checked protocol migration.",
+  "files": [
+    "devtools/build_plugins.py"
+  ],
+  "receipts": [
+    "6d0c8e5c2808429b85f08f1dde6ded91",
+    "b10046b0afd44fc6a24073fee3f7a538"
+  ],
+  "version": 1,
+  "id": "c675948775f346dd8ed8572de2a24b2d"
+}

@@ -136,7 +136,7 @@ def test_the_index_shows_which_script_runs_which():
         line = next(row for row in entry(name).splitlines() if row.startswith("- run_by: "))
         return line.removeprefix("- run_by: ").split(", ")
 
-    coder_targets = ["components.index", "phase.coder_pool", "phase.codex_gate", "review.rounds"]
+    coder_targets = ["components.index", "phase.coder_pool", "phase.codex_gate", "review.rounds", "routing.setup"]
     for field in ("runs", "also_runs"):
         assert f"- {field}: {', '.join(coder_targets)}\n" in entry("coders.attribution")
     for target in coder_targets:
@@ -149,13 +149,19 @@ def test_the_index_shows_which_script_runs_which():
     assert "phase.state" in reverse_edges("review.rounds")
     assert "phase.state" in reverse_edges("phase.coder_pool")
     rules = entry("components.rules")
-    assert "- runs: components.index, phase.state\n" in rules and "- also_runs: components.index, phase.state\n" in rules
+    for field in ("runs", "also_runs"):
+        assert f"- {field}: components.index, phase.state, routing.setup\n" in rules
+    checks = entry("commits.check")
+    assert "- runs: coders.usage, components.index, components.rules, phase.state, routing.setup\n" in checks
+    assert "- also_runs: components.index, components.rules, phase.state, routing.setup\n" in checks
+    assert reverse_edges("routing.setup") == ["coders.attribution", "commits.check", "components.rules"]
     assert "- runs: commits.install, components.rules\n" in entry("handoff.notes")
     assert "- run_by: commits.check, components.index, handoff.notes, phase.codex_gate, phase.state\n" in rules
     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
     review = index(ROOT, "review", "--all").stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
-    assert f"## Run-time loads an entry states and the code does not show ({11 + len(coder_targets)})\n" in review
+    # The three new resolver calls have static paths. None adds an unresolved dependency.
+    assert "## Run-time loads an entry states and the code does not show (15)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script, phase_script = "skills/components/scripts/rules_check.py", "skills/phase/process-phase/scripts/phase_tool.py"
     found = []

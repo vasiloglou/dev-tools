@@ -179,8 +179,10 @@ Set `DVT_PYTHON` to the executable name or path of the interpreter to use. The s
 
 ## Or install it as a Claude Code plugin
 
-The same skills ship as two Claude Code plugins, one per workflow, from the marketplace in
-this repository. A project installs one: both have a skill called `process-phase`.
+Choose one plugin from the `dvt` marketplace. For existing setup and automatic
+routing, keep `dvtp` for a roadmap and `dvtm` for milestones. This checkout
+packages both sets of skills together. Cross-workflow setup and execution
+are still under development.
 
 ```bash
 claude plugin marketplace add vasiloglou/dev-tools
@@ -190,12 +192,26 @@ claude plugin marketplace add vasiloglou/dev-tools
 claude plugin install dvtp@dvt
 ```
 
-`dvtp` holds the phase workflow and its helper agents. `dvtm` holds the
-milestone workflow. Each includes the component index, `review-pr`, `coders`,
-`handle-issue`, `dev-handoff`, `dev-takeover`, `disk-cleanup` and `gnd-application`. Their
-skills and agents are named after the plugin: `/dvtp:process-phase`,
-`dvtp:phase-implementer`, `/dvtp:review-pr`, `/dvtm:review-pr`. `--scope project` records the
-plugin in the project's `.claude/settings.json`, so every teammate gets it.
+Both packages contain 18 skills, five helper agents, the 23 roadmap templates
+and pytest support. Use the installed namespace for skills and agents such as
+`/dvtp:review-pr`, `/dvtm:review-pr` or `dvtm:phase-implementer`.
+Use `--scope project` to record the plugin in `.claude/settings.json`.
+
+| Workflow | Canonical entry in either namespace | Existing command |
+|---|---|---|
+| Roadmap | `process-roadmap-phase` requires explicit owner invocation | `/dvtp:process-phase` |
+| Milestone | `process-milestone-phase` allows discovery and retains the spec and owner gates | `/dvtm:process-phase` |
+
+The existing commands keep the original arguments and discovery policy. Neither
+alias preauthorizes tools. If the selected workflow differs, the alias returns
+the qualified canonical command for the owner and stops without writing.
+Only the canonical roadmap entry retains the original tool allowlist.
+
+A saved workflow takes precedence over the package default. The shared checks
+also consult the sync receipt and existing planning history. An unbound project
+defaults to roadmap with `dvtp` and milestone with `dvtm`. Conflicting choices or
+ambiguous histories require reconciliation. Switching packages never converts
+planning files or grants permission to start trials or capture usage.
 
 When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, refresh the
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project

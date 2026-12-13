@@ -45,7 +45,7 @@ Use `.devtools/coders_tool.settings.json` in the project. Each key is optional.
 - `exclude` lists exact paths and directory prefixes ending in a slash. The defaults exclude .planning/, .devtools/components/ and docs/components/. Supply the full list when overriding it.
 - `tools` lists tool names accepted in addition to the special trailer `human`.
 - `coauthor_map` maps the display name of a historical Git co-author to a tool/model. The default map is empty.
-- `index_script` and `pool_script` are project-relative paths. By default the tool looks in the sibling components and process-phase skills. A pool stamp needs the pool script. An explicit component grouping needs the index script.
+- `index_script` and `pool_script` are project-relative paths. The default index lives in the sibling components skill. Both plugins support explicit `stamp --from-pool`. Roadmap projects discover the bundled pool automatically. In milestone projects the bundled pool stays out of automatic version checks and trials unless you configure `pool_script`. A trial still requires the developer's local consent and a scope check. An explicit component grouping needs the index script.
 
 ## Count repairs and rewrites
 

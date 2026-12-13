@@ -84,6 +84,13 @@ def test_shipped_entry_inventory_smoke(tmp_path):
     root_entries = list((ROOT / "devtools").glob("*.py"))
     skill_entries = list((ROOT / "skills").glob("**/scripts/*.py"))
     plugin_entries = list((ROOT / "plugins").glob("**/scripts/*.py"))
+    for side in ("dvtp", "dvtm"):
+        plugin = ROOT / "plugins" / side
+        expected = {"phase_tool.py", "codex_gate.py", "coder_pool.py", "review_tool.py"}
+        scripts = plugin / "skills/process-phase/scripts"
+        assert {path.name for path in scripts.glob("*.py")} == expected
+        assert (plugin / "skills/process-phase/pytest/phase_selection.py").is_file()
+        assert (plugin / "bin/dvt-python").read_bytes() == LAUNCH.read_bytes()
     entries = [p for p in root_entries + skill_entries + plugin_entries
                if 'if __name__ == ' in p.read_text()]
     assert entries

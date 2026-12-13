@@ -86,6 +86,7 @@ def delivery_sources(origin, adoption):
         # the judged tree. Never copy local settings or interpreter caches.
         package = [plugin / manifest]
         for pattern in ("skills/components/scripts/*.py", "skills/components/scripts/*.orm.json", "skills/components/references/*-rules.json",
+                        "skills/workflow-routing/scripts/setup.py", "skills/workflow-routing/scripts/hook_setup.py",
                         "skills/process-phase/scripts/*.py", "skills/process-phase/scripts/gates.json",
                         "skills/process-phase/references/*.md", "skills/process-phase/templates/**/*.md",
                         "skills/process-phase/templates/**/*.txt"):

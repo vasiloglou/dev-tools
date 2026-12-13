@@ -248,19 +248,36 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, 
 
 <section><div class="wrap">
   <div class="section-head">
-    <h2>Or install it as a Claude Code plugin</h2>
-    <p>For a Claude Code project that takes the skills as they are, the same skills ship as two plugins, one per workflow. A project installs one, because both have a skill called <code>process-phase</code>.</p>
+    <h2 id="plugins">Or install it as a Claude Code plugin</h2>
+    <p>Install one plugin. Each package in this checkout includes 18 skills, five
+      helper agents, 23 roadmap templates and pytest support. Keep the original
+      pairing for setup and automatic routing until cross-workflow use is verified.</p>
   </div>
   <div class="two">
     <div>
 <pre class="code"><span class="dim"># once per machine</span>
 claude plugin marketplace add vasiloglou/dev-tools
-<span class="dim"># the phase workflow, its agents, review-pr, the component index, handle-issue, the hand-off skills and disk-cleanup</span>
+<span class="dim"># Roadmap default</span>
 claude plugin install dvtp@dvt
-<span class="dim"># or: the milestone workflow, review-pr, the component index, handle-issue, the hand-off skills and disk-cleanup</span>
+<span class="dim"># Alternatively, the milestone default</span>
 claude plugin install dvtm@dvt</pre>
     </div>
     <div>
+      <p>Use <code>process-roadmap-phase</code> for an explicitly requested roadmap
+        phase and <code>process-milestone-phase</code> for a milestone phase.
+        Both entries exist in either namespace. Only the roadmap entry carries
+        the original roadmap tool permissions. The milestone entry can be
+        discovered automatically and keeps its spec and owner gates.</p>
+      <p>The old <code>/dvtp:process-phase</code> and <code>/dvtm:process-phase</code>
+        commands preserve the argument text in their original workflows. The
+        first still requires explicit invocation. Neither alias grants tools.
+        For a different workflow, the alias returns the qualified command and
+        waits for the owner without modifying files.</p>
+      <p>The shared checks honor a saved workflow before a package default.
+        If both plugins are enabled for a client, its provider must be explicit.
+        With conflicting histories or settings, reconcile the choice before
+        continuing. A plugin change does not convert project files or opt
+        anyone into trials or capture.</p>
       <p>Upgrading an existing install? Uninstall <code>dvt-phase</code> or <code>dvt-milestone</code>, refresh the <code>dvt</code> marketplace, then install <code>dvtp@dvt</code> or <code>dvtm@dvt</code>, respectively. Update project settings and saved slash commands to use the new name.</p>
       <p>Skills and agents are named after the plugin: <code>/dvtp:process-phase</code>, <code>/dvtp:review-pr</code>, <code>/dvtm:review-pr</code>. A plugin is one copy every project shares, so the project keeps its own files in <code>.devtools/</code>: its rules in <code>.devtools/project.md</code>, and each script&#39;s settings in <code>.devtools/&lt;script&gt;.settings.json</code>, with the same keys a synced copy keeps beside the script. dev-tools takes the milestone plugin this way for its own development, and <a href="https://github.com/vasiloglou/dev-tools/blob/main/.devtools/project.md">its <code>.devtools/project.md</code></a> is a complete example of that file (<a href="milestone.html#own-use">what it holds</a>).</p>
       <p>Codex installs the same plugins from the same marketplace: <code>codex plugin marketplace add vasiloglou/dev-tools</code>, then <code>codex plugin add dvtm@dvt</code>. Codex leaves <code>${CLAUDE_PLUGIN_ROOT}</code> empty, so each skill says where the plugin&#39;s folder is: two levels above its <code>SKILL.md</code>.</p>

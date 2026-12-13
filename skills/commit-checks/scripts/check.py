@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shlex
 import shutil
 import subprocess
@@ -54,6 +55,22 @@ def git(root, *args, env=None, data=None):
     return proc.stdout
 
 
+def project_route(root):
+    """Use our own resolver, never Python selected by the snapshot being judged."""
+    unit = Path(__file__).resolve().parents[1]
+    source = unit.parent / "workflow-routing/scripts/setup.py"
+    bundled = unit / "plugin/skills/workflow-routing/scripts/setup.py"
+    if unit.parent.name == "skills" and source.is_file():
+        return runpy.run_path(str(source))["project_route"](root)
+    if bundled.is_file():
+        return runpy.run_path(str(bundled))["project_route"](root)
+    manifest = unit / "plugin/.claude-plugin/plugin.json"
+    if manifest.is_file() and read_object(manifest).get("name") in ("dvtp", "dvtm"):
+        raise ValueError("commit checks: missing bundled workflow resolver")
+    # Individually synchronized checkers have only their native tools.
+    return None, set()
+
+
 def locations(root):
     """Find installed tools from the sync map, plugin settings or conventional destinations."""
     sources = {INDEX: "scripts/components_index.py", RULES: ".claude/skills/components/scripts/rules_check.py",
@@ -91,6 +108,8 @@ def locations(root):
     plugin_config = inside(root, ".devtools/components_index.settings.json")
     bundle = inside(root, unit / "plugin")
     bundled = inside(root, unit / "plugin/.claude-plugin/plugin.json").is_file()
+    workflow, providers = project_route(root)
+    equipment = bundle if bundled else None
     if INDEX not in selected and (plugin_config.is_file() or (bundled and (root / "docs/components/COMPONENTS.md").is_file())):
         label = read_object(plugin_config).get("script_path")
         # A plugin's script_path is a display label; its original cache location
@@ -102,16 +121,26 @@ def locations(root):
             sources[INDEX] = (bundle.relative_to(root) / INDEX).as_posix()
         index_path = inside(root, sources[INDEX])
         if len(index_path.parents) > 3 and (index_path.parents[3] / ".claude-plugin/plugin.json").is_file():
-            sources[RULES] = str(Path(sources[INDEX]).with_name("rules_check.py"))
-            sibling = index_path.parents[3] / "skills/process-phase/scripts/phase_tool.py"
-            if PHASE not in selected and sibling.is_file():
-                sources[PHASE] = str(sibling.relative_to(root))
-    if bundled:
-        # A phase-only adopter can have a branch requirement without a catalog.
-        for key, member in ((RULES, RULES), (PHASE, "skills/process-phase/scripts/phase_tool.py")):
-            candidate = bundle / member
-            if key not in selected and not (root / sources[key]).is_file() and candidate.is_file():
-                sources[key] = str(candidate.relative_to(root))
+            equipment = index_path.parents[3]
+    if equipment:
+        manifest = inside(root, equipment.relative_to(root) / ".claude-plugin/plugin.json")
+        name = read_object(manifest).get("name")
+        name = {"dvt-phase": "dvtp", "dvt-milestone": "dvtm"}.get(name, name)
+        if providers and name not in providers and bundled and equipment != bundle:
+            # A script_path display label can still name a previous provider.
+            equipment = bundle
+            name = read_object(bundle / ".claude-plugin/plugin.json").get("name")
+            sources[INDEX] = str((bundle / INDEX).relative_to(root))
+        if providers and name not in providers:
+            raise ValueError(f"commit checks: wrong provider {name}; use {', '.join(sorted(providers))}")
+        if RULES not in selected and not (root / sources[RULES]).is_file():
+            sources[RULES] = str((equipment / RULES).relative_to(root))
+        # Native sync destinations and their adjacent settings take precedence.
+        if PHASE not in selected and not (root / sources[PHASE]).is_file():
+            workflow = workflow or {"dvtp": "phase", "dvtm": "milestone"}.get(name)
+            if workflow == "phase":
+                sources[PHASE] = str((equipment / "skills/process-phase/scripts/phase_tool.py").relative_to(root))
+                selected.add(PHASE)
     conventional = ".claude/skills/components/scripts/components_index.py"
     if INDEX not in selected and not (root / sources[INDEX]).is_file() and (root / conventional).is_file():
         sources[INDEX] = conventional
@@ -130,7 +159,9 @@ def locations(root):
                 if candidate.is_file():
                     return read_object(candidate)
         return initial.get(key, {})
-    return scripts, selected, {key: settings(key) for key in scripts}
+    if workflow == "milestone":
+        scripts[PHASE] = None
+    return scripts, selected, {key: settings(key) if script else {} for key, script in scripts.items()}
 
 
 def requirements(root):
@@ -388,12 +419,13 @@ def check_view(root, env, parent, paths, staged, sha, merge):
         elif report["branch_issues"]:
             print("branch findings:", json.dumps(report["branch_issues"]))
             status = max(status, 1)
-    elif not phase.is_file():
+    elif phase is None or not phase.is_file():
         print("skip: phase branch checker not installed")
     commands = config.get("commands", {})
     if not isinstance(commands, dict):
         raise ValueError(f"{SETTINGS}: commands must map names to argument lists")
-    overrides = command_overrides(root, paths, phase.is_file() or PHASE in selected, planning)
+    roadmap = phase is not None and (phase.is_file() or PHASE in selected)
+    overrides = command_overrides(root, paths, roadmap, planning)
     command_env = dict(env, DVT_COMMIT_CHECK_VIEW="staged" if staged else "range",
                        DVT_COMMIT_CHECK_TIP=parent if staged else sha)
     for name, argv in commands.items():

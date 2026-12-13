@@ -486,3 +486,64 @@ def test_gnd_ledger_ownership_rule_judges_direct_attribute_stores(repo, location
         assert row["binding"] == {"$writer": writer}
     else:
         assert rows == []
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("layout", ["split", "union"])
+def test_paired_mode_commit_sources(repo, tmp_path_factory, side, layout):
+    import runpy
+    from test_plugins import mode_install
+
+    plugin = mode_install(tmp_path_factory.mktemp("checks"), side, layout)
+    scripts = plugin / "skills/commit-checks/scripts"
+    unit = repo / ".devtools/commit-checks"
+    runpy.run_path(str(scripts / "install.py"))["deliver"](unit, "plugin")
+    checks = runpy.run_path(str(unit / "scripts/check.py"))
+    phase, rules = checks["PHASE"], checks["RULES"]
+    config = {"version": 1, "delivery": {"claude": "plugin", "codex": "disabled"},
+              "providers": {"claude": side}}
+    route = ".devtools/workflow-routing.json"
+    put(repo, ".devtools/phase_tool.settings.json", {"phase_branch_check": True})
+    put(repo, route, dict(config, workflow="milestone"))
+    paths, _, settings, _, required, _ = checks["requirements"](repo)
+    assert not required and not settings[phase] and paths[phase] is None
+    override = ".devtools/commit-overrides/input.json"
+    put(repo, override, dict(command="fixture", files=["input"], reason="fixture"))
+    assert checks["check_view"](repo, os.environ, "", ["input", override], True, "", False) == 0
+    put(repo, route, dict(config, workflow="phase"))
+    paths, _, settings, _, required, _ = checks["requirements"](repo)
+    assert required and settings[phase]["phase_branch_check"]
+    if layout == "union" or side == "dvtp":
+        assert paths[phase] == unit / "plugin/skills/process-phase/scripts/phase_tool.py"
+        with pytest.raises(ValueError, match="existing decision"):
+            checks["check_view"](repo, os.environ, "", ["input", override], True, "", False)
+    put(repo, ".devtools.toml", '[[sync]]\nsource="skills/phase/process-phase"\ndest="roadmap"\n'
+        '[[sync]]\nsource="skills/components/scripts/rules_check.py"\ndest="tools/rules.py"\n')
+    put(repo, ".devtools/components_index.settings.json", {})
+    native = put(repo, "roadmap/scripts/phase_tool.py", "# synced")
+    put(repo, "roadmap/scripts/phase_tool.settings.json", {"planning_dir": "plan"})
+    paths, _, settings = checks["locations"](repo)
+    assert paths[phase] == native and settings[phase] == {"planning_dir": "plan"}
+    assert paths[rules] == repo / "tools/rules.py"
+
+
+def test_paired_mode_bound_bundle_beats_old_label(repo):
+    import runpy
+    installed = ROOT / "plugins/dvtm/skills/commit-checks/scripts/install.py"
+    unit = repo / ".devtools/commit-checks"
+    runpy.run_path(str(installed))["deliver"](unit, "plugin")
+    checker = runpy.run_path(str(unit / "scripts/check.py"))
+    index = checker["INDEX"]
+    old = "previous/" + index
+    put(repo, "previous/.claude-plugin/plugin.json", {"name": "dvtp"})
+    put(repo, old, "raise AssertionError('unselected')\n")
+    put(repo, ".devtools/components_index.settings.json", {"script_path": old})
+    put(repo, ".devtools/workflow-routing.json", {
+        "version": 1, "workflow": "phase", "delivery": {"claude": "plugin", "codex": "disabled"},
+        "providers": {"claude": "dvtm"}})
+    paths, _, _ = checker["locations"](repo)
+    assert paths[index] == unit / "plugin" / index
+    assert paths[checker["PHASE"]] == unit / "plugin/skills/process-phase/scripts/phase_tool.py"
+    (unit / "plugin/skills/workflow-routing/scripts/setup.py").unlink()
+    with pytest.raises(ValueError, match="missing bundled workflow resolver"):
+        checker["locations"](repo)

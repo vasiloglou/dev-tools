@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Resolve the pool explicitly and retain old defaults without auto-enabling trials.",
+  "files": [
+    "skills/coders/scripts/coders_tool.py"
+  ],
+  "receipts": [
+    "68551b6bdc4a49188da7ff4ea6957594",
+    "1a8c72d34f3f4856a47fd67602038bb0"
+  ],
+  "version": 1,
+  "id": "91f3df2f70a648fe8cfa85fcedbd7923"
+}

@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Use delivery and workflow evidence before resolving the phase tool or checksum.",
+  "files": [
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/commit-checks/scripts/reach_adopt.py"
+  ],
+  "receipts": [
+    "3442f2b318ef4032a04aef2f44a695a0",
+    "0ba010d208364b20ae17efbc31426e52"
+  ],
+  "version": 1,
+  "id": "114c01f165d14a3a9f9e46d61c48c682"
+}

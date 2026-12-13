@@ -68,6 +68,7 @@ import importlib.util
 import itertools
 import json
 import re
+import runpy
 import shlex
 import shutil
 import subprocess
@@ -247,10 +248,19 @@ def read_settings_file(path: Path) -> dict:
     return loaded
 
 
-def load_settings(path: Path) -> dict:
+def load_settings(path: Path, *, plans=True) -> dict:
     settings = dict(DEFAULT_SETTINGS)
     sibling = Path(__file__).resolve().parents[2] / 'process-phase/scripts/phase_tool.py'
-    if sibling.is_file():
+    workflow = None
+    if PLUGIN:
+        settings['index_script'] = str(Path(__file__).resolve().with_name('components_index.py'))
+        if plans:
+            resolver = Path(__file__).resolve().parents[2] / 'workflow-routing/scripts/setup.py'
+            try:
+                workflow = runpy.run_path(str(resolver))['resolve_workflow'](path.parent.parent, plugin=PLUGIN)
+            except (ValueError, OSError) as exc:
+                settings_error(f'workflow selection: {exc}')
+    if workflow == 'phase' or (not PLUGIN and sibling.is_file()):
         settings['phase_script'] = str(sibling)
     if path.is_file():
         loaded = read_settings_file(path)
@@ -263,6 +273,8 @@ def load_settings(path: Path) -> dict:
                 settings_error(f'{path}: {key} must be ' + {str: 'a string', bool: 'true or false',
                                                             int: 'a whole number', list: 'a list of strings'}[kind])
         settings.update(loaded)
+    if PLUGIN and (not plans or workflow == 'milestone'):
+        settings['phase_script'] = ''
     return settings
 
 
@@ -287,13 +299,7 @@ def checkout_root() -> Path:
 PLUGIN = plugin_root(Path(__file__).resolve())
 SETTINGS_FILE = (checkout_root() / '.devtools' / 'rules_check.settings.json' if PLUGIN
                  else Path(__file__).resolve().with_suffix('.settings.json'))
-SETTINGS = load_settings(SETTINGS_FILE)
-if PLUGIN:
-    _named = json.loads(SETTINGS_FILE.read_text(encoding='utf-8')) if SETTINGS_FILE.is_file() else {}
-    SETTINGS.update({key: str(path) for key, path in {
-        'index_script': Path(__file__).resolve().with_name('components_index.py'),
-        'phase_script': PLUGIN / 'skills' / 'process-phase' / 'scripts' / 'phase_tool.py'}.items()
-        if key not in _named})
+SETTINGS = {} if PLUGIN and __name__ == '__main__' else load_settings(SETTINGS_FILE)
 
 
 def index_script(root: Path) -> Path:
@@ -1292,6 +1298,7 @@ def init(root: Path, show: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global SETTINGS_FILE, SETTINGS
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--root', type=Path, default=Path.cwd(), help='the project (default: the current folder)')
     commands = parser.add_subparsers(dest='command', required=True)
@@ -1323,6 +1330,14 @@ def main(argv: list[str] | None = None) -> int:
     find.add_argument('--require', action='store_true', help='fail when GND, or its guarded-join family, is missing')
     find.add_argument('--format', choices=('text', 'json', 'toml'), default='text')
     args = parser.parse_args(argv)
+    if PLUGIN:
+        project = checkout_root() if args.root == Path.cwd() else args.root.resolve()
+        SETTINGS_FILE = project / '.devtools' / 'rules_check.settings.json'
+        # Standalone component checks and shipped rule populations have no
+        # dependency on workflow delivery. Only plan facts need a phase tool.
+        plans = ((args.command == 'check' and bool(args.phase)) or
+                 (args.command == 'test' and not (args.handoff or args.trials or args.branches or args.search)))
+        SETTINGS = load_settings(SETTINGS_FILE, plans=plans)
     if args.command == 'check' and args.phase and args.base:
         parser.error('--phase judges the plans as written: leave out --base')
     try:

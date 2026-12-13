@@ -274,13 +274,23 @@ def test_review_prior_install_and_unrelated_ci(project, tmp_path, monkeypatch):
     hook = PLUGIN/"skills/commit-checks/hooks/pre-commit"
     put(repo, UNIT+"/hooks/pre-commit", hook.read_bytes())
     (repo/UNIT/"hooks/pre-commit").chmod(0o750)
-    manifest = (PLUGIN/".claude-plugin/plugin.json").read_text()
-    prior = manifest.replace(json.loads(manifest)["version"], "0.1.46").replace('"dvtm"', '"dvt-milestone"')
-    put(repo, UNIT+"/plugin/.claude-plugin/plugin.json", prior)
+    # The 0.1.46 manifest includes the original description and keywords.
+    prior = subprocess.check_output([
+        "git", "--no-replace-objects", "cat-file", "blob",
+        "698fa3d037dc1731825c077478fb435fefccbacf:plugins/dvt-milestone/.claude-plugin/plugin.json",
+    ], cwd=ROOT)
+    assert json.loads(prior)["version"] == "0.1.46"
+    manifest = UNIT + "/plugin/.claude-plugin/plugin.json"
+    put(repo, manifest, prior)
     put(repo, ".github/workflows/lint.yml", "steps:\n  - run: semver --range '>=1.0' 1.2.3\n")
     head = save(repo)
     shadow = tmp_path/"shadow"
     git(repo, "clone", "-q", str(repo), str(shadow))
+    put(repo, manifest, prior + b" ")
+    with pytest.raises(ValueError, match="plugin.json differs from release"):
+        adopter.prepare(repo, shadow, base, head, ["demo"])
+    assert (repo/manifest).read_bytes() == prior + b" " and not (repo/POLICY).exists()
+    put(repo, manifest, prior)
     names = adopter.prepare(repo, shadow, base, head, ["demo"])
     assert ".github/workflows/lint.yml" not in names
     assert POLICY in adopter.publish(repo, shadow, names, head)
@@ -625,3 +635,34 @@ def test_upgrade_refreshes_both_known_workflow_copies(project, tag):
     base = save(repo)
     action(repo, "enable", "--target", base, "--root", "demo", plugin=PLUGIN)
     assert all((repo / path).read_bytes() == (PLUGIN / official).read_bytes() for path in paths)
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("layout", ["split", "union"])
+def test_paired_mode_reach(project, tmp_path, monkeypatch, side, layout):
+    from test_plugins import mode_install
+
+    repo, base = project
+    plugin = mode_install(tmp_path, side, layout)
+    config = dict(version=1, delivery={"claude": "plugin", "codex": "disabled"},
+                  providers={"claude": side})
+    path = ".devtools/workflow-routing.json"
+    put(repo, path, json.dumps(dict(config, workflow="milestone")))
+    put(repo, ".claude/settings.json", '{"enabledPlugins":{"dvtp@dvt":true,"dvtm@dvt":true}}')
+    put(repo, ".devtools/components_index.settings.json", "{}")
+    shutil.copytree(plugin, repo / UNIT / "plugin")
+    save(repo)
+    adopter = adoption_api(monkeypatch)
+    assert adopter.release_plugin(repo).name == side
+    phase = next(r for r in inspect(repo, base, plugin)["checks"] if r["name"] == "phase")
+    assert phase["state"] == "manual" and "milestone" in phase["reason"]
+    put(repo, path, json.dumps(dict(config, workflow="phase")))
+    save(repo)
+    phase = next(r for r in inspect(repo, base, plugin)["checks"] if r["name"] == "phase")
+    assert phase["state"] == ("present" if layout == "union" or side == "dvtp" else "manual")
+    (repo / path).unlink()
+    before = git(repo, "status", "--porcelain")
+    with pytest.raises(ValueError, match="multiple enabled"):
+        adopter.release_plugin(repo)
+    assert "multiple enabled" in inspect(repo, base, plugin, code=2)
+    assert git(repo, "status", "--porcelain") == before

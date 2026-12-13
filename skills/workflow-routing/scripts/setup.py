@@ -11,6 +11,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 if sys.version_info < (3, 11):
     sys.stderr.write("workflow routing needs Python 3.11 or newer; use the delivered dvt-python launcher.\n")
@@ -82,16 +83,172 @@ def read_config(root):
     path = inside(root, SETTINGS)
     if not path.exists():
         return None
-    value = read_object(path)
+    return validate_config(read_object(path))
+
+
+def validate_config(value):
     routes = value.get("delivery")
-    if (set(value) - {WRITE_GUARD} != {"version", "workflow", "delivery"}
+    providers = value.get("providers", {})
+    if (set(value) - {WRITE_GUARD, "providers"} != {"version", "workflow", "delivery"}
             or (WRITE_GUARD in value and value[WRITE_GUARD] is not True)
             or type(value["version"]) is not int
             or value["version"] != 1 or value["workflow"] not in tuple(NAMESPACES)
             or not isinstance(routes, dict) or set(routes) != set(DISCOVERY)
-            or any(item not in DELIVERY for item in routes.values())):
+            or any(item not in DELIVERY for item in routes.values())
+            or not isinstance(providers, dict)
+            or any(routes.get(client) != "plugin" or name not in NAMESPACES.values()
+                   for client, name in providers.items())):
         raise InvalidInput(f"invalid workflow routing schema: {SETTINGS}")
     return value
+
+
+def provider_settings(root, harness):
+    """Read project enablement only. A downloaded copy says nothing about enablement."""
+    flags = {}
+    if harness == "claude":
+        for name in (".claude/settings.json", ".claude/settings.local.json"):
+            path = inside(root, name)
+            if path.is_file():
+                entries = read_object(path).get("enabledPlugins", {})
+                if not isinstance(entries, dict):
+                    raise InvalidInput(f"{name}: expected enabledPlugins object")
+                flags.update(entries)
+    else:
+        path = inside(root, ".codex/config.toml")
+        if path.is_file():
+            with path.open("rb") as stream:
+                entries = tomllib.load(stream).get("plugins", {})
+            if not isinstance(entries, dict):
+                raise InvalidInput("expected a Codex plugins table")
+            flags = {key: row.get("enabled") if isinstance(row, dict) else None
+                     for key, row in entries.items()}
+    names = {"dvtp@dvt": "dvtp", "dvtm@dvt": "dvtm", "dvt-phase@dvt": "dvtp", "dvt-milestone@dvt": "dvtm"}
+    selected = {}
+    for key in names.keys() & flags.keys():
+        if type(flags[key]) is not bool or names[key] in selected:
+            raise InvalidInput(f"{harness}: invalid or duplicate provider setting for {key}")
+        selected[names[key]] = flags[key]
+    return selected
+
+
+def project_route(root, *, harness=None, provider=None):
+    """Return the saved or historical workflow and the selected providers, before defaults."""
+    root = root.resolve()
+    config = read_config(root)
+    hooks = runpy.run_path(str(Path(__file__).with_name("hook_setup.py")))
+    receipt = inside(root, hooks["RECEIPT"])
+    planning = ".planning"
+    if receipt.is_file():
+        record, state = hooks["read_receipt"](receipt.read_bytes(), True)
+        saved = validate_config(state["config"])
+        if "previous" in record or (config and config != saved):
+            raise Conflict("workflow routing receipt conflicts with settings; reconcile routing first")
+        config = saved
+        planning = state["planning_dir"]
+    if harness is not None and harness not in DISCOVERY:
+        raise InvalidInput("unknown workflow harness")
+    providers = set()
+    for client in (harness,) if harness else DISCOVERY:
+        delivery = config["delivery"][client] if config else "plugin"
+        if delivery != "plugin":
+            if harness and (delivery == "disabled" or provider is not None):
+                raise Conflict(f"{client}: plugin delivery is {delivery}")
+            continue
+        flags = provider_settings(root, client)
+        if harness and flags.get(provider) is False:
+            raise Conflict(f"{client}: provider {provider} is disabled")
+        enabled = {name for name, value in flags.items() if value}
+        bound = config.get("providers", {}).get(client) if config else None
+        if bound:
+            if flags.get(bound) is False or (enabled and bound not in enabled):
+                raise Conflict(f"{client}: selected provider {bound} is not enabled")
+            providers.add(bound)
+        elif len(enabled) > 1:
+            raise Conflict(f"{client}: multiple enabled providers; bind dvtp or dvtm explicitly")
+        else:
+            providers.update(enabled)
+
+    # Only native workflow entries establish a sync choice. Both workflows
+    # can legitimately sync the same review helper and component scripts.
+    origins = set()
+    receipt = inside(root, ".devtools-receipt.json")
+    if receipt.is_file():
+        files = read_object(receipt).get("files", {})
+        if not isinstance(files, dict) or any(not isinstance(item, dict)
+                                              or not isinstance(item.get("origin", ""), str)
+                                              for item in files.values()):
+            raise InvalidInput("invalid sync receipt")
+        origins.update(item.get("origin") for item in files.values())
+    sync = inside(root, ".devtools.toml")
+    if sync.is_file():
+        with sync.open("rb") as stream:
+            mapping = tomllib.load(stream).get("sync", [])
+        if not isinstance(mapping, list) or any(not isinstance(entry, dict)
+                                                or not isinstance(entry.get("source"), str) for entry in mapping):
+            raise InvalidInput("invalid sync source mapping")
+        origins.update(str(Path(entry["source"])) for entry in mapping)
+    modes = {mode for mode in NAMESPACES if origins & {
+        f"skills/{mode}/process-phase", f"skills/{mode}/process-phase/SKILL.md"}}
+    if "skills/phase/process-phase/scripts/phase_tool.py" in origins:
+        modes.add("phase")
+    if config:
+        modes.add(config["workflow"])
+    if len(modes) > 1:
+        raise Conflict("conflicting phase and milestone deliveries; reconcile the workflow and sync receipt")
+    if modes:
+        return modes.pop(), providers
+
+    settings = inside(root, ".devtools/phase_tool.settings.json")
+    if settings.is_file():
+        planning = read_object(settings).get("planning_dir", planning)
+    if not isinstance(planning, str) or not planning:
+        raise InvalidInput("invalid planning_dir")
+    folder = inside(root, planning)
+    roadmap = inside(root, folder / "ROADMAP.md")
+    # Milestone projects can also have a ROADMAP.md listing milestones.
+    if ((folder / "STATE.md").is_file() or (folder / "phases").is_dir()
+            or (roadmap.is_file() and re.search(r"^## +Phase +\d+", roadmap.read_text(encoding="utf-8"), re.M))):
+        modes.add("phase")
+    if (folder / "milestones").is_dir():
+        modes.add("milestone")
+    if len(modes) > 1:
+        raise Conflict("ambiguous phase and milestone histories; bind the project's workflow first")
+    return next(iter(modes), None), providers
+
+
+def verified_provider(document):
+    """Check the installation identity independently of the project's workflow."""
+    version = document.get("version")
+    parsed = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version) if isinstance(version, str) else None
+    if (document.get("name") in NAMESPACES.values()
+            and document.get("repository") == "https://github.com/vasiloglou/dev-tools"
+            and parsed and tuple(map(int, parsed.groups())) >= MIN_ROUTING_VERSION):
+        return document["name"]
+    return None
+
+
+def resolve_workflow(root, *, plugin=None, harness=None, requested=None):
+    """Resolve an invocation without installing, converting or writing anything."""
+    provider = None
+    if plugin is not None:
+        provider = verified_provider(read_object(inside(plugin.resolve(), ".claude-plugin/plugin.json")))
+        if not provider:
+            raise InvalidInput("unrecognized or obsolete workflow provider")
+    mode, providers = project_route(root, harness=harness, provider=provider)
+    if provider and providers and provider not in providers:
+        raise Conflict(f"wrong provider {provider}; use the selected provider {', '.join(sorted(providers))}")
+    if requested is not None and requested not in NAMESPACES:
+        raise InvalidInput("expected phase or milestone")
+    if mode and requested and requested != mode:
+        raise Conflict(f"requested {requested} conflicts with the existing {mode} workflow")
+    if mode or requested:
+        return mode or requested
+    if not provider and len(providers) == 1:
+        provider, = providers
+    for workflow, name in NAMESPACES.items():
+        if name == provider:
+            return workflow
+    raise Conflict("choose phase or milestone; no unambiguous workflow default")
 
 
 def chosen_config(root, args):
@@ -109,6 +266,9 @@ def chosen_config(root, args):
     if not previous and all(value == "disabled" for value in routes.values()):
         raise Conflict("select at least one active harness")
     config = {"version": 1, "workflow": args.workflow, "delivery": routes}
+    if previous and "providers" in previous:
+        config["providers"] = {client: provider for client, provider in previous["providers"].items()
+                               if routes[client] == "plugin"}
     guard = args.write_guard if args.write_guard is not None else (previous or {}).get(WRITE_GUARD)
     if guard:
         config[WRITE_GUARD] = True
@@ -134,10 +294,7 @@ def plugin_install(root, harness, workflow, requested, *, diagnostics=None):
     version = document.get("version", "")
     if document.get("name") in ("dvt-phase", "dvt-milestone"):
         raise Conflict(f"{harness}: obsolete plugin {document['name']}; install {NAMESPACES[workflow]}@dvt first")
-    parsed = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version) if isinstance(version, str) else None
-    if (document.get("name") != NAMESPACES[workflow]
-            or document.get("repository") != "https://github.com/vasiloglou/dev-tools"
-            or parsed is None or tuple(map(int, parsed.groups())) < MIN_ROUTING_VERSION):
+    if verified_provider(document) != NAMESPACES[workflow]:
         raise Conflict(f"{harness}: incompatible or obsolete plugin at {manifest}")
     print(f"{harness}: plugin {document['name']} {version} ({'explicit' if requested else 'invoking root'})",
           file=diagnostics)
@@ -654,7 +811,7 @@ def phase_read(root, launcher, *arguments):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    for action in ("preview", "apply", "doctor", "inspect"):
+    for action in ("preview", "apply", "doctor", "inspect", "resolve"):
         sub = actions.add_parser(action)
         sub.add_argument("--project", required=True, type=Path)
         if action in ("preview", "apply"):
@@ -663,7 +820,10 @@ def main(argv=None):
                              help="register the narrow native write guard for enabled harnesses")
             for harness in DISCOVERY:
                 sub.add_argument(f"--{harness}", choices=DELIVERY)
-        if action == "inspect":
+        if action == "resolve":
+            sub.add_argument("--harness", choices=DISCOVERY, required=True)
+            sub.add_argument("--requested", choices=NAMESPACES)
+        elif action == "inspect":
             sub.add_argument("--harness", choices=DISCOVERY, required=True)
             sub.add_argument("--phase", required=True)
         else:
@@ -672,6 +832,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         root = repository(args.project)
+        if args.action == "resolve":
+            print(resolve_workflow(root, plugin=Path(__file__).resolve().parents[3],
+                                   harness=args.harness, requested=args.requested))
+            return 0
         (inspect_route if args.action == "inspect" else configure)(root, args)
     except Conflict as error:
         print(error, file=sys.stderr)
