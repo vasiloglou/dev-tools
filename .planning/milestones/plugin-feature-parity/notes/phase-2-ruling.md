@@ -15,3 +15,7 @@ Delegated approval (auto=true) under the same milestone instruction for phase-2-
 ### Fixture amendment on December 12, 2026
 
 Delegated approval (auto=true) for phase-2-spec.md SHA-256 `9798db8cb774c4ee6ac21d1d8ac0f08fdfb207592ca203c0201509134ce4bddc` under the same milestone instruction. Use the actual 0.1.46 manifest and exercise the routing consumer. No relaxation of upgrade checks, prior criteria or authority.
+
+### Review amendment on December 12, 2026
+
+Delegated approval (auto=true) under the same milestone instruction for the findings appendix at f546b6b4, SHA-256 `d1a0e92fa31598d08e82639654be3e22fbf143abfe938cbc0fda04256885cf67`, and the repair specification at SHA-256 `2ea8be4443541abaee2d3116461fcd75dd3790e545024e8a5f7b56e4bbb2abe8`. F7 correctly distinguished the original ruling from the later observational appendix. Preserve the verified exact migration as the prior commit and implement the guards as paired edits. The earlier rulings, tests and one-review budget remain binding.
