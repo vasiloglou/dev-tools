@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "status": "proposed",
+  "inputs_sha256": {
+    "phase-1-corpus/README.md": "944a48ba5c8c28573198b1a84ac66355da5175f348255ac46b2d6376b28f1079",
+    "file-inventory.csv": "12705b51a211cd76b55bdcf7100b49dc799f70419f94a9ee6cd7b308c479c8de",
+    "phase-1/observations.json": "73f4e48ef23d5a548e80eaee2a61a6adb1156cc818449af72cb5c604a00a541b",
+    "phase-1/reach-start.json": "69a1f69a0624287d83b3a4159a8c7a481e22264539cbeeefc40d874411b66d4c"
+  },
+  "inventory_version": "0.1.111",
+  "release_0.2.0_replacements_mode_sha256": {
+    "dvtp": {
+      ".claude-plugin/plugin.json": [
+        "100644",
+        "86ba9bfcf9d33bf40735e0c4780b66239b723c928e10af195d748563799b4c08"
+      ]
+    },
+    "dvtm": {
+      ".claude-plugin/plugin.json": [
+        "100644",
+        "3abef872d400413f8e2a6b0c9c9ff46f9c7083a1a0c0f44e28ad14e5860fd027"
+      ]
+    }
+  },
+  "expected": {
+    "A01": {
+      "check": 0,
+      "files": {
+        "dvtp": 111,
+        "dvtm": 68
+      },
+      "paths": 117
+    },
+    "A02": {
+      "check": 0,
+      "files": {
+        "dvtp": 111,
+        "dvtm": 68
+      },
+      "paths": 117
+    },
+    "A03": {
+      "build": 0,
+      "check": 0,
+      "effect": "paired addition from one source"
+    },
+    "B01": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "protect the verifier and retain the pre-existing rewrite check separately"
+    },
+    "B02": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "shared export missing on both sides"
+    },
+    "B03": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "unregistered agent on only one side"
+    },
+    "B04": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "lost legacy reference despite equal count"
+    },
+    "B05": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "unclassified skill root"
+    },
+    "B06": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "lost legacy agent independently of the rewrite check"
+    },
+    "C01": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "changed frozen one-sided bytes"
+    },
+    "C02": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "unapproved phase, source, mode, invocation or content change"
+    },
+    "D01": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "invalid inventory or collision"
+    },
+    "D02": {
+      "check_build_recheck": [
+        1,
+        1,
+        1
+      ],
+      "effect": "no output changes",
+      "reason": "metadata disagrees with the distribution contract"
+    },
+    "E01": {
+      "check": 1,
+      "effect": "report stale or linked path, no writes"
+    },
+    "F01": {
+      "bump": 0,
+      "tag_dry_run": 0,
+      "effect": "version and generated copies updated by bump only, refs unchanged"
+    },
+    "F02": {
+      "bump": 2,
+      "tag_dry_run": 2,
+      "effect": "no version, generated output or ref change, parity refusal required"
+    },
+    "G01": {
+      "trusted_check": 1,
+      "reason": "base export missing despite head agreement"
+    },
+    "G02": {
+      "trusted_check": 1,
+      "reason": "missing trusted input, no fallback to candidate"
+    },
+    "G03": {
+      "complete_migration": 0,
+      "lost_protocol": 1,
+      "effect": "no unilateral expansion"
+    },
+    "G04": {
+      "clean_job": 0,
+      "mutated_job": 1,
+      "effect": "trusted base comparison reached, no publication"
+    }
+  }
+}

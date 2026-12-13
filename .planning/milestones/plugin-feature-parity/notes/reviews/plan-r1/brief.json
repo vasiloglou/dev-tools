@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Both installations can independently run both workflows.",
+    "The proposed gates detect loss, divergence and inaccessible features.",
+    "The implementation and compatibility requirements can be exercised as written."
+  ],
+  "created": "2026-12-12T23:59:40.347960+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/plugin-feature-parity-plan.md",
+      "sha256": "968a60881b4b65a2e3016c63b445b0362b7a6d17ea73a6c72e9ba7686bd5b201"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/comparison.md",
+      "sha256": "8f52b016e2eb5ab6f975f48b13c5afb21a629343afcf3e41f15a269fb2ef9a7e"
+    }
+  ],
+  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can these phases deliver every current and future feature in either plugin without changing project history or authority? Check the scope, evidence, sequencing and refusal cases against the repository.",
+  "subject": "plan",
+  "version": 1
+}

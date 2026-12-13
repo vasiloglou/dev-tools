@@ -1,0 +1,226 @@
+[
+  {
+    "case": "A01",
+    "revision": "34a215028cf9b008d1c143000f123f1d19031f8d",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      }
+    ]
+  },
+  {
+    "case": "A02",
+    "revision": "166725738f8ccb14381760555aeb06475b8f4da9",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      }
+    ]
+  },
+  {
+    "case": "B01",
+    "revision": "34a215028cf9b008d1c143000f123f1d19031f8d",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\nrewrites that matched nothing (update REWRITES):\n  `references/project\\.md`\\s+beside the process-phase skill\n"
+      },
+      {
+        "arguments": [],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\nrewrites that matched nothing (update REWRITES):\n  `references/project\\.md`\\s+beside the process-phase skill\n"
+      },
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\nrewrites that matched nothing (update REWRITES):\n  `references/project\\.md`\\s+beside the process-phase skill\n"
+      }
+    ]
+  },
+  {
+    "case": "B02",
+    "revision": "34a215028cf9b008d1c143000f123f1d19031f8d",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "stale: plugins/dvtm/skills/components/references/reader-brief.md\nstale: plugins/dvtp/skills/components/references/reader-brief.md\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\nrun: python3 devtools/build_plugins.py\n"
+      },
+      {
+        "arguments": [],
+        "exit": 0,
+        "stdout": "2 file(s) written or removed\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      },
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      }
+    ]
+  },
+  {
+    "case": "B03",
+    "revision": "34a215028cf9b008d1c143000f123f1d19031f8d",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "stale: plugins/dvtp/agents/phase-probe.md\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\nrun: python3 devtools/build_plugins.py\n"
+      },
+      {
+        "arguments": [],
+        "exit": 0,
+        "stdout": "1 file(s) written or removed\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      },
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      }
+    ]
+  },
+  {
+    "case": "B04",
+    "revision": "34a215028cf9b008d1c143000f123f1d19031f8d",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "stale: plugins/dvtp/skills/phase-tests/references/examples-renamed.md\nstale: plugins/dvtp/skills/phase-tests/references/examples.md\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\nrun: python3 devtools/build_plugins.py\n"
+      },
+      {
+        "arguments": [],
+        "exit": 0,
+        "stdout": "2 file(s) written or removed\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      },
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      }
+    ]
+  },
+  {
+    "case": "B05",
+    "revision": "34a215028cf9b008d1c143000f123f1d19031f8d",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      },
+      {
+        "arguments": [],
+        "exit": 0,
+        "stdout": "plugins are up to date\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      },
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      }
+    ]
+  },
+  {
+    "case": "C01",
+    "revision": "34a215028cf9b008d1c143000f123f1d19031f8d",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "stale: plugins/dvtp/skills/phase-tests/references/checklist.md\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\nrun: python3 devtools/build_plugins.py\n"
+      },
+      {
+        "arguments": [],
+        "exit": 0,
+        "stdout": "1 file(s) written or removed\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      },
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      }
+    ]
+  },
+  {
+    "case": "B06",
+    "revision": "34a215028cf9b008d1c143000f123f1d19031f8d",
+    "runs": [
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "stale: plugins/dvtp/agents/phase-researcher.md\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\nrun: python3 devtools/build_plugins.py\n"
+      },
+      {
+        "arguments": [],
+        "exit": 0,
+        "stdout": "1 file(s) written or removed\n",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      },
+      {
+        "arguments": [
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "WARN `--no-project` was provided, but no project was found\n"
+      }
+    ]
+  }
+]
