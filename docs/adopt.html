@@ -587,6 +587,14 @@ next_step: discuss</pre></div>
     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --json</pre>
     <p>Choose a reported entry point. Use the Python interpreter from the project’s test environment to run the trial with the same target. A missing first-time selection exits 3 and returns the available choices as JSON.</p>
     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND</pre>
+    <p>Inspect the existing installation before a <a href="#provider-upgrade">provider change</a>.
+      Keep a trusted copy of the original plugin outside the project. After the change,
+      inspection can report the old bundled checker as the wrong provider. With approval
+      to run the adoption trial, run <code>enable</code> from the selected installation
+      with <code>--previous-release "$OLD"</code> pointing to that original plugin root.
+      Omit <code>--root</code> for a policy with saved roots. Reconcile edited files
+      separately. Review the proposed files and rerun inspection on the committed result.
+      Milestone begin and completion checks remain procedural.</p>
     <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p>
     <p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
     <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
@@ -687,7 +695,7 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     the saved binding and guard active. An explicit disable stops that
     provider's callbacks. Older plugin routes without a provider belong to
     <code>dvtp</code> for phase and <code>dvtm</code> for milestone. When
-    both are enabled, bind the original provider first.</p>
+    both are enabled, name the original provider to retain it.</p>
   <p>Apply the same arguments with <code>apply</code>. The setup keeps existing
     repository guidance and adds a managed section to <code>AGENTS.md</code>.
     Claude Code reads it through <code>CLAUDE.md</code>. For a synced route
@@ -697,11 +705,43 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     block, the import it adds and <code>.devtools/workflow-routing.json</code>.
     The adopting repository owns the remaining instructions and project policy.</p>
   <p>For guard changes and upgrades, select every active delivery explicitly.
-    To disable or replace a route, use that client's current setup script
+    To disable a route or move between plugin and sync, use that client's current setup script
     while it is still installed. Supply the other client's plugin root if it
-    has one. Retire different installations one at a time. To switch providers,
-    disable the old route before applying from the new provider. Retry an
-    interrupted apply from the original installation with the same options.</p>
+    has one. Retire different installations one at a time.</p>
+  <h3 id="provider-upgrade">Upgrade or switch a provider</h3>
+  <p>Keep the project's existing workflow even when the new package has another
+    default. Version 0.1.96 predates routing. Use first setup with an explicit
+    workflow and provider. For an existing route compare
+    <code>.devtools/workflow-routing.json</code> with the current configuration in
+    <code>.devtools/workflow-routing/hooks.json</code>. Keep a copy of the previous
+    installation for <a href="#reachability-settings">reachability checks</a>.</p>
+  <p>Update each active installation. Run sync first for a mixed project and
+    check its receipt with <code>sync.py check --project . --receipt-only</code>.
+    Both clients must use the same project policy, planning directory and
+    effective settings. Compare the synced settings beside the scripts with
+    the plugin settings under <code>.devtools/</code>. Keep the milestone
+    plugin's <code>.planning</code> root. For roadmap sync, set
+    <code>process_skill</code> to the actual synced directory.</p>
+  <p>For the same provider, repeat ordinary preview and apply. To transfer one
+    binding, enable the new provider and run its setup with the client, old name
+    and new name. This example keeps the milestone workflow and Codex sync.
+    Set <code>P</code> to the new Claude Code plugin root.</p>
+<pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . \
+  --workflow milestone --codex sync --claude plugin --claude-plugin-root "$P" \
+  --replace-provider claude dvtm dvtp</pre>
+  <p>Check the client, namespace and hook changes. With the owner's approval
+    repeat the command with <code>apply</code>. Leave the peer and guard unchanged.
+    After success, run the commands below and repeat the preview without
+    <code>--replace-provider</code>. Expect the saved workflow and no diff.</p>
+<pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" doctor --project . --claude-plugin-root "$P"
+"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" resolve --project . --harness claude</pre>
+  <p>After an interruption retry the original apply with identical arguments
+    and installation bytes. For a stale name or wrong root, check the worktree,
+    binding and enabled providers. For drift, save local edits separately and
+    restore the matching instructions, settings, companion and receipt from
+    one trusted revision. Reconcile differences with the owner and preview
+    again. Keep <a href="handoff.html#provider-change">unfinished work</a>
+    paused until its own gates allow continuation.</p>
   <p>Setup registers one <code>UserPromptSubmit</code> handler per enabled
     harness in <code>.codex/hooks.json</code> or <code>.claude/settings.json</code>.
     Keep the hook settings with the companion and ownership receipt under

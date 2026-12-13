@@ -191,7 +191,7 @@ def gsd_archive(directory):
     return bool(entries)
 
 
-def saved_route(root, *, editing=False):
+def saved_route(root, *, editing=False, replacing=False):
     """Return the effective config and the state authorized to change it during a retry."""
     config = read_config(root)
     hooks = routing_hooks()
@@ -208,6 +208,12 @@ def saved_route(root, *, editing=False):
             raise Conflict("workflow routing receipt conflicts with settings after interrupted apply; retry apply")
         prior = record["previous"]
         old = validate_config(prior["config"]) if prior else None
+        if old and any(old["delivery"][client] == saved["delivery"][client] == "plugin"
+                       and plugin_owner(old, client) != plugin_owner(saved, client) for client in DISCOVERY):
+            if not replacing or config not in (old, saved):
+                raise Conflict("interrupted provider change; retry with the original --replace-provider request")
+            # Even after the settings write, only the previous binding can authorize this retry.
+            return old, prior
         # Settings can already have switched. The old installation still owns
         # retirement until the final receipt replaces the transition.
         if config == old:
@@ -350,7 +356,36 @@ def resolve_workflow(root, *, plugin=None, harness=None, requested=None):
     raise Conflict("choose phase or milestone; no unambiguous workflow default")
 
 
-def chosen_config(root, args, previous):
+def provider_replacement(root, args, active, state, routes):
+    """A binding change is one explicit transfer, independent of delivery and guard changes."""
+    if len(args.replace_provider) != 1:
+        raise InvalidInput("replace one client provider at a time")
+    client, old, new = args.replace_provider[0]
+    if client not in DISCOVERY or old not in NAMESPACES.values() or new not in NAMESPACES.values():
+        raise InvalidInput("--replace-provider needs codex or claude and two names from dvtp and dvtm")
+    if old == new:
+        raise Conflict("choose distinct providers for replacement; omit --replace-provider for an update")
+    owner = plugin_owner(active, client)
+    if not owner:
+        raise Conflict(f"{client}: provider replacement needs an active plugin route")
+    if owner != old:
+        raise Conflict(f"{client}: expected {old}, but the saved provider is {owner}; inspect the binding")
+    if routes != active["delivery"]:
+        raise Conflict("change delivery separately from provider replacement")
+    if args.write_guard is not None and args.write_guard != active.get(WRITE_GUARD, False):
+        raise Conflict("change the write guard separately from provider replacement")
+    if (not state or state["config"] != active
+            or set(state["handlers"]) != {name for name, delivery in routes.items() if delivery != "disabled"}):
+        raise Conflict(f"{client}: restore the matching routing ownership receipt before replacement")
+    if getattr(args, f"{client}_provider") not in (None, new):
+        raise Conflict(f"{client}: provider choice conflicts with replacement")
+    flags = provider_settings(root, client)
+    if new not in flags and any(flags.values()):
+        raise Conflict(f"{client}: replacement provider {new} is not enabled in project settings")
+    return client, new
+
+
+def chosen_config(root, args, previous, state):
     mode = project_workflow(root, previous)
     # A receipt still constrains the workflow and provider if the opt-in
     # disappears. It cannot re-enable a client or guard on its own.
@@ -365,6 +400,7 @@ def chosen_config(root, args, previous):
         name: getattr(args, name) or (active["delivery"][name] if active else "disabled")
         for name in DISCOVERY
     }
+    replacement = provider_replacement(root, args, active, state, routes) if args.replace_provider else None
     if not active and all(value == "disabled" for value in routes.values()):
         raise Conflict("select at least one active harness")
     config = {"version": 1, "workflow": args.workflow, "delivery": routes}
@@ -375,6 +411,9 @@ def chosen_config(root, args, previous):
                 raise InvalidInput(f"{client}: provider supplied for {delivery} delivery")
             continue
         owner = plugin_owner(previous, client)
+        if replacement and client == replacement[0]:
+            config.setdefault("providers", {})[client] = replacement[1]
+            continue
         if choice and owner and choice != owner:
             raise Conflict(f"{client}: provider conflicts with the saved binding {owner}")
         bound = (previous or {}).get("providers", {}).get(client)
@@ -386,7 +425,7 @@ def chosen_config(root, args, previous):
     return config
 
 
-def plugin_install(root, harness, workflow, requested, *, bound=None, legacy=None, diagnostics=None):
+def plugin_install(root, harness, workflow, requested, *, bound=None, legacy=None, diagnostics=None, inputs=None):
     invoking = None
     if harness == "claude" and os.environ.get("CLAUDE_PLUGIN_ROOT"):
         calling_plugin = Path(os.environ["CLAUDE_PLUGIN_ROOT"]).resolve()
@@ -397,6 +436,9 @@ def plugin_install(root, harness, workflow, requested, *, bound=None, legacy=Non
     if not requested and invoking is None:
         raise Conflict(f"{harness}: supply --{harness}-plugin-root for the installed workflow")
     installed = requested.resolve() if requested else invoking
+    directory = installed / "skills/process-phase"
+    if inputs is not None:
+        remember_delivery(inputs, installed, directory, workflow, harness, plugin=True)
     manifest = inside(installed, ".claude-plugin/plugin.json")
     if manifest != installed / ".claude-plugin/plugin.json":
         raise InvalidInput(f"{harness}: redirected plugin manifest")
@@ -412,7 +454,6 @@ def plugin_install(root, harness, workflow, requested, *, bound=None, legacy=Non
         raise Conflict(f"{harness}: incompatible or obsolete plugin at {manifest}")
     selected_provider(root, harness, bound, provider, legacy=legacy)
     check_launcher(installed, "bin/dvt-python", harness)
-    directory = installed / "skills/process-phase"
     for relative in route_files(workflow, harness, plugin=True):
         expected = directory.parent / relative
         path = inside(installed, expected)
@@ -524,7 +565,7 @@ def check_plugin_skill(path, provider, harness):
         raise Conflict(f"{harness}: incompatible provider links in process-phase")
 
 
-def sync_install(root, harness, workflow):
+def sync_install(root, harness, workflow, *, inputs=None):
     receipt = inside(root, ".devtools-receipt.json")
     if not receipt.is_file():
         raise Conflict(f"{harness}: sync delivery is missing; apply dev-tools sync first")
@@ -540,6 +581,8 @@ def sync_install(root, harness, workflow):
     if len(candidates) != 1:
         raise Conflict(f"{harness}: expected one synced {workflow} workflow; reconcile the sync receipt")
     skill = inside(root, candidates[0])
+    if inputs is not None:
+        remember_delivery(inputs, root, skill, workflow, harness, plugin=False)
     launcher = check_launcher(root, ".devtools/bin/dvt-python", harness)
     record = files.get(".devtools/bin/dvt-python")
     if (not isinstance(record, dict) or record.get("origin") != "devtools/dvt-python"
@@ -640,13 +683,13 @@ def runtime_settings(root, skill_root, artifact, workflow):
     return shared, ", ".join(sources)
 
 
-def plugin_route(root, config, previous, harness, requested, action):
+def plugin_route(root, config, previous, harness, requested, action, *, inputs=None):
     """Validate the selected provider before saving a binding supported by its companion."""
     workflow = config["workflow"]
     bound = config.get("providers", {}).get(harness)
     installation = plugin_install(
         root, harness, workflow, requested, bound=bound, legacy=plugin_owner(previous, harness),
-        diagnostics=sys.stderr if action == "inspect" else None,
+        diagnostics=sys.stderr if action == "inspect" else None, inputs=inputs,
     )
     _, directory, _, provider = installation
     companion = directory.parent / "workflow-routing/scripts/prompt.py"
@@ -659,7 +702,7 @@ def plugin_route(root, config, previous, harness, requested, action):
     return installation
 
 
-def active_routes(root, config, args, previous):
+def active_routes(root, config, args, previous, *, inputs=None):
     routes = {}
     workflow = config["workflow"]
     inspecting = args.action == "inspect"
@@ -675,11 +718,12 @@ def active_routes(root, config, args, previous):
         if delivery == "plugin":
             artifact, directory, policy, provider = plugin_route(
                 root, config, previous, harness, entry.parents[3] if inspecting else requested, args.action,
+                inputs=inputs,
             )
             names = set(ROUTE_SKILLS["phase"] + ROUTE_SKILLS["milestone"]) | set(PHASE_ENTRIES.values())
         else:
             provider = None
-            artifact, directory, policy = sync_install(root, harness, workflow)
+            artifact, directory, policy = sync_install(root, harness, workflow, inputs=inputs)
             names = ROUTE_SKILLS[workflow]
         if inspecting and entry != directory.parent / "workflow-routing/scripts/setup.py":
             raise Conflict("invoke inspection through the selected workflow-routing script")
@@ -727,6 +771,8 @@ def check_invoking_plugin(root, previous, config, routes, args, changed, hooks):
     entry = Path(__file__).resolve()
     selected = {client for client, route in routes.items()
                 if entry == route.directory.parent / "workflow-routing/scripts/setup.py"}
+    if args.replace_provider and args.replace_provider[0][0] not in selected:
+        raise Conflict("run setup from the replacement installation for the selected client")
     old = previous["delivery"] if previous else {}
     retired = {client for client, delivery in old.items()
                if delivery != "disabled" and delivery != config["delivery"][client]}
@@ -757,6 +803,35 @@ def original(path):
         return path.read_bytes(), stat.S_IMODE(path.stat().st_mode)
     except FileNotFoundError:
         return b"", None
+
+
+def remember_inputs(inputs, base, names):
+    """Keep the first bytes, mode and resolved destination of each read-only planner input."""
+    for name in names:
+        path = base / name
+        if path not in inputs:
+            resolved = inside(base, path)
+            inputs[path] = (resolved, original(resolved))
+
+
+def remember_delivery(inputs, artifact, directory, workflow, harness, *, plugin):
+    skills = directory.parent
+    files = [skills / relative for relative in route_files(workflow, harness, plugin=plugin)]
+    if plugin:
+        files.extend([artifact / ".claude-plugin/plugin.json", artifact / "bin/dvt-python"])
+    else:
+        files.extend([artifact / ".devtools/bin/dvt-python", directory / "references/project.md",
+                      directory / "scripts/review_tool.settings.json"])
+        if workflow == "phase":
+            files.append(directory / "scripts/phase_tool.settings.json")
+    remember_inputs(inputs, artifact, files)
+
+
+def recheck_inputs(root, inputs):
+    for path, (resolved, before) in inputs.items():
+        if path.resolve() != resolved or original(resolved) != before:
+            name = path.relative_to(root) if path.is_relative_to(root) else path.name
+            raise Conflict(f"file changed during apply: {name}; rerun preview")
 
 
 def instruction_lines(content, *, imports=False):
@@ -941,7 +1016,7 @@ def claude_imports(content):
         yield from re.finditer(rb"(?<![\w@/(])@(?:\./)?AGENTS\.md(?=$|\s|`)", line)
 
 
-def render_guidance(root, config, routes, agents, claude):
+def render_guidance(root, config, routes, agents, claude, *, legacy=False):
     section = section_offsets(agents)
     begin, end = section or (len(agents), len(agents))
     outside = agents[:begin] + agents[end:]
@@ -962,7 +1037,7 @@ def render_guidance(root, config, routes, agents, claude):
     ]
     for harness, route in routes.items():
         if route.provider:
-            execution = PHASE_ENTRIES[workflow]
+            execution = "process-phase" if legacy else PHASE_ENTRIES[workflow]
             skill = lambda name: f"`{route.provider}:{name}`"
         else:
             execution = "process-phase"
@@ -1002,6 +1077,20 @@ def render_guidance(root, config, routes, agents, claude):
     return agents, claude
 
 
+def check_prior_guidance(root, previous, routes, before, proposed, pending):
+    """Recognize the original workflow-only instructions and the bound canonical entries."""
+    agents = before["AGENTS.md"][0]
+    if pending and agents == proposed:
+        return
+    prior = {client: route._replace(provider=plugin_owner(previous, client))
+             for client, route in routes.items()}
+    for legacy in (False, True) if "providers" not in previous else (False,):
+        expected, _ = render_guidance(root, previous, prior, agents, before["CLAUDE.md"][0], legacy=legacy)
+        if agents == expected:
+            return
+    raise Conflict("AGENTS.md: restore the previous managed guidance before changing providers")
+
+
 def atomic_write(path, content, mode):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
@@ -1026,11 +1115,21 @@ def configure(root, args):
         if path != root / name:
             raise InvalidInput(f"refusing linked instruction or opt-in path: {name}")
     before = {name: original(path) for name, path in paths.items()}
-    previous, state = saved_route(root, editing=args.action != "doctor")
-    config = chosen_config(root, args, previous)
-    routes = active_routes(root, config, args, previous)
-    agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
     hooks = routing_hooks()
+    inputs = {} if args.action == "apply" else None
+    if inputs is not None:
+        remember_inputs(inputs, root, [hooks["RECEIPT"], hooks["COMPANION"], POLICY,
+                                       ".devtools.toml", ".devtools-receipt.json",
+                                       ".devtools/phase_tool.settings.json", ".devtools/review_tool.settings.json"])
+    previous, state = saved_route(root, editing=args.action != "doctor", replacing=bool(args.replace_provider))
+    if inputs is not None:
+        for client, files in (("codex", [".codex/config.toml"]),
+                              ("claude", [".claude/settings.json", ".claude/settings.local.json"])):
+            if getattr(args, client) == "plugin" or plugin_owner(previous, client):
+                remember_inputs(inputs, root, files)
+    config = chosen_config(root, args, previous, state)
+    routes = active_routes(root, config, args, previous, inputs=inputs)
+    agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
     try:
         locations, observed, changes, transition, final = hooks["plan"](
             root, config, routes, original, doctor=args.action == "doctor",
@@ -1040,6 +1139,11 @@ def configure(root, args):
     receipt = hooks["RECEIPT"]
     paths.update(locations)
     before.update(observed)
+    if args.replace_provider:
+        if before[hooks["COMPANION"]][1] is None:
+            raise Conflict("routing companion is missing; restore the recorded version before replacement")
+        check_prior_guidance(root, previous, routes, before, agents,
+                             "previous" in hooks["document"](before[receipt][0], receipt))
     after = {"AGENTS.md": agents, "CLAUDE.md": claude, **changes,
              SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
              receipt: final}
@@ -1058,12 +1162,16 @@ def configure(root, args):
         print(f"{config['workflow']} routing is {state}")
         return
     if args.action == "apply":
+        if repository(args.project) != root:
+            raise Conflict("project worktree changed during apply; rerun preview")
+        recheck_inputs(root, inputs)
         for name, path in paths.items():
-            if original(path) != before[name]:
+            if path.resolve() != path or original(path) != before[name]:
                 raise Conflict(f"file changed during apply: {name}; rerun preview")
         if final != before[receipt][0] and transition != before[receipt][0]:
-            changed.insert(sum(name in ("AGENTS.md", "CLAUDE.md") for name, _ in changed),
-                           (receipt, transition))
+            # Record the transfer before changing any guidance so a retry can prove both identities.
+            offset = 0 if args.replace_provider else sum(name in ("AGENTS.md", "CLAUDE.md") for name, _ in changed)
+            changed.insert(offset, (receipt, transition))
     for name, content in changed:
         if args.action == "preview":
             previous = before[name][0].decode("utf-8", errors="backslashreplace").splitlines()
@@ -1121,12 +1229,15 @@ def phase_read(root, launcher, *arguments):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.set_defaults(replace_provider=None)
     actions = parser.add_subparsers(dest="action", required=True)
     for action in ("preview", "apply", "doctor", "inspect", "resolve"):
         sub = actions.add_parser(action)
         sub.add_argument("--project", required=True, type=Path)
         if action in ("preview", "apply"):
             sub.add_argument("--workflow", choices=NAMESPACES, required=True)
+            sub.add_argument("--replace-provider", nargs=3, metavar=("CLIENT", "OLD", "NEW"), action="append",
+                             help="replace a saved plugin binding for codex or claude, keeping the workflow")
             sub.add_argument("--write-guard", action=argparse.BooleanOptionalAction, default=None,
                              help="register the narrow native write guard for enabled harnesses")
             for harness in DISCOVERY:

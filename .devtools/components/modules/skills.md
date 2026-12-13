@@ -225,8 +225,11 @@ Prepare reachability adoption in a disposable checkout before publishing verifie
 | `overlay(project, shadow, names)` | function | 232 | (no docstring) |
 | `staged_overlap(project, names)` | function | 243 | (no docstring) |
 | `verify_base_tools(repo, base, previous)` | function | 255 | Check exactly the regular blobs the base resolver would execute. |
-| `enable(project, target, choices, extra, previous)` | function | 279 | (no docstring) |
-| `inspect_proposal(shadow, target, tip)` | function | 337 | (no docstring) |
+| `index_controls(root)` | function | 279 | (no docstring) |
+| `previous_bundle(project, mapped, previous)` | function | 286 | An old bundle is upgrade input only when the operator supplies its exact external release. |
+| `proposed_index_controls(project, shadow, plugin, manifest)` | function | 302 | Resolve index paths with the selected identity in the disposable checkout only. |
+| `enable(project, target, choices, extra, previous)` | function | 323 | (no docstring) |
+| `inspect_proposal(shadow, target, tip)` | function | 387 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check
@@ -1639,36 +1642,41 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `validate_config(value)` | function | 119 | (no docstring) |
 | `provider_settings(root, harness)` | function | 135 | Read project enablement only. A downloaded copy says nothing about enablement. |
 | `gsd_archive(directory)` | function | 173 | Recognize only GSD's versioned snapshots and archived phase folders. |
-| `saved_route(root, *, editing)` | function | 194 | Return the effective config and the state authorized to change it during a retry. |
-| `plugin_owner(config, client)` | function | 221 | Before per-client bindings, only the workflow's original provider could install a route. |
-| `selected_provider(root, client, bound, provider, *, legacy)` | function | 228 | (no docstring) |
-| `project_route(root, *, harness, provider)` | function | 244 | Return the saved or historical workflow and the selected providers, before defaults. |
-| `project_workflow(root, config)` | function | 265 | Honor the native sync sources and saved workflow before looking for unbound history. |
-| `verified_provider(document)` | function | 318 | Check the installation identity independently of the project's workflow. |
-| `resolve_workflow(root, *, plugin, harness, requested)` | function | 329 | Resolve an invocation without installing, converting or writing anything. |
-| `chosen_config(root, args, previous)` | function | 353 | (no docstring) |
-| `plugin_install(root, harness, workflow, requested, *, bound, legacy, diagnostics)` | function | 389 | (no docstring) |
-| `check_launcher(root, relative, harness)` | function | 437 | (no docstring) |
-| `header_scalar(value)` | function | 445 | Use the builder's one-line scalar grammar, including comments outside quotes. |
-| `routing_fields(header)` | function | 459 | Read the builder's closed subset for routed entries. None allows list grants. |
-| `valid_invocation(fields, name, provider)` | function | 492 | (no docstring) |
-| `check_plugin_skill(path, provider, harness)` | function | 505 | A renamed manifest cannot turn another installation's entries into this provider's. |
-| `sync_install(root, harness, workflow)` | function | 527 | (no docstring) |
-| `route_files(workflow, harness, *, plugin)` | function | 562 | (no docstring) |
-| `route_origin(workflow, path)` | function | 590 | (no docstring) |
-| `read_runtime_settings(root, script)` | function | 595 | (no docstring) |
-| `runtime_settings(root, skill_root, artifact, workflow)` | function | 611 | (no docstring) |
-| `plugin_route(root, config, previous, harness, requested, action)` | function | 643 | Validate the selected provider before saving a binding supported by its companion. |
-| `active_routes(root, config, args, previous)` | function | 662 | (no docstring) |
-| `check_retirement(root, previous, client, entry)` | function | 710 | A disappearing route has no target locator. Verify its old delivery through the caller. |
-| `check_invoking_plugin(root, previous, config, routes, args, changed, hooks)` | function | 726 | (no docstring) |
-| `original(path)` | function | 753 | (no docstring) |
-| `instruction_lines(content, *, imports)` | function | 762 | Yield original offsets, lines and block starts outside Markdown code. |
-| `section_offsets(agents)` | function | 868 | (no docstring) |
-| `claude_imports(content)` | function | 883 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude)` | function | 944 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 1005 | (no docstring) |
-| `configure(root, args)` | function | 1023 | (no docstring) |
-| `inspect_route(root, args)` | function | 1087 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 1107 | (no docstring) |
-| `main(argv)` | function | 1122 | (no docstring) |
+| `saved_route(root, *, editing, replacing)` | function | 194 | Return the effective config and the state authorized to change it during a retry. |
+| `plugin_owner(config, client)` | function | 227 | Before per-client bindings, only the workflow's original provider could install a route. |
+| `selected_provider(root, client, bound, provider, *, legacy)` | function | 234 | (no docstring) |
+| `project_route(root, *, harness, provider)` | function | 250 | Return the saved or historical workflow and the selected providers, before defaults. |
+| `project_workflow(root, config)` | function | 271 | Honor the native sync sources and saved workflow before looking for unbound history. |
+| `verified_provider(document)` | function | 324 | Check the installation identity independently of the project's workflow. |
+| `resolve_workflow(root, *, plugin, harness, requested)` | function | 335 | Resolve an invocation without installing, converting or writing anything. |
+| `provider_replacement(root, args, active, state, routes)` | function | 359 | A binding change is one explicit transfer, independent of delivery and guard changes. |
+| `chosen_config(root, args, previous, state)` | function | 388 | (no docstring) |
+| `plugin_install(root, harness, workflow, requested, *, bound, legacy, diagnostics, inputs)` | function | 428 | (no docstring) |
+| `check_launcher(root, relative, harness)` | function | 478 | (no docstring) |
+| `header_scalar(value)` | function | 486 | Use the builder's one-line scalar grammar, including comments outside quotes. |
+| `routing_fields(header)` | function | 500 | Read the builder's closed subset for routed entries. None allows list grants. |
+| `valid_invocation(fields, name, provider)` | function | 533 | (no docstring) |
+| `check_plugin_skill(path, provider, harness)` | function | 546 | A renamed manifest cannot turn another installation's entries into this provider's. |
+| `sync_install(root, harness, workflow, *, inputs)` | function | 568 | (no docstring) |
+| `route_files(workflow, harness, *, plugin)` | function | 605 | (no docstring) |
+| `route_origin(workflow, path)` | function | 633 | (no docstring) |
+| `read_runtime_settings(root, script)` | function | 638 | (no docstring) |
+| `runtime_settings(root, skill_root, artifact, workflow)` | function | 654 | (no docstring) |
+| `plugin_route(root, config, previous, harness, requested, action, *, inputs)` | function | 686 | Validate the selected provider before saving a binding supported by its companion. |
+| `active_routes(root, config, args, previous, *, inputs)` | function | 705 | (no docstring) |
+| `check_retirement(root, previous, client, entry)` | function | 754 | A disappearing route has no target locator. Verify its old delivery through the caller. |
+| `check_invoking_plugin(root, previous, config, routes, args, changed, hooks)` | function | 770 | (no docstring) |
+| `original(path)` | function | 799 | (no docstring) |
+| `remember_inputs(inputs, base, names)` | function | 808 | Keep the first bytes, mode and resolved destination of each read-only planner input. |
+| `remember_delivery(inputs, artifact, directory, workflow, harness, *, plugin)` | function | 817 | (no docstring) |
+| `recheck_inputs(root, inputs)` | function | 830 | (no docstring) |
+| `instruction_lines(content, *, imports)` | function | 837 | Yield original offsets, lines and block starts outside Markdown code. |
+| `section_offsets(agents)` | function | 943 | (no docstring) |
+| `claude_imports(content)` | function | 958 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude, *, legacy)` | function | 1019 | (no docstring) |
+| `check_prior_guidance(root, previous, routes, before, proposed, pending)` | function | 1080 | Recognize the original workflow-only instructions and the bound canonical entries. |
+| `atomic_write(path, content, mode)` | function | 1094 | (no docstring) |
+| `configure(root, args)` | function | 1112 | (no docstring) |
+| `inspect_route(root, args)` | function | 1195 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 1215 | (no docstring) |
+| `main(argv)` | function | 1230 | (no docstring) |

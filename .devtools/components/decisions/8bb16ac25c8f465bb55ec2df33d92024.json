@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Build explicit provider replacement and legacy upgrade on the existing route planner, preview and ownership checks.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "3b78d2ecd5304edbbfc5dce9ee761229",
+    "657ea3a773a04e6e8b6b4ad1fe988c33"
+  ],
+  "version": 1,
+  "id": "8bb16ac25c8f465bb55ec2df33d92024"
+}

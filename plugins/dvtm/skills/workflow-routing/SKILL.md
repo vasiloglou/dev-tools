@@ -30,8 +30,9 @@ Setup reads project enablement only. If both providers are enabled across
 settings scopes, name the selected one. A missing project flag leaves a saved
 binding in force. An explicit disable blocks that provider. Older plugin
 routes without a binding belong to `dvtp` for phase and `dvtm` for milestone.
-If both names are enabled for an older route, bind its original provider
-before continuing.
+To keep an older route with both names enabled, bind its original provider.
+Projects from before routing (including 0.1.96) use first setup. Select
+their native workflow and provider explicitly. Leave existing plans in place.
 
 Apply the same arguments with `apply` when the owner requests setup. Setup
 saves the provider names with the workflow and hook receipt. Run
@@ -45,13 +46,31 @@ hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
 
-For a guard change or companion upgrade, select every active client again
-and supply its plugin root where applicable. To disable or replace a route,
-run preview and apply from **that client's current installation** while
-it is still available. Keep the other client's root on the command line.
-Retire different installations one at a time. For a provider change, disable
-the old route first, then select the new installation and provider. If
-interrupted, retry from the original installation with the same options.
+For a guard change or companion upgrade, update all active deliveries first.
+Select every active client again and supply each plugin root. Keep synced
+planning and review settings aligned with the project. Use ordinary preview
+and apply for a same-provider update. To disable a route or move between
+plugin and sync, use that client's current installation while it is available.
+Retire different installations one at a time.
+
+To change a saved plugin binding, check the workflow, delivery and providers
+in `.devtools/workflow-routing.json` against `.devtools/workflow-routing/hooks.json`.
+Run the new provider's setup with `--replace-provider CLIENT OLD NEW` on both
+preview and the owner-requested apply. For example, to keep a Codex roadmap
+and Claude Code sync, set P to the enabled dvtm root and preview the change.
+
+```sh
+"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . \
+  --workflow phase --codex plugin --codex-plugin-root "$P" --claude sync \
+  --replace-provider codex dvtp dvtm
+```
+
+Change one binding at a time. Keep the guard and peer delivery unchanged.
+If interrupted, retry from the same installation with the same arguments
+and bytes. For drift, preserve local edits and restore the recorded assets
+from a trusted revision before previewing again. After success omit
+`--replace-provider`. Run doctor with the current roots and confirm an
+ordinary preview shows no diff. Keep pending decisions and locks in force.
 
 The managed instructions tell both harnesses to read the installed owning
 skill first, then read each authoritative file in its own tool call. A direct

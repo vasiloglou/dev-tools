@@ -1044,6 +1044,362 @@ def installed_setup(project, plugin, action, *options, target=None):
     )
 
 
+BEFORE_ROUTING = "9d289256ecb8a70d2b7c803e5620b8b85a0b9c5e"
+ORIGINAL_ROUTING = "34a215028cf9b008d1c143000f123f1d19031f8d"
+COMPANION = ".devtools/workflow-routing/prompt.py"
+
+
+def prior_plugin(tmp_path, revision, provider):
+    """Extract only the original installation, with its real modes and manifest."""
+    folder = tmp_path / "previous release"
+    folder.mkdir()
+    data = subprocess.check_output([
+        "git", "--no-replace-objects", "-c", "tar.umask=0022", "archive", revision,
+        "--", f"plugins/{provider}",
+    ], cwd=ROOT, env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
+    subprocess.run(["tar", "-xpf", "-"], input=data, cwd=folder, check=True)
+    plugin = folder / "plugins" / provider
+    manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_bytes())
+    assert manifest["name"] == provider
+    assert manifest["version"] == {BEFORE_ROUTING: "0.1.96", ORIGINAL_ROUTING: "0.1.111"}[revision]
+    assert (plugin / PLUGIN_ENTRY).exists() == (revision == ORIGINAL_ROUTING)
+    return plugin
+
+
+def old_project(project, plugin, workflow, client):
+    from test_workflow_routing_hooks import git
+
+    write(project, "AGENTS.md", "# Local policy\nKeep this line.\n").chmod(0o600)
+    write(project, "CLAUDE.md", "# Local import\n@AGENTS.md\n")
+    write(project, ".devtools/review_tool.settings.json", '{"timeout_minutes": 12}\n')
+    write(project, ".devtools/coders.local.toml", "# Machine only\n").chmod(0o600)
+    write(project, ".gitignore", ".devtools/coders.local.toml\n")
+    write(project, ".devtools/handoff.settings.json", '{"max_mb": 17}\n')
+    write(project, ".devtools/other.settings.json", '{"keep": [2, 1]}\n')
+    client_settings(project, client, **{PLUGINS[workflow]: True})
+    if workflow == "phase":
+        planning = "my plans"
+        write(project, ".devtools/phase_tool.settings.json", json.dumps({"planning_dir": planning}))
+        tool = plugin / "skills/process-phase/scripts/phase_tool.py"
+        branch = git(project, "symbolic-ref", "--short", "HEAD")
+        check_exit(invoke(tool, project, "setup", "--base-branch", branch), 0)
+        write(project, "tests/acceptance/p01_demo/test_demo.py", "def test_demo(): assert True\n")
+        check_exit(invoke(tool, project, "testlock", "--phase", "01", "--write"), 0)
+        lock, = (project / planning).glob("phases/*/01-TESTLOCK.json")
+        write(project, lock.parent / "01-TESTS.md", "Owner approved the locked tests. Plan pending.\n")
+        for name in ("STATE.md", "ROADMAP.md"):
+            path = project / planning / name
+            path.write_text(path.read_text().replace("not_started", "tests_approved"))
+    else:
+        planning = ".planning"
+        unit = ".planning/milestones/red"
+        write(project, f"{unit}/001-plan.md", "# Plan\n\nThe owner approved the plan.\n")
+        write(project, f"{unit}/notes/red-plan.md", "# Red\n")
+        write(project, f"{unit}/notes/phase-1-spec.md", "Awaiting the owner gate.\n")
+        write(project, f"{unit}/notes/auto-intake.md", "auto=false\n")
+        write(project, f"{unit}/002-phase-1.md", "---\nmilestone: red\nstation: phase-1\nscope: phase-1\n"
+              "gate:\n  command: 'fixture'\n  exit: 1\n---\nOpen finding. Await owner decision.\n")
+    write(project, f"{planning}/reviews/pr-1-r1/FINDINGS.md", "Blocking finding open\n")
+    write(project, f"{planning}/DECISIONS.md", "DEC-001 pending\n")
+    write(project, f"{planning}/handoffs/pending.md", "Keep the original wave reservation. Do not restart.\n")
+    check_exit(invoke(plugin / "skills/commit-checks/scripts/install.py", project,
+                      "--root", project, "--prepare-manual"), 0)
+    return planning
+
+
+def change_enablement(project, client, provider):
+    """The operator changes enablement separately, retaining existing native hooks."""
+    if client == "codex":
+        return client_settings(project, client, **{provider: True})
+    path = project / ".claude/settings.json"
+    settings = json.loads(path.read_bytes())
+    settings["enabledPlugins"] = {provider + "@dvt": True}
+    path.write_text(json.dumps(settings))
+    return path
+
+
+@pytest.mark.parametrize("revision", [BEFORE_ROUTING, ORIGINAL_ROUTING], ids=["0.1.96", "original"])
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize("client", DESTINATIONS)
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+def test_parity_upgrade(project, tmp_path, revision, workflow, client, provider):
+    from test_workflow_routing_guard import decision, guard
+    from test_workflow_routing_hooks import callback, commit, facts, git
+
+    old = PLUGINS[workflow]
+    prior = prior_plugin(tmp_path, revision, old)
+    planning = old_project(project, prior, workflow, client)
+    local = (project / "AGENTS.md").read_bytes()
+    locator = f"--{client}-plugin-root"
+    options = ("--workflow", workflow, f"--{client}", "plugin")
+    if revision == ORIGINAL_ROUTING:
+        check_exit(installed_setup(project, prior, "apply", *options, locator, prior, "--write-guard"), 0)
+        check_exit(installed_setup(project, prior, "doctor", locator, prior), 0)
+        original = json.loads((project / HOOK_RECEIPT).read_bytes())["current"]
+        assert "providers" not in original["config"] and client in original["guards"]
+        assert f"{old}:process-phase" in (project / "AGENTS.md").read_text()
+    else:
+        assert not any((project / name).exists() for name in (HOOK_RECEIPT, SETTINGS, COMPANION))
+    record = ".planning/milestones/red/002-phase-1.md" if workflow == "milestone" else None
+    commit(project, "docs(phase-1): fixture waiting for approval", record)
+    history = git(project, "show-ref"), git(project, "write-tree")
+    shutil.rmtree(prior)
+    plugin = paired_plugin(tmp_path, provider)
+    assert [path.name for path in (tmp_path / "plugin cache").iterdir()] == [provider]
+    settings = change_enablement(project, client, provider)
+    native = ".codex/hooks.json" if client == "codex" else ".claude/settings.json"
+    roots = (locator, plugin)
+    ordinary = (*options, *roots)
+    request = (*ordinary, f"--{client}-provider", provider)
+    if revision == ORIGINAL_ROUTING and old != provider:
+        request = (*ordinary, "--replace-provider", client, old, provider)
+    before = snapshot(project)
+    preview = installed_setup(project, plugin, "preview", *request)
+    check_exit(preview, 0)
+    assert snapshot(project) == before
+    entry = f"{provider}:{PHASE_ENTRIES[workflow]}"
+    assert entry in preview.stdout
+    check_exit(installed_setup(project, plugin, "apply", *request), 0)
+    after = snapshot(project)
+    changed = {str(p) for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
+    assert changed <= {"AGENTS.md", SETTINGS, COMPANION, native, HOOK_RECEIPT}
+    assert after[Path("AGENTS.md")][0] == before[Path("AGENTS.md")][0]
+    guidance = (project / "AGENTS.md").read_bytes()
+    assert guidance.startswith(local) and entry.encode() in guidance
+    assert b":process-phase`" not in guidance
+    if client == "claude":
+        assert json.loads(settings.read_bytes())["enabledPlugins"] == {provider + "@dvt": True}
+        assert json.loads(settings.read_bytes())["extra"] == "keep"
+    config = json.loads((project / SETTINGS).read_bytes())
+    assert config["providers"] == {client: provider} and config["workflow"] == workflow
+    assert config["delivery"] == {"codex": "disabled", "claude": "disabled", client: "plugin"}
+    assert config.get("write_guard", False) is (revision == ORIGINAL_ROUTING)
+    receipt = json.loads((project / HOOK_RECEIPT).read_bytes())
+    assert set(receipt) == {"version", "current"}
+    state = receipt["current"]
+    assert state["config"] == config and state["planning_dir"] == planning
+    hooks = {"UserPromptSubmit": [state["handlers"][client]]}
+    if revision == ORIGINAL_ROUTING:
+        hooks["PreToolUse"] = [state["guards"][client]]
+    assert json.loads((project / native).read_bytes())["hooks"] == hooks
+    assert (project / COMPANION).read_bytes() == (plugin / PLUGIN_ENTRY).with_name("prompt.py").read_bytes()
+    check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
+    context = facts(callback(project, client))
+    assert context["workflow"] == workflow
+    if workflow == "milestone":
+        assert context["milestone"] == "red" and context["phase"] == "phase-1"
+        assert context["revision"] == git(project, "rev-parse", "HEAD")
+    else:
+        assert context["phase"] == "01" and context["gate"] == "tests_approved"
+    if revision == ORIGINAL_ROUTING:
+        decision(guard(project, client), "approval")
+    resolved = installed_setup(project, plugin, "resolve", "--harness", client)
+    check_exit(resolved, 0)
+    assert resolved.stdout.strip() == workflow
+    if workflow == "phase":
+        result = installed_setup(project, plugin, "inspect", "--harness", client, "--phase", "1")
+        check_exit(result, 0)
+        assert json.loads(result.stdout)["skill"] == entry
+    repeat = installed_setup(project, plugin, "preview", *ordinary)
+    check_exit(repeat, 0)
+    assert "--- a/" not in repeat.stdout and snapshot(project) == after
+    assert (git(project, "show-ref"), git(project, "write-tree")) == history
+
+
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize("synced,client", [("claude", "codex"), ("codex", "claude")])
+def test_parity_upgrade_mixed(project, tmp_path, workflow, synced, client):
+    from test_sync import mixed_example
+
+    skills = mixed_example(project, workflow, synced)
+    old = PLUGINS[workflow]
+    new = "dvtm" if old == "dvtp" else "dvtp"
+    current = paired_plugin(tmp_path, old)
+    client_settings(project, client, dvtp=True, dvtm=True)
+    options = ("--workflow", workflow, f"--{synced}", "sync", f"--{client}", "plugin")
+    locator = f"--{client}-plugin-root"
+    check_exit(installed_setup(project, current, "apply", *options, locator, current,
+                               f"--{client}-provider", old, "--write-guard"), 0)
+    shutil.rmtree(current)
+    chosen = paired_plugin(tmp_path, new)
+    args = (*options, locator, chosen, "--replace-provider", client, old, new)
+    settings = skills / "process-phase/scripts/review_tool.settings.json"
+    saved = settings.read_bytes() if settings.exists() else None
+    settings.write_text('{"timeout_minutes":7}')
+    before = snapshot(project)
+    result = installed_setup(project, chosen, "apply", *args)
+    check_exit(result, 1)
+    assert "effective settings differ" in result.stderr and "timeout_minutes" in result.stderr
+    assert snapshot(project) == before
+    if saved is None:
+        settings.unlink()
+    else:
+        settings.write_bytes(saved)
+    before = snapshot(project)
+    check_exit(installed_setup(project, chosen, "apply", *args), 0)
+    check_exit(installed_setup(project, chosen, "doctor", locator, chosen), 0)
+    guidance = (project / "AGENTS.md").read_text()
+    assert f"{new}:{PHASE_ENTRIES[workflow]}" in guidance
+    assert f"{DESTINATIONS[synced]}/process-phase/SKILL.md" in guidance
+    config = json.loads((project / SETTINGS).read_bytes())
+    assert config["providers"] == {client: new} and config["write_guard"]
+    assert config["delivery"] == {client: "plugin", synced: "sync"}
+    after = snapshot(project)
+    assert {str(p) for p in before.keys() | after.keys() if before.get(p) != after.get(p)} == {
+        "AGENTS.md", SETTINGS, HOOK_RECEIPT}
+    check_exit(invoke(skills / "workflow-routing/scripts/setup.py", project, "doctor",
+                      "--project", project, locator, chosen), 0)
+    assert snapshot(project) == after
+
+
+def replacement(project, tmp_path, client="codex"):
+    old, new = (paired_plugin(tmp_path, p) for p in ("dvtp", "dvtm"))
+    client_settings(project, client, dvtp=True, dvtm=True)
+    options = ("--workflow", "phase", f"--{client}", "plugin", f"--{client}-plugin-root")
+    check_exit(installed_setup(project, old, "apply", *options, old, f"--{client}-provider",
+                               "dvtp", "--write-guard"), 0)
+    return old, new, (*options, new, "--replace-provider", client, "dvtp", "dvtm")
+
+
+@pytest.mark.parametrize("problem,reason", [
+    ("implicit", "wrong provider dvtm"), ("choice", "provider conflicts with the saved binding dvtp"),
+    ("stale", "expected dvtm"), ("same", "distinct providers"), ("missing opt-in", "active plugin"),
+    ("missing receipt", "ownership receipt"), ("disabled", "provider dvtm is disabled"),
+    ("other enabled", "dvtm is not enabled"), ("root", "wrong provider dvtp"),
+    ("caller", "replacement installation"), ("wrong client", "active plugin"),
+    ("guard", "write guard"), ("peer", "delivery"), ("mode", "existing phase"),
+    ("guidance", "managed guidance"), ("missing companion", "companion is missing"),
+    ("companion", "drifted companion"), ("receipt", "receipt conflicts"),
+    ("planning", "planning_dir differs"), ("handler", "edited managed UserPromptSubmit"),
+])
+def test_parity_upgrade_conflict(project, tmp_path, problem, reason):
+    old, new, args = replacement(project, tmp_path)
+    caller = new
+    if problem == "implicit":
+        args = args[:-4]
+    elif problem == "choice":
+        args = (*args[:-4], "--codex-provider", "dvtm")
+    elif problem == "stale":
+        args = (*args[:-2], "dvtm", "dvtp")
+    elif problem == "same":
+        args = (*args[:-1], "dvtp")
+    elif problem in ("missing opt-in", "missing receipt", "missing companion"):
+        (project / {"missing opt-in": SETTINGS, "missing receipt": HOOK_RECEIPT,
+                    "missing companion": COMPANION}[problem]).unlink()
+    elif problem == "disabled":
+        client_settings(project, "codex", dvtm=False)
+    elif problem == "other enabled":
+        client_settings(project, "codex", dvtp=True)
+    elif problem == "root":
+        args = (*args[:-5], old, *args[-4:])
+    elif problem == "caller":
+        caller = old
+    elif problem == "wrong client":
+        args = (*args[:-3], "claude", *args[-2:])
+    elif problem == "guard":
+        args += ("--no-write-guard",)
+    elif problem == "peer":
+        args += ("--claude", "sync")
+    elif problem == "mode":
+        args = ("--workflow", "milestone", *args[2:])
+    elif problem == "guidance":
+        path = project / "AGENTS.md"
+        path.write_text(path.read_text().replace("read-only intake", "edited intake"))
+    elif problem == "companion":
+        write(project, COMPANION, "# local changes\n")
+    elif problem == "receipt":
+        path = project / HOOK_RECEIPT
+        path.write_text(path.read_text().replace('"dvtp"', '"dvtm"'))
+    elif problem == "planning":
+        write(project, ".devtools/phase_tool.settings.json", '{"planning_dir":"elsewhere"}')
+    elif problem == "handler":
+        path = project / ".codex/hooks.json"
+        path.write_text(path.read_text().replace('"timeout": 2', '"timeout": 9', 1))
+    before = snapshot(tmp_path)
+    for action in ("preview", "apply"):
+        result = installed_setup(project, caller, action, *args)
+        check_exit(result, 1)
+        assert reason in result.stderr and "Traceback" not in result.stderr
+        assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("client,changed", [
+    ("codex", ".codex/config.toml"), ("claude", ".claude/settings.local.json"),
+    ("codex", ".devtools/phase_tool.settings.json"), ("claude", ".devtools/review_tool.settings.json"),
+    ("codex", ".devtools/project.md"), ("claude", ".devtools-receipt.json"),
+])
+def test_parity_upgrade_concurrent_edit(project, tmp_path, monkeypatch, capsys, client, changed):
+    _, new, args = replacement(project, tmp_path, client)
+    monkeypatch.chdir(project)
+    main = runpy.run_path(str(new / PLUGIN_ENTRY))["main"]
+    verify = main.__globals__["check_invoking_plugin"]
+    before = snapshot(project)
+
+    def edit_after_validation(*args):
+        verify(*args)
+        write(project, changed, '{}\n')
+
+    monkeypatch.setitem(main.__globals__, "check_invoking_plugin", edit_after_validation)
+    assert main(["apply", "--project", ".", *map(str, args)]) == 1
+    assert f"file changed during apply: {changed}" in capsys.readouterr().err
+    after = snapshot(project)
+    assert after[Path(changed)][1] == b"{}\n"
+    assert after == {**before, Path(changed): after[Path(changed)]}
+
+
+@pytest.mark.parametrize("interrupt", ["instructions", "settings", "final receipt"])
+def test_parity_upgrade_recovery(project, tmp_path, monkeypatch, interrupt):
+    old, new, roots = split_install(project, tmp_path)
+    options = ("--workflow", "phase", "--codex-plugin-root", new, *roots[2:])
+    args = (*options, "--replace-provider", "codex", "dvtp", "dvtm")
+    monkeypatch.chdir(project)
+    main = runpy.run_path(str(new / PLUGIN_ENTRY))["main"]
+    atomic = main.__globals__["atomic_write"]
+
+    def interrupt_write(path, content, mode):
+        if ((interrupt == "instructions" and path == project / "AGENTS.md")
+                or (interrupt == "settings" and path == project / SETTINGS)
+                or (interrupt == "final receipt" and path == project / HOOK_RECEIPT
+                    and "previous" not in json.loads(content))):
+            raise OSError("interrupted replacement")
+        atomic(path, content, mode)
+
+    monkeypatch.setitem(main.__globals__, "atomic_write", interrupt_write)
+    assert main(["apply", "--project", ".", *map(str, args)]) == 2
+    before = snapshot(project)
+    implicit = installed_setup(project, new, "apply", *options)
+    check_exit(implicit, 1)
+    assert "replace-provider" in implicit.stderr
+    assert snapshot(project) == before
+    check_exit(installed_setup(project, new, "apply", *args), 0)
+    check_exit(installed_setup(project, new, "doctor", *options[2:]), 0)
+    config = json.loads((project / SETTINGS).read_bytes())
+    assert config["providers"] == {"codex": "dvtm", "claude": "dvtm"} and config["write_guard"]
+    before = snapshot(project)
+    stale = installed_setup(project, new, "apply", *args)
+    check_exit(stale, 1)
+    assert "expected dvtp" in stale.stderr and snapshot(project) == before
+
+
+@pytest.mark.parametrize("changed", [".claude-plugin/plugin.json", "skills/process-roadmap-phase/agents/openai.yaml"])
+def test_parity_upgrade_changed_delivery(project, tmp_path, monkeypatch, capsys, changed):
+    _, new, args = replacement(project, tmp_path)
+    monkeypatch.chdir(project)
+    main = runpy.run_path(str(new / PLUGIN_ENTRY))["main"]
+    install = main.__globals__["plugin_install"]
+
+    def replace_after_check(*args, **kwargs):
+        result = install(*args, **kwargs)
+        write(new, changed, "{}\n")
+        return result
+
+    monkeypatch.setitem(main.__globals__, "plugin_install", replace_after_check)
+    before = snapshot(project)
+    assert main(["apply", "--project", ".", *map(str, args)]) == 1
+    assert f"file changed during apply: {Path(changed).name}" in capsys.readouterr().err
+    assert snapshot(project) == before
+
+
 def legacy_config(project):
     """Represent the original workflow-only opt-in and its matching ownership receipt."""
     config = json.loads((project / SETTINGS).read_bytes())

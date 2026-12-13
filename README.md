@@ -275,7 +275,7 @@ saved route and guard in force. Explicitly disabling the bound plugin stops
 its callbacks. Setup reads only project flags, so supply the provider yourself
 when multiple installations are enabled across settings scopes. Older plugin
 routes without a saved provider belong to `dvtp` for phase and `dvtm` for
-milestone. With both enabled, bind that original provider first.
+milestone. With both enabled, name the original provider to keep it.
 
 Apply the same arguments with `apply`. Setup owns the delimited routing block,
 the Claude import when it adds one, and `.devtools/workflow-routing.json`.
@@ -313,7 +313,7 @@ command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` or
 and script paths, keeping the double quotes around each path. Inspection returns the selected provider's
 `process-roadmap-phase` command. The owner must invoke it explicitly.
 
-To disable or replace a route, run its current setup script before removing
+To disable a route or move between sync and plugin, run its current setup script before removing
 its delivery. Retire one installation at a time. For example, to disable
 Codex while keeping a different Claude Code provider, set `C` and `P` to
 the current Codex and Claude Code plugin roots respectively.
@@ -323,9 +323,24 @@ the current Codex and Claude Code plugin roots respectively.
 ```
 
 Repeat with `apply` after checking the preview. For sync, run the retiring
-client's synced script. To switch providers, disable the old route first,
-then preview and apply from the new provider with its explicit binding.
-If interrupted, retry from the original installation with the same arguments.
+client's synced script.
+
+For a provider switch, compare the client's saved name and workflow in
+`.devtools/workflow-routing.json` with the receipt under
+`.devtools/workflow-routing/hooks.json`. Set `P` to the new enabled plugin
+root. For example, keep a Codex roadmap and move from dvtp to dvtm.
+
+```bash
+"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . \
+  --workflow phase --codex plugin --codex-plugin-root "$P" --replace-provider codex dvtp dvtm
+```
+
+Include the peer's active delivery and root when applicable. Repeat with
+`apply` after approval. Retry an interruption with the identical request.
+After success omit the replacement option and check for an empty preview.
+For 0.1.96, use first setup with the existing workflow. That release had no
+routing receipt. See [upgrade and recovery](docs/adopt.html#provider-upgrade)
+for inspection, mixed delivery and previous-release checks.
 
 For guard changes and upgrades, select each active delivery explicitly.
 For mixed delivery, upgrade the plugin and sync the tracked copies first. Preview

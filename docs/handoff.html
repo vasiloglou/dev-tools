@@ -198,6 +198,25 @@ Compare the saved result.</pre></div>
     <tr><td>3</td><td>Another machine, or a cloud session</td><td>Only what is pushed</td><td>The same, plus everything committed and pushed, and what lives outside git</td></tr>
   </table></div>
 
+  <h2 id="provider-change">Continue after a provider change</h2>
+  <p>Keep the branch note and its inventory together in the same planning
+    directory. Match <code>.devtools/handoff.settings.json</code> for a plugin
+    with <code>handoff.settings.json</code> beside a synced script. After
+    <a href="adopt.html#provider-upgrade">checking the new route</a>, run
+    <code>handoff.py takeover --json</code> from the selected delivery on the
+    named branch. Check the recorded commit, inventory and pending decision.
+    Recover a missing or changed inventory from the leaving checkout before
+    continuing.</p>
+  <p>Keep the original plans, owner or delegated rulings, test locks,
+    verification evidence and numbered records. Preserve accepted candidates
+    and their parent history. A squash can lose the ancestry needed for recovery.
+    Check registered phase branches in the receiving clone. Keep private usage
+    journals on their original machine and out of the note and file transfer.</p>
+  <p>Recover a pending wave with its original reservation. If the reservation,
+    branch or evidence is unavailable, stop and reconcile with the owner on
+    the original checkout. A ready report grants no permission to capture
+    usage, spend, restart a job, run detached work or publish.</p>
+
   <h2>What it changes in practice</h2>
   <div class="table-scroll"><table>
     <tr><th>Moment</th><th>Without a hand-off</th><th>With it</th></tr>

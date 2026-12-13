@@ -276,6 +276,50 @@ def verify_base_tools(repo, base, previous):
             raise ValueError(f"base verifier differs from trusted release: {name}")
 
 
+def index_controls(root):
+    scripts, _, settings = locations(root)
+    adjacent = str(scripts[INDEX].relative_to(root).with_suffix(".settings.json"))
+    catalog = str(Path(settings[INDEX].get("docs_dir", "docs/components"))/"COMPONENTS.md")
+    return adjacent, catalog
+
+
+def previous_bundle(project, mapped, previous):
+    """An old bundle is upgrade input only when the operator supplies its exact external release."""
+    if previous is None or previous.resolve().is_relative_to(project):
+        return None
+    unit = mapped.get("skills/commit-checks", ".devtools/commit-checks")
+    manifest = ".claude-plugin/plugin.json"
+    name = f"{unit}/plugin/{manifest}"
+    source = previous / manifest
+    installed = local(project, name)
+    if not installed.is_file() or not source.is_file() or installed.read_bytes() != source.read_bytes():
+        return None
+    owner = json.loads(source.read_bytes()).get("name")
+    _, providers = project_route(project)
+    return name if owner in ("dvtp", "dvtm") and providers and owner not in providers else None
+
+
+def proposed_index_controls(project, shadow, plugin, manifest):
+    """Resolve index paths with the selected identity in the disposable checkout only.
+
+    No bundled tool runs here. Restore the old manifest before taking the input snapshot.
+    prepare() checks each old file against its trusted source before running the new writer.
+    """
+    path = local(shadow, manifest)
+    prior = local(project, manifest).read_bytes()
+    if not path.is_file() or path.read_bytes() != prior:
+        raise ValueError(f"{manifest} changed; reconcile the previous release before upgrading")
+    atomic(path, (plugin / ".claude-plugin/plugin.json").read_bytes())
+    try:
+        adjacent, catalog = index_controls(shadow)
+        if local(project, adjacent).is_file() or local(shadow, adjacent).is_file():
+            overlay(project, shadow, [adjacent])
+            adjacent, catalog = index_controls(shadow)
+        return adjacent, catalog
+    finally:
+        atomic(path, prior)
+
+
 def enable(project, target, choices, extra, previous=None):
     from reach_gate import merge_base, run
     from reach_upgrade import resolve_target, token_backfill
@@ -287,15 +331,15 @@ def enable(project, target, choices, extra, previous=None):
     target = resolve_target(project, target)
     head = git(project, "rev-parse", "HEAD").decode().strip()
     base = merge_base(project, target, head)
-    read_config(project)
-    release_plugin(project)
-    scripts, _, settings = locations(project)
-    adjacent = str(scripts[INDEX].relative_to(project).with_suffix(".settings.json"))
-    catalog = str(Path(settings[INDEX].get("docs_dir", "docs/components"))/"COMPONENTS.md")
-    controls = {".devtools.toml", ".devtools-receipt.json", POLICY, PREFERENCE, catalog,
-                ".devtools/components_index.settings.json", adjacent, ".devtools/workflow-routing.json",
+    _, mapped = read_config(project)
+    plugin = release_plugin(project)
+    manifest = previous_bundle(project, mapped, previous)
+    controls = {".devtools.toml", ".devtools-receipt.json", POLICY, PREFERENCE,
+                ".devtools/components_index.settings.json", ".devtools/workflow-routing.json",
                 ".devtools/workflow-routing/hooks.json", ".devtools/phase_tool.settings.json",
                 ".claude/settings.json", ".codex/config.toml"}
+    if not manifest:
+        controls.update(index_controls(project))
     selected = sorted(set(extra) | {p for p in controls if local(project,p).is_file() or blob(project,head,p) is not None})
     staged_overlap(project, selected)
     with tempfile.TemporaryDirectory() as tmp:
@@ -303,6 +347,12 @@ def enable(project, target, choices, extra, previous=None):
         git(project, "clone", "--quiet", "--shared", "--no-checkout", "--", str(project), str(shadow))
         git(shadow, "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", head)
         overlay(project, shadow, selected)
+        if manifest:
+            controls = proposed_index_controls(project, shadow, plugin, manifest)
+            extra_inputs = [p for p in controls if local(project, p).is_file() or blob(project, head, p) is not None]
+            selected = sorted(set(selected) | set(extra_inputs))
+            staged_overlap(project, selected)
+            overlay(project, shadow, extra_inputs)
         start = snapshot(shadow, head, selected)
         names = prepare(project, shadow, base, start, choices, previous)
         staged_overlap(project, names)

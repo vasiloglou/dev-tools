@@ -44,7 +44,10 @@
   "skills/commit-checks/references/upgrade-prior.json": [
     "79c5659a4f77cab3ae515d980726e53314033bcd77f5b5850e920fd27be03e8a",
     "4809fa852f2264cb0932cc11c268571d2e34565257cbe8122afca1760e486bce",
-    "606664d9f0f68dbdb5e98bd000cbc67f523ed6bea6eaffef5c1ff493d5661d46"
+    "ceb11613deeba03fa82af960cc323dc866055bb0908ffa54b840778daad0bb1b",
+    "703c8708d1355bd2c31602e8ba4f9a72500f575171522a77e825c9138f11dacd",
+    "606664d9f0f68dbdb5e98bd000cbc67f523ed6bea6eaffef5c1ff493d5661d46",
+    "efea7db55d0ca726c5d7befd323a5a2ad058f903879ae1a3afe08f77cc6c331a"
   ],
   "skills/commit-checks/scripts/check.py": [
     "870703f38119086515c068cbefef4d810ddbd1ed9c10c648d94f293320476f74",
@@ -174,6 +177,9 @@
   "skills/process-phase/references/trials.md": [
     "abb0574010a80a9145758155605aac21e5521e2319e34bf776eba7a6664eb72d",
     "83c1e024d030694ce635a002a68a4fb00eb417b23cfacd61eb9ecffc267676c7"
+  ],
+  "skills/process-phase/references/verification-selection.md": [
+    "d3d3474d848df9cc6b80e4ac1d04a53daae2c4e8d41e6c1606fb2a6aaa098165"
   ],
   "skills/process-phase/references/verify.md": [
     "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d",
