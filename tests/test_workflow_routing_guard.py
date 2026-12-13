@@ -550,3 +550,37 @@ def test_last_route_guidance(project, install, workflow):
     check_exit(setup(project, "doctor"), 0)
     check_exit(setup(project, "apply", *args), 0)
     assert agents.read_text().count("Open the owning skill") == 1
+
+
+@pytest.mark.parametrize("workflow", ("phase", "milestone"))
+def test_paired_guard(project, tmp_path, workflow):
+    from test_workflow_routing_setup import SETTINGS, client_settings, installed_setup, paired_plugin
+
+    providers = {"codex": "dvtm", "claude": "dvtp"}
+    args = ["--workflow", workflow]
+    for harness, provider in providers.items():
+        client_settings(project, harness, dvtp=True, dvtm=True)
+        plugin = paired_plugin(tmp_path, provider)
+        args.extend([f"--{harness}", "plugin", f"--{harness}-plugin-root", plugin, f"--{harness}-provider", provider])
+    check_exit(installed_setup(project, plugin, "apply", *args, "--write-guard"), 0)
+    original = (project / SETTINGS).read_bytes()
+    assert json.loads(original)["providers"] == providers
+    (roadmap_gate if workflow == "phase" else milestone)(project, False)
+    for harness, provider in providers.items():
+        line = next(line for line in (project / "AGENTS.md").read_text().splitlines()
+                    if line.startswith(f"- {harness}:"))
+        assert f"`{provider}:" in line
+        assert len(json.loads((project / FILES[harness]).read_bytes())["hooks"][EVENT]) == 1
+        before = snapshot(project)
+        decision(guard(project, harness), "approval")
+        planning = PLANNING + "STATE.md" if workflow == "phase" else SPEC
+        decision(guard(project, harness, event(project, harness, (planning,))))
+        assert snapshot(project) == before
+        config = json.loads(original)
+        del config["providers"][harness]
+        write(project, SETTINGS, json.dumps(config))
+        decision(guard(project, harness))
+        (project / SETTINGS).write_bytes(original)
+    client_settings(project, "codex", dvtm=False, dvtp=True)
+    decision(guard(project, "codex"))
+    decision(guard(project, "claude"), "approval")

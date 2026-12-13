@@ -118,6 +118,14 @@ Run the delivered ontology snapshot command from a development checkout.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 
+## devtools.plugin_parity — `devtools/plugin_parity.py`
+Components: plugins.parity
+Exercise the authored routing preview from a source and plugin snapshot.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `preview(provider, workflow, harness, *, both) -> int` | function | 32 | Check one read-only setup preview, optionally leaving two providers unbound. |
+
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
 Release the Claude Code plugins in plugins/ (dvtp, dvtm).

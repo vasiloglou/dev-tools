@@ -154,7 +154,9 @@ def test_the_index_shows_which_script_runs_which():
     checks = entry("commits.check")
     assert "- runs: coders.usage, components.index, components.rules, phase.state, routing.setup\n" in checks
     assert "- also_runs: components.index, components.rules, phase.state, routing.setup\n" in checks
-    assert reverse_edges("routing.setup") == ["coders.attribution", "commits.check", "components.rules"]
+    assert "- runs: routing.setup\n" in entry("plugins.parity")
+    assert reverse_edges("routing.setup") == [
+        "coders.attribution", "commits.check", "components.rules", "plugins.parity"]
     assert "- runs: commits.install, components.rules\n" in entry("handoff.notes")
     assert "- run_by: commits.check, components.index, handoff.notes, phase.codex_gate, phase.state\n" in rules
     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")

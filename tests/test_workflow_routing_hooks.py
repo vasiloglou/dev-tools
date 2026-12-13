@@ -387,3 +387,74 @@ def test_pr135_branch_comments(project, metadata, active):
           + metadata + "\n---\n")
     reader = runpy.run_path(str(ENTRY.with_name("prompt.py")))["roadmap_facts"]
     assert (reader(project, Path(".planning"))[0] == "01") is active
+
+
+@pytest.mark.parametrize("harness", FILES)
+@pytest.mark.parametrize("provider", ("dvtp", "dvtm"))
+def test_paired_callback(project, tmp_path, harness, provider):
+    from test_workflow_routing_setup import SETTINGS, PLUGIN_ENTRY, client_settings, paired_plugin, installed_setup
+
+    client_settings(project, harness, dvtp=True, dvtm=True)
+    plugin = paired_plugin(tmp_path, provider)
+    other_name = "dvtm" if provider == "dvtp" else "dvtp"
+    other = paired_plugin(tmp_path, other_name)
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", f"--{harness}", "plugin",
+                               f"--{harness}-plugin-root", plugin, f"--{harness}-provider", provider), 0)
+    roadmap(project)
+    before = snapshot(tmp_path)
+    assert len(groups(project, harness)) == 1
+    assert facts(callback(project, harness, shell=True))["phase"] == "01"
+    for delivery in (plugin, other):
+        source = (delivery / PLUGIN_ENTRY).with_name("prompt.py")
+        assert source.read_bytes() == (project / HOOK).read_bytes()
+        result = subprocess.run([sys.executable, "-I", "-B", source, harness], cwd=project,
+                                input=json.dumps({"hook_event_name": EVENT, "cwd": str(project), "prompt": ""}),
+                                text=True, capture_output=True)
+        check_exit(result, 0)
+        assert result.stdout == result.stderr == ""
+    assert snapshot(tmp_path) == before
+    path = project / SETTINGS
+    original = path.read_bytes()
+    config = json.loads(original)
+    config["providers"][harness] = other_name
+    path.write_text(json.dumps(config))
+    assert callback(project, harness) == ""
+    before = snapshot(tmp_path)
+    result = installed_setup(project, other, "apply", "--workflow", "phase", f"--{harness}-plugin-root", other)
+    check_exit(result, 1)
+    assert "receipt conflicts" in result.stderr
+    assert snapshot(tmp_path) == before
+    path.write_bytes(original)
+    if harness == "claude":
+        write(project, ".claude/settings.local.json", json.dumps({"enabledPlugins": {provider + "@dvt": False}}))
+    else:
+        client_settings(project, harness, **{provider: False, other_name: True})
+    assert callback(project, harness) == ""
+
+
+def test_paired_legacy_receipt(project, install):
+    from test_workflow_routing_setup import SETTINGS, client_settings
+
+    args, roots = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    config, receipt = (json.loads((project / path).read_bytes()) for path in (SETTINGS, RECEIPT))
+    config.pop("providers", None)
+    receipt["current"]["config"] = config
+    write(project, SETTINGS, json.dumps(config, indent=2, sort_keys=True) + "\n")
+    write(project, RECEIPT, json.dumps(receipt))
+    client_settings(project, "codex", dvtp=True)
+    assert facts(callback(project))["workflow"] == "phase"
+    before = snapshot(project)
+    check_exit(setup(project, "doctor", *roots), 0)
+    assert snapshot(project) == before
+    client_settings(project, "codex", dvtp=True, dvtm=True)
+    assert callback(project) == ""
+    before = snapshot(project)
+    result = setup(project, "apply", *args)
+    check_exit(result, 1)
+    assert "multiple enabled" in result.stderr
+    assert snapshot(project) == before
+    check_exit(setup(project, "apply", *args, "--codex-provider", "dvtp"), 0)
+    assert facts(callback(project))["workflow"] == "phase"
+    check_exit(setup(project, "doctor", *roots), 0)
+    assert len(groups(project, "codex")) == 1

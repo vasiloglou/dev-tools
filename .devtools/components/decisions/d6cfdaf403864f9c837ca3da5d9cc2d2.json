@@ -1,0 +1,14 @@
+{
+  "action": "reuse",
+  "reason": "Use the existing guard and roadmap intake to exercise selected providers and qualified continuations.",
+  "files": [
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/route-roadmap-phase/SKILL.md"
+  ],
+  "receipts": [
+    "70843c6088774846b8d6073bf47e1594",
+    "32f4b5a185914091ab0531530163e090"
+  ],
+  "version": 1,
+  "id": "d6cfdaf403864f9c837ca3da5d9cc2d2"
+}

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Exercise the existing setup preview in a disposable Git project from the build snapshot. Keep paired behavior checks separate from package rendering and reuse this fixture in phase 9.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "f9f503aefb1741d0a5ad3e3d77a43851",
+    "9c5256caf2514ceb8e58911ced4390c5"
+  ],
+  "version": 1,
+  "id": "d47c2dcc8da84263940426694b2b0d6a"
+}

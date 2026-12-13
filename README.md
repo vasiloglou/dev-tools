@@ -179,10 +179,9 @@ Set `DVT_PYTHON` to the executable name or path of the interpreter to use. The s
 
 ## Or install it as a Claude Code plugin
 
-Choose one plugin from the `dvt` marketplace. For existing setup and automatic
-routing, keep `dvtp` for a roadmap and `dvtm` for milestones. This checkout
-packages both sets of skills together. Cross-workflow setup and execution
-are still under development.
+Choose one plugin from the `dvt` marketplace. In this checkout, either plugin
+can route a project to its roadmap or milestone workflow. The offline setup
+checks cover both clients. Live discovery and execution need separate verification.
 
 ```bash
 claude plugin marketplace add vasiloglou/dev-tools
@@ -258,6 +257,19 @@ The launcher uses Python 3.11 or newer via `DVT_PYTHON` when needed. Choose plug
 sync or disabled per harness. For each plugin route, pass its exact installed
 root through `--codex-plugin-root` or `--claude-plugin-root` when needed.
 
+For example, to keep a roadmap with both plugins enabled in Codex, set
+`P` to the active `dvtm` installation and preview its route from the project root.
+
+```bash
+"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex plugin --codex-plugin-root "$P" --codex-provider dvtm
+```
+
+Each client can select `dvtp` or `dvtm` independently. With two enabled
+providers and no saved choice, include `--codex-provider` or `--claude-provider`
+for that client. With a single provider, the verified root identifies it.
+Setup saves the names under `providers` in the project configuration and
+hook receipt. A conflicting root stops setup before writes.
+
 Apply the same arguments with `apply`. Setup owns the delimited routing block,
 the Claude import when it adds one, and `.devtools/workflow-routing.json`.
 It registers one managed `UserPromptSubmit` handler in each enabled harness's
@@ -289,9 +301,10 @@ For noninteractive Claude Code (`claude -p`), grant the selected intake and its
 read-only inspection command. For example, for phase 1 in a synced checkout,
 pass `--allowedTools 'Skill(route-roadmap-phase)' 'Bash(.devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py inspect --project . --harness claude --phase 1)'`
 before `--` and the prompt. Match the project and phase arguments that the
-command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` and
-the installed plugin's absolute launcher and script paths. These permissions
-allow inspection. Execution still requires the owner's explicit invocation.
+command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` or
+`Skill(dvtm:route-roadmap-phase)` with the selected plugin's absolute launcher
+and script paths. Inspection returns the selected provider's
+`process-roadmap-phase` command. The owner must invoke it explicitly.
 
 For mixed delivery, upgrade the plugin and sync the tracked copies first. Preview
 with both harness selections, reapply from the selected installed launcher,

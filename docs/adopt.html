@@ -255,8 +255,9 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, 
   <div class="section-head">
     <h2 id="plugins">Or install it as a Claude Code plugin</h2>
     <p>Install one plugin. Each package in this checkout includes 18 skills, five
-      helper agents, 23 roadmap templates and pytest support. Keep the original
-      pairing for setup and automatic routing until cross-workflow use is verified.</p>
+      helper agents, 23 roadmap templates and pytest support. Either package
+      can route a project to either workflow. The setup checks use offline
+      installations. Verify activation separately in your client.</p>
   </div>
   <div class="two">
     <div>
@@ -671,6 +672,16 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>--codex</code> and <code>--claude</code>. Use
     <code>--codex-plugin-root</code> and <code>--claude-plugin-root</code>
     to identify the active installed copy for each plugin route.</p>
+  <p>Run setup from the target worktree. If both plugins are enabled for one
+    client, select its provider explicitly on the first preview and apply.
+    For example, set <code>P</code> to the installed <code>dvtp</code> root
+    to keep an existing milestone workflow in Claude Code.</p>
+<pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . \
+  --workflow milestone --claude plugin --claude-plugin-root "$P" --claude-provider dvtp</pre>
+  <p>Use <code>--codex-provider</code> for Codex. Each option accepts
+    <code>dvtp</code> or <code>dvtm</code>. With one provider, its verified
+    root suffices. Setup saves each selection in the routing configuration
+    and hook receipt. A disabled or conflicting selection stops setup.</p>
   <p>Apply the same arguments with <code>apply</code>. The setup keeps existing
     repository guidance and adds a managed section to <code>AGENTS.md</code>.
     Claude Code reads it through <code>CLAUDE.md</code>. For a synced route
@@ -711,8 +722,10 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     phase 1 inspection, grant <code>Skill(route-roadmap-phase)</code> and
     <code>Bash(.devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py inspect --project . --harness claude --phase 1)</code>
     as individually quoted arguments. Match the actual project and phase.
-    For plugin delivery use <code>Skill(dvtp:route-roadmap-phase)</code> and the
-    installed plugin's absolute launcher and script paths. The owner still
+    For plugin delivery use <code>Skill(dvtp:route-roadmap-phase)</code> or
+    <code>Skill(dvtm:route-roadmap-phase)</code> with that installation's
+    absolute launcher and script paths. Inspection returns the selected
+    provider's <code>process-roadmap-phase</code> entry. The owner still
     invokes the execution skill explicitly.</p>
   <p>In a fresh clone, deliver the selected artifacts before checking routing.
     Roadmap setup and routing setup can run in either order. Replace obsolete

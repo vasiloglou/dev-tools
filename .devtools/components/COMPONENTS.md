@@ -62,6 +62,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - changed paths: phase.codex_gate
 - changed since base: components.index
 - changed since the scan: cleanup.scan
+- check callback provider: routing.prompt
 - check commit attribution: coders.attribution
 - check copies: sync.copies
 - check index stale: components.index
@@ -90,6 +91,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - compare planning roots: routing.setup
 - compare plugin exports: plugins.build
 - compare trials: coders.attribution
+- compare workflow setup: plugins.parity
 - complete phase: phase.state
 - completed phases: phase.test_selection
 - component catalog: components.index
@@ -133,6 +135,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - escape a name in output: components.index
 - evidence check: phase.state
 - exclude files: sync.copies
+- exercise plugin parity: plugins.parity
 - existing hooks: commits.install
 - external libraries: components.index
 - facts for rules: components.index
@@ -291,6 +294,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - post review to pull request: review.rounds
 - pr review: review.rounds
 - preserve agent instructions: routing.setup
+- preview installed routing: plugins.parity
 - private module rule: components.rules
 - process working directory: cleanup.scan
 - project behind dev-tools: sync.copies
@@ -365,6 +369,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - search components: components.index
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
+- select installed workflow: routing.setup
 - select plan rules: components.rules
 - select pool model: coders.attribution
 - select upgrade provider: commits.install
@@ -430,7 +435,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uv cache clean: cleanup.scan
 - validate catalog: components.index
 - verify committed phase approval: routing.prompt
+- verify isolated plugin: plugins.parity
 - verify phase capture: coders.capture
+- verify plugin provider: routing.setup
 - version cadence: coders.attribution
 - watched module origin: commits.check
 - what removing it would lose: cleanup.scan
@@ -490,6 +497,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
 - reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
 
+### plugins.parity
+- does: Exercise the authored workflow setup on one isolated plugin installation. Compare preview output with the expected qualified entry and require an unbound dual-provider refusal without file changes.
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity
+- status: canonical
+- modules: devtools/plugin_parity.py
+- uses: (none)
+- used_by: (none)
+- runs: routing.setup
+- tests: tests/test_workflow_routing_setup.py
+
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
 - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity
@@ -533,23 +550,24 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### routing.setup
 - does: Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Render skill-first routes and guidance for separate authoritative reads, including direct read-only answers. Verify the synced process_skill path against its delivery. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt and opt-in write guard hooks using a recoverable ownership receipt. Require guard protocol support before binding the guard definition to its delivered companion digest. Remove managed routing guidance when the last harness is disabled. Ignore list and quote markers within HTML comments in both instruction files, track marker types across list continuations, respect Claude import token boundaries and exclude HTML comments, multiline reference definitions and Markdown code. Check settings for duplicate keys and skip quoted or list-contained code fences. Bound inline code by headings and thematic breaks. Distinguish empty list items from indented examples, preserve lazy paragraph continuations, recognize ordered starts by numeric value and Setext underlines after paragraph text and close fences when their container ends.
-- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings, install native write guard, resolve workflow, plugin provider selection, recognize archived roadmap
+- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings, install native write guard, resolve workflow, plugin provider selection, recognize archived roadmap, verify plugin provider, select installed workflow
 - status: canonical
 - modules: skills/workflow-routing/scripts/setup.py, skills/workflow-routing/scripts/hook_setup.py
 - uses: (none)
 - used_by: (none)
-- run_by: coders.attribution, commits.check, components.rules
+- run_by: coders.attribution, commits.check, components.rules, plugins.parity
 - tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
-- reread: 2026-12-12. Normalize disabled legacy keys during provider selection, recognize GSD archives alongside active roadmaps, and use the phase heading grammar for historical detection.
+- reread: 2026-12-13. Resolve per-client provider bindings independently of workflow, inspect both canonical entries and require one consistent callback owner before writing.
 
 ### routing.prompt
 - does: Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Accept paired backticks around auto=true in delegated approvals and diagnose guard inputs over 1 MiB. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results. Verify the committed plan-set digest when present, otherwise bind the plan inventory to the original approval transition across progress updates. Recognize registered branches and later roadmap statuses, workspace aliases and wrapped milestone approvals. Match each delegated ruling to its own added lines in the current revision. Read branch registrations as plain, single-quoted or double-quoted JSON with optional comments. Decode quoted branch values, validate registration comments and reject quoted scalar gates and require complete items in inline gate lists while preserving quoted hashes.
-- verbs: read prompt hook context, bind worktree state, observe milestone record, verify committed phase approval, guard native write destinations
+- verbs: read prompt hook context, bind worktree state, observe milestone record, verify committed phase approval, guard native write destinations, check callback provider
 - status: canonical
 - modules: skills/workflow-routing/scripts/prompt.py
 - uses: (none)
 - used_by: (none)
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
+- reread: 2026-12-13. Validate the opted-in provider against client settings and the project-owned companion, then bind prompt and guard events to the saved workflow.
 
 ## The component index
 

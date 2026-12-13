@@ -126,8 +126,11 @@ def test_a1_fresh_preview_apply_and_repeat(project, install, workflow, codex, cl
     assert snapshot(project) == before
     check_exit(setup(project, "apply", *args), ANSWERS["A1"]["apply"])
     settings = json.loads((project / SETTINGS).read_bytes())
+    providers = {client: PLUGINS[workflow] for client, delivery in (("codex", codex), ("claude", claude))
+                 if delivery == "plugin"}
     assert settings == {
         "version": 1, "workflow": workflow, "delivery": {"codex": codex, "claude": claude},
+        **({"providers": providers} if providers else {}),
     }
     assert (project / "AGENTS.md").stat().st_size
     assert "@AGENTS.md" in (project / "CLAUDE.md").read_text()
@@ -459,7 +462,9 @@ def test_inspect_reports_only_resolved_phase_as_json(project, install, delivery)
     current = (*prefix, "--harness", "codex", "--phase")
     result = invoke(entry, project, *current, "1")
     check_exit(result, 0)
-    assert json.loads(result.stdout)["phase"] == "01"
+    state = json.loads(result.stdout)
+    assert state["phase"] == "01"
+    assert state["skill"] == ("dvtp:process-roadmap-phase" if delivery == "plugin" else "process-phase")
     result = invoke(entry, project, *current, "7")
     check_exit(result, 1)
     assert not result.stdout
@@ -592,7 +597,7 @@ def test_explicit_roadmap_execution_precedes_intake(project, install, delivery):
     args, _ = install("phase", delivery, "disabled")
     check_exit(setup(project, "apply", *args), 0)
     line = next(line for line in (project / "AGENTS.md").read_text().splitlines() if line.startswith("- codex:"))
-    execution = "dvtp:process-phase" if delivery == "plugin" else ".agents/skills/process-phase/SKILL.md"
+    execution = "dvtp:process-roadmap-phase" if delivery == "plugin" else ".agents/skills/process-phase/SKILL.md"
     assert f"If the owner explicitly invokes `{execution}`, open it first" in line
     assert line.index(execution) < line.index("route-roadmap-phase")
 
@@ -694,6 +699,7 @@ def test_synced_rules_read_sibling_phase_facts(project, install, monkeypatch, pr
 def test_a5_detected_concurrent_edit_is_retained(project, install, monkeypatch):
     import runpy
     args, _ = install("phase", "plugin", "disabled")
+    monkeypatch.chdir(project)
     main = runpy.run_path(str(ENTRY))["main"]
     original_write = main.__globals__["atomic_write"]
 
@@ -987,3 +993,303 @@ def test_mixed_process_skill_must_identify_delivered_rules(project, install, cod
         assert snapshot(project) == before
     write(project, name, json.dumps({"process_skill": f"{prefix}/process-phase"}))
     check_exit(setup(project, "doctor", *roots), 0)
+
+
+PHASE_ENTRIES = {"phase": "process-roadmap-phase", "milestone": "process-milestone-phase"}
+PLUGIN_ENTRY = "skills/workflow-routing/scripts/setup.py"
+HOOK_RECEIPT = ".devtools/workflow-routing/hooks.json"
+
+
+def paired_plugin(tmp_path, provider):
+    return Path(shutil.copytree(ROOT / "plugins" / provider, tmp_path / "plugin cache" / provider / "installed"))
+
+
+def client_settings(project, harness, **enabled):
+    if harness == "codex":
+        return write(project, ".codex/config.toml", 'model = "keep"\n' + "".join(
+            f'[plugins."{name}@dvt"]\nenabled = {json.dumps(flag)}\n' for name, flag in enabled.items()
+        ))
+    return write(project, ".claude/settings.json", json.dumps({
+        "extra": "keep", "enabledPlugins": {f"{name}@dvt": flag for name, flag in enabled.items()},
+    }))
+
+
+def installed_setup(project, plugin, action, *options, target=None):
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "CLAUDE_", "CODEX_", "PYTHON"))}
+    return subprocess.run(
+        [plugin / "bin/dvt-python", "-I", "-B", plugin / PLUGIN_ENTRY,
+         action, "--project", target or project, *options],
+        cwd=project, text=True, capture_output=True, env={**env, "DVT_PYTHON": sys.executable},
+    )
+
+
+@pytest.mark.parametrize("harness", DESTINATIONS)
+@pytest.mark.parametrize("workflow", PHASE_ENTRIES)
+@pytest.mark.parametrize("provider", ("dvtp", "dvtm"))
+def test_paired_setup(tmp_path, project, provider, workflow, harness):
+    project = project.rename(tmp_path / "project with spaces")
+    plugin = paired_plugin(tmp_path, provider)
+    settings = client_settings(project, harness, **{provider: True})
+    original = settings.read_bytes()
+    policy = write(project, ".devtools/review_tool.settings.json", '{"timeout_minutes": 12}\n')
+    roots = (f"--{harness}-plugin-root", plugin)
+    options = ("--workflow", workflow, f"--{harness}", "plugin", *roots)
+    before = snapshot(tmp_path)
+    preview = installed_setup(project, plugin, "preview", *options)
+    check_exit(preview, 0)
+    assert snapshot(tmp_path) == before
+    check_exit(installed_setup(project, plugin, "apply", *options), 0)
+    entry = f"{provider}:{PHASE_ENTRIES[workflow]}"
+    guidance = (project / "AGENTS.md").read_text()
+    assert entry in preview.stdout and entry in guidance and ":process-phase`" not in guidance
+    for name in (("route-roadmap-phase",) if workflow == "phase" else ("process-milestone", "start-milestone")):
+        assert f"{provider}:{name}" in guidance
+    assert policy.read_bytes() == b'{"timeout_minutes": 12}\n'
+    if harness == "codex":
+        assert settings.read_bytes() == original
+        settings = project / ".codex/hooks.json"
+    else:
+        actual = json.loads(settings.read_bytes())
+        del actual["hooks"]
+        assert actual == json.loads(original)
+    config = json.loads((project / SETTINGS).read_bytes())
+    assert config == dict(version=1, workflow=workflow, providers={harness: provider},
+                          delivery={"codex": "disabled", "claude": "disabled", harness: "plugin"})
+    receipt = json.loads((project / HOOK_RECEIPT).read_bytes())["current"]
+    assert receipt["config"] == config
+    assert json.loads(settings.read_bytes())["hooks"] == {"UserPromptSubmit": [receipt["handlers"][harness]]}
+    assert set(receipt["handlers"]) == {harness}
+    companion = project / ".devtools/workflow-routing/prompt.py"
+    assert companion.read_bytes() == (plugin / PLUGIN_ENTRY).with_name("prompt.py").read_bytes()
+    after = snapshot(tmp_path)
+    for action, args in (("doctor", roots), ("apply", options)):
+        result = installed_setup(project, plugin, action, *args)
+        check_exit(result, 0)
+        assert "update " not in result.stdout
+        assert snapshot(tmp_path) == after
+
+
+@pytest.mark.parametrize("harness", DESTINATIONS)
+@pytest.mark.parametrize("workflow", PHASE_ENTRIES)
+@pytest.mark.parametrize("provider", ("dvtp", "dvtm", None))
+def test_paired_providers(tmp_path, project, harness, workflow, provider):
+    client_settings(project, harness, dvtp=True, dvtm=True)
+    selected = paired_plugin(tmp_path, provider or "dvtp")
+    other = paired_plugin(tmp_path, "dvtp" if provider == "dvtm" else "dvtm")
+    locator = f"--{harness}-plugin-root"
+    args = ["--workflow", workflow, f"--{harness}", "plugin", locator, selected]
+    if provider is None:
+        before = snapshot(tmp_path)
+        for action in ("preview", "apply"):
+            result = installed_setup(project, selected, action, *args)
+            check_exit(result, 1)
+            assert "multiple enabled providers" in result.stderr
+            assert snapshot(tmp_path) == before
+        return
+    check_exit(installed_setup(project, selected, "apply", *args, f"--{harness}-provider", provider), 0)
+    assert json.loads((project / SETTINGS).read_bytes())["providers"] == {harness: provider}
+    before = snapshot(tmp_path)
+    check_exit(installed_setup(project, selected, "doctor", locator, selected), 0)
+    check_exit(installed_setup(project, selected, "apply", *args), 0)
+    for action, opts in (("resolve", ("--harness", harness)), ("doctor", (locator, other)),
+                         ("apply", (*args[:-1], other)), ("apply", args)):
+        result = installed_setup(project, other, action, *opts)
+        check_exit(result, 1)
+        assert "provider" in result.stderr or "invoking plugin" in result.stderr
+        assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("provider", ("dvtp", "dvtm"))
+@pytest.mark.parametrize("harness", DESTINATIONS)
+def test_paired_intake(project, tmp_path, provider, harness):
+    plugin = paired_plugin(tmp_path, provider)
+    write(project, ".devtools/phase_tool.settings.json", '{"planning_dir":"my plans"}')
+    check_exit(invoke(plugin / "skills/process-phase/scripts/phase_tool.py", project, "setup"), 0)
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", f"--{harness}", "plugin",
+                               f"--{harness}-plugin-root", plugin), 0)
+    other = paired_plugin(tmp_path, "dvtp" if provider == "dvtm" else "dvtm")
+    args = ("--harness", harness, "--phase", "1")
+    before = snapshot(tmp_path)
+    result = installed_setup(project, plugin, "inspect", *args)
+    check_exit(result, 0)
+    state = json.loads(result.stdout)
+    assert state["phase"] == "01" and state["next_step"]
+    assert state["skill"] == f"{provider}:process-roadmap-phase"
+    assert state["skill"] in state["continuation"] and "explicitly" in state["continuation"]
+    result = installed_setup(project, other, "inspect", *args)
+    check_exit(result, 1)
+    assert "provider" in result.stderr and not result.stdout
+    assert snapshot(tmp_path) == before
+    (project / ".devtools/phase_tool.settings.json").write_text('{"planning_dir":"other"}')
+    before = snapshot(tmp_path)
+    result = installed_setup(project, plugin, "inspect", *args)
+    check_exit(result, 1)
+    assert "planning_dir" in result.stderr and not result.stdout
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("problem,diagnostic,code", [
+    ("missing manifest", "manifest", 1), ("obsolete", "obsolete", 1), ("renamed", "provider", 1),
+    ("disabled", "disabled", 1), ("different", "provider", 1), ("workflow", "existing milestone", 1),
+    ("ambiguous", "ambiguous", 1), ("bad settings", "config.toml", 2),
+    ("invalid binding", "schema", 2), ("foreign root", "invoking plugin", 1),
+    ("competing", "competing", 1), ("wrong policy", "invocation", 1),
+    ("skills/workflow-routing/scripts/hook_setup.py", "hook_setup.py", 1),
+    ("nonexecutable", "dvt-python", 1), ("wrong grant", "invocation", 1),
+    ("stale companion", "provider", 1),
+    ("bin/dvt-python", "dvt-python", 1),
+    ("skills/process-roadmap-phase/SKILL.md", "process-roadmap-phase", 1),
+    ("skills/process-roadmap-phase/agents/openai.yaml", "openai.yaml", 1),
+    ("skills/process-roadmap-phase/scripts/phase_tool.py", "phase_tool.py", 1),
+    ("skills/process-phase/scripts/phase_tool.py", "phase_tool.py", 1),
+    ("skills/workflow-routing/scripts/prompt.py", "prompt.py", 1),
+    ("skills/process-milestone-phase/SKILL.md", "process-milestone-phase", 1),
+    ("skills/process-milestone-phase/references/routing-planning-root.md", "routing-planning-root", 1),
+    ("skills/process-phase/scripts/review_tool.py", "review_tool.py", 1),
+])
+def test_paired_refusal(tmp_path, project, problem, diagnostic, code):
+    workflow = "milestone" if "process-milestone" in problem else "phase"
+    plugin = paired_plugin(tmp_path, PLUGINS[workflow])
+    entry = plugin / PLUGIN_ENTRY
+    manifest = plugin / ".claude-plugin/plugin.json"
+    if problem == "missing manifest":
+        manifest.unlink()
+    elif problem in ("renamed", "obsolete"):
+        change = {"name": "dvtm"} if problem == "renamed" else {"version": "0.1.89"}
+        manifest.write_text(json.dumps({**json.loads(manifest.read_text()), **change}))
+    elif problem == "disabled":
+        client_settings(project, "codex", dvtp=False)
+    elif problem == "different":
+        client_settings(project, "codex", dvtm=True)
+    elif problem in ("workflow", "ambiguous"):
+        write(project, ".planning/milestones/live/README.md", "active")
+        if problem == "ambiguous":
+            write(project, ".planning/STATE.md", "also active")
+    elif problem == "bad settings":
+        write(project, ".codex/config.toml", "[plugins.")
+    elif problem == "invalid binding":
+        write(project, SETTINGS, json.dumps(dict(version=1, workflow=workflow, providers={"claude": "dvtm"},
+                                                delivery=dict(codex="plugin", claude="disabled"))))
+    elif problem == "foreign root":
+        entry = paired_plugin(tmp_path, "dvtm") / PLUGIN_ENTRY
+    elif problem == "competing":
+        write(project, ".agents/skills/process-roadmap-phase/SKILL.md", "local duplicate")
+    elif problem == "wrong policy":
+        write(plugin, "skills/process-roadmap-phase/agents/openai.yaml", "policy:\n  allow_implicit_invocation: true\n")
+    elif problem == "nonexecutable":
+        (plugin / "bin/dvt-python").chmod(0o644)
+    elif problem == "wrong grant":
+        alias = plugin / "skills/process-phase/SKILL.md"
+        alias.write_text(alias.read_text().replace("name: process-phase", "name: process-phase\nallowed-tools: Write"))
+    elif problem == "stale companion":
+        client_settings(project, "codex", dvtp=True, dvtm=True)
+        entry.with_name("prompt.py").write_bytes(subprocess.check_output(
+            ["git", "show", "b868fec5:plugins/dvtp/skills/workflow-routing/scripts/prompt.py"], cwd=ROOT,
+        ))
+    else:
+        (plugin / problem).unlink()
+    before = snapshot(tmp_path)
+    for action in ("preview", "apply"):
+        result = invoke(entry, project, action, "--project", project, "--workflow", workflow,
+                        "--codex", "plugin", "--codex-plugin-root", plugin,
+                        *(["--codex-provider", "dvtp"] if problem == "stale companion" else []))
+        check_exit(result, code)
+        assert diagnostic in result.stderr and "Traceback" not in result.stderr
+        assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("delivery", ("plugin", "sync"))
+def test_paired_refusal_foreign_project(project, tmp_path, install, delivery):
+    args, roots = install("phase", delivery, "disabled")
+    entry = Path(roots[1]) / PLUGIN_ENTRY if roots else project / ".agents/skills/workflow-routing/scripts/setup.py"
+    other = tmp_path / "other"
+    subprocess.run(["git", "init", "-q", other], check=True)
+    write(other, ".devtools/project.md", "# Other project\n")
+    if delivery == "sync":
+        shutil.copytree(project, other, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git"), symlinks=True)
+    before = snapshot(tmp_path)
+    result = invoke(entry, project, "apply", "--project", other, *args)
+    check_exit(result, 1)
+    assert "worktree" in result.stderr
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("workflow", PHASE_ENTRIES)
+@pytest.mark.parametrize("harness", DESTINATIONS)
+def test_paired_setup_mixed(project, tmp_path, install, workflow, harness):
+    other = "claude" if harness == "codex" else "codex"
+    install(workflow, *("plugin" if name == harness else "sync" for name in DESTINATIONS))
+    provider = "dvtm" if workflow == "phase" else "dvtp"
+    plugin = paired_plugin(tmp_path, provider)
+    roots = (f"--{harness}-plugin-root", plugin)
+    args = ("--workflow", workflow, f"--{harness}", "plugin", f"--{other}", "sync", *roots)
+    check_exit(installed_setup(project, plugin, "apply", *args), 0)
+    check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
+    guidance = (project / "AGENTS.md").read_text()
+    assert f"{provider}:{PHASE_ENTRIES[workflow]}" in guidance
+    assert f"{DESTINATIONS[other]}/process-phase/SKILL.md" in guidance
+    assert json.loads((project / SETTINGS).read_bytes())["providers"] == {harness: provider}
+    (project / ".devtools/bin/dvt-python").unlink()
+    before = snapshot(tmp_path)
+    result = installed_setup(project, plugin, "apply", *args)
+    check_exit(result, 1)
+    assert "dvt-python" in result.stderr
+    assert snapshot(tmp_path) == before
+
+
+def test_paired_opt_out(project, tmp_path):
+    client_settings(project, "codex", dvtp=True, dvtm=True)
+    plugin, other = (paired_plugin(tmp_path, name) for name in ("dvtm", "dvtp"))
+    options = ("--workflow", "phase", "--codex", "plugin", "--codex-provider", "dvtm",
+               "--codex-plugin-root", plugin)
+    check_exit(installed_setup(project, plugin, "apply", *options, "--write-guard"), 0)
+    disable = ("--workflow", "phase", "--codex", "disabled")
+    before = snapshot(tmp_path)
+    result = installed_setup(project, other, "apply", *disable)
+    check_exit(result, 1)
+    assert "provider" in result.stderr or "invoking plugin" in result.stderr
+    assert snapshot(tmp_path) == before
+    check_exit(installed_setup(project, plugin, "apply", *disable), 0)
+    assert "providers" not in json.loads((project / SETTINGS).read_bytes())
+    assert not json.loads((project / ".codex/hooks.json").read_bytes())["hooks"]
+
+
+def test_paired_missing_opt_in(project, tmp_path):
+    plugin = paired_plugin(tmp_path, "dvtp")
+    roots = ("--codex-plugin-root", plugin)
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", "--codex", "plugin",
+                               "--write-guard", *roots), 0)
+    (project / SETTINGS).unlink()
+    before = snapshot(tmp_path)
+    result = installed_setup(project, plugin, "apply", "--workflow", "phase", *roots)
+    check_exit(result, 1)
+    assert "select at least one active harness" in result.stderr
+    assert snapshot(tmp_path) == before
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", "--codex", "plugin", *roots), 0)
+    assert "write_guard" not in json.loads((project / SETTINGS).read_bytes())
+
+
+@pytest.mark.parametrize("provider,workflow,harness", [
+    ("dvtm", "phase", "codex"), ("dvtp", "milestone", "claude"),
+])
+@pytest.mark.parametrize("both,expected", [(False, 0), (True, 1)])
+def test_snapshot_preview(tmp_path, monkeypatch, provider, workflow, harness, both, expected):
+    import runpy
+
+    # Only the authored scripts and selected package accompany the helper.
+    root = tmp_path / "extracted snapshot"
+    (root / "devtools").mkdir(parents=True)
+    helper = shutil.copy2(ROOT / "devtools/plugin_parity.py", root / "devtools")
+    shutil.copytree(ENTRY.parent, (root / PLUGIN_ENTRY).parent)
+    shutil.copytree(ROOT / "plugins" / provider, root / "plugins" / provider)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", str(root))
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "outside"))
+    before = snapshot(tmp_path)
+    preview = runpy.run_path(str(helper))["preview"]
+    result = preview(provider, workflow, harness, both=both)
+    assert type(result) is int and result == expected
+    assert Path.cwd() == tmp_path
+    assert os.environ["CLAUDE_PLUGIN_ROOT"] == str(root)
+    assert os.environ["GIT_DIR"] == str(tmp_path / "outside")
+    assert snapshot(tmp_path) == before

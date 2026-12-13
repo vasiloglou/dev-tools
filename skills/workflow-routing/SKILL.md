@@ -4,18 +4,30 @@ description: Set up or diagnose repository-scoped dev-tools workflow routing aft
 disable-model-invocation: true
 ---
 
-After installing or syncing every required route skill, run the delivered command with
-the project's Python 3.11+ launcher:
+After installing or syncing the route skills, run the delivered Python 3.11+
+launcher from the target worktree. Substitute the active delivery in this
+roadmap preview for Codex.
 
 ```sh
-.devtools/bin/dvt-python {{devtools:skill_root}}/workflow-routing/scripts/setup.py preview --project PATH --workflow phase
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex DELIVERY
 ```
 
-Use `--workflow milestone` for milestone repositories.
-Provide the selected `--codex` and `--claude` delivery values. Pass the exact active
-plugin roots for plugin selections if the invoking harness cannot supply them.
-Apply the same arguments with `apply` when the owner requests setup. Use
-`doctor --project PATH` to diagnose existing wiring.
+Use `--workflow milestone` for milestone repositories. Choose `plugin`, `sync`
+or `disabled` separately for `--codex` and `--claude`. For plugin delivery
+use `--codex plugin --codex-plugin-root PATH`.
+Use `--claude-plugin-root PATH` for Claude Code unless it supplies its invoking
+root. Use the selected installation's launcher and script.
+
+Both plugins support either routing choice. Select the project's existing
+workflow even when it differs from the package default. If both plugins are
+enabled for one client, bind that client with `--codex-provider dvtm` or
+`--claude-provider dvtp`, substituting the selected name. Use one provider
+per plugin client. A cached copy alone establishes no choice.
+
+Apply the same arguments with `apply` when the owner requests setup. Setup
+saves the provider names with the workflow and hook receipt. Run
+`doctor --project .` with the same plugin roots to check existing wiring.
+Reconcile conflicting bindings before proceeding. Setup grants no delegation.
 
 Apply registers one project `UserPromptSubmit` handler per enabled harness and
 installs its portable companion and ownership receipt under
