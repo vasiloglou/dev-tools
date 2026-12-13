@@ -25,6 +25,9 @@ CONFIG = (".devtools/phase_tool.settings.json", ".devtools/coder_pool.settings.j
           ".devtools/components_index.settings.json", ".devtools/rules_check.settings.json",
           ".devtools/review_tool.settings.json", ".devtools/coders_tool.settings.json",
           ".devtools/workflow-routing.json", ".devtools/commit-checks.settings.json")
+# Fingerprint the complete versioned question and template, including every
+# substitution site. Add a version for new wording and retain historical pins.
+AUDIT_V1 = "d235511b0061fa46fbd5255ab7b45e58a0248c6ea579e7426004b493070e0675"
 
 
 def sha(value):
@@ -41,11 +44,11 @@ def names(items):
             and len(set(items)) == len(items))
 
 
-def capacity(tracks, limits):
+def capacity(tracks, limits, detail=""):
     accounts = Counter((t["coder"].split("/")[0], t["account"]) for t in tracks)
     require(len(tracks) <= limits["effective_tracks"] and
             max(accounts.values()) <= limits["max_sessions_per_account"],
-            "POOL_LIMIT", "exceeds effective tracks or shared tool/account capacity")
+            "POOL_LIMIT", "exceeds effective tracks or shared tool/account capacity" + detail)
 
 
 class Execution:
@@ -54,16 +57,18 @@ class Execution:
         self.tool, self.root = self.db.tool, self.db.root
         self.stem = f"{milestone.notes}/{milestone.phase}-wave-"
         self.key = milestone.name + "/" + milestone.phase
-        self.register = milestone.unit["planning_dir"] + "/DECISIONS.md"
         self.candidate = r"[0-9a-f]{%d}" % len(self.db.head)
         self.helpers = {}
         self.artifacts = set()
         self.pending = None
         self.accepted = []
         self.previous = None
-        self.question = self.tool.AUDIT_INSTRUCTIONS.replace("Leave SUMMARY dispositions to the owner. ", "") + (
-            "\nUse each inventory row's own candidate and track, including combined. "
-            "Check the file and every listed definition against the project and the other tracks.")
+
+    def audit_contract(self):
+        """Freeze the installed wording at admission, before a candidate exists."""
+        brief = dict(subject="dedup", question="{question}", files=[dict(path="{path}", sha256="{sha256}")])
+        template = self.helper("review_tool.py")["brief_text"](self.root, self.root, brief)
+        return dict(version=1, question=self.tool.WAVE_AUDIT_INSTRUCTIONS, template=template)
 
     def helper(self, name):
         if name not in self.helpers:
@@ -145,7 +150,14 @@ class Execution:
                             and names(r["assets"]) and names(r["modes"]) and set(r["modes"]) == {"start", "resume"}
                             and isinstance(r["dec"], str) and self.tool.DEC_ID.fullmatch(r["dec"]),
                             code, "declare the exact request, assets, both modes and spend decision")
-            require(sum("rehearsal" in t for t in wave) <= 1, code, "separate rehearsals into distinct waves")
+            rehearsals = [t["rehearsal"] for t in wave if "rehearsal" in t]
+            require(len(rehearsals) <= 1, code, "separate rehearsals into distinct waves")
+            for spec in rehearsals:
+                entry = settings["paid_entry_points"].get(spec["entry"], {})
+                for root in entry.get("paths", []) + spec["assets"]:
+                    safe(self.root, root)
+                    require(not any(overlaps(root, path) for path in paths),
+                            "REHEARSAL", "wave writes overlap rehearsed code or assets")
 
     def pool(self, state, number):
         """Resolve only explicit selectors. Never persist paths, credentials or environment overrides."""
@@ -191,14 +203,7 @@ class Execution:
         return {key: current[key] for key in ("effective_tracks", "max_sessions_per_account")}
 
     def decision(self, rev, dec, marker):
-        code = "NEEDS_DEC"
-        require(isinstance(dec, str) and self.tool.DEC_ID.fullmatch(dec), code, "expected DEC-NNN")
-        rows = [line for line in self.m.read(rev, self.register, code).decode().splitlines()
-                if self.tool.DEC_ROW.findall(line) == [dec]]
-        cells = [s.strip() for s in self.tool.decision_cells(rows[0])] if len(rows) == 1 else []
-        require(len(cells) == 6 and cells[1] and cells[2] == marker and cells[3]
-                and cells[4:] == ["owner approved", ""], code, f"need one human {dec} decision for {marker}")
-        return digest(rows[0].encode())
+        return digest(self.m.decision_row(rev, dec, marker).encode())
 
     def search(self, rev, approval, track):
         code = "BAD_SEARCH"
@@ -245,7 +250,7 @@ class Execution:
         for path in roots:
             safe(self.root, path)
         files = self.helper_tests["snapshot"](self.db, rev, roots, rev == self.db.head)
-        require(all(any(p == path or p.startswith(path + "/") for p in files) for path in roots)
+        require(all(any(self.helper_tests["covered"](p, [path]) for p in files) for path in roots)
                 and all(path in files for path in spec["assets"]), "REHEARSAL", "commit the code and each asset")
         request = dict(self.m.unit, approval_sha256=state.approval, checkpoint_sha256=state.checkpoint,
                        wave=number, track=track["id"], coder=track["coder"], account=track["account"],
@@ -295,8 +300,9 @@ class Execution:
             evidence[t["id"]] = row
         return dict(approval_commit=approval, evidence=evidence, lock_sha256=self.lock(state, rev))
 
-    def admission(self, state, number, rev, driver, limits):
+    def admission(self, state, number, rev, driver, limits, audit):
         tracks = state.receipt["execution"]["waves"][number-1]
+        require(sha(audit) == AUDIT_V1, "BAD_AUDIT", "unknown or altered audit version, question or template")
         require(state.status == "active" and driver in ("claude", "codex") and isinstance(limits, dict)
                 and limits.keys() == {"effective_tracks", "max_sessions_per_account"}
                 and all(type(n) is int and n > 0 for n in limits.values()),
@@ -308,7 +314,7 @@ class Execution:
         contract = state.receipt["execution"]
         require(git(self.root, "merge-base", contract["base"], state.start).decode().strip() == contract["base"],
                 "BAD_EXECUTION", "invalid execution merge base")
-        row = dict(self.m.unit, format="milestone-wave/1", wave=number, head=rev, driver=driver,
+        row = dict(self.m.unit, format="milestone-wave/2", audit=audit, wave=number, head=rev, driver=driver,
                    branch=state.receipt["branch"], checkpoint_sha256=state.checkpoint,
                    approval_sha256=state.approval, previous=self.previous, limits=limits,
                    inputs=self.inputs(state, number, rev))
@@ -389,7 +395,7 @@ class Execution:
             self.db.tree(base, path)
             entry = self.db.tree(candidate, path)
             files[path] = b" ".join(entry).decode() if entry else None
-            definitions = {"<file>": [1]}
+            definitions = {"<module>" if path.endswith(".py") else "<file>": [1]}
             if entry:
                 raw = self.db.historical(candidate, path, "BAD_CANDIDATE")
                 require(b"\0" not in raw, "SCOPE", "binary changes have no line budget")
@@ -423,7 +429,10 @@ class Execution:
         results["combined"], items = self.inspect(base, candidate, "combined", [assignments[k] for k in chosen], run)
         require(results["combined"]["files"] == combined, "BAD_CANDIDATE",
                 "integration must contain exactly the chosen reviewed changes")
-        value = dict(self.m.unit, wave=admitted["wave"], admission_sha256=sha(admitted), base=base,
+        # Every reviewed commit, including the unselected side of a trial, must
+        # travel with the branch. Never embed raw source or commit data in a packet.
+        retain = list(dict.fromkeys([tracks[name] for name in sorted(tracks)] + [candidate]))
+        value = dict(self.m.unit, wave=admitted["wave"], admission_sha256=sha(admitted), base=base, retain=retain,
                      driver=admitted["driver"], candidate=candidate, tracks=tracks, adopt=adopt,
                      results=results, inventory=inventory + items)
         return dict(value, packet_sha256=sha(value))
@@ -444,17 +453,25 @@ class Execution:
         saved = document(raw, code)
         packet = self.packet(admitted, base, saved.get("tracks"), saved.get("candidate"), saved.get("adopt"), run)
         require(encode(saved) == encode(packet), code, "audit packet differs from the actual candidates")
-        helper = self.helper("review_tool.py")
+        audit = admitted["audit"]
         brief = document(read("review/brief.json"), code)
         reviewer = "claude" if admitted["driver"] == "codex" else "codex"
-        require(brief.get("subject") == "dedup" and brief.get("question") == self.question
-                and brief.get("files") == [dict(path=folder + "/packet.json", sha256=digest(raw))]
+        file = dict(path=folder + "/packet.json", sha256=digest(raw))
+        # The brief was made on the admitted branch, never on a worker tip.
+        tips = git(self.root, "rev-list", "--first-parent", base + ".." + rev).decode().splitlines()
+        require(type(brief.get("version")) is int and brief["version"] == 1 and brief.get("subject") == "dedup"
+                and brief.get("head") in [base, *tips]
+                and brief.get("question") == audit["question"] and brief.get("files") == [file]
+                and all(brief.get(k) == [] for k in ("claims", "deleted", "left_out", "notes"))
+                and all(brief.get(k) is None for k in ("base", "base_commit", "pr"))
                 and all(row["track"]["coder"].split("/")[0] != reviewer for row in admitted["assignments"].values()),
                 code, "need the exact audit brief and an independent reviewer")
-        home = self.root / folder / "review"
         rendered = read("review/BRIEF.md")
-        require(helper["brief_text"](self.root, home, brief).encode() == rendered, code, "wrong audit brief")
+        require(audit["template"].format(question=audit["question"], **file).encode() == rendered,
+                code, "wrong audit brief")
         if self.settings(base, CONFIG[4]).get("panel_policy") == "required":
+            helper = self.helper("review_tool.py")
+            home = self.root / folder / "review"
             binding = document(read("review/panel-round.json"), code)
             try:
                 settings = helper["load_runtime_settings"](self.root)
@@ -505,13 +522,15 @@ class Execution:
         if old is None:
             # Include the start commit itself. A checkpoint is not an authorization
             # for additional product changes in that commit or just before it.
-            old = self.db.history(state.start, self.m.approval)[-1]
+            old = self.db.history(state.activation, self.m.approval)[-1]
         if old == new:
             return
         require(git(self.root, "merge-base", old, new).decode().strip() == old,
                 "BAD_EXECUTION", "broken wave predecessor")
         prefix = self.m.unit["planning_dir"] + "/"
-        changed = git(self.root, "log", "--first-parent", "--diff-merges=first-parent", "--no-renames",
+        # Inspect every intervening commit, including side histories whose
+        # changes disappeared from a merge's first-parent diff.
+        changed = git(self.root, "log", "--full-history", "--diff-merges=first-parent", "--no-renames",
                       "--name-only", "--format=", "-z", old + ".." + new, "--")
         moved = {os.fsdecode(p) for p in changed.split(b"\0") if p and not os.fsdecode(p).startswith(prefix)}
         if moved and state and "acceptance" in state.receipt:
@@ -524,7 +543,7 @@ class Execution:
         if moved and state:
             approval = self.db.history(new, self.m.approval)[-1]
             prior = document(self.db.historical(old, self.m.approval, "BAD_EXECUTION"), "BAD_EXECUTION")
-            offset = len(prior["execution"]["waves"])
+            offset = len(prior.get("execution", {}).get("waves", []))
             for group in state.receipt["execution"]["waves"][offset:]:
                 for track in group:
                     for path in self.search(new, approval, track):
@@ -534,11 +553,15 @@ class Execution:
         require(not moved, "BAD_EXECUTION", "unadmitted changes between reviewed waves")
 
     def integration(self, rev, admitted, base, dec, run):
-        """Require an isolated landing after review and decision, with no extra, missing or edited file."""
-        before = self.db.parent(rev, "BAD_CANDIDATE")
+        """Verify the reviewed landing tree and its complete, portable Git ancestry."""
+        parents = git(self.root, "rev-list", "--parents", "-1", rev).decode().split()[1:]
+        require(parents, "BAD_CANDIDATE", "missing landing parent")
+        before = parents[0]
         self.boundary(base, before)
         packet, proof, marker = self.review(before, admitted, base, run)
         decision = self.decision(before, dec, marker)
+        require(parents[1:] == packet["retain"], "BAD_CANDIDATE",
+                "use the decision tip as first parent and exactly the reviewed retain list as remaining parents")
         expected = packet["results"]["combined"]["files"]
         require(self.changed(before, rev).keys() == expected.keys()
                 and all(self.db.tree(rev, p) == self.db.tree(packet["candidate"], p) for p in expected),
@@ -590,7 +613,8 @@ class Execution:
             original = self.m.state(row["head"])
             require("execution" in original.receipt and len(original.receipt["execution"]["waves"]) >= number,
                     "BAD_EXECUTION", "the active approval did not declare this wave")
-            expected = self.admission(original, number, row["head"], row.get("driver"), row.get("limits"))
+            expected = self.admission(original, number, row["head"], row.get("driver"), row.get("limits"),
+                                      row.get("audit"))
             require(encode(expected) == encode(row), "BAD_EXECUTION", "changed or foreign admission")
             self.boundary(last, row["head"], original)
             approval = original.approval
@@ -623,6 +647,8 @@ class Execution:
             self.previous = sha(actual)
         if last and not self.pending:
             self.boundary(last, rev, state)
+            require(len(self.accepted) < len(waves) or state.keeps(approval), "BAD_EXECUTION",
+                    "append an approved gap wave or explicitly clarify the unchanged execution scope")
             if rev == self.db.head:
                 self.helper_tests["snapshot"](self.db, rev, set(state.receipt["paths"]), True)
         if self.pending:
@@ -640,7 +666,7 @@ class Execution:
             require(self.inputs(original, row["wave"], rev) == row["inputs"],
                     "BAD_EXECUTION", "active wave inputs changed")
         if evidence is not None:
-            require(len(self.accepted) == len(waves) and approval == state.approval,
+            require(len(self.accepted) == len(waves) and state.keeps(approval),
                     "BAD_EXECUTION", "finish all waves under the latest approval")
             self.retain(landing, rev)
             if landing != rev:
@@ -658,35 +684,58 @@ class Execution:
         require(raw == encode(saved), "BAD_EXECUTION", "restore the original local reservations")
         for key, entry in saved.items():
             require(isinstance(entry, dict) and isinstance(entry.get("admission"), dict)
-                    and entry.keys() in ({"admission"}, {"admission", "accepted", "path", "dec"}),
+                    and entry.keys() in ({"admission"}, {"admission", "accepted", "path", "dec"},
+                                         {"admission", "accepted", "path", "dec", "receipt"}),
                     "BAD_EXECUTION", "invalid local reservation")
             row = entry["admission"]
             unit = {field: row.get(field) for field in self.m.unit}
             require(key == sha([unit, row.get("wave")]) and isinstance(row.get("assignments"), dict)
-                    and row["assignments"], "BAD_EXECUTION", "wrong local wave identity")
+                    and row["assignments"] and isinstance(row.get("branch"), str),
+                    "BAD_EXECUTION", "wrong local wave identity")
+            if "receipt" in entry:
+                receipt = entry["receipt"]
+                require(isinstance(receipt, dict) and sha(receipt) == entry["accepted"]
+                        and receipt.get("admission_sha256") == sha(row) and receipt.get("dec") == entry["dec"]
+                        and receipt.get("wave") == row["wave"] and all(receipt.get(k) == v for k, v in unit.items()),
+                        "BAD_EXECUTION", "restore the original local acceptance and reservation")
         return path, saved
 
     def key_for(self, number):
         return sha([self.m.unit, number])
 
+    def released(self, entry):
+        """A missing branch alone never releases capacity or authorizes another dispatch."""
+        if "accepted" not in entry:
+            return False
+        path, row = entry["path"], entry["admission"]
+        safe(self.root, path)
+        branch = "refs/heads/" + row["branch"]
+        if self.db.tree(self.db.head, path):
+            tip = self.db.head
+        else:
+            refs = git(self.root, "for-each-ref", "--format=%(refname)%09%(objectname)", "refs/heads/")
+            tip = dict(line.split("\t") for line in refs.decode().splitlines()).get(branch)
+        if not tip:
+            # Only capacity accounting can use the local copy after deletion
+            # and pruning. Replay and recovery still verify the actual history.
+            return "receipt" in entry
+        if not self.db.tree(tip, path):
+            return False
+        raw = self.db.historical(tip, path, "BAD_EXECUTION")
+        return digest(raw) == entry["accepted"] and document(raw, "BAD_EXECUTION").get("admission_sha256") == sha(row)
+
     def occupied(self, reservations, number, wave, limits):
-        others = []
+        others, owners = [], []
         for key, value in reservations.items():
-            if key == self.key_for(number):
+            if key == self.key_for(number) or self.released(value):
                 continue
             row = value["admission"]
-            if "accepted" in value:
-                path = value["path"]
-                safe(self.root, path)
-                branch = "refs/heads/" + row["branch"]
-                tip = self.db.head if self.db.tree(self.db.head, path) else branch
-                if self.db.tree(tip, path) and digest(self.db.historical(
-                        tip, path, "BAD_EXECUTION")) == value["accepted"]:
-                    continue
+            owners.append(f"{row['milestone']}/{row['phase']} wave {row['wave']} on {row['branch']}")
             others.extend(a["track"] for a in row["assignments"].values())
+        detail = ". Restore and resume the reserved work on " + ", ".join(owners) if owners else ""
         require(not any(overlaps(a, b) for t in others for a in t["paths"] for entry in wave for b in entry["paths"]),
-                "POOL_LIMIT", "a reserved wave already owns this path")
-        capacity(others + wave, limits)
+                "POOL_LIMIT", "a reserved wave already owns this path" + detail)
+        capacity(others + wave, limits, detail)
 
     def publish(self, reservations, path, row):
         """Reserve under the common Git lock before returning a single dispatch to the supervisor."""
@@ -735,13 +784,13 @@ class Execution:
             require(not self.pending and key not in reservations, "WAVE_ORDER", "already reserved, do not redispatch")
             limits = self.pool(state, number)
             self.occupied(reservations, number, wave, limits)
+            if not self.accepted:
+                self.boundary(None, rev, state)
             if action == "wave-rehearse":
                 track = next((t for t in wave if "rehearsal" in t), None)
                 require(track, "REHEARSAL", "no selected rehearsal")
                 return self.rehearsal(state, rev, number, track, True)
-            if not self.accepted:
-                self.boundary(None, rev, state)
-            row = self.admission(state, number, rev, args.harness, limits)
+            row = self.admission(state, number, rev, args.harness, limits, self.audit_contract())
             path = prefix + "-start.json"
             reservations[key] = dict(admission=row)
             reroute()
@@ -757,7 +806,7 @@ class Execution:
             limits = self.pool(state, number)
             self.occupied(reservations, number, wave, limits)
             saved = reservations[key]["admission"]
-            original = self.admission(state, number, rev, args.harness, saved.get("limits"))
+            original = self.admission(state, number, rev, args.harness, saved.get("limits"), saved.get("audit"))
             require(encode(saved) == encode(original), "BAD_EXECUTION", "restore the original admission inputs")
             return dict(path=prefix + "-start.json", restore=encode(saved).decode(), dispatch=False)
         require(self.pending, "WAVE_ORDER", "no active reservation to resume")
@@ -779,7 +828,7 @@ class Execution:
                 require(sep and name not in tracks, "BAD_CANDIDATE", "use one ID=COMMIT for each track")
                 tracks[name] = commit
             packet = self.packet(row, base, tracks, args.candidate, args.adopt, True)
-            return dict(folder=prefix, packet=packet, question=self.question)
+            return dict(folder=prefix, packet=packet, question=row["audit"]["question"])
         if action == "wave-review":
             _, _, marker = self.review(rev, row, base, True)
             return dict(marker=marker)
@@ -788,7 +837,7 @@ class Execution:
         require(value["decision_sha256"] == self.decision(rev, args.dec, value["marker"]),
                 "NEEDS_DEC", "retain the exact decision")
         path = prefix + "-accepted.json"
-        saved.update(accepted=sha(value), path=path, dec=args.dec)
+        saved.update(accepted=sha(value), path=path, dec=args.dec, receipt=value)
         reroute()
         self.publish(reservations, path, value)
         return dict(path=path, candidate=value["candidate"], tracks=value["tracks"])

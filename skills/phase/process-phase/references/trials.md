@@ -5,9 +5,12 @@ The registrations below use roadmap state. With selected native milestone
 the committed asset and code inventory from `milestone wave-rehearse` and
 the separate human spend marker. Inspect the project's named no-cost rerun
 and both modes before recording its actual result. Compare the same inputs
-at `wave-start` and `wave-resume`. Keep trial files in their own clone.
+at `wave-start` and `wave-resume`. Keep every write in that wave outside
+the rehearsed code and assets. Keep trial work in its own clone.
 Only a reviewed substitution with `wave-audit --adopt` and an exact adoption
-decision can enter the combined result. Preserve discarded evidence privately.
+decision can enter the combined result. Both candidates remain reachable
+as parents of the landing. Confirm permission to share them before selecting
+a trial. Keep private observations and logs outside the commits.
 
 When a trial is proposed, record its question, the frozen asset it uses and
 the command that reruns it. New phase contexts declare `trial_home`, relative

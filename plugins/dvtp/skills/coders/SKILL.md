@@ -117,7 +117,10 @@ one tool/account share its limit. Count isolated trial tracks too. Apply
 the local trial filter and phase cap even for an explicit request. Keep
 environment overrides and capture data private. Use `milestone wave-resume`
 to check the reservation before continuing an interrupted worker. It grants
-no new dispatch. Follow the milestone guide for separate review and adoption.
+no new dispatch. Restore a missing branch for a pending reservation before
+resuming it. Follow the milestone guide for separate review and adoption.
+Confirm retention permission for every candidate, including unchosen trial
+work, since the landing preserves each commit in branch history.
 
 ## Isolated trials in the phase workflow
 

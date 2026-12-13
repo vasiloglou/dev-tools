@@ -23,6 +23,27 @@ HEAD:refs/dvt-candidates/UNIT/WAVE/TRACK` with a unique destination.
 Audit the exact union before landing. Inspect the existing clones on
 interruption. A missing result alone cannot establish that work never ran.
 
+For native milestone waves, private refs protect work in progress only.
+The independent audit covers every track and the combined candidate. The
+owner's adoption marker covers the exact ordered `retain` list. Every
+listed commit becomes visible in branch history, including rejected
+alternatives. Keep raw sessions and logs out of all candidates. Confirm
+permission to retain their contents and metadata before proceeding.
+
+With separate integration permission, start at the clean tip containing
+the committed adoption decision. Check the IDs against the reviewed packet.
+Use `git merge --no-ff --no-commit -s ours ID...` with the IDs from
+`retain` in order. This prepares parents while keeping the decision tree.
+Use `git restore --source=COMBINED --staged --worktree -- ':(literal)FILE'`
+for each changed file in `results.combined.files`. Supply each literal path
+as data. Inspect the staged changes, including deletions and modes, then
+commit through the project's normal gates. Check `git show -s --format=%P HEAD`
+for the decision tip followed by the exact list. Preserve those parents
+through delivery. A squash or cherry-pick loses the candidate proof.
+Run `wave-accept` on the landing and commit its receipt separately. A
+fresh clone can then check the original trees, assignments, scope, line
+budgets, audit answers and decision without the private refs.
+
 # Step 4 — Implement (reference)
 
 Implement makes the locked acceptance tests pass without changing them. It needs `phase_status: plan_approved`, and no code is written while `phase_status` is `gaps_found` until the gap plan is approved.

@@ -282,7 +282,6 @@ class Acceptance:
         stem = f"{milestone.notes}/{milestone.phase}-"
         self.red, self.green = stem + "red.json", stem + "green.json"
         self.lock, self.ruling = stem + "testlock.json", stem + "tests.md"
-        self.register = milestone.unit["planning_dir"] + "/DECISIONS.md"
         self.key = f"{milestone.name}/{milestone.phase}"
         self.snapshots = {}
         self.verified = {}
@@ -461,15 +460,7 @@ class Acceptance:
         return digest(raw)
 
     def dec_row(self, rev, dec, previous, red):
-        code = "NEEDS_DEC"
-        require(isinstance(dec, str) and self.tool.DEC_ID.fullmatch(dec), code, "expected DEC-NNN")
-        register = self.m.read(rev, self.register, code).decode()
-        rows = [line for line in register.splitlines() if self.tool.DEC_ROW.findall(line) == [dec]]
-        cells = [s.strip() for s in self.tool.decision_cells(rows[0])] if len(rows) == 1 else []
-        marker = f"relock {self.key} {previous} {red}"
-        require(len(cells) == 6 and cells[1] and cells[2] == marker and cells[3]
-                and cells[4:] == ["owner approved", ""], code, f"need one human-approved {dec} row for {marker}")
-        return rows[0]
+        return self.m.decision_row(rev, dec, f"relock {self.key} {previous} {red}")
 
     def proposal(self, state, rev, previous, dec, inputs):
         self.required_files(state.receipt["acceptance"], inputs["files"])
@@ -513,7 +504,7 @@ class Acceptance:
         return previous, lock
 
     def check_lock(self, rev, state, lock, inputs):
-        require(lock and lock["approval_sha256"] == state.approval and lock["files"] == inputs["files"]
+        require(lock and state.keeps(lock["approval_sha256"]) and lock["files"] == inputs["files"]
                 and digest(self.m.read(rev, self.red, "MISSING_RED")) == lock["red_sha256"]
                 and digest(self.m.read(rev, self.ruling, "MISSING_RULING")) == lock["ruling_sha256"],
                 "LOCK_DRIFT", "restore locked tests, fixtures, goldens and approvals or obtain a human DEC")

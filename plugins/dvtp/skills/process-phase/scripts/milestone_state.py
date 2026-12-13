@@ -40,6 +40,12 @@ class State(NamedTuple):
     status: str
     checkpoint: str | None
     start: str | None
+    activation: str | None
+    clarified: frozenset[str]
+
+    def keeps(self, approval):
+        """Only a chain of explicit, scope-preserving clarifications carries an earlier ruling."""
+        return self.approval == approval or approval in self.clarified
 
 
 class Completion(NamedTuple):
@@ -433,6 +439,17 @@ class Milestone:
         require(data.strip(), code, f"empty input: {path}")
         return data
 
+    def decision_row(self, rev, dec, marker):
+        """Return the unique human ruling for this exact re-lock, spend or adoption."""
+        tool, code = self.git.tool, "NEEDS_DEC"
+        require(isinstance(dec, str) and tool.DEC_ID.fullmatch(dec), code, "expected DEC-NNN")
+        register = self.read(rev, self.unit["planning_dir"] + "/DECISIONS.md", code).decode()
+        rows = [line for line in register.splitlines() if tool.DEC_ROW.findall(line) == [dec]]
+        cells = [s.strip() for s in tool.decision_cells(rows[0])] if len(rows) == 1 else []
+        require(len(cells) == 6 and cells[1] and cells[2] == marker and cells[3]
+                and cells[4:] == ["owner approved", ""], code, f"need one human-approved {dec} row for {marker}")
+        return rows[0]
+
     def binding(self, rev):
         project = self.read(rev, self.project, "NO_PROJECT")
         plan = self.read(rev, self.plan, "NO_PLAN")
@@ -629,24 +646,19 @@ class Milestone:
         keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
                                   "previous", "dependencies", "paths", "obligations", "requirements"}
         # Markdown decoration cannot hide a declaration. A sentence about the option is prose.
-        declarations = [line for line in spec.decode().splitlines()
-                        if re.search(r"(?<![\w-])dvt-acceptance\b[\s`*_:\"'=]*[\[{]", line)
-                        or re.fullmatch(r"\s*dvt-acceptance(?:\s+(?:null|true|false))?\s*", line)]
-        if "acceptance" in receipt or declarations:
-            require(len(declarations) == 1 and declarations[0].startswith("dvt-acceptance ")
-                    and document(declarations[0].removeprefix("dvt-acceptance ").encode(),
-                                 "BAD_ACCEPTANCE") == receipt.get("acceptance"),
-                    "BAD_ACCEPTANCE", "bind exactly one dvt-acceptance line in the spec and the approval")
-            keys.add("acceptance")
-        declarations = [line for line in spec.decode().splitlines()
-                        if re.search(r"(?<![\w-])dvt-execution\b[\s*_:\"'\x60=]*[\[{]", line)
-                        or re.fullmatch(r"\s*dvt-execution(?:\s+(?:null|true|false))?\s*", line)]
-        if "execution" in receipt or declarations:
-            require(len(declarations) == 1 and declarations[0].startswith("dvt-execution ")
-                    and encode(document(declarations[0].removeprefix("dvt-execution ").encode(),
-                                        "BAD_EXECUTION")) == encode(receipt.get("execution")),
-                    "BAD_EXECUTION", "bind one exact dvt-execution declaration in spec and approval")
-            keys.add("execution")
+        # Only physical Markdown line endings delimit declarations. JSON strings
+        # can contain raw NEL, line separator and paragraph separator characters.
+        lines = re.split(r"\r\n?|\n", spec.decode())
+        for field in ("acceptance", "execution"):
+            label, code = "dvt-" + field, "BAD_" + field.upper()
+            declarations = [line for line in lines
+                            if re.search(rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*[\[{{]", line)
+                            or re.fullmatch(rf"\s*{label}(?:\s+(?:null|true|false))?\s*", line)]
+            if field in receipt or declarations:
+                require(len(declarations) == 1 and declarations[0].startswith(label + " ")
+                        and encode(document(declarations[0][len(label)+1:].encode(), code)) == encode(receipt.get(field)),
+                        code, f"bind exactly one {label} line in the spec and the approval")
+                keys.add(field)
         require(receipt.keys() == keys and all(receipt[k] == v for k, v in expected.items()),
                 "BAD_APPROVAL", "wrong unit or stale plan, spec or ruling")
         require(receipt["decision"] in DECISIONS and receipt["hook_exception"] in (None, "owner approved"),
@@ -672,6 +684,7 @@ class Milestone:
     def state(self, revision):
         binding, receipt, latest = self.approval_at(revision)
         previous, versions = None, {}
+        clarified = set()
         for rev in self.git.history(revision, self.approval):
             _, row, sha = self.approval_at(rev)
             parent = self.git.parent(rev, "BAD_APPROVAL")
@@ -684,8 +697,16 @@ class Milestone:
                 if "execution" in old:
                     past = old["execution"]
                     require("execution" in row and row["execution"]["base"] == past["base"]
-                            and row["execution"]["waves"][:len(past["waves"])] == past["waves"],
+                            and encode(row["execution"]["waves"][:len(past["waves"])]) == encode(past["waves"]),
                             "BAD_EXECUTION", "preserve approved waves and append a new wave for a gap")
+                    spec = self.read(rev, self.spec, "NO_SPEC")
+                    if spec.rstrip().split(b"\n")[-1] == b"dvt-clarification " + previous.encode():
+                        renewed = ("previous", "spec_sha256", "ruling_sha256", "delegation_sha256")
+                        require(encode(old | {k: row[k] for k in renewed}) == encode(row),
+                                "BAD_EXECUTION", "changed scope requires a gap, not a clarification")
+                        clarified.add(previous)
+                    else:
+                        clarified.clear()
                 if "acceptance" in old:
                     require("acceptance" in row and old["acceptance"]["cases"].keys() <= row["acceptance"]["cases"].keys(),
                             "BAD_ACCEPTANCE", "amendments must retain the acceptance gate and selected cases")
@@ -698,8 +719,8 @@ class Milestone:
             previous = sha
             versions[sha] = row
         require(previous == latest, "BAD_APPROVAL", "approval not in the current history")
-        status, checkpoint, start = self.checkpoint(revision, versions, latest)
-        return State(binding, receipt, latest, status, checkpoint, start)
+        status, checkpoint, start, activation = self.checkpoint(revision, versions, latest)
+        return State(binding, receipt, latest, status, checkpoint, start, activation, frozenset(clarified))
 
     def matches_previous(self, parent, path, previous):
         if not self.git.tree(parent, path):
@@ -745,7 +766,7 @@ class Milestone:
     def checkpoint(self, revision, versions, latest):
         data = (self.git.read(self.progress, "BAD_PROGRESS", optional=True) if revision == self.git.head else
                 self.read(revision, self.progress, "BAD_PROGRESS"))
-        previous, active, status, start = None, None, "ready", None
+        previous, active, status, start, activation = None, None, "ready", None, None
         for rev in self.git.history(revision, self.progress):
             raw = self.git.historical(rev, self.progress, "BAD_PROGRESS")
             row = document(raw, "BAD_PROGRESS")
@@ -762,11 +783,13 @@ class Milestone:
             require(expected == status, "BAD_PROGRESS", "checkpoint history contains an invalid transition")
             if action in ("start", "amend"):
                 start = rev
+            if action == "start":
+                activation = parent
             previous, active, status = digest(raw), approval, status_after
         require(previous == (digest(data) if data else None), "BAD_PROGRESS", "missing checkpoint history")
         if active and latest != active:
             status = "amendment_pending"
-        return status, previous, start
+        return status, previous, start, activation
 
     def branches(self, pl, tool, receipt, judge):
         base, branch = receipt["base_branch"], receipt["branch"]

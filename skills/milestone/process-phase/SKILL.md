@@ -200,8 +200,15 @@ The outer array runs in order starting at wave 1. Group independent tracks
 in one inner array, each with a unique ID, exact approved files, requirement
 IDs and added-line budget. Use one track per wave for serial work. Never
 share a writable path. Keep the test lock, planning and settings out of scope.
+Use a single physical line for each JSON declaration. Raw Unicode separators
+inside JSON strings and their escaped forms have the same meaning.
 Reserve an independent reviewer in the opposite harness from the driver.
 Keep both the reviewer and the supervisor out of the coder's work.
+Before selecting execution, confirm the owner permits retaining **every**
+candidate commit in project history, including an unchosen trial or primary.
+Inspect the files, commit messages and authorship for private data before
+integration. Keep raw logs, prompts, credentials and capture files private.
+Stop if a candidate cannot be shared with everyone who can clone the branch.
 
 Use the installed components script to `search --record WORDS` and `decision
 --action adapt --reason REASON --file FILE --receipt ID`
@@ -228,7 +235,7 @@ isolated supervisor loop and the coders skill gives the capture boundaries.
    Give the coder the verified brief and run the authorized focused checks.
    Retain one candidate commit per assignment with a message line
    `dvt-track SHA256` using its returned digest. Preserve each object under
-   a private local ref outside `refs/heads` in the checking clone. Build a
+   a temporary private ref outside `refs/heads` in the checking clone. Build a
    single combined commit on the same base in another isolated copy. Include
    exactly the primary changes. To propose a trial replacement, substitute
    that track for its primary and add `--adopt TRIAL_ID` below.
@@ -237,6 +244,10 @@ isolated supervisor loop and the coders skill gives the capture boundaries.
    `packet.json` under `data.folder`. Use the same installed review helper
    with `brief FOLDER/review --subject dedup --file FOLDER/packet.json
    --question QUESTION` and the exact `data.question` as one argument.
+   Admission pins that question and the versioned brief template. Python
+   files have a `<module>` row and rows for their definitions. Each non-Python
+   `<file>` row requires a `definitions` array, even when empty. Preserve the
+   original brief and answer byte for byte across installations.
    Supply arguments as data. Never evaluate generated command strings.
    Obtain the separately authorized other-tool review or required panel.
    Retain the packet, brief and independent answer in Git. A refusal needs
@@ -245,28 +256,46 @@ isolated supervisor loop and the coders skill gives the capture boundaries.
    the owner's separate adoption decision. Commit one row in the planning
    folder's `DECISIONS.md` in the form
    `| DEC-001 | DATE | MARKER | REASON | owner approved |` using the exact
-   marker. With separate integration permission, land only the reviewed
-   changes as a single ordinary commit. Run `wave-accept --dec DEC-001` at
-   that commit. Commit the returned acceptance file alone. The tool never
-   merges, switches branches or starts a coder.
+   marker. With separate integration permission, use the decision tip as
+   the landing commit's first parent and every ID in `packet.retain` as
+   the remaining parents, in order. Apply exactly the combined file changes
+   on top of the decision tip. See the implementation reference for the
+   Git procedure. Run `wave-accept --dec DEC-001` at that commit. Commit
+   the returned acceptance file alone. The tool never merges, switches
+   branches or starts a coder.
 5. On interruption check `status`, the committed receipts, the original
    clone's reservation and private worker history. Restore an interrupted
    receipt before continuing. If `wave-resume` returns `restore`, save
    that string verbatim at `path` and commit it alone, without dispatch.
-   Keep the original Git common directory and its wave reservations.
+   Keep the original Git common directory and its wave reservations while
+   work is pending. A missing branch does not cancel a reservation. Restore
+   the named branch at its verified tip and use `wave-resume` there.
    Keep completed tracks, retry acceptance at the original integration and
    stop on uncertain dispatch. Never replay an accepted wave. Append a new
    approved wave for a gap. Cite every start and acceptance receipt in the
-   numbered record, retain all review inputs and candidate objects, and
-   obtain fresh focused green evidence when selected. Keep the existing
-   capture, review and completion gates.
+   numbered record. Preserve the landing's parents through integration.
+   An unsquashed single-branch clone can verify accepted work without
+   private refs or worker checkouts. Keep the existing capture, independent
+   review, required panel and completion gates.
+
+An amendment leaves the original start boundary in force. Reconcile
+unadmitted changes even if a later commit reverted them. Finish pending
+work before amending. For a wording-only clarification end the revised
+spec with `dvt-clarification SHA256` using the previous approval file's
+digest. Obtain a new ruling, link the new approval to that same digest
+and run `amend`. Keep all scope, authority, requirements, paths, test
+cases and execution inputs identical. Preserve the original lock and
+obtain fresh green evidence if selected. After the last accepted wave,
+a material change needs an additional approved wave.
 
 For a requested comparison put a second track after its primary with the
 same requirements, paths and budget, a different configured coder and
 `"trial_of":"reader"`. Honor local consent and the cap across waves.
 For a declared cost boundary also include, on the affected track,
 `"rehearsal":{"entry":"report","request":{"count":1},"assets":["data/sample"],"modes":["start","resume"],"dec":"DEC-010"}`.
-Keep one such entry per wave. Use `wave-rehearse` before admission, run the
+Keep one such entry per wave. Keep every track's writes clear of the
+rehearsed code and assets, including entire declared directories. Use
+`wave-rehearse` before admission, run the
 trusted no-cost rehearsal separately on those inputs and commit its returned
 request fields with integer `exit` and nonempty observed `output` at the
 returned path. Obtain the separate owner decision for its spend marker in
