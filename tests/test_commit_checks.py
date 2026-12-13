@@ -527,6 +527,35 @@ def test_paired_mode_commit_sources(repo, tmp_path_factory, side, layout):
     assert paths[rules] == repo / "tools/rules.py"
 
 
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_paired_custom_override(repo, side):
+    import runpy
+    plugin = ROOT / "plugins" / side
+    unit = repo / ".devtools/commit-checks"
+    runpy.run_path(str(plugin / "skills/commit-checks/scripts/install.py"))["deliver"](unit, "plugin")
+    checks = runpy.run_path(str(unit / "scripts/check.py"))
+    put(repo, ".devtools/workflow-routing.json", {
+        "version": 1, "workflow": "milestone", "delivery": {"claude": "plugin", "codex": "disabled"}})
+    put(repo, ".devtools/phase_tool.settings.json", {
+        "planning_dir": "plan", "phase_branch_check": True, "paid_entry_points": {"unused": {}}})
+    put(repo, "plan/DECISIONS.md", "| DEC-007 | owner accepted |\n")
+    override = ".devtools/commit-overrides/input.json"
+    record = dict(command="fixture", files=["input"], reason="fixture")
+    put(repo, override, record)
+    args = (repo, os.environ, "", ["input", override], True, "", False)
+    with pytest.raises(ValueError, match="existing decision id in plan/DECISIONS.md"):
+        checks["check_view"](*args)
+    paths, _, settings, _, required, _ = checks["requirements"](repo)
+    assert not required and paths[checks["PHASE"]] is None
+    assert settings[checks["PHASE"]] == {"planning_dir": "plan"}
+    put(repo, override, dict(record, decision="DEC-007"))
+    assert checks["check_view"](*args) == 0
+    (repo / "plan/DECISIONS.md").unlink()
+    put(repo, "plan/STATE.md", "Existing state\n")
+    with pytest.raises(ValueError, match="existing decision id in plan/DECISIONS.md"):
+        checks["check_view"](*args)
+
+
 def test_paired_mode_bound_bundle_beats_old_label(repo):
     import runpy
     installed = ROOT / "plugins/dvtm/skills/commit-checks/scripts/install.py"

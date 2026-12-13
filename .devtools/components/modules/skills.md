@@ -149,16 +149,16 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | `git(root, *args, env, data)` | function | 50 | (no docstring) |
 | `project_route(root)` | function | 58 | Use our own resolver, never Python selected by the snapshot being judged. |
 | `locations(root)` | function | 74 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root)` | function | 167 | (no docstring) |
-| `public_gnd_source(value)` | function | 204 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
-| `gnd_revision(root, command, env, passive)` | function | 214 | Resolve the selected entry point's VCS provenance, when it is observable. |
-| `readiness(root, required, command, env, passive, *, provenance)` | function | 263 | (no docstring) |
-| `reachability_status(root, revisions, *, working)` | function | 288 | Report whether the checked snapshots select reachability and why. |
-| `run_check(root, env, label, argv)` | function | 315 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 329 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 354 | (no docstring) |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 442 | (no docstring) |
-| `main()` | function | 477 | (no docstring) |
+| `requirements(root)` | function | 173 | (no docstring) |
+| `public_gnd_source(value)` | function | 210 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
+| `gnd_revision(root, command, env, passive)` | function | 220 | Resolve the selected entry point's VCS provenance, when it is observable. |
+| `readiness(root, required, command, env, passive, *, provenance)` | function | 269 | (no docstring) |
+| `reachability_status(root, revisions, *, working)` | function | 294 | Report whether the checked snapshots select reachability and why. |
+| `run_check(root, env, label, argv)` | function | 321 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 335 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 360 | (no docstring) |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 448 | (no docstring) |
+| `main()` | function | 483 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install
@@ -1423,32 +1423,33 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Conflict` | class(ValueError) | 51 | A selected route needs adopter action. |
-| `InvalidInput` | class(ValueError) | 55 | An unsafe path or invalid settings document was supplied. |
-| `repository(path)` | function | 59 | (no docstring) |
-| `inside(root, path)` | function | 66 | (no docstring) |
-| `read_object(path)` | function | 74 | (no docstring) |
-| `read_config(root)` | function | 82 | (no docstring) |
-| `validate_config(value)` | function | 89 | (no docstring) |
-| `provider_settings(root, harness)` | function | 105 | Read project enablement only. A downloaded copy says nothing about enablement. |
-| `project_route(root, *, harness, provider)` | function | 134 | Return the saved or historical workflow and the selected providers, before defaults. |
-| `verified_provider(document)` | function | 219 | Check the installation identity independently of the project's workflow. |
-| `resolve_workflow(root, *, plugin, harness, requested)` | function | 230 | Resolve an invocation without installing, converting or writing anything. |
-| `chosen_config(root, args)` | function | 254 | (no docstring) |
-| `plugin_install(root, harness, workflow, requested, *, diagnostics)` | function | 278 | (no docstring) |
-| `sync_install(root, harness, workflow)` | function | 308 | (no docstring) |
-| `route_files(workflow, harness)` | function | 338 | (no docstring) |
-| `route_origin(workflow, path)` | function | 351 | (no docstring) |
-| `read_runtime_settings(root, script)` | function | 356 | (no docstring) |
-| `runtime_settings(root, skill_root, artifact, workflow)` | function | 372 | (no docstring) |
-| `active_routes(root, config, args)` | function | 404 | (no docstring) |
-| `original(path)` | function | 442 | (no docstring) |
-| `instruction_lines(content, *, imports)` | function | 451 | Yield original offsets, lines and block starts outside Markdown code. |
-| `section_offsets(agents)` | function | 557 | (no docstring) |
-| `claude_imports(content)` | function | 572 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude)` | function | 633 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 693 | (no docstring) |
-| `configure(root, args)` | function | 711 | (no docstring) |
-| `inspect_route(root, args)` | function | 772 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 797 | (no docstring) |
-| `main(argv)` | function | 811 | (no docstring) |
+| `Conflict` | class(ValueError) | 53 | A selected route needs adopter action. |
+| `InvalidInput` | class(ValueError) | 57 | An unsafe path or invalid settings document was supplied. |
+| `repository(path)` | function | 61 | (no docstring) |
+| `inside(root, path)` | function | 68 | (no docstring) |
+| `read_object(path)` | function | 76 | (no docstring) |
+| `read_config(root)` | function | 84 | (no docstring) |
+| `validate_config(value)` | function | 91 | (no docstring) |
+| `provider_settings(root, harness)` | function | 107 | Read project enablement only. A downloaded copy says nothing about enablement. |
+| `gsd_archive(directory)` | function | 142 | Recognize only GSD's versioned snapshots and archived phase folders. |
+| `project_route(root, *, harness, provider)` | function | 163 | Return the saved or historical workflow and the selected providers, before defaults. |
+| `verified_provider(document)` | function | 249 | Check the installation identity independently of the project's workflow. |
+| `resolve_workflow(root, *, plugin, harness, requested)` | function | 260 | Resolve an invocation without installing, converting or writing anything. |
+| `chosen_config(root, args)` | function | 284 | (no docstring) |
+| `plugin_install(root, harness, workflow, requested, *, diagnostics)` | function | 308 | (no docstring) |
+| `sync_install(root, harness, workflow)` | function | 338 | (no docstring) |
+| `route_files(workflow, harness)` | function | 368 | (no docstring) |
+| `route_origin(workflow, path)` | function | 381 | (no docstring) |
+| `read_runtime_settings(root, script)` | function | 386 | (no docstring) |
+| `runtime_settings(root, skill_root, artifact, workflow)` | function | 402 | (no docstring) |
+| `active_routes(root, config, args)` | function | 434 | (no docstring) |
+| `original(path)` | function | 472 | (no docstring) |
+| `instruction_lines(content, *, imports)` | function | 481 | Yield original offsets, lines and block starts outside Markdown code. |
+| `section_offsets(agents)` | function | 587 | (no docstring) |
+| `claude_imports(content)` | function | 602 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude)` | function | 663 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 723 | (no docstring) |
+| `configure(root, args)` | function | 741 | (no docstring) |
+| `inspect_route(root, args)` | function | 802 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 827 | (no docstring) |
+| `main(argv)` | function | 841 | (no docstring) |

@@ -207,6 +207,11 @@ alias preauthorizes tools. If the selected workflow differs, the alias returns
 the qualified canonical command for the owner and stops without writing.
 Only the canonical roadmap entry retains the original tool allowlist.
 
+Both canonical entries, `start-milestone` and `process-milestone` check the
+requested workflow before starting their protocols. A conflict stops the
+invocation without writing. The installed milestone coordinators use
+`process-milestone-phase` directly. Synced projects keep `process-phase`.
+
 A saved workflow takes precedence over the package default. The shared checks
 also consult the sync receipt and existing planning history. An unbound project
 defaults to roadmap with `dvtp` and milestone with `dvtm`. Conflicting choices or
@@ -215,7 +220,9 @@ planning files or grants permission to start trials or capture usage.
 
 When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, refresh the
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project
-settings and any saved commands that use the old namespace.
+settings and any saved commands that use the old namespace. A disabled old
+name can remain alongside its enabled replacement. Enabling both `dvtp` and
+`dvtm` for the same client requires an explicit provider choice.
 
 Update every installed plugin and synced admission reader before committing an
 ownership mode. A fresh policy can start in advisory mode and report gaps as the

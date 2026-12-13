@@ -23,6 +23,7 @@ NOTES = ROOT / ".planning/milestones/plugin-feature-parity/notes"
 ORIGINAL = "34a215028cf9b008d1c143000f123f1d19031f8d"
 RELEASE = "166725738f8ccb14381760555aeb06475b8f4da9"
 GUARDED = "bdece9dad0137482db38c46e052cfa098656db61"
+MIGRATION = "b868fec5302b09b28fb86f7f4a1c5caff0f74604"
 COMPARATOR = "bcc8860f79bcf807a253042211c23522981af9f4"
 BUILDER = "devtools/build_plugins.py"
 PHASE = "skills/process-phase/SKILL.md"
@@ -100,11 +101,15 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
 
 
-@pytest.fixture
-def split_repo(tmp_path):
-    archive = subprocess.check_output(["git", "-c", "tar.umask=0022", "archive", GUARDED, "--",
+def unpack_release_tree(tmp_path, revision):
+    archive = subprocess.check_output(["git", "-c", "tar.umask=0022", "archive", revision, "--",
                                        *COPIED, "CONTRIBUTING.md", ".gitignore"], cwd=ROOT)
     subprocess.run(["tar", "-xpf", "-"], cwd=tmp_path, input=archive, check=True)
+
+
+@pytest.fixture
+def split_repo(tmp_path):
+    unpack_release_tree(tmp_path, GUARDED)
     git(tmp_path, "init", "-q", "-b", "main")
     provision_comparator(tmp_path)
     (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.0\n")
@@ -115,9 +120,10 @@ def split_repo(tmp_path):
 
 @pytest.fixture
 def repo(split_repo):
-    # Retain the real bootstrap for a tagless repository, then exercise the
-    # current builder on the actual migration and all subsequent releases.
+    # The tagless fixture needs the exact first union before later paired edits.
     tmp_path = split_repo
+    unpack_release_tree(tmp_path, MIGRATION)
+    commit(tmp_path, "Deliver the paired catalog")
     for name in COPIED:
         shutil.rmtree(tmp_path / name)
         shutil.copytree(ROOT / name, tmp_path / name, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
@@ -129,7 +135,7 @@ def repo(split_repo):
     (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.0\n")
     subprocess.run([sys.executable, str(tmp_path / "devtools/build_plugins.py")], cwd=tmp_path, check=True,
                    capture_output=True)
-    commit(tmp_path, "Deliver the paired catalog")
+    commit(tmp_path, "Build the current paired protocols")
     return tmp_path
 
 

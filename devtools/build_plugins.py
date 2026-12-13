@@ -57,6 +57,8 @@ GENERATED = {MARKETPLACE} | {OUT / s / p for s in SIDES for p in (MANIFEST, CHEC
 PHASE = "skills/process-phase/SKILL.md"
 POLICY = "skills/process-phase/agents/openai.yaml"
 CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
+WORKFLOWS = {CANONICAL["dvtp"]: "phase", CANONICAL["dvtm"]: "milestone",
+             "start-milestone": "milestone", "process-milestone": "milestone"}
 REPOSITORY_ONLY = {"skills/adopt-devtools/SKILL.md", "skills/move-from-gsd/SKILL.md"}
 
 # From the reviewed 0.1.111 rows of file-inventory.csv. Paired additions
@@ -152,6 +154,21 @@ def note(plugin: str) -> str:
             f"The planning folder is `{VALUES['planning_dir']}`.\n")
 
 
+def workflow_guard(mode: str) -> str:
+    """Check the installed entry's workflow before its native protocol starts."""
+    return (
+        "\nRun this read-only check from the project root before any protocol activity,\n"
+        "including intake, admission, capture or writes. Replace HARNESS with `claude`\n"
+        "or `codex` for the current client. Keep the original arguments verbatim.\n\n"
+        "```sh\n"
+        '"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py" '
+        f"resolve --project . --harness HARNESS --requested {mode}\n"
+        "```\n\n"
+        f"Continue only on exit 0 with output `{mode}`. Otherwise report the conflict\n"
+        "or error and stop without writing. Keep all invocation restrictions and owner gates.\n"
+    )
+
+
 def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
     """Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits."""
     def fill(match: re.Match) -> str:
@@ -211,8 +228,11 @@ def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, 
                 controls = ""
                 if roadmap:
                     protocol = (ROOT / SKILLS[CANONICAL["dvtp"]] / "SKILL.md").read_text(encoding="utf-8")
-                    hint, = re.findall(r"^argument-hint: .*", protocol, re.M)
-                    controls = f"{hint}\ndisable-model-invocation: true\n"
+                    header = FRONTMATTER.match(protocol)
+                    hint = header and skill_fields(header[0].splitlines()[1:-1]).get("argument-hint")
+                    if not hint:
+                        raise ValueError("missing roadmap argument-hint in skill frontmatter")
+                    controls = f"argument-hint: {json.dumps(hint)}\ndisable-model-invocation: true\n"
                 text = (text.replace("@plugin@", name).replace("@controls@", controls)
                         .replace("@workflow@", "roadmap" if roadmap else "milestone")
                         .replace("@mode@", "phase" if roadmap else "milestone"))
@@ -222,7 +242,14 @@ def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, 
                 head = FRONTMATTER.match(text)
                 if not head:
                     raise SystemExit(f"{source}: no frontmatter")
-                text = text[:head.end()] + note(name) + text[head.end():]
+                body = text[head.end():]
+                mode = WORKFLOWS.get(Path(dest).parent.name)
+                if mode == "milestone":
+                    # Installed coordinators and the phase itself use the canonical
+                    # entry. Keep direct script and reference paths stable.
+                    body = re.sub(r"\bprocess-phase\b(?!/(?:scripts|references)/)", CANONICAL["dvtm"], body)
+                guard = workflow_guard(mode) if mode else ""
+                text = head[0] + note(name) + guard + body
             data = text.encode("utf-8")
         files[dest] = data
         MODES[OUT / name / dest] = source.stat().st_mode & 0o777
@@ -238,7 +265,7 @@ def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, 
             add(f"skills/{skill}/{relative.as_posix()}", path, skill=main)
             if skill in CANONICAL.values() and not main:
                 # Keep the stable direct paths as well as the relative paths
-                # read from inside each unmodified canonical protocol.
+                # read from inside each canonical protocol.
                 add(f"skills/process-phase/{relative.as_posix()}", path)
     for path in sorted((ROOT / "agents").glob("*.md")):
         add(f"agents/{path.name}", path)

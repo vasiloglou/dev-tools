@@ -190,7 +190,12 @@ changed against d92a4b798d34e82caf998e17a13fbbd9123a3350 (d92a4b7): 3 file(s) di
 component index exited 0
 exit 1</pre></div>
   <p class="caption">Captured from the installed hook and the range command in the delivered workflow. Command trace lines containing temporary checkout paths are omitted.</p>
-  <p>To run your own checks, add named argument lists to the <code>commands</code> object in <code>.devtools/commit-checks.settings.json</code>. A project command can be excused by staging a record under <code>.devtools/commit-overrides/</code> with the command name, the affected files and the reason. Phase projects also name an existing decision. The check reports the override when it uses it.</p>
+  <p>To run your own checks, add named argument lists to the <code>commands</code> object in <code>.devtools/commit-checks.settings.json</code>. A project command can be excused by staging a record under <code>.devtools/commit-overrides/</code> with the command name, the affected files and the reason. The check reports the override when it uses it.</p>
+  <p>Roadmap projects also name an existing decision. The same requirement applies when the
+    planning folder contains <code>DECISIONS.md</code> or <code>STATE.md</code>.
+    In milestone mode, the check uses <code>planning_dir</code> from
+    <code>.devtools/phase_tool.settings.json</code> for this lookup without
+    enabling roadmap branch or plan checks.</p>
 </div></section>
 
 <section><div class="wrap">
@@ -268,12 +273,18 @@ claude plugin install dvtm@dvt</pre>
         Both entries exist in either namespace. Only the roadmap entry carries
         the original roadmap tool permissions. The milestone entry can be
         discovered automatically and keeps its spec and owner gates.</p>
+      <p>Both canonical entries and the installed <code>start-milestone</code>
+        and <code>process-milestone</code> skills check the requested workflow
+        before starting. A conflict stops the run before any writes. The milestone
+        skills link directly to <code>process-milestone-phase</code> in a plugin
+        and to <code>process-phase</code> in a synced project.</p>
       <p>The old <code>/dvtp:process-phase</code> and <code>/dvtm:process-phase</code>
         commands preserve the argument text in their original workflows. The
         first still requires explicit invocation. Neither alias grants tools.
         For a different workflow, the alias returns the qualified command and
         waits for the owner without modifying files.</p>
       <p>The shared checks honor a saved workflow before a package default.
+        A disabled old plugin name can remain alongside its enabled replacement.
         If both plugins are enabled for a client, its provider must be explicit.
         With conflicting histories or settings, reconcile the choice before
         continuing. A plugin change does not convert project files or opt
@@ -436,6 +447,11 @@ skills/components/scripts/components_index.py
   <div class="section-head">
     <h2>Coming from GSD?</h2>
     <p>A project planned with GSD already keeps its plan in <code>.planning/</code>, and names its phase folders and the files inside them the way the phase workflow does. So the folder of a finished phase stays exactly as it is. What changes is the format of three files, and GSD&#39;s own files move to an archive inside the planning folder.</p>
+    <p>When inferring a workflow, the shared checks recognize a roadmap phase heading
+      such as <code>## Phase 2.1: Export</code>. A <code>milestones/</code> folder
+      holding only versioned GSD snapshots and archived phase folders can stay
+      beside a roadmap. An empty folder, a live milestone or an unrecognized entry
+      leaves the two histories ambiguous until you select the workflow.</p>
   </div>
 
   <div class="feature">

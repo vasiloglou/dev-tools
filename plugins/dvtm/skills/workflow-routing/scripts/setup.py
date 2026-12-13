@@ -30,6 +30,8 @@ ROUTE_SKILLS = {
     "milestone": ("process-phase", "workflow-routing", "start-milestone", "process-milestone"),
 }
 MIN_ROUTING_VERSION = (0, 1, 90)
+# Match phase_tool.PHASE_HEADING even on split installs without the phase tool.
+PHASE_HEADING = re.compile(r"^## Phase (\d+(?:\.\d+)*): (.+?)\s*$", re.M)
 PHASE_DELIVERY_PATHS = {"skill_roots", "agents_dir", "process_skill", "capabilities_script"}
 PHASE_SHARED_PATHS = {"planning_dir", "acceptance_dir", "golden_dir", "components_catalog", "capabilities_target"}
 
@@ -122,13 +124,40 @@ def provider_settings(root, harness):
                 raise InvalidInput("expected a Codex plugins table")
             flags = {key: row.get("enabled") if isinstance(row, dict) else None
                      for key, row in entries.items()}
-    names = {"dvtp@dvt": "dvtp", "dvtm@dvt": "dvtm", "dvt-phase@dvt": "dvtp", "dvt-milestone@dvt": "dvtm"}
     selected = {}
-    for key in names.keys() & flags.keys():
-        if type(flags[key]) is not bool or names[key] in selected:
-            raise InvalidInput(f"{harness}: invalid or duplicate provider setting for {key}")
-        selected[names[key]] = flags[key]
+    for workflow, provider in NAMESPACES.items():
+        current, legacy = f"{provider}@dvt", f"dvt-{workflow}@dvt"
+        for key in (current, legacy):
+            if key not in flags:
+                continue
+            # An upgrade may leave an explicitly disabled old spelling behind.
+            if key == legacy and current in flags and flags[key] is False:
+                continue
+            if type(flags[key]) is not bool or provider in selected:
+                raise InvalidInput(f"{harness}: invalid or duplicate provider setting for {key}")
+            selected[provider] = flags[key]
     return selected
+
+
+def gsd_archive(directory):
+    """Recognize only GSD's versioned snapshots and archived phase folders."""
+    if directory.is_symlink():
+        return False
+    entries = list(directory.iterdir())
+    for entry in entries:
+        if entry.is_symlink():
+            return False
+        if entry.is_file() and re.fullmatch(r"v\d+(?:\.\d+)*-(?:ROADMAP|REQUIREMENTS|MILESTONE-AUDIT)\.md", entry.name):
+            continue
+        if not entry.is_dir() or not re.fullmatch(r"v\d+(?:\.\d+)*-phases", entry.name):
+            return False
+        # Even a version-shaped name can belong to a live milestone with
+        # notes or numbered records. Only numbered phase directories fit here.
+        phases = list(entry.iterdir())
+        if not phases or any(p.is_symlink() or not p.is_dir() or not re.fullmatch(r"\d+(?:\.\d+)*-.+", p.name)
+                             for p in phases):
+            return False
+    return bool(entries)
 
 
 def project_route(root, *, harness=None, provider=None):
@@ -207,9 +236,10 @@ def project_route(root, *, harness=None, provider=None):
     roadmap = inside(root, folder / "ROADMAP.md")
     # Milestone projects can also have a ROADMAP.md listing milestones.
     if ((folder / "STATE.md").is_file() or (folder / "phases").is_dir()
-            or (roadmap.is_file() and re.search(r"^## +Phase +\d+", roadmap.read_text(encoding="utf-8"), re.M))):
+            or (roadmap.is_file() and PHASE_HEADING.search(roadmap.read_text(encoding="utf-8")))):
         modes.add("phase")
-    if (folder / "milestones").is_dir():
+    milestones = folder / "milestones"
+    if milestones.is_dir() and ("phase" not in modes or not gsd_archive(milestones)):
         modes.add("milestone")
     if len(modes) > 1:
         raise Conflict("ambiguous phase and milestone histories; bind the project's workflow first")

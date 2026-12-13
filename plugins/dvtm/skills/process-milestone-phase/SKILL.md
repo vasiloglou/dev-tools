@@ -5,6 +5,17 @@ description: Executes one phase of a milestone plan under that milestone's own p
 
 > **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
 
+Run this read-only check from the project root before any protocol activity,
+including intake, admission, capture or writes. Replace HARNESS with `claude`
+or `codex` for the current client. Keep the original arguments verbatim.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py" resolve --project . --harness HARNESS --requested milestone
+```
+
+Continue only on exit 0 with output `milestone`. Otherwise report the conflict
+or error and stop without writing. Keep all invocation restrictions and owner gates.
+
 # Process Phase
 
 ## Check the existing spec gate
@@ -147,7 +158,7 @@ continue to apply.
 
 ## Invocation and delegated approval
 
-Invoke as `process-phase PHASE MILESTONE [auto=true|auto=false]`; omission means
+Invoke as `process-milestone-phase PHASE MILESTONE [auto=true|auto=false]`; omission means
 `auto=false`. Natural-language authorization to auto approve supplies `auto=true`
 for the named scope. This is a skill argument, not a command-line flag.
 

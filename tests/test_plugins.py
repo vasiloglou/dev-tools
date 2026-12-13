@@ -8,6 +8,7 @@ import json
 import os
 import re
 import runpy
+import shlex
 import shutil
 import subprocess
 import sys
@@ -17,7 +18,7 @@ import pytest
 
 from test_ontology_admission import install_empty_policy
 from test_release_plugins import (
-    BUILDER, COPIED, EXTRA, GUARDED, INVENTORY, MANIFEST, NOTES, ORIGINAL, PHASE, READER, RELEASE, SIDES,
+    BUILDER, COPIED, EXTRA, GUARDED, INVENTORY, MANIFEST, MIGRATION, NOTES, ORIGINAL, PHASE, READER, RELEASE, SIDES,
     commit, comparator, drop_export, frozen_exports, frozen_inventory, git, guarded_file, install_checker,
     output_state, paired_addition, provision_comparator,
 )
@@ -1059,6 +1060,17 @@ def test_paired_catalog(installed, side):
 
 
 @pytest.mark.parametrize("side", SIDES)
+def test_paired_first_transition(side):
+    for origin, entry in CANONICAL.items():
+        path = PHASE.replace("process-phase", entry)
+        data = subprocess.check_output(["git", "--no-replace-objects", "cat-file", "blob",
+                                        f"{MIGRATION}:plugins/{side}/{path}"], cwd=ROOT)
+        original = guarded_file(f"plugins/{origin}/{PHASE}")
+        expected = original.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
+        assert data == expected.replace(build_plugins.note(origin).encode(), build_plugins.note(side).encode(), 1)
+
+
+@pytest.mark.parametrize("side", SIDES)
 def test_paired_invocation(installed, side):
     plugin, project = installed(side)
     fields, _, alias = build_plugins.skill_parts((plugin / PHASE).read_bytes(), side, PHASE)
@@ -1073,9 +1085,12 @@ def test_paired_invocation(installed, side):
         path = PHASE.replace("process-phase", entry)
         data = (plugin / path).read_bytes()
         original = guarded_file(f"plugins/{origin}/{PHASE}")
-        expected = original.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
-        assert data == expected.replace(build_plugins.note(origin).encode(), build_plugins.note(side).encode(), 1)
-        fields, _, body = build_plugins.skill_parts(data, side, path)
+        _, original_header, protocol = build_plugins.skill_parts(original, origin, PHASE)
+        fields, header, body = build_plugins.skill_parts(data, side, path)
+        assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
+        if origin == "dvtm":
+            protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
+        assert body.endswith(protocol)
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
         assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")
@@ -1173,3 +1188,159 @@ def test_paired_mode_per_client(installed):
     flags.write_text('{"enabledPlugins":{"dvtm@dvt":false}}')
     with pytest.raises(ValueError, match="disabled"):
         resolve(root, plugin=m, harness="claude")
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_gsd_archive(installed, side, monkeypatch):
+    plugin, root = installed(side)
+    monkeypatch.chdir(root)
+    planning = root / ".planning"
+    history = planning / "milestones"
+    history.mkdir(parents=True)
+    (planning / "STATE.md").write_text("current_phase: 02\n")
+    (planning / "archive/gsd").mkdir(parents=True)
+    (planning / "archive/gsd/CONVERSION.md").write_text("# Moving from GSD to dev-tools\n")
+    scripts = plugin / "skills"
+    resolve = runpy.run_path(str(scripts / "workflow-routing/scripts/setup.py"))["resolve_workflow"]
+    # A conversion record alone cannot explain an empty or mixed milestone root.
+    with pytest.raises(ValueError, match="ambiguous"):
+        resolve(root, plugin=plugin)
+    (history / "v1.12-ROADMAP.md").write_text("# Shipped\n")
+    (history / "v1.12-REQUIREMENTS.md").write_text("# Requirements\n")
+    assert resolve(root, plugin=plugin) == "phase"
+    archived = history / "v1.12-phases"
+    (archived / "01-first").mkdir(parents=True)
+    (archived / "01-first/01-01-SUMMARY.md").write_text("# First\n")
+    assert resolve(root, plugin=plugin) == "phase"
+    checks = runpy.run_path(str(scripts / "commit-checks/scripts/check.py"))
+    checks["locations"](root)
+    coders = runpy.run_path(str(scripts / "coders/scripts/coders_tool.py"))
+    assert coders["load_settings"](root)["pool_script"].is_file()
+    rules = runpy.run_path(str(scripts / "components/scripts/rules_check.py"))
+    assert Path(rules["SETTINGS"]["phase_script"]).is_file()
+    with pytest.raises(ValueError, match="existing phase workflow"):
+        resolve(root, plugin=plugin, requested="milestone")
+    # A real milestone may even have a name that resembles a GSD archive.
+    for milestone in (history / "active", archived):
+        notes = milestone / "notes"
+        notes.mkdir(parents=True)
+        (notes / f"{milestone.name}-plan.md").write_text("# Live plan\n")
+        with pytest.raises(ValueError, match="ambiguous"):
+            resolve(root, plugin=plugin, requested="phase")
+        shutil.rmtree(notes)
+        if milestone != archived:
+            milestone.rmdir()
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+@pytest.mark.parametrize("side,legacy", [("dvtp", "dvt-phase"), ("dvtm", "dvt-milestone")])
+def test_paired_legacy_spelling(installed, side, legacy, harness):
+    plugin, root = installed(side)
+    routing = runpy.run_path(str(plugin / "skills/workflow-routing/scripts/setup.py"))
+    settings = root / (".claude/settings.json" if harness == "claude" else ".codex/config.toml")
+    settings.parent.mkdir()
+    flags = [(legacy, False), (side, True)]
+    other = "dvtm" if side == "dvtp" else "dvtp"
+    for rows in (flags, flags[::-1], flags + [(other, True)], [(legacy, False), (side, False)]):
+        values = {name + "@dvt": flag for name, flag in rows}
+        settings.write_text(json.dumps({"enabledPlugins": values}) if harness == "claude" else
+                            "".join(f'[plugins."{key}"]\nenabled={json.dumps(v)}\n' for key, v in values.items()))
+        before = settings.read_bytes()
+        if len(rows) > 2:
+            with pytest.raises(ValueError, match="multiple enabled providers"):
+                routing["resolve_workflow"](root, plugin=plugin, harness=harness)
+        elif not values[side + "@dvt"]:
+            with pytest.raises(ValueError, match="disabled"):
+                routing["resolve_workflow"](root, plugin=plugin, harness=harness)
+        else:
+            assert routing["provider_settings"](root, harness) == {side: True}
+            expected = "phase" if side == "dvtp" else "milestone"
+            assert routing["resolve_workflow"](root, plugin=plugin, harness=harness) == expected
+        assert settings.read_bytes() == before
+
+
+@pytest.mark.parametrize("heading", [
+    "## Phase 2 - cleanup notes", "##  Phase 3", "## Phase 1:", "## Phase 1.2.3: Test",
+    "## Phase 01: First", "### Phase 4: GSD", "## Phase 3.2: Example\r\n",
+])
+def test_paired_roadmap_grammar(installed, heading, monkeypatch):
+    plugin, root = installed("dvtp")
+    monkeypatch.chdir(root)
+    planning = root / ".planning"
+    (planning / "milestones/live").mkdir(parents=True)
+    roadmap = planning / "ROADMAP.md"
+    roadmap.write_text("# Roadmap\n" + heading + "\n")
+    tool = runpy.run_path(str(plugin / "skills/process-phase/scripts/phase_tool.py"))
+    resolve = runpy.run_path(str(plugin / "skills/workflow-routing/scripts/setup.py"))["resolve_workflow"]
+    if tool["PHASE_HEADING"].search(roadmap.read_text()):
+        with pytest.raises(ValueError, match="ambiguous"):
+            resolve(root, plugin=plugin)
+    else:
+        assert resolve(root, plugin=plugin) == "milestone"
+
+
+def test_paired_hint_from_header_only(tmp_path, monkeypatch):
+    shutil.copytree(ROOT / "skills", tmp_path / "skills", symlinks=True)
+    path = tmp_path / "skills/phase/process-phase/SKILL.md"
+    path.write_text(path.read_text() + "\nargument-hint: body example\n")
+    monkeypatch.setattr(build_plugins, "ROOT", tmp_path)
+    monkeypatch.setattr(build_plugins, "MODES", {})
+    files = build_plugins.build_plugin("dvtp", build_plugins.PLUGINS["dvtp"], {}, {}, {}, "0.1.0")
+    alias, _, _ = build_plugins.skill_parts(files[PHASE], "dvtp", PHASE)
+    canonical = "skills/process-roadmap-phase/SKILL.md"
+    original, _, body = build_plugins.skill_parts(files[canonical], "dvtp", canonical)
+    assert b"argument-hint: body example" in body
+    assert alias["argument-hint"] == original["argument-hint"]
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("entry,mode", [
+    ("process-roadmap-phase", "phase"), ("process-milestone-phase", "milestone"),
+    ("start-milestone", "milestone"), ("process-milestone", "milestone"),
+])
+def test_paired_workflow_guard(installed, side, entry, mode):
+    plugin, root = installed(side)
+    path = f"skills/{entry}/SKILL.md"
+    fields, _, body = build_plugins.skill_parts((plugin / path).read_bytes(), side, path)
+    guard, heading, _ = body.decode().partition("\n# ")
+    assert heading and "read-only" in guard and "before" in guard
+    assert "stop" in guard and "without writing" in guard and "verbatim" in guard
+    assert ("allowed-tools" in fields) == (mode == "phase")
+    assert (fields.get("disable-model-invocation") == "true") == (mode == "phase")
+    command, = re.findall(r"^(.+setup\.py.* resolve .+)$", guard, re.M)
+    args = shlex.split(command)
+    assert args == ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python",
+                    "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py",
+                    "resolve", "--project", ".", "--harness", "HARNESS", "--requested", mode]
+    harness = "claude" if side == "dvtp" else "codex"
+    argv = [arg.replace("${CLAUDE_PLUGIN_ROOT}", str(plugin)).replace("HARNESS", harness) for arg in args]
+    route = root / ".devtools/workflow-routing.json"
+    for saved in ("phase", "milestone"):
+        route.write_text(json.dumps(dict(version=1, workflow=saved, providers={harness: side},
+                                         delivery={"claude": "plugin", "codex": "plugin"})))
+        before = {p: p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
+        done = subprocess.run(argv, cwd=root, env=dict(os.environ, DVT_PYTHON=sys.executable),
+                              capture_output=True, text=True)
+        if saved == mode:
+            assert done.returncode == 0 and done.stdout.strip() == mode, done.stderr
+        else:
+            assert done.returncode == 1 and f"conflicts with the existing {saved} workflow" in done.stderr
+        assert {p: p.read_bytes() if p.is_file() else None for p in root.rglob("*")} == before
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_milestone_links(installed, side):
+    plugin, _ = installed(side)
+    for base, target in ((plugin / "skills", "process-milestone-phase"), (ROOT / "skills/milestone", "process-phase")):
+        phase = (base / target / "SKILL.md").read_text()
+        for name in ("start-milestone", "process-milestone"):
+            text = (base / name / "SKILL.md").read_text()
+            assert f"[{target}](../{target}/SKILL.md)" in text
+            assert ("--requested milestone" in text) == (target == "process-milestone-phase")
+            if name == "process-milestone":
+                assert f"`{target} PHASE MILESTONE`" in text
+                for title in ("Auto intake", "Required phase token recording"):
+                    anchor = title.lower().replace(" ", "-")
+                    assert f"(../{target}/SKILL.md#{anchor})" in text
+                    assert f"## {title}" in phase.splitlines()
+        assert f"`{target} PHASE MILESTONE [auto=true|auto=false]`" in phase

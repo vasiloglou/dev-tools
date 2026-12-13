@@ -147,6 +147,11 @@ def locations(root):
     scripts = {key: inside(root, value) for key, value in sources.items()}
     def settings(key):
         project = inside(root, ".devtools/" + scripts[key].with_suffix(".settings.json").name)
+        if key == PHASE and workflow == "milestone":
+            # Override evidence lives in the project planning folder even when
+            # the roadmap tool, branch checks and paid entry points are inactive.
+            values = read_object(project)
+            return {"planning_dir": values["planning_dir"]} if "planning_dir" in values else {}
         adjacent = inside(root, str(scripts[key].with_suffix(".settings.json").relative_to(root)))
         script = scripts[key]
         plugin = len(script.parents) > 3 and (script.parents[3] / ".claude-plugin/plugin.json").is_file()
@@ -159,9 +164,10 @@ def locations(root):
                 if candidate.is_file():
                     return read_object(candidate)
         return initial.get(key, {})
+    resolved = {key: settings(key) for key in scripts}
     if workflow == "milestone":
         scripts[PHASE] = None
-    return scripts, selected, {key: settings(key) if script else {} for key, script in scripts.items()}
+    return scripts, selected, resolved
 
 
 def requirements(root):

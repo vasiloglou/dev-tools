@@ -108,7 +108,10 @@ untracked. The build rejects tracked exports under `__pycache__` or
 `.DS_Store`, even if Git normally ignores them.
 
 The split regression cases use the guarded tree at `bdece9da` and its verified
-comparator. Keep those cases separate from the current paired catalog tests.
+comparator. The first paired tree at `b868fec5` preserves the original protocols.
+Keep both revisions available to the release fixtures. Test later paired edits
+separately, including the read-only workflow check before either installed
+phase protocol or milestone coordinator starts. Keep synced skill names intact.
 Run the focused migration checks with Python 3.11 or newer.
 
 ```bash
