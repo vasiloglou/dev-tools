@@ -88,3 +88,17 @@ Estimate 180–400 source lines, 200–430 test lines and 30–90 guidance lines
 ## 11. Approval instrument
 
 Spec and named cases, without an optional spec review. The implementation sweep located the inputs, stable entry points, explicit refusals and executable checks above. Each cell has a verified catalog and the two canonical entries. Current routes bind the namespace to workflow in setup and ignore canonical links. The existing receipt protocol already separates client records and supports mode-specific state. Test real generated scripts and callbacks in temporary projects. The mandatory review uses one read-only Claude Code round at high effort. Record measured driver entry and completion, review, regression evidence, refactoring decision, limits and open questions before advancing.
+
+## Implementation findings
+
+Before any source change, the coordinator copied each 0.2.2 package to an isolated directory with spaces in its name and created a fresh Git project per preview. A first control without .devtools/project.md returned four missing-policy refusals and four wrong-namespace refusals. Supplying the project policy reproduced the approved comparison exactly. Both clients exited 0 on dvtp phase and dvtm milestone, and both exited 1 on dvtp milestone and dvtm phase. No preview changed Git status. Phase 2 delivered the code but did not establish setup compatibility.
+
+The check used Python 3.13 in isolated mode, a cleared CLAUDE_PLUGIN_ROOT, the installed setup.py and the explicit root arguments from comparison.md. The selection of the provider, the workflow and the client differed independently between rows.
+
+### Snapshot preview for active_routes
+
+The phase reach diagnostic found 32 added lines in active_routes against the approved comparison. The trusted probe snapshots sources and packages without project history. The CLI correctly refuses a plain directory before routing. Bring forward the reusable setup preview fixture from phase 9 in devtools/plugin_parity.py. Search receipts f9f503aefb1741d0a5ad3e3d77a43851 and 9c5256caf2514ceb8e58911ced4390c5, decision d47c2dcc8da84263940426694b2b0d6a. Adapt the authored setup command for in-process observation using a disposable Git project, an explicit installation and a check for qualified guidance with no writes. Verify both a healthy cross-workflow preview and a refused case in tests/test_workflow_routing_setup.py. The previous installed-entry tests remain mandatory. No change to the trusted verifier or deployment.
+
+### Index consumer
+
+The strict component index now reads the direct edge from plugins.parity to routing.setup. tests/test_own_index.py:157 exited 1 with the fourth caller present. Require this exact fourth entry, check its outgoing edge, and preserve all prior constraints. Rerun the module.
