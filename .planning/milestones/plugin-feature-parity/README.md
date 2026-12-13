@@ -1,6 +1,6 @@
 # Plugin feature parity
 
-**December 12, 2026 · Phases 1 and 2 recorded · Phase 3 approved under auto=true**
+**December 13, 2026 · Phases 1–7 recorded · Phase 8 approved under auto=true**
 
 The owner requires every feature in both dvt plugins going forward. The nine phases preserve both plugin names and both planning structures. Each installation should support either workflow without a second plugin.
 
@@ -31,14 +31,14 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
 
 | Phase | Requires | Spec and owner gate | Completed criteria | Phase review and record | Next action |
 |---|---|---|---|---|---|
-| 1 | Plan approved | Delegated approval recorded | None | None | Exercise the red cases before changing the builder |
-| 2 | 1 | Pending | None | None | Check both layouts before combining them |
-| 3 | 2 | Pending | None | None | Exercise client and provider routing |
-| 4 | 3 | Pending | None | None | Verify state transitions and recovery |
-| 5 | 4 | Pending | None | None | Bind acceptance tests and locks to each project structure |
-| 6 | 5 | Pending | None | None | Verify shared execution controls |
-| 7 | 6 | Pending | None | None | Verify review, consent and evidence gates |
-| 8 | 7 | Pending | None | None | Rehearse existing project upgrades |
+| 1 | Plan approved | [Delegated approval](notes/phase-1-ruling.md) | 1A–1C | [Review](notes/reviews/phase-1-r1/FINDINGS.md) · [Record](002-phase-1.md) | Verify shared empty implementations in phase 9 |
+| 2 | 1 | [Delegated approval](notes/phase-2-ruling.md) | 2A–2C | [Review](notes/reviews/phase-2-r1/FINDINGS.md) · [Record](003-phase-2.md) | Recorded |
+| 3 | 2 | [Delegated approval](notes/phase-3-ruling.md) | 3A–3C | [Review](notes/reviews/phase-3-r1/FINDINGS.md) · [Record](004-phase-3.md) | Recorded |
+| 4 | 3 | [Delegated approval](notes/phase-4-ruling.md) | 4A–4C | [Review](notes/reviews/phase-4-r1/FINDINGS.md) · [Record](005-phase-4.md) | Recorded |
+| 5 | 4 | [Delegated approval](notes/phase-5-ruling.md) | 5A–5C | [Review](notes/reviews/phase-5-r1/FINDINGS.md) · [Record](006-phase-5.md) | Recorded |
+| 6 | 5 | [Delegated approval](notes/phase-6-ruling.md) | 6A–6C | [Review](notes/reviews/phase-6-r1/FINDINGS.md) · [Record](007-phase-6.md) | Recorded |
+| 7 | 6 | [Delegated approval](notes/phase-7-ruling.md) | 7A–7C | [Review](notes/reviews/phase-7-r1/FINDINGS.md) · [Record](008-phase-7.md) | Recorded |
+| 8 | 7 | [Delegated approval](notes/phase-8-ruling.md) | In progress | Pending | Rehearse existing project upgrades |
 | 9 | 8 | Pending | None | None | Exercise the full matrix in PR and release checks |
 
 ## Execution
@@ -50,3 +50,4 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
 - [Phase 4 record](005-phase-4.md) binds native unit progress. The [phase 5 ruling](notes/phase-5-ruling.md) covers optional milestone acceptance locks and separate human decisions for replacements.
 - [Phase 5 record](006-phase-5.md) covers isolated acceptance checks. The [phase 6 ruling](notes/phase-6-ruling.md) selects the supervised execution and recovery fixtures.
 - [Phase 6 record](007-phase-6.md) covers controlled execution and replay. The [phase 7 ruling](notes/phase-7-ruling.md) selects verification, private usage checks and independent review evidence.
+- [Phase 7 record](008-phase-7.md) covers verification, private live checks and historical replay. The [phase 8 ruling](notes/phase-8-ruling.md) selects existing projects, upgrades, provider changes and recovery.

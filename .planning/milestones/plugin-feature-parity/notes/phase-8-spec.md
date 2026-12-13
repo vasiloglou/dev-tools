@@ -88,3 +88,7 @@ Estimate 120–380 authored implementation lines, 300–650 test lines and 70–
 ## 11. Approval instrument
 
 Spec and named cases, without an optional spec review. The implementation sweep located the inputs, stable entry points, explicit refusals and executable checks above. The saved provider conflict in chosen_config currently prevents a direct explicit replacement. The earlier snapshot lacks workflow routing. The later one predates explicit provider selection. Exercise both paths under real isolated setup. Use ordinary mode checks for reach, mixed sync receipts and hand-off inspection. The mandatory review uses one read-only Claude Code round at high effort. Record measured driver entry and completion, review, regression evidence, refactoring decision, limits and open questions before advancing.
+
+### Preserve automatic upgrades from supported releases
+
+Five supported-release cases refused verification-selection.md from unmodified historical installations. Extend skills/commit-checks/references/upgrade-prior.json with missing exact released digests established from pinned Git objects. Verify the complete supported release selection and prior catalog integrity, including self-reference for earlier manifests. Preserve refusal for an altered old file. Avoid introducing permissive fallback or changes to historical objects. Regenerate both copies in this still-uncommitted delivery.
