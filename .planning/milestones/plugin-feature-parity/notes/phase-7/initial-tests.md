@@ -17,3 +17,17 @@ The pre-change tools lacked the stronger evidence and close contract in both del
 835c479f116e828f5eb4c336bc578817f5d86037ae2f5d731ba2a35f4c296830  tests/test_tools.py
 3eefd704a2168b53f44325f41362eed814aabf05bcf550e9defaea9f8590274b  tests/test_toolchain.py
 ```
+
+## Review controls
+
+A second disposable clone at 0c56f40b received the proposed tests without the repairs. This selection exited 1. Both providers exhibited the refusals for legitimate evidence and acceptance of invalid evidence. The link fixture already failed at brief preparation. The final cases also exercise panel retry.
+
+```sh
+uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -n 4 -q tests/test_review_tool.py tests/test_tools.py -k 'verified_native and (forward_retry or raw_patch or declarations or private_log or product_links or public_replay or repair_history or review_policy_introduction or record_blocks or collection_aliases or roadmap_historical_findings)' --tb=short
+```
+
+```text
+40 failed in 36.49s
+fa2113c313c06c17df908656420770c15b07fb12bb14358edc2ee5fab71828da  tests/test_review_tool.py
+9938752184538d1d1263c6d20ebae1742c7e3281fdd32607ef238bf51d62f3fc  tests/test_tools.py
+```
