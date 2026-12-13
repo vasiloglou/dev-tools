@@ -68,6 +68,14 @@ reviewer	claude	—	opus	built-in	2.1.322	2.1.332	—	npm install -g @anthropic-
   <h2>Stamping a named model</h2>
   <p>Several pool entries can share one account. Use <code>stamp --from-pool TOOL/ACCOUNT --pool-model CONFIGURED_MODEL</code> to select one. If a corrective round used a different model, add <code>--model ACTUAL_MODEL</code>. The trailer names the tool and model that wrote the work.</p>
   <h2>Coding rounds</h2>
+  <p>With <a href="milestone.html#execution">selected milestone execution</a>,
+    name each available tool, model and account in the approved assignment.
+    All models on one tool and account share the same session cap. The
+    effective limit also applies across primary and isolated trial tracks.
+    A trial needs developer-local consent and a separate reviewed decision
+    to replace its primary. Keep account environments and capture logs private.
+    Installing a plugin or resuming a wave grants no permission to start a
+    provider, spend money or change settings.</p>
   <p>One fixture task switched models after a scope refusal. The first coder owns the first-round opportunity. Both coders participated in the same task. A supervisor who finishes a task records its own round under the same rules.</p>
   <div class="terminal"><pre>primary rounds: 2, tasks: 1
 coder	tasks	rounds	scope refusals	rounds/task	first acceptance

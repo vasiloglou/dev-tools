@@ -25,6 +25,8 @@ ACTIONS = {"start": ("ready", "active"), "pause": ("active", "paused"),
            "resume": ("paused", "active"), "amend": ("amendment_pending", "active")}
 TEST_WRITES = {"red", "lock", "relock", "green"}
 TEST_ACTIONS = TEST_WRITES | {"check-lock", "verify"}
+WAVE_WRITES = {"wave-start", "wave-accept"}
+WRITES = ACTIONS.keys() | TEST_WRITES | WAVE_WRITES
 
 
 class Refusal(ValueError):
@@ -400,17 +402,27 @@ class Milestone:
         self.unit = dict(project=checkout.project, planning_dir=planning, milestone=name, phase=phase)
         self.prerequisites = set()
         self._tests = None
+        self._execution = None
+
+    def companion(self, name):
+        script = Path(__file__).with_name(name)
+        require(not script.is_symlink() and script.is_file() and script.stat().st_size,
+                "MISSING_HELPER", f"install {name} beside milestone_state.py")
+        shared = dict(require=require, digest=digest, encode=encode, document=document,
+                      safe=safe, git=git, decision_note=decision_note, Refusal=Refusal)
+        return runpy.run_path(str(script), init_globals=shared)
+
+    @property
+    def execution(self):
+        if self._execution is None:
+            self._execution = self.companion("milestone_execution.py")["Execution"](self)
+        return self._execution
 
     @property
     def tests(self):
         """Load only the selected installation's helper, sharing this run's refusal type and Git API."""
         if self._tests is None:
-            script = Path(__file__).with_name("milestone_tests.py")
-            require(not script.is_symlink() and script.is_file() and script.stat().st_size,
-                    "MISSING_HELPER", "install milestone_tests.py beside milestone_state.py")
-            shared = dict(require=require, digest=digest, encode=encode, document=document,
-                          safe=safe, git=git, decision_note=decision_note)
-            self._tests = runpy.run_path(str(script), init_globals=shared)["Acceptance"](self)
+            self._tests = self.companion("milestone_tests.py")["Acceptance"](self)
         return self._tests
 
     def read(self, rev, path, code):
@@ -556,6 +568,9 @@ class Milestone:
         if "acceptance" in state.receipt:
             self.tests.complete(state, rev, landing, evidence)
         result = dict(status="complete", record=name, record_sha256=sha, record_revision=rev)
+        if "execution" in state.receipt:
+            result.update(self.execution.frontier(state, rev, evidence=evidence, landing=landing))
+            retained.update(self.execution.artifacts)
         self.git.visiting.remove(self.target)
         self.git.completed[self.target] = Completion(state, result, frozenset(retained | self.prerequisites | {path}))
         return self.git.completed[self.target]
@@ -623,6 +638,15 @@ class Milestone:
                                  "BAD_ACCEPTANCE") == receipt.get("acceptance"),
                     "BAD_ACCEPTANCE", "bind exactly one dvt-acceptance line in the spec and the approval")
             keys.add("acceptance")
+        declarations = [line for line in spec.decode().splitlines()
+                        if re.search(r"(?<![\w-])dvt-execution\b[\s*_:\"'\x60=]*[\[{]", line)
+                        or re.fullmatch(r"\s*dvt-execution(?:\s+(?:null|true|false))?\s*", line)]
+        if "execution" in receipt or declarations:
+            require(len(declarations) == 1 and declarations[0].startswith("dvt-execution ")
+                    and encode(document(declarations[0].removeprefix("dvt-execution ").encode(),
+                                        "BAD_EXECUTION")) == encode(receipt.get("execution")),
+                    "BAD_EXECUTION", "bind one exact dvt-execution declaration in spec and approval")
+            keys.add("execution")
         require(receipt.keys() == keys and all(receipt[k] == v for k, v in expected.items()),
                 "BAD_APPROVAL", "wrong unit or stale plan, spec or ruling")
         require(receipt["decision"] in DECISIONS and receipt["hook_exception"] in (None, "owner approved"),
@@ -641,6 +665,8 @@ class Milestone:
         self.coverage(rev, receipt, spec.decode())
         if "acceptance" in receipt:
             self.tests.validate(receipt)
+        if "execution" in receipt:
+            self.execution.validate(receipt, rev)
         return binding, receipt, digest(raw)
 
     def state(self, revision):
@@ -655,6 +681,11 @@ class Milestone:
                     "BAD_APPROVAL", "approval history must retain the unit and cite the previous receipt")
             if previous:
                 old = versions[previous]
+                if "execution" in old:
+                    past = old["execution"]
+                    require("execution" in row and row["execution"]["base"] == past["base"]
+                            and row["execution"]["waves"][:len(past["waves"])] == past["waves"],
+                            "BAD_EXECUTION", "preserve approved waves and append a new wave for a gap")
                 if "acceptance" in old:
                     require("acceptance" in row and old["acceptance"]["cases"].keys() <= row["acceptance"]["cases"].keys(),
                             "BAD_ACCEPTANCE", "amendments must retain the acceptance gate and selected cases")
@@ -813,11 +844,20 @@ def observe(pl, args, tool):
                   dependencies=receipt["dependencies"], paths=receipt["paths"], base_branch=receipt["base_branch"])
     if "acceptance" in receipt:
         result["acceptance"] = receipt["acceptance"]
+    wave = args.action.startswith("wave-")
+    if "execution" in receipt:
+        result["execution"] = receipt["execution"]
+        if not recorded:
+            result.update(milestone.execution.frontier(state, checkout.head))
+    if wave:
+        require("execution" in receipt, "BAD_EXECUTION", "the approved spec did not select execution")
+        require(not recorded and state.status == "active" and not any(r.endswith("-close.md") for r in records),
+                "INVALID_TRANSITION", "waves need the active approved unit before close")
     if args.action in TEST_ACTIONS:
         require("acceptance" in receipt, "BAD_ACCEPTANCE", "the approved spec did not select locked tests")
         require(not recorded and state.status == "active", "INVALID_TRANSITION", "need an active milestone phase")
     result["token"] = digest(encode(result))
-    if args.action in ACTIONS or args.action in TEST_WRITES:
+    if args.action in WRITES:
         require(args.expect == result["token"], "STALE", "use --expect with the current status token")
         expected = ACTIONS[args.action][0] if args.action in ACTIONS else "active"
         require(result["status"] == expected and not any(r.endswith("-close.md") for r in records),
@@ -829,6 +869,18 @@ def observe(pl, args, tool):
     judge = tool.SETTINGS["phase_branch_check"] and args.action not in ("status", "pause")
     if not recorded or args.action == "branch":
         milestone.branches(pl, tool, receipt, judge)
+    if wave:
+        if args.action in ("wave-start", "wave-resume"):
+            require(safe(tool.PLUGIN, "skills/commit-checks/scripts/install.py").is_file(),
+                    "MISSING_HELPER", "install the commit checks inspector")
+            code, _ = tool.phase_readiness(pl, receipt)
+            require(not code or code == 1 and receipt["hook_exception"] == "owner approved",
+                    "HOOK_REQUIRED", "restore the required commit checks before work")
+        details = milestone.execution.perform(state, args, lambda: route(pl, args, tool))
+        result.pop("token")
+        return dict(result, **details)
+    if args.action == "resume" and "execution" in receipt:
+        milestone.execution.resume(state, args.harness)
     if args.action in TEST_ACTIONS:
         details = milestone.tests.perform(state, args, lambda: route(pl, args, tool))
         if args.action == "verify" and args.run_pytest:
@@ -872,8 +924,12 @@ def run(pl, args, tool):
         route(pl, args, tool)
         require(args.action in ("verify", "complete") or args.run_pytest == (args.action in ("red", "green")),
                 "USAGE", "--run-pytest is required for red and green and optional for verify and complete")
-        require((args.dec is not None) == (args.action == "relock"), "USAGE", "only relock requires --dec DEC-NNN")
-        if args.action not in ACTIONS and args.action not in TEST_WRITES:
+        require((args.dec is not None) == (args.action in ("relock", "wave-accept")),
+                "USAGE", "relock and wave-accept require --dec DEC-NNN")
+        require((args.wave is not None) == args.action.startswith("wave-")
+                and (args.action == "wave-audit" or args.candidate is args.adopt is None and not args.track),
+                "USAGE", "supply --wave W for wave actions and candidate selectors only for wave-audit")
+        if args.action not in WRITES:
             require(args.expect is None, "USAGE", "--expect applies to transitions only")
             return observe(pl, args, tool)
         common = git(pl.root, "rev-parse", "--path-format=absolute", "--git-common-dir")

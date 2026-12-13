@@ -149,6 +149,15 @@ def run_project_checks(root, revision, commands, log, scope_code):
     return max(codes)
 
 
+def scope_violations(paths, added, allow, max_added, *, literal=False):
+    """Judge both working rounds and committed candidates. Native assignments use exact paths."""
+    violations = ["outside allowlist: " + p for p in sorted(paths)
+                  if not (p in allow if literal else any(fnmatch.fnmatch(p, pattern) for pattern in allow))]
+    if added > max_added:
+        violations.append("added %d lines exceeds max-added %d" % (added, max_added))
+    return violations
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow", action="append", required=True)
@@ -185,10 +194,7 @@ def main():
     for path in [p for p in paths if any(fnmatch.fnmatch(p, pattern) for pattern in args.ignore)]:
         paths.discard(path)
         added -= counts[path]
-    violations = ["outside allowlist: " + p for p in sorted(paths)
-                  if not any(fnmatch.fnmatch(p, pattern) for pattern in args.allow)]
-    if added > args.max_added:
-        violations.append("added %d lines exceeds max-added %d" % (added, args.max_added))
+    violations = scope_violations(paths, added, args.allow, args.max_added)
     if args.json:
         print(json.dumps(dict(files=len(paths), added=added, violations=violations)))
         return int(bool(violations))

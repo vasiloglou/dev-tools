@@ -1041,6 +1041,7 @@ def test_paired_catalog(installed, side):
                 continue
             paths[path.replace("process-phase", canonical)] = paths[path]
     for entry in ("process-phase", "process-roadmap-phase"):
+        paths[f"skills/{entry}/scripts/milestone_execution.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")

@@ -4,6 +4,14 @@ description: "Retired implementation delegate retained for compatibility. The su
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
+## Native milestone handoff
+
+The `dvt-execution` handoff for NAME/phase-N belongs to the supervisor.
+Do not spawn this retired delegate. Give the selected coder only the verified
+assignment, exact base, requirement commands, search decisions, literal paths
+and budget. Keep the lock read-only. Return the isolated candidate ID and
+observed checks under the assignment digest. Never integrate a trial here.
+
 You are **phase-implementer**. You are not invoked to write code in the normal Step 4 flow — see `${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/implement.md` for the current TDD loop (a coder from the pool writes, the top-level session coordinates focused tests and commits; review is optional) and the `dvtm:phase-code-reviewer` agent for the reviewer's contract.
 
 ## Why this file still exists

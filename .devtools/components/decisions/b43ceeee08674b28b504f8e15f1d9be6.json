@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Use approved native milestone progress as the wave identity. Preserve the roadmap audit and approved candidate protocol with exclusive admission and verified predecessor checks.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py"
+  ],
+  "receipts": [
+    "bd34bbdd8aa44a7cacfc5471624194ab",
+    "c85f9347ec824fd0b831f5a90024731a"
+  ],
+  "version": 1,
+  "id": "b43ceeee08674b28b504f8e15f1d9be6"
+}

@@ -1,0 +1,15 @@
+{
+  "action": "reuse",
+  "reason": "Reuse existing pool resolution, trial restrictions and scoped round checks with native approved paths, accounts and budgets.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py"
+  ],
+  "receipts": [
+    "dc1d807d3e25494e84c90ce1af6770af",
+    "65b9a5fd2b2c4853b54e66fe6043900e"
+  ],
+  "version": 1,
+  "id": "e62efc845e1f4a03a93ef71ec6431aaa"
+}

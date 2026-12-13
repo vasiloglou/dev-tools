@@ -145,11 +145,23 @@ def test_the_index_shows_which_script_runs_which():
     for runner, run in (("plugins.release", "plugins.build"), ("migrate.from_gsd", "sync.copies")):
         assert f"- runs: {run}\n" in entry(runner), f"{runner} runs {run}: read from the code"
         assert runner in reverse_edges(run)
+
+    scripts = "skills/phase/process-phase/scripts"
+    execution_script = f"{scripts}/milestone_execution.py"
+    milestone_script = f"{scripts}/milestone_state.py"
+    phase_script = f"{scripts}/phase_tool.py"
     state = entry("phase.state")
-    assert "- runs: components.rules, phase.coder_pool, review.rounds, routing.setup\n" in state
-    assert "- also_runs: components.rules, routing.setup\n" in state
-    assert "phase.state" in reverse_edges("review.rounds")
-    assert "phase.state" in reverse_edges("phase.coder_pool")
+    assert f"- modules: {execution_script}, {milestone_script}, {scripts}/milestone_tests.py, {phase_script}\n" in state
+    state_targets = ["coders.attribution", "components.index", "components.rules", "phase.coder_pool",
+                     "phase.codex_gate", "review.rounds", "routing.setup"]
+    for field in ("runs", "also_runs"):
+        assert f"- {field}: {', '.join(state_targets)}\n" in state
+    assert reverse_edges("phase.state") == ["commits.check", "components.rules", "phase.codex_gate"]
+    assert reverse_edges("coders.attribution") == ["phase.state"]
+    assert reverse_edges("components.index") == [
+        "coders.attribution", "commits.check", "commits.install", "components.rules", "phase.codex_gate", "phase.state"]
+    for target in ("phase.coder_pool", "phase.codex_gate", "review.rounds"):
+        assert reverse_edges(target) == ["coders.attribution", "phase.state"]
     rules = entry("components.rules")
     for field in ("runs", "also_runs"):
         assert f"- {field}: components.index, phase.state, routing.setup\n" in rules
@@ -162,15 +174,19 @@ def test_the_index_shows_which_script_runs_which():
     assert "- runs: commits.install, components.rules\n" in entry("handoff.notes")
     assert "- run_by: commits.check, components.index, handoff.notes, phase.codex_gate, phase.state\n" in rules
     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
-    review = index(ROOT, "review", "--all").stdout
+    result = index(ROOT, "review", "--all")
+    assert result.returncode == 0, result.stderr
+    review = result.stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
-    # The milestone adapter resolves the routing script from the installed plugin at runtime.
-    assert "## Run-time loads an entry states and the code does not show (16)\n" in review
-    assert "phase.state: also_runs routing.setup\n" in review
-    assert "## Run-time loads the script cannot read (a setting, a computed path) (22)\n" in review
+    # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
+    assert "## Run-time loads an entry states and the code does not show (19)\n" in review
+    assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
+        f"phase.state: also_runs {target}" for target in state_targets
+        if target not in ("phase.coder_pool", "review.rounds")]
+    assert "## Run-time loads the script cannot read (a setting, a computed path) (25)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
-    rules_script, phase_script = "skills/components/scripts/rules_check.py", "skills/phase/process-phase/scripts/phase_tool.py"
-    milestone_script = "skills/phase/process-phase/scripts/milestone_state.py"
+    rules_script = "skills/components/scripts/rules_check.py"
+    execution_calls = []
     found = []
     for row in unread:  # path:line (component): how
         place, _, how = row.rpartition(": ")
@@ -179,16 +195,21 @@ def test_the_index_shows_which_script_runs_which():
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
         if path == milestone_script:
             assert "runpy.run_path(" in call
+        if path == execution_script:
+            execution_calls.append(call)
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
     assert len({row.split(" ")[0] for row in unread}) == len(unread), "each run-time call site should occupy its own line"
+    assert sum("runpy.run_path(" in call for call in execution_calls) == 1
+    assert sum("subprocess.run([sys.executable," in call for call in execution_calls) == 1
     assert sorted(found) == sorted([("skills/components/scripts/ontology_admission.py", "(components.ontology)", "runs", False, False),
                                     ("skills/components/scripts/ontology_snapshot.py", "(components.ontology)", "runs", False, False),
                                     ("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
                                     ("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
                                     ("skills/phase/process-phase/scripts/codex_gate.py", "(phase.codex_gate)", "runs", False, True),
-                                    (milestone_script, "(phase.state)", "runs", False, True),
                                     (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
+                                   + [(execution_script, "(phase.state)", "runs", False, True)] * 2
+                                   + [(milestone_script, "(phase.state)", "runs", False, True)] * 2
                                    + [(phase_script, "(phase.state)", "runs", False, True)] * 5
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, False)] * 2
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, True),

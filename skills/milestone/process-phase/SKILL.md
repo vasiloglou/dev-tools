@@ -184,6 +184,95 @@ changes leave that historical claim intact. Only with separate authorization
 to execute both trusted snapshots may you add `--run-pytest` to `verify` or
 `complete` for a fresh replay of this unit. See phase-tests for runner limits.
 
+## Supervise selected execution waves
+
+The roadmap wave commands read numbered plans. In either installation, use
+the native progress command above for NAME/phase-N. Leave execution unselected
+unless the owner chooses it. At the spec gate add exactly one literal line
+like this and copy its object into `execution` in the approval. Use real
+values and a fresh ruling. Never infer a grant from an installed tool.
+
+```text
+dvt-execution {"base":"full merge base ID","waves":[[{"id":"reader","role":"phase-implementer","coder":"codex/model","account":"default","requirements":["REQ-1"],"paths":["src/reader.py"],"max_added":40,"search":"decision-id"}]]}
+```
+
+The outer array runs in order starting at wave 1. Group independent tracks
+in one inner array, each with a unique ID, exact approved files, requirement
+IDs and added-line budget. Use one track per wave for serial work. Never
+share a writable path. Keep the test lock, planning and settings out of scope.
+Reserve an independent reviewer in the opposite harness from the driver.
+Keep both the reviewer and the supervisor out of the coder's work.
+
+Use the installed components script to `search --record WORDS` and `decision
+--action adapt --reason REASON --file FILE --receipt ID`
+for the declared files before approval. Commit the search receipts and
+decision with or before the approval. Set `search` to the decision ID. Have
+the researcher report competing implementations and the test writer map each
+requirement to cases. Commit the active checkpoint and any selected test lock
+before work. The implementer handoff belongs to the supervisor. The retired
+delegate stays retired. An advisory code reviewer cannot provide the
+independent audit. The verifier checks actual results against the spec.
+
+Use the same name, phase, harness and `--format json` throughout. Append
+`--wave W` to each wave action and supply a fresh `--expect TOKEN` from
+`status` for both writes. Work from the approved topic branch. The installed
+`{{devtools:skill_root}}/process-phase/references/implement.md` describes the
+isolated supervisor loop and the coders skill gives the capture boundaries.
+
+1. Check the explicit pool, trial consent, any rehearsal and remaining
+   authority. Run `wave-start` once. Only a fresh `dispatch: true` reserves
+   work. Commit the returned admission file alone before any worker starts.
+   Obtain its committed `base` using `wave-resume`. This read checks the
+   reservation and current consent. It never permits a second launch.
+2. For each assignment use a separate disposable clone at that exact base.
+   Give the coder the verified brief and run the authorized focused checks.
+   Retain one candidate commit per assignment with a message line
+   `dvt-track SHA256` using its returned digest. Preserve each object under
+   a private local ref outside `refs/heads` in the checking clone. Build a
+   single combined commit on the same base in another isolated copy. Include
+   exactly the primary changes. To propose a trial replacement, substitute
+   that track for its primary and add `--adopt TRIAL_ID` below.
+3. Run `wave-audit --candidate COMBINED_SHA --track ID=SHA`, repeating
+   `--track` even for discarded trials. Save its `data.packet` object as
+   `packet.json` under `data.folder`. Use the same installed review helper
+   with `brief FOLDER/review --subject dedup --file FOLDER/packet.json
+   --question QUESTION` and the exact `data.question` as one argument.
+   Supply arguments as data. Never evaluate generated command strings.
+   Obtain the separately authorized other-tool review or required panel.
+   Retain the packet, brief and independent answer in Git. A refusal needs
+   a corrected candidate and fresh audit. Never waive a duplicate.
+4. Run `wave-review`. Check each track and combined result, then obtain
+   the owner's separate adoption decision. Commit one row in the planning
+   folder's `DECISIONS.md` in the form
+   `| DEC-001 | DATE | MARKER | REASON | owner approved |` using the exact
+   marker. With separate integration permission, land only the reviewed
+   changes as a single ordinary commit. Run `wave-accept --dec DEC-001` at
+   that commit. Commit the returned acceptance file alone. The tool never
+   merges, switches branches or starts a coder.
+5. On interruption check `status`, the committed receipts, the original
+   clone's reservation and private worker history. Restore an interrupted
+   receipt before continuing. If `wave-resume` returns `restore`, save
+   that string verbatim at `path` and commit it alone, without dispatch.
+   Keep the original Git common directory and its wave reservations.
+   Keep completed tracks, retry acceptance at the original integration and
+   stop on uncertain dispatch. Never replay an accepted wave. Append a new
+   approved wave for a gap. Cite every start and acceptance receipt in the
+   numbered record, retain all review inputs and candidate objects, and
+   obtain fresh focused green evidence when selected. Keep the existing
+   capture, review and completion gates.
+
+For a requested comparison put a second track after its primary with the
+same requirements, paths and budget, a different configured coder and
+`"trial_of":"reader"`. Honor local consent and the cap across waves.
+For a declared cost boundary also include, on the affected track,
+`"rehearsal":{"entry":"report","request":{"count":1},"assets":["data/sample"],"modes":["start","resume"],"dec":"DEC-010"}`.
+Keep one such entry per wave. Use `wave-rehearse` before admission, run the
+trusted no-cost rehearsal separately on those inputs and commit its returned
+request fields with integer `exit` and nonempty observed `output` at the
+returned path. Obtain the separate owner decision for its spend marker in
+the same row format. A receipt checks the declared scope only. No launch,
+payment, setup change or resumption follows automatically.
+
 # Process Phase
 
 ## Check the existing spec gate

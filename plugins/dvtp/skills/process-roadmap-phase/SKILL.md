@@ -19,6 +19,11 @@ or `codex` for the current client. Keep the original arguments verbatim.
 Continue only on exit 0 with output `phase`. Otherwise report the conflict
 or error and stop without writing. Keep all invocation restrictions and owner gates.
 
+For a project using native milestone progress, the optional `dvt-execution`
+contract belongs to the installed milestone phase guide. Its `milestone
+wave-start` reads a committed spec and checkpoint. Keep the following
+roadmap commands, trial registrations and approvals with their own history.
+
 # process-phase
 
 ## Ontology admission

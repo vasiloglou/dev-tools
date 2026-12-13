@@ -108,6 +108,17 @@ The committed file is FOLDER/coders-rounds.jsonl, one JSON object per line with 
 
 The report adds primary round counts when a ledger exists. Use `--phase-dir FOLDER` to select one phase. The Git history bound applies to commit metrics. Each participating coder gets one task credit. Only round one's coder gets the first-round opportunity. A run's final outcome comes from its highest numbered round.
 
+## Native milestone assignments
+
+An approved `dvt-execution` declaration selects explicit pool checks for
+NAME/phase-N in either plugin. Inspect `coder_pool.py show` locally. Require
+the exact available tool/model and account, with risk `any`. All models of
+one tool/account share its limit. Count isolated trial tracks too. Apply
+the local trial filter and phase cap even for an explicit request. Keep
+environment overrides and capture data private. Use `milestone wave-resume`
+to check the reservation before continuing an interrupted worker. It grants
+no new dispatch. Follow the milestone guide for separate review and adoption.
+
 ## Isolated trials in the phase workflow
 
 The developer opts in with an untracked local `.devtools/coders.local.toml`:

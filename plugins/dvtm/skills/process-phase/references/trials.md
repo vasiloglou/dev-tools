@@ -1,5 +1,14 @@
 # Register a trial
 
+The registrations below use roadmap state. With selected native milestone
+`dvt-execution`, use the approved `trial_of` track as the registration,
+the committed asset and code inventory from `milestone wave-rehearse` and
+the separate human spend marker. Inspect the project's named no-cost rerun
+and both modes before recording its actual result. Compare the same inputs
+at `wave-start` and `wave-resume`. Keep trial files in their own clone.
+Only a reviewed substitution with `wave-audit --adopt` and an exact adoption
+decision can enter the combined result. Preserve discarded evidence privately.
+
 When a trial is proposed, record its question, the frozen asset it uses and
 the command that reruns it. New phase contexts declare `trial_home`, relative
 to the project root. Register a trial with the phase tool from the project

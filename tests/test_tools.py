@@ -6042,7 +6042,7 @@ None needed for a Git observation.
         ruling.write_text("Spec ruling.\n\ndvt-decision " + json.dumps(decision) + "\n")
         receipt["ruling_sha256"] = progress_digest(ruling)
 
-    def prepare(self, name="reader", delegated=False, acceptance=None):
+    def prepare(self, name="reader", delegated=False, acceptance=None, execution=None):
         notes = self.planning / "milestones" / name / "notes"
         notes.mkdir(parents=True)
         plan = notes / f"{name}-plan.md"
@@ -6063,6 +6063,10 @@ None needed for a Git observation.
         if acceptance is not None:
             spec.write_text(spec.read_text() + "dvt-acceptance " + json.dumps(acceptance) + "\n")
             receipt.update(acceptance=acceptance, spec_sha256=progress_digest(spec))
+        if execution is not None:
+            spec.write_text(spec.read_text() + "dvt-execution " + json.dumps(execution) + "\n")
+            paths = sorted({path for wave in execution["waves"] for track in wave for path in track["paths"]})
+            receipt.update(execution=execution, paths=paths, spec_sha256=progress_digest(spec))
         self.decide(notes, receipt)
         if delegated:
             commit(self.root)  # adopt existing committed notes by a separate explicit receipt
@@ -6850,7 +6854,7 @@ def test_progress_r1_literal_evidence(native_progress):
 class LockedUnit:
     """The project selects one obligation, a failing contract and an already-green guard."""
 
-    def __init__(self, project, name="reader", delegated=False, goldens=None):
+    def __init__(self, project, name="reader", delegated=False, goldens=None, execution=None):
         self.p, self.name = project, name
         root = project.root
         project.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir="checks",
@@ -6884,7 +6888,7 @@ def test_guard():
                              cases={self.node: dict(requirement="REQ-1", red="wrong total"),
                                     self.guard: dict(requirement="REQ-1", red=None)},
                              fixtures=[f"data/{name}"], goldens=goldens or [f"expected/{name}.txt"])
-        self.notes = project.prepare(name, delegated, self.contract)
+        self.notes = project.prepare(name, delegated, self.contract, execution)
         self.red = self.notes / "phase-1-red.json"
         self.green = self.notes / "phase-1-green.json"
         self.ruling = self.notes / "phase-1-tests.md"
@@ -7554,3 +7558,610 @@ def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
     monkeypatch.setattr(json, "loads", loads)
     assert helper.decision(db.head, approved, progress_digest(a.red), None, None) == progress_digest(a.ruling)
     assert loads.call_count == 1
+
+
+def execution_tracks(p, *groups, limit=2, accounts=1, trials=False):
+    """Use installed scripts, explicitly configured offline identities and real Git search inputs."""
+    p.bin = p.root.parent / "offline tools"
+    p.bin.mkdir(exist_ok=True)
+    p.env["PATH"] = str(p.bin) + os.pathsep + p.env["PATH"]
+    for name in ("codex", "qwen", "claude"):
+        program = p.bin / name
+        program.write_text('#!/bin/sh\ntouch "$HOME/unauthorized"\nexit 99\n')
+        program.chmod(0o755)
+    settings = p.root / ".devtools"
+    (settings / "coders.toml").write_text(f"""[roles]
+coders = ["codex/a", "codex/b", "qwen/c"]
+[parallel]
+max_tracks = {limit}
+max_sessions_per_account = {accounts}
+""")
+    (p.root / ".gitignore").write_text(".devtools/coders.local.toml\n")
+    p.local = settings / "coders.local.toml"
+    if trials:
+        p.local.write_text('[trials]\ncoders=["qwen/c"]\nprimaries=["codex"]\nmax_runs_per_phase=1\n')
+    p.writes = []
+    p.peaks = []
+    p.active = 0
+    waves = []
+    for group in groups:
+        tracks = []
+        for name in group:
+            other = name in ("second", "trial")
+            track = dict(id=name, role="phase-implementer", coder="qwen/c" if other else "codex/a",
+                         account="default", requirements=["REQ-1"], paths=[f"src/{name}.py"],
+                         max_added=2, search=name)
+            if name == "trial":
+                track.update(trial_of="reader", paths=["src/reader.py"])
+            tracks.append(track)
+        waves.append(tracks)
+    return dict(base=p.project, waves=waves)
+
+
+def execution_search(p, contract):
+    directory = p.root / "docs/components"
+    for item in ("receipts", "decisions"):
+        (directory / item).mkdir(exist_ok=True, parents=True)
+    for wave in contract["waves"]:
+        for track in wave:
+            key = track["search"]
+            receipt = dict(version=1, id=key, head=git_in(p.root, "rev-parse", "HEAD"),
+                           query="compute answer", time="2026-01-01", modules=[], hits=[])
+            decision = dict(version=1, id=key, action="adapt", reason="extend existing answer",
+                            files=track["paths"], receipts=[key])
+            (directory / "receipts" / f"{key}.json").write_text(json.dumps(receipt))
+            (directory / "decisions" / f"{key}.json").write_text(json.dumps(decision))
+
+
+def execution_ready(p, contract, name="reader"):
+    execution_search(p, contract)
+    p.notes = p.prepare(name, execution=contract)
+    assert p.unit("status", name)["execution"] == contract
+    p.move("start", name)
+
+
+def wave_command(p, action, number, *args, name="reader", token=None, harness="codex", **options):
+    if action in ("start", "accept"):
+        token = token or p.unit("status", name, harness=harness)["token"]
+        args += ("--expect", token)
+    return p.run("milestone", "wave-" + action, "--name", name, "--phase", "phase-1",
+                 "--harness", harness, "--wave", str(number), *args, **options)
+
+
+def offline_wave(p, number, *, texts=None, extra=None, adopt=None):
+    """Interlock real writes in separate local clones. A second invocation would repeat the counted IDs."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, Lock
+
+    current = wave_command(p, "resume", number)
+    base = current["base"]
+    assignments = current["assignments"]
+    assert not current["dispatch"]
+    head = git_in(p.root, "rev-parse", "HEAD")
+    root = p.root.parent / f"workers {number}"
+    root.mkdir()
+    barrier = Barrier(len(assignments), timeout=20)
+    guard = Lock()
+
+    def worker(item):
+        name, assignment = item
+        tree = root / name
+        git_in(p.root, "clone", "-q", "--no-local", "--", str(p.root), str(tree))
+        git_in(tree, "switch", "-q", "--detach", base)
+        assert git_in(tree, "rev-parse", "HEAD") == base
+        path = tree / assignment["track"]["paths"][0]
+        path.parent.mkdir(exist_ok=True)
+        with guard:
+            p.active += 1
+        barrier.wait()
+        path.write_text((texts or {}).get(name, f"def {name}():\n    return 42\n"))
+        if extra:
+            (tree / extra).write_text("out of scope\n")
+        with guard:
+            p.writes.append((number, name))
+            p.peaks.append(p.active)
+            p.active -= 1
+        git_in(tree, "add", "-A")
+        git_in(tree, "commit", "-qm", "dvt-track " + assignment["sha256"])
+        return name, git_in(tree, "rev-parse", "HEAD")
+
+    with ThreadPoolExecutor(max_workers=len(assignments)) as workers:
+        ids = dict(workers.map(worker, assignments.items()))
+    for name in ids:
+        git_in(p.root, "fetch", "-q", "--no-tags", str(root / name), "HEAD:refs/fixture/" + name)
+    assert len(set(ids.values())) == len(ids)
+    chosen = [key for key, row in assignments.items() if "trial_of" not in row["track"]]
+    if adopt:
+        chosen.remove(assignments[adopt]["track"]["trial_of"])
+        chosen.append(adopt)
+    tree = root / "combined"
+    git_in(p.root, "clone", "-q", "--no-local", "--", str(p.root), str(tree))
+    git_in(tree, "switch", "-q", "--detach", base)
+    for key in chosen:
+        path = assignments[key]["track"]["paths"][0]
+        (tree / path).parent.mkdir(exist_ok=True)
+        shutil.copyfile(root / key / path, tree / path)
+    commit(tree)
+    candidate = git_in(tree, "rev-parse", "HEAD")
+    git_in(p.root, "fetch", "-q", "--no-tags", str(tree), f"HEAD:refs/fixture/combined-{number}")
+    assert git_in(p.root, "rev-parse", "HEAD") == head and not git_in(p.root, "status", "--porcelain")
+    args = ["--candidate", candidate]
+    for key, sha in ids.items():
+        args.extend(["--track", key + "=" + sha])
+    if adopt:
+        args.extend(["--adopt", adopt])
+    return args
+
+
+def wave_packet(p, number, args):
+    data = wave_command(p, "audit", number, *args)
+    packet = data["packet"]
+    assert packet["candidate"] == args[1]
+    assert {r["track"] for r in packet["inventory"]} == {*packet["tracks"], "combined"}
+    folder = p.root / data["folder"]
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "packet.json"
+    path.write_text(json.dumps(packet))
+    script = p.plugin / "skills/process-phase/scripts/review_tool.py"
+    subprocess.run([p.plugin / "bin/dvt-python", script, "brief", str(folder / "review"), "--subject", "dedup",
+                    "--file", str(path.relative_to(p.root)), "--question", data["question"]],
+                   cwd=p.root, env=p.env, capture_output=True, check=True)
+    return dict(packet, folder=data["folder"])
+
+
+def wave_decision(p, marker, dec):
+    register = p.planning / "DECISIONS.md"
+    with register.open("a") as stream:
+        stream.write(f"| {dec} | 2026-01-01 | {marker} | Checked exact inputs | owner approved |\n")
+    commit(p.root)
+
+
+def wave_integrate(p, number, packet):
+    for path in packet["results"]["combined"]["files"]:
+        target = p.root / path
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(p.root.parent / f"workers {number}" / "combined" / path, target)
+    commit(p.root)
+
+
+def wave_finish(p, number, args):
+    packet = wave_packet(p, number, args)
+    record_clean_fixture_review(p.root, packet)
+    commit(p.root)
+    marker = wave_command(p, "review", number)["marker"]
+    dec = f"DEC-{number:03}"
+    wave_decision(p, marker, dec)
+    wave_integrate(p, number, packet)
+    # Interruption after integration must not cause redispatch.
+    state = wave_command(p, "resume", number)
+    assert not state["dispatch"] and state["base"] == packet["base"]
+    before = git_in(p.root, "rev-parse", "HEAD")
+    result = wave_command(p, "accept", number, "--dec", dec)
+    assert result["candidate"] == packet["candidate"] and result["tracks"] == packet["tracks"]
+    assert git_in(p.root, "rev-parse", "HEAD") == before
+    if number == 2:
+        acceptance = p.root / result["path"]
+        saved = acceptance.read_bytes()
+        acceptance.unlink()
+        recovered = wave_command(p, "resume", number)
+        assert recovered["restore"].encode() == saved and not recovered["dispatch"]
+        wave_command(p, "accept", number, "--dec", dec, error="WAVE_ORDER")
+        acceptance.write_bytes(saved)
+    commit(p.root)
+    return packet
+
+
+def cite_waves(p, record):
+    extra = "".join(f"  - path: {path.relative_to(p.root)}\n    sha256: {progress_digest(path)}\n"
+                    for path in sorted(p.notes.glob("phase-1-wave-*.json")))
+    record.write_text(record.read_text().replace("evidence:\n", "evidence:\n" + extra))
+    commit(p.root)
+
+
+def test_execution_serial_parallel_recovery(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"], ["first", "second"])
+    execution_ready(p, contract)
+    wave_command(p, "start", 2, error="WAVE_ORDER")
+    p.unit("wave-start", expect=p.unit("status")["token"], error="USAGE")
+    first = wave_command(p, "start", 1)
+    assert first["dispatch"] and first["effective_tracks"] == 2
+    p.unit("status", error="UNCOMMITTED")
+    commit(p.root)
+    wave_command(p, "start", 1, error="WAVE_ORDER")
+    wave_command(p, "start", 2, error="WAVE_ORDER")
+    p.move("pause")
+    wave_command(p, "resume", 1, error="INVALID_TRANSITION")
+    p.move("resume")
+    active = wave_command(p, "resume", 1)
+    assert first["assignments"] == active["assignments"] and not active["dispatch"]
+    args = offline_wave(p, 1)
+    assert max(p.peaks) == 1
+    one = wave_finish(p, 1, args)
+    before = list(p.writes)
+    wave_command(p, "accept", 1, "--dec", "DEC-001", error="WAVE_ORDER")
+    wave_command(p, "start", 1, error="WAVE_ORDER")
+    assert before == p.writes
+    assert wave_command(p, "start", 2)["dispatch"]
+    commit(p.root)
+    two = wave_finish(p, 2, offline_wave(p, 2))
+    assert max(p.peaks) == 2
+    assert sorted(p.writes) == [(1, "reader"), (2, "first"), (2, "second")]
+    assert p.unit("status")["accepted"] == [one["candidate"], two["candidate"]]
+    assert not (p.root.parent / "unauthorized").exists()
+    cite_waves(p, p.finish(p.notes))
+    assert p.unit("complete")["accepted"] == [one["candidate"], two["candidate"]]
+    (p.root / "src/reader.py").write_text("later = 1\n")
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+    (p.root / two["folder"] / "review/review.md").write_text("changed\n")
+    commit(p.root)
+    p.unit("complete", error="BAD_EXECUTION")
+
+
+@pytest.mark.parametrize("fault,code", [
+    ("over", "POOL_LIMIT"), ("account", "POOL_LIMIT"), ("implicit", "POOL_DENIED"),
+    ("absent", "POOL_DENIED"), ("trial", "TRIAL_DENIED"), ("search", "BAD_SEARCH"),
+    ("conflict", "BAD_EXECUTION"), ("lock", "BAD_EXECUTION"), ("settings", "BAD_EXECUTION"),
+    ("duplicate-trial", "BAD_EXECUTION"),
+])
+def test_execution_denied_before_dispatch(native_progress, fault, code):
+    p = native_progress
+    contract = execution_tracks(p, ["reader", "trial" if fault.endswith("trial") else "second"],
+                                limit=1 if fault == "over" else 2)
+    a, b = contract["waves"][0]
+    if fault == "duplicate-trial":
+        contract["waves"][0].append(dict(b, id="copy"))
+    if fault == "account":
+        b["coder"] = "codex/b"
+    if fault == "implicit":
+        (p.root / ".devtools/coders.toml").write_text("[parallel]\nmax_tracks=2\n")
+    if fault == "absent":
+        b["coder"] = "agy/missing"
+    if fault == "conflict":
+        b["paths"] = list(a["paths"])
+    if fault in ("lock", "settings"):
+        b["paths"] = ["tests/acceptance/milestones/reader/phase-1/test_x.py" if fault == "lock"
+                      else ".devtools/coders.toml"]
+    execution_search(p, contract)
+    if fault == "search":
+        (p.root / "docs/components/receipts/reader.json").unlink()
+    p.prepare(execution=contract)
+    if code == "BAD_EXECUTION":
+        p.unit("status", error=code)
+    else:
+        p.move("start")
+        wave_command(p, "start", 1, error=code)
+    assert p.writes == [] and not (p.root.parent / "unauthorized").exists()
+
+
+def test_execution_duplicate_and_account_recovery(native_progress):
+    from concurrent.futures import ThreadPoolExecutor
+
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    token = p.unit("status")["token"]
+    command = [p.plugin / "bin/dvt-python", p.plugin / "skills/process-phase/scripts/phase_tool.py",
+               "milestone", "wave-start", "--name", "reader", "--phase", "phase-1", "--wave", "1",
+               "--expect", token, "--harness", "codex", "--format", "json"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: subprocess.run(command, cwd=p.root, env=p.env,
+                                                        capture_output=True, text=True), range(2)))
+    assert sorted(r.returncode for r in results) == [0, 1]
+    loser = next(r for r in results if r.returncode)
+    assert json.loads(loser.stdout)["error"]["code"] == "UNCOMMITTED"
+    receipt = p.notes / "phase-1-wave-1-start.json"
+    saved = receipt.read_bytes()
+    receipt.unlink()
+    wave_command(p, "start", 1, token=token, error="WAVE_ORDER")
+    recovered = wave_command(p, "resume", 1)
+    assert not recovered["dispatch"] and recovered["restore"].encode() == saved
+    receipt.write_bytes(saved)
+    commit(p.root)
+    git_in(p.root, "switch", "-qc", "other")
+    p.unit("status", error="BAD_BRANCH")
+    git_in(p.root, "switch", "-q", "topic/work")
+    p.local.write_text('[roles]\ncoders=["qwen/c"]\n')
+    wave_command(p, "resume", 1, error="POOL_DENIED")
+    p.local.unlink()
+    assert not wave_command(p, "resume", 1)["dispatch"]
+    assert not p.writes and not (p.root.parent / "unauthorized").exists()
+
+
+@pytest.mark.parametrize("fault,code", [
+    ("scope", "SCOPE"), ("lines", "SCOPE"), ("wrong-track", "BAD_CANDIDATE"),
+    ("combined", "BAD_CANDIDATE"), ("project", "PROJECT_CHECK"),
+])
+def test_execution_actual_candidate(native_progress, fault, code):
+    p = native_progress
+    contract = execution_tracks(p, ["reader", "second"])
+    if fault == "project":
+        (p.root / "docs/components").mkdir(parents=True)
+        (p.root / "docs/components/COMPONENTS.md").write_text("# Empty\n")
+    execution_ready(p, contract)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    args = offline_wave(p, 1, extra="outside" if fault == "scope" else None,
+                        texts={"reader": "a=1\nb=2\nc=3\n"} if fault == "lines" else None)
+    if fault == "wrong-track":
+        args[3] = "reader=" + args[5].split("=")[1]
+    if fault == "combined":
+        args[1] = args[3].split("=")[1]
+    wave_command(p, "audit", 1, *args, error=code)
+    assert not (p.root / "src").exists()
+
+
+def test_execution_audit_adoption_and_stale_frontier(native_progress):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader"]))
+    wave_command(p, "start", 1)
+    commit(p.root)
+    args = offline_wave(p, 1)
+    packet = wave_packet(p, 1, args)
+    commit(p.root)
+    wave_command(p, "review", 1, error="BAD_AUDIT")
+    record_clean_fixture_review(p.root, packet)
+    review = p.root / packet["folder"] / "review"
+    run = review / "run.json"
+    review_file = review / "review.md"
+    original = review_file.read_bytes()
+    run.write_text(json.dumps(dict(json.loads(run.read_bytes()), reviewer="codex")))
+    commit(p.root)
+    wave_command(p, "review", 1, error="BAD_AUDIT", message="independent")
+    record_clean_fixture_review(p.root, packet)
+    review_file.write_bytes(original.replace(packet["packet_sha256"].encode(), b"0" * 64))
+    run.write_text(json.dumps(dict(json.loads(run.read_bytes()), review_sha256=progress_digest(review_file))))
+    commit(p.root)
+    wave_command(p, "review", 1, error="BAD_AUDIT", message="packet")
+    review_file.write_bytes(original.replace(b'"ok"', b'"duplicate"'))
+    run.write_text(json.dumps(dict(json.loads(run.read_bytes()), review_sha256=progress_digest(review_file))))
+    commit(p.root)
+    wave_command(p, "review", 1, error="BAD_AUDIT", message="duplicate")
+    record_clean_fixture_review(p.root, packet)
+    commit(p.root)
+    marker = wave_command(p, "review", 1)["marker"]
+    wave_decision(p, marker + " stale", "DEC-001")
+    wave_integrate(p, 1, packet)
+    wave_command(p, "accept", 1, "--dec", "DEC-001", error="NEEDS_DEC")
+    assert not p.writes[1:]
+
+
+def test_execution_trial_and_rehearsal(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader", "trial"], trials=True)
+    contract["waves"][0][1]["rehearsal"] = dict(entry="report", request={"model": "c", "count": 1},
+                                               assets=["sample"], modes=["start", "resume"], dec="DEC-010")
+    p.settings.write_text(json.dumps(dict(planning_dir="my plans", paid_entry_points={
+        "report": dict(paths=["engine"], rehearsal=["never-run"], modes={"start": ["never-run"],
+                       "resume": ["never-run"]}, min_assets=1)})))
+    (p.root / "engine").write_text("offline code\n")
+    (p.root / "sample").write_text("fixture\n")
+    execution_ready(p, contract)
+    wave_command(p, "start", 1, error="REHEARSAL")
+    proposal = wave_command(p, "rehearse", 1)
+    report = p.root / proposal["path"]
+    observed = subprocess.run([sys.executable, "-I", "-c",
+                               "from pathlib import Path; print(Path('engine').read_text().strip(), "
+                               "Path('sample').read_text().strip())"], cwd=p.root, env=p.env,
+                              capture_output=True, text=True, check=True)
+    proof = dict(proposal["request"], exit=observed.returncode, output=observed.stdout)
+    report.write_text(json.dumps(dict(proof, modes=["start"])))
+    commit(p.root)
+    wave_command(p, "start", 1, error="REHEARSAL")
+    report.write_text(json.dumps(dict(proof, request={"model": "c", "count": 2})))
+    commit(p.root)
+    wave_command(p, "start", 1, error="REHEARSAL")
+    report.write_text(json.dumps(proof))
+    commit(p.root)
+    wave_command(p, "start", 1, error="NEEDS_DEC")
+    wave_decision(p, proposal["marker"], "DEC-010")
+    wave_command(p, "start", 1)
+    commit(p.root)
+    (p.root / "sample").write_text("different\n")
+    wave_command(p, "resume", 1, error="UNCOMMITTED")
+    (p.root / "sample").write_text("fixture\n")
+    p.local.write_text('[trials]\ncoders=["qwen/c"]\nmax_runs_per_phase=0\n')
+    wave_command(p, "resume", 1, error="TRIAL_DENIED")
+    p.local.write_text('[trials]\ncoders=["qwen/c"]\nprimaries=["codex"]\nmax_runs_per_phase=1\n')
+    args = offline_wave(p, 1, adopt="trial")
+    assert not (p.root / "src/reader.py").exists()
+    wave_command(p, "audit", 1, *args[:-2], error="BAD_CANDIDATE")
+    packet = wave_finish(p, 1, args)
+    assert "def trial" in (p.root / "src/reader.py").read_text()
+    assert packet["adopt"] == "trial" and len(p.writes) == 2
+    assert not (p.root.parent / "unauthorized").exists()
+
+
+def test_execution_lock_and_completion(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_search(p, contract)
+    unit = LockedUnit(p, execution=contract)
+    p.notes = unit.notes
+    unit.start()
+    wave_command(p, "start", 1, error="MISSING_LOCK")
+    unit.test.write_text(unit.code + "# final test-writer handoff before locking\n")
+    commit(p.root)
+    unit.fail()
+    unit.approve()
+    unit.act("lock")
+    commit(p.root)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    wave_finish(p, 1, offline_wave(p, 1, texts={"reader": "answer = 42\n"}))
+    unit.act("green", run=True)
+    commit(p.root)
+    record = unit.record()
+    p.unit("complete", error="BAD_RECORD", message="wave")
+    git_in(p.root, "reset", "--soft", "HEAD^")
+    cite_waves(p, record)
+    assert p.unit("complete")["status"] == "complete"
+
+
+def test_execution_opt_in_and_delivery(native_progress):
+    p = native_progress
+    p.prepare("ordinary")
+    wave_command(p, "resume", 1, name="ordinary", error="BAD_EXECUTION")
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    for script in ("milestone_execution.py", "coder_pool.py", "codex_gate.py"):
+        path = p.plugin / "skills/process-phase/scripts" / script
+        path.rename(path.with_suffix(".saved"))
+        wave_command(p, "start", 1, token=p.unit("status")["token"] if script != "milestone_execution.py" else "x",
+                     error="MISSING_HELPER")
+        assert p.unit("status", "ordinary")["status"] == "ready"
+        path.with_suffix(".saved").rename(path)
+    for role, handoff in (("researcher", "reuse"), ("test-writer", "cases"), ("implementer", "assignment"),
+                          ("code-reviewer", "independent"), ("verifier", "candidate")):
+        guide = (p.plugin / f"agents/phase-{role}.md").read_text()
+        assert "dvt-execution" in guide and "phase-N" in guide
+        assert handoff in guide.split("## Native milestone handoff")[1].split("\n\n", 2)[1]
+    guide = (p.plugin / "skills/process-milestone-phase/SKILL.md").read_text()
+    assert all(action in guide for action in ("wave-start", "wave-resume", "wave-audit", "wave-review", "wave-accept"))
+
+
+def test_execution_same_number_and_shared_pool(native_progress):
+    p = native_progress
+    reader = execution_tracks(p, ["reader"])
+    writer = execution_tracks(p, ["second"])
+    third = execution_tracks(p, ["third"])
+    for contract in (reader, writer, third):
+        execution_search(p, contract)
+    for name, contract in (("reader", reader), ("writer", writer), ("third", third)):
+        p.prepare(name, execution=contract)
+        p.move("start", name)
+    first = wave_command(p, "start", 1)
+    commit(p.root)
+    second = wave_command(p, "start", 1, name="writer", harness="claude")
+    commit(p.root)
+    assert first["path"] != second["path"]
+    wave_command(p, "start", 1, name="third", error="POOL_LIMIT")
+    assert not wave_command(p, "resume", 1)["dispatch"]
+    wave_command(p, "resume", 1, name="writer", error="BAD_EXECUTION", message="driver")
+    assert not wave_command(p, "resume", 1, name="writer", harness="claude")["dispatch"]
+    assert not p.writes
+
+
+def test_execution_foreign_receipt_and_disabled_tool(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    (p.root / ".devtools/coders_tool.settings.json").write_text('{"tools":["qwen"]}')
+    execution_ready(p, contract)
+    wave_command(p, "start", 1, error="POOL_DENIED")
+    assert not p.writes
+
+
+def test_execution_immutable_marker_and_reservation(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    spec = p.notes / "phase-1-spec.md"
+    original = spec.read_text()
+    approval = p.notes / "phase-1-approval.json"
+    row = json.loads(approval.read_bytes())
+    row["previous"] = progress_digest(approval)
+    del row["execution"]
+    for text in (original, original.split("dvt-execution")[0]):
+        spec.write_text(text)
+        row["spec_sha256"] = progress_digest(spec)
+        p.decide(p.notes, row)
+        approval.write_text(json.dumps(row))
+        commit(p.root)
+        p.unit("status", error="BAD_EXECUTION")
+        git_in(p.root, "reset", "--hard", "HEAD^")
+    wave_command(p, "start", 1)
+    path = p.notes / "phase-1-wave-1-start.json"
+    receipt = json.loads(path.read_bytes())
+    receipt["milestone"] = "writer"
+    path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    commit(p.root)
+    p.unit("status", error="BAD_EXECUTION")
+    assert not p.writes
+
+
+def test_execution_real_index_and_search(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    folder = ".devtools/inventory" if p.plugin.name == "dvtm" else "docs/components"
+    (p.root / ".devtools/components_index.settings.json").write_text(json.dumps(
+        dict(require_search=True, docs_dir=folder)))
+    directory = p.root / folder
+    directory.mkdir(parents=True)
+    source = p.root / "src/reader.py"
+    source.parent.mkdir()
+    source.write_text("answer = 0\n")
+    (directory / "COMPONENTS.md").write_text("# Components\n" + entry("demo.reader", "Read answer", "src/reader.py"))
+    index = p.plugin / "skills/components/scripts/components_index.py"
+
+    def invoke(*args):
+        result = subprocess.run([p.plugin / "bin/dvt-python", index, "--no-cache", *args],
+                                cwd=p.root, env=p.env, text=True, capture_output=True)
+        assert result.returncode == 0, result.stderr
+        if args[0] != "write":
+            return result.stdout.split()[-1]
+
+    invoke("write")
+    commit(p.root)
+    rid = invoke("search", "--record", "read", "answer")
+    catalog = folder + "/COMPONENTS.md"
+    contract["waves"][0][0]["paths"].append(catalog)
+    did = invoke("decision", "--action", "adapt", "--reason", "extend reader", "--file", "src/reader.py",
+                 "--file", catalog, "--receipt", rid)
+    contract["waves"][0][0]["search"] = did
+    p.notes = p.prepare(execution=contract)
+    p.move("start")
+    wave_command(p, "start", 1)
+    commit(p.root)
+    args = offline_wave(p, 1, texts={"reader": "answer = 42\n"})
+    packet = wave_command(p, "audit", 1, *args)["packet"]
+    assert all(row["checks"] == ["components"] for row in packet["results"].values())
+    assert source.read_text() == "answer = 0\n"
+    decision = directory / "decisions" / (did + ".json")
+    decision.write_text("{}\n")
+    wave_command(p, "resume", 1, error="UNCOMMITTED")
+
+
+def test_execution_amended_gap_and_movement(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    one = wave_finish(p, 1, offline_wave(p, 1))
+    path = p.notes / "phase-1-approval.json"
+    spec = p.notes / "phase-1-spec.md"
+    row = json.loads(path.read_bytes())
+    row["previous"] = progress_digest(path)
+    gap = dict(contract["waves"][0][0], id="gap", paths=["src/gap.py"], search="gap")
+    execution_search(p, dict(waves=[[gap]]))
+    contract["waves"].append([gap])
+    spec.write_text(spec.read_text().split("dvt-execution")[0] + "dvt-execution " + json.dumps(contract) + "\n")
+    row.update(execution=contract, spec_sha256=progress_digest(spec), paths=row["paths"] + gap["paths"])
+    p.decide(p.notes, row)
+    path.write_text(json.dumps(row))
+    commit(p.root)
+    p.move("amend")
+    wave_command(p, "start", 1, error="WAVE_ORDER")
+    assert wave_command(p, "start", 2)["accepted"] == [one["candidate"]]
+    commit(p.root)
+    wave_command(p, "audit", 2, "--candidate", one["candidate"], "--track",
+                 "gap=" + one["tracks"]["reader"], error="BAD_CANDIDATE")
+    assert p.writes == [(1, "reader")]
+    (p.root / "unrelated").write_text("not reviewed")
+    commit(p.root)
+    p.unit("status", error="BAD_EXECUTION")
+
+
+def test_execution_checkpoint_cannot_smuggle_product(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_search(p, contract)
+    p.prepare(execution=contract)
+    p.unit("start", expect=p.unit("status")["token"])
+    path = p.root / "src/reader.py"
+    path.parent.mkdir()
+    path.write_text("bypass = 1\n")
+    commit(p.root)
+    wave_command(p, "start", 1, error="BAD_EXECUTION", message="unadmitted")
+    assert not p.writes

@@ -6,7 +6,8 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
 
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
     phase_tool.py milestone ACTION --name NAME --phase phase-N --harness codex|claude [--expect TOKEN]
-                            [--run-pytest (red, green, verify or complete)] [--dec DEC-NNN (relock only)]
+                            [--run-pytest (red, green, verify or complete)] [--dec DEC-NNN (relock or wave-accept)]
+                            [--wave W] [--candidate SHA --track ID=SHA ... [--adopt TRIAL]]
     phase_tool.py status [--phase NN|next] [--brief]
     phase_tool.py init --phase NN
     phase_tool.py activate --phase NN --dec DEC-NNN
@@ -2784,10 +2785,10 @@ def audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain=()):
                 unresolved.append(dict(id=finding, verdict=verdict, counterpart=counterpart, reason=row["reason"]))
 
 
-def audit_answer(raw):
+def audit_answer(raw, parse=json.loads):
     values = re.findall(r"^```json[ \t]*\r?\n(.*?)\r?\n```[ \t]*$", raw, re.M|re.S)
     dedup_require(len(values) == 1, "expected one JSON reviewer response")
-    answer = json.loads(values[0])
+    answer = parse(values[0])
     dedup_require(isinstance(answer,dict), "review response must be a JSON object")
     return answer
 
@@ -5139,14 +5140,20 @@ def build_parser() -> Parser:
     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
                        help="check native milestone evidence or checkpoint a phase")
     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",
-                                      "complete", "red", "lock", "check-lock", "relock", "green", "verify"))
+                                      "complete", "red", "lock", "check-lock", "relock", "green", "verify",
+                                      "wave-start", "wave-resume", "wave-rehearse", "wave-audit",
+                                      "wave-review", "wave-accept"))
     p.add_argument("--run-pytest", action="store_true",
                    help="required for red and green, optional to replay both on verify or complete")
-    p.add_argument("--dec", action=SingleValue, help="committed human decision authorizing a re-lock")
+    p.add_argument("--dec", action=SingleValue, help="committed human decision for re-lock or adoption")
+    p.add_argument("--wave", type=int, action=SingleValue, help="one-based native execution wave")
+    p.add_argument("--candidate", action=SingleValue, help="combined commit for wave-audit")
+    p.add_argument("--track", action="append", default=[], help="one ID=COMMIT per admitted track")
+    p.add_argument("--adopt", action=SingleValue, help="review this isolated trial instead of its primary")
     p.add_argument("--name", action=SingleValue, required=True)
     p.add_argument("--phase", action=SingleValue, required=True, help="canonical phase ID, e.g. phase-1")
     p.add_argument("--harness", action=SingleValue, choices=("codex", "claude"), required=True)
-    p.add_argument("--expect", action=SingleValue, help="token from status, required for start, pause, resume and amend")
+    p.add_argument("--expect", action=SingleValue, help="token from status, required for every write")
     p = sub.add_parser("setup", parents=[common])
     p.add_argument("--name")
     p.add_argument("--base-branch")
