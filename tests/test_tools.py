@@ -6891,6 +6891,22 @@ def test_guard():
         self.lock = self.notes / "phase-1-testlock.json"
         self.approval = self.notes / "phase-1-approval.json"
 
+    def revise_spec(self, declaration=None):
+        """Construct a different initial approval in this disposable project, before start."""
+        spec = self.notes / "phase-1-spec.md"
+        row = json.loads(self.approval.read_bytes())
+        if declaration is None:
+            row["acceptance"] = self.contract
+            declaration = "dvt-acceptance " + json.dumps(self.contract)
+        else:
+            del row["acceptance"]
+        spec.write_text(spec.read_text().partition("dvt-acceptance")[0] + declaration + "\n")
+        row["spec_sha256"] = progress_digest(spec)
+        self.p.decide(self.notes, row)
+        self.approval.write_text(json.dumps(row))
+        git_in(self.p.root, "add", "-A")
+        git_in(self.p.root, "commit", "-q", "--amend", "--no-edit")
+
     def start(self):
         data = self.p.unit("status", self.name)
         assert data["acceptance"] == self.contract
@@ -6985,10 +7001,9 @@ def test_acceptance_contract_and_authority(native_progress):
 
 def test_acceptance_two_units_and_human_relock(native_progress):
     p = native_progress
-    # Both golden files changed on the same topic since its native base.
-    goldens = ["expected/reader.txt", "expected/writer.txt"]
-    a = LockedUnit(p, delegated=True, goldens=goldens)
-    b = LockedUnit(p, "writer", goldens=goldens)
+    # Both goldens changed on the same topic. Each approval owns only its own.
+    a = LockedUnit(p, delegated=True)
+    b = LockedUnit(p, "writer")
     a.initial()
     a.implement()
     b.initial()
@@ -6999,8 +7014,11 @@ def test_acceptance_two_units_and_human_relock(native_progress):
     a.act("check-lock", error="UNCOMMITTED")
     a.lock.write_bytes(original)
     a.test.write_text(a.code.replace("str(answer)", "str(answer - 1)"))
+    a.golden.write_text("43\n")
+    b.act("verify")  # A's pending edits must not invalidate B's disjoint contract.
     commit(p.root)
     a.act("verify", error="LOCK_DRIFT")
+    b.act("verify")
     a.act("lock", error="LOCK_EXISTS")
     a.fail()
     a.approve("DEC-002")
@@ -7020,13 +7038,17 @@ def test_acceptance_two_units_and_human_relock(native_progress):
     assert json.loads(a.lock.read_bytes())["previous"] == hashlib.sha256(original).hexdigest()
     assert a.green.read_bytes() == old_green
     a.act("verify", error="STALE_PROOF")
-    a.implement(43)
+    a.implement(44)
     record = a.record()
     assert p.unit("complete")["record_sha256"] == progress_digest(record)
     assert progress_files(b.notes) == frozen
     b.act("verify")
-    a.source.write_text("answer = 44\n")
+    a.source.write_text("answer = 45\n")
     commit(p.root)
+    assert p.unit("status")["status"] == "complete"
+    a.golden.write_text("change after landing without a current declaration\n")
+    commit(p.root)
+    b.act("verify", error="GOLDENS_CHANGED")
     assert p.unit("status")["status"] == "complete"
     a.lock.write_bytes(original)
     commit(p.root)
@@ -7077,9 +7099,15 @@ def test_acceptance_inventory(native_progress):
         extra.unlink()
     extra = a.golden.with_name("forgotten")
     extra.write_text("undeclared")
+    # A file shaped like a sibling approval cannot confer authority by itself.
+    fake = p.planning / "milestones/other/notes/phase-1-approval.json"
+    fake.parent.mkdir(parents=True)
+    fake.write_text(json.dumps(dict(json.loads(a.approval.read_bytes()), milestone="other",
+                                    acceptance=dict(a.contract, goldens=["expected/forgotten"]))))
     commit(p.root)
     a.act("check-lock", error="GOLDENS_CHANGED")
     extra.unlink()
+    fake.unlink()
     commit(p.root)
     for path in (a.fixture.with_name("new"), a.test.with_name("new"), a.helper, a.golden):
         original = path.read_bytes() if path.exists() else None
@@ -7163,6 +7191,15 @@ def test_acceptance_roadmap_inventory(tmp_path, side):
     lock.write_text(json.dumps(dict(payload, phase="02")))
     result = p.run("check", "--testlock", "01", error="CHECK_FAILED")
     assert result["issues"][0]["message"] == "wrong phase in test lock"
+    # The original writer recorded fixture_sources for re-lock, without a membership gate.
+    payload.pop("fixture_inventory", None)
+    lock.write_text(json.dumps(payload))
+    extra.write_text("later phase")
+    p.run("check", "--testlock", "01")
+    (folder / "before").write_text("changed")
+    result = p.run("check", "--testlock", "01", error="CHECK_FAILED")
+    assert [i["message"] for i in result["issues"]] == ["locked fixture modified"]
+    (folder / "before").write_text("existing")
     del payload["fixture_sources"]
     lock.write_text(json.dumps(payload))
     p.run("check", "--testlock", "01")
@@ -7178,6 +7215,13 @@ def test_acceptance_historical_base(native_progress):
     git_in(p.root, "switch", "-q", "main")
     git_in(p.root, "merge", "--ff-only", "topic/work")
     assert p.unit("complete")["record_sha256"] == progress_digest(record)
+    (p.root / "pyproject.toml").write_text("[project]\nversion = '2.0'\n")
+    commit(p.root)
+    assert p.unit("status")["record_sha256"] == progress_digest(record)
+    a.fixture.write_text("later data\n")
+    a.golden.write_text("later golden\n")
+    commit(p.root)
+    assert a.act("complete", run=True)["replayed"] == ["red", "green"]
     a.helper.write_text("tamper")
     commit(p.root)
     p.unit("complete", error="LOCK_DRIFT")
@@ -7195,3 +7239,318 @@ def test_acceptance_branch_and_delivery(native_progress):
     p.unit("branch", error="UNREGISTERED_BRANCH")
     (p.plugin / "skills/process-phase/scripts/milestone_tests.py").unlink()
     p.unit("status", error="MISSING_HELPER")
+
+
+@pytest.mark.parametrize("dependency", ["untracked", "ignored", "edited"])
+def test_acceptance_committed_execution(native_progress, dependency):
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    a.source.write_text("from src.extra import answer\n")
+    extra = a.source.with_name("extra.py")
+    if dependency == "edited":
+        extra.write_text("answer = 0\n")
+    if dependency == "ignored":
+        (p.root / ".gitignore").write_text("src/extra.py\n")
+    commit(p.root)
+    extra.write_text("answer = 42\n")
+    p.env["PYTHONPATH"] = str(p.root)
+    a.act("green", run=True, error="TEST_OUTCOME", message="pytest exited 1")
+    assert not a.green.exists()
+    git_in(p.root, "add", "-f", "src/extra.py")
+    git_in(p.root, "commit", "-qm", "include the dependency")
+    p.env["PYTEST_ADDOPTS"] = "--collect-only"
+    a.act("green", run=True)
+    commit(p.root)
+    a.act("verify")
+    extra.write_text("answer = 0\n")
+    a.act("verify", error="UNCOMMITTED")
+    commit(p.root)
+    a.act("verify", error="STALE_PROOF")
+
+
+def test_acceptance_interpreter_overlay(native_progress):
+    import venv
+
+    p = native_progress
+    a = LockedUnit(p)
+    env = p.root.parent / "runner"
+    venv.EnvBuilder(with_pip=False, system_site_packages=True).create(env)
+    python = p.env["DVT_PYTHON"] = str(env / "bin/python")
+    p.env["PYTHONUSERBASE"] = str(p.root.parent / "user")
+    packages, user = map(Path, subprocess.check_output(
+        [python, "-c", "import site; print(site.getsitepackages()[0]); print(site.getusersitepackages())"],
+        env=p.env, text=True).splitlines())
+    inherited = p.root.parent / "inherited/site-packages"
+    p.env["PYTHONPATH"] = str(inherited)
+    editable = p.root.parent / "editable"
+    checkout = p.root / "site-packages"
+    user_extra = p.root.parent / "user-extra/site-packages"
+    for path in (inherited, user, user_extra, editable, checkout):
+        path.mkdir(parents=True)
+        (path / "outside_snapshot.py").write_text("answer = 42\n")
+    (user / "extra.pth").write_text(str(user_extra) + "\n")
+    # Like uv run --with pytest, the interpreter exposes pytest outside purelib.
+    dependencies = [path for path in sys.path if Path(path).name in ("site-packages", "dist-packages")]
+    (packages / "overlay.pth").write_text(
+        "import os; os.environ['PTH_RAN'] = '1'\n" +
+        "\n".join([*dependencies, str(editable), str(checkout)]) + "\n")
+    a.source.write_text("import importlib.util, os\nassert 'PTH_RAN' not in os.environ\n"
+                        "assert importlib.util.find_spec('outside_snapshot') is None\nanswer = 0\n")
+    commit(p.root)
+    a.start()
+    a.fail()
+
+
+def test_acceptance_snapshot_boundary(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    a.source.write_text("answer = 42\n")
+    commit(p.root)
+    a.start()
+    # An unrelated dirty implementation file must not manufacture red either.
+    extra = a.source.with_name("extra.py")
+    a.source.write_text("from src.extra import answer\n")
+    extra.write_text("answer = 42\n")
+    commit(p.root)
+    extra.write_text("answer = 0\n")
+    a.act("red", run=True, error="TEST_OUTCOME", message="pytest exited 0")
+    extra.write_text("answer = 0\nassert not __import__('pathlib').Path('.git').exists()\n")
+    (p.root / ".gitattributes").write_text("src/extra.py filter=sentinel\n")
+    commit(p.root)
+    # A raw object read never invokes checkout filters or follows project links.
+    p.env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="filter.sentinel.smudge",
+                 GIT_CONFIG_VALUE_0="echo answer=42")
+    a.fail()
+    a.red.unlink()
+    ini = p.root / "pytest.ini"
+    ini.write_text(ini.read_text() + "pythonpath = ../outside\n")
+    commit(p.root)
+    a.act("red", run=True, error="TEST_OUTCOME")
+    outside = p.root.parent / "outside.py"
+    outside.write_text("answer = 0\n")
+    extra.unlink()
+    extra.symlink_to(outside)
+    commit(p.root)
+    a.act("red", run=True, error="UNSAFE_PATH")
+    assert not a.red.exists()
+
+
+def test_acceptance_shared_history(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    b = LockedUnit(p, "writer", goldens=["expected/reader.txt", "expected/writer.txt"])
+    b.contract["fixtures"].append("data/reader")
+    b.test.write_text(b.code + "\n    assert Path('expected/reader.txt').read_text() == Path('data/reader/original').read_text()\n")
+    b.revise_spec()
+    a.initial()
+    a.implement()
+    b.initial()
+    b.implement()
+    a.golden.write_text("shared edit\n")
+    commit(p.root)
+    for unit in (a, b):
+        unit.act("verify", error="LOCK_DRIFT")
+    a.golden.write_text("42\n")
+    commit(p.root)
+    record = a.record()
+    landed = p.unit("complete")
+    retained = progress_files(a.notes)
+    (p.root / "pyproject.toml").write_text("[project]\nversion = '2.0'\n")
+    p.settings.write_text(json.dumps(dict(json.loads(p.settings.read_text()), phase_branch_check=False)))
+    commit(p.root)
+    assert p.unit("status")["record_sha256"] == progress_digest(record)
+    b.act("verify")  # pytest.ini is in force, unrelated config did not change these tests.
+    for path in (a.fixture, a.golden, a.test.parents[2] / "conftest.py"):
+        old = path.read_bytes() if path.exists() else None
+        path.write_text("# shared change\n")
+        commit(p.root)
+        b.act("verify", error="LOCK_DRIFT")
+        assert p.unit("complete")["record_revision"] == landed["record_revision"]
+        path.unlink() if old is None else path.write_bytes(old)
+        commit(p.root)
+    assert progress_files(a.notes) == retained
+    a.golden.write_text("later update\n")
+    commit(p.root)
+    template = json.loads(a.approval.read_bytes())
+    del template["acceptance"]
+    p.successor(a.notes, record, template=template)
+    assert p.unit("status", phase="phase-2")["status"] == "ready"
+    a.helper.write_text("tampered")
+    commit(p.root)
+    p.unit("status", phase="phase-2", error="LOCK_DRIFT")
+
+
+def test_acceptance_diagnostic_cache(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    (p.root / ".gitignore").write_text("__pycache__/\nignored.py\n")
+    commit(p.root)
+    a.start()
+    env = {k: v for k, v in p.env.items() if k != "PYTHONDONTWRITEBYTECODE"}
+    done = subprocess.run([p.plugin / "bin/dvt-python", "-m", "pytest", "--milestone", "reader/phase-1"],
+                          cwd=p.root, env=env, capture_output=True)
+    cache = a.test.parent / "__pycache__"
+    assert done.returncode == 1 and list(cache.glob("*.pyc"))
+    a.fail()
+    a.approve()
+    a.act("lock")
+    commit(p.root)
+    a.act("check-lock")
+    for path in (cache / "ignored.py", a.test.with_name("ignored.py"), a.test.with_suffix(".pyc")):
+        path.write_text("unexpected")
+        a.act("check-lock", error="UNCOMMITTED")
+        path.unlink()
+    a.implement()
+    a.record()
+    assert p.unit("complete")["status"] == "complete"
+
+
+def test_acceptance_project_config(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    (p.root / "pytest.ini").unlink()
+    config = p.root / "pyproject.toml"
+    config.write_text('[project]\nversion = "1.0"\n[tool.pytest.ini_options]\n'
+                      'phase_acceptance_dir = "checks"\nphase_planning_dir = "my plans"\n')
+    commit(p.root)
+    a.initial()
+    a.implement()
+    config.write_text(config.read_text().replace("1.0", "2.0"))
+    commit(p.root)
+    a.act("verify")
+    config.write_text(config.read_text() + 'addopts = "--collect-only"\n')
+    commit(p.root)
+    a.act("verify", error="LOCK_DRIFT")
+
+
+@pytest.mark.parametrize("form", ["- {}", "> {}", "`{}`", "prose"])
+def test_acceptance_marker_syntax(native_progress, form):
+    p = native_progress
+    a = LockedUnit(p)
+    if form == "prose":
+        a.revise_spec("dvt-acceptance is optional for this phase.\n# About `dvt-acceptance`")
+        assert "acceptance" not in p.unit("status")
+    else:
+        a.revise_spec(form.format("dvt-acceptance " + json.dumps(a.contract)))
+        p.unit("status", error="BAD_ACCEPTANCE")
+
+
+@pytest.mark.parametrize("kind", ["import", "unittest", "cli", "subprocess"])
+def test_acceptance_intended_call_failure(native_progress, kind):
+    a = LockedUnit(native_progress)
+    if kind == "unittest":
+        a.test.write_text("import unittest\nclass Case(unittest.TestCase):\n"
+                          "    def test_answer(self): self.fail('wrong total')\ndef test_guard(): pass\n")
+        case = a.contract["cases"].pop(a.node)
+        a.node = a.node.replace("::", "::Case::")
+        a.contract["cases"][a.node] = case
+    else:
+        code, message = {
+            "import": ("import src.missing", "No module named 'src.missing'"),
+            "cli": ("raise SystemExit(2)", "2"),
+            "subprocess": ("import subprocess\n    raise subprocess.CalledProcessError(2, 'reader')",
+                           "Command 'reader' returned non-zero exit status 2."),
+        }[kind]
+        a.test.write_text(a.code.replace("from src.reader import answer", code))
+        a.contract["cases"][a.node]["red"] = message
+    a.revise_spec()
+    a.start()
+    if kind == "unittest":
+        good = a.test.read_text()
+        a.test.write_text(good.replace("def test_answer(self):", "def test_answer(self): pass\n    def setUp(self):"))
+        commit(native_progress.root)
+        a.act("red", run=True, error="TEST_OUTCOME")
+        a.test.write_text(good)
+        commit(native_progress.root)
+    result = a.act("red", run=True)
+    assert result["exit"] == 1 and result["calls"] == {a.node: a.contract["cases"][a.node]["red"], a.guard: None}
+    a.approve()
+    a.act("lock")
+
+
+def test_acceptance_expected_only_note(native_progress):
+    """Manufacture the entire expected green from Git while the actual implementation still fails."""
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    raw = json.loads(a.lock.read_bytes())
+    note = {k: raw[k] for k in ("project", "planning_dir", "milestone", "phase", "files", "approval_sha256")}
+    entry = git_in(p.root, "ls-tree", "HEAD", "--", "src/reader.py").partition("\t")[0]
+    note.update(format=json.loads(a.red.read_bytes())["format"], head=git_in(p.root, "rev-parse", "HEAD"),
+                checkpoint_sha256=progress_digest(a.notes / "phase-1-progress.json"),
+                lock_sha256=progress_digest(a.lock), product={"src/reader.py": entry.replace(" blob ", " ")},
+                selected=sorted(a.contract["cases"]), calls={key: None for key in a.contract["cases"]}, exit=0)
+    a.green.write_text(json.dumps(note, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    a.act("verify", error="STALE_PROOF")
+    a.record()
+    p.unit("complete", error="STALE_PROOF")
+
+
+def test_acceptance_observations_and_replay(native_progress):
+    import venv
+
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    a.implement()
+    for path, outcome in ((a.red, "failed"), (a.green, "passed")):
+        note = json.loads(path.read_bytes())
+        execution = note["execution"]
+        assert execution["pytest"] and execution["python"]
+        assert execution["tree"] == git_in(p.root, "rev-parse", note["head"] + "^{tree}")
+        reports = execution["reports"][a.node]
+        assert [row["when"] for row in reports] == ["setup", "call", "teardown"]
+        assert [row["outcome"] for row in reports] == ["passed", outcome, "passed"]
+        assert all(row["duration_ns"] >= 0 for row in reports)
+    before = progress_files(p.root)
+    assert a.act("verify", run=True)["replayed"] == ["red", "green"]
+    assert progress_files(p.root) == before
+    a.act("check-lock", run=True, error="USAGE")
+    # Without pytest, checking the stored observations still works. Explicit replay must fail.
+    empty = p.root.parent / "without pytest"
+    venv.EnvBuilder(with_pip=False).create(empty)
+    p.env["DVT_PYTHON"] = str(empty / "bin/python")
+    a.act("verify")
+    a.act("verify", run=True, error="TEST_OUTCOME")
+    p.env["DVT_PYTHON"] = sys.executable
+    # Rehashing cannot hide missing imports or a skipped stage.
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    name = a.test.relative_to(p.root).as_posix()
+    module = execution["imports"].pop(name)
+    note.pop("execution_sha256")
+    note["execution_sha256"] = hashlib.sha256((json.dumps(note, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+    a.green.write_text(json.dumps(note, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    a.act("verify", error="STALE_PROOF")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    execution["imports"][name] = module
+    reports[0]["outcome"] = "skipped"
+    note.pop("execution_sha256")
+    note["execution_sha256"] = hashlib.sha256((json.dumps(note, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+    a.green.write_text(json.dumps(note, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    a.act("verify", error="STALE_PROOF")
+    a.record()
+    p.unit("complete", error="STALE_PROOF")
+
+
+def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
+    import runpy
+    from unittest.mock import Mock
+
+    p = native_progress
+    a = LockedUnit(p)
+    a.start()
+    a.fail()
+    a.approve()
+    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    db = state["Checkout"](p.root.resolve(), None)
+    unit = state["Milestone"](db, "my plans", "reader", "phase-1")
+    approved = unit.state(db.head)
+    helper = unit.tests
+    loads = Mock(wraps=json.loads)
+    monkeypatch.setattr(json, "loads", loads)
+    assert helper.decision(db.head, approved, progress_digest(a.red), None, None) == progress_digest(a.ruling)
+    assert loads.call_count == 1

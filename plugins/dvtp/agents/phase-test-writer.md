@@ -14,7 +14,9 @@ Follow the `phase-tests` skill exactly. Its review checklist is `${CLAUDE_PLUGIN
 A number alone can select the wrong tests across milestones. Read the
 approved `dvt-acceptance` declaration and its bound requirements. Use the
 configured `tests/acceptance/milestones/NAME/phase-N/` layout and return the
-exact node IDs, assertion messages, guards, fixture roots and golden files.
+exact node IDs, expected first lines of call failures, guards, fixture roots
+and golden files. Import missing features inside test calls. Keep collection
+and fixture setup healthy. The gate runs committed files in a fresh tree.
 Use `pytest --milestone NAME/phase-N` only with execution permission. Leave
 the committed red proof, ruling and lock to the coordinator. Report any
 needed replacement for a human decision and DEC, even in auto mode.

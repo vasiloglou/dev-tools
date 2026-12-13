@@ -18,6 +18,9 @@ from pathlib import Path
 import pytest
 
 
+UNIT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}/phase-[1-9][0-9]{0,3}[a-z]?")
+
+
 def pytest_addoption(parser):
     parser.addoption("--phase", default=None, help="run only the acceptance tests of phase NN")
     parser.addoption("--milestone", action="append", metavar="NAME/phase-N",
@@ -49,9 +52,17 @@ def milestone_directory(config):
         return None
     if len(units) != 1 or config.getoption("--phase") is not None:
         raise pytest.UsageError("select only one milestone or roadmap phase")
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}/phase-[1-9][0-9]{0,3}[a-z]?", units[0]):
+    if not UNIT.fullmatch(units[0]):
         raise pytest.UsageError("expected --milestone NAME/phase-N")
     return units[0] + "/"
+
+
+def milestone_path(path, base):
+    """Only a canonical unit reserves a subtree under milestones/."""
+    if base not in path.parents:
+        return False
+    parts = path.relative_to(base).parts
+    return len(parts) >= 2 and UNIT.fullmatch("/".join(parts[:2]))
 
 
 def pytest_ignore_collect(collection_path, config):
@@ -62,7 +73,7 @@ def pytest_ignore_collect(collection_path, config):
         target = base / unit
         if collection_path != target and collection_path not in target.parents and target not in collection_path.parents:
             return True
-    elif collection_path == base or base in collection_path.parents:
+    elif milestone_path(collection_path, base):
         return True
     return None
 
@@ -81,7 +92,7 @@ def pytest_collection_modifyitems(config, items):
     keep, drop = [], []
     for item in items:
         path = Path(str(item.fspath)).as_posix()
-        if unit or path.startswith(prefix):
+        if unit or milestone_path(Path(path), Path(prefix)):
             selected = unit and path.startswith(prefix + unit)
             (keep if selected else drop).append(item)
             continue

@@ -150,6 +150,12 @@ def test_installed_milestone_selection(tmp_path, side):
     project.write("pytest.ini", "[pytest]\nphase_acceptance_dir = checks\nphase_planning_dir = my plans\n")
     (project.root / "tests/acceptance").rename(project.root / "checks")
     project.complete("1", "my plans")
+    ordinary = set()
+    for folder, label in (("", "api"), ("reader/", "reader"), ("reader/phase-01/", "legacy"),
+                          ("other/phase-1-more/", "more")):
+        file = f"checks/milestones/{folder}test_{label}.py"
+        project.write(file, f"def test_{label}(): pass\n")
+        ordinary.add(f"{file}::test_{label}")
     for name in ("reader", "writer"):
         for phase in ("phase-1", "phase-1a"):
             label = f"{name}_{phase[6:]}"
@@ -167,7 +173,9 @@ def test_installed_milestone_selection(tmp_path, side):
         return set(nodes)
 
     roadmap = "checks/p01_done/test_done.py::test_done"
-    assert executed() == {roadmap, "tests/unit/test_unit.py::test_unit"}
+    assert executed() == {roadmap, "tests/unit/test_unit.py::test_unit", *ordinary}
+    assert executed("checks/milestones") == ordinary
+    assert executed("checks/milestones/test_api.py") == {"checks/milestones/test_api.py::test_api"}
     assert executed("--phase", "1") == {roadmap}
     for name in ("reader", "writer"):
         for phase in ("phase-1", "phase-1a"):

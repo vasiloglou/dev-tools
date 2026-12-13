@@ -167,7 +167,7 @@
     <h2>Lock acceptance tests for one phase</h2>
     <p>Both plugins support this optional gate. A milestone name keeps two
       phases numbered 1 separate. The owner selects the exact cases, expected
-      assertion messages, fixtures, golden files and base revision in a
+      call failures, fixtures, golden files and base revision in a
       <code>dvt-acceptance</code> line in the spec. The approval repeats the
       declaration. Older records keep their existing gates.</p>
   </div>
@@ -192,6 +192,19 @@
     replacement in the decision, run <code>relock --dec DEC-002</code> with
     the actual decision ID and obtain a new focused green. Completion checks
     the history without executing tests.</p>
+  <p>The runner reads regular files directly from the committed Git tree.
+    Use a trusted interpreter with pytest installed. Tests run in a temporary
+    directory with your privileges. Each result records the tree, imported
+    project modules, runner versions and observed setup, call and teardown
+    reports. An expected list of outcomes alone cannot establish execution.
+    With permission to run both trusted revisions, use
+    <code>verify --run-pytest</code> or <code>complete --run-pytest</code>
+    to replay this unit. The evidence relies on trusted project history.</p>
+  <p>Declare each unit’s golden files separately. Active units that share
+    a changed locked input each need a human re-lock and fresh evidence.
+    After completion, the original record remains verifiable as shared
+    configuration and data evolve. Preserve the unit’s own tests, helpers,
+    decisions and cited evidence.</p>
 </div></section>
 
 <section class="band"><div class="wrap">

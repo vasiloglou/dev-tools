@@ -89,8 +89,9 @@ def safe(root, name):
     return path
 
 
-def git(root, *args):
-    result = subprocess.run(["git", "--no-replace-objects", *args], cwd=root, capture_output=True, timeout=30)
+def git(root, *args, data=None):
+    result = subprocess.run(["git", "--no-replace-objects", *args], cwd=root, input=data,
+                            capture_output=True, timeout=30)
     require(result.returncode == 0, "HISTORY", f"cannot verify Git {args[0]} in this checkout")
     return result.stdout
 
@@ -369,11 +370,15 @@ def record_fields(raw, name, scope):
     return [(row["command"], row["exit"]) for row in rows], evidence
 
 
-def decision_note(raw, expected):
+def decision_note(raw, expected, *, decisions=None):
     """Only a final, explicit machine decision can bind the surrounding native note."""
     last = raw.rstrip().split(b"\n")[-1]
     prefix = b"dvt-decision "
-    require(last.startswith(prefix) and document(last[len(prefix):], "BAD_APPROVAL") == expected,
+    verdict = document(last[len(prefix):], "BAD_APPROVAL") if last.startswith(prefix) else {}
+    if decisions is not None:
+        require(verdict.get("decision") in decisions, "BAD_APPROVAL", "re-locks always require a separate human ruling")
+        expected = dict(expected, decision=verdict["decision"])
+    require(verdict == expected,
             "BAD_APPROVAL", "need an exact dvt-decision for this scope and revision; obtain explicit adoption of prior notes")
 
 
@@ -438,8 +443,9 @@ class Milestone:
 
     def inventory(self, rev, *, refresh=False):
         """Check landing order on the base. Follow individual records through merges separately."""
-        if not refresh and rev in self.git.inventories:
-            return self.git.inventories[rev]
+        key = self.home, rev
+        if not refresh and key in self.git.inventories:
+            return self.git.inventories[key]
         pattern = f":(glob){self.home}/[0-9]*-*.md"
         history = git(self.git.root, "log", "--first-parent", "--reverse", "--no-renames", "--format=",
                       "--name-only", "-z", rev, "--", pattern)
@@ -455,7 +461,7 @@ class Milestone:
                     "UNCOMMITTED", "commit or restore the numbered records")
             for name in names:
                 self.git.read(f"{self.home}/{name}")
-        self.git.inventories[rev] = names
+        self.git.inventories[key] = names
         return names
 
     def latest(self, rev, scope, code):
@@ -505,10 +511,10 @@ class Milestone:
 
     def completion(self):
         """Replay the same proof for a requested phase and each of its prerequisites."""
-        require(self.phase not in self.git.visiting, "DEPENDENCY", f"cyclic dependency: {self.phase}")
-        if self.phase in self.git.completed:
-            return self.git.completed[self.phase]
-        self.git.visiting.add(self.phase)
+        require(self.target not in self.git.visiting, "DEPENDENCY", f"cyclic dependency: {self.phase}")
+        if self.target in self.git.completed:
+            return self.git.completed[self.target]
+        self.git.visiting.add(self.target)
         name = self.latest(self.git.head, self.phase, "MISSING_RECORD")
         path = f"{self.home}/{name}"
         sha = digest(self.git.read(path))
@@ -550,9 +556,9 @@ class Milestone:
         if "acceptance" in state.receipt:
             self.tests.complete(state, rev, landing, evidence)
         result = dict(status="complete", record=name, record_sha256=sha, record_revision=rev)
-        self.git.visiting.remove(self.phase)
-        self.git.completed[self.phase] = Completion(state, result, frozenset(retained | self.prerequisites | {path}))
-        return self.git.completed[self.phase]
+        self.git.visiting.remove(self.target)
+        self.git.completed[self.target] = Completion(state, result, frozenset(retained | self.prerequisites | {path}))
+        return self.git.completed[self.target]
 
     def coverage(self, rev, receipt, spec):
         obligations, requirements = receipt["obligations"], receipt["requirements"]
@@ -578,14 +584,15 @@ class Milestone:
         deps = receipt["dependencies"]
         require(isinstance(deps, dict), "DEPENDENCY", "expected phase to record digest mapping")
         for phase, sha in deps.items():
-            require(re.fullmatch(PHASE, phase) and phase != self.phase and phase not in self.git.visiting,
+            require(re.fullmatch(PHASE, phase) and phase != self.phase,
                     "DEPENDENCY", f"invalid or cyclic dependency: {phase}")
+            prior = Milestone(self.git, self.unit["planning_dir"], self.name, phase)
+            require(prior.target not in self.git.visiting, "DEPENDENCY", f"cyclic dependency: {phase}")
             record = self.latest(rev, phase, "DEPENDENCY")
             path = f"{self.home}/{record}"
             data = self.read(rev, path, "DEPENDENCY")
             require(digest(data) == sha and self.git.read(path) == data,
                     "DEPENDENCY", f"unverified dependency: {phase}")
-            prior = Milestone(self.git, self.unit["planning_dir"], self.name, phase)
             proof = prior.completion()
             introduction = self.introduction(rev, path)
             origins = (proof.details["record_revision"], self.introduction(self.git.head, path))
@@ -606,7 +613,10 @@ class Milestone:
         expected = dict(binding, format="milestone-phase/1", spec_sha256=digest(spec), ruling_sha256=digest(ruling))
         keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
                                   "previous", "dependencies", "paths", "obligations", "requirements"}
-        declarations = [line for line in spec.decode().splitlines() if re.match(r"^\s*dvt-acceptance\b", line)]
+        # Markdown decoration cannot hide a declaration. A sentence about the option is prose.
+        declarations = [line for line in spec.decode().splitlines()
+                        if re.search(r"(?<![\w-])dvt-acceptance\b[\s`*_:\"'=]*[\[{]", line)
+                        or re.fullmatch(r"\s*dvt-acceptance(?:\s+(?:null|true|false))?\s*", line)]
         if "acceptance" in receipt or declarations:
             require(len(declarations) == 1 and declarations[0].startswith("dvt-acceptance ")
                     and document(declarations[0].removeprefix("dvt-acceptance ").encode(),
@@ -664,6 +674,42 @@ class Milestone:
         if not self.git.tree(parent, path):
             return previous is None
         return digest(self.git.historical(parent, path, "HISTORY")) == previous
+
+    def other_goldens(self, rev, receipt, paths):
+        """Account only for exact declarations approved for other units on this topic."""
+        planning = self.unit["planning_dir"]
+        prefix = planning + "/milestones/"
+        pattern = re.escape(prefix) + rf"({NAME})/notes/({PHASE})-approval\.json"
+        entries = git(self.git.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + prefix)
+        approved = set()
+        for raw in entries.split(b"\0"):
+            path = os.fsdecode(raw)
+            match = re.fullmatch(pattern, path)
+            if not match or path == self.approval:
+                continue
+            try:
+                candidate = document(self.git.historical(rev, path, "BAD_APPROVAL"), "BAD_APPROVAL")
+            except Refusal:
+                continue
+            contract = candidate.get("acceptance")
+            if (not isinstance(contract, dict) or not isinstance(contract.get("goldens"), list)
+                    or not any(p in contract["goldens"] for p in paths)
+                    or any(candidate.get(k) != receipt[k] for k in ("branch", "base_branch"))
+                    or any(contract.get(k) != receipt["acceptance"][k] for k in ("base", "golden_dir"))):
+                continue
+            try:
+                peer = Milestone(self.git, planning, match[1], match[2])
+                records = [r for r in peer.inventory(rev) if r[4:] == peer.phase + ".md"]
+                at = peer.introduction(rev, f"{peer.home}/{records[0]}") if records else rev
+                _, bound, _ = peer.approval_at(at)
+            except Refusal:
+                # An unverified sibling cannot account for a changed golden.
+                continue
+            if bound == candidate:
+                # A completed peer only accounts for the bytes it landed.
+                approved.update(p for p in contract["goldens"] if p in paths and
+                                (not records or self.git.tree(at, p) == self.git.tree(rev, p)))
+        return approved
 
     def checkpoint(self, revision, versions, latest):
         data = (self.git.read(self.progress, "BAD_PROGRESS", optional=True) if revision == self.git.head else
@@ -785,8 +831,13 @@ def observe(pl, args, tool):
         milestone.branches(pl, tool, receipt, judge)
     if args.action in TEST_ACTIONS:
         details = milestone.tests.perform(state, args, lambda: route(pl, args, tool))
+        if args.action == "verify" and args.run_pytest:
+            details["replayed"] = milestone.tests.replay(state)
         result.pop("token")
         return dict(result, **details)
+    if args.action == "complete" and args.run_pytest:
+        require("acceptance" in receipt, "BAD_ACCEPTANCE", "the approved spec did not select locked tests")
+        result["replayed"] = milestone.tests.replay(state)
     if args.action not in ACTIONS:
         return result
 
@@ -819,8 +870,8 @@ def run(pl, args, tool):
         require(re.fullmatch(NAME, args.name) and re.fullmatch(PHASE, args.phase), "BAD_UNIT",
                 "use one milestone slug and its canonical phase-N")
         route(pl, args, tool)
-        require(args.run_pytest == (args.action in ("red", "green")),
-                "USAGE", "only red and green require --run-pytest")
+        require(args.action in ("verify", "complete") or args.run_pytest == (args.action in ("red", "green")),
+                "USAGE", "--run-pytest is required for red and green and optional for verify and complete")
         require((args.dec is not None) == (args.action == "relock"), "USAGE", "only relock requires --dec DEC-NNN")
         if args.action not in ACTIONS and args.action not in TEST_WRITES:
             require(args.expect is None, "USAGE", "--expect applies to transitions only")

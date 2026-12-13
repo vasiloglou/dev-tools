@@ -6,7 +6,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
 
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
     phase_tool.py milestone ACTION --name NAME --phase phase-N --harness codex|claude [--expect TOKEN]
-                            [--run-pytest (red or green only)] [--dec DEC-NNN (relock only)]
+                            [--run-pytest (red, green, verify or complete)] [--dec DEC-NNN (relock only)]
     phase_tool.py status [--phase NN|next] [--brief]
     phase_tool.py init --phase NN
     phase_tool.py activate --phase NN --dec DEC-NNN
@@ -1106,16 +1106,17 @@ def check_testlock(pl: Planning, nn: str) -> list:
         elif locked[path] != current[path]:
             issues.append(issue(path, 0, "testlock", "locked test modified"))
     locked_fx = payload.get("fixtures", {})
-    if "fixture_sources" in payload:
-        sources = payload["fixture_sources"]
-        if not isinstance(sources, list) or not all(isinstance(p, str) and p for p in sources):
+    if "fixture_inventory" in payload:
+        sources = payload.get("fixture_sources")
+        if (payload["fixture_inventory"] != "exact" or not isinstance(sources, list) or not sources
+                or not all(isinstance(p, str) and p for p in sources)):
             return [issue(f, 0, "testlock", "malformed lock: expected fixture source paths")]
         try:
             current_fx = fixture_files(pl.root, sources)
         except (ToolError, OSError, ValueError, RuntimeError) as exc:
             return issues + [issue(f, 0, "testlock", f"unavailable fixture source: {exc}")]
     else:
-        # Early locks recorded individual hashes without the directory declarations.
+        # Older locks used fixture_sources only to repeat the declarations on re-lock.
         current_fx = current_fixture_hashes(pl.root, locked_fx)
     for path in sorted(locked_fx.keys() | current_fx.keys()):
         if path not in current_fx:
@@ -4022,6 +4023,7 @@ def cmd_testlock(pl: Planning, args) -> dict:
     payload = {"phase": nn, "created": previous.get("created", today()), "files": files}
     if declared:
         payload["fixture_sources"] = [rel(pl.root, pl.root / f) for f in declared]
+        payload["fixture_inventory"] = "exact"
     if fixtures:
         payload["fixtures"] = fixtures
     if args.relock:
@@ -5138,7 +5140,8 @@ def build_parser() -> Parser:
                        help="check native milestone evidence or checkpoint a phase")
     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",
                                       "complete", "red", "lock", "check-lock", "relock", "green", "verify"))
-    p.add_argument("--run-pytest", action="store_true", help="explicitly execute the selected unit for red or green")
+    p.add_argument("--run-pytest", action="store_true",
+                   help="required for red and green, optional to replay both on verify or complete")
     p.add_argument("--dec", action=SingleValue, help="committed human decision authorizing a re-lock")
     p.add_argument("--name", action=SingleValue, required=True)
     p.add_argument("--phase", action=SingleValue, required=True, help="canonical phase ID, e.g. phase-1")

@@ -148,6 +148,9 @@ field. Older approvals and records continue unchanged.
 
 Before the spec ruling, include one unindented line like this. Copy its
 JSON object exactly to the additional `acceptance` field of the approval.
+Keep the marker and JSON on that line. Bullets, blockquotes, inline code
+and duplicate declarations make the selection ambiguous and are refused.
+Ordinary prose about the option leaves the gate unchanged.
 
 ```text
 dvt-acceptance {"base":"full Git merge base ID","acceptance_dir":"tests/acceptance","golden_dir":"tests/golden","cases":{"tests/acceptance/milestones/reader/phase-1/test_reader.py::test_total":{"requirement":"REQ-1","red":"wrong total"}},"fixtures":["tests/data/reader"],"goldens":["tests/golden/total.txt"]}
@@ -155,13 +158,18 @@ dvt-acceptance {"base":"full Git merge base ID","acceptance_dir":"tests/acceptan
 
 Use the full merge base of the registered local base branch and topic at
 start. Keep the base available. Match both roots to the phase settings.
-Each node names an approved requirement. Use an explicit assertion message
-as its expected first line, or JSON null for a guard. At least one case must
+Each node names an approved requirement. Use the expected first line of
+the call failure described in phase-tests, or JSON null for a guard. At least one case must
 fail as planned. Include every implementation input in the approval's
 `paths`. Keep external helpers and data in `fixtures`, listing a directory
-to freeze all its members. Declare every changed golden file individually.
-These are literal project-relative paths. Use separate ordinary directories
-without links, untracked files or generated caches in the selected inputs.
+to freeze all its members. Declare each golden the unit consumes. Every
+changed golden since the base must be declared by this unit or another
+approved unit sharing the topic, base and golden directory. Declare shared
+goldens in each consumer. Changing a shared locked input requires fresh
+evidence and a human re-lock for each affected active unit. Use literal
+project-relative paths and separate ordinary directories. Commit all selected
+inputs, including ignored sources. Untracked bytecode files under
+`__pycache__` stay outside the run.
 
 After committing `start`, follow the phase-tests instructions for `red`,
 `lock`, `check-lock`, `green` and `verify`. A replacement requires a new
@@ -169,9 +177,12 @@ human decision and DEC even under delegation. In addition to the usual
 phase output, cite all four committed notes by path and digest in the
 numbered record, namely `phase-N-red.json`, `phase-N-tests.md`,
 `phase-N-testlock.json` and `phase-N-green.json`. Completion and dependency
-checks replay the original evidence. Preserve the tests and all decisions,
-including the history of earlier locks. A later product change leaves the
-original verification claim scoped to the recorded revision.
+checks validate the observed pytest reports at the recorded revision. Preserve
+the unit's test directory, all cited evidence and decisions, including the
+history of earlier locks. Later shared settings, fixtures, goldens and product
+changes leave that historical claim intact. Only with separate authorization
+to execute both trusted snapshots may you add `--run-pytest` to `verify` or
+`complete` for a fresh replay of this unit. See phase-tests for runner limits.
 
 # Process Phase
 

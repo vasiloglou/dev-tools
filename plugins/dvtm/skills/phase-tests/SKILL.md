@@ -24,24 +24,36 @@ gates. The roadmap instructions below remain mandatory for roadmap phases.
 
 - Carry Rules 1–5 over to the approved requirements and exact pytest node
   IDs. Write tests in `tests/acceptance/milestones/NAME/phase-N/` under the
-  configured acceptance root. Use assertions with explicit approved messages.
-  Check that each assertion tests its stated behavior and each guard passes.
+  configured acceptance root. Approve the exact first line of each intended
+  call failure. Check the missing behavior and every passing guard. A failing
+  assertion (including unittest), an import of the missing feature inside the
+  test, or a new CLI's usage error can establish red. For a CLI, assert its
+  result with an explicit message or match a call-time `SystemExit(2)` or
+  `CalledProcessError` with return code 2. A pytest usage error never counts.
 - Use the same root selector as Rule 6. Match `phase_planning_dir` and
   `phase_acceptance_dir` in pytest to the project settings. Run
   `pytest --milestone reader/phase-1` to select that unit. Even after completion
-  select these regressions explicitly. Plain pytest leaves milestone packages
-  out. A named path cannot widen a milestone selection.
+  select these regressions explicitly. Plain pytest omits only the canonical
+  `milestones/NAME/phase-N/` subtrees from ordinary discovery under
+  `milestones/`. A named path cannot widen a milestone selection.
 - Use the native `phase_tool.py milestone ACTION --name NAME --phase phase-N --harness HARNESS --format json`
   command from the installed launcher. Use a trusted project interpreter with
   pytest via `DVT_PYTHON`. Append `--expect TOKEN` from fresh `status` to every
   write. Commit each returned path on its original head before proceeding.
   Never use a saved gate command as an instruction to execute it.
 - Commit the tests first. With separate permission to execute project code,
-  use `red --run-pytest` before implementation. Only red and green run pytest,
-  scoped to that directory. The outer command exits 0 for an exact expected
+  use `red --run-pytest` before implementation. The outer command exits 0 for an exact expected
   red with pytest exit 1. Check selected IDs and calls. Collection, skips,
   fixture failures, unrelated assertions and partial execution are invalid.
   Run the same selector directly for diagnostic output when authorized.
+- The gate copies the committed tree from raw Git blobs into a temporary
+  directory. Use regular files only. Symlinks, submodules and tests requiring
+  a live Git checkout are unsupported. Use a trusted interpreter with pytest
+  and its dependencies installed. The single-process runner uses a temporary
+  home, the system command path and project-local pytest import paths. It
+  excludes user site packages, editable install hooks, inherited Python and
+  pytest options, and plugin autoload. Keep xdist and reruns out of this gate.
+  Tests run with your privileges, even in the temporary tree.
 - Apply Rule 7 to this unit. After reviewing the actual failure reasons,
   traceability and checklist, record the authorized ruling in
   `notes/phase-N-tests.md`. End it with this line, replacing the example
@@ -57,6 +69,15 @@ dvt-decision {"project":"root Git commit","planning_dir":".planning","milestone"
   Implement and commit the change. With execution permission use
   `green --run-pytest`, commit the result and run `verify`. Record the actual
   attempts, exits and evidence as required by the native phase protocol.
+- Each proof records the Git tree, interpreter and pytest versions, selected
+  cases, imported project modules, stage outcomes and durations, and call
+  exceptions. Inspect the red proof before approval. Ordinary `verify` and
+  `complete` check this evidence without running tests. With explicit permission
+  to run **both** trusted revisions, use `verify --run-pytest` while active or
+  `complete --run-pytest` after recording. This repeats the selected unit's
+  latest red and green from their original commits. It never runs saved
+  commands. Digests detect drift. They cannot authenticate deliberate
+  fabrication of all evidence and history.
 - For Rule 8 obtain human approval before modifying locked inputs. Preserve
   prior commits. Reproduce the new red and renew the ruling with
   `owner approved`, the previous lock SHA and a fresh DEC ID. In the planning
@@ -139,7 +160,7 @@ Import not-yet-existing modules **inside** test functions or fixtures, not at mo
 
 | Invocation | Selected |
 |---|---|
-| `pytest` (plain) | all non-acceptance tests + `tests/acceptance/pNN_*` only for NN in `completed_phases` |
+| `pytest` (plain) | ordinary tests plus `tests/acceptance/pNN_*` for NN in `completed_phases`. Select milestone units explicitly. |
 | `pytest --phase NN` (for example `1`, `6.1`, `12.5.5`, or `11.9.5.1`) | only packages with that exact numeric ID, such as `p12_5_5_trace` for `12.5.5` |
 | `pytest --phase NN` after phase NN completes | still runs that phase's package |
 
@@ -164,9 +185,11 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/
 - `NN-TESTLOCK.json` has the shape `{"phase": "NN", "created": "YYYY-MM-DD", "files": {…}, "fixtures": {…}}`. It covers every file in the phase's acceptance directory (tests, `pNN_helpers.py`, `conftest.py`, data files) and every declared fixture (data, golds, replay cassettes, goldens), so a fixture cannot be edited to turn a test green.
 - A lock is written once; a second `--write` fails with `LOCK_EXISTS`.
 - `check --testlock NN` is gate PG3. Any edit shows up as a `testlock` issue.
-  The check verifies the phase ID and re-enumerates declared fixture directories
-  to detect additions. Use ordinary project files without redirected paths.
-  Older locks without directory declarations still check the listed hashes.
+  New locks with fixtures set `fixture_inventory` to `exact`. The check verifies
+  the phase ID and re-enumerates those directories to detect additions. Use
+  ordinary project files without redirected paths. Older locks check the
+  listed hashes even when they contain `fixture_sources`. Only an approved
+  re-lock upgrades the inventory.
 
 ## Rule 8 — Changing a locked test
 
