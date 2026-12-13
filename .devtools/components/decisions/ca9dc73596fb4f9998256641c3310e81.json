@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Validate the rendered pair in plugins.build before it writes output. Retain its rendering and stale-file checks.",
+  "files": [
+    "devtools/build_plugins.py"
+  ],
+  "receipts": [
+    "148e00046b25440a8f6d54e3fa667481",
+    "e23c2a690bad41e1ab993435bac27ac5",
+    "a9e196e6c5194920848f9726153547e4"
+  ],
+  "version": 1,
+  "id": "ca9dc73596fb4f9998256641c3310e81"
+}

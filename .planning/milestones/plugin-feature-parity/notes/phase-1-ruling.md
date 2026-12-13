@@ -19,3 +19,7 @@ On December 12, 2026 the owner invoked `/dvt:process-milestone auto=true` for pl
 - Verification is limited to the named focused gates, affected consumers, temporary release repositories and the required project checks. Record direct red observations before the production change. No optional spec review, extra gates or paid operations are authorized by this ruling.
 - The phase spec can be implemented against the measured trees. Both use the same 117 paths. The first release comparator must bootstrap from trusted Git bytes because the current merge base lacks the proposed inventory. Later comparators must run from the trusted base. Check the two caller exit contracts independently.
 - The phase remains incomplete until verified implementation turns, required review, refactoring review, gates and the phase record are available. Follow the [intake](auto-intake.md) for independent authorization limits.
+
+### Amendment on December 12, 2026
+
+Delegated approval (auto=true) under the same milestone instruction for the [spec with the runtime input amendment](phase-1-spec.md) at SHA-256 `8969269774da4f1473529badbd6a07e0caa33ca6a335c952fcf41d2f101c8df0`. Preserve the original trusted snapshot and test its missing-inventory refusal. Include the inventory in subsequent policy snapshots. The corpus, answers, independent review selection, cost and publication limits remain unchanged. The original spec and ruling remain available in 10decd40.

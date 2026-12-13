@@ -21,9 +21,9 @@ One read-only Claude Code plan review was authorized. The 2.1.150 client refused
 
 The [independent review](notes/reviews/plan-r1/review.md) requested changes on plan SHA-256 `968a60881b4b65a2e3016c63b445b0362b7a6d17ea73a6c72e9ba7686bd5b201` and comparison SHA-256 `8f52b016e2eb5ab6f975f48b13c5afb21a629343afcf3e41f15a269fb2ef9a7e`. The reviewer reported using and removing a temporary stderr file outside the repository. Review output is retained verbatim.
 
-The revised proposal has SHA-256 `186b1ba8e92b6c3d070d33b157d814490c788d3bd30f5ec44ee0aeec2a63a88a`. Its [eight findings](notes/reviews/plan-r1/FINDINGS.md) have responses in the approved plan and remain open for commit-backed dispositions. No second review was authorized or run. The [reverse diff](notes/reviews/plan-r1/plan-to-reviewed.patch) reconstructs the exact reviewed plan from the revised proposal. Local checks verified the comparison, links, phase coverage, generated copies and routing baseline. They do not establish product parity.
+The revised proposal has SHA-256 `186b1ba8e92b6c3d070d33b157d814490c788d3bd30f5ec44ee0aeec2a63a88a`. Its [eight findings](notes/reviews/plan-r1/FINDINGS.md) have planning dispositions in commit 10decd40. Implementation evidence is still required. No second review was authorized or run. The [reverse diff](notes/reviews/plan-r1/plan-to-reviewed.patch) reconstructs the exact reviewed plan from the revised proposal. Local checks verified the comparison, links, phase coverage, generated copies and routing baseline. They do not establish product parity.
 
-**Phase 1 has delegated approval.** The [owner plan ruling](001-plan.md) remains unchanged. The [phase ruling](notes/phase-1-ruling.md) selects D2, D4, D6 and the 20-case corpus. The [automatic execution log](notes/auto-intake.md) records preflight results, outstanding permissions and the measured implementation prerequisite. No product changes yet.
+**Phase 1 has delegated approval.** The [owner plan ruling](001-plan.md) remains unchanged. The [phase ruling](notes/phase-1-ruling.md) selects D2, D4, D6 and the 20-case corpus. The [automatic execution log](notes/auto-intake.md) records preflight results, outstanding permissions and the measured implementation prerequisite. Phase 1 starts from the planning commit 10decd40 on the 0.2.0 release base.
 
 ## Execution readiness · December 12, 2026
 
@@ -31,7 +31,7 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
 
 | Phase | Requires | Spec and owner gate | Completed criteria | Phase review and record | Next action |
 |---|---|---|---|---|---|
-| 1 | Plan approved | Delegated approval recorded | None | None | Verify a measured implementation turn before edits |
+| 1 | Plan approved | Delegated approval recorded | None | None | Exercise the red cases before changing the builder |
 | 2 | 1 | Pending | None | None | Check both layouts before combining them |
 | 3 | 2 | Pending | None | None | Exercise client and provider routing |
 | 4 | 3 | Pending | None | None | Verify state transitions and recovery |

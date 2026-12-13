@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -577,6 +578,11 @@ def test_parity_invalid_inventory(candidate, fault, reason):
             data["shared"].append(item)
         path.write_text(json.dumps(data))
     assert_refused(candidate, "plugin_inventory.json", reason)
+    if fault == "missing":
+        main = runpy.run_path(str(candidate / BUILDER))["main"]
+        with pytest.raises(SystemExit) as refusal:
+            main(["--check"])
+        assert refusal.value.code == f"{INVENTORY}: missing inventory"
 
 
 @pytest.mark.parametrize("side", SIDES)

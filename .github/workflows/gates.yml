@@ -52,6 +52,27 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
+      - name: Compare plugin exports with the trusted merge base
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          runner=devtools/build_plugins.py
+          case "$merge_base" in
+            34a215028cf9b008d1c143000f123f1d19031f8d|166725738f8ccb14381760555aeb06475b8f4da9)
+              # Only these pre-inventory trees lack the comparator. Pin its
+              # reviewed bootstrap bytes before running any pull-request code.
+              echo "933da7cf0e64b3b1c01dccaad82a694f9999c1cf454963767f0dfc4748a2c4a5  $runner" | sha256sum -c -
+              ;;
+            *)
+              git worktree add --quiet --detach "$RUNNER_TEMP/parity-base" "$merge_base"
+              runner="$RUNNER_TEMP/parity-base/$runner"
+              ;;
+          esac
+          if [[ ! -f "$runner" || -L "$runner" ]]; then
+            echo "Missing trusted comparator build_plugins.py" >&2
+            exit 1
+          fi
+          python3 -I -S -B "$runner" --check --parity-base "$merge_base"
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true

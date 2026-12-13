@@ -87,6 +87,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - command override: commits.check
 - compare before replacing: sync.copies
 - compare planning roots: routing.setup
+- compare plugin exports: plugins.build
 - compare trials: coders.attribution
 - complete phase: phase.state
 - completed phases: phase.test_selection
@@ -256,6 +257,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - package cache: cleanup.scan
 - parallel tracks: phase.coder_pool
 - parent commit: commits.check
+- parity base: plugins.build
 - parked phases: migrate.from_gsd
 - parse cache: components.index
 - patch version: plugins.release
@@ -274,7 +276,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - plan waves: subsystem.phase_status
 - plugin agents: plugins.build
 - plugin copy of a skill: plugins.build
+- plugin inventory: plugins.build
 - plugin manifest: plugins.build
+- plugin parity: plugins.build
+- plugin release parity: plugins.release
 - plugin version: plugins.release
 - plugin_version: plugins.release
 - plugins-v tag: plugins.release
@@ -313,6 +318,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - release flow: subsystem.release
 - release notes: plugins.release
 - release plugins: plugins.release
+- release preflight: plugins.release
 - release status: plugins.release
 - remedy: components.rules
 - remove rows: cleanup.scan
@@ -460,21 +466,21 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_usage_capture.py
 
 ### plugins.build
-- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) Both plugin builds take review-panel from the shared skill directory. Builds workflow-routing in both plugins and preserves selected Codex invocation metadata for roadmap execution and intake. Resolve skill root tokens directly to the plugin directory while retaining project-local settings.
-- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
+- does: Render dvtp, dvtm and the marketplace from the skills, agents and plugin version. Check the exported paths, modes, source ownership, invocation settings and shared content against devtools/plugin_inventory.json. Detect stale copies with --check and lost exports against a Git revision with --parity-base.
+- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files, plugin parity, plugin inventory, compare plugin exports, parity base
 - status: canonical
 - modules: devtools/build_plugins.py
 - uses: (none)
 - used_by: (none)
 - run_by: plugins.release
 - part_of: subsystem.release
-- tests: tests/test_plugins.py, tests/test_release_plugins.py
+- tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-11. Both plugin skill registries now include the canonical gnd-application instructions. The builder emits each copy with its distribution-specific installation note.
+- reread: 2026-12-12. Validate rendered files before writing. Compare the candidate on disk to an earlier Git tree separately from freshness and preserve both phase protocols.
 
 ### plugins.release
-- does: Release dvtm and dvtp: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
-- verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION
+- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
+- verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity
 - status: canonical
 - modules: devtools/release_plugins.py
 - uses: (none)
@@ -482,7 +488,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: plugins.build
 - part_of: subsystem.release
 - tests: tests/test_release_plugins.py
-- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). bump starts from the higher of PLUGIN_VERSION and the last tag, and writes PLUGIN_VERSION before the build runs. Nothing leaves the machine without --push or --github; a failed push or gh call leaves the local tag made. It loads build_plugins.py with importlib when imported, and every command uses it (subsystem.release).
+- notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
 
 ## Taking the skills into a project
 
@@ -705,14 +711,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Where one script runs another
 
 ### subsystem.release
-- does: Release dvtm and dvtp: release_plugins.py builds plugins/ through build_plugins.py, in memory for status and tag and on disk for bump The same shared review-panel source ships with both plugin variants.
+- does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
 - verbs: release flow, bump and rebuild plugins
 - status: canonical
 - components: plugins.release, plugins.build
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-11. Plugin root substitution leaves the release to builder dependency unchanged.
+- reread: 2026-12-12. Release preflight renders the proposed version and checks the candidate with the Git comparator before a bump or tag.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

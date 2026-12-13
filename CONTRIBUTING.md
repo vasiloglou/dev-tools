@@ -56,6 +56,41 @@ review round), which an agent working here reads first.
 A contribution needs none of it. A fix is a pull request, as above; if a change is large
 enough to need a plan, the issue is where that is agreed.
 
+### Every feature ships in both plugins
+
+Both plugins listed 14 skills at the start of the parity work. Four of eight
+[setup previews](.planning/milestones/plugin-feature-parity/notes/comparison.md#reproduced-routing-failure)
+still refused the selected workflow. Matching names alone cannot prove that
+either installation can run a feature.
+
+- Implement each feature once and ship it in both `dvtp` and `dvtm`. Test each
+  installation in isolation, including a refusal case. Document compatibility
+  with existing commands, project settings and invocation permissions.
+- [The inventory](devtools/plugin_inventory.json) defines the exported paths
+  and executable files. Review every inventory change with the implementation
+  and its independent regression cases in the same pull request. Keep the
+  [baseline](.planning/milestones/plugin-feature-parity/notes/file-inventory.csv)
+  intact. Never regenerate the expected results from the proposed packages.
+- Existing one-sided files and the two `process-phase` protocols are frozen by
+  digest. Retire these exceptions together when both plugins carry the complete
+  catalog, preserve both original protocols under their canonical names and keep
+  the old names as compatible entry points. No new exceptions are allowed.
+
+After fetching the target branch, run both checks from the repository root.
+The first checks the build. The second compares the installed files with the
+merge base, so deleting an export from both packages and their inventory fails.
+
+```bash
+uv run --no-project --python 3.11 python devtools/build_plugins.py --check
+uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
+```
+
+The PR job runs the second check with the merge base's own builder. For the
+initial adoption it pins the checker and verifies the original Git tree.
+Release `bump` and `tag` check the proposed exports against the latest release,
+or the reviewed bootstrap inventory before the first release. A build refusal
+exits 1. A release refusal exits 2 before changing the version or creating a tag.
+
 ### When ownership affects a start
 
 During the automatic-workflow-routing milestone, the component index exited 0

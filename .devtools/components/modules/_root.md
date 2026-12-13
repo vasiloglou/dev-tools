@@ -8,15 +8,47 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `version() -> str` | function | 51 | (no docstring) |
-| `note(plugin) -> str` | function | 160 | What a skill installed from the plugin reads first: where the project's own files are. |
-| `rewrite(text, plugin, origin, hits) -> str` | function | 172 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
-| `shipped(folder)` | function | 186 | (no docstring) |
-| `build_plugin(name, spec, hits, toolchain_files) -> dict[str, bytes]` | function | 199 | (no docstring) |
-| `toolchain_outputs() -> dict[Path, bytes]` | function | 243 | (no docstring) |
-| `build() -> dict[Path, bytes]` | function | 277 | (no docstring) |
-| `stale(wanted) -> list[str]` | function | 298 | (no docstring) |
-| `main(argv) -> int` | function | 305 | (no docstring) |
+| `version() -> str` | function | 72 | (no docstring) |
+| `note(plugin) -> str` | function | 181 | What a skill installed from the plugin reads first: where the project's own files are. |
+| `rewrite(text, plugin, origin, hits) -> str` | function | 193 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+| `shipped(folder)` | function | 207 | (no docstring) |
+| `manifest(name, spec, release) -> dict` | function | 225 | (no docstring) |
+| `build_plugin(name, spec, hits, toolchain_files, origins, release) -> dict[str, bytes]` | function | 230 | (no docstring) |
+| `toolchain_outputs() -> dict[Path, bytes]` | function | 278 | (no docstring) |
+| `unique_fields(pairs) -> dict` | function | 312 | (no docstring) |
+| `json_object(data) -> dict` | function | 319 | (no docstring) |
+| `fingerprint(fields) -> str` | function | 326 | (no docstring) |
+| `literal_path(path) -> bool` | function | 330 | (no docstring) |
+| `Inventory` | class(NamedTuple) | 335 | (no docstring) |
+| `Inventory.paths(self, side) -> set[str]` | method | 340 | (no docstring) |
+| `Inventory.mode(self, path) -> int` | method | 343 | (no docstring) |
+| `Inventory.split(self) -> bool` | method | 347 | (no docstring) |
+| `read_inventory(path) -> Inventory` | function | 351 | (no docstring) |
+| `parse_inventory(data) -> Inventory` | function | 359 | (no docstring) |
+| `Export` | class(NamedTuple) | 391 | (no docstring) |
+| `Export.git_mode(self) -> int` | method | 396 | (no docstring) |
+| `source_errors(origins, inv) -> list[str]` | function | 405 | Check declared ownership against the files actually consumed by this render. |
+| `metadata_errors(packages, marketplace, release, *, rendered) -> list[str]` | function | 444 | (no docstring) |
+| `skill_parts(data, side, path) -> tuple[dict, bytes, bytes]` | function | 480 | Read the flat skill header and remove exactly the injected installation note. |
+| `implicit_invocation(data) -> bool` | function | 499 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
+| `union_controls(side, files) -> list[str]` | function | 509 | The old names keep different invocation policies, but neither confers tools. |
+| `peer_payload(data) -> bytes` | function | 551 | Only the five qualified helper references may change namespace in the union. |
+| `package_errors(packages, inv) -> list[str]` | function | 557 | (no docstring) |
+| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 595 | (no docstring) |
+| `build(*, release) -> dict[Path, bytes]` | function | 615 | (no docstring) |
+| `render(release) -> dict[Path, bytes]` | function | 622 | (no docstring) |
+| `wrong_mode(path) -> bool` | function | 651 | (no docstring) |
+| `stale(wanted) -> list[str]` | function | 660 | (no docstring) |
+| `git_bytes(root, *args, data) -> bytes` | function | 667 | (no docstring) |
+| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 674 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
+| `bootstrap_inventory(packages) -> Inventory` | function | 703 | (no docstring) |
+| `verify_bootstrap(inv) -> None` | function | 712 | (no docstring) |
+| `disk_packages(candidate) -> Packages` | function | 718 | (no docstring) |
+| `minimum_errors(before, after) -> list[str]` | function | 736 | (no docstring) |
+| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 748 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
+| `parity_base_errors(*, base, candidate) -> list[str]` | function | 770 | Compare the candidate as data only. Never render it or import its builder. |
+| `main(argv) -> int` | function | 810 | (no docstring) |
+| `write(wanted) -> None` | function | 835 | Write exactly the render checked by preflight. |
 
 ## devtools.from_gsd — `devtools/from_gsd.py`
 Components: migrate.from_gsd
@@ -86,18 +118,22 @@ Release the Claude Code plugins in plugins/ (dvtp, dvtm).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Stop` | class(Exception) | 51 | The step cannot run; exit 2 with this message. |
-| `git(*args, check) -> str` | function | 55 | (no docstring) |
-| `released() -> list[tuple[tuple[int, int, int], str]]` | function | 62 | Every release tag, oldest first, as (version, tag). |
-| `parse(version) -> tuple[int, int, int]` | function | 72 | (no docstring) |
-| `next_version(current, part) -> str` | function | 79 | (no docstring) |
-| `only_version(tag, path) -> bool` | function | 94 | True when a plugin manifest differs from the tag's in its version alone. |
-| `changed_since(tag) -> list[str]` | function | 110 | Files under plugins/ that differ between the tag and the working tree. A manifest whose |
-| `cmd_status(args) -> int` | function | 117 | (no docstring) |
-| `cmd_bump(args) -> int` | function | 142 | (no docstring) |
-| `notes(previous, version) -> str` | function | 153 | The commits since the last release that touched what the plugins are built from. The first |
-| `cmd_tag(args) -> int` | function | 162 | (no docstring) |
-| `main(argv) -> int` | function | 203 | (no docstring) |
+| `Stop` | class(Exception) | 53 | The step cannot run; exit 2 with this message. |
+| `git(*args, check) -> str` | function | 57 | (no docstring) |
+| `released() -> list[tuple[tuple[int, int, int], str]]` | function | 64 | Every release tag, oldest first, as (version, tag). |
+| `parse(version) -> tuple[int, int, int]` | function | 74 | (no docstring) |
+| `next_version(current, part) -> str` | function | 81 | (no docstring) |
+| `only_version(tag, path) -> bool` | function | 96 | True when a plugin manifest differs from the tag's in its version alone. |
+| `changed_since(tag) -> list[str]` | function | 112 | Files under plugins/ that differ between the tag and the working tree. A manifest whose |
+| `cmd_status(args) -> int` | function | 119 | (no docstring) |
+| `release_floor(tags) -> tuple[str, bytes]` | function | 144 | Select the previous release and its comparator independently of the working tree. |
+| `check_exports(checker, base, exports) -> None` | function | 162 | Run the Git blob in isolation on a disposable copy of the proposed package data. |
+| `merged_union(base, checker) -> str` | function | 180 | A release can span the migration and later paired edits. Replay the first |
+| `release_build(tags, release) -> dict[Path, bytes]` | function | 202 | Validate the render before changing the version, generated files or refs. |
+| `cmd_bump(args) -> int` | function | 218 | (no docstring) |
+| `notes(previous, version) -> str` | function | 230 | The commits since the last release that touched what the plugins are built from. The first |
+| `cmd_tag(args) -> int` | function | 239 | (no docstring) |
+| `main(argv) -> int` | function | 280 | (no docstring) |
 
 ## devtools.sync — `devtools/sync.py`
 Components: sync.copies

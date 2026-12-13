@@ -1,0 +1,9 @@
+# More than one phase in the first pull request
+
+On December 12 the coordinator reproduced an integration limit on a disposable local history without a remote. The builder and release helper in the measured implementation output had SHA-256 e43b87ff110bbf90a2bf562da4946b9a33c434b60e60a058378006878b9e688d and 065df31c4e794b88cc23276a5a0da761bb0d11a091ed2d6bac35a296836cd096, respectively. These intermediate bytes are outside history.
+
+1. Use test_plugins.parity_history to create a split parent on the 16672573 release, then test_plugins.migrate_packages to commit the exact union. Change both copies of skills/process-milestone-phase/SKILL.md by appending the same paragraph. Commit this paired edit.
+2. The comparator invoked with --check --parity-base on the split parent exited 1 with `dvtm/skills/process-milestone-phase/SKILL.md: missing or changed original payload from skills/process-phase/SKILL.md`. Against the migration commit it exited 0.
+3. Construct a disposable two-parent Git commit whose tree is the edited union, with first parent 16672573 and second parent the edited union. Calling release_floor([]) at that commit exited 1 with `ValueError: devtools/plugin_inventory.json: unrecognized bootstrap minimum`.
+
+A migration followed by paired edits can be valid and still fail when the first integration includes both. The first-parent-only release lookup sees the combined tree. The PR also compares the updated protocol directly with the split parent. This matters before releasing later changes on the same milestone branch. Preserve an independently checkable migration within the ancestry, prove its exact frozen protocols and then compare against the verified union. Refuse an absent or fabricated transition and avoid executing untrusted historical code. A squash with no verifiable intermediate evidence must not silently invent that proof. Keep no assumptions about an owner merging between phases.

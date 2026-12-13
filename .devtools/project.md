@@ -63,6 +63,7 @@ Run from the repository root. The commands select Python 3.11. Use the pinned GN
 | All tests (milestone close) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` |
 | One test file (a focused gate) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests/<file>.py -q` |
 | The plugins match the skills | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check` |
+| The packages preserve the merge base's exports | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"` |
 | The three hand-off rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require` |
 | The search requirement rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --search --require` |
 | The trial and rehearsal rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require` |
@@ -90,6 +91,11 @@ For a phase, run the focused tests for the change and the applicable command gat
   that pull request.
 
 ## Standing design rules
+
+Apply the [plugin contribution rule](../CONTRIBUTING.md#every-feature-ships-in-both-plugins)
+to every feature. Review changes to `devtools/plugin_inventory.json` alongside
+the shared source, isolated installation cases for both plugins and compatibility
+guidance. Keep the phase-specific exceptions frozen until the complete migration.
 
 The rules are the seven under "What makes a change easy to accept" in `CONTRIBUTING.md`,
 which is where they are stated. A spec discharges each one by name, or says in one

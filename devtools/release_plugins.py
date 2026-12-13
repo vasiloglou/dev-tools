@@ -33,8 +33,10 @@ if sys.version_info < (3, 11):  # toolchain minimum
 import argparse
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +46,7 @@ SPEC.loader.exec_module(build_plugins)
 PREFIX = "plugins-v"
 RELEASE_BRANCH = "main"
 # What a plugin is built from: a change here changes plugins/.
-SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", "devtools/PLUGIN_VERSION",
+SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", build_plugins.INVENTORY, "devtools/PLUGIN_VERSION",
            "devtools/toolchain.json", "devtools/dvt-python"]
 
 
@@ -139,13 +141,88 @@ def cmd_status(args) -> int:
     return 1
 
 
+def release_floor(tags: list[tuple[tuple[int, int, int], str]]) -> tuple[str, bytes]:
+    """Select the previous release and its comparator independently of the working tree."""
+    inventory = build_plugins.INVENTORY
+    base = git("rev-parse", "--verify", f"refs/tags/{tags[-1][1]}^{{commit}}") if tags else None
+    runner = base
+    if not base or base in {build_plugins.BOOTSTRAP, build_plugins.FIRST_RELEASE, build_plugins.HISTORICAL}:
+        # Earlier tags have no checker. Use the reviewed introduction of the
+        # inventory, also the minimum when this repository has no release.
+        revisions = git("rev-list", "--first-parent", "--reverse", "HEAD", "--", inventory).splitlines()
+        if not revisions:
+            raise Stop(f"missing committed bootstrap {inventory}")
+        runner = revisions[0]
+        raw = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{runner}:{inventory}")
+        build_plugins.verify_bootstrap(build_plugins.parse_inventory(raw))
+        base = base or runner
+    return base, build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{runner}:devtools/build_plugins.py")
+
+
+def check_exports(checker: bytes, base: str, exports: dict[str, tuple[bytes, int]]) -> None:
+    """Run the Git blob in isolation on a disposable copy of the proposed package data."""
+    with tempfile.TemporaryDirectory() as folder:
+        preview = Path(folder)
+        for path, (data, mode) in exports.items():
+            if not build_plugins.literal_path(path):
+                raise Stop(f"invalid export path: {path}")
+            copy = preview / path
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes(data)
+            copy.chmod(mode)
+        env = dict(os.environ, GIT_DIR=git("rev-parse", "--absolute-git-dir"), GIT_WORK_TREE=str(preview))
+        done = subprocess.run([sys.executable, "-I", "-S", "-B", "-", "--check", "--parity-base", base],
+                              input=checker, cwd=preview, env=env, capture_output=True)
+        if done.returncode:
+            raise Stop(done.stderr.decode(errors="replace").strip() or "plugin parity comparison failed")
+
+
+def merged_union(base: str, checker: bytes) -> str:
+    """A release can span the migration and later paired edits. Replay the first
+    merged union against the tag before using it as the minimum for those edits."""
+    tip = git("merge-base", "HEAD", f"refs/heads/{RELEASE_BRANCH}", check=False)
+    if not tip:
+        return base
+    inventory = build_plugins.INVENTORY
+    for rev in git("rev-list", "--reverse", "--first-parent", f"{base}..{tip}", "--", inventory).splitlines():
+        raw = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{rev}:{inventory}")
+        if build_plugins.parse_inventory(raw).split:
+            continue
+        packages, _ = build_plugins.git_packages(ROOT, rev)
+        exports = {f"plugins/{side}/{path}": export for side, files in packages.items()
+                   for path, export in files.items()}
+        exports[inventory] = (raw, 0o644)
+        for path in ("devtools/PLUGIN_VERSION", ".claude-plugin/marketplace.json"):
+            exports[path] = (build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{rev}:{path}"), 0o644)
+        check_exports(checker, base, exports)
+        return rev
+    return base
+
+
+def release_build(tags: list[tuple[tuple[int, int, int], str]], release: str) -> dict[Path, bytes]:
+    """Validate the render before changing the version, generated files or refs."""
+    wanted = build_plugins.build(release=release)
+    base, checker = release_floor(tags)
+    raw = (ROOT / build_plugins.INVENTORY).read_bytes()
+    if not build_plugins.parse_inventory(raw).split:
+        base = merged_union(base, checker)
+    exports = {path.relative_to(ROOT).as_posix(): (data, build_plugins.MODES[path])
+               for path, data in wanted.items() if path.is_relative_to(build_plugins.OUT)
+               or path == build_plugins.MARKETPLACE}
+    exports[build_plugins.INVENTORY] = (raw, 0o644)
+    exports["devtools/PLUGIN_VERSION"] = ((release + "\n").encode(), 0o644)
+    check_exports(checker, base, exports)
+    return wanted
+
+
 def cmd_bump(args) -> int:
     current = build_plugins.version()
     tags = released()
     floor = max(parse(current), tags[-1][0] if tags else (0, 0, 0))
     new = next_version(".".join(map(str, floor)), args.part)
+    wanted = release_build(tags, new)
     build_plugins.VERSION_FILE.write_text(new + "\n", encoding="utf-8")
-    build_plugins.main([])
+    build_plugins.write(wanted)
     print(f"plugins: {current} -> {new}; commit devtools/PLUGIN_VERSION and plugins/ with the change")
     return 0
 
@@ -165,12 +242,12 @@ def cmd_tag(args) -> int:
         raise Stop(f"on {branch}: tag releases from {RELEASE_BRANCH} (--any-branch to override)")
     if git("status", "--porcelain"):
         raise Stop("the working tree has changes: commit or set them aside first")
-    stale = build_plugins.stale(build_plugins.build())
+    tags = released()
+    version = build_plugins.version()
+    stale = build_plugins.stale(release_build(tags, version))
     if stale:
         raise Stop(f"plugins/ is stale ({len(stale)} file(s)): run `python3 devtools/build_plugins.py` and commit")
-    version = build_plugins.version()
     tag = PREFIX + version
-    tags = released()
     if any(name == tag for _, name in tags):
         raise Stop(f"{tag} exists: run `release_plugins.py bump` on a branch first")
     if tags and parse(version) <= tags[-1][0]:
@@ -214,7 +291,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         return {"status": cmd_status, "bump": cmd_bump, "tag": cmd_tag}[args.command](args)
-    except Stop as exc:
+    except (Stop, OSError, ValueError) as exc:
         print(f"release_plugins.py {args.command}: {exc}", file=sys.stderr)
         return 2
     except SystemExit as exc:  # the build could not run

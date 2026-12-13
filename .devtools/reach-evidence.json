@@ -1878,6 +1878,18 @@
         "stdout": ""
       }
     },
+    "13410ba81b76f3acbd914020840abba3d444799cd0262d165a60687282457ba0": {
+      "base": {
+        "argv": [],
+        "expect": 0
+      },
+      "disposition": "The branch at devtools/build_plugins.py:323 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "136804e3d6edd50f36e38487c298a79f9635529af786fea16d2b0895ee908a1a": {
       "base": {
         "argv": [
@@ -2113,6 +2125,18 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1568d4241673b823ed75b512ce724cd17689ef617260c65dd0d42392acf11255": {
+      "base": {
+        "argv": [],
+        "expect": 0
+      },
+      "disposition": "The branch at devtools/build_plugins.py:318 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -2827,6 +2851,18 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1b056aae7f63eb6baa407112c1aab4fac06716de1e067e5c47f53d94c29f8e07": {
+      "base": {
+        "argv": [],
+        "expect": 0
+      },
+      "disposition": "The branch at devtools/build_plugins.py:319 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -5367,6 +5403,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "335edbcacedc9fe7249655d6a11394a1b00d6babf9e075f18bef483e62de3596": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The branch at devtools/build_plugins.py:282 moved into render. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -9874,6 +9927,18 @@
         "stdout": ""
       }
     },
+    "5ab2a59f6c25bf8fc923537c1cc4530e9be1398bcd085b672f4a49ed5471fdfa": {
+      "base": {
+        "argv": [],
+        "expect": 0
+      },
+      "disposition": "The branch at devtools/build_plugins.py:330 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "5b23d12647a27a5f20d0fec9203b435b71e4cb13ebf80947d02780fcdd358d30": {
       "base": {
         "argv": [
@@ -9973,6 +10038,18 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5c3c4c4ccfe9016fd6c9ff1dcf470fea8b2ee34af2a304b8cfcbd784caa982f9": {
+      "base": {
+        "argv": [],
+        "expect": 0
+      },
+      "disposition": "The branch at devtools/build_plugins.py:327 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -14353,6 +14430,18 @@
         "stdout": ""
       }
     },
+    "811cbc41bb98ef46f5dbb4348facb86568fa4296291838998342df1e13bdd7c9": {
+      "base": {
+        "argv": [],
+        "expect": 0
+      },
+      "disposition": "The branch at devtools/build_plugins.py:329 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "813405080aa50fe86030db547b34c95d747d6b28696b95ccad46fc55b8bc16e3": {
       "base": {
         "argv": [
@@ -14367,6 +14456,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "814e1358d2f27fb84f534d34865cd0f6e72c0378191306cebaffe2e97ec821bc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The wrapper at devtools/release_plugins.py:218 handles preflight errors before release. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -15585,6 +15691,18 @@
         "stdout": ""
       }
     },
+    "8d56f9371359d2ec94d9a55b436455e752fcdefa068baccad59870a498edd371": {
+      "base": {
+        "argv": [],
+        "expect": 0
+      },
+      "disposition": "The branch at devtools/build_plugins.py:325 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "8d6abd8843173cf2fcfa4561e8b988dd585da72b9d389e2fec492f2b8a9b6287": {
       "base": {
         "argv": [
@@ -16109,6 +16227,23 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "91a439b32de5f5073e69ea3c8e414c3ca15993cdf2e2be647025668f6b2ff16a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The branch at devtools/build_plugins.py:286 moved into render. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },
@@ -21458,6 +21593,23 @@
         "stdout": ""
       }
     },
+    "c880290a80ff245fb4a16e423723bd0d539ccbac58188d3eb2707ce084d07b3b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The branch at devtools/build_plugins.py:281 moved into render. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
     "c89d0b57f0dc3da8ca97d886a71ebd2723ed6af77c6cd3ed535c3949f260e2fb": {
       "base": {
         "argv": [
@@ -26537,6 +26689,18 @@
           "--check"
         ],
         "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f96fff8666b75919b9ab74d995a2fd115358a2b171df2d91f59db9597b7be850": {
+      "base": {
+        "argv": [],
+        "expect": 0
+      },
+      "disposition": "The branch at devtools/build_plugins.py:321 moved into write. Replay the configured build root with the original runtime inputs. The old tree builds. The new tree must report the omitted inventory before writing. The phase tests exercise the full build, new runtime input and release behavior separately.",
+      "head": {
+        "argv": [],
+        "expect": "devtools/plugin_inventory.json: missing inventory",
         "stdout": ""
       }
     },

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the phase job merge-base pattern used by commits.check for an independent comparison against the parent inventory.",
+  "files": [
+    ".github/workflows/gates.yml"
+  ],
+  "receipts": [
+    "5f9f1f3268994d5d8faa36ad2dd1e8b8",
+    "7d7bbb5942dd4a48be1e52abd5c50bb3"
+  ],
+  "version": 1,
+  "id": "5f0fa552e0d3423a9e59e4886c35dbf1"
+}

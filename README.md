@@ -357,6 +357,11 @@ its own code; its plan, specs, review rounds and records are in
   one entry for each module of `devtools/` and `skills/`, searched before a module or a
   function is written. `search-cases.md` beside it holds the questions it was tested
   against.
+- **How a feature ships.** Use one implementation and test it in each plugin
+  installed alone. The [export inventory](devtools/plugin_inventory.json)
+  protects existing paths and freezes the remaining differences between the
+  workflows. The [contribution rule](CONTRIBUTING.md#every-feature-ships-in-both-plugins)
+  explains how to register paired additions and check compatibility before release.
 - **What it changes for a contributor.** One thing: a test fails while that index is out
   of date, which a change to a script usually makes it, and the failure names the command
   that regenerates it. Otherwise a fix is a pull request, as

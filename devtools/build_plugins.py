@@ -3,6 +3,7 @@
 
     python3 devtools/build_plugins.py          # write plugins/ and .claude-plugin/marketplace.json
     python3 devtools/build_plugins.py --check  # exit 1 if they differ from what a build writes
+    python3 devtools/build_plugins.py --check --parity-base REV  # compare the current directory to Git
 
 Each workflow is its own plugin, because both have a skill called process-phase:
 ``dvtp`` (the phase workflow, its agents and the component index) and
@@ -31,9 +32,12 @@ if sys.version_info < (3, 11):  # toolchain minimum
 
 import argparse
 import hashlib
+import io
 import json
 import re
+import subprocess
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "plugins"
@@ -46,6 +50,23 @@ LICENSE = "Apache-2.0"
 # devtools/release_plugins.py bump raises it (and rebuilds), release_plugins.py tag releases it.
 VERSION_FILE = ROOT / "devtools" / "PLUGIN_VERSION"
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+INVENTORY = "devtools/plugin_inventory.json"
+SIDES = ("dvtp", "dvtm")
+MANIFEST = ".claude-plugin/plugin.json"
+CHECKSUM = "skills/commit-checks/references/phase_tool.sha256"
+GENERATED = {MARKETPLACE} | {OUT / s / p for s in SIDES for p in (MANIFEST, CHECKSUM)}
+PHASE = "skills/process-phase/SKILL.md"
+POLICY = "skills/process-phase/agents/openai.yaml"
+CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
+REPOSITORY_ONLY = {"skills/adopt-devtools/SKILL.md", "skills/move-from-gsd/SKILL.md"}
+
+# From the reviewed 0.1.111 rows of file-inventory.csv. Paired additions
+# may extend the shared set. No local build can extend the exceptions.
+FROZEN_TRANSITIONS = "030eba1478d3dc3e3578d925c1b1b0bea2c64b38fb1fb7ae72fd525db229916a"
+INITIAL_SHARED_MODES = "ac37f1dc0b2d811ba21b9458e7414ec1e307a90f105066f32516f201186b69b4"
+BOOTSTRAP = "34a215028cf9b008d1c143000f123f1d19031f8d"
+FIRST_RELEASE = "166725738f8ccb14381760555aeb06475b8f4da9"
+HISTORICAL = "9d289256ecb8a70d2b7c803e5620b8b85a0b9c5e"
 
 
 def version() -> str:
@@ -186,6 +207,11 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
 def shipped(folder: Path):
     for path in sorted(folder.rglob("*")):
         relative = path.relative_to(folder)
+        # The synced roadmap skill links to the shared helper. The plugin
+        # ships its regular target via the explicit files mapping instead.
+        if (path == ROOT / "skills/phase/process-phase/scripts/review_tool.py"
+                and path.is_symlink() and path.resolve() == ROOT / "skills/milestone/process-phase/scripts/review_tool.py"):
+            continue
         invocation_metadata = (
             relative.as_posix() == "agents/openai.yaml"
             and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase"}
@@ -196,12 +222,23 @@ def shipped(folder: Path):
             yield path, relative
 
 
-def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, bytes]) -> dict[str, bytes]:
+def manifest(name: str, spec: dict, release: str) -> dict:
+    return {"name": name, "version": release, "description": spec["description"], "author": OWNER,
+            "repository": REPOSITORY, "license": LICENSE, "keywords": spec["keywords"]}
+
+
+def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, bytes],
+                 origins: dict[Path, Path], release: str) -> dict[str, bytes]:
     phase_tool = ROOT / "skills/phase/process-phase/scripts/phase_tool.py"
-    files = {"skills/commit-checks/references/phase_tool.sha256": hashlib.sha256(phase_tool.read_bytes()).hexdigest().encode()}
+    files = {CHECKSUM: hashlib.sha256(phase_tool.read_bytes()).hexdigest().encode()}
 
     def add(dest: str, source: Path, skill: bool = False) -> None:
-        data = toolchain_files.get(source, source.read_bytes())
+        if dest in files or dest == MANIFEST:
+            raise SystemExit(f"{name}/{dest}: duplicate destination")
+        if not literal_path(dest) or not source.is_file() or source.resolve() != source or not source.is_relative_to(ROOT):
+            raise SystemExit(f"{name}/{dest}: invalid destination or missing regular source")
+        origins[OUT / name / dest] = source
+        data = toolchain_files[source] if source in toolchain_files else source.read_bytes()
         if source.suffix == ".md" or source.name == "gates.json":
             text = rewrite(data.decode("utf-8"), name, str(source.relative_to(ROOT)), hits)
             if skill and source.name == "SKILL.md":
@@ -222,9 +259,7 @@ def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, 
     if spec["agents"]:
         for path in sorted((ROOT / spec["agents"]).glob("*.md")):
             add(f"agents/{path.name}", path)
-    manifest = {"name": name, "version": version(), "description": spec["description"], "author": OWNER,
-                "repository": REPOSITORY, "license": LICENSE, "keywords": spec["keywords"]}
-    files[".claude-plugin/plugin.json"] = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    files[MANIFEST] = (json.dumps(manifest(name, spec, release), indent=2) + "\n").encode("utf-8")
     return files
 
 
@@ -274,11 +309,326 @@ def toolchain_outputs() -> dict[Path, bytes]:
     return out
 
 
-def build() -> dict[Path, bytes]:
+def unique_fields(pairs: list[tuple]) -> dict:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate field")
+    return fields
+
+
+def json_object(data: bytes) -> dict:
+    value = json.loads(data, object_pairs_hook=unique_fields)
+    if not isinstance(value, dict):
+        raise ValueError("expected a JSON object")
+    return value
+
+
+def fingerprint(fields: dict) -> str:
+    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+
+
+def literal_path(path: str) -> bool:
+    return (isinstance(path, str) and bool(path) and not re.search(r"[\x00-\x1f\\:*?\[\]]", path)
+            and all(part not in {"", ".", ".."} for part in path.split("/")))
+
+
+class Inventory(NamedTuple):
+    shared: set[str]
+    executable: set[str]
+    transitional: dict[str, dict[str, str]]
+
+    def paths(self, side: str) -> set[str]:
+        return self.shared | self.transitional[side].keys() | {MANIFEST}
+
+    def mode(self, path: str) -> int:
+        return 0o755 if path in self.executable else 0o644
+
+    @property
+    def split(self) -> bool:
+        return any(self.transitional.values())
+
+
+def read_inventory(path: Path) -> Inventory:
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        raise ValueError("missing inventory") from None
+    return parse_inventory(data)
+
+
+def parse_inventory(data: bytes) -> Inventory:
+    obj = json_object(data)
+    if set(obj) != {"version", "shared", "executable", "transitional"}:
+        raise ValueError("unknown or missing required inventory field")
+    if type(obj["version"]) is not int or obj["version"] != 1:
+        raise ValueError("unsupported inventory version")
+    frozen = obj["transitional"]
+    if not isinstance(frozen, dict) or set(frozen) != set(SIDES):
+        raise ValueError("transitional requires dvtp and dvtm")
+    for group in ("shared", "executable"):
+        paths = obj[group]
+        if not isinstance(paths, list) or not all(literal_path(p) for p in paths):
+            raise ValueError(f"{group} requires literal relative string paths")
+        if len(set(paths)) != len(paths):
+            raise ValueError(f"duplicate path in {group}")
+    inv = Inventory(set(obj["shared"]), set(obj["executable"]), frozen)
+    for side, entries in frozen.items():
+        if not isinstance(entries, dict):
+            raise ValueError(f"transitional/{side} requires a path to digest map")
+        for path, digest in entries.items():
+            if not literal_path(path) or path in inv.shared or path == MANIFEST:
+                raise ValueError(f"{side}/{path}: invalid or duplicate path")
+            if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+                raise ValueError(f"{side}/{path}: invalid SHA256 digest")
+    if not inv.shared or MANIFEST in inv.shared or inv.executable - inv.shared:
+        raise ValueError("expected shared exports, including each executable, excluding the manifest")
+    overlap = frozen["dvtp"].keys() & frozen["dvtm"].keys()
+    if inv.split and overlap != {PHASE}:
+        raise ValueError(f"only {PHASE} must have two transitional origins")
+    return inv
+
+
+class Export(NamedTuple):
+    data: bytes
+    mode: int
+
+    @property
+    def git_mode(self) -> int:
+        # Git records the owner's execute bit. Keep the full mode for
+        # source-to-copy checks, including files made with a private umask.
+        return 0o755 if self.mode & 0o100 else 0o644
+
+
+Packages = dict[str, dict[str, Export]]
+
+
+def source_errors(origins: dict[Path, Path], inv: Inventory) -> list[str]:
+    """Check declared ownership against the files actually consumed by this render."""
+    errors = []
+    sources = {src.relative_to(ROOT).as_posix() for dest, src in origins.items()
+               if dest.name == "SKILL.md" or dest.parent.name == "agents"}
+    roots = {p.relative_to(ROOT).as_posix() for p in (ROOT / "skills").rglob("SKILL.md")}
+    agents = {f"agents/{p.name}" for p in (ROOT / "agents").iterdir() if p.is_file() or p.is_symlink()}
+    for path in (roots | agents) - sources - REPOSITORY_ONLY:
+        errors.append(f"{path}: unclassified source")
+    for dest, origin in origins.items():
+        side, path = dest.relative_to(OUT).as_posix().split("/", 1)
+        spec = PLUGINS[side]
+        if path == "bin/dvt-python":
+            expected = "skills/commit-checks/hooks/dvt-python"
+        elif path == "skills/process-phase/pytest/phase_selection.py":
+            expected = "skills/phase/pytest/phase_selection.py"
+        elif inv.split and path.startswith("skills/process-phase/"):
+            # The shared review resources are owned by the milestone skill,
+            # even in the roadmap package. Each legacy entry owns its own body.
+            workflow = "phase" if side == "dvtp" and path in inv.transitional[side] else "milestone"
+            expected = path.replace("skills/", f"skills/{workflow}/", 1)
+        elif path in spec["files"]:
+            expected = spec["files"][path]
+        elif path.startswith("skills/"):
+            _, skill, suffix = path.split("/", 2)
+            expected = f"{spec['skills'][skill]}/{suffix}"
+        else:
+            expected = path
+        if origin != ROOT / expected or expected in REPOSITORY_ONLY:
+            errors.append(f"{side}/{path}: unexpected source {origin.relative_to(ROOT)}")
+        if MODES.get(dest) != origin.stat().st_mode & 0o777:
+            errors.append(f"{side}/{path}: mode differs from source")
+    for path in inv.shared - {CHECKSUM}:
+        left, right = (origins.get(OUT / side / path) for side in SIDES)
+        if left is None or left != right:
+            errors.extend(f"{side}/{path}: missing or different shared source origins" for side in SIDES)
+    return errors
+
+
+def metadata_errors(packages: Packages, marketplace: bytes, release: str, *, rendered: bool) -> list[str]:
+    errors = []
+    if not SEMVER.fullmatch(release):
+        return ["devtools/PLUGIN_VERSION: invalid version"]
+    for side in SIDES:
+        try:
+            actual = json_object(packages[side][MANIFEST].data)
+            expected = manifest(side, PLUGINS[side], release)
+            # Description and keywords may evolve in a later release.
+            fields = actual.keys() | expected.keys() if rendered else {"name", "repository", "version"}
+            for field in fields:
+                if field not in expected or actual.get(field) != expected[field]:
+                    errors.append(f"{side}/{MANIFEST}: wrong {field}")
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{side}/{MANIFEST}: missing or invalid manifest ({exc})")
+    try:
+        market = json_object(marketplace)
+        entries = market.get("plugins")
+        if market.get("name") != MARKETPLACE_NAME or market.get("owner") != OWNER or not isinstance(entries, list):
+            raise ValueError("incorrect marketplace identity or plugins")
+        if len(entries) != len(SIDES) or not all(isinstance(item, dict) for item in entries):
+            raise ValueError("expected one entry per plugin")
+        for side in SIDES:
+            matches = [item for item in entries if item.get("name") == side]
+            if len(matches) != 1 or matches[0].get("source") != f"./plugins/{side}":
+                errors.append(f"{side}/marketplace.json: wrong name or source")
+            elif rendered:
+                spec = PLUGINS[side]
+                for field in ("description", "keywords"):
+                    if matches[0].get(field) != spec[field]:
+                        errors.append(f"{side}/marketplace.json: wrong {field}")
+    except (KeyError, ValueError) as exc:
+        errors.append(f"marketplace.json: {exc}")
+    return errors
+
+
+def skill_parts(data: bytes, side: str, path: str) -> tuple[dict, bytes, bytes]:
+    """Read the flat skill header and remove exactly the injected installation note."""
+    text = data.decode("utf-8")
+    head = FRONTMATTER.match(text)
+    banner = note(side)
+    if not head or not text.startswith(banner, head.end()) or text.count(banner) != 1:
+        raise ValueError("missing, duplicate or misplaced installation banner")
+    pairs = []
+    for line in head[0].splitlines()[1:-1]:
+        field, sep, value = line.partition(": ")
+        if not sep or not re.fullmatch("[a-z][a-z-]*", field) or not value.strip():
+            raise ValueError("invalid skill frontmatter")
+        pairs.append((field, value))
+    fields = unique_fields(pairs)
+    if fields.get("name") != Path(path).parent.name:
+        raise ValueError("skill name differs from its directory")
+    return fields, head[0].encode(), text[head.end() + len(banner):].encode()
+
+
+def implicit_invocation(data: bytes) -> bool:
+    """Read the closed YAML subset used by agents/openai.yaml. Reject extra fields."""
+    root, setting = data.decode("utf-8").splitlines()
+    key, sep, value = setting.partition(":")
+    if (root.rstrip() != "policy:" or not key.startswith(" ") or key.lstrip() != "allow_implicit_invocation"
+            or not sep or not value.startswith(" ") or value.strip() not in {"true", "false"}):
+        raise ValueError("expected one boolean policy.allow_implicit_invocation")
+    return value.strip() == "true"
+
+
+def union_controls(side: str, files: dict[str, Export]) -> list[str]:
+    """The old names keep different invocation policies, but neither confers tools."""
+    errors = []
+    for origin, name in CANONICAL.items():
+        path = f"skills/{name}/SKILL.md"
+        try:
+            fields, _, body = skill_parts(files[path].data, side, path)
+            if not body.strip():
+                raise ValueError("empty protocol body")
+            explicit = fields.get("disable-model-invocation", "false")
+            if explicit != ("true" if origin == "dvtp" else "false"):
+                raise ValueError("wrong invocation policy")
+            if origin == "dvtm" and "allowed-tools" in fields:
+                raise ValueError("unexpected tool grant")
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{side}/{path}: missing or invalid protocol ({exc})")
+    try:
+        fields, _, body = skill_parts(files[PHASE].data, side, PHASE)
+        allowed = {"name", "description", "argument-hint", "disable-model-invocation"}
+        if "description" not in fields or fields.keys() - allowed or fields.get("disable-model-invocation", "false") != (
+                "true" if side == "dvtp" else "false"):
+            raise ValueError("unexpected alias permissions")
+        targets = re.findall(rb"\b(dvt[pm]):(process-(?:roadmap|milestone)-phase)\b", body)
+        if set(targets) != {(side.encode(), name.encode()) for name in CANONICAL.values()}:
+            raise ValueError("expected both qualified continuations in the installed namespace")
+    except (KeyError, ValueError) as exc:
+        errors.append(f"{side}/{PHASE}: missing or invalid alias ({exc})")
+
+    # These files have a closed two-level YAML schema. No other keys or grants.
+    for entry, implicit in (("process-phase", side == "dvtm"), (CANONICAL["dvtp"], False),
+                            (CANONICAL["dvtm"], True), ("route-roadmap-phase", True)):
+        path = f"skills/{entry}/agents/openai.yaml"
+        if entry == CANONICAL["dvtm"] and path not in files:
+            continue  # The milestone default allows discovery without an override.
+        try:
+            if implicit_invocation(files[path].data) != implicit:
+                raise ValueError(f"expected allow_implicit_invocation to be {implicit}")
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{side}/{path}: missing or invalid invocation policy ({exc})")
+    return errors
+
+
+def peer_payload(data: bytes) -> bytes:
+    """Only the five qualified helper references may change namespace in the union."""
+    return re.sub(rb"`dvtp:(phase-(?:researcher|implementer|test-writer|verifier|code-reviewer))`",
+                  rb"`dvtm:\1`", data)
+
+
+def package_errors(packages: Packages, inv: Inventory) -> list[str]:
+    errors = []
+    for side, files in packages.items():
+        required = inv.paths(side)
+        for path in required - files.keys():
+            errors.append(f"{side}/{path}: missing export")
+        for path in files.keys() - required:
+            errors.append(f"{side}/{path}: unregistered export")
+        for path, export in files.items():
+            if export.git_mode != inv.mode(path):
+                errors.append(f"{side}/{path}: wrong mode, expected {inv.mode(path):o}")
+            digest = inv.transitional[side].get(path)
+            if digest and hashlib.sha256(export.data).hexdigest() != digest:
+                errors.append(f"{side}/{path}: changed transitional SHA256 digest")
+        if not inv.split:
+            errors.extend(union_controls(side, files))
+
+    for path in inv.shared & packages["dvtp"].keys() & packages["dvtm"].keys():
+        if not inv.split and path in {PHASE, POLICY}:
+            continue  # Validated by union_controls.
+        payloads = []
+        for side in SIDES:
+            data = packages[side][path].data
+            if Path(path).match("skills/*/SKILL.md"):
+                try:
+                    _, header, body = skill_parts(data, side, path)
+                    data = header + body
+                except ValueError as exc:
+                    errors.append(f"{side}/{path}: {exc}")
+            payloads.append(data)
+        left, right = payloads
+        if not inv.split and path.endswith(".md"):
+            left = peer_payload(left)
+        if left != right:
+            errors.extend(f"{side}/{path}: shared payload differs" for side in SIDES)
+    return errors
+
+
+def parity_errors(wanted: dict[Path, bytes], *, inventory: Path, origins: dict[Path, Path],
+                  release: str) -> list[str]:
+    try:
+        if inventory.is_symlink():
+            raise ValueError("inventory must be a regular file")
+        inv = read_inventory(inventory)
+    except (OSError, ValueError) as exc:
+        return [f"{INVENTORY}: {exc}"]
+    packages: Packages = {side: {} for side in SIDES}
+    for dest, data in wanted.items():
+        if dest.is_relative_to(OUT):
+            side, path = dest.relative_to(OUT).as_posix().split("/", 1)
+            packages[side][path] = Export(data, MODES.get(dest, 0))
+    errors = source_errors(origins, inv) + package_errors(packages, inv)
+    if inv.split and fingerprint(inv.transitional) != FROZEN_TRANSITIONS:
+        errors.append(f"{INVENTORY}: unapproved change to frozen transitional paths or digests")
+    errors.extend(metadata_errors(packages, wanted[MARKETPLACE], release, rendered=True))
+    return sorted(errors)
+
+
+def build(*, release: str | None = None) -> dict[Path, bytes]:
+    try:
+        return render(version() if release is None else release)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"plugin build: {exc}") from exc
+
+
+def render(release: str) -> dict[Path, bytes]:
+    if set(PLUGINS) != set(SIDES):
+        raise SystemExit("expected exactly the dvtp and dvtm plugins")
+    MODES.clear()
+    MODES.update(dict.fromkeys(GENERATED, 0o644))
+    origins: dict[Path, Path] = {}
     hits: dict[str, int] = {}
     out = toolchain_outputs()
     for name, spec in PLUGINS.items():
-        for dest, data in build_plugin(name, spec, hits, out).items():
+        for dest, data in build_plugin(name, spec, hits, out, origins, release).items():
             out[OUT / name / dest] = data
     every = REWRITES + [rule for spec in PLUGINS.values() for rule in spec["rewrites"]]
     unused = [pattern for pattern, _ in every if not hits.get(pattern)]
@@ -292,28 +642,199 @@ def build() -> dict[Path, bytes]:
                      "category": "development", "keywords": spec["keywords"]} for name, spec in PLUGINS.items()],
     }
     out[MARKETPLACE] = (json.dumps(marketplace, indent=2) + "\n").encode("utf-8")
+    errors = parity_errors(out, inventory=ROOT / INVENTORY, origins=origins, release=release)
+    if errors:
+        raise SystemExit("\n".join(errors))
     return out
+
+
+def wrong_mode(path: Path) -> bool:
+    if path not in MODES:
+        return False
+    mode = path.stat().st_mode & 0o777
+    if path in GENERATED:
+        return bool(mode & 0o111)  # Generated files have no source's read/write permissions to copy.
+    return mode != MODES[path]
 
 
 def stale(wanted: dict[Path, bytes]) -> list[str]:
     present = {p for p in OUT.rglob("*") if p.is_file() and not SKIP & set(p.parts)} if OUT.is_dir() else set()
     names = [p for p in wanted if p.is_symlink() or not p.is_file() or p.read_bytes() != wanted[p]
-             or (p in MODES and p.stat().st_mode & 0o777 != MODES[p])]
+             or wrong_mode(p)]
     return sorted(str(p.relative_to(ROOT)) for p in names + sorted(present - set(wanted)))
+
+
+def git_bytes(root: Path, *args: str, data: bytes = b"") -> bytes:
+    proc = subprocess.run(["git", "--no-replace-objects", *args], cwd=root, input=data, capture_output=True)
+    if proc.returncode:
+        raise ValueError(f"git {args[0]}: {proc.stderr.decode(errors='replace').strip()}")
+    return proc.stdout
+
+
+def git_packages(root: Path, revision: str) -> tuple[Packages, bytes | None]:
+    """Read regular Git blobs without checkout filters, archive exclusions or Python imports."""
+    tree = git_bytes(root, "ls-tree", "-rz", revision, "--", "plugins", INVENTORY)
+    entries = []
+    for item in tree.rstrip(b"\0").split(b"\0"):
+        meta, _, name = item.partition(b"\t")
+        mode, kind, oid = meta.split()
+        if kind != b"blob" or mode not in {b"100644", b"100755"}:
+            raise ValueError(f"{name!r}: expected a tracked regular file")
+        entries.append((name.decode(), int(mode, 8) & 0o777, oid))
+    batch = b"".join(oid + b"\n" for _, _, oid in entries)
+    blobs = io.BytesIO(git_bytes(root, "cat-file", "--batch", data=batch))
+    packages: Packages = {side: {} for side in SIDES}
+    inventory = None
+    for name, mode, oid in entries:
+        actual, kind, size = blobs.readline().split()
+        data = blobs.read(int(size))
+        if actual != oid or kind != b"blob" or blobs.read(1) != b"\n":
+            raise ValueError(f"{name}: missing base blob")
+        if name == INVENTORY:
+            inventory = data
+        else:
+            _, side, path = name.split("/", 2)
+            if side not in packages:
+                raise ValueError(f"{name}: unregistered base plugin")
+            packages[side][path] = Export(data, mode)
+    return packages, inventory
+
+
+def bootstrap_inventory(packages: Packages) -> Inventory:
+    left, right = packages.values()
+    shared = (left.keys() & right.keys()) - {PHASE, MANIFEST}
+    executable = {p for p, export in left.items() if export.git_mode == 0o755}
+    frozen = {side: {p: hashlib.sha256(export.data).hexdigest() for p, export in files.items()
+                     if p not in shared and p != MANIFEST} for side, files in packages.items()}
+    return Inventory(shared, executable, frozen)
+
+
+def verify_bootstrap(inv: Inventory) -> None:
+    modes = {path: inv.mode(path) for path in inv.shared}
+    if fingerprint(modes) != INITIAL_SHARED_MODES or fingerprint(inv.transitional) != FROZEN_TRANSITIONS:
+        raise ValueError(f"{INVENTORY}: unrecognized bootstrap minimum")
+
+
+def disk_packages(candidate: Path) -> Packages:
+    packages: Packages = {side: {} for side in SIDES}
+    folder = candidate / "plugins"
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError("missing or linked plugins directory")
+    for file in folder.rglob("*"):
+        relative = file.relative_to(folder)
+        if file.is_symlink():
+            raise ValueError(f"{relative}: linked export")
+        if file.is_dir() or SKIP.intersection(relative.parts):
+            continue
+        side = relative.parts[0]
+        if side not in packages or len(relative.parts) < 2 or not file.is_file():
+            raise ValueError(f"{relative}: unexpected export")
+        packages[side][relative.relative_to(side).as_posix()] = Export(file.read_bytes(), file.stat().st_mode)
+    return packages
+
+
+def minimum_errors(before: Packages, after: Packages) -> list[str]:
+    errors = []
+    for side, files in before.items():
+        for path, original in files.items():
+            current = after[side].get(path)
+            if current is None:
+                errors.append(f"{side}/{path}: missing base export")
+            elif current.git_mode != original.git_mode:
+                errors.append(f"{side}/{path}: changed base mode")
+    return errors
+
+
+def transition_errors(before: Packages, parent: Inventory, after: Packages, proposed: Inventory) -> list[str]:
+    """Allow exactly one complete migration. Once shared, ordinary paired edits resume."""
+    errors = []
+    if proposed.split:
+        for side in SIDES:
+            old, new = parent.transitional[side], proposed.transitional[side]
+            for path in old.keys() | new.keys():
+                if old.get(path) != new.get(path):
+                    errors.append(f"{side}/{path}: changed transitional inventory or digest")
+    elif parent.split:
+        for side, name in CANONICAL.items():
+            for path in parent.transitional[side]:
+                target, expected = path, before[side][path].data
+                if path == PHASE:
+                    # Paired payload and invocation controls are checked separately.
+                    target = f"skills/{name}/SKILL.md"
+                    expected = expected.replace(b"name: process-phase\n", f"name: {name}\n".encode(), 1)
+                if target not in after[side] or after[side][target].data != expected:
+                    errors.append(f"{side}/{target}: missing or changed original payload from {path}")
+    return errors
+
+
+def parity_base_errors(*, base: str, candidate: Path) -> list[str]:
+    """Compare the candidate as data only. Never render it or import its builder."""
+    try:
+        candidate = candidate.resolve()
+        revision = git_bytes(candidate, "rev-parse", "--verify", "--end-of-options",
+                             f"{base}^{{commit}}").decode().strip()
+        before, data = git_packages(candidate, revision)
+        after = disk_packages(candidate)
+        errors = minimum_errors(before, after)
+        if revision == HISTORICAL:
+            # Retain the older tag's paths and modes. Its payloads predate the freeze.
+            revision = BOOTSTRAP
+            before, data = git_packages(candidate, revision)
+            errors.extend(minimum_errors(before, after))
+        if data is None:
+            if revision not in {BOOTSTRAP, FIRST_RELEASE}:
+                raise ValueError(f"missing base {INVENTORY}")
+            parent = bootstrap_inventory(before)
+            verify_bootstrap(parent)
+        else:
+            parent = parse_inventory(data)
+        invalid = package_errors(before, parent)
+        if invalid:
+            return [f"invalid base: {error}" for error in sorted(invalid)]
+        inventory = candidate / INVENTORY
+        if inventory.resolve() != inventory:
+            raise ValueError(f"{INVENTORY}: linked inventory")
+        proposed = read_inventory(inventory)
+        market = candidate / MARKETPLACE.relative_to(ROOT)
+        version_file = candidate / VERSION_FILE.relative_to(ROOT)
+        if market.resolve() != market or version_file.resolve() != version_file:
+            raise ValueError("linked marketplace or version file")
+        errors.extend(metadata_errors(after, market.read_bytes(), version_file.read_text().strip(), rendered=False))
+        errors.extend(package_errors(after, proposed))
+        errors.extend(transition_errors(before, parent, after, proposed))
+        return sorted(errors)
+    except (OSError, ValueError) as exc:
+        return [f"parity base {base!r} ({INVENTORY}): {exc}"]
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="report files a build would change; write nothing")
+    parser.add_argument("--parity-base", metavar="REV", nargs="?", const="",
+                        help="check installed exports against a trusted Git tree")
     args = parser.parse_args(argv)
+    if args.parity_base is not None:
+        if not args.check or not args.parity_base:
+            raise SystemExit("expected --check --parity-base REV")
+        errors = parity_base_errors(base=args.parity_base, candidate=Path.cwd())
+        if errors:
+            raise SystemExit("\n".join(errors))
+        return 0
     wanted = build()
-    changed = stale(wanted)
     if args.check:
+        changed = stale(wanted)
         for path in changed:
             print(f"stale: {path}")
         if changed:
             print("run: python3 devtools/build_plugins.py", file=sys.stderr)
         return 1 if changed else 0
+    write(wanted)
+    return 0
+
+
+def write(wanted: dict[Path, bytes]) -> None:
+    """Write exactly the render checked by preflight."""
+    changed = stale(wanted)
     for path in sorted(p for p in (OUT.rglob("*") if OUT.is_dir() else []) if p.is_file()):
         if path not in wanted:
             path.unlink()
@@ -323,13 +844,12 @@ def main(argv=None) -> int:
             path.unlink()
         if not path.is_file() or path.read_bytes() != data:
             path.write_bytes(data)
-        if path in MODES and path.stat().st_mode & 0o777 != MODES[path]:
+        if wrong_mode(path):
             path.chmod(MODES[path])
     for path in sorted((p for p in OUT.rglob("*") if p.is_dir()), reverse=True):
         if not any(path.iterdir()):
             path.rmdir()
     print(f"{len(changed)} file(s) written or removed" if changed else "plugins are up to date")
-    return 0
 
 
 if __name__ == "__main__":
