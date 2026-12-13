@@ -78,8 +78,8 @@ def test_each_skill_is_named_after_its_folder(plugin):
     skills = sorted((ROOT / "plugins" / plugin / "skills").glob("*/SKILL.md"))
     assert skills
     for path in skills:
-        name = re.search(r"^name: (\S+)$", path.read_text(), re.M).group(1)
-        assert name == path.parent.name
+        fields, _, _ = build_plugins.skill_parts(path.read_bytes(), plugin, str(path))
+        assert fields["name"] == path.parent.name
         assert f"Installed from the `{plugin}` plugin" in path.read_text()
         # Codex installs the same plugin but leaves ${CLAUDE_PLUGIN_ROOT} empty: the note says what it is.
         assert "two levels above this file" in path.read_text() and "Codex leaves it empty" in path.read_text()
@@ -753,3 +753,169 @@ def test_parity_merge_base(tmp_path, case, side):
     assert "candidate Python executed" not in done.stderr and "Traceback" not in done.stderr
     if reason:
         assert reason in done.stderr, done.stderr
+
+
+def migration_history(tmp_path, case="successor"):
+    """The first PR can include both the migration and later paired edits."""
+    root, base = parity_history(tmp_path)
+    migrate_packages(root)
+    protocol = f"skills/{CANONICAL['dvtm']}/SKILL.md"
+    market = root / ".claude-plugin/marketplace.json"
+    original = market.read_bytes()
+    if case == "fake":
+        for side in SIDES:
+            path = root / "plugins" / side / protocol
+            path.write_text(path.read_text() + "\nAlready changed.\n")
+    if case == "bad-market":
+        market.write_text("{}")
+    if case == "lost-addition":
+        inventory = json.loads((root / INVENTORY).read_text())
+        inventory["shared"].append(EXTRA)
+        (root / INVENTORY).write_text(json.dumps(inventory))
+        for side in SIDES:
+            (root / "plugins" / side / EXTRA).write_text("New at migration.\n")
+    # Neither the intermediate checker nor the final one is a trusted runner.
+    (root / BUILDER).write_text("raise SystemExit('archived checker executed')\n")
+    commit(root, "Migrate both protocols")
+    migration = git(root, "rev-parse", "HEAD")
+    market.write_bytes(original)
+    if case in {"lost-addition", "deletion"}:
+        lost = EXTRA if case == "lost-addition" else READER
+        inventory = json.loads((root / INVENTORY).read_text())
+        inventory["shared"].remove(lost)
+        (root / INVENTORY).write_text(json.dumps(inventory))
+        for side in SIDES:
+            (root / "plugins" / side / lost).unlink()
+    for side in SIDES:
+        for name in (protocol, "skills/phase-tests/SKILL.md"):
+            path = root / "plugins" / side / name
+            path.write_text(path.read_text() + "\nPaired edit.\n")
+    shutil.copy2(ROOT / BUILDER, root / BUILDER)
+    commit(root, "Edit paired payloads")
+    if case == "squash":
+        # The object still exists but is no longer an ancestor.
+        squashed = git(root, "-c", "user.name=t", "-c", "user.email=t@example.com",
+                       "commit-tree", "HEAD^{tree}", "-p", base, "-m", "Squash")
+        git(root, "switch", "-q", "--detach", squashed)
+    return root, base, migration
+
+
+@pytest.mark.parametrize("case, reason", [
+    ("successor", None), ("squash", "process-milestone-phase"), ("fake", "process-milestone-phase"),
+    ("bad-market", "marketplace.json"), ("deletion", READER), ("lost-addition", EXTRA),
+])
+def test_parity_migration_history(tmp_path, case, reason):
+    root, base, migration = migration_history(tmp_path, case)
+    if not reason:
+        control = run(root, ROOT / BUILDER, "--check", "--parity-base", migration)
+        assert control.returncode == 0, control.stderr
+    for split in (base, RELEASE):
+        done = run(root, ROOT / BUILDER, "--check", "--parity-base", split)
+        assert done.returncode == int(bool(reason)), done.stderr
+        assert "archived checker executed" not in done.stderr
+        if reason:
+            assert reason in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("target, changes", [
+    ("manifest", {"hooks": {}, "mcpServers": {}, "skills": "./bin"}),
+    ("entry", {"hooks": {}, "commands": [], "strict": False}),
+    ("market", {"hooks": {}}), ("entry", {"keywords": [{}]}),
+    ("manifest", {"description": {"hooks": {}}}),
+    ("descriptive", {"description": "Updated prose.", "keywords": ["updated"]}),
+])
+def test_parity_metadata_schema(tmp_path, target, changes):
+    root, base = parity_history(tmp_path)
+    manifest = root / "plugins/dvtp" / MANIFEST
+    market = root / ".claude-plugin/marketplace.json"
+    if target in {"manifest", "descriptive"}:
+        manifest.write_text(json.dumps({**json.loads(manifest.read_text()), **changes}))
+    if target != "manifest":
+        value = json.loads(market.read_text())
+        (value if target == "market" else value["plugins"][0]).update(changes)
+        market.write_text(json.dumps(value))
+    done = run(root, ROOT / BUILDER, "--check", "--parity-base", base)
+    assert done.returncode == int(target != "descriptive"), done.stderr
+    if target != "descriptive":
+        assert (MANIFEST if target == "manifest" else "marketplace.json") in done.stderr
+
+
+@pytest.mark.parametrize("relative", ["skills/__pycache__/SKILL.md", "skills/.DS_Store"])
+def test_parity_tracked_cache(tmp_path, relative):
+    root, base = parity_history(tmp_path)
+    extra = root / "plugins/dvtp" / relative
+    extra.parent.mkdir(exist_ok=True)
+    extra.write_text("Local cache.\n")
+    checks = [("--check",), ("--check", "--parity-base", base)]
+    for args in checks + [()]:
+        assert run(root, BUILDER, *args).returncode == 0
+    assert extra.read_text() == "Local cache.\n"
+    git(root, "add", "-f", "--", str(extra.relative_to(root)))
+    commit(root, "Track a hidden export")
+    results = [run(root, BUILDER, *args) for args in checks + [()]]
+    assert [r.returncode for r in results] == [1, 1, 1]
+    assert all(relative in r.stdout + r.stderr for r in results)
+    assert extra.read_text() == "Local cache.\n"
+
+
+@pytest.mark.parametrize("header", [
+    'name: "coders"  # name\ndescription: >-\n  First line\n  second line',
+    "name:   'coders'\n# note\ndescription: |\n  A quoted # example\n  More text",
+    "name:  coders  \nallowed-tools:  # tools\n  - Read\n  - 'Grep'\n",
+])
+def test_parity_skill_header(header):
+    path = "skills/coders/SKILL.md"
+    data = f"---\n{header}\n---\n{build_plugins.note('dvtp')}Body".encode()
+    fields, raw, body = build_plugins.skill_parts(data, "dvtp", path)
+    assert fields["name"] == "coders" and body == b"Body"
+    assert raw == f"---\n{header}\n---\n".encode()
+
+
+@pytest.mark.parametrize("policy, expected", [
+    ("# explicit\npolicy:  # note\n    allow_implicit_invocation: false # stay explicit\n", False),
+    ("policy: {allow_implicit_invocation: true} # default\n", True),
+    ("policy:\n  allow_implicit_invocation: 'false'", None),
+    ("policy:\n  allow_implicit_invocation: true\n  allow_implicit_invocation: false", None),
+    ("policy: {allow_implicit_invocation: false, grants: [Bash]}", None),
+    ("interface:\n  display_name: example\npolicy:\n  allow_implicit_invocation: false", None),
+])
+def test_parity_closed_policy(policy, expected):
+    if expected is None:
+        with pytest.raises(ValueError, match="allow_implicit_invocation"):
+            build_plugins.implicit_invocation(policy.encode())
+    else:
+        assert build_plugins.implicit_invocation(policy.encode()) is expected
+
+
+@pytest.fixture(scope="module")
+def union_files(tmp_path_factory):
+    root, _ = parity_history(tmp_path_factory.mktemp("permissions"))
+    migrate_packages(root)
+    files = build_plugins.disk_packages(root)["dvtp"]
+    assert not build_plugins.union_controls("dvtp", files)
+    return files
+
+
+@pytest.mark.parametrize("fault", ["suffix", "prefix", "quoted-boolean", "duplicate", "list-grant",
+                                    "roadmap-grant", "milestone-grant", "nested", "dedented"])
+def test_parity_union_permissions(union_files, fault):
+    files = union_files.copy()
+    path = PHASE
+    if fault in {"roadmap-grant", "milestone-grant"}:
+        path = f"skills/process-{fault.split('-')[0]}-phase/SKILL.md"
+    data = files[path].data.decode()
+    token = "dvtp:process-roadmap-phase"
+    if fault in {"suffix", "prefix"}:
+        data = data.replace(token, token + "-v2" if fault == "suffix" else "other-" + token)
+    elif fault == "roadmap-grant":
+        data = data.replace("allowed-tools: ", "allowed-tools: Bash ")
+    elif fault == "quoted-boolean":
+        data = data.replace(": true\n", ": 'true'\n")
+    elif fault == "dedented":
+        data = data.replace("description: Legacy phase entry.", "description: >\n    Legacy\n  allowed-tools: Bash")
+    else:
+        grant = {"duplicate": "name: process-phase", "list-grant": "allowed-tools:\n  - Bash",
+                 "milestone-grant": "allowed-tools: Bash", "nested": "  allowed-tools: Bash"}[fault]
+        data = data.replace("\n---\n", f"\n{grant}\n---\n", 1)
+    files[path] = files[path]._replace(data=data.encode())
+    assert any(path in error for error in build_plugins.union_controls("dvtp", files))

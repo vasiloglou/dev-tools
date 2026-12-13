@@ -64,6 +64,8 @@ REPOSITORY_ONLY = {"skills/adopt-devtools/SKILL.md", "skills/move-from-gsd/SKILL
 # may extend the shared set. No local build can extend the exceptions.
 FROZEN_TRANSITIONS = "030eba1478d3dc3e3578d925c1b1b0bea2c64b38fb1fb7ae72fd525db229916a"
 INITIAL_SHARED_MODES = "ac37f1dc0b2d811ba21b9458e7414ec1e307a90f105066f32516f201186b69b4"
+# The original roadmap allowed-tools scalar, excluding its key and newline.
+ROADMAP_TOOLS = "84760aa22d65f163f069d30eebba6db36b7203ad975e3617bf868c153a1ca75c"
 BOOTSTRAP = "34a215028cf9b008d1c143000f123f1d19031f8d"
 FIRST_RELEASE = "166725738f8ccb14381760555aeb06475b8f4da9"
 HISTORICAL = "9d289256ecb8a70d2b7c803e5620b8b85a0b9c5e"
@@ -441,6 +443,18 @@ def source_errors(origins: dict[Path, Path], inv: Inventory) -> list[str]:
     return errors
 
 
+def check_description(entry: dict, spec: dict, rendered: bool) -> None:
+    """A later release can change descriptive text, but cannot introduce new fields."""
+    if not isinstance(entry.get("description"), str):
+        raise ValueError("wrong description")
+    if not isinstance(entry.get("keywords"), list) or not all(isinstance(k, str) for k in entry["keywords"]):
+        raise ValueError("wrong keywords")
+    if rendered:
+        for field in ("description", "keywords"):
+            if entry[field] != spec[field]:
+                raise ValueError(f"wrong {field}")
+
+
 def metadata_errors(packages: Packages, marketplace: bytes, release: str, *, rendered: bool) -> list[str]:
     errors = []
     if not SEMVER.fullmatch(release):
@@ -449,15 +463,16 @@ def metadata_errors(packages: Packages, marketplace: bytes, release: str, *, ren
         try:
             actual = json_object(packages[side][MANIFEST].data)
             expected = manifest(side, PLUGINS[side], release)
-            # Description and keywords may evolve in a later release.
-            fields = actual.keys() | expected.keys() if rendered else {"name", "repository", "version"}
-            for field in fields:
+            check_description(actual, expected, rendered)
+            for field in (actual.keys() | expected.keys()) - {"description", "keywords"}:
                 if field not in expected or actual.get(field) != expected[field]:
                     errors.append(f"{side}/{MANIFEST}: wrong {field}")
         except (KeyError, ValueError) as exc:
             errors.append(f"{side}/{MANIFEST}: missing or invalid manifest ({exc})")
     try:
         market = json_object(marketplace)
+        if set(market) != {"name", "owner", "description", "plugins"} or not isinstance(market["description"], str):
+            raise ValueError("unexpected or missing marketplace fields")
         entries = market.get("plugins")
         if market.get("name") != MARKETPLACE_NAME or market.get("owner") != OWNER or not isinstance(entries, list):
             raise ValueError("incorrect marketplace identity or plugins")
@@ -467,30 +482,85 @@ def metadata_errors(packages: Packages, marketplace: bytes, release: str, *, ren
             matches = [item for item in entries if item.get("name") == side]
             if len(matches) != 1 or matches[0].get("source") != f"./plugins/{side}":
                 errors.append(f"{side}/marketplace.json: wrong name or source")
-            elif rendered:
-                spec = PLUGINS[side]
-                for field in ("description", "keywords"):
-                    if matches[0].get(field) != spec[field]:
-                        errors.append(f"{side}/marketplace.json: wrong {field}")
+                continue
+            entry = matches[0]
+            if (set(entry) != {"name", "source", "description", "category", "keywords"}
+                    or not isinstance(entry["category"], str)):
+                errors.append(f"{side}/marketplace.json: unexpected or missing entry fields")
+            try:
+                check_description(entry, PLUGINS[side], rendered)
+            except ValueError as exc:
+                errors.append(f"{side}/marketplace.json: {exc}")
     except (KeyError, ValueError) as exc:
         errors.append(f"marketplace.json: {exc}")
     return errors
 
 
+def header_scalar(value: str) -> str:
+    """One nonempty scalar. Only a space outside quotes starts a trailing comment."""
+    if value.startswith(("'", '"')):
+        match = re.fullmatch(r"""('(?:[^']|'')+'|"(?:[^"\\]|\\.)+")(?: +#.*)?""", value)
+        if not match:
+            raise ValueError("invalid quoted frontmatter scalar")
+        return json.loads(match[1]) if value.startswith('"') else match[1][1:-1].replace("''", "'")
+    value = re.sub(r" +#.*", "", value)
+    if (not value or value[0] in "#&*!|>{[%,@`]}" or ": " in value or value.endswith(":")
+            or value.startswith(("- ", "? "))):
+        raise ValueError("expected a simple frontmatter scalar")
+    return value
+
+
+def skill_fields(lines: list[str]) -> dict:
+    """Read the documented skill header subset without interpreting nested mappings."""
+    groups = []
+    for line in lines:
+        if "\t" in line:
+            raise ValueError("use spaces in skill frontmatter")
+        if not line.strip() or line.lstrip(" ").startswith("#"):
+            continue
+        if groups and line.startswith((" ", "- ")):
+            groups[-1].append(line.rstrip(" "))
+        else:
+            groups.append([line.rstrip(" ")])
+
+    pairs = []
+    for line, *block in groups:
+        match = re.fullmatch(r"([a-z][a-z-]*) *:(?: +(.*))?", line)
+        if not match:
+            raise ValueError("expected a top-level skill frontmatter field")
+        field, raw = match[1], match[2] or ""
+        value = re.sub(r"(?:^| +)#.*", "", raw)
+        if field == "description" and re.fullmatch(r"[>|][+-]?", value):
+            indent = re.match(" *", block[0])[0] if block else ""
+            if not indent or not all(row.startswith(indent) for row in block):
+                raise ValueError("expected an indented description")
+            value = "\n".join(block)
+        elif field == "allowed-tools" and not value:
+            if not block:
+                raise ValueError("expected an allowed-tools list")
+            prefix = re.match(" *", block[0])[0] + "- "
+            if not all(row.startswith(prefix) for row in block):
+                raise ValueError("expected equally indented allowed-tools items")
+            value = [header_scalar(row[len(prefix):].lstrip(" ")) for row in block]
+        elif block:
+            raise ValueError(f"unsupported block for {field}")
+        elif field == "disable-model-invocation":
+            if value not in {"true", "false"}:
+                raise ValueError("expected a boolean disable-model-invocation")
+        else:
+            value = header_scalar(raw)
+        pairs.append((field, value))
+    return unique_fields(pairs)
+
+
 def skill_parts(data: bytes, side: str, path: str) -> tuple[dict, bytes, bytes]:
-    """Read the flat skill header and remove exactly the injected installation note."""
+    """Read the skill header and remove exactly the injected installation note."""
     text = data.decode("utf-8")
     head = FRONTMATTER.match(text)
     banner = note(side)
     if not head or not text.startswith(banner, head.end()) or text.count(banner) != 1:
         raise ValueError("missing, duplicate or misplaced installation banner")
-    pairs = []
-    for line in head[0].splitlines()[1:-1]:
-        field, sep, value = line.partition(": ")
-        if not sep or not re.fullmatch("[a-z][a-z-]*", field) or not value.strip():
-            raise ValueError("invalid skill frontmatter")
-        pairs.append((field, value))
-    fields = unique_fields(pairs)
+    fields = skill_fields(head[0].splitlines()[1:-1])
     if fields.get("name") != Path(path).parent.name:
         raise ValueError("skill name differs from its directory")
     return fields, head[0].encode(), text[head.end() + len(banner):].encode()
@@ -498,17 +568,20 @@ def skill_parts(data: bytes, side: str, path: str) -> tuple[dict, bytes, bytes]:
 
 def implicit_invocation(data: bytes) -> bool:
     """Read the closed YAML subset used by agents/openai.yaml. Reject extra fields."""
-    root, setting = data.decode("utf-8").splitlines()
-    key, sep, value = setting.partition(":")
-    if (root.rstrip() != "policy:" or not key.startswith(" ") or key.lstrip() != "allow_implicit_invocation"
-            or not sep or not value.startswith(" ") or value.strip() not in {"true", "false"}):
+    lines = [re.sub(r"(?:^| +)#.*", "", line).rstrip(" ") for line in data.decode().splitlines()]
+    policy = "\n".join(line for line in lines if line)
+    setting = r"allow_implicit_invocation *: +(true|false)"
+    match = (re.fullmatch(r"policy *:\n +" + setting, policy)
+             or re.fullmatch(r"policy *: +\{ *" + setting + r" *\}", policy))
+    if not match:
         raise ValueError("expected one boolean policy.allow_implicit_invocation")
-    return value.strip() == "true"
+    return match[1] == "true"
 
 
 def union_controls(side: str, files: dict[str, Export]) -> list[str]:
-    """The old names keep different invocation policies, but neither confers tools."""
+    """Only the canonical roadmap entry may retain its original tool allowlist."""
     errors = []
+    allowed = {"name", "description", "argument-hint", "disable-model-invocation"}
     for origin, name in CANONICAL.items():
         path = f"skills/{name}/SKILL.md"
         try:
@@ -518,18 +591,22 @@ def union_controls(side: str, files: dict[str, Export]) -> list[str]:
             explicit = fields.get("disable-model-invocation", "false")
             if explicit != ("true" if origin == "dvtp" else "false"):
                 raise ValueError("wrong invocation policy")
-            if origin == "dvtm" and "allowed-tools" in fields:
-                raise ValueError("unexpected tool grant")
+            extra = fields.keys() - allowed
+            if extra:
+                tools = fields.get("allowed-tools")
+                if (origin != "dvtp" or extra != {"allowed-tools"} or not isinstance(tools, str)
+                        or hashlib.sha256(tools.encode()).hexdigest() != ROADMAP_TOOLS):
+                    raise ValueError("unexpected protocol field or tool grant")
         except (KeyError, ValueError) as exc:
             errors.append(f"{side}/{path}: missing or invalid protocol ({exc})")
     try:
         fields, _, body = skill_parts(files[PHASE].data, side, PHASE)
-        allowed = {"name", "description", "argument-hint", "disable-model-invocation"}
         if "description" not in fields or fields.keys() - allowed or fields.get("disable-model-invocation", "false") != (
                 "true" if side == "dvtp" else "false"):
             raise ValueError("unexpected alias permissions")
-        targets = re.findall(rb"\b(dvt[pm]):(process-(?:roadmap|milestone)-phase)\b", body)
-        if set(targets) != {(side.encode(), name.encode()) for name in CANONICAL.values()}:
+        targets = re.findall(r"(?<![\w.:-])(dvt[pm]):(process-(?:roadmap|milestone)-phase)(?![\w-]|[.:]\w)",
+                             body.decode())
+        if set(targets) != {(side, name) for name in CANONICAL.values()}:
             raise ValueError("expected both qualified continuations in the installed namespace")
     except (KeyError, ValueError) as exc:
         errors.append(f"{side}/{PHASE}: missing or invalid alias ({exc})")
@@ -622,6 +699,7 @@ def build(*, release: str | None = None) -> dict[Path, bytes]:
 def render(release: str) -> dict[Path, bytes]:
     if set(PLUGINS) != set(SIDES):
         raise SystemExit("expected exactly the dvtp and dvtm plugins")
+    reject_tracked_caches(ROOT)
     MODES.clear()
     MODES.update(dict.fromkeys(GENERATED, 0o644))
     origins: dict[Path, Path] = {}
@@ -671,9 +749,19 @@ def git_bytes(root: Path, *args: str, data: bytes = b"") -> bytes:
     return proc.stdout
 
 
+def reject_tracked_caches(root: Path) -> None:
+    """Only untracked cache files may be omitted from the installed tree."""
+    if (root / ".git").exists():  # An exported source archive has no index.
+        for path in git_bytes(root, "ls-files", "-z", "--", "plugins").decode().split("\0"):
+            if SKIP.intersection(path.split("/")):
+                raise ValueError(f"{path}: tracked cache path is an unregistered export")
+
+
 def git_packages(root: Path, revision: str) -> tuple[Packages, bytes | None]:
     """Read regular Git blobs without checkout filters, archive exclusions or Python imports."""
-    tree = git_bytes(root, "ls-tree", "-rz", revision, "--", "plugins", INVENTORY)
+    market = MARKETPLACE.relative_to(ROOT).as_posix()
+    version_file = VERSION_FILE.relative_to(ROOT).as_posix()
+    tree = git_bytes(root, "ls-tree", "-rz", revision, "--", "plugins", INVENTORY, market, version_file)
     entries = []
     for item in tree.rstrip(b"\0").split(b"\0"):
         meta, _, name = item.partition(b"\t")
@@ -684,20 +772,24 @@ def git_packages(root: Path, revision: str) -> tuple[Packages, bytes | None]:
     batch = b"".join(oid + b"\n" for _, _, oid in entries)
     blobs = io.BytesIO(git_bytes(root, "cat-file", "--batch", data=batch))
     packages: Packages = {side: {} for side in SIDES}
-    inventory = None
+    metadata = {}
     for name, mode, oid in entries:
         actual, kind, size = blobs.readline().split()
         data = blobs.read(int(size))
         if actual != oid or kind != b"blob" or blobs.read(1) != b"\n":
             raise ValueError(f"{name}: missing base blob")
-        if name == INVENTORY:
-            inventory = data
+        if name in {INVENTORY, market, version_file}:
+            metadata[name] = data
         else:
             _, side, path = name.split("/", 2)
             if side not in packages:
                 raise ValueError(f"{name}: unregistered base plugin")
             packages[side][path] = Export(data, mode)
-    return packages, inventory
+    errors = metadata_errors(packages, metadata.get(market, b""), metadata.get(version_file, b"").decode().strip(),
+                             rendered=False)
+    if errors:
+        raise ValueError("\n".join(sorted(errors)))
+    return packages, metadata.get(INVENTORY)
 
 
 def bootstrap_inventory(packages: Packages) -> Inventory:
@@ -716,6 +808,7 @@ def verify_bootstrap(inv: Inventory) -> None:
 
 
 def disk_packages(candidate: Path) -> Packages:
+    reject_tracked_caches(candidate)
     packages: Packages = {side: {} for side in SIDES}
     folder = candidate / "plugins"
     if folder.is_symlink() or not folder.is_dir():
@@ -767,6 +860,31 @@ def transition_errors(before: Packages, parent: Inventory, after: Packages, prop
     return errors
 
 
+def migration_floor(root: Path, revision: str, before: Packages, parent: Inventory) -> tuple[Packages, Inventory]:
+    """Use the first complete union reachable from HEAD and descended from the trusted split.
+
+    The migration may be on a merge's second parent. Its inventory, packages
+    and metadata are evidence only. Never run code from that commit.
+    """
+    if parent.split:
+        history = git_bytes(root, "rev-list", "--reverse", "--topo-order", "--full-history",
+                            "--ancestry-path", f"{revision}..HEAD", "--", INVENTORY)
+        for commit in history.decode().splitlines():
+            packages, data = git_packages(root, commit)
+            if data is None:
+                raise ValueError(f"missing migration {INVENTORY}")
+            inventory = parse_inventory(data)
+            if inventory.split:
+                continue
+            errors = minimum_errors(before, packages) + package_errors(packages, inventory)
+            errors.extend(transition_errors(before, parent, packages, inventory))
+            if errors:
+                raise ValueError("invalid migration: " + "\n".join(sorted(errors)))
+            return packages, inventory
+    # A first, uncommitted migration must itself preserve the exact split.
+    return before, parent
+
+
 def parity_base_errors(*, base: str, candidate: Path) -> list[str]:
     """Compare the candidate as data only. Never render it or import its builder."""
     try:
@@ -775,12 +893,12 @@ def parity_base_errors(*, base: str, candidate: Path) -> list[str]:
                              f"{base}^{{commit}}").decode().strip()
         before, data = git_packages(candidate, revision)
         after = disk_packages(candidate)
-        errors = minimum_errors(before, after)
+        errors = []
         if revision == HISTORICAL:
             # Retain the older tag's paths and modes. Its payloads predate the freeze.
+            errors.extend(minimum_errors(before, after))
             revision = BOOTSTRAP
             before, data = git_packages(candidate, revision)
-            errors.extend(minimum_errors(before, after))
         if data is None:
             if revision not in {BOOTSTRAP, FIRST_RELEASE}:
                 raise ValueError(f"missing base {INVENTORY}")
@@ -791,6 +909,8 @@ def parity_base_errors(*, base: str, candidate: Path) -> list[str]:
         invalid = package_errors(before, parent)
         if invalid:
             return [f"invalid base: {error}" for error in sorted(invalid)]
+        before, parent = migration_floor(candidate, revision, before, parent)
+        errors.extend(minimum_errors(before, after))
         inventory = candidate / INVENTORY
         if inventory.resolve() != inventory:
             raise ValueError(f"{INVENTORY}: linked inventory")
@@ -836,7 +956,7 @@ def write(wanted: dict[Path, bytes]) -> None:
     """Write exactly the render checked by preflight."""
     changed = stale(wanted)
     for path in sorted(p for p in (OUT.rglob("*") if OUT.is_dir() else []) if p.is_file()):
-        if path not in wanted:
+        if path not in wanted and not SKIP.intersection(path.relative_to(OUT).parts):
             path.unlink()
     for path, data in wanted.items():
         path.parent.mkdir(parents=True, exist_ok=True)

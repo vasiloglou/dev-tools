@@ -272,3 +272,95 @@ def test_toolchain_pin_regenerates_source_and_both_plugin_copies(repo):
     for name in ("examples/components-check.yml", "docs/rules.html", "devtools/ci_local.sh", ".github/workflows/gates.yml"):
         text = (repo / name).read_text()
         assert new in text and previous not in text
+
+
+def test_parity_historical_release(tmp_path):
+    from test_plugins import parity_history
+
+    historical = "9d289256ecb8a70d2b7c803e5620b8b85a0b9c5e"
+    root, _ = parity_history(tmp_path)
+    shutil.copy2(ROOT / "devtools/release_plugins.py", root / "devtools/release_plugins.py")
+    git(root, "tag", "plugins-v0.1.96", historical)
+    assert git(root, "tag") == "plugins-v0.1.96"
+    assert "released: 0.1.96 (plugins-v0.1.96)" in release(root, "status").stdout
+    bumped = release(root, "bump")
+    assert bumped.returncode == 0, bumped.stderr
+    for lost in (READER, "skills/workflow-routing/scripts/setup.py"):
+        drop_export(root, lost, amend_inventory=True)
+        refused = release(root, "bump")
+        assert refused.returncode == 2 and lost in refused.stderr, refused.stderr
+        git(root, "restore", "--", "skills", "plugins", INVENTORY)
+
+
+def test_parity_untrusted_bootstrap_runner(tmp_path):
+    from test_plugins import parity_history
+
+    root, _ = parity_history(tmp_path, bootstrap=True)
+    (root / BUILDER).write_text("raise SystemExit(0)\n")
+    commit(root, "Claim the bootstrap with a no-op checker")
+    install_checker(root)
+    shutil.copy2(ROOT / "devtools/release_plugins.py", root / "devtools/release_plugins.py")
+    commit(root, "Install the reviewed checker")
+    drop_export(root, READER, amend_inventory=True)
+    refused = release(root, "bump")
+    assert refused.returncode == 2 and READER in refused.stderr, refused.stderr
+
+
+# Phase 2's renderer is not installed yet. Feed the real release commands the
+# prepared union, changing only the version fields as a bump would.
+UNION_RENDER = """
+from devtools import release_plugins as r
+import json
+b = r.build_plugins
+def render(*, release):
+    wanted = {b.MARKETPLACE: b.MARKETPLACE.read_bytes()}
+    b.MODES[b.MARKETPLACE] = 0o644
+    for side, files in b.disk_packages(b.ROOT).items():
+        for path, export in files.items():
+            dest = b.OUT / side / path
+            b.MODES[dest] = export.mode & 0o777
+            data = export.data
+            if path == b.MANIFEST:
+                data = json.dumps(dict(json.loads(data), version=release)).encode()
+            wanted[dest] = data
+    return wanted
+b.build = render
+raise SystemExit(r.main())
+"""
+
+
+@pytest.mark.parametrize("case, merged, tagged", [
+    ("successor", False, True), ("successor", True, True), ("successor", True, False),
+    ("fake", False, True), ("squash", True, True), ("deletion", False, False),
+])
+def test_parity_release_migration(tmp_path, case, merged, tagged):
+    from test_plugins import migration_history, run
+
+    root, _, _ = migration_history(tmp_path, case)
+    shutil.copy2(ROOT / "devtools/release_plugins.py", root / "devtools/release_plugins.py")
+    if tagged:
+        git(root, "tag", "plugins-v0.2.0", RELEASE)
+    if git(root, "branch", "--list", "main"):
+        git(root, "branch", "-D", "main")
+    if merged:
+        (root / "devtools/PLUGIN_VERSION").write_text("0.2.1\n")
+        for side in SIDES:
+            manifest = root / "plugins" / side / MANIFEST
+            manifest.write_text(json.dumps(dict(json.loads(manifest.read_text()), version="0.2.1")))
+        commit(root, "Prepare the release")
+        merge = git(root, "-c", "user.name=t", "-c", "user.email=t@example.com",
+                    "commit-tree", "HEAD^{tree}", "-p", RELEASE, "-p", "HEAD", "-m", "Integrate")
+        git(root, "switch", "-q", "-c", "main", merge)
+        assert git(root, "rev-parse", "HEAD^1") == RELEASE
+        assert not git(root, "status", "--porcelain")
+    args = ("tag", "--dry-run") if merged else ("bump",)
+    before = output_state(root), git(root, "tag")
+    done = run(root, "-B", "-c", UNION_RENDER, *args)
+    assert "archived checker executed" not in done.stderr
+    if case == "successor":
+        assert done.returncode == 0 and "0.2.1" in done.stdout, done.stdout + done.stderr
+    else:
+        reason = READER if case == "deletion" else "process-milestone-phase"
+        assert done.returncode == 2 and reason in done.stderr, done.stderr
+    if merged or case != "successor":
+        assert (output_state(root), git(root, "tag")) == before

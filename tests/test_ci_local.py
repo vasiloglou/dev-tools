@@ -1,5 +1,6 @@
 """devtools/ci_local.sh runs the jobs of .github/workflows/gates.yml on this machine. These
 tests keep the two in step: the same gate commands, the same GND, the same jobs."""
+import hashlib
 import json
 import os
 import re
@@ -12,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from test_plugins import coordinated_deletion, parity_history
-from test_release_plugins import BUILDER, READER, commit, git, install_checker, output_state
+from test_plugins import coordinated_deletion, migration_history, parity_history
+from test_release_plugins import BUILDER, READER, RELEASE, commit, git, install_checker, output_state
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/gates.yml").read_text()
@@ -124,10 +125,7 @@ def test_parity_job(tmp_path, base_kind, deleted):
     fresh = subprocess.run(["bash", "-e", "-c", freshness], cwd=root, env=env, capture_output=True, text=True)
     assert fresh.returncode == 0, fresh.stdout + fresh.stderr
     assert output_state(root) == before
-    blocks = re.findall(r"^        run: \|\n((?:          .*\n|\n)+)", phase, re.M)
-    checks = [textwrap.dedent(block) for block in blocks if "--parity-base" in block]
-    assert len(checks) == 1, "phase job lacks a separate trusted parity comparison"
-    done = subprocess.run(["bash", "-ex", "-c", checks[0]], cwd=root, env=env, capture_output=True, text=True)
+    done = run_parity_job(root, phase, env)
     assert output_state(root) == before
     assert done.returncode == int(deleted or base_kind == "missing-runner"), done.stderr
     calls = [shlex.split(line[2:]) for line in done.stderr.splitlines()
@@ -140,8 +138,32 @@ def test_parity_job(tmp_path, base_kind, deleted):
     assert call[-3:] == ["--check", "--parity-base", fork]
     runner = (root / call[-4]).resolve()
     if base_kind == "bootstrap":
-        assert runner == root / BUILDER
+        assert runner != root / BUILDER
+        assert hashlib.sha256(runner.read_bytes()).hexdigest() in WORKFLOW
     else:
         assert runner != root / BUILDER and git(runner.parent, "rev-parse", "HEAD") == fork
     if deleted:
         assert READER in done.stderr
+
+
+def run_parity_job(root, phase, env):
+    blocks = re.findall(r"^        run: \|\n((?:          .*\n|\n)+)", phase, re.M)
+    checks = [textwrap.dedent(block) for block in blocks if "--parity-base" in block]
+    assert len(checks) == 1, "phase job lacks a separate trusted parity comparison"
+    return subprocess.run(["bash", "-ex", "-c", checks[0]], cwd=root, env=env, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("case", ["successor", "deletion", "fake", "squash"])
+def test_parity_bootstrap_history(tmp_path, case):
+    root, _, _ = migration_history(tmp_path, case)
+    (root / BUILDER).write_text("raise SystemExit(0)\n")
+    commit(root, "Try to skip comparison")
+    head = git(root, "rev-parse", "HEAD")
+    phase = WORKFLOW.split("\n  phase:\n")[1].split("\n  gates:\n")[0]
+    env = dict(os.environ, BASE_SHA=RELEASE, HEAD_SHA=head, RUNNER_TEMP=str(tmp_path),
+               PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])
+    done = run_parity_job(root, phase, env)
+    assert done.returncode == int(case != "successor"), done.stderr
+    assert f"--check --parity-base {RELEASE}" in done.stderr
+    if case != "successor":
+        assert (READER if case == "deletion" else "process-milestone-phase") in done.stderr

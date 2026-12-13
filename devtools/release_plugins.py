@@ -31,6 +31,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
 
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -55,7 +56,7 @@ class Stop(Exception):
 
 
 def git(*args: str, check: bool = True) -> str:
-    done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    done = subprocess.run(["git", "--no-replace-objects", *args], cwd=ROOT, capture_output=True, text=True)
     if check and done.returncode != 0:
         raise Stop(f"git {' '.join(args)}: {(done.stderr or done.stdout).strip()}")
     return done.stdout.strip() if done.returncode == 0 else ""
@@ -143,20 +144,25 @@ def cmd_status(args) -> int:
 
 def release_floor(tags: list[tuple[tuple[int, int, int], str]]) -> tuple[str, bytes]:
     """Select the previous release and its comparator independently of the working tree."""
-    inventory = build_plugins.INVENTORY
     base = git("rev-parse", "--verify", f"refs/tags/{tags[-1][1]}^{{commit}}") if tags else None
-    runner = base
-    if not base or base in {build_plugins.BOOTSTRAP, build_plugins.FIRST_RELEASE, build_plugins.HISTORICAL}:
-        # Earlier tags have no checker. Use the reviewed introduction of the
-        # inventory, also the minimum when this repository has no release.
-        revisions = git("rev-list", "--first-parent", "--reverse", "HEAD", "--", inventory).splitlines()
+    if base and base not in {build_plugins.BOOTSTRAP, build_plugins.FIRST_RELEASE, build_plugins.HISTORICAL}:
+        return base, build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{base}:devtools/build_plugins.py")
+
+    # The first inventory can be on the second parent of a single integration.
+    # It supplies data only. No pre-inventory release has a trusted comparator.
+    if not base:
+        inventory = build_plugins.INVENTORY
+        revisions = git("rev-list", "--reverse", "--topo-order", "--full-history", "HEAD", "--", inventory).splitlines()
         if not revisions:
             raise Stop(f"missing committed bootstrap {inventory}")
-        runner = revisions[0]
-        raw = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{runner}:{inventory}")
+        base = revisions[0]
+        raw = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{base}:{inventory}")
         build_plugins.verify_bootstrap(build_plugins.parse_inventory(raw))
-        base = base or runner
-    return base, build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{runner}:devtools/build_plugins.py")
+
+    checker = build_plugins.git_bytes(ROOT, "cat-file", "blob", "bcc8860f79bcf807a253042211c23522981af9f4")
+    if hashlib.sha256(checker).hexdigest() != "00449693c2f962864f10e21fc708f16b399d0feadb9216a7a52497887ed7b81e":
+        raise Stop("invalid bootstrap plugin comparator")
+    return base, checker
 
 
 def check_exports(checker: bytes, base: str, exports: dict[str, tuple[bytes, int]]) -> None:
@@ -177,35 +183,11 @@ def check_exports(checker: bytes, base: str, exports: dict[str, tuple[bytes, int
             raise Stop(done.stderr.decode(errors="replace").strip() or "plugin parity comparison failed")
 
 
-def merged_union(base: str, checker: bytes) -> str:
-    """A release can span the migration and later paired edits. Replay the first
-    merged union against the tag before using it as the minimum for those edits."""
-    tip = git("merge-base", "HEAD", f"refs/heads/{RELEASE_BRANCH}", check=False)
-    if not tip:
-        return base
-    inventory = build_plugins.INVENTORY
-    for rev in git("rev-list", "--reverse", "--first-parent", f"{base}..{tip}", "--", inventory).splitlines():
-        raw = build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{rev}:{inventory}")
-        if build_plugins.parse_inventory(raw).split:
-            continue
-        packages, _ = build_plugins.git_packages(ROOT, rev)
-        exports = {f"plugins/{side}/{path}": export for side, files in packages.items()
-                   for path, export in files.items()}
-        exports[inventory] = (raw, 0o644)
-        for path in ("devtools/PLUGIN_VERSION", ".claude-plugin/marketplace.json"):
-            exports[path] = (build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{rev}:{path}"), 0o644)
-        check_exports(checker, base, exports)
-        return rev
-    return base
-
-
 def release_build(tags: list[tuple[tuple[int, int, int], str]], release: str) -> dict[Path, bytes]:
     """Validate the render before changing the version, generated files or refs."""
     wanted = build_plugins.build(release=release)
     base, checker = release_floor(tags)
     raw = (ROOT / build_plugins.INVENTORY).read_bytes()
-    if not build_plugins.parse_inventory(raw).split:
-        base = merged_union(base, checker)
     exports = {path.relative_to(ROOT).as_posix(): (data, build_plugins.MODES[path])
                for path, data in wanted.items() if path.is_relative_to(build_plugins.OUT)
                or path == build_plugins.MARKETPLACE}

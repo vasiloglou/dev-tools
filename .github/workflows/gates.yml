@@ -54,14 +54,17 @@ jobs:
           python-version: "3.14"
       - name: Compare plugin exports with the trusted merge base
         run: |
+          export GIT_NO_REPLACE_OBJECTS=1
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           runner=devtools/build_plugins.py
           case "$merge_base" in
             34a215028cf9b008d1c143000f123f1d19031f8d|166725738f8ccb14381760555aeb06475b8f4da9)
-              # Only these pre-inventory trees lack the comparator. Pin its
-              # reviewed bootstrap bytes before running any pull-request code.
-              echo "933da7cf0e64b3b1c01dccaad82a694f9999c1cf454963767f0dfc4748a2c4a5  $runner" | sha256sum -c -
+              # Both trees predate the inventory. Use the phase 1 Git blob
+              # even when later commits on this branch change the renderer.
+              runner=$(mktemp "$RUNNER_TEMP/parity-checker.XXXXXX")
+              git cat-file blob bcc8860f79bcf807a253042211c23522981af9f4 > "$runner"
+              echo "00449693c2f962864f10e21fc708f16b399d0feadb9216a7a52497887ed7b81e  $runner" | sha256sum -c -
               ;;
             *)
               git worktree add --quiet --detach "$RUNNER_TEMP/parity-base" "$merge_base"

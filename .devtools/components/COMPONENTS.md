@@ -476,7 +476,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-12. Validate rendered files before writing. Compare the candidate on disk to an earlier Git tree separately from freshness and preserve both phase protocols.
+- reread: 2026-12-12. Validate rendered files before writing. Compare the candidate to an earlier Git tree, validate any intermediate migration, reject tracked cache paths and check closed manifest and invocation schemas.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -488,7 +488,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: plugins.build
 - part_of: subsystem.release
 - tests: tests/test_release_plugins.py
-- notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+- notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+- reread: 2026-12-12. The release command now checks the pinned bootstrap blob and lets the shared comparator validate the reachable migration. It no longer walks only the first parents of main.
 
 ## Taking the skills into a project
 
@@ -718,7 +719,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-12. Release preflight renders the proposed version and checks the candidate with the Git comparator before a bump or tag.
+- reread: 2026-12-12. Release preflight and the PR job use the same historical comparator for pre-inventory baselines. It reads the migration as data before accepting later paired edits.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

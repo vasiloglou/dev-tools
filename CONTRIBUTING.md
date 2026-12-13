@@ -85,11 +85,61 @@ uv run --no-project --python 3.11 python devtools/build_plugins.py --check
 uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
 ```
 
-The PR job runs the second check with the merge base's own builder. For the
-initial adoption it pins the checker and verifies the original Git tree.
-Release `bump` and `tag` check the proposed exports against the latest release,
-or the reviewed bootstrap inventory before the first release. A build refusal
-exits 1. A release refusal exits 2 before changing the version or creating a tag.
+The PR job runs the second check with the merge base's builder. For a base
+that predates the inventory, the job and release helper read the phase 1
+checker from Git by blob ID and verify its SHA-256 before running it. Keep
+that blob in history when changing the renderer. Release `bump` and `tag`
+compare with the latest release, or the verified initial inventory in a
+tagless repository. A build refusal exits 1. A release refusal exits 2 before
+changing the version or creating a tag.
+
+Commit the complete migration **before** editing the paired protocols. Keep
+that commit reachable through the merge. The checker reads the first union
+from Git, verifies the original payloads and invocation controls against the
+split packages, then preserves every path and mode in that union. Squashing
+away the proof can cause later edits to be refused. Keep local caches
+untracked. The build rejects tracked exports under `__pycache__` or
+`.DS_Store`, even if Git normally ignores them.
+
+The inventory checks paths, modes, metadata and paired bytes. Two copies of
+an empty script can still agree. Demonstrate the behavior and a refusal in
+each isolated installation. Phase 9 of the parity milestone covers that proof.
+
+#### Plugin metadata and invocation controls
+
+Keep the manifest keys `name`, `version`, `description`, `author`, `repository`,
+`license` and `keywords`. The marketplace has `name`, `owner`, `description` and
+`plugins`. Each entry has `name`, `source`, `description`, `category` and
+`keywords`. Descriptions and categories are strings and keywords are lists of
+strings. A new key, including an inline hook or component path, requires a
+change to the contract.
+
+Use the following YAML subset for installed skills. Separate keys and values
+with a colon and spaces. Use spaces for indentation. Blank lines, comment
+lines and trailing comments separated by spaces are allowed.
+
+- Enclose `SKILL.md` frontmatter between lines containing only `---`. Write
+  unique, unindented lowercase keys made of letters and hyphens. Use a
+  nonempty one-line scalar, plain, single-quoted with doubled apostrophes,
+  or double-quoted with JSON escapes. The `name` must match its directory.
+  For a multiline `description`, use `>` or `|` with an optional `-` or `+`
+  and indent the text. An `allowed-tools` list may use one `- item` per line
+  at a common indentation. Write `disable-model-invocation` as an unquoted
+  `true` or `false`. Avoid nested mappings, anchors, aliases and tags.
+- For phase entries use only `name`, `description`, `argument-hint` and
+  `disable-model-invocation`. Only `process-roadmap-phase` may retain the
+  original roadmap `allowed-tools` scalar. Both legacy `process-phase`
+  aliases require a description and both exact canonical names qualified
+  with the installed plugin's namespace. Neither alias grants tools.
+- In `agents/openai.yaml` use only `policy` with one indented
+  `allow_implicit_invocation` boolean, or the equivalent single-line
+  `policy: {allow_implicit_invocation: false}`. Use lowercase, unquoted
+  booleans. Extra keys, duplicate keys and extra grants are refused.
+- The canonical roadmap entry and the `dvtp` alias require
+  `disable-model-invocation: true` and `allow_implicit_invocation: false`.
+  The canonical milestone entry and the `dvtm` alias leave model invocation
+  enabled and allow implicit invocation. Only the canonical milestone entry
+  can omit that policy file. The roadmap intake also allows implicit invocation.
 
 ### When ownership affects a start
 
