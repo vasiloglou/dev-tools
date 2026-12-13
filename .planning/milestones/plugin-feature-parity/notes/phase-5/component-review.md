@@ -7,3 +7,7 @@
 - Reread the two subsystems containing phase.state. The new loader does not change the synchronous component rules or enable trials. The final reference scan found 126 paths. It added milestone_tests.py and the selector test module. The selector itself no longer matched the original wording and was read directly.
 
 The staged scan also identified covered, execute and snapshot in sync, commit checks, installation, ontology, reach and hand-off components. None supplies the acceptance-specific input comparison and child pytest outcome capture. Keep the shared canonical native helper in the phase delivery and reuse the existing phase identity.
+
+For the repair, milestone inventory reads a unit’s own historical record set. The index base resolver has no such role. Live and frozen input checks must include declared test sources and exclude inert caches. The index and sync walkers have different filters. The component rule judge runs a separate policy and cannot establish individual pytest outcomes. The release exporter checks package trees, whereas materialize restricts test execution to ordinary project Git blobs. Keep the latter in the installed adapter without depending on repository-only release commands.
+
+The final interpreter_libraries match was cleanup.remove_rows. It filters cleanup records and has no interpreter import boundary. Keep the trusted path filter local to the isolated runner.
