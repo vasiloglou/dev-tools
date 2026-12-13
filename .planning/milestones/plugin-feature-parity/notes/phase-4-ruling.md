@@ -7,3 +7,7 @@ Retain D1, D3, D7 and D8. Use explicit milestone identity and checked native app
 The phase uses the selected cases and local gates, no optional spec review, one measured driver at a time, one read-only Claude Code review of the phase diff with claude-fable-5-2 at high effort, local commits and no publication. Preserve the previous decisions. Reopen changed expected answers and material scope changes under the same delegation.
 
 Readiness SHA-256 `dde302ebaa9776d6a2ac8426d2111b17f7ae2701c524ae15e5085496d4a0768b`. Reach start SHA-256 `06eb98f051cd475b7f6b7059db1baa7a3986a15107bb27cd465ff45fe37d0929`. No exceptions.
+
+## 2026-12-13 · Delegated approval (auto=true)
+
+Under the same intake, scope, budget and instrument, approve the updated spec at SHA-256 `ec81c331866ff7719d917f869708889c257193e2e03ee3d9dd8572e2da927f6b`. Select the precise module, script inventory and graph expectations. Existing defaults and phase criteria stand.

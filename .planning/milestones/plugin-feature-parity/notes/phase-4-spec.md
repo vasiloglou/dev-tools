@@ -89,3 +89,7 @@ Estimate 350–750 lines of implementation, 250–500 test lines and 50–120 gu
 ## 11. Approval instrument
 
 Spec and named cases, without an optional spec review. The implementation sweep located the inputs, stable entry points, explicit refusals and executable checks above. The phase tool currently reads STATE.md and ROADMAP.md unconditionally for roadmap status. The milestone coordinator works from plans, specs and numbered records. The phase-3 review showed why the selected plugin alone cannot prove ownership. Reuse the isolated installation and history controls with a native milestone fixture and preserve all roadmap defaults. The mandatory review uses one read-only Claude Code round at high effort. Record measured driver entry and completion, review, regression evidence, refactoring decision, limits and open questions before advancing.
+
+### Consumer inventory
+
+The isolated package checks require the adjacent native milestone adapter in the phase-tool inventory. Extend the selected modules with tests/test_toolchain.py and tests/test_own_index.py. The initial graph test exited 1 at line 148. The verified new loader runs the installed routing resolver, creating a new phase.state to routing.setup edge with one dynamic run_path. Retain all earlier checks and require the new exact counts, file and direction. Include the real setup checkpoint and control behavior for both client installations.
