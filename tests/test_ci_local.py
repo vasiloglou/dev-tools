@@ -1,11 +1,19 @@
 """devtools/ci_local.sh runs the jobs of .github/workflows/gates.yml on this machine. These
 tests keep the two in step: the same gate commands, the same GND, the same jobs."""
+import json
+import os
 import re
+import shlex
 import shutil
 import subprocess
+import sys
+import textwrap
 from pathlib import Path
 
 import pytest
+
+from test_plugins import coordinated_deletion, parity_history
+from test_release_plugins import BUILDER, READER, commit, git, install_checker, output_state
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/gates.yml").read_text()
@@ -78,3 +86,62 @@ def test_the_script_has_a_job_for_each_job_of_the_matrix():
 def test_the_script_parses():
     done = subprocess.run(["bash", "-n", str(ROOT / "devtools/ci_local.sh")], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
+
+
+@pytest.mark.parametrize("base_kind, deleted", [
+    ("bootstrap", False), ("bootstrap", True), ("adopted", False),
+    ("adopted", True), ("missing-runner", False),
+], ids=["bootstrap", "bootstrap-G01", "adopted", "adopted-G01", "missing-runner"])
+def test_parity_job(tmp_path, base_kind, deleted):
+    """G02/G04. Run the actual PR shell with a base tip distinct from the fork point."""
+    phase = WORKFLOW.split("\n  phase:\n")[1].split("\n  gates:\n")[0]
+    assert "BASE_SHA: ${{ github.event.pull_request.base.sha }}" in phase
+    assert "HEAD_SHA: ${{ github.event.pull_request.head.sha" in phase
+    assert "ref: ${{ env.HEAD_SHA }}" in phase and "fetch-depth: 0" in phase
+    freshness, = re.findall(r"^        run: (python3 devtools/build_plugins.py --check)$", phase, re.M)
+    root, fork = parity_history(tmp_path, bootstrap=base_kind == "bootstrap",
+                                missing_runner=base_kind == "missing-runner")
+    if base_kind == "missing-runner":
+        install_checker(root)
+    if deleted:
+        coordinated_deletion(root)
+    (root / "proposal.txt").write_text("proposal\n")
+    commit(root, "Propose packages")
+    head = git(root, "rev-parse", "HEAD")
+    git(root, "switch", "-q", "--detach", fork)
+    (root / "upstream.txt").write_text("unrelated change\n")
+    commit(root, "Upstream advances")
+    tip = git(root, "rev-parse", "HEAD")
+    git(root, "switch", "-q", "--detach", head)
+    assert git(root, "merge-base", tip, head) == fork
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"pull_request": {"base": {"sha": tip}, "head": {"sha": head}}}))
+    env = dict(os.environ, BASE_SHA=tip, HEAD_SHA=head, GITHUB_EVENT_NAME="pull_request",
+               PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+               GITHUB_EVENT_PATH=str(event), RUNNER_TEMP=str(tmp_path), GITHUB_WORKSPACE=str(root))
+    # Ordinary head freshness alone accepts the coordinated deletion.
+    before = output_state(root)
+    fresh = subprocess.run(["bash", "-e", "-c", freshness], cwd=root, env=env, capture_output=True, text=True)
+    assert fresh.returncode == 0, fresh.stdout + fresh.stderr
+    assert output_state(root) == before
+    blocks = re.findall(r"^        run: \|\n((?:          .*\n|\n)+)", phase, re.M)
+    checks = [textwrap.dedent(block) for block in blocks if "--parity-base" in block]
+    assert len(checks) == 1, "phase job lacks a separate trusted parity comparison"
+    done = subprocess.run(["bash", "-ex", "-c", checks[0]], cwd=root, env=env, capture_output=True, text=True)
+    assert output_state(root) == before
+    assert done.returncode == int(deleted or base_kind == "missing-runner"), done.stderr
+    calls = [shlex.split(line[2:]) for line in done.stderr.splitlines()
+             if line.startswith("+ ") and "--parity-base " in line]
+    if base_kind == "missing-runner":
+        diagnostics = "\n".join(line for line in done.stderr.splitlines() if not line.startswith("+"))
+        assert not calls and re.search("build_plugins.py|comparator|runner", diagnostics, re.I), diagnostics
+        return
+    call, = calls
+    assert call[-3:] == ["--check", "--parity-base", fork]
+    runner = (root / call[-4]).resolve()
+    if base_kind == "bootstrap":
+        assert runner == root / BUILDER
+    else:
+        assert runner != root / BUILDER and git(runner.parent, "rev-parse", "HEAD") == fork
+    if deleted:
+        assert READER in done.stderr

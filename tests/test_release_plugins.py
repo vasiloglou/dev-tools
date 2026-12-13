@@ -1,5 +1,8 @@
 """Tests for devtools/release_plugins.py. Each test runs the script in a copy of this
 repository with its own git history, so no tag or push reaches the real one."""
+import csv
+import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -9,6 +12,73 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 COPIED = ["devtools", "skills", "agents", "plugins", ".claude-plugin", "docs", "examples", ".github"]
+INVENTORY = "devtools/plugin_inventory.json"
+READER = "skills/components/references/reader-brief.md"
+SIDES = ("dvtp", "dvtm")
+EXTRA = "skills/components/references/paired.md"
+
+
+# Phase 1. The reviewed observations are independent of the builder's export maps.
+NOTES = ROOT / ".planning/milestones/plugin-feature-parity/notes"
+ORIGINAL = "34a215028cf9b008d1c143000f123f1d19031f8d"
+RELEASE = "166725738f8ccb14381760555aeb06475b8f4da9"
+BUILDER = "devtools/build_plugins.py"
+PHASE = "skills/process-phase/SKILL.md"
+MANIFEST = ".claude-plugin/plugin.json"
+
+
+def frozen_exports(revision):
+    answers = json.loads((NOTES / "phase-1-answers.json").read_text())
+    evidence = NOTES / "file-inventory.csv"
+    assert hashlib.sha256(evidence.read_bytes()).hexdigest() == answers["inputs_sha256"][evidence.name]
+    with evidence.open(newline="") as stream:
+        rows = [r for r in csv.DictReader(stream) if r["revision"] == ORIGINAL]
+    exports = {side: {r["path"]: (r[side + "_mode"], r[side + "_sha256"])
+                      for r in rows if r[side + "_mode"]} for side in SIDES}
+    if revision == RELEASE:
+        for side, replacements in answers["release_0.2.0_replacements_mode_sha256"].items():
+            exports[side].update({path: tuple(pair) for path, pair in replacements.items()})
+    return exports
+
+
+def frozen_inventory():
+    exports = frozen_exports(ORIGINAL)
+    shared = (exports["dvtp"].keys() & exports["dvtm"].keys()) - {PHASE, MANIFEST}
+    return {"version": 1, "shared": sorted(shared),
+            "transitional": {side: {p: digest for p, (_, digest) in paths.items()
+                                    if p not in shared and p != MANIFEST}
+                             for side, paths in exports.items()}}
+
+
+def install_checker(root):
+    # Keep the historical inputs and supply the reviewed contract for mutation
+    # cases even before the production file exists. Its presence is tested separately.
+    shutil.copy2(ROOT / BUILDER, root / BUILDER)
+    if (ROOT / INVENTORY).exists():
+        shutil.copy2(ROOT / INVENTORY, root / INVENTORY)
+    else:
+        (root / INVENTORY).write_text(json.dumps(frozen_inventory()))
+
+
+def output_state(root):
+    """Include the materialized toolchain inputs, modes and links as well as both packages."""
+    files = [root / "CONTRIBUTING.md"]
+    for name in COPIED:
+        files.extend((root / name).rglob("*"))
+    return {str(p.relative_to(root)): (p.lstat().st_mode, p.readlink() if p.is_symlink()
+                                      else hashlib.sha256(p.read_bytes()).digest())
+            for p in files if "__pycache__" not in p.parts and (p.is_symlink() or p.is_file())}
+
+
+def drop_export(root, path, *, amend_inventory):
+    """Leave an otherwise fresh candidate, as if the missing export were intentional."""
+    for prefix in ("", "plugins/dvtp", "plugins/dvtm"):
+        (root / prefix / path).unlink()
+    inventory = root / INVENTORY
+    if amend_inventory:
+        data = json.loads(inventory.read_text())
+        data["shared"].remove(path)
+        inventory.write_text(json.dumps(data))
 
 
 def git(repo: Path, *args: str) -> str:
@@ -48,6 +118,70 @@ def change_a_skill(repo: Path) -> None:
     skill.write_text(skill.read_text() + "\nOne more line.\n")
     subprocess.run([sys.executable, str(repo / "devtools/build_plugins.py")], cwd=repo, check=True,
                    capture_output=True)
+
+
+def paired_addition(root):
+    (root / EXTRA).write_text("One shared reference.\n")
+    inventory = root / INVENTORY
+    data = json.loads(inventory.read_text())
+    data["shared"].append(EXTRA)
+    inventory.write_text(json.dumps(data))
+    shutil.rmtree(root / "plugins")
+    for args in ((), ("--check",)):
+        done = subprocess.run([sys.executable, "devtools/build_plugins.py", *args],
+                              cwd=root, capture_output=True, text=True)
+        assert done.returncode == 0, done.stdout + done.stderr
+    for side in SIDES:
+        assert (root / "plugins" / side / EXTRA).read_bytes() == (root / EXTRA).read_bytes()
+
+
+@pytest.mark.parametrize("prior", [False, True], ids=["bootstrap", "prior-release"])
+@pytest.mark.parametrize("command, amended", [
+    ((), False), (("bump",), False), (("tag", "--dry-run"), False),
+    (("bump",), True), (("tag", "--dry-run"), True),
+], ids=["valid", "bump", "preview", "bump-amended", "preview-amended"])
+def test_parity_release_refusal(repo, prior, command, amended):
+    # F01. No remote. Give the previous release a paired export specific to that tag.
+    assert not git(repo, "remote")
+    install_checker(repo)
+    if prior:
+        paired_addition(repo)
+        commit(repo, "Add paired reference")
+        git(repo, "tag", "plugins-v0.1.0")
+
+    path = "skills/review-pr/SKILL.md"
+    source = repo / "skills/milestone/review-pr/SKILL.md"
+    source.write_text(source.read_text() + "\nPaired release change.\n")
+    refs = git(repo, "show-ref")
+    bump = release(repo, "bump")
+    assert bump.returncode == 0, bump.stderr
+    assert git(repo, "show-ref") == refs
+    assert (repo / "devtools/PLUGIN_VERSION").read_text().strip() == "0.1.1"
+    for plugin in SIDES:
+        package = repo / "plugins" / plugin
+        assert (package / path).read_text().endswith("Paired release change.\n")
+        assert json.loads((package / ".claude-plugin/plugin.json").read_text())["version"] == "0.1.1"
+    commit(repo, "Bump with a real change")
+
+    if not command:
+        before = output_state(repo), git(repo, "show-ref")
+        preview = release(repo, "tag", "--dry-run")
+        assert preview.returncode == 0 and "would tag plugins-v0.1.1" in preview.stdout, preview.stderr
+        assert (output_state(repo), git(repo, "show-ref")) == before
+        return
+
+    # F02. First lose B02, then independently lower the proposed minimum. A prior
+    # tag protects even the reference which was absent from the bootstrap tree.
+    lost = EXTRA if amended and prior else READER
+    drop_export(repo, lost, amend_inventory=amended)
+    commit(repo, "Drop " + lost)
+    assert git(repo, "branch", "--show-current") == "main"
+    assert not git(repo, "status", "--porcelain")
+    before = output_state(repo), git(repo, "show-ref")
+    refused = release(repo, *command)
+    after = output_state(repo), git(repo, "show-ref")
+    assert (refused.returncode, before == after) == (2, True), refused.stdout + refused.stderr
+    assert lost in refused.stderr and "stale" not in refused.stderr
 
 
 def test_the_first_release_tags_the_version_in_the_tree(repo):
@@ -117,7 +251,6 @@ def test_nothing_to_release_without_a_plugin_change(repo):
 
 
 def test_toolchain_pin_regenerates_source_and_both_plugin_copies(repo):
-    import json
     declaration = repo / "devtools/toolchain.json"
     before = json.loads(declaration.read_text())
     previous = before["gnd-revision"]
