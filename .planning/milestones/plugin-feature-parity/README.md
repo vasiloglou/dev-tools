@@ -1,6 +1,8 @@
 # Plugin feature parity
 
-**December 13, 2026 · All nine phases recorded · Close review pending**
+**December 13, 2026 · Closed locally · All nine phases complete**
+
+The [close record](011-close.md), [independent review](notes/reviews/close-r1/review.md), [residual owners](notes/close-dispositions.md) and [delegated ruling](notes/close-ruling.md) cover local 0.2.14. The release dry run exited 0. No publication or merge occurred.
 
 The owner requires every feature in both dvt plugins going forward. The nine phases preserve both plugin names and both planning structures. Each installation should support either workflow without a second plugin.
 
