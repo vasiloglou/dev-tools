@@ -1,6 +1,6 @@
 # Plugin feature parity
 
-**December 13, 2026 · Phases 1–7 recorded · Phase 8 approved under auto=true**
+**December 13, 2026 · Phases 1–8 recorded · Phase 9 approved under auto=true**
 
 The owner requires every feature in both dvt plugins going forward. The nine phases preserve both plugin names and both planning structures. Each installation should support either workflow without a second plugin.
 
@@ -38,8 +38,8 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
 | 5 | 4 | [Delegated approval](notes/phase-5-ruling.md) | 5A–5C | [Review](notes/reviews/phase-5-r1/FINDINGS.md) · [Record](006-phase-5.md) | Recorded |
 | 6 | 5 | [Delegated approval](notes/phase-6-ruling.md) | 6A–6C | [Review](notes/reviews/phase-6-r1/FINDINGS.md) · [Record](007-phase-6.md) | Recorded |
 | 7 | 6 | [Delegated approval](notes/phase-7-ruling.md) | 7A–7C | [Review](notes/reviews/phase-7-r1/FINDINGS.md) · [Record](008-phase-7.md) | Recorded |
-| 8 | 7 | [Delegated approval](notes/phase-8-ruling.md) | In progress | Pending | Rehearse existing project upgrades |
-| 9 | 8 | Pending | None | None | Exercise the full matrix in PR and release checks |
+| 8 | 7 | [Delegated approval](notes/phase-8-ruling.md) | 8A–8C | [Review](notes/reviews/phase-8-r1/FINDINGS.md) · [Record](009-phase-8.md) | Recorded |
+| 9 | 8 | [Delegated approval](notes/phase-9-ruling.md) | In progress | Pending | Verify paired behavior in PR, local and tag checks |
 
 ## Execution
 
@@ -51,3 +51,4 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
 - [Phase 5 record](006-phase-5.md) covers isolated acceptance checks. The [phase 6 ruling](notes/phase-6-ruling.md) selects the supervised execution and recovery fixtures.
 - [Phase 6 record](007-phase-6.md) covers controlled execution and replay. The [phase 7 ruling](notes/phase-7-ruling.md) selects verification, private usage checks and independent review evidence.
 - [Phase 7 record](008-phase-7.md) covers verification, private live checks and historical replay. The [phase 8 ruling](notes/phase-8-ruling.md) selects existing projects, upgrades, provider changes and recovery.
+- [Phase 8 record](009-phase-8.md) covers the two upgrade baselines and both mixed directions. The [phase 9 ruling](notes/phase-9-ruling.md) selects the permanent behavior gates.
