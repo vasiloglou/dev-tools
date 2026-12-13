@@ -38,8 +38,11 @@ Keep the old evidence. Leave already recorded or incompatible units on their
 original protocol. Never infer a ruling from prose or convert automatically.
 
 Use exactly these fields, replacing example values with the approved inputs.
-Each SHA is lowercase SHA-256 of the named bytes. Commit the receipt with or
-after its inputs and before starting. The ruling note must cite the spec SHA.
+Each SHA is lowercase SHA-256 of the committed blob. Use the blob bytes
+when Git checks out LF as CRLF. The check allows that exact text expansion
+under the checkout settings. It does not run clean or smudge filters or
+normalize other edits. Commit the receipt with or after its inputs and
+before starting.
 
 ```json
 {
@@ -54,13 +57,39 @@ after its inputs and before starting. The ruling note must cite the spec SHA.
 }
 ```
 
-For an authorized delegated ruling use `delegated (auto=true) approved` and
-the digest of the committed `notes/auto-intake.md` containing the grant.
-Check scope and revocation separately. Only an explicit phase-scoped owner
-exception to the missing commit hook permits `"hook_exception": "owner approved"`.
-Map each prerequisite phase ID to its verified native phase record SHA. List literal
-project-relative paths. Map all harvested obligations to requirements and each
-requirement to an exact command in the spec. Include their IDs in the spec
+**Decisions.** A refusal can mention the right hash or quote `auto=true`.
+Keep the normal dated ruling and authorization evidence. End
+`notes/phase-N-ruling.md` with one unindented line of this form, using the
+exact values from this unit. Then hash the whole note for `ruling_sha256`.
+
+```text
+dvt-decision {"project":"root Git commit","planning_dir":".planning","milestone":"reader","phase":"phase-1","scope":"spec","plan_sha256":"plan SHA","spec_sha256":"spec SHA","decision":"owner approved","delegation_sha256":null,"hook_exception":null}
+```
+
+For a delegated spec, first end the authorized `notes/auto-intake.md` entry
+with the same line through `spec_sha256`, followed by
+`,"decision":"owner delegated (auto=true)"}`. This must be the final line
+of the note at the ruling. Use `delegated (auto=true) approved` and the
+whole intake's SHA in `decision` and `delegation_sha256` of both the ruling
+and receipt. For a delegated **plan** gate, use the intake line with
+`"scope":"plan"`, omitting `phase` and `spec_sha256` at the plan record commit.
+Each object has exactly the named keys. Keep the existing intake and guard
+conventions. Check the owner's actual instruction, scope and revocation on
+every resume. These lines record existing decisions and grant no consent.
+Only an explicit phase-scoped owner exception to the missing commit hook
+permits `"hook_exception": "owner approved"` in the ruling and receipt.
+
+Adopt earlier prose only with explicit authorization for the exact unit and
+bytes. Preserve it, append the new decision and commit the first receipt
+before starting. Never backdate decisions or replace recorded evidence.
+Changed active inputs, including a later intake entry, need a fresh ruling.
+Map each prerequisite phase ID to its verified native phase record SHA. List
+literal project-relative paths. Brackets and question marks in evidence names
+are literal on filesystems that allow them. Keep the planning directory free
+of glob characters and colons. Map all harvested obligations to requirements and each
+requirement to an exact command on its own line in the spec, for example
+inside a shell code fence. Omit prompts, bullets and line continuations.
+Only surrounding spaces and tabs on that line are ignored. Include IDs
 as alphanumeric words, optionally joined by hyphens, periods or underscores.
 The check reads these strings as data. Audit completeness against the plan.
 
@@ -69,8 +98,12 @@ For `start`, `pause`, `resume` or `amend`, append `--expect TOKEN` from fresh
 `status`. Each writes only `notes/phase-N-progress.json` in the planning tree.
 Commit it on that head before continuing. After interruption, check the diff
 against the last returned checkpoint digest before committing. If that result
-was lost, inspect the pending change before restoring and retrying. Keep the
-first-parent history and each checkpoint commit intact.
+was lost, inspect the pending change before restoring and retrying.
+If a first write left two names for one file, stop writers. Verify the named
+`.progress-*` sibling is untracked, both names are regular files with the
+same device and inode, and the link count is exactly two. Preserve the
+checkpoint. Unlink only that verified temporary name and rerun `status`.
+If anything differs, stop and investigate. Never delete by wildcard.
 For an approved amendment, cite the prior receipt SHA in `previous`, retain
 all mappings and paths, renew the ruling and use a new numbered plan gate if
 the plan changed. Recheck affected evidence. A token grants no authority.
@@ -78,9 +111,44 @@ the plan changed. Recheck affected evidence. A token grants no authority.
 After verification and the record commit, `complete` checks the numbered
 record without writing. Cite the spec, receipt, committed active checkpoint
 and fresh output under `evidence/phase-N/` by path and SHA. Retain new output
-after the start or amendment checkpoint commit. Use the record
-format's block lists, plain or JSON-quoted strings and numeric exits. This
-check requires one phase record, all selected commands and zero exits.
+after the start or amendment checkpoint commit. Use the
+[phase record](references/review-and-record.md) with a single `gate` or
+ordered `gates`, each with command, numeric exit and output. Keep earlier
+red attempts. The last exit of **each exact selected command** must be zero.
+Include exactly one `slow_gate` with its own successful run and output or
+`slow_cadence` with command, trigger and reason. Neither can stand in for
+missing focused evidence. Use two-space block indentation, plain,
+single-quoted or JSON-quoted strings, and scalar project fields. Notes and
+output also accept indented blocks. Quote values containing a colon followed
+by a space or a comment marker. Fence verbatim headings. Flow collections,
+aliases, duplicate keys, multiple records for one phase and external-only
+evidence cannot establish completion here.
+
+**History.** Keep each receipt, checkpoint and record commit intact. Merging
+the phase branch preserves the proof. For completed units, including every
+prerequisite, the check replays the original approvals and checkpoint
+sequence at the record commit and verifies retained evidence in the current
+checkout. Keep the original intake intact and append later entries. A later
+approved plan or project edit leaves completed receipts alone. Use the latest
+plan gate for new units. Use `branch` and transitions
+only on the approved branch.
+
+For a squash, retain the original branch history under a durable Git ref.
+If it is missing locally, restore that history from a trusted copy. After
+verifying the match, commit `notes/phase-N-origin.json` with these fields.
+
+```json
+{
+  "format": "milestone-origin/1", "project": "root Git commit",
+  "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
+  "revision": "full original record commit ID", "record_sha256": "numbered record SHA"
+}
+```
+
+The original commit must introduce the same record in this project after
+the active checkpoint. The squash must preserve its evidence and approval
+inputs exactly. A pin alone proves nothing. If the original history is lost,
+leave the unit on its original protocol. Never reconstruct a checkpoint.
 Keep the independent review, capture and close requirements in force.
 
 # Process Phase

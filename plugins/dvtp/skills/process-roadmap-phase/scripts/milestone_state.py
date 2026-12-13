@@ -7,11 +7,13 @@ Read commands as data. Only a numbered record can establish completion.
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import runpy
+import stat
 import subprocess
 import tempfile
+from typing import NamedTuple
 
 
 PHASE = r"phase-([1-9][0-9]{0,3})([a-z]?)"
@@ -25,6 +27,21 @@ ACTIONS = {"start": ("ready", "active"), "pause": ("active", "paused"),
 
 class Refusal(ValueError):
     """Domain error returned in the phase tool's envelope."""
+
+
+class State(NamedTuple):
+    binding: dict
+    receipt: dict
+    approval: str
+    status: str
+    checkpoint: str | None
+    start: str | None
+
+
+class Completion(NamedTuple):
+    state: State
+    details: dict
+    artifacts: frozenset[str]
 
 
 def require(condition, code, message):
@@ -58,7 +75,7 @@ def document(data, code):
 
 def safe(root, name):
     """Use literal repository paths for Git and the filesystem, including evidence."""
-    require(isinstance(name, str) and not re.search(r"[\x00-\x1f\\:*?\[\]]", name)
+    require(isinstance(name, str) and not re.search(r"[\x00-\x1f\\]", name) and not PureWindowsPath(name).drive
             and all(p.casefold() not in ("", ".", "..", ".git") for p in name.split("/")),
             "UNSAFE_PATH", f"expected a literal project-relative path: {name!r}")
     path = root / name
@@ -81,6 +98,7 @@ def route(pl, args, tool):
             and Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve() == root,
             "BAD_PROJECT", "run from the selected Git worktree without Git path overrides")
     safe(root, tool.PLANNING)
+    require(not re.search(r"[:*?\[\]]", tool.PLANNING), "UNSAFE_PATH", "expected a literal planning directory")
     require(tool.PLUGIN is not None, "WORKFLOW", "use the milestone command from an installed plugin")
     for name in (".devtools/phase_tool.settings.json", ".devtools/workflow-routing.json",
                  ".devtools/workflow-routing/hooks.json", ".devtools-receipt.json", ".devtools.toml"):
@@ -117,18 +135,30 @@ class Checkout:
         self.trees = {}
         self.blobs = {}
         self.changes = {}
+        self.completed = {}
+        self.visiting = set()
+        self.inventories = {}
 
-    def history(self, path):
-        if path not in self.changes:
-            self.changes[path] = git(self.root, "log", "--first-parent", "--reverse", "--format=%H",
-                                     self.head, "--", path).decode().splitlines()
-        return self.changes[path]
+    def history(self, rev, path):
+        """Follow the branch that introduced the file through ordinary merges."""
+        key = (rev, path)
+        if key not in self.changes:
+            self.changes[key] = git(self.root, "log", "--full-history", "--simplify-merges", "--no-renames",
+                                    "--reverse", "--topo-order", "--format=%H", rev, "--",
+                                    ":(literal)" + path).decode().splitlines()
+        return self.changes[key]
+
+    def parent(self, rev, code):
+        parents = git(self.root, "rev-list", "--parents", "-1", rev).decode().split()[1:]
+        require(len(parents) == 1, code, "expected a distinct commit on the phase branch")
+        return parents[0]
 
     def tree(self, rev, path):
         key = (rev, path)
         if key not in self.trees:
-            row = git(self.root, "ls-tree", "-z", rev, "--", path)
+            row = git(self.root, "ls-tree", "-z", rev, "--", ":(literal)" + path)
             if not row:
+                self.trees[key] = None
                 return None
             meta, _, name = row[:-1].partition(b"\t")
             mode, kind, oid = meta.split()
@@ -149,20 +179,53 @@ class Checkout:
             return self.files[path]
         source = safe(self.root, path)
         entry = self.tree(self.head, path)
-        stage = git(self.root, "ls-files", "--stage", "-z", "--", path)
+        stage = git(self.root, "ls-files", "--stage", "-z", "--", ":(literal)" + path)
         if not entry and not source.exists() and not stage:
             require(optional, code, f"missing committed {path}")
             self.files[path] = None
             return None
-        require(not source.exists() or source.is_file() and source.stat().st_nlink == 1,
-                "UNSAFE_PATH", f"expected a single ordinary file: {path}")
+        if source.exists():
+            info = source.lstat()
+            if info.st_nlink == 2 and re.fullmatch(PHASE + r"-progress\.json", source.name):
+                for other in source.parent.glob(".progress-*"):
+                    sibling = other.relative_to(self.root).as_posix()
+                    if (re.fullmatch(r"\.progress-[a-z0-9_]+", other.name)
+                            and os.path.samestat(info, other.lstat()) and stat.S_ISREG(info.st_mode)
+                            and not self.tree(self.head, sibling)
+                            and not git(self.root, "ls-files", "-z", "--", ":(literal)" + sibling)):
+                        raise Refusal("UNSAFE_PATH", f"possible interrupted publication of {path}: {other.name}. "
+                                      "Stop writers. Verify both regular files have the same device and inode, "
+                                      "link count 2 and an untracked temp. Preserve the checkpoint, unlink only "
+                                      "the verified temp and retry status.")
+            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1,
+                    "UNSAFE_PATH", f"expected a single ordinary file: {path}")
         require(entry and source.is_file() and stage == b" ".join((*entry, b"0\t" + os.fsencode(path) + b"\0")),
                 "UNCOMMITTED", f"commit or restore {path} before continuing")
-        data = source.read_bytes()
-        require(data == self.historical(self.head, path, code), "UNCOMMITTED", f"commit or restore {path}")
+        data = self.historical(self.head, path, code)
+        work = source.read_bytes()
+        require(work == data or self.crlf_checkout(path, data, work), "UNCOMMITTED", f"commit or restore {path}")
         require(data.strip(), code, f"empty input: {path}")
         self.files[path] = data
         return data
+
+    def crlf_checkout(self, path, data, work):
+        """Only the exact LF to CRLF expansion, without running Git filters."""
+        if b"\0" in data or b"\r" in data or work != data.replace(b"\n", b"\r\n"):
+            return False
+        fields = git(self.root, "check-attr", "-z", "text", "eol", "crlf", "filter", "ident",
+                     "working-tree-encoding", "--", path).split(b"\0")
+        text, eol, legacy, *transforms = fields[2::3]
+        if (text not in (b"set", b"auto", b"unspecified") or legacy != b"unspecified"
+                or any(v not in (b"unset", b"unspecified") for v in transforms)):
+            return False
+        if eol != b"unspecified":
+            return eol == b"crlf"
+        auto = git(self.root, "config", "--default", "false", "--get", "core.autocrlf").strip().lower()
+        if auto in (b"true", b"yes", b"on", b"1"):
+            return True
+        setting = git(self.root, "config", "--default", "native", "--get", "core.eol").strip().lower()
+        return (auto != b"input" and text != b"unspecified"
+                and (setting == b"crlf" or setting == b"native" and os.linesep == "\r\n"))
 
     def unchanged(self):
         old, self.files = self.files, {}
@@ -174,66 +237,137 @@ class Checkout:
 
 
 def scalar(text):
+    """Read one plain, single-quoted or JSON string, with an optional comment."""
     if text.startswith('"'):
         try:
-            return json.loads(text)
+            value, end = json.JSONDecoder().raw_decode(text)
         except ValueError as exc:
             raise Refusal("BAD_RECORD", "invalid quoted record field") from exc
-    require(text.strip() == text and text and text[0] not in "'&*!|>{[#" and " #" not in text,
-            "BAD_RECORD", "use a plain or JSON-quoted record field")
+        require(re.fullmatch(r"(?: +#.*)?", text[end:]), "BAD_RECORD", "unexpected text after quote")
+        return value
+    if text.startswith("'"):
+        match = re.fullmatch(r"'((?:''|[^'])*)'(?: +#.*)?", text)
+        require(match, "BAD_RECORD", "invalid single-quoted field")
+        return match[1].replace("''", "'")
+    text = re.split(r" +#", text, 1)[0]
+    require(text and text[0] not in "&*!|>{[#" and ": " not in text, "BAD_RECORD", "quote this record field")
     return text
 
 
-def record_fields(raw, name, scope):
-    """Recognize a strict subset of milestone-record-format.md, with no YAML coercion."""
-    header, sep, body = raw.decode().removeprefix("\ufeff").replace("\r\n", "\n").partition("\n---\n")
-    require(header.startswith("---\n") and sep and body.strip(), "BAD_RECORD", "missing record header or body")
+def record_header(header):
+    """Parse the record's two levels of block mappings and lists. No YAML coercion."""
+    fields = {}
+    containers = {"gate", "gates", "slow_gate", "slow_cadence", "evidence"}
+    lines = header.split("\n")[1:]
+    section = None
+    index = 0
+    while index < len(lines):
+        line = lines[index].rstrip()
+        index += 1
+        if not line or line.lstrip().startswith("#"):
+            continue
+        field = re.fullmatch(r"( *)(- )?([A-Za-z_][A-Za-z0-9_.-]*):(?: +(.+))?", line)
+        require(field, "BAD_RECORD", "unsupported record field")
+        indent, item, key, value = field.groups()
+        if not indent:
+            require(not item and key not in fields, "BAD_RECORD", f"duplicate or misplaced record field: {key}")
+            section = key
+            if key in containers:
+                require(not value or value.startswith("#"), "BAD_RECORD", f"use a block for {key}")
+                fields[key] = [] if key in ("gates", "evidence") else [{}]
+                continue
+            row = fields
+        else:
+            listed = section in ("gates", "evidence")
+            require(section in containers and (listed or not item)
+                    and len(indent) == (4 if listed and not item else 2), "BAD_RECORD", "invalid record indentation")
+            if item:
+                fields[section].append({})
+            require(fields[section], "BAD_RECORD", f"missing list item in {section}")
+            row = fields[section][-1]
+        require(value and key not in row, "BAD_RECORD", f"missing or duplicate record value: {key}")
+        if key in ("note", "output", "reason", "trigger") and re.fullmatch(r"[>|][+-]?(?: +#.*)?", value):
+            start = index
+            prefix = indent + ("    " if item else "  ")
+            while index < len(lines) and (not lines[index].strip() or lines[index].startswith(prefix)):
+                index += 1
+            value = "\n".join(lines[start:index]).strip()
+            require(value, "BAD_RECORD", f"empty {key} block")
+            row[key] = value
+        else:
+            if key == "exit" and not re.fullmatch(r"(?:0|[1-9][0-9]*)(?: +#.*)?", value):
+                require(scalar(value) == "n/a -- ruling", "BAD_RECORD", "expected a numeric exit or ruling")
+            row[key] = scalar(value)
+    return fields
+
+
+def check_sections(body, scope):
     sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
     if scope != "plan":
         sections.append("## Refactoring review")
+    # Example headings in captured stdout do not begin or duplicate a section.
+    fence = None
+    visible = []
+    for line in body.split("\n"):
+        if fence:
+            if re.fullmatch(r" {0,3}" + fence + r" *", line):
+                fence = None
+            elif line.strip():
+                visible.append("    " + line)
+        elif match := re.match(r" {0,3}(`{3,}|~{3,})", line):
+            fence = match[1][0] + "{%d,}" % len(match[1])
+        else:
+            visible.append(line)
+    require(not fence, "BAD_RECORD", "unterminated output fence")
+    body = "\n".join(visible) + "\n"
     for title in sections:
         matches = re.findall(r"^" + re.escape(title) + r"(?: [^\n]*)?\n((?:(?!^#).)*)", body, re.M | re.S)
         require(len(matches) == 1 and (matches[0].strip() or title == "## Open questions"),
                 "BAD_RECORD", f"missing or ambiguous record section: {title}")
-    lines = iter(header.splitlines()[1:])
-    fields, gates, evidence = {}, [], {}
-    section, output = None, False
-    for line in lines:
-        field = re.fullmatch(r"(milestone|station|skill|scope|date): (.+)", line)
-        if field and section is None:
-            require(field[1] not in fields, "BAD_RECORD", "duplicate record identity")
-            fields[field[1]] = scalar(field[2])
-        elif line in ("gate:", "gates:") and section is None:
-            section = line
-        elif line == "evidence:" and gates and section != line:
-            section = line
-        elif section == "evidence:":
-            path = re.fullmatch(r"  - path: (.+)", line)
-            sha = re.fullmatch(r"    sha256: (" + SHA + ")", next(lines, ""))
-            require(path and sha, "BAD_RECORD", "expected evidence path and SHA-256")
-            key = scalar(path[1])
-            require(key not in evidence, "BAD_RECORD", f"duplicate evidence: {key}")
-            evidence[key] = sha[1]
-        elif section in ("gate:", "gates:"):
-            indent = "  " if section == "gate:" else "    "
-            prefix = "  command: " if section == "gate:" else "  - command: "
-            if line.startswith(indent + "output: ") and gates and not output:
-                scalar(line.removeprefix(indent + "output: "))
-                output = True
-                continue
-            require(line.startswith(prefix) and (not gates or section == "gates:"),
-                    "BAD_RECORD", "invalid gate or duplicate command field")
-            cmd = scalar(line.removeprefix(prefix))
-            result = next(lines, "")
-            require(result.startswith(indent + "exit: "), "BAD_RECORD", "missing gate exit")
-            gates.append((cmd, result.removeprefix(indent + "exit: ")))
-            output = False
-        else:
-            raise Refusal("BAD_RECORD", "unsupported record field or indentation")
+
+
+def record_fields(raw, name, scope):
+    """Recognize the block form of milestone-record-format.md and the phase extensions."""
+    header, sep, body = raw.decode().removeprefix("\ufeff").replace("\r\n", "\n").partition("\n---\n")
+    require(header.startswith("---\n") and sep and body.strip(), "BAD_RECORD", "missing record header or body")
+    check_sections(body, scope)
+    fields = record_header(header)
     require(fields.get("milestone") == name and fields.get("scope") == fields.get("station") == scope
-            and fields.get("date") and fields.get("skill") and evidence,
+            and fields.get("date") and fields.get("skill") and fields.get("evidence"),
             "BAD_RECORD", f"missing or conflicting record identity or evidence for {name}/{scope}")
-    return gates, evidence
+    evidence = {}
+    for row in fields["evidence"]:
+        require(row.keys() == {"path", "sha256"} and re.fullmatch(SHA, row["sha256"]) and row["path"] not in evidence,
+                "BAD_RECORD", "expected unique evidence paths with SHA-256")
+        evidence[row["path"]] = row["sha256"]
+    require(("gate" in fields) != ("gates" in fields), "BAD_RECORD", "use exactly one gate or gates block")
+    rows = fields.get("gate") or fields.get("gates")
+    require(rows, "BAD_RECORD", "missing gate command")
+    if scope != "plan":
+        require(("slow_gate" in fields) != ("slow_cadence" in fields),
+                "BAD_RECORD", "a phase requires exactly one slow_gate or slow_cadence")
+        if "slow_cadence" in fields:
+            cadence = fields["slow_cadence"][0]
+            require(cadence.keys() == {"command", "trigger", "reason"} and all(s.strip() for s in cadence.values()),
+                    "BAD_RECORD", "expected slow cadence command, trigger and reason")
+        else:
+            slow = fields["slow_gate"][0]
+            require(slow.get("exit") == "0" and not re.search(r"(?<!\S)--co(?:llect-only)?(?:\s|$)",
+                                                              slow.get("command", "")),
+                    "BAD_RECORD", "slow gate must run and exit 0")
+    for gate in rows + fields.get("slow_gate", []):
+        require({"command", "exit"} <= gate.keys() <= {"command", "exit", "output", "note"}
+                and gate["command"].strip() and (scope == "plan" or
+                ("output" in gate and gate["exit"].isdigit())), "BAD_RECORD", "invalid gate command, exit or output")
+    return [(row["command"], row["exit"]) for row in rows], evidence
+
+
+def decision_note(raw, expected):
+    """Only a final, explicit machine decision can bind the surrounding native note."""
+    last = raw.rstrip().split(b"\n")[-1]
+    prefix = b"dvt-decision "
+    require(last.startswith(prefix) and document(last[len(prefix):], "BAD_APPROVAL") == expected,
+            "BAD_APPROVAL", "need an exact dvt-decision for this scope and revision; obtain explicit adoption of prior notes")
 
 
 class Milestone:
@@ -241,102 +375,164 @@ class Milestone:
         self.git, self.name, self.phase = checkout, name, phase
         self.home = f"{planning}/milestones/{name}"
         self.notes = f"{self.home}/notes"
+        self.project = f"{planning}/PROJECT.md"
         self.plan = f"{self.notes}/{name}-plan.md"
         self.spec = f"{self.notes}/{phase}-spec.md"
+        self.ruling = f"{self.notes}/{phase}-ruling.md"
+        self.intake = f"{self.notes}/auto-intake.md"
         self.approval = f"{self.notes}/{phase}-approval.json"
         self.progress = f"{self.notes}/{phase}-progress.json"
         number, suffix = re.fullmatch(PHASE, phase).groups()
         self.target = f"{name}/phase-{int(number):02d}{suffix}"
         safe(checkout.root, self.notes)
-        project = checkout.read(f"{planning}/PROJECT.md", "NO_PROJECT")
         self.unit = dict(project=checkout.project, planning_dir=planning, milestone=name, phase=phase)
-        self.records = self.inventory()
-        plan = checkout.read(self.plan, "NO_PLAN")
-        record = self.latest("plan", "MISSING_PLAN_GATE")
-        gates, citations = self.record(record, "plan")
+        self.prerequisites = set()
+
+    def read(self, rev, path, code):
+        if rev == self.git.head:
+            return self.git.read(path, code)
+        safe(self.git.root, path)
+        data = self.git.historical(rev, path, code)
+        require(data.strip(), code, f"empty input: {path}")
+        return data
+
+    def binding(self, rev):
+        project = self.read(rev, self.project, "NO_PROJECT")
+        plan = self.read(rev, self.plan, "NO_PLAN")
+        record = self.latest(rev, "plan", "MISSING_PLAN_GATE")
+        path = f"{self.home}/{record}"
+        revision = self.introduction(rev, path)
+        gates, citations = self.record(revision, path, "plan")
         expected = f"{self.plan} sha256 {digest(plan)}"
         require(len(gates) == 1 and gates[0][0] in {
             f"ruling: {who} {decision} {expected}" for who in ("owner", "delegated (auto=true)")
             for decision in ("approved", "amended")}
-            and gates[0][1] in ('"n/a -- ruling"', "n/a -- ruling") and citations.get(self.plan) == digest(plan),
+            and gates[0][1] == "n/a -- ruling" and citations.get(self.plan) == digest(plan),
             "PLAN_GATE", "the latest plan ruling must approve the current plan path and SHA-256")
-        self.binding = dict(**self.unit, project_sha256=digest(project), plan_sha256=digest(plan),
-                            plan_record=record, plan_record_sha256=digest(checkout.read(f"{self.home}/{record}")))
+        if gates[0][0].startswith("ruling: delegated "):
+            decision_note(self.read(revision, self.intake, "BAD_APPROVAL"),
+                          dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
+                               scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
+        return dict(**self.unit, project_sha256=digest(project), plan_sha256=digest(plan),
+                    plan_record=record, plan_record_sha256=digest(self.read(rev, path, "BAD_RECORD")))
 
-    def inventory(self):
-        """Detect deleted, rewritten, duplicate and out-of-order numbered records."""
+    def inventory(self, rev, *, refresh=False):
+        """Check landing order on the base. Follow individual records through merges separately."""
+        if not refresh and rev in self.git.inventories:
+            return self.git.inventories[rev]
+        pattern = f":(glob){self.home}/[0-9]*-*.md"
         history = git(self.git.root, "log", "--first-parent", "--reverse", "--no-renames", "--format=",
-                      "--name-only", "-z", self.git.head, "--", f":(glob){self.home}/[0-9]*-*.md")
+                      "--name-only", "-z", rev, "--", pattern)
         names = [Path(os.fsdecode(p)).name for p in history.split(b"\0") if p]
-        folder = safe(self.git.root, self.home)
-        current = sorted(p.name for p in folder.glob("[0-9]*-*.md"))
-        require(all(re.fullmatch(RECORD, p) and not p.startswith("000-") for p in current)
-                and len({p[:3] for p in current}) == len(current) and names == sorted(set(names)),
+        require(all(re.fullmatch(RECORD, p) and not p.startswith("000-") for p in names)
+                and len({p[:3] for p in names}) == len(names) and names == sorted(names),
                 "BAD_RECORD", "invalid, duplicate, rewritten or out-of-order numbered record")
-        staged = git(self.git.root, "ls-files", "-z", "--", f":(glob){self.home}/[0-9]*-*.md")
-        require(names == current == [Path(os.fsdecode(p)).name for p in staged.split(b"\0") if p],
-                "UNCOMMITTED", "commit or restore the numbered records")
-        for name in names:
-            self.git.read(f"{self.home}/{name}")
+        if rev == self.git.head:
+            folder = safe(self.git.root, self.home)
+            current = sorted(p.name for p in folder.glob("[0-9]*-*.md"))
+            staged = git(self.git.root, "ls-files", "-z", "--", pattern)
+            require(names == current == [Path(os.fsdecode(p)).name for p in staged.split(b"\0") if p],
+                    "UNCOMMITTED", "commit or restore the numbered records")
+            for name in names:
+                self.git.read(f"{self.home}/{name}")
+        self.git.inventories[rev] = names
         return names
 
-    def latest(self, scope, code):
-        matches = [r for r in self.records if r[4:] == scope + ".md"]
+    def latest(self, rev, scope, code):
+        matches = [r for r in self.inventory(rev) if r[4:] == scope + ".md"]
         require(matches, code, f"missing committed NNN-{scope}.md")
+        require(scope == "plan" or len(matches) == 1, "BAD_RECORD", "completion requires a single phase record")
         return matches[-1]
 
-    def record(self, name, scope, *, live=False):
-        path = f"{self.home}/{name}"
-        gates, citations = record_fields(self.git.read(path), self.name, scope)
-        revisions = self.git.history(path)
+    def introduction(self, rev, path):
+        revisions = self.git.history(rev, path)
         require(len(revisions) == 1, "BAD_RECORD", f"expected one committed record: {path}")
-        revision = revisions[0]
+        return revisions[0]
+
+    def record(self, revision, path, scope):
+        gates, citations = record_fields(self.read(revision, path, "BAD_RECORD"), self.name, scope)
         for source, sha in citations.items():
-            safe(self.git.root, source)
-            data = self.git.historical(revision, source, "BAD_RECORD")
-            require(data.strip() and digest(data) == sha, "BAD_RECORD", f"stale citation: {source}")
-            if live:
-                require(self.git.read(source) == data, "BAD_RECORD", f"changed phase evidence: {source}")
+            data = self.read(revision, source, "BAD_RECORD")
+            require(digest(data) == sha, "BAD_RECORD", f"stale citation: {source}")
         return gates, citations
 
-    def phase_record(self, phase, name):
-        """Check a phase record in its own unit, including when used as a prerequisite."""
-        gates, evidence = self.record(name, phase, live=True)
-        spec = f"{self.notes}/{phase}-spec.md"
-        approval = f"{self.notes}/{phase}-approval.json"
-        progress = f"{self.notes}/{phase}-progress.json"
-        outputs = [p for p in evidence if p.startswith(f"{self.home}/evidence/{phase}/")]
-        require({spec, approval, progress} <= evidence.keys() and outputs,
-                "BAD_RECORD", "cite the spec, approval, checkpoint and retained phase output")
-        receipt = document(self.git.read(approval), "BAD_RECORD")
-        checkpoint = document(self.git.read(progress), "BAD_RECORD")
-        unit = dict(self.unit, phase=phase)
-        commands = receipt.get("requirements")
-        observed = {cmd for cmd, _ in gates}
-        require(all(receipt.get(k) == checkpoint.get(k) == v for k, v in unit.items())
-                and receipt.get("format") == "milestone-phase/1"
-                and receipt.get("spec_sha256") == evidence[spec] and receipt.get("decision") in DECISIONS
-                and checkpoint.get("approval_sha256") == evidence[approval]
-                and checkpoint.get("action") in ("start", "resume", "amend")
-                and isinstance(commands, dict) and commands
-                and all(isinstance(cmd, str) and cmd in observed for cmd in commands.values())
-                and all(code == "0" for _, code in gates),
-                "BAD_RECORD", "need the active approved phase and every selected command with exit 0")
-        revision = self.git.history(f"{self.home}/{name}")[0]
-        require(self.git.tree(revision + "^", progress) == self.git.tree(revision, progress),
-                "BAD_RECORD", "commit the active checkpoint before the record")
-        # A resume retains earlier runs for this approval. An amendment needs fresh output.
-        for rev in reversed(self.git.history(progress)):
-            change = document(self.git.historical(rev, progress, "BAD_RECORD"), "BAD_RECORD")
-            if change.get("action") in ("start", "amend"):
-                require(change.get("approval_sha256") == evidence[approval] and all(
-                    not self.git.tree(rev, p) or self.git.tree(rev, p)[1] != self.git.tree(revision, p)[1]
-                    for p in outputs),
-                    "BAD_RECORD", "retain fresh phase output after start or amendment")
-                return
-        raise Refusal("BAD_RECORD", "missing phase start")
+    def original(self, landing, path, sha):
+        """A squash may retain the bytes but lose the parents. Require the actual proof."""
+        parent = self.git.parent(landing, "HISTORY")
+        if self.git.tree(parent, self.progress):
+            require(self.git.tree(parent, self.progress) == self.git.tree(landing, self.progress),
+                    "BAD_RECORD", "commit the active checkpoint before the record")
+            return landing
+        pin = f"{self.notes}/{self.phase}-origin.json"
+        message = (f"missing original checkpoint history. Restore the original commits for this project and commit "
+                   f"the verified original record revision in {pin}. Without them keep the original protocol.")
+        raw = self.git.read(pin, "HISTORY", optional=True)
+        require(raw, "HISTORY", message)
+        origin = document(raw, "HISTORY")
+        rev = origin.get("revision")
+        require(isinstance(rev, str) and re.fullmatch(f"[0-9a-f]{{{len(self.git.head)}}}", rev)
+                and origin == dict(**self.unit, format="milestone-origin/1", record_sha256=sha, revision=rev)
+                and rev != landing, "HISTORY", message)
+        try:
+            roots = git(self.git.root, "rev-list", "--max-parents=0", rev).decode().splitlines()
+            require(roots == [self.git.project] and self.git.history(rev, path) == [rev]
+                    and self.git.tree(rev, path) == self.git.tree(landing, path)
+                    and self.git.tree(self.git.parent(rev, "HISTORY"), self.progress) == self.git.tree(rev, self.progress)
+                    and self.git.tree(rev, self.progress), "HISTORY", message)
+        except Refusal as exc:
+            raise Refusal("HISTORY", message) from exc
+        return rev
 
-    def coverage(self, receipt, spec):
+    def completion(self):
+        """Replay the same proof for a requested phase and each of its prerequisites."""
+        require(self.phase not in self.git.visiting, "DEPENDENCY", f"cyclic dependency: {self.phase}")
+        if self.phase in self.git.completed:
+            return self.git.completed[self.phase]
+        self.git.visiting.add(self.phase)
+        name = self.latest(self.git.head, self.phase, "MISSING_RECORD")
+        path = f"{self.home}/{name}"
+        sha = digest(self.git.read(path))
+        landing = self.introduction(self.git.head, path)
+        rev = self.original(landing, path, sha)
+        require(self.latest(rev, self.phase, "BAD_RECORD") == name, "BAD_RECORD", "ambiguous original record")
+        gates, evidence = self.record(rev, path, self.phase)
+        outputs = [p for p in evidence if p.startswith(f"{self.home}/evidence/{self.phase}/")]
+        require({self.spec, self.approval, self.progress} <= evidence.keys() and outputs,
+                "BAD_RECORD", "cite the spec, approval, checkpoint and retained phase output")
+        state = self.state(rev)
+        observed = dict(gates)  # Ordered attempts. The last observation of each selected command decides.
+        selected = state.receipt["requirements"].values()
+        require(state.status == "active" and all(observed.get(cmd) == "0" for cmd in selected),
+                "BAD_RECORD", "need the active approved phase and the latest exit 0 for every selected command")
+        require(all(not self.git.tree(state.start, p) or self.git.tree(state.start, p)[1] != self.git.tree(rev, p)[1]
+                    for p in outputs), "BAD_RECORD", "retain fresh phase output after start or amendment")
+        # Later plan gates and project edits do not change the original approval.
+        retained = set(evidence) | {self.ruling, f"{self.home}/{state.binding['plan_record']}"}
+        if state.receipt["delegation_sha256"]:
+            retained.add(self.intake)
+        if rev != landing:
+            inputs = retained | {self.plan, self.project}
+            require(all(self.git.tree(rev, p) == self.git.tree(landing, p) for p in inputs),
+                    "HISTORY", "squashed artifacts differ from the original record revision")
+        if self.intake in retained:
+            original = self.git.historical(rev, self.intake, "BAD_RECORD")
+            current = self.git.read(self.intake)
+            require(current == original or current.startswith(original if original.endswith(b"\n") else original + b"\n"),
+                    "BAD_RECORD", "preserve the original intake and append later entries")
+        retained -= {self.plan, self.project, self.intake}
+        for source in retained:
+            require(self.git.read(source) == self.git.historical(rev, source, "BAD_RECORD")
+                    and self.git.tree(landing, source) == self.git.tree(self.git.head, source),
+                    "BAD_RECORD", f"changed phase evidence: {source}")
+        for source in (self.progress, self.approval):
+            require(self.git.history(self.git.head, source) == self.git.history(landing, source),
+                    "BAD_RECORD", f"changed phase history after completion: {source}")
+        result = dict(status="complete", record=name, record_sha256=sha, record_revision=rev)
+        self.git.visiting.remove(self.phase)
+        self.git.completed[self.phase] = Completion(state, result, frozenset(retained | self.prerequisites | {path}))
+        return self.git.completed[self.phase]
+
+    def coverage(self, rev, receipt, spec):
         obligations, requirements = receipt["obligations"], receipt["requirements"]
         require(isinstance(obligations, dict) and obligations and isinstance(requirements, dict) and requirements,
                 "COVERAGE", "map every obligation to one or more named requirements")
@@ -348,9 +544,11 @@ class Milestone:
                     "COVERAGE", f"invalid or unmapped obligation: {key}")
             covered.update(ids)
         require(covered == requirements.keys(), "COVERAGE", "every requirement needs an obligation")
+        commands = {line.strip(" \t") for line in spec.replace("\r\n", "\n").split("\n")}
         for key, command in requirements.items():
             require(key in mentioned and isinstance(command, str) and command.strip()
-                    and command in spec and "\n" not in command, "COVERAGE", f"missing spec requirement or gate: {key}")
+                    and command in commands and not re.search(r"[\x00\r\n]", command),
+                    "COVERAGE", f"missing spec requirement or exact command line: {key}")
         paths = receipt["paths"]
         require(isinstance(paths, list) and paths, "COVERAGE", "declare the phase's affected paths")
         for path in paths:
@@ -358,97 +556,106 @@ class Milestone:
         deps = receipt["dependencies"]
         require(isinstance(deps, dict), "DEPENDENCY", "expected phase to record digest mapping")
         for phase, sha in deps.items():
-            require(re.fullmatch(PHASE, phase) and phase != self.phase, "DEPENDENCY", f"invalid dependency: {phase}")
-            record = self.latest(phase, "DEPENDENCY")
-            require(digest(self.git.read(f"{self.home}/{record}")) == sha,
+            require(re.fullmatch(PHASE, phase) and phase != self.phase and phase not in self.git.visiting,
+                    "DEPENDENCY", f"invalid or cyclic dependency: {phase}")
+            record = self.latest(rev, phase, "DEPENDENCY")
+            path = f"{self.home}/{record}"
+            data = self.read(rev, path, "DEPENDENCY")
+            require(digest(data) == sha and self.git.read(path) == data,
                     "DEPENDENCY", f"unverified dependency: {phase}")
-            self.phase_record(phase, record)
+            prior = Milestone(self.git, self.unit["planning_dir"], self.name, phase)
+            proof = prior.completion()
+            introduction = self.introduction(rev, path)
+            origins = (proof.details["record_revision"], self.introduction(self.git.head, path))
+            require(introduction != rev and introduction in origins,
+                    "DEPENDENCY", f"approval must follow the verified record for {phase}")
+            for source in proof.artifacts:
+                require(self.git.tree(rev, source) == self.git.tree(self.git.head, source),
+                        "BAD_RECORD", f"changed prerequisite evidence at the cited revision: {source}")
+            self.prerequisites.update(proof.artifacts)
 
-    def approvals(self):
-        raw = self.git.read(self.approval, "MISSING_APPROVAL")
-        spec = self.git.read(self.spec, "NO_SPEC")
-        ruling = self.git.read(f"{self.notes}/{self.phase}-ruling.md", "BAD_APPROVAL")
-        binding = dict(self.binding, format="milestone-phase/1", spec_sha256=digest(spec), ruling_sha256=digest(ruling))
-        keys = binding.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
-                                 "previous", "dependencies", "paths", "obligations", "requirements"}
+    def approval_at(self, rev):
+        """Validate a receipt against the plan gate, ruling and dependencies then present."""
+        raw = self.read(rev, self.approval, "MISSING_APPROVAL")
         receipt = document(raw, "BAD_APPROVAL")
-        require(receipt.keys() == keys and all(receipt[k] == v for k, v in binding.items())
-                and digest(spec).encode() in ruling, "BAD_APPROVAL", "wrong unit or stale plan, spec or ruling")
-        require(receipt["decision"] in DECISIONS
-                and receipt["hook_exception"] in (None, "owner approved"), "BAD_APPROVAL",
-                "require an explicit owner or delegated approval and a separate owner hook decision")
+        spec = self.read(rev, self.spec, "NO_SPEC")
+        ruling = self.read(rev, self.ruling, "BAD_APPROVAL")
+        binding = self.binding(rev)
+        expected = dict(binding, format="milestone-phase/1", spec_sha256=digest(spec), ruling_sha256=digest(ruling))
+        keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
+                                  "previous", "dependencies", "paths", "obligations", "requirements"}
+        require(receipt.keys() == keys and all(receipt[k] == v for k, v in expected.items()),
+                "BAD_APPROVAL", "wrong unit or stale plan, spec or ruling")
+        require(receipt["decision"] in DECISIONS and receipt["hook_exception"] in (None, "owner approved"),
+                "BAD_APPROVAL", "require an explicit owner or delegated approval and a separate owner hook decision")
+        scope = dict(self.unit, scope="spec", plan_sha256=binding["plan_sha256"], spec_sha256=digest(spec))
         if receipt["decision"] == "owner approved":
             require(receipt["delegation_sha256"] is None, "BAD_APPROVAL", "unexpected delegation")
         else:
-            intake = self.git.read(f"{self.notes}/auto-intake.md", "BAD_APPROVAL")
-            require(receipt["delegation_sha256"] == digest(intake) and b"auto=true" in intake,
-                    "BAD_APPROVAL", "missing or stale delegation")
-        require(self.git.branch == receipt["branch"] and isinstance(receipt["base_branch"], str)
-                and self.git.branch != receipt["base_branch"], "BAD_BRANCH", "use the approved local topic branch")
-        self.coverage(receipt, spec.decode())
+            intake = self.read(rev, self.intake, "BAD_APPROVAL")
+            require(receipt["delegation_sha256"] == digest(intake), "BAD_APPROVAL", "missing or stale delegation")
+            decision_note(intake, dict(scope, decision="owner delegated (auto=true)"))
+        decision_note(ruling, dict(scope, decision=receipt["decision"], hook_exception=receipt["hook_exception"],
+                                   delegation_sha256=receipt["delegation_sha256"]))
+        require(all(isinstance(receipt[k], str) and receipt[k].strip() for k in ("branch", "base_branch"))
+                and receipt["branch"] != receipt["base_branch"], "BAD_BRANCH", "expected distinct topic and base branches")
+        self.coverage(rev, receipt, spec.decode())
+        return binding, receipt, digest(raw)
+
+    def state(self, revision):
+        binding, receipt, latest = self.approval_at(revision)
         previous, versions = None, {}
-        history = self.git.history(self.approval)
-        for rev in history:
-            data = self.git.historical(rev, self.approval, "BAD_APPROVAL")
-            row = document(data, "BAD_APPROVAL")
-            require(row.keys() == keys and row["previous"] == previous and digest(data) not in versions
-                    and row["format"] == "milestone-phase/1" and row["decision"] in DECISIONS
-                    and isinstance(row["obligations"], dict) and isinstance(row["requirements"], dict)
-                    and isinstance(row["dependencies"], dict) and isinstance(row["paths"], list)
-                    and all(isinstance(ids, list) for ids in row["obligations"].values())
-                    and all(row[k] == receipt[k] for k in (*self.unit, "branch", "base_branch")),
+        for rev in self.git.history(revision, self.approval):
+            _, row, sha = self.approval_at(rev)
+            parent = self.git.parent(rev, "BAD_APPROVAL")
+            require(row["previous"] == previous and sha not in versions
+                    and self.matches_previous(parent, self.approval, previous)
+                    and all(row[k] == receipt[k] for k in ("branch", "base_branch")),
                     "BAD_APPROVAL", "approval history must retain the unit and cite the previous receipt")
             if previous:
                 old = versions[previous]
-                require(all(
-                    all(i in row["obligations"].get(key, []) for i in ids)
-                    for key, ids in old["obligations"].items())
-                    and all(row["requirements"].get(k) == v for k, v in old["requirements"].items())
-                    and all(row["dependencies"].get(k) == v for k, v in old["dependencies"].items())
-                    and all(p in row["paths"] for p in old["paths"]),
-                    "BAD_APPROVAL", "amendments must retain earlier obligations, gates, dependencies and paths")
-            previous = digest(data)
-            versions[previous] = row
-        require(previous == digest(raw), "BAD_APPROVAL", "approval not in the current history")
-        # A receipt written in advance cannot approve future files even if their digests were guessed.
-        inputs = [self.plan, self.spec, f"{self.home}/{self.binding['plan_record']}",
-                  f"{self.unit['planning_dir']}/PROJECT.md", f"{self.notes}/{self.phase}-ruling.md"]
-        if receipt["delegation_sha256"]:
-            inputs.append(f"{self.notes}/auto-intake.md")
-        inputs.extend(f"{self.home}/{self.latest(dep, 'DEPENDENCY')}" for dep in receipt["dependencies"])
-        for path in inputs:
-            require(self.git.historical(history[-1], path, "BAD_APPROVAL") == self.git.read(path), "BAD_APPROVAL",
-                    f"approval predates {path}")
-        return versions, previous
+                require(all(all(i in row["obligations"].get(key, []) for i in ids)
+                            for key, ids in old["obligations"].items())
+                        and all(row["requirements"].get(k) == v for k, v in old["requirements"].items())
+                        and all(row["dependencies"].get(k) == v for k, v in old["dependencies"].items())
+                        and all(p in row["paths"] for p in old["paths"]),
+                        "BAD_APPROVAL", "amendments must retain earlier obligations, gates, dependencies and paths")
+            previous = sha
+            versions[sha] = row
+        require(previous == latest, "BAD_APPROVAL", "approval not in the current history")
+        status, checkpoint, start = self.checkpoint(revision, versions, latest)
+        return State(binding, receipt, latest, status, checkpoint, start)
 
-    def checkpoint(self, versions, latest):
-        data = self.git.read(self.progress, "BAD_PROGRESS", optional=True)
-        previous, active, status = None, None, "ready"
-        for rev in self.git.history(self.progress):
+    def matches_previous(self, parent, path, previous):
+        if not self.git.tree(parent, path):
+            return previous is None
+        return digest(self.git.historical(parent, path, "HISTORY")) == previous
+
+    def checkpoint(self, revision, versions, latest):
+        data = (self.git.read(self.progress, "BAD_PROGRESS", optional=True) if revision == self.git.head else
+                self.read(revision, self.progress, "BAD_PROGRESS"))
+        previous, active, status, start = None, None, "ready", None
+        for rev in self.git.history(revision, self.progress):
             raw = self.git.historical(rev, self.progress, "BAD_PROGRESS")
             row = document(raw, "BAD_PROGRESS")
-            parent = git(self.git.root, "rev-parse", rev + "^").decode().strip()
-            approval = digest(self.git.historical(parent, self.approval, "BAD_PROGRESS"))
+            parent = self.git.parent(rev, "BAD_PROGRESS")
+            _, _, approval = self.approval_at(parent)
             action = row.get("action")
             require(approval in versions and isinstance(action, str) and action in ACTIONS and
+                    self.matches_previous(parent, self.progress, previous) and
                     row == dict(**self.unit, action=action, previous=previous, head=parent, approval_sha256=approval)
                     and raw == encode(row), "BAD_PROGRESS", "checkpoint has stale or foreign inputs")
             if active and approval != active:
                 status = "amendment_pending"
             expected, status_after = ACTIONS[action]
             require(expected == status, "BAD_PROGRESS", "checkpoint history contains an invalid transition")
+            if action in ("start", "amend"):
+                start = rev
             previous, active, status = digest(raw), approval, status_after
         require(previous == (digest(data) if data else None), "BAD_PROGRESS", "missing checkpoint history")
         if active and latest != active:
             status = "amendment_pending"
-        return status, previous
-
-    def completion(self, status):
-        name = self.latest(self.phase, "MISSING_RECORD")
-        require(status == "active" and len([p for p in self.records if p[4:] == self.phase + ".md"]) == 1,
-                "BAD_RECORD", "completion requires a single record after an active checkpoint")
-        self.phase_record(self.phase, name)
-        return dict(status="complete", record=name, record_sha256=digest(self.git.read(f"{self.home}/{name}")))
+        return status, previous, start
 
     def branches(self, pl, tool, receipt, judge):
         base, branch = receipt["base_branch"], receipt["branch"]
@@ -470,48 +677,67 @@ class Milestone:
         target = safe(self.git.root, self.progress)
         stream = tempfile.NamedTemporaryFile(dir=target.parent, prefix=".progress-", delete=False)
         temp = Path(stream.name)
+        identity = os.fstat(stream.fileno())
         try:
             with stream:
                 stream.write(encode(checkpoint))
                 stream.flush()
                 os.fsync(stream.fileno())
             self.git.unchanged()
-            require(self.inventory() == self.records, "STALE", "numbered record inventory changed")
+            require(self.inventory(self.git.head) == self.inventory(self.git.head, refresh=True),
+                    "STALE", "numbered record inventory changed")
+            require(os.path.samestat(identity, temp.lstat()) and temp.stat().st_nlink == 1,
+                    "UNSAFE_PATH", "checkpoint temp changed before publication")
             if checkpoint["previous"] is None:
                 os.link(temp, target)
             else:
                 os.replace(temp, target)
+                temp = None
         finally:
-            temp.unlink(missing_ok=True)
+            if temp is not None:
+                try:
+                    if os.path.samestat(identity, temp.lstat()):
+                        temp.unlink()
+                except FileNotFoundError:
+                    pass
 
 
 def observe(pl, args, tool):
     checkout = Checkout(pl.root)
     milestone = Milestone(checkout, tool.PLANNING, args.name, args.phase)
-    result = dict(**milestone.binding, target=milestone.target, head=checkout.head, branch=checkout.branch)
+    records = milestone.inventory(checkout.head)
+    result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
-        return dict(result, status="plan_approved")
-    versions, latest = milestone.approvals()
-    receipt = versions[latest]
-    status, previous = milestone.checkpoint(versions, latest)
-    result.update(status=status, spec_sha256=receipt["spec_sha256"], approval_sha256=latest,
+        return dict(result, **milestone.binding(checkout.head), status="plan_approved")
+    recorded = any(r[4:] == args.phase + ".md" for r in records)
+    if recorded:
+        milestone.binding(checkout.head)
+        proof = milestone.completion()
+        state = proof.state
+        result.update(proof.details)
+    else:
+        state = milestone.state(checkout.head)
+        require(args.action != "complete", "MISSING_RECORD", f"missing committed NNN-{args.phase}.md")
+        result.update(status=state.status)
+    receipt, latest, previous = state.receipt, state.approval, state.checkpoint
+    if not recorded or args.action == "branch" or args.action in ACTIONS:
+        require(checkout.branch == receipt["branch"], "BAD_BRANCH", "use the approved local topic branch")
+    result.update(state.binding, spec_sha256=receipt["spec_sha256"], approval_sha256=latest,
                   checkpoint=milestone.progress, checkpoint_sha256=previous, decision=receipt["decision"],
                   obligations=receipt["obligations"], requirements=receipt["requirements"],
                   dependencies=receipt["dependencies"], paths=receipt["paths"], base_branch=receipt["base_branch"])
     result["token"] = digest(encode(result))
-    recorded = any(r[4:] == args.phase + ".md" for r in milestone.records)
-    if recorded or args.action == "complete":
-        result.update(milestone.completion(status))
     if args.action in ACTIONS:
         require(args.expect == result["token"], "STALE", "use --expect with the current status token")
-        require(result["status"] == ACTIONS[args.action][0] and not any(r.endswith("-close.md") for r in milestone.records),
+        require(result["status"] == ACTIONS[args.action][0] and not any(r.endswith("-close.md") for r in records),
                 "INVALID_TRANSITION", f"cannot {args.action} from {result['status']} or after close")
         if previous is None:
             ignored = subprocess.run(["git", "check-ignore", "-q", "--", milestone.progress],
                                      cwd=pl.root, capture_output=True, timeout=30)
             require(ignored.returncode == 1, "UNTRACKABLE", "the phase checkpoint must be trackable by Git")
     judge = tool.SETTINGS["phase_branch_check"] and args.action not in ("status", "pause")
-    milestone.branches(pl, tool, receipt, judge)
+    if not recorded or args.action == "branch":
+        milestone.branches(pl, tool, receipt, judge)
     if args.action not in ACTIONS:
         return result
 
@@ -553,5 +779,7 @@ def run(pl, args, tool):
             return observe(pl, args, tool)
     except Refusal as exc:
         raise tool.ToolError(*exc.args) from exc
+    except RecursionError as exc:
+        raise tool.ToolError("DEPENDENCY", "dependency chain too deep to verify") from exc
     except (OSError, UnicodeError, ValueError, subprocess.SubprocessError) as exc:
         raise tool.ToolError("BAD_PROGRESS", str(exc)) from exc

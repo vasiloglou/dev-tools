@@ -138,7 +138,9 @@
   <p>Use <code>milestone setup</code> to check the latest committed plan ruling.
     The phase protocol gives the fields for <code>notes/phase-1-approval.json</code>.
     Commit that receipt only after the owner or authorized delegate has approved
-    the exact spec. Adoption of earlier notes needs an explicit ruling. Existing
+    the exact spec. End the ruling and any delegation with the protocol's
+    <code>dvt-decision</code> line. Prose alone cannot establish an approval.
+    Adoption of earlier notes needs an explicit ruling. Existing
     workflows, including synced copies, can continue without conversion.</p>
   <p>Use <code>check</code> for obligations and requirements and <code>branch</code>
     for local ownership. Run <code>status</code> before each transition. Supply
@@ -147,6 +149,17 @@
     before continuing. <code>complete</code> reads the committed phase record and
     verifies its citations. Each milestone has its own phase 1. A checkpoint
     grants no approval and cannot replace the phase review or milestone close.</p>
+  <p>Write each selected command on its own line in the spec. Record attempts
+    in order, including red runs. The latest attempt for each selected command
+    must exit 0. Keep the broad run or its cadence separate. Use committed
+    blob digests even with a CRLF checkout.</p>
+  <p>Completion checks every prerequisite at its original record commit and
+    compares retained evidence with the checkout. Later plan amendments and
+    project edits leave those approvals intact. Merge commits preserve the
+    original history. Before squashing, keep the original commits available.
+    Follow the phase protocol to pin the record commit in
+    <code>notes/phase-1-origin.json</code>. Without verifiable history the
+    phase cannot serve as a prerequisite.</p>
 </div></section>
 
 <section class="band"><div class="wrap">

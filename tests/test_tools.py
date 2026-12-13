@@ -5956,7 +5956,7 @@ class ProgressProject:
         self.project = git_in(self.root, "rev-parse", "HEAD")
         git_in(self.root, "switch", "-qc", "topic/work")
 
-    def run(self, *args, error=None, code=1, entry="process-phase"):
+    def run(self, *args, error=None, code=1, entry="process-phase", message=None):
         before = progress_files(self.root) if error else None
         result = subprocess.run([self.plugin / "bin/dvt-python",
                                  self.plugin / f"skills/{entry}/scripts/phase_tool.py",
@@ -5967,6 +5967,8 @@ class ProgressProject:
             assert result.returncode == code and not reply["ok"], reply
             assert reply["error"]["code"] == error, reply
             assert progress_files(self.root) == before
+            if message:
+                assert message in reply["error"]["message"], reply
         else:
             assert result.returncode == 0 and reply["ok"], reply
         assert reply["tool"] == "phase_tool." + args[0]
@@ -5986,6 +5988,13 @@ class ProgressProject:
         home = self.planning / "milestones" / name
         record = home / f"{number:03d}-{scope}.md"
         references = "".join(f"  - path: {p.relative_to(self.root)}\n    sha256: {progress_digest(p)}\n" for p in files)
+        output = "Approved the plan" if scope == "plan" else files[-1].read_text().strip()
+        cadence = "" if scope == "plan" else f"""  output: {json.dumps(output)}
+slow_cadence:
+  command: "pytest tests"
+  trigger: "at milestone close"
+  reason: "the phase checks only Git"
+"""
         record.write_text(f"""---
 milestone: {name}
 station: "{scope}"
@@ -5995,7 +6004,7 @@ date: 2026-01-01
 gate:
   command: "{command}"
   exit: {exit_code}
-evidence:
+{cadence}evidence:
 {references}---
 
 # Claim
@@ -6004,7 +6013,7 @@ evidence:
 
 ## Gate output (verbatim)
 
-    {"true" if scope != "plan" else "Approved the plan"}
+    {output}
 
 ## Boundary
 
@@ -6020,6 +6029,19 @@ None needed for a Git observation.
 """)
         return record
 
+    def decide(self, notes, receipt):
+        fields = {k: receipt[k] for k in ("project", "planning_dir", "milestone", "phase", "plan_sha256", "spec_sha256")}
+        if receipt["decision"] == "delegated (auto=true) approved":
+            intake = notes / "auto-intake.md"
+            grant = dict(fields, scope="spec", decision="owner delegated (auto=true)")
+            intake.write_text("Authorized only for this spec.\n\ndvt-decision " + json.dumps(grant) + "\n")
+            receipt["delegation_sha256"] = progress_digest(intake)
+        ruling = notes / (receipt["phase"] + "-ruling.md")
+        decision = dict(fields, scope="spec", decision=receipt["decision"], hook_exception=receipt["hook_exception"],
+                        delegation_sha256=receipt["delegation_sha256"])
+        ruling.write_text("Spec ruling.\n\ndvt-decision " + json.dumps(decision) + "\n")
+        receipt["ruling_sha256"] = progress_digest(ruling)
+
     def prepare(self, name="reader", delegated=False):
         notes = self.planning / "milestones" / name / "notes"
         notes.mkdir(parents=True)
@@ -6028,33 +6050,46 @@ None needed for a Git observation.
         command = f"ruling: owner approved {plan.relative_to(self.root)} sha256 {progress_digest(plan)}"
         gate = self.record(name, "plan", 1, command, [plan], '"n/a -- ruling"')
         spec = notes / "phase-1-spec.md"
-        spec.write_text("# Phase 1\nO1 covers REQ-1 with git rev-parse --is-inside-work-tree\n")
-        ruling = notes / "phase-1-ruling.md"
-        ruling.write_text(f"Approve {name} phase-1 spec SHA-256 {progress_digest(spec)}\n")
-        intake = notes / "auto-intake.md"
-        if delegated:
-            intake.write_text(f"Owner delegated {name} with auto=true\n")
-            commit(self.root)  # adopt existing committed notes by a separate explicit receipt
+        spec.write_text("# Phase 1\nO1 covers REQ-1\n```sh\ngit rev-parse --is-inside-work-tree\n```\n")
         receipt = dict(format="milestone-phase/1", project=self.project, planning_dir="my plans",
                        milestone=name, phase="phase-1", branch="topic/work", base_branch="main",
                        project_sha256=progress_digest(self.planning / "PROJECT.md"),
                        plan_sha256=progress_digest(plan), plan_record=gate.name, plan_record_sha256=progress_digest(gate),
-                       spec_sha256=progress_digest(spec), ruling_sha256=progress_digest(ruling),
+                       spec_sha256=progress_digest(spec),
                        decision="delegated (auto=true) approved" if delegated else "owner approved",
-                       delegation_sha256=progress_digest(intake) if delegated else None,
+                       delegation_sha256=None,
                        hook_exception="owner approved", previous=None, dependencies={}, paths=[f"src/{name}.py"],
                        obligations={"O1": ["REQ-1"]}, requirements={"REQ-1": "git rev-parse --is-inside-work-tree"})
+        self.decide(notes, receipt)
+        if delegated:
+            commit(self.root)  # adopt existing committed notes by a separate explicit receipt
         (notes / "phase-1-approval.json").write_text(json.dumps(receipt))
         commit(self.root)
         return notes
 
-    def finish(self, notes, number=2):
-        command = "git rev-parse --is-inside-work-tree"
-        evidence = notes.parent / "evidence/phase-1/git.txt"
+    def finish(self, notes, number=2, phase="phase-1"):
+        command = "git rev-parse --is-inside-work-tree" if phase == "phase-1" else "git rev-parse --is-bare-repository"
+        evidence = notes.parent / "evidence" / phase / "git.txt"
         evidence.parent.mkdir(parents=True, exist_ok=True)
         evidence.write_text(git_in(self.root, *command.split()[1:]) + "\n")
-        return self.record(notes.parent.name, "phase-1", number, command, [
-            notes / "phase-1-spec.md", notes / "phase-1-approval.json", notes / "phase-1-progress.json", evidence])
+        return self.record(notes.parent.name, phase, number, command, [
+            notes / f"{phase}-spec.md", notes / f"{phase}-approval.json", notes / f"{phase}-progress.json", evidence])
+
+    def successor(self, notes, record, number=2, template=None):
+        phase = f"phase-{number}"
+        prior = template or json.loads((notes / "phase-1-approval.json").read_bytes())
+        spec = notes / f"{phase}-spec.md"
+        spec.write_text(f"# {phase}\nO2 REQ-2\ngit rev-parse --is-bare-repository\n")
+        plan_record = sorted(notes.parent.glob("???-plan.md"))[-1]
+        successor = dict(prior, phase=phase, dependencies={record.stem[4:]: progress_digest(record)},
+                         previous=None, spec_sha256=progress_digest(spec), branch=git_in(self.root, "branch", "--show-current"),
+                         plan_sha256=progress_digest(notes / "reader-plan.md"), plan_record=plan_record.name,
+                         plan_record_sha256=progress_digest(plan_record), project_sha256=progress_digest(self.planning / "PROJECT.md"),
+                         requirements={"REQ-2": "git rev-parse --is-bare-repository"}, obligations={"O2": ["REQ-2"]})
+        self.decide(notes, successor)
+        (notes / f"{phase}-approval.json").write_text(json.dumps(successor))
+        commit(self.root)
+        return successor
 
 
 @pytest.fixture(params=["dvtp", "dvtm"])
@@ -6233,8 +6268,11 @@ def test_progress_receipt_contract(native_progress):
                         ({"paths": ["../outside"]}, "UNSAFE_PATH"), ({"dependencies": {"phase-2": "0"*64}}, "DEPENDENCY"),
                         ({"decision": "delegated (auto=true) approved"}, "BAD_APPROVAL"),
                         ({"hook_exception": None}, "HOOK_REQUIRED")]:
-        path.write_text(json.dumps(dict(old, **edit)))
-        git_in(p.root, "add", "--", str(path))
+        row = dict(old, **edit)
+        if error == "HOOK_REQUIRED":
+            p.decide(notes, row)
+        path.write_text(json.dumps(row))
+        git_in(p.root, "add", "--", str(notes))
         git_in(p.root, "commit", "-q", "--amend", "--no-edit")
         if error == "HOOK_REQUIRED":
             p.unit("start", expect=p.unit("status")["token"], error=error)
@@ -6267,9 +6305,7 @@ def test_progress_checkpoint_and_amendment(native_progress):
     spec = notes / "phase-1-spec.md"
     spec.write_text(spec.read_text() + "Recheck O2 and REQ-2\n")
     update.update(spec_sha256=progress_digest(spec), previous=previous)
-    ruling = notes / "phase-1-ruling.md"
-    ruling.write_text(f"Amended phase-1 SHA-256 {progress_digest(spec)}\n")
-    update["ruling_sha256"] = progress_digest(ruling)
+    p.decide(notes, update)
     update["requirements"]["REQ-2"] = update["requirements"]["REQ-1"]
     update["obligations"] = {"O2": ["REQ-2", "REQ-1"]}
     approval.write_text(json.dumps(update))
@@ -6384,16 +6420,7 @@ def test_progress_dependency_evidence(native_progress):
     record = p.finish(notes)
     commit(p.root)
     # An independently ruled successor cites the predecessor by its record bytes.
-    prior = json.loads((notes / "phase-1-approval.json").read_bytes())
-    spec = notes / "phase-2-spec.md"
-    ruling = notes / "phase-2-ruling.md"
-    spec.write_text("# Phase 2\nO2 REQ-2 git status\n")
-    ruling.write_text(f"Approve reader phase-2 SHA-256 {progress_digest(spec)}\n")
-    successor = dict(prior, phase="phase-2", dependencies={"phase-1": progress_digest(record)},
-                     spec_sha256=progress_digest(spec), ruling_sha256=progress_digest(ruling),
-                     requirements={"REQ-2": "git status"}, obligations={"O2": ["REQ-2"]})
-    (notes / "phase-2-approval.json").write_text(json.dumps(successor))
-    commit(p.root)
+    successor = p.successor(notes, record)
     ready = p.unit("check", phase="phase-2")
     assert ready["dependencies"] == successor["dependencies"]
     result = notes.parent / "evidence/phase-1/git.txt"
@@ -6423,3 +6450,387 @@ def test_progress_output_must_follow_start(native_progress):
     p.finish(notes)
     commit(p.root)
     p.unit("complete", error="BAD_RECORD")
+
+
+@pytest.mark.parametrize("defect", ["approval", "checkpoint", "earlier", "cycle", "gate"])
+def test_progress_r1_predecessor(native_progress, defect):
+    p = native_progress
+    notes = p.prepare()
+    approval = notes / "phase-1-approval.json"
+    prior = json.loads(approval.read_bytes())
+    checkpoint = notes / "phase-1-progress.json"
+    unit = {k: prior[k] for k in ("project", "planning_dir", "milestone", "phase")}
+    if defect == "approval":
+        (notes / "phase-1-ruling.md").unlink()
+        approval.write_text(json.dumps(dict(unit, **{k: prior[k] for k in
+                                                      ("format", "spec_sha256", "decision", "requirements")})))
+        commit(p.root)
+    elif defect in ("earlier", "cycle"):
+        # Even a well-formed final binding cannot repair a false prior approval.
+        first = dict(prior, plan_sha256="0" * 64) if defect == "earlier" else dict(prior, dependencies={"phase-2": "0" * 64})
+        approval.write_text(json.dumps(first))
+        git_in(p.root, "add", "--", str(approval))
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit")
+        if defect == "earlier":
+            approval.write_text(json.dumps(dict(prior, previous=progress_digest(approval))))
+            commit(p.root)
+    row = dict(unit, action="start", approval_sha256=progress_digest(approval))
+    if defect in ("earlier", "cycle", "gate"):
+        row.update(previous=None, head=git_in(p.root, "rev-parse", "HEAD"))
+    checkpoint.write_text(json.dumps(row, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    record = p.finish(notes)
+    if defect == "gate":
+        record.write_text(record.read_text().replace("exit: 0", "exit: 1"))
+    commit(p.root)
+    p.successor(notes, record, template=prior)
+    if defect == "cycle":
+        row.update(phase="phase-2", approval_sha256=progress_digest(notes / "phase-2-approval.json"),
+                   head=git_in(p.root, "rev-parse", "HEAD"))
+        (notes / "phase-2-progress.json").write_text(json.dumps(row, sort_keys=True, indent=2) + "\n")
+        commit(p.root)
+        p.finish(notes, 3, "phase-2")
+        commit(p.root)
+        p.unit("complete", phase="phase-2", error="DEPENDENCY", message="cyclic dependency")
+    code = {"checkpoint": "BAD_PROGRESS", "cycle": "DEPENDENCY", "gate": "BAD_RECORD"}.get(defect, "BAD_APPROVAL")
+    p.unit("check", phase="phase-2", error=code, harness="claude", entry="process-roadmap-phase")
+    p.unit("start", phase="phase-2", expect="unused", error=code)
+    p.unit("complete", error=code)
+
+
+def test_progress_r1_transitive(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.move("start")
+    first = p.finish(notes)
+    commit(p.root)
+    p.successor(notes, first)
+    p.unit("start", phase="phase-2", expect=p.unit("status", phase="phase-2")["token"])
+    commit(p.root)
+    second = p.finish(notes, 3, "phase-2")
+    commit(p.root)
+    p.successor(notes, second, number=3)
+    assert p.unit("check", phase="phase-3")["status"] == "ready"
+    output = notes.parent / "evidence/phase-1/git.txt"
+    output.write_text("substituted\n")
+    p.unit("check", phase="phase-3", error="UNCOMMITTED")
+    commit(p.root)
+    p.unit("check", phase="phase-3", error="BAD_RECORD")
+    p.unit("complete", phase="phase-2", error="BAD_RECORD")
+
+
+def test_progress_r1_stale_at_approval(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.move("start")
+    record = p.finish(notes)
+    commit(p.root)
+    # Restoring output today cannot make a dependency valid at the successor ruling.
+    output = notes.parent / "evidence/phase-1/git.txt"
+    saved = output.read_bytes()
+    output.write_text("stale at approval\n")
+    p.successor(notes, record)
+    output.write_bytes(saved)
+    commit(p.root)
+    p.unit("check", phase="phase-2", error="BAD_RECORD")
+
+
+def test_progress_r1_record_format(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.move("start")
+    record = p.finish(notes)
+    original = record.read_text()
+    header, body = original.split("\n---\n")
+    prefix, evidence = header.split("evidence:")
+    identity, gate = prefix.split("gate:\n")
+    focused, cadence = gate.split("slow_cadence:\n")
+    quoted = focused.replace('"git rev-parse --is-inside-work-tree"', "'git rev-parse --is-inside-work-tree'")
+    note = "  note: >-\n    Operator's summary\n    of this run.\n"
+    slow = 'slow_gate:\n  command: pytest tests\n  exit: 0\n  output: "all cases"\n'
+    alternate = (identity.replace('station: "phase-1"', "station: 'phase-1'  # unit") +
+                 "project_field: 'reader''s #1 run'\nevidence:" + evidence + "\ngate:\n" +
+                 quoted + note + slow + "---\n" +
+                 body.replace("    true", "```text\n## Boundary\n# Claim\ntrue\n```"))
+    for text in (original, original.replace("slow_cadence:", note + "slow_cadence:"), alternate):
+        record.write_text(text)
+        commit(p.root)
+        assert p.unit("complete")["status"] == "complete"
+        git_in(p.root, "reset", "--soft", "HEAD~")
+    for text in (original.replace("slow_cadence:\n" + cadence, ""), original.replace("slow_cadence:", slow + "slow_cadence:"),
+                 original.replace("  trigger:", "  missing:"), alternate.replace("  exit: 0\n  output: \"all", "  exit: 1\n  output: \"all"),
+                 alternate.replace("pytest tests", "pytest --collect-only"), original.replace("  exit:", "  exit: 1\n  exit:"),
+                 original.replace("gate:\n", "gates:\n" + focused + "gate:\n"),
+                 original.replace("gate:\n", "gate:\n" + focused + "gate:\n"),
+                 original.replace("## Open questions", "## Boundary\nambiguous\n## Open questions")):
+        record.write_text(text)
+        commit(p.root)
+        p.unit("complete", error="BAD_RECORD")
+        git_in(p.root, "reset", "--soft", "HEAD~")
+
+
+def test_progress_r1_latest_selected(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.move("start")
+    record = p.finish(notes)
+    original = record.read_text()
+    before, rest = original.split("gate:\n")
+    _, after = rest.split("slow_cadence:")
+    run = '  - command: "git rev-parse --is-inside-work-tree"\n    exit: 0\n    output: "true"\n'
+    red = run.replace("exit: 0", "exit: 1")
+    other = run.replace("git rev-parse --is-inside-work-tree", "git status")
+    for rows, accepted in [(red + run, True), (run + other.replace("exit: 0", "exit: 1"), True),
+                           (run + red, False), (red + other, False), (other, False),
+                           (run.replace("exit: 0", "exit: 1\n    exit: 0"), False),
+                           (run.replace("exit: 0", "exit: false"), False)]:
+        record.write_text(before + "gates:\n" + rows + "slow_cadence:" + after)
+        commit(p.root)
+        if accepted:
+            assert p.unit("complete")["status"] == "complete"
+        else:
+            p.unit("complete", error="BAD_RECORD")
+        git_in(p.root, "reset", "--soft", "HEAD~")
+
+
+def test_progress_r1_amended_plan(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.move("start")
+    record = p.finish(notes)
+    commit(p.root)
+    original = p.unit("complete")
+    plan = notes / "reader-plan.md"
+    plan.write_text(plan.read_text() + "New obligations for phase 2.\n")
+    command = f"ruling: owner amended {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    p.record("reader", "plan", 3, command, [plan], '"n/a -- ruling"')
+    commit(p.root)
+    assert p.unit("complete")["plan_record"] == original["plan_record"] == "001-plan.md"
+    (p.planning / "PROJECT.md").write_text("Updated project\n")
+    commit(p.root)
+    assert p.unit("status")["project_sha256"] == original["project_sha256"]
+    p.successor(notes, record)
+    assert p.unit("check", phase="phase-2")["plan_record"] == "003-plan.md"
+    for suffix in ("ruling.md", "approval.json", "spec.md", "progress.json"):
+        path = notes / ("phase-1-" + suffix)
+        path.write_bytes(path.read_bytes() + b"\n")
+        commit(p.root)
+        p.unit("complete", error="BAD_RECORD")
+        p.unit("check", phase="phase-2", error="BAD_RECORD")
+        git_in(p.root, "reset", "--hard", "HEAD~")
+
+
+@pytest.mark.parametrize("merge", ["--no-ff", "--squash"], ids=["merge", "squash"])
+def test_progress_r1_merge(native_progress, merge):
+    p = native_progress
+    notes = p.prepare()
+    p.move("start")
+    record = p.finish(notes)
+    commit(p.root)
+    revision = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "switch", "-q", "main")
+    git_in(p.root, "merge", merge, "--no-edit", "topic/work")
+    if merge == "--squash":
+        commit(p.root)
+    git_in(p.root, "switch", "-qc", "topic/next")
+    p.successor(notes, record)
+    if merge == "--squash":
+        pin = notes / "phase-1-origin.json"
+        p.unit("check", phase="phase-2", error="HISTORY", message=pin.name)
+        origin = dict(format="milestone-origin/1", project=p.project, planning_dir="my plans", milestone="reader",
+                      phase="phase-1", revision=revision, record_sha256=progress_digest(record))
+        for edit in ({"revision": "0" * 40}, {"revision": git_in(p.root, "rev-parse", "topic/work^")},
+                     {"phase": "phase-2"}, {"record_sha256": "0" * 64}):
+            pin.write_text(json.dumps(dict(origin, **edit)))
+            commit(p.root)
+            p.unit("check", phase="phase-2", error="HISTORY")
+            git_in(p.root, "reset", "--soft", "HEAD~")
+        pin.write_text(json.dumps(origin))
+        commit(p.root)
+    ready = p.unit("check", phase="phase-2")
+    assert ready["status"] == "ready"
+    assert p.unit("start", phase="phase-2", expect=ready["token"])["status"] == "active"
+    commit(p.root)
+    assert p.unit("complete")["record_sha256"] == progress_digest(record)
+    p.unit("branch", error="BAD_BRANCH")
+    output = notes.parent / "evidence/phase-1/git.txt"
+    output.write_text("replaced\n")
+    commit(p.root)
+    p.unit("check", phase="phase-2", error="BAD_RECORD")
+
+
+def test_progress_r1_squash_integrity(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.move("start")
+    record = p.finish(notes)
+    commit(p.root)
+    origin = dict(format="milestone-origin/1", project=p.project, planning_dir="my plans", milestone="reader",
+                  phase="phase-1", revision=git_in(p.root, "rev-parse", "HEAD"), record_sha256=progress_digest(record))
+    git_in(p.root, "switch", "-q", "main")
+    git_in(p.root, "merge", "--squash", "topic/work")
+    output = notes.parent / "evidence/phase-1/git.txt"
+    saved = output.read_bytes()
+    output.write_text("not the original evidence\n")
+    commit(p.root)
+    output.write_bytes(saved)
+    (notes / "phase-1-origin.json").write_text(json.dumps(origin))
+    commit(p.root)
+    p.unit("complete", error="HISTORY", message="squashed artifacts")
+
+
+@pytest.mark.parametrize("kind", ["ruling", "delegation"])
+def test_progress_r1_decisions(native_progress, kind):
+    p = native_progress
+    notes = p.prepare(delegated=True)
+    path = notes / "phase-1-approval.json"
+    intake = notes / "auto-intake.md"
+    ruling = notes / "phase-1-ruling.md"
+    receipt = json.loads(path.read_bytes())
+    source = intake if kind == "delegation" else ruling
+    granted = json.loads(intake.read_text().split("dvt-decision ")[1])
+    approved = json.loads(ruling.read_text().split("dvt-decision ")[1])
+    original = granted if kind == "delegation" else approved
+    prose = ("The owner declined auto=true for this milestone." if kind == "delegation" else
+             "REFUSED. The owner does not approve SHA-256 " + receipt["spec_sha256"])
+    for value in (prose, *("dvt-decision " + json.dumps(dict(original, **edit)) for edit in (
+            {"decision": "owner declined auto=true"}, {"scope": "close"}, {"phase": "phase-2"},
+            {"milestone": "other"}, {"spec_sha256": "0" * 64}, {"project": "0" * 40})),
+            "dvt-decision " + json.dumps(original) + "\nwithdrawn"):
+        source.write_text(value + "\n")
+        if kind == "delegation":
+            receipt["delegation_sha256"] = progress_digest(intake)
+            approved["delegation_sha256"] = receipt["delegation_sha256"]
+            ruling.write_text("dvt-decision " + json.dumps(approved) + "\n")
+        receipt["ruling_sha256"] = progress_digest(ruling)
+        path.write_text(json.dumps(receipt))
+        git_in(p.root, "add", "--", str(notes))
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit")
+        p.unit("status", error="BAD_APPROVAL")
+    p.unit("start", expect="unused", error="BAD_APPROVAL")
+
+
+def test_progress_r1_delegated_history(native_progress):
+    p = native_progress
+    notes = p.prepare(delegated=True)
+    intake = notes / "auto-intake.md"
+    grant = intake.read_bytes()
+    p.move("start")
+    p.finish(notes)
+    commit(p.root)
+    intake.write_bytes(grant + b"\nNew entry for another phase.\n")
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+    intake.write_text("The grant has been replaced.\n")
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+
+
+def test_progress_r1_plan_delegation(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    plan = notes / "reader-plan.md"
+    command = f"ruling: delegated (auto=true) amended {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    p.record("reader", "plan", 2, command, [plan], '"n/a -- ruling"')
+    intake = notes / "auto-intake.md"
+    intake.write_text("No auto=true delegation.\n")
+    commit(p.root)
+    p.unit("setup", error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    grant = dict(project=p.project, planning_dir="my plans", milestone="reader", scope="plan",
+                 plan_sha256=progress_digest(plan), decision="owner delegated (auto=true)")
+    intake.write_text("dvt-decision " + json.dumps(grant) + "\n")
+    commit(p.root)
+    assert p.unit("setup")["plan_record"] == "002-plan.md"
+
+
+def test_progress_r1_exact_command(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    path = notes / "phase-1-approval.json"
+    row = json.loads(path.read_bytes())
+    for command in ("git", "rev-parse --is-inside-work-tree", "git rev-parse", "O1 covers", "git\n"):
+        row["requirements"]["REQ-1"] = command
+        path.write_text(json.dumps(row))
+        git_in(p.root, "add", "--", str(path))
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit")
+        p.unit("check", error="COVERAGE")
+
+
+def test_progress_r1_crlf(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    git_in(p.root, "config", "core.autocrlf", "true")
+    project = p.planning / "PROJECT.md"
+    original = project.read_bytes()
+    for path in p.planning.rglob("*"):
+        if path.is_file():
+            path.unlink()
+    git_in(p.root, "checkout-index", "--all", "--force")
+    git_in(p.root, "add", "-u")
+    assert not git_in(p.root, "status", "--porcelain")
+    assert project.read_bytes() == original.replace(b"\n", b"\r\n") != original
+    assert p.unit("setup")["project_sha256"] == hashlib.sha256(original).hexdigest()
+    assert p.unit("check")["status"] == "ready"
+    spec = notes / "phase-1-spec.md"
+    clean = spec.read_bytes()
+    for edit in (clean.replace(b"\r\n", b"\n", 1), clean + b"edited\r\n", clean.replace(b"\r\n", b"\r\r\n")):
+        spec.write_bytes(edit)
+        p.unit("check", error="UNCOMMITTED")
+    spec.write_bytes(clean)
+    p.move("start")
+    record = p.finish(notes)
+    for path in (spec, notes / "phase-1-approval.json"):
+        blob = subprocess.check_output([GIT, "cat-file", "blob", f"HEAD:{path.relative_to(p.root)}"], cwd=p.root)
+        record.write_text(record.read_text().replace(progress_digest(path), hashlib.sha256(blob).hexdigest()))
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+    git_in(p.root, "config", "core.autocrlf", "false")
+    p.unit("setup", error="UNCOMMITTED")
+    attributes = p.root / ".gitattributes"
+    attributes.write_text("*.md text eol=crlf\n")
+    assert p.unit("setup")["status"] == "plan_approved"
+    attributes.write_text("*.md text eol=crlf filter=sentinel\n")
+    git_in(p.root, "config", "filter.sentinel.clean", "touch RAN; cat")
+    git_in(p.root, "config", "filter.sentinel.smudge", "touch RAN; cat")
+    p.unit("setup", error="UNCOMMITTED")
+    assert not (p.root / "RAN").exists()
+
+
+def test_progress_r1_interrupted_link(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.unit("start", expect=p.unit("status")["token"])
+    checkpoint = notes / "phase-1-progress.json"
+    alias = notes / ".progress-abc123"
+    alias.hardlink_to(checkpoint)
+    p.unit("status", error="UNSAFE_PATH", message=alias.name)
+    alias.unlink()
+    p.unit("status", error="UNCOMMITTED")
+    commit(p.root)
+    alias.hardlink_to(checkpoint)
+    p.unit("status", error="UNSAFE_PATH", message=alias.name)
+    assert alias.samefile(checkpoint) and alias.stat().st_nlink == 2
+    alias.unlink()
+    assert p.unit("status")["status"] == "active"
+    alias.symlink_to(checkpoint)
+    other = notes / "unrelated"
+    other.hardlink_to(checkpoint)
+    p.unit("status", error="UNSAFE_PATH", message="single ordinary file")
+    assert alias.is_symlink() and other.samefile(checkpoint)
+
+
+def test_progress_r1_literal_evidence(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.move("start")
+    record = p.finish(notes)
+    output = notes.parent / "evidence/phase-1/git.txt"
+    for name in ("run[1].log", "what?.txt", "10:30.log"):
+        output.with_name(name).write_bytes(output.read_bytes())
+        output.with_name("run1.log").write_text("other")
+        output.with_name("what1.txt").write_text("other")
+        record.write_text(record.read_text().replace("evidence:\n", "evidence:\n  - path: " +
+                          str(output.with_name(name).relative_to(p.root)) + "\n    sha256: " + progress_digest(output) + "\n"))
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
