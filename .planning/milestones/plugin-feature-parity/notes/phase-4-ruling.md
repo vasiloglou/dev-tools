@@ -11,3 +11,7 @@ Readiness SHA-256 `dde302ebaa9776d6a2ac8426d2111b17f7ae2701c524ae15e5085496d4a07
 ## 2026-12-13 · Delegated approval (auto=true)
 
 Under the same intake, scope, budget and instrument, approve the updated spec at SHA-256 `ec81c331866ff7719d917f869708889c257193e2e03ee3d9dd8572e2da927f6b`. Select the precise module, script inventory and graph expectations. Existing defaults and phase criteria stand.
+
+## 2026-12-13 · Delegated approval (auto=true)
+
+Under the same intake, scope, budget and instrument, approve the updated spec at SHA-256 `b9297b59f2be180bc27fffdf15442cc2e11be33a0c865b70f1efc88e127690f1`. The same delegation covers these record, prior history, admission and recovery fixes. Preserve strict refusal when original evidence cannot be verified, and describe recovery for lost history.

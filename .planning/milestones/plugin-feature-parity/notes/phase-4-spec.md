@@ -93,3 +93,11 @@ Spec and named cases, without an optional spec review. The implementation sweep 
 ### Consumer inventory
 
 The isolated package checks require the adjacent native milestone adapter in the phase-tool inventory. Extend the selected modules with tests/test_toolchain.py and tests/test_own_index.py. The initial graph test exited 1 at line 148. The verified new loader runs the installed routing resolver, creating a new phase.state to routing.setup edge with one dynamic run_path. Retain all earlier checks and require the new exact counts, file and direction. Include the real setup checkpoint and control behavior for both client installations.
+
+### Native history and record repairs
+
+Review 4-r1 requested changes. Independently reproduce F1–F9 before repair. Require the same validated completion for a dependency as for the original phase. Validate the approval chain, checkpoint and selected gates at the original record revision, including transitive prerequisites. Detect cycles and changed evidence. Subsequent authorized plan amendments and PROJECT.md edits cannot rewrite a completed unit. Support intact history across merges. For squash adoption require verifiable original evidence or an explicit independently checked migration. If history was discarded refuse with concrete recovery guidance. Never manufacture history.
+
+Honor the existing phase record format, including gate or gates, note, output, slow gate or cadence, project fields and documented quoting. Earlier red observations are valid when the latest selected gate has exited 0. Reject absent, failing, duplicated ambiguous or unselected substitutes. Use exact positive approval and delegation fields bound to the unit, scope and hashes. Reject prose-only or negative rulings. Check exact command boundaries. Distinguish clean CRLF checkout transformations from edited bytes without executing untrusted filters. Provide actionable recovery for interrupted temporary links, preserve hard-link refusal and prevent unsafe cleanup. Keep diagnostic and migration guidance alongside the adapter. Check the style observations against supported inputs. Document unsupported cases.
+
+Recheck both package deliveries on focused refusal and healthy selections and rerun all affected module gates. No new authority or paid review.
