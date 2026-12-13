@@ -92,3 +92,25 @@ Estimate 350–700 source lines, 300–650 tests, one inventory and 60–120 doc
 ## 11. Approval instrument
 
 Spec and named cases, without an optional spec review. The implementation sweep located the inputs, stable entry points, explicit refusals and executable checks above. The phase 1 transition fixture accepted the canonical names and both protocol bodies. The trusted comparator admits that exact intermediate and rejects a fake one. Keep the approved old targets available until the mode tests succeed. The mandatory review uses one read-only Claude Code round at high effort. Record measured driver entry and completion, review, regression evidence, refactoring decision, limits and open questions before advancing.
+
+## Implementation findings
+
+The coordinator checked the unchanged downstream baseline in a disposable clone of 18581a85 without a remote. The selection `uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_toolchain.py tests/test_commit_checks.py tests/test_coders.py tests/test_reach_upgrade.py` exited 0 with `187 passed in 200.19s (0:03:20)`. Phase 1 exercised the remaining three modules. The driver reported all 20 new workflow selection cases red against the old scripts before implementing the resolver. The original ruling cites the spec bytes at 18581a85.
+
+### Selection amendment · December 12, 2026
+
+The 20 prerequisite cases exited 0 on split and simulated complete layouts before generation. The first paired output had 18 names, five agents and 168 exported paths per plugin. Both the pinned phase 1 checker and the current builder accepted the migration. The new resolver also introduces runtime edges to routing.setup. The original phase 2 selection did not include the hard-coded dependency table in tests/test_own_index.py. The coordinator ran `uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_own_index.py --tb=short`. It exited 1 with `1 failed, 9 passed in 12.06s`. The failure was test_the_index_shows_which_script_runs_which on the old list of coder dependencies at line 141.
+
+Extend the selection with that file, expected exit 0. Update its exact forward and reverse relationship assertions and affected unresolved counts to match observed dependencies. Keep the independent checks for undeclared origins and stale output. Do not discard the explicit list or derive an expected set from the result under test. A change to the resolver or graph invalidates this result. [Component review](phase-2/component-review.md) names the expected edges. This is a compatibility repair within 2B, with no new feature or authority.
+
+### Historical fixture and routing selection
+
+test_review_prior_install_and_unrelated_ci failed twice, including in isolation. Its synthetic fixture relies on today's description matching the older release. With the new description, the synthetic SHA-256 is 2c3b0d9aef779595b21a4568bc7e73b4faf2769412d3ad1a95cc356269e8bbc8. The actual plugins-v0.1.46 file at 698fa3d037dc1731825c077478fb435fefccbacf:plugins/dvt-milestone/.claude-plugin/plugin.json has SHA-256 3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7 and matches upgrade-prior.json. Use the real versioned bytes in tests/test_reach_upgrade.py. Keep refusal of local manifest changes. Do not expand historic digests. The 0.1.60 upgrade comparison was concurrent with a package rebuild. It exited 0 when isolated and needs a final rerun.
+
+Run test_workflow_routing_setup.py as a downstream check after moving installed protocol assertions to process-milestone-phase. Retain the synced path checks. Expect exit 0 and rerun after a routing change.
+
+### Pre-review findings
+
+The intermediate migration commit b868fec5 has tree 442a0c1a3c04d30f7bc093bbaaeae0219784a075. It retains all 117 original paths, including 23 legacy template paths. Both installations also provide relative resources for canonical entries, bringing the count to 168 exported paths each. The current build and the pinned comparison from bcc8860f79bcf807a253042211c23522981af9f4 exited 0. Keep this history intact. Git whitespace inspection reports the original template placeholders in newly copied generated paths. The source comparison exited 0 and the templates remain byte-identical.
+
+The first combined consumer run exited 1 on the synthetic 0.1.46 input and a simultaneous generated copy change. The updated historical case and both prior 0.1.60 upgrade directions exited 0. All 618 selected cases exited 0 across the final groups. The staged check exited 0. The original reach verifier bound 47 cumulative and 42 local obligations to the exact migration tree. The mode checks also exposed a custom planning path, explicitly disabled provider and a standalone rules invocation. Preserve existing settings and keep the loader independent of any unnecessary plan tool.

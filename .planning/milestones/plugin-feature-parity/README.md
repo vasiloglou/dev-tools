@@ -1,8 +1,8 @@
 # Plugin feature parity
 
-**December 12, 2026 · Plan approved · Phase 1 approved under auto=true**
+**December 12, 2026 · Phase 1 recorded · Phase 2 approved under auto=true**
 
-The owner requires every feature in both dvt plugins going forward. The proposed nine phases preserve both plugin names and both planning structures. Each installation should support either workflow without a second plugin.
+The owner requires every feature in both dvt plugins going forward. The nine phases preserve both plugin names and both planning structures. Each installation should support either workflow without a second plugin.
 
 | Read | Purpose |
 |---|---|
@@ -40,3 +40,8 @@ Resumed under released dvtm 0.1.96 on `codex/plugin-feature-parity` at `34a21502
 | 7 | 6 | Pending | None | None | Verify review, consent and evidence gates |
 | 8 | 7 | Pending | None | None | Rehearse existing project upgrades |
 | 9 | 8 | Pending | None | None | Exercise the full matrix in PR and release checks |
+
+## Execution
+
+- [Phase 1](002-phase-1.md) established the inventory and trusted comparison. Its 178 focused cases exited 0. The one independent review requested changes. The [ledger](notes/reviews/phase-1-r1/FINDINGS.md) records the repairs and the phase 9 execution obligation. No second phase 1 review was run.
+- [Phase 2](notes/phase-2-spec.md) began with [delegated approval](notes/phase-2-ruling.md). Establish mode selection before generating the shared catalog. Preserve the verified intermediate tree.

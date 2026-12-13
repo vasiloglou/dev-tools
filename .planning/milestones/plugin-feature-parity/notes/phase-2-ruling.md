@@ -7,3 +7,11 @@ D7 retains explicit-only roadmap execution and discoverable milestone execution 
 The phase uses the selected cases and local gates, no optional spec review, one measured driver at a time, one read-only Claude Code review of the phase diff with claude-fable-5-2 at high effort, local commits and no publication. Preserve the previous decisions. Reopen changed expected answers and material scope changes under the same delegation.
 
 Readiness SHA-256 `dde302ebaa9776d6a2ac8426d2111b17f7ae2701c524ae15e5085496d4a0768b`. Reach start SHA-256 `abe07e1636357b9e2f318c5abbebf31241511a31b6c3248fd2cbb059f27d5c9d`. No exceptions.
+
+### Amendment on December 12, 2026
+
+Delegated approval (auto=true) under the same milestone instruction for phase-2-spec.md at SHA-256 `ea2bdf1cd2d270a0a1ac9354fb1fa2d8bc38d017cf6c5ee8bb89b3b1d804ea8d`. Extend the selected downstream checks to tests/test_own_index.py and repair the recorded dependency assertions. Preserve all prior criteria and the review budget.
+
+### Fixture amendment on December 12, 2026
+
+Delegated approval (auto=true) for phase-2-spec.md SHA-256 `9798db8cb774c4ee6ac21d1d8ac0f08fdfb207592ca203c0201509134ce4bddc` under the same milestone instruction. Use the actual 0.1.46 manifest and exercise the routing consumer. No relaxation of upgrade checks, prior criteria or authority.
