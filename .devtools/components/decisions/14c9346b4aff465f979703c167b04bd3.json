@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Drive the installed contract from an independent fixture. Keep mutations of the release caller outside the invoked behavior selection.",
+  "files": [
+    "tests/test_plugin_parity.py"
+  ],
+  "receipts": [
+    "176567f34c454363adb7e7e7ae8f0caa",
+    "bfd376e0f0ca41d6913d55931bb9cac6"
+  ],
+  "version": 1,
+  "id": "14c9346b4aff465f979703c167b04bd3"
+}

@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Use the same focused command for PR and local checks, separate from the historical rehearsal.",
+  "files": [
+    "devtools/ci_local.sh",
+    ".github/workflows/gates.yml"
+  ],
+  "receipts": [
+    "d1298dd07d94424eb4eaa8b0187184b0",
+    "d7e1c665a49f4c8499552f512bf07314"
+  ],
+  "version": 1,
+  "id": "c72d0a0a9b984bc99a111ba8eb41abf7"
+}

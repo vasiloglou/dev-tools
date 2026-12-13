@@ -14,7 +14,8 @@ skills ships under a new version. A release takes two steps, matching how change
 
     python3 devtools/release_plugins.py tag [--push] [--github] [--dry-run]
         On main, after the pull request is merged: checks the tree is clean, plugins/ is what
-        a build writes and the version is not released yet, then creates the annotated tag
+        a build writes and the version is not released yet. Both a dry run and a tag require
+        the offline behavior checks on the committed installations. Creates the annotated tag
         plugins-vX.Y.Z with notes from the commits since the last release. --push pushes the
         tag to origin; --github also creates the GitHub release (needs gh). Without them
         nothing leaves this machine.
@@ -35,6 +36,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -165,22 +167,53 @@ def release_floor(tags: list[tuple[tuple[int, int, int], str]]) -> tuple[str, by
     return base, checker
 
 
+def materialize(preview: Path, exports: dict[str, tuple[bytes, int]]) -> None:
+    for path, (data, mode) in exports.items():
+        if not build_plugins.literal_path(path):
+            raise Stop(f"invalid export path: {path}")
+        copy = preview / path
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_bytes(data)
+        copy.chmod(mode)
+
+
 def check_exports(checker: bytes, base: str, exports: dict[str, tuple[bytes, int]]) -> None:
     """Run the Git blob in isolation on a disposable copy of the proposed package data."""
     with tempfile.TemporaryDirectory() as folder:
         preview = Path(folder)
-        for path, (data, mode) in exports.items():
-            if not build_plugins.literal_path(path):
-                raise Stop(f"invalid export path: {path}")
-            copy = preview / path
-            copy.parent.mkdir(parents=True, exist_ok=True)
-            copy.write_bytes(data)
-            copy.chmod(mode)
+        materialize(preview, exports)
         env = dict(os.environ, GIT_DIR=git("rev-parse", "--absolute-git-dir"), GIT_WORK_TREE=str(preview))
         done = subprocess.run([sys.executable, "-I", "-S", "-B", "-", "--check", "--parity-base", base],
                               input=checker, cwd=preview, env=env, capture_output=True)
         if done.returncode:
             raise Stop(done.stderr.decode(errors="replace").strip() or "plugin parity comparison failed")
+
+
+def check_behavior(head: str) -> None:
+    """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+    runner = "devtools/plugin_parity.py"
+    inputs = [runner, "tests/fixtures/plugin-parity/cells.json", "devtools/build_plugins.py",
+              ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+    packages, inventory = build_plugins.git_packages(ROOT, head)
+    if not inventory:
+        raise Stop("plugin parity: missing committed inventory")
+    exports = {f"plugins/{side}/{name}": (entry.data, entry.git_mode)
+               for side, package in packages.items() for name, entry in package.items()}
+    exports[build_plugins.INVENTORY] = (inventory, 0o644)
+    for name in inputs:
+        if not git("ls-tree", head, "--", name).startswith("100644 blob "):
+            raise Stop(f"plugin parity: missing committed regular file {name}")
+        exports[name] = (build_plugins.git_bytes(ROOT, "cat-file", "blob", f"{head}:{name}"), 0o644)
+    with tempfile.TemporaryDirectory() as folder:
+        materialize(Path(folder), exports)
+        env = dict(HOME=folder, PATH=os.environ.get("PATH", os.defpath), GIT_CONFIG_NOSYSTEM="1")
+        done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
+                              capture_output=True, text=True)
+        if done.returncode or not re.fullmatch(
+                r"plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                done.stdout):
+            raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
+        print(done.stdout, end="")
 
 
 def release_build(tags: list[tuple[tuple[int, int, int], str]], release: str) -> dict[Path, bytes]:
@@ -237,11 +270,15 @@ def cmd_tag(args) -> int:
     previous = tags[-1][1] if tags else None
     if previous and not changed_since(previous):
         raise Stop(f"plugins/ has not changed since {previous}: nothing to release")
+    head = git("rev-parse", "HEAD")
+    check_behavior(head)
+    if git("rev-parse", "HEAD") != head or git("status", "--porcelain"):
+        raise Stop("the release candidate changed during plugin parity")
     text = notes(previous, version)
     if args.dry_run:
         print(f"would tag {tag} at {git('rev-parse', '--short', 'HEAD')}:\n\n{text}")
         return 0
-    git("tag", "-a", tag, "-m", text)
+    git("tag", "-a", tag, head, "-m", text)
     print(f"tagged {tag}")
     if args.push or args.github:
         git("push", "origin", tag)

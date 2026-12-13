@@ -256,8 +256,10 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, 
     <h2 id="plugins">Or install it as a Claude Code plugin</h2>
     <p>Install one plugin. Each package in this checkout includes 18 skills, five
       helper agents, 23 roadmap templates and pytest support. Either package
-      can route a project to either workflow. The setup checks use offline
-      installations. Verify activation separately in your client.</p>
+      can route a project to either workflow.
+      <a href="contribute.html#plugin-parity">Offline checks</a> exercise the generated
+      packages in this checkout. Check the version in your installed manifest
+      and verify activation separately in your client.</p>
   </div>
   <div class="two">
     <div>
@@ -717,8 +719,10 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     has one. Retire different installations one at a time.</p>
   <h3 id="provider-upgrade">Upgrade or switch a provider</h3>
   <p>Keep the project's existing workflow even when the new package has another
-    default. Version 0.1.96 predates routing. Use first setup with an explicit
-    workflow and provider. For an existing route compare
+    default. Version 0.1.96 predates routing. After upgrading from that release,
+    use first setup with an explicit workflow and provider. If the installation
+    lacks either canonical phase entry, update it before switching providers.
+    For an existing route compare
     <code>.devtools/workflow-routing.json</code> with the current configuration in
     <code>.devtools/workflow-routing/hooks.json</code>. Keep a copy of the previous
     installation for <a href="#reachability-settings">reachability checks</a>.</p>

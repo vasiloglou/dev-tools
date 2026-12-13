@@ -12,6 +12,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 COPIED = ["devtools", "skills", "agents", "plugins", ".claude-plugin", "docs", "examples", ".github"]
+RUNNER = "devtools/plugin_parity.py"
+CELLS = "tests/fixtures/plugin-parity/cells.json"
 INVENTORY = "devtools/plugin_inventory.json"
 READER = "skills/components/references/reader-brief.md"
 SIDES = ("dvtp", "dvtm")
@@ -78,7 +80,7 @@ def install_checker(root):
 
 def output_state(root):
     """Include the materialized toolchain inputs, modes and links as well as both packages."""
-    files = [root / "CONTRIBUTING.md"]
+    files = [root / "CONTRIBUTING.md", root / CELLS]
     for name in COPIED:
         files.extend((root / name).rglob("*"))
     return {str(p.relative_to(root)): (p.lstat().st_mode, p.readlink() if p.is_symlink()
@@ -98,7 +100,11 @@ def drop_export(root, path, *, amend_inventory):
 
 
 def git(repo: Path, *args: str) -> str:
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+    try:
+        return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+    except subprocess.CalledProcessError as exc:
+        exc.add_note(exc.stderr.strip())
+        raise
 
 
 def unpack_release_tree(tmp_path, revision):
@@ -131,8 +137,11 @@ def repo(split_repo):
     # wherever PYTHONDONTWRITEBYTECODE is not set.
     for name in (".gitignore", "CONTRIBUTING.md"):
         shutil.copy2(ROOT / name, tmp_path / name)
-    # Start every test from 0.1.0 with no release, whatever version this repository is at.
-    (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.0\n")
+    # The current installed resolver refuses versions below 0.1.90. Leave both
+    # historical trees alone and use a supported, unreleased fixture version.
+    (tmp_path / CELLS).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / CELLS, tmp_path / CELLS)
+    (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.96\n")
     subprocess.run([sys.executable, str(tmp_path / "devtools/build_plugins.py")], cwd=tmp_path, check=True,
                    capture_output=True)
     commit(tmp_path, "Build the current paired protocols")
@@ -147,6 +156,26 @@ def release(repo: Path, *args: str) -> subprocess.CompletedProcess:
 def commit(repo: Path, message: str) -> None:
     git(repo, "add", "-A")
     git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", message)
+
+
+def rebuild(root):
+    for args in ((), ("--check",)):
+        subprocess.run([sys.executable, "-B", BUILDER, *args], cwd=root, capture_output=True, check=True)
+
+
+def break_route(root):
+    """One solo cell only. Keep source, inventory and both installed scripts in agreement."""
+    script = root / "skills/workflow-routing/scripts/setup.py"
+    point = '    selected_provider(root, harness, bound, provider, legacy=legacy)'
+    text = script.read_text()
+    assert text.count(point) == 1
+    script.write_text(text.replace(point, point + """
+    if (provider, workflow, harness) == ("dvtm", "phase", "codex") and not bound:
+        raise Conflict("single route disabled")"""))
+    rebuild(root)
+    for side in SIDES:
+        assert (root / "plugins" / side / script.relative_to(root)).read_bytes() == script.read_bytes()
+    commit(root, "Break just the unbound solo route")
 
 
 def change_a_skill(repo: Path) -> None:
@@ -224,10 +253,14 @@ def test_parity_release_refusal(split_repo, prior, command, amended):
 def test_the_first_release_tags_the_version_in_the_tree(repo):
     assert release(repo, "status").returncode == 1
     preview = release(repo, "tag", "--dry-run")
+    assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
+    evidence = preview.stdout.splitlines()[0]
+    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=")
     # The history before the first release predates the plugins: the notes do not list it.
     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
     done = release(repo, "tag")
     assert done.returncode == 0, done.stderr
+    assert done.stdout.splitlines()[0] == evidence
     version = (repo / "devtools/PLUGIN_VERSION").read_text().strip()
     assert git(repo, "tag", "--list") == f"plugins-v{version}"
     assert "not pushed" in done.stdout
@@ -242,14 +275,14 @@ def test_a_change_needs_a_bump_before_it_can_be_tagged(repo):
     assert status.returncode == 1 and "run `release_plugins.py bump`" in status.stdout
     assert "exists" in release(repo, "tag").stderr
     assert release(repo, "bump").returncode == 0
-    assert (repo / "devtools/PLUGIN_VERSION").read_text().strip() == "0.1.1"
-    assert '"version": "0.1.1"' in (repo / "plugins/dvtp/.claude-plugin/plugin.json").read_text()
-    commit(repo, "Release 0.1.1")
+    assert (repo / "devtools/PLUGIN_VERSION").read_text().strip() == "0.1.97"
+    assert '"version": "0.1.97"' in (repo / "plugins/dvtp/.claude-plugin/plugin.json").read_text()
+    commit(repo, "Release 0.1.97")
     done = release(repo, "tag", "--dry-run")
-    assert done.returncode == 0 and "would tag plugins-v0.1.1" in done.stdout and "Change review-pr" in done.stdout
-    assert "plugins-v0.1.1" not in git(repo, "tag", "--list")
+    assert done.returncode == 0 and "would tag plugins-v0.1.97" in done.stdout and "Change review-pr" in done.stdout
+    assert "plugins-v0.1.97" not in git(repo, "tag", "--list")
     assert release(repo, "tag").returncode == 0
-    assert "plugins-v0.1.1" in git(repo, "tag", "--list")
+    assert "plugins-v0.1.97" in git(repo, "tag", "--list")
 
 
 def test_bump_takes_a_part_or_a_higher_version(repo):
@@ -379,6 +412,14 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
     if git(root, "branch", "--list", "main"):
         git(root, "branch", "-D", "main")
     if merged:
+        if case == "successor":
+            # Keep the split, first union and paired edit commits intact. The
+            # actual tag candidate also needs today's routable installations.
+            shutil.rmtree(root / "plugins")
+            shutil.copytree(ROOT / "plugins", root / "plugins", ignore=shutil.ignore_patterns("__pycache__"))
+            (root / CELLS).parent.mkdir(parents=True, exist_ok=True)
+            for name in (RUNNER, CELLS, INVENTORY, ".claude-plugin/marketplace.json"):
+                shutil.copy2(ROOT / name, root / name)
         (root / "devtools/PLUGIN_VERSION").write_text("0.2.1\n")
         for side in SIDES:
             manifest = root / "plugins" / side / MANIFEST
@@ -400,3 +441,30 @@ def test_parity_release_migration(tmp_path, case, merged, tagged):
         assert done.returncode == 2 and reason in done.stderr, done.stderr
     if merged or case != "successor":
         assert (output_state(root), git(root, "tag")) == before
+
+
+@pytest.mark.parametrize("fault", ["route", "missing", "empty", "incomplete", "missing-cases"])
+def test_parity_behavior_before_tag(repo, fault):
+    assert not git(repo, "remote")
+    if fault == "route":
+        break_route(repo)
+    else:
+        if fault in ("missing", "missing-cases"):
+            (repo / (RUNNER if fault == "missing" else CELLS)).unlink()
+        else:
+            (repo / RUNNER).write_text("" if fault == "empty" else 'print("plugin parity: 8 solo")\n')
+        commit(repo, "Remove required behavior evidence")
+    # A local ignored replacement cannot supply a missing committed input.
+    if fault in ("missing", "missing-cases"):
+        name = RUNNER if fault == "missing" else CELLS
+        (repo / ".git/info/exclude").write_text("/" + name + "\n")
+        shutil.copy2(ROOT / name, repo / name)
+    assert not git(repo, "status", "--porcelain")
+    before = output_state(repo), git(repo, "show-ref")
+    for args in (("--dry-run",), ()):
+        done = release(repo, "tag", *args)
+        assert done.returncode == 2 and "plugin parity" in done.stderr, done.stdout + done.stderr
+        if fault == "route":
+            assert "dvtm/phase/codex" in done.stderr and "single route disabled" in done.stderr
+        assert "would tag" not in done.stdout and "tagged" not in done.stdout
+        assert (output_state(repo), git(repo, "show-ref")) == before

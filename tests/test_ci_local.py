@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from test_plugins import coordinated_deletion, migration_history, parity_history
-from test_release_plugins import BUILDER, READER, RELEASE, commit, git, install_checker, output_state
+from test_release_plugins import BUILDER, READER, RELEASE, commit, git, install_checker, output_state, repo, split_repo
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/gates.yml").read_text()
@@ -167,3 +167,37 @@ def test_parity_bootstrap_history(tmp_path, case):
     assert f"--check --parity-base {RELEASE}" in done.stderr
     if case != "successor":
         assert (READER if case == "deletion" else "process-milestone-phase") in done.stderr
+
+
+@pytest.mark.parametrize("fault", ["healthy", "route", "empty", "missing"])
+def test_parity_behavior_callers(repo, fault):
+    """Run the actual PR step and the command in the local clone's gate list."""
+    from test_plugin_parity import check_summary
+    from test_release_plugins import RUNNER, break_route
+
+    phase = WORKFLOW.split("\n  phase:\n")[1].split("\n  gates:\n")[0]
+    pr, = re.findall(r"^        run: (bash devtools/ci_local.sh parity)$", phase, re.M)
+    body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
+    local = body.split("\npython3 plugins/dvtm/skills/components/scripts/components_index.py", 1)[0]
+    assert local.splitlines() == ["set -e", "python3 devtools/build_plugins.py --check", pr]
+    assert "python3 -I -S -B devtools/plugin_parity.py" in SCRIPT
+    if fault == "route":
+        break_route(repo)
+    elif fault != "healthy":
+        path = repo / RUNNER
+        if fault == "empty":
+            path.write_text("")
+        else:
+            path.unlink()
+        commit(repo, "Break runner")
+    env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])
+    before = output_state(repo), git(repo, "show-ref")
+    for command in (pr, local):
+        done = subprocess.run(["bash", "-e", "-c", command], cwd=repo, env=env, capture_output=True, text=True)
+        if fault == "healthy":
+            check_summary(done)
+        else:
+            assert done.returncode == 1 and "plugin parity" in done.stderr, done.stderr
+            if fault == "route":
+                assert "dvtm/phase/codex" in done.stderr and "single route disabled" in done.stderr
+        assert (output_state(repo), git(repo, "show-ref")) == before

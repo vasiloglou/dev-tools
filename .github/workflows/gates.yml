@@ -92,6 +92,8 @@ jobs:
         run: uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_toolchain.py -q -k shipped_entry_inventory
       - name: Check generated plugins
         run: python3 devtools/build_plugins.py --check
+      - name: Exercise both installed plugins offline
+        run: bash devtools/ci_local.sh parity
       - name: Check the component index
         run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
       - name: Verify the proposed revision admits a milestone

@@ -1,0 +1,330 @@
+{
+  "solo": [
+    "dvtp/phase/codex",
+    "dvtm/phase/codex",
+    "dvtp/phase/claude",
+    "dvtm/phase/claude",
+    "dvtp/milestone/codex",
+    "dvtm/milestone/codex",
+    "dvtp/milestone/claude",
+    "dvtm/milestone/claude"
+  ],
+  "dual": [
+    "dvtp/phase/codex",
+    "dvtm/phase/codex",
+    "unbound/phase/codex",
+    "dvtp/phase/claude",
+    "dvtm/phase/claude",
+    "unbound/phase/claude",
+    "dvtp/milestone/codex",
+    "dvtm/milestone/codex",
+    "unbound/milestone/codex",
+    "dvtp/milestone/claude",
+    "dvtm/milestone/claude",
+    "unbound/milestone/claude"
+  ],
+  "features": {
+    "identity": {
+      "mode": "both",
+      "positive": "Verify the provider, version and launcher argument boundaries",
+      "negative": "Reject an unavailable interpreter before the script runs",
+      "owners": {
+        ".claude-plugin/plugin.json": "\"repository\": \"https://github.com/vasiloglou/dev-tools\"",
+        "bin/dvt-python": "@dvt_python",
+        "skills/commit-checks/hooks/dvt-python": "@dvt_python"
+      }
+    },
+    "routing": {
+      "mode": "both",
+      "positive": "Preview, apply and diagnose the installed route and read the saved mode",
+      "negative": "Reject a conflicting mode, unbound dual delivery and an unselected provider without writes",
+      "owners": {
+        "skills/workflow-routing/SKILL.md": "--replace-provider",
+        "skills/workflow-routing/scripts/setup.py": "@setup",
+        "skills/workflow-routing/scripts/hook_setup.py": "@hook_setup",
+        "skills/workflow-routing/scripts/prompt.py": "@prompt",
+        "skills/process-phase/SKILL.md": "verbatim for explicit owner continuation and stop without writing",
+        "skills/process-phase/agents/openai.yaml": "allow_implicit_invocation: {legacy}"
+      }
+    },
+    "roadmap": {
+      "mode": "phase",
+      "positive": "Read phase 01 and return the explicit installed continuation",
+      "negative": "Refuse milestone intake and implicit roadmap execution",
+      "owners": {
+        "skills/route-roadmap-phase/SKILL.md": "inspect --project PATH --harness HARNESS --phase PHASE",
+        "skills/route-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: true",
+        "skills/process-roadmap-phase/SKILL.md": "--requested phase",
+        "skills/process-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: false",
+        "skills/process-phase/scripts/phase_tool.py": "@phase_tool",
+        "skills/process-roadmap-phase/scripts/phase_tool.py": "@phase_tool",
+        "skills/process-phase/scripts/gates.json": "check --testlock {NN}",
+        "skills/process-roadmap-phase/scripts/gates.json": "check --testlock {NN}",
+        "skills/process-phase/references/artifact-formats.md": "## STATE.md",
+        "skills/process-roadmap-phase/references/artifact-formats.md": "## STATE.md",
+        "skills/process-phase/references/close.md": "Bookkeeping through phase_tool",
+        "skills/process-roadmap-phase/references/close.md": "Bookkeeping through phase_tool",
+        "skills/process-phase/references/discuss.md": "Find the gray areas",
+        "skills/process-roadmap-phase/references/discuss.md": "Find the gray areas",
+        "skills/process-phase/references/gates.md": "Process checks",
+        "skills/process-roadmap-phase/references/gates.md": "Process checks",
+        "skills/process-phase/references/implement.md": "Native milestone supervisor",
+        "skills/process-roadmap-phase/references/implement.md": "Native milestone supervisor",
+        "skills/process-phase/references/orient.md": "Ask phase_tool where you are",
+        "skills/process-roadmap-phase/references/orient.md": "Ask phase_tool where you are",
+        "skills/process-phase/references/plan.md": "Research, only where the plan depends",
+        "skills/process-roadmap-phase/references/plan.md": "Research, only where the plan depends",
+        "skills/process-phase/references/specify.md": "Who writes",
+        "skills/process-roadmap-phase/references/specify.md": "Who writes",
+        "skills/process-phase/references/trials.md": "Rehearse a paid launch",
+        "skills/process-roadmap-phase/references/trials.md": "Rehearse a paid launch",
+        "skills/process-phase/references/verify.md": "Installed selection",
+        "skills/process-roadmap-phase/references/verify.md": "Installed selection"
+      }
+    },
+    "planning": {
+      "mode": "phase",
+      "positive": "Find the roadmap scaffolding and acceptance traceability fields",
+      "negative": "Withhold a required section or placeholder in each template",
+      "owners": {
+        "skills/process-phase/templates/BRIEF.md": "{{TASK}}",
+        "skills/process-roadmap-phase/templates/BRIEF.md": "{{TASK}}",
+        "skills/process-phase/templates/CONTEXT.md": "## Concrete Intent",
+        "skills/process-roadmap-phase/templates/CONTEXT.md": "## Concrete Intent",
+        "skills/process-phase/templates/DEFERRED.md": "Deferral ledger",
+        "skills/process-roadmap-phase/templates/DEFERRED.md": "Deferral ledger",
+        "skills/process-phase/templates/DISCUSSION-LOG.md": "## Batch 1",
+        "skills/process-roadmap-phase/templates/DISCUSSION-LOG.md": "## Batch 1",
+        "skills/process-phase/templates/PLAN.md": "turns_green:",
+        "skills/process-roadmap-phase/templates/PLAN.md": "turns_green:",
+        "skills/process-phase/templates/PROVE.md": "Goals and targets",
+        "skills/process-roadmap-phase/templates/PROVE.md": "Goals and targets",
+        "skills/process-phase/templates/RESEARCH.md": "## Findings",
+        "skills/process-roadmap-phase/templates/RESEARCH.md": "## Findings",
+        "skills/process-phase/templates/SUMMARY.md": "## Tests turned green",
+        "skills/process-roadmap-phase/templates/SUMMARY.md": "## Tests turned green",
+        "skills/process-phase/templates/TESTS.md": "## Traceability",
+        "skills/process-roadmap-phase/templates/TESTS.md": "## Traceability",
+        "skills/process-phase/templates/UAT.md": "## Script",
+        "skills/process-roadmap-phase/templates/UAT.md": "## Script",
+        "skills/process-phase/templates/VERIFICATION.md": "## Commands and results",
+        "skills/process-roadmap-phase/templates/VERIFICATION.md": "## Commands and results",
+        "skills/process-phase/templates/continue-here.md": "## Next task",
+        "skills/process-roadmap-phase/templates/continue-here.md": "## Next task",
+        "skills/process-phase/templates/planning/DECISIONS.md": "# Decisions",
+        "skills/process-roadmap-phase/templates/planning/DECISIONS.md": "# Decisions",
+        "skills/process-phase/templates/planning/GLOSSARY.md": "# Glossary",
+        "skills/process-roadmap-phase/templates/planning/GLOSSARY.md": "# Glossary",
+        "skills/process-phase/templates/planning/MANIFESTO.md": "# Manifesto",
+        "skills/process-roadmap-phase/templates/planning/MANIFESTO.md": "# Manifesto",
+        "skills/process-phase/templates/planning/MIGRATION.md": "# Migration",
+        "skills/process-roadmap-phase/templates/planning/MIGRATION.md": "# Migration",
+        "skills/process-phase/templates/planning/OPEN-QUESTIONS.md": "# Open questions",
+        "skills/process-roadmap-phase/templates/planning/OPEN-QUESTIONS.md": "# Open questions",
+        "skills/process-phase/templates/planning/README.md": "# Planning",
+        "skills/process-roadmap-phase/templates/planning/README.md": "# Planning",
+        "skills/process-phase/templates/planning/REQUIREMENTS.md": "## What users need",
+        "skills/process-roadmap-phase/templates/planning/REQUIREMENTS.md": "## What users need",
+        "skills/process-phase/templates/planning/RISKS.md": "# Risks",
+        "skills/process-roadmap-phase/templates/planning/RISKS.md": "# Risks",
+        "skills/process-phase/templates/planning/ROADMAP.md": "## Phase 1: First phase",
+        "skills/process-roadmap-phase/templates/planning/ROADMAP.md": "## Phase 1: First phase",
+        "skills/process-phase/templates/planning/STATE.md": "registered_branches: {}",
+        "skills/process-roadmap-phase/templates/planning/STATE.md": "registered_branches: {}",
+        "skills/process-phase/templates/planning/planned-paths.txt": "tests/acceptance/p01_first_phase/",
+        "skills/process-roadmap-phase/templates/planning/planned-paths.txt": "tests/acceptance/p01_first_phase/"
+      }
+    },
+    "milestone": {
+      "mode": "milestone",
+      "positive": "Resolve the two coordinators and read the gate of a native numbered record",
+      "negative": "Refuse duplicate record fields and missing spec or ruling instructions",
+      "owners": {
+        "skills/start-milestone/SKILL.md": "Check the existing plan gate",
+        "skills/process-milestone/SKILL.md": "attest-close",
+        "skills/process-milestone-phase/SKILL.md": "milestone-phase/2",
+        "skills/process-phase/scripts/milestone_state.py": "@milestone_state",
+        "skills/process-roadmap-phase/scripts/milestone_state.py": "@milestone_state",
+        "skills/process-phase/references/agent-delegation.md": "The one rule",
+        "skills/process-milestone-phase/references/agent-delegation.md": "The one rule",
+        "skills/process-phase/references/architect-overrides.md": "Valid override instrument",
+        "skills/process-milestone-phase/references/architect-overrides.md": "Valid override instrument",
+        "skills/process-phase/references/milestone-record-format.md": "When a record is due",
+        "skills/process-milestone-phase/references/milestone-record-format.md": "When a record is due",
+        "skills/process-phase/references/review-and-record.md": "Adversarial review of the diff",
+        "skills/process-milestone-phase/references/review-and-record.md": "Adversarial review of the diff",
+        "skills/process-phase/references/review-convergence.md": "The stop rule",
+        "skills/process-milestone-phase/references/review-convergence.md": "The stop rule",
+        "skills/process-phase/references/review-tool.md": "One round is one folder",
+        "skills/process-milestone-phase/references/review-tool.md": "One round is one folder",
+        "skills/process-phase/references/routing-planning-root.md": ".planning",
+        "skills/process-milestone-phase/references/routing-planning-root.md": ".planning",
+        "skills/process-phase/references/spec-note-contract.md": "Required sections, in order",
+        "skills/process-milestone-phase/references/spec-note-contract.md": "Required sections, in order",
+        "skills/process-phase/references/standing-rules.md": "The format of a standing rule",
+        "skills/process-milestone-phase/references/standing-rules.md": "The format of a standing rule",
+        "skills/process-phase/references/verification-selection.md": "Live checks and public replay",
+        "skills/process-milestone-phase/references/verification-selection.md": "Live checks and public replay"
+      }
+    },
+    "acceptance": {
+      "mode": "both",
+      "positive": "Select only the intended unit and validate the exact red and green calls",
+      "negative": "Exclude the peer unit and refuse a skipped call",
+      "owners": {
+        "skills/phase-tests/SKILL.md": "pytest --milestone reader/phase-1",
+        "skills/phase-tests/references/checklist.md": "## Coverage",
+        "skills/phase-tests/references/examples.md": "exit codes and unchanged input",
+        "skills/process-phase/pytest/phase_selection.py": "@phase_selection",
+        "skills/process-phase/scripts/milestone_tests.py": "@milestone_tests",
+        "skills/process-roadmap-phase/scripts/milestone_tests.py": "@milestone_tests"
+      }
+    },
+    "execution": {
+      "mode": "both",
+      "positive": "Compute available tracks and check literal scope and wave capacity",
+      "negative": "Reject oversubscription, invalid trial limits and out-of-scope paths",
+      "owners": {
+        "skills/process-phase/scripts/coder_pool.py": "@coder_pool",
+        "skills/process-roadmap-phase/scripts/coder_pool.py": "@coder_pool",
+        "skills/process-phase/scripts/codex_gate.py": "@codex_gate",
+        "skills/process-roadmap-phase/scripts/codex_gate.py": "@codex_gate",
+        "skills/process-phase/scripts/milestone_execution.py": "@milestone_execution",
+        "skills/process-roadmap-phase/scripts/milestone_execution.py": "@milestone_execution"
+      }
+    },
+    "roles": {
+      "mode": "both",
+      "positive": "Read all five qualified roles and their native handoff boundaries",
+      "negative": "Withhold the role-specific instruction or tool restriction without dispatch",
+      "owners": {
+        "agents/phase-code-reviewer.md": "tools: Read, Grep, Glob, Bash",
+        "agents/phase-implementer.md": "Do not spawn this retired delegate",
+        "agents/phase-researcher.md": "Never edits files",
+        "agents/phase-test-writer.md": "skills: phase-tests",
+        "agents/phase-verifier.md": "Check the selected lock and green proof"
+      }
+    },
+    "attribution": {
+      "mode": "both",
+      "positive": "Emit a Coded-By trailer with explicit model and CLI version",
+      "negative": "Reject an unknown tool and preserve the milestone pool opt-in",
+      "owners": {
+        "skills/coders/SKILL.md": "coders stamp --tool TOOL --model MODEL",
+        "skills/coders/scripts/coders_tool.py": "@coders_tool"
+      }
+    },
+    "usage": {
+      "mode": "both",
+      "positive": "Split synthetic inclusive tokens and count implementation observations",
+      "negative": "Exclude non-driver rows and reject impossible cache counts",
+      "owners": {
+        "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
+        "skills/coders/scripts/usage_capture.py": "@usage_capture"
+      }
+    },
+    "review": {
+      "mode": "both",
+      "positive": "Select the other reviewer, check the panel verdict and settle inherited questions",
+      "negative": "Reject absent driver, unsupported verdict and unanswered question",
+      "owners": {
+        "skills/review-pr/SKILL.md": "read the supplied PR diff after opening this skill",
+        "skills/review-panel/SKILL.md": "panel-synthesis --round-id ROUND --clusters CLAIMS.json",
+        "skills/handle-issue/SKILL.md": "read the export after opening this skill",
+        "skills/process-phase/scripts/review_tool.py": "@review_tool",
+        "skills/process-milestone-phase/scripts/review_tool.py": "@review_tool",
+        "skills/process-phase/scripts/phase_verification.py": "@phase_verification",
+        "skills/process-roadmap-phase/scripts/phase_verification.py": "@phase_verification"
+      }
+    },
+    "components": {
+      "mode": "both",
+      "positive": "Parse a catalog entry and validate both kinds of shipped rule examples",
+      "negative": "Exclude unrelated prose and reject malformed example facts",
+      "owners": {
+        "skills/components/SKILL.md": "components_index.py search",
+        "skills/components/scripts/components_index.py": "@components_index",
+        "skills/components/scripts/rules_check.py": "@rules_check",
+        "skills/components/references/build.md": "Read before you write",
+        "skills/components/references/reader-brief.md": "## Your group",
+        "skills/components/references/reach.md": "Observe a console invocation",
+        "skills/components/references/review.md": "Reread every entry",
+        "skills/components/references/rules.md": "## Before a PR",
+        "skills/components/references/search-rules.json": "module_search",
+        "skills/components/references/phase-trial-rules.json": "paid_trial_authorized",
+        "skills/components/references/phase-branch-rules.json": "phase_work_branch_registered",
+        "skills/components/references/handoff-rules.json": "listed_present_or_waived",
+        "skills/gnd-application/SKILL.md": "Bind the plan to a model"
+      }
+    },
+    "ownership": {
+      "mode": "both",
+      "positive": "Index an owned tracked file and check a repository path",
+      "negative": "Refuse an empty source scope and a path outside the repository",
+      "owners": {
+        "skills/components/scripts/ontology_admission.py": "@ontology_admission",
+        "skills/components/scripts/ontology_snapshot.py": "@ontology_snapshot"
+      }
+    },
+    "commits": {
+      "mode": "both",
+      "positive": "Exercise the standalone hook and inspect plugin companions and safety contracts",
+      "negative": "Refuse malformed policy and check the plugin-only files are absent from sync delivery",
+      "owners": {
+        "skills/commit-checks/SKILL.md": "--staged",
+        "skills/commit-checks/scripts/check.py": "@check",
+        "skills/commit-checks/scripts/install.py": "@install",
+        "skills/commit-checks/scripts/python_contracts.py": "@python_contracts",
+        "skills/commit-checks/hooks/pre-commit": "@pre_commit",
+        "skills/commit-checks/references/components-check.yml": "--range \"$BASE_SHA..$HEAD_SHA\"",
+        "skills/commit-checks/references/phase_tool.sha256": "sha256",
+        "skills/commit-checks/references/toolchain.json": "\"requires-python\": \">=3.11\"",
+        "skills/commit-checks/references/upgrade-prior.json": "skills/commit-checks/scripts/check.py"
+      }
+    },
+    "reach": {
+      "mode": "both",
+      "positive": "Read committed evidence, select source paths, resolve modules and observe a probe",
+      "negative": "Reject missing blobs, overlapping roots and an absent entry",
+      "owners": {
+        "skills/commit-checks/scripts/reach_changes.py": "@reach_changes",
+        "skills/commit-checks/scripts/reach_evidence.py": "@reach_evidence",
+        "skills/commit-checks/scripts/reach_gate.py": "@reach_gate",
+        "skills/commit-checks/scripts/reach_probe.py": "@reach_probe",
+        "skills/commit-checks/scripts/reach_evidence.orm.json": "urn:dev-tools:evidence:1",
+        "skills/components/scripts/python_reach.py": "@python_reach",
+        "skills/components/scripts/python_reach.orm.json": "urn:dev-tools:python-reach:1"
+      }
+    },
+    "upgrade": {
+      "mode": "both",
+      "positive": "Preserve adoption preferences and custom sync destinations",
+      "negative": "Reject ambiguous mappings and nonboolean project choices",
+      "owners": {
+        "skills/commit-checks/scripts/reach_adopt.py": "@reach_adopt",
+        "skills/commit-checks/scripts/reach_upgrade.py": "@reach_upgrade"
+      }
+    },
+    "handoff": {
+      "mode": "both",
+      "positive": "Find the branch note and read its next action",
+      "negative": "Withhold the note and require an explicit absence report",
+      "owners": {
+        "skills/dev-handoff/SKILL.md": "scripts/handoff.py",
+        "skills/dev-takeover/SKILL.md": "<tool> takeover --repo PATH",
+        "skills/dev-handoff/references/handoff.md": "## What check reports",
+        "skills/dev-handoff/references/handoff.orm.json": "urn:devtools:handoff@1",
+        "skills/dev-handoff/scripts/handoff.py": "@handoff"
+      }
+    },
+    "cleanup": {
+      "mode": "both",
+      "positive": "Separate changed paths from ignored artifacts in a scan and parse its report",
+      "negative": "Refuse a malformed removal plan before any deletion",
+      "owners": {
+        "skills/disk-cleanup/SKILL.md": "disk_cleanup.py scan",
+        "skills/disk-cleanup/scripts/disk_cleanup.py": "@disk_cleanup"
+      }
+    }
+  }
+}

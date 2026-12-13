@@ -269,6 +269,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - ownership warning: phase.state
 - package cache: cleanup.scan
 - paired catalog: plugins.build
+- paired release gate: subsystem.release
 - parallel tracks: phase.coder_pool
 - parent commit: commits.check
 - parity base: plugins.build
@@ -294,6 +295,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - plugin inventory: plugins.build
 - plugin manifest: plugins.build
 - plugin parity: plugins.build
+- plugin parity gate: plugins.parity
 - plugin provider selection: routing.setup
 - plugin release parity: plugins.release
 - plugin version: plugins.release
@@ -302,6 +304,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - pool discovery: coders.attribution
 - post review to pull request: review.rounds
 - pr review: review.rounds
+- preflight behavior: plugins.release
 - preserve agent instructions: routing.setup
 - preserve callback ownership: routing.setup
 - preview installed routing: plugins.parity
@@ -458,6 +461,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - verify locked acceptance evidence: phase.state
 - verify milestone approvals: phase.state
 - verify milestone dependencies: phase.state
+- verify paired behavior: plugins.parity
 - verify phase capture: coders.capture
 - verify phase evidence: phase.state
 - verify plugin provider: routing.setup
@@ -484,7 +488,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- run_by: phase.state
+- run_by: phase.state, plugins.parity
 - also_runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_coders.py, tests/test_plugins.py
 - reread: 2026-12-12. Select automatic pool discovery from the project workflow and explicit settings. Keep direct pool selection available with either installation.
@@ -496,7 +500,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/coders/scripts/usage_accounting.py
 - uses: (none)
 - used_by: (none)
-- run_by: commits.check, phase.state
+- run_by: commits.check, phase.state, plugins.parity
 - tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
 
 ### coders.capture
@@ -506,7 +510,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/coders/scripts/usage_capture.py
 - uses: (none)
 - used_by: (none)
-- run_by: phase.state
+- run_by: phase.state, plugins.parity
 - tests: tests/test_usage_capture.py
 
 ### plugins.build
@@ -516,35 +520,38 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: devtools/build_plugins.py
 - uses: (none)
 - used_by: (none)
-- run_by: plugins.release
+- run_by: plugins.parity, plugins.release
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
 - reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
 
 ### plugins.parity
-- does: Exercise the authored workflow setup on one isolated plugin installation. Compare preview output with the expected qualified entry and require an unbound dual-provider refusal without file changes.
-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity
+- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
+- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
 - used_by: (none)
-- runs: routing.setup
-- tests: tests/test_workflow_routing_setup.py
-- reread: 2026-12-13. Keep preview outcome, continuation and tree comparisons active with optimized Python.
+- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
+- run_by: plugins.release
+- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
+- reread: 2026-12-13. Compare evidence from the isolated workers and check complete independent cases across the installation matrix.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
-- verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity
+- verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior
 - status: canonical
 - modules: devtools/release_plugins.py
 - uses: (none)
 - used_by: (none)
-- runs: plugins.build
+- runs: plugins.build, plugins.parity
 - part_of: subsystem.release
+- also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-12. The release command now checks the pinned bootstrap blob and lets the shared comparator validate the reachable migration. It no longer walks only the first parents of main.
+- reread: 2026-12-13. Run parity from committed Git inputs before any tag or dry-run success. Check the candidate again before tagging.
 
 ## Taking the skills into a project
 
@@ -592,6 +599,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/workflow-routing/scripts/prompt.py
 - uses: (none)
 - used_by: (none)
+- run_by: plugins.parity
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
 - reread: 2026-12-13. Treat project plugin flags as partial, honor explicit disables and bind old receipts to the original workflow owner.
 
@@ -605,7 +613,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: coders.usage, components.index, components.rules, phase.state, routing.setup
-- run_by: commits.install, sync.copies
+- run_by: commits.install, plugins.parity, sync.copies
 - also_runs: components.index, components.rules, phase.state, routing.setup
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py
 - reread: 2026-12-12. Keep the selected planning directory for milestone override decisions even when the roadmap helper is disabled.
@@ -618,7 +626,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: commits.check, components.index
-- run_by: handoff.notes
+- run_by: handoff.notes, plugins.parity
 - also_runs: components.index
 - tests: tests/test_commit_install.py, tests/test_reach_upgrade.py
 - reread: 2026-12-13. Map the original long plugin names to the selected provider for prior-bundle checks. Keep explicit external provenance for provider changes and pinned historical hashes for same-provider upgrades.
@@ -631,7 +639,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules
-- run_by: coders.attribution, commits.check, commits.install, components.rules, phase.codex_gate, phase.state
+- run_by: coders.attribution, commits.check, commits.install, components.rules, phase.codex_gate, phase.state, plugins.parity
 - part_of: subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
@@ -645,6 +653,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: devtools/ontology_snapshot.py, skills/components/scripts/ontology_snapshot.py, skills/components/scripts/ontology_admission.py
 - uses: (none)
 - used_by: (none)
+- run_by: plugins.parity
 - tests: tests/test_ontology_snapshot.py, tests/test_ontology_admission.py
 
 ### components.reach
@@ -655,6 +664,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/components/scripts/python_reach.py
 - uses: (none)
 - used_by: (none)
+- run_by: plugins.parity
 - tests: tests/test_reachability.py
 
 ### components.rules
@@ -665,7 +675,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.index, phase.state, routing.setup
-- run_by: commits.check, components.index, handoff.notes, phase.codex_gate, phase.state
+- run_by: commits.check, components.index, handoff.notes, phase.codex_gate, phase.state, plugins.parity
 - part_of: subsystem.rule_check
 - also_runs: components.index, phase.state, routing.setup
 - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
@@ -682,7 +692,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: commits.install, components.rules
-- run_by: cleanup.scan
+- run_by: cleanup.scan, plugins.parity
 - also_runs: commits.install
 - tests: tests/test_handoff.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
@@ -698,6 +708,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: handoff.notes
+- run_by: plugins.parity
 - tests: tests/test_disk_cleanup.py, tests/test_sync.py
 - notes: Written in milestone disk-cleanup, phase 1. It runs handoff.py ignored --all --json as a subprocess for each checkout: the kind of an ignored path is a hint and the list of rebuild paths, never evidence that a row is safe. Every git command it starts, and every one the hand-off script starts under it, runs with no optional lock and the file-system monitor off. The machine (home, temp folder, user id, clock, process list, PATH, environment) is a parameter, so tests build their own. Removal is phase 2: the folders it unlinks in come from the machine, the settings and git, never from the report, and liveness is read again before each row. A repository whose index is split is not read (git sets the shared index's time when it reads it); a bare repository is found by its HEAD, objects and refs (review round phase-1-r1).
 
@@ -710,7 +721,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py
 - uses: (none)
 - used_by: (none)
-- run_by: coders.attribution, phase.state
+- run_by: coders.attribution, phase.state, plugins.parity
 - tests: tests/test_review_tool.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
 - reread: 2026-12-13. Read the bound patch as bytes, preserve product link metadata, keep phase diagnostics private and validate historical panels.
@@ -725,7 +736,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- run_by: commits.check, components.rules, phase.codex_gate
+- run_by: commits.check, components.rules, phase.codex_gate, plugins.parity
 - part_of: subsystem.phase_status, subsystem.rule_check
 - also_runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_tools.py, tests/test_phase_branches.py
@@ -739,7 +750,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
 - used_by: (none)
-- run_by: coders.attribution, phase.state
+- run_by: coders.attribution, phase.state, plugins.parity
 - part_of: subsystem.phase_status
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). show exits 0 even with an empty pool (nothing on PATH gives effective_tracks 0); bad limits warn and use 4, bad TOML exits 1. A linked worktree without a local file of its own reads the main checkout's. It carries its own small TOML reader for a Python without tomllib. phase_tool.py runs show --json (subsystem.phase_status).
@@ -753,7 +764,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.index, components.rules, phase.state
-- run_by: coders.attribution, phase.state
+- run_by: coders.attribution, phase.state, plugins.parity
 - also_runs: components.index, components.rules
 - tests: tests/test_tools.py, tests/test_phase_round_checks.py
 - reread: 2026-12-13. Share scope and added-line checks between roadmap rounds and native milestone candidates with exact approved paths.
@@ -765,6 +776,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/phase/pytest/phase_selection.py
 - uses: (none)
 - used_by: (none)
+- run_by: plugins.parity
 - tests: tests/test_tools.py, tests/test_phase_selection.py
 - notes: tests/test_tools.py runs it as the sync delivers it (test_plain_pytest_leaves_out_phases_that_are_not_complete, test_phase_numbers_above_99_work_like_any_other); tests/test_phase_selection.py holds its other branches.
 - reread: 2026-12-13. Reserve only well-formed native milestone units and keep ordinary tests under the milestones folder visible.
@@ -773,13 +785,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### subsystem.release
 - does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
-- verbs: release flow, bump and rebuild plugins
+- verbs: release flow, bump and rebuild plugins, paired release gate
 - status: canonical
 - components: plugins.release, plugins.build
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-12. Both names consume the same guarded entries. The migration commit preserves the original bodies, and the release comparison checks subsequent paired changes against that intermediate tree.
+- reread: 2026-12-13. The release command checks candidate files with the pin and invokes plugins.parity on a disposable committed tree before any tag action.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

@@ -7,6 +7,9 @@
 # For a Codex plugin alongside this sync, keep one policy in .devtools/project.md.
 # Match package_prefix and phase_branch_check in .devtools/phase_tool.settings.json.
 # Add --codex plugin --codex-plugin-root "$P" to the preview above for first setup.
+# Either current plugin can run process-roadmap-phase by explicit invocation.
+# If both are enabled, select the installed provider, for example --codex-provider dvtm.
+# Keep the synced process-phase path below when changing plugin names.
 # To change a saved Codex binding, use the new plugin's launcher and setup instead.
 # Keep --workflow phase --claude sync and the Codex options, adding
 # --replace-provider codex dvtp dvtm for that direction only. Check the preview

@@ -120,11 +120,68 @@ Run the delivered ontology snapshot command from a development checkout.
 
 ## devtools.plugin_parity — `devtools/plugin_parity.py`
 Components: plugins.parity
-Exercise the authored routing preview from a source and plugin snapshot.
+Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `preview(provider, workflow, harness, *, both) -> int` | function | 32 | Check one read-only setup preview, optionally leaving two providers unbound. |
+| `preview(provider, workflow, harness, *, both) -> int` | function | 44 | Check one read-only setup preview, optionally leaving two providers unbound. |
+| `require(condition, message)` | function | 110 | (no docstring) |
+| `digest(data)` | function | 115 | (no docstring) |
+| `matrix(dual)` | function | 119 | (no docstring) |
+| `catalog()` | function | 124 | Load the builder only for the full gate. Never use its render as a case list. |
+| `check_document(path, body, signal)` | function | 168 | (no docstring) |
+| `guidance(files, provider, owners)` | function | 185 | Read installed instructions, controls and links. Remove the required |
+| `environment(root)` | function | 234 | (no docstring) |
+| `install(root, provider)` | function | 240 | (no docstring) |
+| `invoke(cwd, *argv, code, env, stdin, reason)` | function | 245 | (no docstring) |
+| `project_at(root)` | function | 253 | (no docstring) |
+| `route_cell(cell, dual)` | function | 263 | One independent project per cell. Exercise both readers for unbound delivery. |
+| `exercise_route(project, plugins, provider, mode, client)` | function | 283 | (no docstring) |
+| `milestone_setup(project, plugin, client)` | function | 402 | Read a native plan gate, then request an unapproved unit in the same checkout. |
+| `observed(value, expected)` | function | 454 | (no docstring) |
+| `refused(reason, function, *args, error, **kwargs)` | function | 459 | (no docstring) |
+| `load(path, **shared)` | function | 468 | (no docstring) |
+| `command(path, *args, **kwargs)` | function | 472 | (no docstring) |
+| `Probes` | class | 476 | One isolated interpreter and Git fixture per installed provider. |
+| `Probes.dvt_python(self, path)` | method | 496 | (no docstring) |
+| `Probes.setup(self, path)` | method | 503 | (no docstring) |
+| `Probes.hook_setup(self, path)` | method | 514 | (no docstring) |
+| `Probes.prompt(self, path)` | method | 519 | (no docstring) |
+| `Probes.modes(self, reader)` | method | 526 | (no docstring) |
+| `Probes.coders_tool(self, path)` | method | 538 | (no docstring) |
+| `Probes.usage_accounting(self, path)` | method | 546 | (no docstring) |
+| `Probes.usage_capture(self, path)` | method | 554 | (no docstring) |
+| `Probes.check(self, path)` | method | 564 | (no docstring) |
+| `Probes.pre_commit(self, path)` | method | 574 | (no docstring) |
+| `Probes.worktree(self)` | method | 594 | (no docstring) |
+| `Probes.install(self, path)` | method | 599 | (no docstring) |
+| `Probes.python_contracts(self, path)` | method | 606 | (no docstring) |
+| `Probes.reach_adopt(self, path)` | method | 614 | (no docstring) |
+| `Probes.reach_upgrade(self, path)` | method | 625 | (no docstring) |
+| `Probes.reach_changes(self, path)` | method | 638 | (no docstring) |
+| `Probes.reach_evidence(self, path)` | method | 643 | (no docstring) |
+| `Probes.reach_gate(self, path)` | method | 648 | (no docstring) |
+| `Probes.reach_probe(self, path)` | method | 654 | (no docstring) |
+| `Probes.python_reach(self, path)` | method | 664 | (no docstring) |
+| `Probes.ontology_snapshot(self, path)` | method | 673 | (no docstring) |
+| `Probes.ontology_admission(self, path)` | method | 681 | (no docstring) |
+| `Probes.components_index(self, path)` | method | 688 | (no docstring) |
+| `Probes.rules_check(self, path)` | method | 693 | (no docstring) |
+| `Probes.handoff(self, path)` | method | 709 | (no docstring) |
+| `Probes.disk_cleanup(self, path)` | method | 725 | (no docstring) |
+| `Probes.phase_tool(self, path)` | method | 740 | (no docstring) |
+| `Probes.milestone_state(self, path)` | method | 749 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 755 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 765 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 771 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 781 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 797 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 818 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 830 | (no docstring) |
+| `worker()` | function | 841 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 862 | (no docstring) |
+| `check()` | function | 883 | (no docstring) |
+| `main()` | function | 914 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
@@ -132,21 +189,23 @@ Release the Claude Code plugins in plugins/ (dvtp, dvtm).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Stop` | class(Exception) | 54 | The step cannot run; exit 2 with this message. |
-| `git(*args, check) -> str` | function | 58 | (no docstring) |
-| `released() -> list[tuple[tuple[int, int, int], str]]` | function | 65 | Every release tag, oldest first, as (version, tag). |
-| `parse(version) -> tuple[int, int, int]` | function | 75 | (no docstring) |
-| `next_version(current, part) -> str` | function | 82 | (no docstring) |
-| `only_version(tag, path) -> bool` | function | 97 | True when a plugin manifest differs from the tag's in its version alone. |
-| `changed_since(tag) -> list[str]` | function | 113 | Files under plugins/ that differ between the tag and the working tree. A manifest whose |
-| `cmd_status(args) -> int` | function | 120 | (no docstring) |
-| `release_floor(tags) -> tuple[str, bytes]` | function | 145 | Select the previous release and its comparator independently of the working tree. |
-| `check_exports(checker, base, exports) -> None` | function | 168 | Run the Git blob in isolation on a disposable copy of the proposed package data. |
-| `release_build(tags, release) -> dict[Path, bytes]` | function | 186 | Validate the render before changing the version, generated files or refs. |
-| `cmd_bump(args) -> int` | function | 200 | (no docstring) |
-| `notes(previous, version) -> str` | function | 212 | The commits since the last release that touched what the plugins are built from. The first |
-| `cmd_tag(args) -> int` | function | 221 | (no docstring) |
-| `main(argv) -> int` | function | 262 | (no docstring) |
+| `Stop` | class(Exception) | 56 | The step cannot run; exit 2 with this message. |
+| `git(*args, check) -> str` | function | 60 | (no docstring) |
+| `released() -> list[tuple[tuple[int, int, int], str]]` | function | 67 | Every release tag, oldest first, as (version, tag). |
+| `parse(version) -> tuple[int, int, int]` | function | 77 | (no docstring) |
+| `next_version(current, part) -> str` | function | 84 | (no docstring) |
+| `only_version(tag, path) -> bool` | function | 99 | True when a plugin manifest differs from the tag's in its version alone. |
+| `changed_since(tag) -> list[str]` | function | 115 | Files under plugins/ that differ between the tag and the working tree. A manifest whose |
+| `cmd_status(args) -> int` | function | 122 | (no docstring) |
+| `release_floor(tags) -> tuple[str, bytes]` | function | 147 | Select the previous release and its comparator independently of the working tree. |
+| `materialize(preview, exports) -> None` | function | 170 | (no docstring) |
+| `check_exports(checker, base, exports) -> None` | function | 180 | Run the Git blob in isolation on a disposable copy of the proposed package data. |
+| `check_behavior(head) -> None` | function | 192 | Exercise only committed files, without checkout filters, ignored replacements or release credentials. |
+| `release_build(tags, release) -> dict[Path, bytes]` | function | 219 | Validate the render before changing the version, generated files or refs. |
+| `cmd_bump(args) -> int` | function | 233 | (no docstring) |
+| `notes(previous, version) -> str` | function | 245 | The commits since the last release that touched what the plugins are built from. The first |
+| `cmd_tag(args) -> int` | function | 254 | (no docstring) |
+| `main(argv) -> int` | function | 299 | (no docstring) |
 
 ## devtools.sync — `devtools/sync.py`
 Components: sync.copies

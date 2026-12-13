@@ -82,13 +82,15 @@ either installation can run a feature.
   from that workflow. An additional installed script cannot authorize execution.
   Test a mixed history and a conflicting provider without changing project files.
 
-After fetching the target branch, run both checks from the repository root.
+After fetching the target branch, run these checks from the repository root.
 The first checks the build. The second compares the installed files with the
 merge base, so deleting an export from both packages and their inventory fails.
+The third exercises the installed behavior with Python 3.11 or newer and Git.
 
 ```bash
 uv run --no-project --python 3.11 python devtools/build_plugins.py --check
 uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
+bash devtools/ci_local.sh parity
 ```
 
 The PR job runs the second check with the merge base's builder. For a base
@@ -119,9 +121,40 @@ python -m pytest -q tests/test_plugins.py -k paired
 python -m pytest -q tests/test_release_plugins.py tests/test_ci_local.py -k parity
 ```
 
-The inventory checks paths, modes, metadata and paired bytes. Two copies of
-an empty script can still agree. Demonstrate the behavior and a refusal in
-each isolated installation. Phase 9 of the parity milestone covers that proof.
+#### Installed behavior
+
+The inventory accepts two matching copies of an empty script. The offline
+gate checks, for example, that the installed coder tool produces the expected
+trailer and refuses an unknown tool. Run it directly with
+`python3 -I -S -B devtools/plugin_parity.py`. The PR and local checks use
+`bash devtools/ci_local.sh parity`, which also requires the complete summary.
+The local matrix runs it in the clone of HEAD. Before a dry run or tag,
+`release_plugins.py tag` reads the runner, cases and installations from the
+commit being tagged. A failed or incomplete check exits 2 before changing refs.
+
+- In [cells.json](tests/fixtures/plugin-parity/cells.json), name each feature's
+  owning paths, applicable workflow, expected effect and refusal or absence.
+  The path list covers the first paired tree and later additions. Keep the
+  original minimum intact and register new paths alongside their controls.
+- Pair each executable with a probe in [plugin_parity.py](devtools/plugin_parity.py).
+  Use its filename without the extension, replace hyphens with underscores
+  and prefix the method name with `@` in the case catalog. Check a result
+  or file change and the specific negative outcome. When adding
+  an export, update the independent counts and their consumers in the same PR.
+  For example, changing attribution in place still needs paired cases even
+  though the inventory stays the same. Show a failing mutation in
+  [test_plugin_parity.py](tests/test_plugin_parity.py) before the repair.
+- Exercise both workflows and clients in each installation alone (eight cases).
+  For each workflow and client enable both providers, bind each in turn and
+  leave them unbound (12 controls). Require the selected namespace, preserved
+  settings, matching effects and refusals without writes. A skip, missing
+  runner or divergent result blocks shipment. Rerun the gate after a change.
+  Its digest covers the inputs and observations for that run.
+- Review the gate, its callers, expected answers and changed instructions
+  together. A heading or link check cannot establish that a human or agent
+  will follow the intended protocol. These checks exercise local files,
+  commands and synthetic inputs. Live discovery, trusted hooks, paid runs
+  and independent reviews require separate evidence and authority.
 
 #### Plugin metadata and invocation controls
 

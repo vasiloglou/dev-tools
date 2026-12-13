@@ -193,7 +193,9 @@ claude plugin install dvtp@dvt
 
 Both packages contain 18 skills, five helper agents, the 23 roadmap templates
 and pytest support. Use the installed namespace for skills and agents such as
-`/dvtp:review-pr`, `/dvtm:review-pr` or `dvtm:phase-implementer`.
+`/dvtp:review-pr`, `/dvtm:review-pr` or `dvtm:phase-researcher`.
+The retired `phase-implementer` role remains for compatibility. The supervisor
+uses the coder tooling for implementation.
 Use `--scope project` to record the plugin in `.claude/settings.json`.
 
 | Workflow | Canonical entry in either namespace | Existing command |
@@ -386,9 +388,21 @@ plugin for the user, in every project.
 Pick the sync when the project changes the skills themselves, keeps a planning folder other
 than `.planning` on the milestone workflow, runs the component index in CI (CI needs a copy
 of `components_index.py` in the project), or wants Codex to take the skills for that project
-only. The phase workflow's `pytest --phase` plugin is in
-the plugin at `skills/process-phase/pytest/phase_selection.py`; copy it to the project's
-`conftest.py`, as the sync would.
+only. Both plugins include `skills/process-phase/pytest/phase_selection.py`.
+Copy it to the project's `conftest.py` for `pytest --phase NN` or the explicitly
+selected milestone acceptance suite, `pytest --milestone NAME/phase-N`.
+
+### Check a plugin change offline
+
+In a dev-tools checkout with Git and Python 3.11 or newer, run
+`bash devtools/ci_local.sh parity`. It exercises each generated installation
+alone with the roadmap and milestone workflows under both client configurations.
+It also checks both providers enabled with each possible binding and with none.
+The PR check and release preflight require all cases. The result applies to
+the tested tree. Check the installed version before using a new entry and
+[upgrade existing routes](https://vasiloglou.github.io/dev-tools/adopt.html#provider-upgrade)
+without changing the saved workflow. Live client behavior and changes to the
+meaning of instructions need separate verification.
 
 `plugins/` is generated from `skills/` and `agents/` by `devtools/build_plugins.py`. Never
 edit it by hand. A change to a skill is released as a new plugin version, since Claude Code
@@ -435,8 +449,8 @@ its own code; its plan, specs, review rounds and records are in
   against.
 - **How a feature ships.** Use one implementation and test it in each plugin
   installed alone. The [export inventory](devtools/plugin_inventory.json)
-  protects existing paths and freezes the remaining differences between the
-  workflows. The [contribution rule](CONTRIBUTING.md#every-feature-ships-in-both-plugins)
+  protects existing paths. The [offline cases](tests/fixtures/plugin-parity/cells.json)
+  pair success with refusal or absence. The [contribution rule](CONTRIBUTING.md#every-feature-ships-in-both-plugins)
   explains how to register paired additions and check compatibility before release.
 - **What it changes for a contributor.** One thing: a test fails while that index is out
   of date, which a change to a script usually makes it, and the failure names the command

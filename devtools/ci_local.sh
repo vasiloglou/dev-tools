@@ -3,6 +3,7 @@
 # clone of HEAD (committed files only), with PYTHONDONTWRITEBYTECODE unset and GND pinned.
 #
 #   devtools/ci_local.sh [job ...]
+#   devtools/ci_local.sh parity   # focused PR check on the current tree, offline
 #
 # Jobs: macos-3.14 (on a Mac, directly), linux-3.11 and linux-3.14 (in a container, with
 # podman or docker; CONTAINER=docker picks docker). With no job named, it runs every job this
@@ -19,6 +20,7 @@ set -uo pipefail
 GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52'
 GATES='set -e
 python3 devtools/build_plugins.py --check
+bash devtools/ci_local.sh parity
 python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
@@ -28,6 +30,15 @@ uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
+if [ "$#" -eq 1 ] && [ "$1" = parity ]; then
+  expected='^plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+  if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+    echo "plugin parity failed or returned incomplete evidence" >&2
+    exit 1
+  fi
+  printf '%s\n' "$report"
+  exit 0
+fi
 HEAD=$(git rev-parse HEAD) || exit 2
 BASE=$(git rev-parse --verify -q origin/main) || { echo "ci_local: no origin/main here: git fetch origin" >&2; exit 2; }
 [ -n "$(git status --porcelain)" ] && echo "ci_local: uncommitted changes are not in the run; CI sees commits only"
