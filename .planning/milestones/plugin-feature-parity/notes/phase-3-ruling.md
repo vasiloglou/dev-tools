@@ -15,3 +15,7 @@ Under the same intake, scope, budget and instrument, approve the updated spec at
 ## 2026-12-13 · Delegated approval (auto=true)
 
 Under the same intake, scope, budget and instrument, approve the updated spec at SHA-256 `63eba257971ce9328c40e31daeeb6cdc55de24139957fb0b75f679c12fb3afb3`. Include the existing graph contract with the preview fixture. No changed product answers.
+
+## 2026-12-13 · Delegated approval (auto=true)
+
+Under the same intake, scope, budget and instrument, approve the updated spec at SHA-256 `44d60498378198a8fb7a4b0c37012617f0c6e48525abffa2a1e5104ca11e863e`. Scope includes the routing, intake, fixture, documentation and corresponding consumer tests for the reproduced findings. No extra review is authorized.

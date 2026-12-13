@@ -102,3 +102,9 @@ The phase reach diagnostic found 32 added lines in active_routes against the app
 ### Index consumer
 
 The strict component index now reads the direct edge from plugins.parity to routing.setup. tests/test_own_index.py:157 exited 1 with the fourth caller present. Require this exact fourth entry, check its outgoing edge, and preserve all prior constraints. Rerun the module.
+
+### Phase 3 review repairs
+
+Review 3-r1 requested changes. Reproduce F1–F5 before repair. Preserve explicit owner control over binding, guard changes, opt-out and upgrades. Require selected installations for all affected clients when removing or replacing an existing route. Refuse unrelated provider writes, including mixed and synced opt-outs. Retain a documented way for the authorized owner to manage mixed deliveries. Project enablement settings can be partial. An explicit disable remains authoritative. A missing key for an already verified binding does not grant the other provider that binding and cannot silence the saved guard. No implicit new callback opt-in. Resolve old unbound single-provider receipts consistently using their original workflow owner. Test separate owner, foreign, legacy, partially configured and explicitly disabled paths. Reject unexpected grants for all accepted or ambiguous header spellings. Match the documented command, narrow read-only grant and examples without broadening permissions. Tighten refusal diagnostics and ensure the internal preview still validates under optimized Python. Keep independent expected names in the fixture. No live permission matcher claim.
+
+Use the earlier decisions for the same routing components. Recheck the selected modules and plugin build, strict index, pinned comparison and both reach scopes. Preserve prior failures in the ledger.
