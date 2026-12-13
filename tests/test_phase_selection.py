@@ -136,3 +136,62 @@ def test_nested_phase_selection_is_exact(selection):
         assert selection.kept("--phase", phase) == {"test_" + phase.replace(".", "_")}
     selection.complete("12.5.5")
     assert selection.kept() == {"test_unit", "test_12_5_5"}
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_installed_milestone_selection(tmp_path, side):
+    """Execute the delivered plugin under a custom root, including the same number three times."""
+    import shutil
+
+    package = tmp_path / "one installation" / side
+    shutil.copytree(ROOT / "plugins" / side, package)
+    project = Project(tmp_path / "project with spaces")
+    shutil.copyfile(package / "skills/process-phase/pytest/phase_selection.py", project.root / "conftest.py")
+    project.write("pytest.ini", "[pytest]\nphase_acceptance_dir = checks\nphase_planning_dir = my plans\n")
+    (project.root / "tests/acceptance").rename(project.root / "checks")
+    project.complete("1", "my plans")
+    ordinary = set()
+    for folder, label in (("", "api"), ("reader/", "reader"), ("reader/phase-01/", "legacy"),
+                          ("other/phase-1-more/", "more")):
+        file = f"checks/milestones/{folder}test_{label}.py"
+        project.write(file, f"def test_{label}(): pass\n")
+        ordinary.add(f"{file}::test_{label}")
+    for name in ("reader", "writer"):
+        for phase in ("phase-1", "phase-1a"):
+            label = f"{name}_{phase[6:]}"
+            project.write(f"checks/milestones/{name}/{phase}/test_{label}.py", f"def test_{label}(): pass\n")
+
+    def executed(*args):
+        result = subprocess.run([package / "bin/dvt-python", "-m", "pytest", "-p", "no:cacheprovider",
+                                 "--color=no", "-v", *args], cwd=project.root, capture_output=True, text=True,
+                                env=dict(PATH=os.environ["PATH"], HOME=str(tmp_path), DVT_PYTHON=sys.executable,
+                                         PYTHONDONTWRITEBYTECODE="1"))
+        nodes = re.findall(r"^(\S+::\S+) PASSED", result.stdout, re.M)
+        assert result.returncode == (0 if nodes else 5), result.stdout + result.stderr
+        if nodes:
+            assert f"{len(nodes)} passed" in result.stdout
+        return set(nodes)
+
+    roadmap = "checks/p01_done/test_done.py::test_done"
+    assert executed() == {roadmap, "tests/unit/test_unit.py::test_unit", *ordinary}
+    assert executed("checks/milestones") == ordinary
+    assert executed("checks/milestones/test_api.py") == {"checks/milestones/test_api.py::test_api"}
+    assert executed("--phase", "1") == {roadmap}
+    for name in ("reader", "writer"):
+        for phase in ("phase-1", "phase-1a"):
+            label = f"{name}_{phase[6:]}"
+            node = f"checks/milestones/{name}/{phase}/test_{label}.py::test_{label}"
+            assert executed("--milestone", f"{name}/{phase}") == {node}
+    select = ("--milestone", "reader/phase-1")
+    sibling = "checks/milestones/writer/phase-1"
+    assert executed(*select, sibling, roadmap) == set()
+    assert executed(*select, "checks/milestones/reader/phase-1", sibling, roadmap) == {
+        "checks/milestones/reader/phase-1/test_reader_1.py::test_reader_1"}
+    for conflict in (("--phase", "1"), ("--milestone", "writer/phase-1")):
+        result = project.pytest(*select, *conflict)
+        assert result.returncode == 4 and "one" in result.stderr
+    for bad in ("reader", "reader/phase-01", "../phase-1", "reader/phase-1/extra"):
+        result = project.pytest("--milestone", bad)
+        assert result.returncode == 4 and "NAME/phase-N" in result.stderr
+    project.write("tests/unit/test_broken.py", "raise RuntimeError('unrelated import')\n")
+    assert executed(*select) == {"checks/milestones/reader/phase-1/test_reader_1.py::test_reader_1"}

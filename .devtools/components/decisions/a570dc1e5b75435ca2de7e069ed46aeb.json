@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Separate saved workflow and client provider selection in routing.setup. Reuse the strict config reader.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "214e080b3ecc4662b09f536a9c27fd7c",
+    "e09d887236c54773b41c5eb90f033878"
+  ],
+  "version": 1,
+  "id": "a570dc1e5b75435ca2de7e069ed46aeb"
+}

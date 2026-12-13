@@ -43,7 +43,7 @@ Use `coders_tool.settings.json` beside the script. Each key is optional.
 - `exclude` lists exact paths and directory prefixes ending in a slash. The defaults exclude .planning/, .devtools/components/ and docs/components/. Supply the full list when overriding it.
 - `tools` lists tool names accepted in addition to the special trailer `human`.
 - `coauthor_map` maps the display name of a historical Git co-author to a tool/model. The default map is empty.
-- `index_script` and `pool_script` are project-relative paths. By default the tool looks in the sibling components and process-phase skills. A pool stamp needs the pool script. An explicit component grouping needs the index script.
+- `index_script` and `pool_script` are project-relative paths. The default index lives in the sibling components skill. Both plugins support explicit `stamp --from-pool`. Roadmap projects discover the bundled pool automatically. In milestone projects the bundled pool stays out of automatic version checks and trials unless you configure `pool_script`. A trial still requires the developer's local consent and a scope check. An explicit component grouping needs the index script.
 
 ## Count repairs and rewrites
 
@@ -105,6 +105,20 @@ The phase supervisor records each scope gate and retention decision with `round 
 The committed file is FOLDER/coders-rounds.jsonl, one JSON object per line with version 1, task, run, round, coder, outcome, scope_exit, added, seconds and kept. FOLDER is a direct child of the project setting `phases_dir` (default .planning/phases). Obtain the project-unique task trailer from `stamp --task NN-MM-T1`. Each task with retained work gets one commit with that trailer and one author trailer per contributing coder. At phase close use `check --base BASE --phase-dir FOLDER`. The check searches reachable history for the task commit, including after a cherry-pick. It also checks that task trailers in the selected history range have a primary ledger row. A broad range can include a task recorded in another phase.
 
 The report adds primary round counts when a ledger exists. Use `--phase-dir FOLDER` to select one phase. The Git history bound applies to commit metrics. Each participating coder gets one task credit. Only round one's coder gets the first-round opportunity. A run's final outcome comes from its highest numbered round.
+
+## Native milestone assignments
+
+An approved `dvt-execution` declaration selects explicit pool checks for
+NAME/phase-N in either plugin. Inspect `coder_pool.py show` locally. Require
+the exact available tool/model and account, with risk `any`. All models of
+one tool/account share its limit. Count isolated trial tracks too. Apply
+the local trial filter and phase cap even for an explicit request. Keep
+environment overrides and capture data private. Use `milestone wave-resume`
+to check the reservation before continuing an interrupted worker. It grants
+no new dispatch. Restore a missing branch for a pending reservation before
+resuming it. Follow the milestone guide for separate review and adoption.
+Confirm retention permission for every candidate, including unchosen trial
+work, since the landing preserves each commit in branch history.
 
 ## Isolated trials in the phase workflow
 

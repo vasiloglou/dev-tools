@@ -3,6 +3,345 @@ name: process-phase
 description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
 ---
 
+## Native milestone progress
+
+Roadmap status reads STATE.md. For offline checks of a native milestone in
+either plugin, use the explicit command below only when the project adopts it.
+The existing protocol below still applies, including in sync-only projects.
+Run at the project root. Substitute the installed plugin root in Codex or
+use Claude Code's plugin root, and replace HARNESS with `codex` or `claude`.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" milestone status --name NAME --phase phase-1 --harness HARNESS --format json
+```
+
+Use a full Git history with one root commit. Use the project's configured
+`planning_dir` and a local topic branch with its base present locally. Use the
+canonical plan and spec paths. After the plan gate commit, replace `status`
+with `setup` for a read-only plan check. Copy its identity and digests into
+`notes/phase-N-approval.json` **only at an authorized spec ruling**. For prior
+notes, have the owner explicitly adopt the exact bytes under the current gates.
+Keep the old evidence. Leave already recorded or incompatible units on their
+original protocol. Never infer a ruling from prose or convert automatically.
+
+Use exactly these fields, replacing example values with the approved inputs.
+Each SHA is lowercase SHA-256 of the committed blob. Use the blob bytes
+when Git checks out LF as CRLF. The check allows that exact text expansion
+under the checkout settings. It does not run clean or smudge filters or
+normalize other edits. Commit the receipt with or after its inputs and
+before starting.
+
+```json
+{
+  "format": "milestone-phase/2", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
+  "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
+  "branch": "topic/reader", "base_branch": "main", "paths": ["src/reader.py"],
+  "plan_record": "001-plan.md", "plan_record_sha256": "record SHA", "plan_sha256": "plan SHA",
+  "spec_sha256": "spec SHA", "ruling_sha256": "phase-1-ruling.md SHA",
+  "decision": "owner approved", "delegation_sha256": null, "hook_exception": null,
+  "previous": null, "dependencies": {}, "obligations": {"O1": ["REQ-1"]},
+  "requirements": {"REQ-1": "pytest tests/test_reader.py"},
+  "verification": {"driver":"codex","slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"phase checks the reader"}}
+}
+```
+
+### Verified completion in an installed plugin
+
+The earlier checkpoint proved approval and progress but could reach a record
+without checking the final review or observed driver turn. New native starts
+require version 2. Keep version 1 checkpoints and records on their original
+protocol. To adopt a pending spec explicitly, renew the approval and cite the
+previous receipt. Add one line to the spec matching the receipt exactly.
+
+```text
+dvt-verification {"driver":"codex","slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"phase checks the reader"}}
+```
+
+Use the actual driver. Keep the focused selection ledger and list each run
+in `requirements`. For a separately selected slow run keep just `command`
+in `slow`. This declaration grants no permission to run it. Retain the
+selection across amendments. Commit any numbered SAFETY and REACH start
+files under `notes/` with the checkpoint. Keep their original Git refs.
+
+1. Commit the tested work, including selected locks and wave evidence.
+   On this clean revision, use the installed review helper's
+   `brief notes/reviews/phase-N-r1 --subject phase --base BASE --file SPEC --question QUESTION`
+   with repository-relative paths including the milestone folder, the full
+   `review_base` from status and the approved spec. Obtain the independently
+   authorized review. Keep the brief, patch, answer and completed ledger.
+2. Follow the [verification contract](references/verification-selection.md#installed-verification).
+   Commit `evidence/phase-N/verification.json` and the round. After the
+   measured driver stops, run the same milestone command with
+   `attest --expect TOKEN --usage-stdin` and fresh status. Supply the private
+   check on stdin. Use `--safety-python PYTHON` for the project interpreter
+   when needed. This reads existing observations and runs configured safety
+   and reach checks. It never starts capture, buys a run or launches a reviewer.
+3. Cite every returned evidence path, the attestation and ordinary phase
+   artifacts. Copy the gate outputs and refactoring rationale into the
+   record. Commit **only** the new numbered record and
+   `evidence/phase-N/attestation.json` together on that exact parent.
+   Run `complete`. A later status or dependency check replays the public
+   evidence without the journal. Inspect an interrupted write before retrying.
+   Changed inputs need new evidence and any required new authorization.
+
+**Decisions.** A refusal can mention the right hash or quote `auto=true`.
+Keep the normal dated ruling and authorization evidence. End
+`notes/phase-N-ruling.md` with one unindented line of this form, using the
+exact values from this unit. Then hash the whole note for `ruling_sha256`.
+
+```text
+dvt-decision {"project":"root Git commit","planning_dir":".planning","milestone":"reader","phase":"phase-1","scope":"spec","plan_sha256":"plan SHA","spec_sha256":"spec SHA","decision":"owner approved","delegation_sha256":null,"hook_exception":null}
+```
+
+For a delegated spec, first end the authorized `notes/auto-intake.md` entry
+with the same line through `spec_sha256`, followed by
+`,"decision":"owner delegated (auto=true)"}`. This must be the final line
+of the note at the ruling. Use `delegated (auto=true) approved` and the
+whole intake's SHA in `decision` and `delegation_sha256` of both the ruling
+and receipt. For a delegated **plan** gate, use the intake line with
+`"scope":"plan"`, omitting `phase` and `spec_sha256` at the plan record commit.
+Each object has exactly the named keys. Keep the existing intake and guard
+conventions. Check the owner's actual instruction, scope and revocation on
+every resume. These lines record existing decisions and grant no consent.
+Only an explicit phase-scoped owner exception to the missing commit hook
+permits `"hook_exception": "owner approved"` in the ruling and receipt.
+
+Adopt earlier prose only with explicit authorization for the exact unit and
+bytes. Preserve it, append the new decision and commit the first receipt
+before starting. Never backdate decisions or replace recorded evidence.
+Changed active inputs, including a later intake entry, need a fresh ruling.
+Map each prerequisite phase ID to its verified native phase record SHA. List
+literal project-relative paths. Brackets and question marks in evidence names
+are literal on filesystems that allow them. Keep the planning directory free
+of glob characters and colons. Map all harvested obligations to requirements and each
+requirement to an exact command on its own line in the spec, for example
+inside a shell code fence. Omit prompts, bullets and line continuations.
+Only surrounding spaces and tabs on that line are ignored. Include IDs
+as alphanumeric words, optionally joined by hyphens, periods or underscores.
+The check reads these strings as data. Audit completeness against the plan.
+
+`check` validates the binding and coverage. `branch` checks local ownership.
+For `start`, `pause`, `resume` or `amend`, append `--expect TOKEN` from fresh
+`status`. Each writes `notes/phase-N-progress.json` in the planning tree.
+Commit it and any configured start anchors on that head. After interruption, check the diff
+against the last returned checkpoint digest before committing. If that result
+was lost, inspect the pending change before restoring and retrying.
+If a first write left two names for one file, stop writers. Verify the named
+`.progress-*` sibling is untracked, both names are regular files with the
+same device and inode, and the link count is exactly two. Preserve the
+checkpoint. Unlink only that verified temporary name and rerun `status`.
+If anything differs, stop and investigate. Never delete by wildcard.
+For an approved amendment, cite the prior receipt SHA in `previous`, retain
+all mappings and paths, renew the ruling and use a new numbered plan gate if
+the plan changed. Recheck affected evidence. A token grants no authority.
+
+After verification and the record commit, `complete` checks the numbered
+record without writing. Cite the spec, receipt, committed active checkpoint
+and fresh output under `evidence/phase-N/` by path and SHA. Retain new output
+after the start or amendment checkpoint commit. Use the
+[phase record](references/review-and-record.md) with a single `gate` or
+ordered `gates`, each with command, numeric exit and output. Keep earlier
+red attempts. The last exit of **each exact selected command** must be zero.
+Include exactly one `slow_gate` with its own successful run and output or
+`slow_cadence` with command, trigger and reason. Neither can stand in for
+missing focused evidence. Use two-space block indentation, plain,
+single-quoted or JSON-quoted strings, and scalar project fields. Notes and
+output also accept indented blocks. Quote values containing a colon followed
+by a space or a comment marker. Fence verbatim headings. Flow collections,
+aliases, duplicate keys, multiple records for one phase and external-only
+evidence cannot establish completion here.
+
+**History.** Keep each receipt, checkpoint and record commit intact. Merging
+the phase branch preserves the proof. For completed units, including every
+prerequisite, the check replays the original approvals and checkpoint
+sequence at the record commit and verifies retained evidence in the current
+checkout. Keep the original intake intact and append later entries. A later
+approved plan or project edit leaves completed receipts alone. Use the latest
+plan gate for new units. Use `branch` and transitions
+only on the approved branch.
+
+For a squash, retain the original branch history under a durable Git ref.
+If it is missing locally, restore that history from a trusted copy. After
+verifying the match, commit `notes/phase-N-origin.json` with these fields.
+
+```json
+{
+  "format": "milestone-origin/1", "project": "root Git commit",
+  "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
+  "revision": "full original record commit ID", "record_sha256": "numbered record SHA"
+}
+```
+
+The original commit must introduce the same record in this project after
+the active checkpoint. The squash must preserve its evidence and approval
+inputs exactly. A pin alone proves nothing. If the original history is lost,
+leave the unit on its original protocol. Never reconstruct a checkpoint.
+Keep the independent review, capture and close requirements in force.
+
+### Optional locked acceptance
+
+Roadmap phase numbers repeat across milestones. When the owner selects this
+gate in either installed plugin, use the native unit above and the
+[phase-tests protocol](../phase-tests/SKILL.md). Keep all other gates.
+Without explicit selection, omit both the spec declaration and the receipt
+field. Older approvals and records continue unchanged.
+
+Before the spec ruling, include one unindented line like this. Copy its
+JSON object exactly to the additional `acceptance` field of the approval.
+Keep the marker and JSON on that line. Bullets, blockquotes, inline code
+and duplicate declarations make the selection ambiguous and are refused.
+Ordinary prose about the option leaves the gate unchanged.
+
+```text
+dvt-acceptance {"base":"full Git merge base ID","acceptance_dir":"tests/acceptance","golden_dir":"tests/golden","cases":{"tests/acceptance/milestones/reader/phase-1/test_reader.py::test_total":{"requirement":"REQ-1","red":"wrong total"}},"fixtures":["tests/data/reader"],"goldens":["tests/golden/total.txt"]}
+```
+
+Use the full merge base of the registered local base branch and topic at
+start. Keep the base available. Match both roots to the phase settings.
+Each node names an approved requirement. Use the expected first line of
+the call failure described in phase-tests, or JSON null for a guard. At least one case must
+fail as planned. Include every implementation input in the approval's
+`paths`. Keep external helpers and data in `fixtures`, listing a directory
+to freeze all its members. Declare each golden the unit consumes. Every
+changed golden since the base must be declared by this unit or another
+approved unit sharing the topic, base and golden directory. Declare shared
+goldens in each consumer. Changing a shared locked input requires fresh
+evidence and a human re-lock for each affected active unit. Use literal
+project-relative paths and separate ordinary directories. Commit all selected
+inputs, including ignored sources. Untracked bytecode files under
+`__pycache__` stay outside the run.
+
+After committing `start`, follow the phase-tests instructions for `red`,
+`lock`, `check-lock`, `green` and `verify`. A replacement requires a new
+human decision and DEC even under delegation. In addition to the usual
+phase output, cite all four committed notes by path and digest in the
+numbered record, namely `phase-N-red.json`, `phase-N-tests.md`,
+`phase-N-testlock.json` and `phase-N-green.json`. Completion and dependency
+checks validate the observed pytest reports at the recorded revision. Preserve
+the unit's test directory, all cited evidence and decisions, including the
+history of earlier locks. Later shared settings, fixtures, goldens and product
+changes leave that historical claim intact. Only with separate authorization
+to execute both trusted snapshots may you add `--run-pytest` to `verify` or
+`complete` for a fresh replay of this unit. See phase-tests for runner limits.
+
+## Supervise selected execution waves
+
+The roadmap wave commands read numbered plans. In either installation, use
+the native progress command above for NAME/phase-N. Leave execution unselected
+unless the owner chooses it. At the spec gate add exactly one literal line
+like this and copy its object into `execution` in the approval. Use real
+values and a fresh ruling. Never infer a grant from an installed tool.
+
+```text
+dvt-execution {"base":"full merge base ID","waves":[[{"id":"reader","role":"phase-implementer","coder":"codex/model","account":"default","requirements":["REQ-1"],"paths":["src/reader.py"],"max_added":40,"search":"decision-id"}]]}
+```
+
+The outer array runs in order starting at wave 1. Group independent tracks
+in one inner array, each with a unique ID, exact approved files, requirement
+IDs and added-line budget. Use one track per wave for serial work. Never
+share a writable path. Keep the test lock, planning and settings out of scope.
+Use a single physical line for each JSON declaration. Raw Unicode separators
+inside JSON strings and their escaped forms have the same meaning.
+Reserve an independent reviewer in the opposite harness from the driver.
+Keep both the reviewer and the supervisor out of the coder's work.
+Before selecting execution, confirm the owner permits retaining **every**
+candidate commit in project history, including an unchosen trial or primary.
+Inspect the files, commit messages and authorship for private data before
+integration. Keep raw logs, prompts, credentials and capture files private.
+Stop if a candidate cannot be shared with everyone who can clone the branch.
+
+Use the installed components script to `search --record WORDS` and `decision
+--action adapt --reason REASON --file FILE --receipt ID`
+for the declared files before approval. Commit the search receipts and
+decision with or before the approval. Set `search` to the decision ID. Have
+the researcher report competing implementations and the test writer map each
+requirement to cases. Commit the active checkpoint and any selected test lock
+before work. The implementer handoff belongs to the supervisor. The retired
+delegate stays retired. An advisory code reviewer cannot provide the
+independent audit. The verifier checks actual results against the spec.
+
+Use the same name, phase, harness and `--format json` throughout. Append
+`--wave W` to each wave action and supply a fresh `--expect TOKEN` from
+`status` for both writes. Work from the approved topic branch. The installed
+`{{devtools:skill_root}}/process-phase/references/implement.md` describes the
+isolated supervisor loop and the coders skill gives the capture boundaries.
+
+1. Check the explicit pool, trial consent, any rehearsal and remaining
+   authority. Run `wave-start` once. Only a fresh `dispatch: true` reserves
+   work. Commit the returned admission file alone before any worker starts.
+   Obtain its committed `base` using `wave-resume`. This read checks the
+   reservation and current consent. It never permits a second launch.
+2. For each assignment use a separate disposable clone at that exact base.
+   Give the coder the verified brief and run the authorized focused checks.
+   Retain one candidate commit per assignment with a message line
+   `dvt-track SHA256` using its returned digest. Preserve each object under
+   a temporary private ref outside `refs/heads` in the checking clone. Build a
+   single combined commit on the same base in another isolated copy. Include
+   exactly the primary changes. To propose a trial replacement, substitute
+   that track for its primary and add `--adopt TRIAL_ID` below.
+3. Run `wave-audit --candidate COMBINED_SHA --track ID=SHA`, repeating
+   `--track` even for discarded trials. Save its `data.packet` object as
+   `packet.json` under `data.folder`. Use the same installed review helper
+   with `brief FOLDER/review --subject dedup --file FOLDER/packet.json
+   --question QUESTION` and the exact `data.question` as one argument.
+   Admission pins that question and the versioned brief template. Python
+   files have a `<module>` row and rows for their definitions. Each non-Python
+   `<file>` row requires a `definitions` array, even when empty. Preserve the
+   original brief and answer byte for byte across installations.
+   Supply arguments as data. Never evaluate generated command strings.
+   Obtain the separately authorized other-tool review or required panel.
+   Retain the packet, brief and independent answer in Git. A refusal needs
+   a corrected candidate and fresh audit. Never waive a duplicate.
+4. Run `wave-review`. Check each track and combined result, then obtain
+   the owner's separate adoption decision. Commit one row in the planning
+   folder's `DECISIONS.md` in the form
+   `| DEC-001 | DATE | MARKER | REASON | owner approved |` using the exact
+   marker. With separate integration permission, use the decision tip as
+   the landing commit's first parent and every ID in `packet.retain` as
+   the remaining parents, in order. Apply exactly the combined file changes
+   on top of the decision tip. See the implementation reference for the
+   Git procedure. Run `wave-accept --dec DEC-001` at that commit. Commit
+   the returned acceptance file alone. The tool never merges, switches
+   branches or starts a coder.
+5. On interruption check `status`, the committed receipts, the original
+   clone's reservation and private worker history. Restore an interrupted
+   receipt before continuing. If `wave-resume` returns `restore`, save
+   that string verbatim at `path` and commit it alone, without dispatch.
+   Keep the original Git common directory and its wave reservations while
+   work is pending. A missing branch does not cancel a reservation. Restore
+   the named branch at its verified tip and use `wave-resume` there.
+   Keep completed tracks, retry acceptance at the original integration and
+   stop on uncertain dispatch. Never replay an accepted wave. Append a new
+   approved wave for a gap. Cite every start and acceptance receipt in the
+   numbered record. Preserve the landing's parents through integration.
+   An unsquashed single-branch clone can verify accepted work without
+   private refs or worker checkouts. Keep the existing capture, independent
+   review, required panel and completion gates.
+
+An amendment leaves the original start boundary in force. Reconcile
+unadmitted changes even if a later commit reverted them. Finish pending
+work before amending. For a wording-only clarification end the revised
+spec with `dvt-clarification SHA256` using the previous approval file's
+digest. Obtain a new ruling, link the new approval to that same digest
+and run `amend`. Keep all scope, authority, requirements, paths, test
+cases and execution inputs identical. Preserve the original lock and
+obtain fresh green evidence if selected. After the last accepted wave,
+a material change needs an additional approved wave.
+
+For a requested comparison put a second track after its primary with the
+same requirements, paths and budget, a different configured coder and
+`"trial_of":"reader"`. Honor local consent and the cap across waves.
+For a declared cost boundary also include, on the affected track,
+`"rehearsal":{"entry":"report","request":{"count":1},"assets":["data/sample"],"modes":["start","resume"],"dec":"DEC-010"}`.
+Keep one such entry per wave. Keep every track's writes clear of the
+rehearsed code and assets, including entire declared directories. Use
+`wave-rehearse` before admission, run the
+trusted no-cost rehearsal separately on those inputs and commit its returned
+request fields with integer `exit` and nonempty observed `output` at the
+returned path. Obtain the separate owner decision for its spend marker in
+the same row format. A receipt checks the declared scope only. No launch,
+payment, setup change or resumption follows automatically.
+
 # Process Phase
 
 ## Check the existing spec gate

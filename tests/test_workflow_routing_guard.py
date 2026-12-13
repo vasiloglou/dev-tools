@@ -8,7 +8,7 @@ import sys
 import pytest
 
 from test_workflow_routing_hooks import FILES, HOOK, commit, git, roadmap
-from test_workflow_routing_setup import check_exit, install, project, setup, snapshot, write
+from test_workflow_routing_setup import PLUGIN_ENTRY, check_exit, install, project, setup, snapshot, write
 
 EVENT = "PreToolUse"
 TARGET = "src/value.txt"
@@ -538,15 +538,123 @@ def test_prompt_only_companion(project, install, delivery):
 
 @pytest.mark.parametrize("workflow", ["phase", "milestone"])
 def test_last_route_guidance(project, install, workflow):
-    args, _ = install(workflow, "plugin", "disabled")
+    args, roots = install(workflow, "plugin", "disabled")
     agents = write(project, "AGENTS.md", "Owner policy\n")
     claude = write(project, "CLAUDE.md", "Local rules\n@AGENTS.md\n")
     check_exit(setup(project, "apply", *args, "--write-guard"), 0)
     agents.write_bytes(agents.read_bytes() + b"Owner footer\n")
     disable = ("--workflow", workflow, "--codex", "disabled")
-    check_exit(setup(project, "apply", *disable), 0)
+    check_exit(setup(project, "apply", *disable, entry=Path(roots[1]) / PLUGIN_ENTRY), 0)
     assert agents.read_text().split() == "Owner policy Owner footer".split()
     assert claude.read_bytes() == b"Local rules\n@AGENTS.md\n"
     check_exit(setup(project, "doctor"), 0)
     check_exit(setup(project, "apply", *args), 0)
     assert agents.read_text().count("Open the owning skill") == 1
+
+
+@pytest.mark.parametrize("workflow", ("phase", "milestone"))
+def test_paired_guard(project, tmp_path, workflow):
+    from test_workflow_routing_setup import SETTINGS, client_settings, installed_setup, paired_plugin
+
+    providers = {"codex": "dvtm", "claude": "dvtp"}
+    args = ["--workflow", workflow]
+    for harness, provider in providers.items():
+        client_settings(project, harness, dvtp=True, dvtm=True)
+        plugin = paired_plugin(tmp_path, provider)
+        args.extend([f"--{harness}", "plugin", f"--{harness}-plugin-root", plugin, f"--{harness}-provider", provider])
+    check_exit(installed_setup(project, plugin, "apply", *args, "--write-guard"), 0)
+    original = (project / SETTINGS).read_bytes()
+    assert json.loads(original)["providers"] == providers
+    (roadmap_gate if workflow == "phase" else milestone)(project, False)
+    for harness, provider in providers.items():
+        line = next(line for line in (project / "AGENTS.md").read_text().splitlines()
+                    if line.startswith(f"- {harness}:"))
+        assert f"`{provider}:" in line
+        assert len(json.loads((project / FILES[harness]).read_bytes())["hooks"][EVENT]) == 1
+        before = snapshot(project)
+        decision(guard(project, harness), "approval")
+        planning = PLANNING + "STATE.md" if workflow == "phase" else SPEC
+        decision(guard(project, harness, event(project, harness, (planning,))))
+        assert snapshot(project) == before
+        config = json.loads(original)
+        del config["providers"][harness]
+        write(project, SETTINGS, json.dumps(config))
+        decision(guard(project, harness))
+        (project / SETTINGS).write_bytes(original)
+    client_settings(project, "codex", dvtm=False, dvtp=True)
+    decision(guard(project, "codex"))
+    decision(guard(project, "claude"), "approval")
+
+
+@pytest.mark.parametrize("harness", FILES)
+@pytest.mark.parametrize("legacy", (False, True))
+def test_paired_partial_guard(project, tmp_path, harness, legacy):
+    from test_workflow_routing_hooks import callback, partial_settings
+    from test_workflow_routing_setup import installed_setup, legacy_config, paired_plugin
+
+    selected = "dvtp" if legacy else "dvtm"
+    plugin = paired_plugin(tmp_path, selected)
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", f"--{harness}", "plugin",
+                               f"--{harness}-plugin-root", plugin, "--write-guard"), 0)
+    if legacy:
+        legacy_config(project)
+    roadmap_gate(project, False)
+    decision(guard(project, harness), "approval")
+    partial_settings(project, harness, selected)
+    before = snapshot(tmp_path)
+    decision(guard(project, harness), "approval")
+    assert snapshot(tmp_path) == before
+    partial_settings(project, harness, selected, disabled=True)
+    before = snapshot(tmp_path)
+    decision(guard(project, harness))
+    assert callback(project, harness) == ""
+    assert snapshot(tmp_path) == before
+
+
+def test_paired_mixed_guard_change(project, tmp_path, install):
+    from test_workflow_routing_setup import installed_setup
+
+    args, roots = install("phase", "plugin", "sync")
+    plugin = Path(roots[1])
+    check_exit(installed_setup(project, plugin, "apply", *args, "--write-guard"), 0)
+    roadmap_gate(project, False)
+    before = snapshot(tmp_path)
+    implicit = installed_setup(project, plugin, "apply", "--workflow", "phase", *roots, "--no-write-guard")
+    check_exit(implicit, 1)
+    assert "select --claude sync" in implicit.stderr
+    for client in FILES:
+        decision(guard(project, client), "approval")
+    assert snapshot(tmp_path) == before
+    check_exit(installed_setup(project, plugin, "apply", *args, "--no-write-guard"), 0)
+    for client in FILES:
+        decision(guard(project, client))
+        assert EVENT not in json.loads((project / FILES[client]).read_bytes())["hooks"]
+
+
+@pytest.mark.parametrize("operation", ("upgrade", "disable guard"))
+def test_paired_split_controls(project, tmp_path, operation):
+    from test_workflow_routing_setup import installed_setup, split_install
+
+    codex, claude, roots = split_install(project, tmp_path)
+    roadmap_gate(project, False)
+    options = ["--workflow", "phase", *roots]
+    if operation == "upgrade":
+        for plugin in (codex, claude):
+            with (plugin / PLUGIN_ENTRY).with_name("prompt.py").open("a") as stream:
+                stream.write("\n# updated companion\n")
+    else:
+        options.append("--no-write-guard")
+    before = snapshot(tmp_path)
+    result = installed_setup(project, codex, "apply", *options)
+    check_exit(result, 1)
+    assert result.stderr.strip() == "claude: select --claude plugin to update its routing hooks"
+    assert snapshot(tmp_path) == before
+    options.extend(["--codex", "plugin", "--claude", "plugin"])
+    check_exit(installed_setup(project, codex, "apply", *options), 0)
+    check_exit(installed_setup(project, claude, "doctor", *roots), 0)
+    for client in FILES:
+        if operation == "upgrade":
+            assert (project / HOOK).read_bytes() == (codex / PLUGIN_ENTRY).with_name("prompt.py").read_bytes()
+            decision(guard(project, client), "approval")
+        else:
+            assert EVENT not in json.loads((project / FILES[client]).read_bytes())["hooks"]

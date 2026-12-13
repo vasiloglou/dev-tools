@@ -1,0 +1,77 @@
+{
+  "query": "check plugins stale",
+  "time": "2026-12-13T01:48:57.875794+00:00",
+  "head": "34a215028cf9b008d1c143000f123f1d19031f8d",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "component",
+      "id": "plugins.build"
+    },
+    {
+      "kind": "component",
+      "id": "plugins.release"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/build_plugins.py",
+      "symbols": [
+        "devtools.build_plugins.note",
+        "devtools.build_plugins.rewrite",
+        "devtools.build_plugins.build_plugin",
+        "devtools.build_plugins.stale"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.plugin_root",
+        "skills.components.scripts.components_index.ontology_receipt_current",
+        "skills.components.scripts.components_index.check_search_brief",
+        "skills.components.scripts.components_index.stale_files",
+        "skills.components.scripts.components_index.write_or_check"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "e23c2a690bad41e1ab993435bac27ac5"
+}

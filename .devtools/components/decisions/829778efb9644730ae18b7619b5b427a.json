@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Share fixture and golden verification with the approved native unit. Use the existing status and approval checks before accepting a lock or transition.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py"
+  ],
+  "receipts": [
+    "6e0d4d0077de4eff94bd9bf849eed93b",
+    "e46b985de8404041a7714a72f0fe6fbb"
+  ],
+  "version": 1,
+  "id": "829778efb9644730ae18b7619b5b427a"
+}

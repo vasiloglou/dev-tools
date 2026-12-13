@@ -5,10 +5,21 @@ description: Prepare or resume a development milestone plan, turning requirement
 
 > **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
 
+Run this read-only check from the project root before any protocol activity,
+including intake, admission, capture or writes. Replace HARNESS with `claude`
+or `codex` for the current client. Keep the original arguments verbatim.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py" resolve --project . --harness HARNESS --requested milestone
+```
+
+Continue only on exit 0 with output `milestone`. Otherwise report the conflict
+or error and stop without writing. Keep all invocation restrictions and owner gates.
+
 # Start Milestone
 
 Prepare or resume milestone planning under this repository's development protocol.
-[process-phase](../process-phase/SKILL.md) owns numbered phase execution.
+[process-milestone-phase](../process-milestone-phase/SKILL.md) owns numbered phase execution.
 
 ## Check the existing plan gate
 
@@ -49,7 +60,12 @@ Before writing a new workflow start, run the shared ontology admission command. 
 
 ## Phase token recording
 
-Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
+For installed native progression, include the `dvt-close` selection from
+the process-milestone close protocol in the plan before its ruling. Select
+the driver, focused gates and slow cadence at each version 2 spec gate.
+The earlier native checkpoint alone could not establish the final review.
+
+Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-milestone-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
 
 ## Resolve the milestone and scope
 
@@ -68,7 +84,7 @@ IDs. A new plan normally lives at `notes/<milestone>-plan.md`, not a competing
 Read before authoring:
 
 - The repository's `AGENTS.md` and applicable local instructions.
-- The repository's `CONTRIBUTING.md` where present, the process-phase protocol
+- The repository's `CONTRIBUTING.md` where present, the process-milestone-phase protocol
   and its relevant planning/approval/review references.
 - `.planning/PROJECT.md`, the complete effective plan/roadmap if present,
   and the applicable open-question register.
@@ -125,7 +141,7 @@ has its own gate/record rather than pretending it is a feature phase.
 ## Write the planning artifacts
 
 Preserve an existing plan's effective structure. For a new plan use the shape
-consumed by process-phase, with a goal/status and completion predicates followed
+consumed by process-milestone-phase, with a goal/status and completion predicates followed
 by these sections:
 
 | Section | Content |
@@ -152,7 +168,7 @@ Prepare detailed contracts only for the first ready phase, at
 `notes/phase-<ID>-spec.md`, following the
 [spec note contract](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/spec-note-contract.md) and
 [standing rules](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/standing-rules.md). Authoring this
-draft does not run process-phase or record its owner gate. Retain any existing
+draft does not run process-milestone-phase or record its owner gate. Retain any existing
 spec for the phase workflow. If required decisions
 or inputs are absent, retain a clearly blocked draft naming those gaps; do not
 claim execution readiness. Later phases remain actionable outlines until their
@@ -176,10 +192,10 @@ fill a plan. Missing measurements remain missing evidence.
 Plan review and milestone close are held to the project's plan-review bar
 (`.devtools/project.md`; default: one independent reviewer in a different
 tool) and the bounded convergence rules from
-[process-phase review guidance](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-convergence.md).
+[process-milestone-phase review guidance](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-convergence.md).
 Select a review instrument explicitly; using this skill does not activate
 any review instrument or authorize reviewer subagents. Where the project names
-none, the one to offer is process-phase's
+none, the one to offer is process-milestone-phase's
 [review helper](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md). Follow its
 `review-panel` instructions for panel-required projects and use Full for this
 review. Use `--subject plan` for the brief. Never claim a review
@@ -191,10 +207,23 @@ Before that record exists, say in the plan's status line and in the report
 whether the plan review ran (instrument and reviewed SHA-256) or did not (and
 why), so an unreviewed plan never reads as reviewed.
 
+For a project that explicitly chooses native progress checks in either plugin,
+verify the committed plan gate offline from the project root. Replace NAME,
+phase-1 and HARNESS with the actual milestone, phase and `codex` or `claude`.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" milestone setup --name NAME --phase phase-1 --harness HARNESS --format json
+```
+
+This reads the selected planning folder and reports the project, plan and
+record digests for the [phase receipt](../process-milestone-phase/SKILL.md#native-milestone-progress).
+It creates no roadmap, approval or phase start. Keep earlier records intact.
+Synced projects without this plugin command continue their existing protocol.
+
 Report the canonical plan and first draft spec, phase count, readiness, decisions
 and next action. Default `auto=false`; implementation follows the concrete spec's
 owner gate. Existing explicit delegation remains effective within its scope.
-Hand off to process-phase only when the user selects that execution workflow;
+Hand off to process-milestone-phase only when the user selects that execution workflow;
 otherwise leave the reviewable planning artifacts. Contributions use a topic
 branch and PR; merge, publication and opt-in gates retain their separate owner
 authorization. This skill does not close milestones or change repository policy.

@@ -1014,3 +1014,39 @@ def test_retired_round_is_readable_but_cannot_be_written(repo, local_tool):
     add_round(repo, coder="agy/current", number=2)
     configure(local_tool, tools=["agy"])
     assert "unknown tool" in tool(repo, "report", "--json", code=2, script=local_tool).stderr
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("layout", ["split", "union"])
+def test_paired_mode_pool(repo, tmp_path, side, layout, monkeypatch):
+    import runpy
+    from test_plugins import mode_install
+
+    plugin = mode_install(tmp_path, side, layout)
+    script = plugin / SCRIPT.relative_to(ROOT)
+    api = runpy.run_path(str(script))
+    control = repo / ".devtools"
+    control.mkdir()
+    config = control / "workflow-routing.json"
+    pool = plugin / "skills/process-phase/scripts/coder_pool.py"
+    assert bool(api["load_settings"](repo)["pool_script"]) == (side == "dvtp")
+    config.write_text(json.dumps(dict(version=1, workflow="milestone", providers={"codex": side},
+                                      delivery={"codex": "plugin", "claude": "disabled"})))
+    settings = api["load_settings"](repo)
+    assert not settings["pool_script"] and not settings["scope_script"]
+    assert not any(row["role"] == "coder" for row in api["version_roles"](repo, None, settings))
+    (repo / PHASE).mkdir(parents=True)
+    trial_config(repo)
+    args = ["trial", "--phase-dir", PHASE, "--primary", "codex", "--task", "04-01-T1"]
+    assert json.loads(tool(repo, *args, script=script).stdout)["selected"] == []
+    assert not list((repo / PHASE).iterdir())
+    if pool.is_file():
+        fake = tmp_path / "codex"
+        fake.write_text("#!/bin/sh\nexit 1\n")
+        fake.chmod(0o755)
+        monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+        result = tool(repo, "stamp", "--from-pool", "codex", "--model", "m", "--cli-version", "1",
+                      script=script)
+        assert "Coded-By: codex/m" in result.stdout
+    (control / "coders_tool.settings.json").write_text('{"pool_script":"tools/pool.py"}')
+    assert api["load_settings"](repo)["pool_script"] == repo / "tools/pool.py"

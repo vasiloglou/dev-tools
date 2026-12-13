@@ -1,0 +1,79 @@
+{
+  "query": "usage capture check",
+  "time": "2026-12-13T10:02:58.562255+00:00",
+  "head": "d421fc3a51cdfb75ec2befd1d2a8d52568c6c7a9",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "coders.capture"
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_capture.py",
+      "symbols": [
+        "skills.coders.scripts.usage_capture.check_phase",
+        "skills.coders.scripts.usage_capture.capture_review"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.ToolError",
+        "skills.phase.process-phase.scripts.phase_tool.phase_readiness",
+        "skills.phase.process-phase.scripts.phase_tool.check_top_level",
+        "skills.phase.process-phase.scripts.phase_tool.check_state",
+        "skills.phase.process-phase.scripts.phase_tool.check_roadmap"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "coders.usage"
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    }
+  ],
+  "version": 1,
+  "id": "b019c6ead2bb4c4185c3c232955ad3c6"
+}

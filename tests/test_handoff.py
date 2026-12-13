@@ -696,6 +696,54 @@ def test_takeover_is_not_ready_without_a_next_step_or_a_tool_the_project_names(r
     assert report["ready"] is False and "the note has no next step" in handoff._render_takeover(report)
 
 
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+def test_parity_upgrade_handoff(repo, tmp_path, workflow, provider):
+    from test_sync import mixed_example
+    from test_workflow_routing_setup import (
+        BEFORE_ROUTING, PLUGINS, check_exit, installed_setup, paired_plugin, prior_plugin, snapshot,
+    )
+
+    old = prior_plugin(tmp_path, BEFORE_ROUTING, PLUGINS[workflow])
+    sender, receiver = ("claude", "codex") if provider == "dvtp" else ("codex", "claude")
+    planning = "active plans" if workflow == "phase" else ".planning"
+    write(repo, ".devtools/handoff.settings.json", json.dumps(dict(planning_dir=planning, base_branch="base")))
+    if workflow == "phase":
+        write(repo, ".devtools/phase_tool.settings.json", json.dumps(dict(planning_dir=planning)))
+        write(repo, f"{planning}/STATE.md", "---\ncurrent_phase: 01\nphase_status: paused\n---\n")
+    else:
+        write(repo, ".planning/milestones/red/001-plan.md", "Plan approved. Phase gate pending.\n")
+    script = "dev-handoff/scripts/handoff.py"
+    check_exit(run(repo, "write", "--from", sender, "--to", receiver, "--machine", "same",
+                   script=old / "skills" / script), 0)
+    note = repo / planning / "handoffs/feature.md"
+    pending = "Wait for the owner gate. Do not restart the reserved work."
+    fill(note, handoff.HUMAN_SECTIONS, pending)
+    commit(repo)
+    shutil.rmtree(old)
+    history = snapshot(repo / planning)
+    synced = mixed_example(repo, workflow, sender, planning)
+    plugin = paired_plugin(tmp_path, provider)
+    check_exit(installed_setup(repo, plugin, "apply", "--workflow", workflow, f"--{sender}", "sync",
+                               f"--{receiver}", "plugin", f"--{receiver}-plugin-root", plugin), 0)
+    assert snapshot(repo / planning) == history
+    inventory = note.with_suffix(".inventory.json")
+    saved = inventory.read_bytes()
+    for intact in (True, False):
+        if not intact:
+            inventory.write_bytes(saved + b" ")
+        before = snapshot(repo)
+        for skills in (plugin / "skills", synced):
+            outcome = run(repo, "takeover", "--json", script=skills / script)
+            check_exit(outcome, 0)
+            report = json.loads(outcome.stdout)
+            assert report["note"] == str(note.relative_to(repo)) and report["next_step"] == pending
+            assert report["meta"]["to"] == receiver and report["ready"] is intact
+            assert report["inventory_error"] == (
+                "" if intact else "inventory could not be verified: inventory digest differs")
+            assert snapshot(repo) == before
+
+
 def test_the_same_machine_needs_no_remote_to_be_ready(repo, tmp_path):
     path = handoff.write_note(repo, base="base", sender="claude", to="claude", machine="same")
     fill(path, handoff.HUMAN_SECTIONS)

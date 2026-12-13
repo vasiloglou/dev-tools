@@ -586,6 +586,49 @@ def test_a_git_error_is_reported_not_taken_for_nothing_ignored(source, project, 
     assert "warning: could not ask git which delivered files it ignores" in capsys.readouterr().err
 
 
+def mixed_example(project, workflow, synced, planning=".planning"):
+    from test_workflow_routing_setup import DESTINATIONS
+
+    prefix = DESTINATIONS[synced]
+    example = sync.SOURCE_ROOT / "examples" / f"{workflow}-project.devtools.toml"
+    config = example.read_text().replace(".claude/skills", prefix).replace('".planning"', f'"{planning}"')
+    write(project / ".devtools.toml", config)
+    write(project / ".devtools/project.md", "# One project policy\n")
+    (project / "src/myapp").mkdir(parents=True)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 0
+    skills = project / prefix
+    for path in (skills / "process-phase/scripts").glob("*.settings.json"):
+        (project / ".devtools" / path.name).write_bytes(path.read_bytes())
+    return skills
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+@pytest.mark.parametrize("synced,client", [("codex", "claude"), ("claude", "codex")])
+def test_parity_upgrade_sync(project, tmp_path, workflow, synced, client, capsys):
+    from test_workflow_routing_setup import check_exit, installed_setup, paired_plugin, snapshot
+
+    git(project, "init", "-qb", "main")
+    skills = mixed_example(project, workflow, synced)
+    plugin = paired_plugin(tmp_path, "dvtm" if workflow == "phase" else "dvtp")
+    roots = (f"--{client}-plugin-root", plugin)
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", workflow,
+                               f"--{client}", "plugin", f"--{synced}", "sync", *roots), 0)
+    before = snapshot(project)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 0
+    assert run("check", "--project", project, "--receipt-only") == 0
+    assert snapshot(project) == before
+    edited = skills / "workflow-routing/scripts/prompt.py"
+    saved = edited.read_bytes()
+    edited.write_bytes(saved + b"# local change\n")
+    drift = snapshot(project)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 3
+    assert f"refused: {edited.relative_to(project)} (needs --force)" in capsys.readouterr().err
+    assert snapshot(project) == drift
+    edited.write_bytes(saved)
+    check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
+    assert snapshot(project) == before
+
+
 def test_the_milestone_example_applies_as_it_is(tmp_path):
     project = tmp_path / "fresh"
     project.mkdir()

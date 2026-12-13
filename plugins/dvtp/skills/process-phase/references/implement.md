@@ -1,3 +1,49 @@
+## Native milestone supervisor
+
+Roadmap wave identifiers repeat across milestones. For an explicitly
+approved `dvt-execution` unit, follow the milestone phase guide before the
+roadmap instructions below. Resolve `coder_pool.py show --json` privately.
+Match each unrestricted tool/model and account explicitly, including on
+resume. Keep trials inside both caps. Never use implicit defaults or a
+fallback as consent. The examples below describe CLI syntax only.
+
+After the one-use admission, use `git clone --no-local --no-checkout
+SOURCE SCRATCH` and `git -C SCRATCH switch --detach BASE` in each authorized
+disposable copy. Use separate directories even for a trial of the same
+assignment. Give each supervised turn its own required capture and check.
+Stamp the brief with `components_index.py brief --write` and guard the
+send with `brief --check` as described below. Include NAME/phase-N, the
+wave, assignment digest, exact requirements, decisions, lock and limits.
+Use only separately authorized tools and commands. For each result run
+`codex_gate.py --base BASE --allow FILE --max-added N`, repeating the allow
+argument, then the approved focused tests. Reject scope, search or test
+failures. Record actual exits privately. With permission, commit the clean
+candidate and retain it locally using `git fetch --no-tags SCRATCH
+HEAD:refs/dvt-candidates/UNIT/WAVE/TRACK` with a unique destination.
+Audit the exact union before landing. Inspect the existing clones on
+interruption. A missing result alone cannot establish that work never ran.
+
+For native milestone waves, private refs protect work in progress only.
+The independent audit covers every track and the combined candidate. The
+owner's adoption marker covers the exact ordered `retain` list. Every
+listed commit becomes visible in branch history, including rejected
+alternatives. Keep raw sessions and logs out of all candidates. Confirm
+permission to retain their contents and metadata before proceeding.
+
+With separate integration permission, start at the clean tip containing
+the committed adoption decision. Check the IDs against the reviewed packet.
+Use `git merge --no-ff --no-commit -s ours ID...` with the IDs from
+`retain` in order. This prepares parents while keeping the decision tree.
+Use `git restore --source=COMBINED --staged --worktree -- ':(literal)FILE'`
+for each changed file in `results.combined.files`. Supply each literal path
+as data. Inspect the staged changes, including deletions and modes, then
+commit through the project's normal gates. Check `git show -s --format=%P HEAD`
+for the decision tip followed by the exact list. Preserve those parents
+through delivery. A squash or cherry-pick loses the candidate proof.
+Run `wave-accept` on the landing and commit its receipt separately. A
+fresh clone can then check the original trees, assignments, scope, line
+budgets, audit answers and decision without the private refs.
+
 # Step 4 — Implement (reference)
 
 Implement makes the locked acceptance tests pass without changing them. It needs `phase_status: plan_approved`, and no code is written while `phase_status` is `gaps_found` until the gap plan is approved.

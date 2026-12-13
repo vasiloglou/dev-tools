@@ -56,6 +56,177 @@ review round), which an agent working here reads first.
 A contribution needs none of it. A fix is a pull request, as above; if a change is large
 enough to need a plan, the issue is where that is agreed.
 
+### Every feature ships in both plugins
+
+Both plugins listed 14 skills at the start of the parity work. Four of eight
+[setup previews](.planning/milestones/plugin-feature-parity/notes/comparison.md#reproduced-routing-failure)
+still refused the selected workflow. Matching names alone cannot prove that
+either installation can run a feature.
+
+- Implement each feature once and ship it in both `dvtp` and `dvtm`. Test each
+  installation in isolation, including a refusal case. Document compatibility
+  with existing commands, project settings and invocation permissions.
+- [The inventory](devtools/plugin_inventory.json) defines the exported paths
+  and executable files. Review every inventory change with the implementation
+  and its independent regression cases in the same pull request. Keep the
+  [baseline](.planning/milestones/plugin-feature-parity/notes/file-inventory.csv)
+  intact. Never regenerate the expected results from the proposed packages.
+- Add skills to the shared `SKILLS` catalog in `devtools/build_plugins.py`.
+  Keep both transitional maps empty. The build copies canonical phase resources
+  to their original `skills/process-phase/` paths for existing commands. Edit
+  the source once. Keep the alias template in `skills/process-phase.md` outside
+  skill discovery. Only the installed namespace, package identity and legacy
+  invocation policy vary.
+- Exercise both installations with the same saved workflow. The shared readers
+  must select plan rules, commit checks, reach wiring and automatic pool use
+  from that workflow. An additional installed script cannot authorize execution.
+  Test a mixed history and a conflicting provider without changing project files.
+
+After fetching the target branch, run these checks from the repository root.
+The first checks the build. The second compares the installed files with the
+merge base, so deleting an export from both packages and their inventory fails.
+The third exercises the installed behavior with Python 3.11 or newer and Git.
+
+```bash
+uv run --no-project --python 3.11 python devtools/build_plugins.py --check
+uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
+bash devtools/ci_local.sh parity
+```
+
+The PR job runs the second check with the merge base's builder. For a base
+that predates the inventory, the job and release helper read the phase 1
+checker from Git by blob ID and verify its SHA-256 before running it. Keep
+that blob in history when changing the renderer. Release `bump` and `tag`
+compare with the latest release, or the verified initial inventory in a
+tagless repository. A build refusal exits 1. A release refusal exits 2 before
+changing the version or creating a tag.
+
+Commit the complete migration **before** editing the paired protocols or any formerly one-sided file. Keep
+that commit reachable through the merge. The checker reads the first union
+from Git, verifies the original payloads and invocation controls against the
+split packages, then preserves every path and mode in that union. Squashing
+away the proof can cause later edits to be refused. Keep local caches
+untracked. The build rejects tracked exports under `__pycache__` or
+`.DS_Store`, even if Git normally ignores them.
+
+The split regression cases use the guarded tree at `bdece9da` and its verified
+comparator. The first paired tree at `b868fec5` preserves the original protocols.
+Keep both revisions available to the release fixtures. Test later paired edits
+separately, including the read-only workflow check before either installed
+phase protocol or milestone coordinator starts. Keep synced skill names intact.
+Run the focused migration checks with Python 3.11 or newer.
+
+```bash
+python -m pytest -q tests/test_plugins.py -k paired
+python -m pytest -q tests/test_release_plugins.py tests/test_ci_local.py -k parity
+```
+
+#### Installed behavior
+
+Two identical commands can both exit 0 without doing any work. The offline
+gate runs installed entry points in disposable projects and compares their
+results to reviewed answers. For example, component search must find a
+particular symbol and refuse to show a missing component. The hook installer
+runs passive diagnosis. Usage checks read synthetic records.
+Run the probes directly with `python3 -I -S -B devtools/plugin_parity.py`.
+The PR and local checks use `bash devtools/ci_local.sh parity`, which also
+verifies the runner and catalog before requiring the complete summary.
+The local matrix runs it in the clone of HEAD. Before a dry run or tag,
+`release_plugins.py tag` reads the runner, cases, PR workflow and installations
+from the commit being tagged. A failed or incomplete check exits 2 before
+changing refs. A disabled PR step or one that tolerates failure blocks the
+local and release checks too.
+
+- In [cells.json](tests/fixtures/plugin-parity/cells.json), name each feature's
+  owning paths, applicable workflow, expected effect and refusal or absence.
+  Workflow-specific probes use the declared saved workflow. Shared readers
+  exercise both settings. The paths cover the first paired tree and later additions. Keep the
+  original minimum intact and register new paths alongside their controls.
+- Pair each executable with a probe in [plugin_parity.py](devtools/plugin_parity.py).
+  Use its filename without the extension, replace hyphens with underscores
+  and prefix the method name with `@` in the case catalog. Exercise the CLI
+  when the file has one. For an imported helper, call its public interface.
+  Specify both expected results under `observations`. Check output or file
+  changes and the specific refusal or absence. When adding
+  an export, update the independent counts and their consumers in the same PR.
+  For example, changing attribution in place still needs paired cases even
+  though the inventory stays the same. Show a failing mutation in
+  [test_plugin_parity.py](tests/test_plugin_parity.py) before the repair.
+- Exercise both workflows and clients in each installation alone (eight cases).
+  For each workflow and client enable both providers, bind each in turn and
+  leave them unbound (12 controls). Inspect both saved bindings, transfer
+  each with `--replace-provider`, then inspect again. Verify that the former
+  provider and a stale transfer are refused without writes. Require the
+  selected namespace, preserved settings and matching effects. A skip, missing
+  runner or divergent result blocks shipment. Rerun the gate after a change.
+  Its digest covers the inputs and observations for that run.
+
+##### Reviewing new expectations
+
+1. Review the source change, the intended installed diff in each namespace
+   and a failing mutation. Check instructions for authority, tool restrictions,
+   guard commands, links and template fields. Even a legitimate prose edit
+   requires review. An incidental mention of `setup.py` leaves the guard intact.
+2. Update only the reviewed entries in `cells.json`. The `documents` section
+   locks full installed bytes with SHA-256. Use one digest for identical
+   files and one per provider where identity or policy differs. Start from
+   the last reviewed bytes and apply the intended edit. The manifest digest
+   uses sorted Python JSON after removing the separately verified version.
+   The phase tool checksum must match the installed script exactly.
+3. After reviewing the complete catalog, update `CASE_SHA256` in the runner.
+4. For any change to `.github/workflows/gates.yml`, review the entire workflow.
+   Check that every pull request runs the phase job, its dependencies allow
+   it to run, the default shell executes the command and earlier steps leave
+   the parity script intact. Even a comment changes the digest. After review,
+   run `shasum -a 256 .github/workflows/gates.yml` and set `WORKFLOW_SHA256`
+   in `devtools/plugin_parity.py` to that value.
+5. Review the runner changes and refresh its SHA-256 in **both**
+   `ci_local.sh` and `release_plugins.py`. Update the catalog pins there
+   only if the reviewed catalog changed. Calculate both digests with
+   `shasum -a 256 devtools/plugin_parity.py tests/fixtures/plugin-parity/cells.json`.
+   Run the PR command and the focused parity tests, including the disposable
+   release fixtures. Keep the PR step unconditional and required.
+
+Reviewers must judge the meaning of prose and any change to the checks and
+their expected answers together. Live discovery, trusted hooks, paid runs
+and independent reviews require separate evidence and authority.
+
+#### Plugin metadata and invocation controls
+
+Keep the manifest keys `name`, `version`, `description`, `author`, `repository`,
+`license` and `keywords`. The marketplace has `name`, `owner`, `description` and
+`plugins`. Each entry has `name`, `source`, `description`, `category` and
+`keywords`. Descriptions and categories are strings and keywords are lists of
+strings. A new key, including an inline hook or component path, requires a
+change to the contract.
+
+Use the following YAML subset for installed skills. Separate keys and values
+with a colon and spaces. Use spaces for indentation. Blank lines, comment
+lines and trailing comments separated by spaces are allowed.
+
+- Enclose `SKILL.md` frontmatter between lines containing only `---`. Write
+  unique, unindented lowercase keys made of letters and hyphens. Use a
+  nonempty one-line scalar, plain, single-quoted with doubled apostrophes,
+  or double-quoted with JSON escapes. The `name` must match its directory.
+  For a multiline `description`, use `>` or `|` with an optional `-` or `+`
+  and indent the text. An `allowed-tools` list may use one `- item` per line
+  at a common indentation. Write `disable-model-invocation` as an unquoted
+  `true` or `false`. Avoid nested mappings, anchors, aliases and tags.
+- For phase entries use only `name`, `description`, `argument-hint` and
+  `disable-model-invocation`. Only `process-roadmap-phase` may retain the
+  original roadmap `allowed-tools` scalar. Both legacy `process-phase`
+  aliases require a description and both exact canonical names qualified
+  with the installed plugin's namespace. Neither alias grants tools.
+- In `agents/openai.yaml` use only `policy` with one indented
+  `allow_implicit_invocation` boolean, or the equivalent single-line
+  `policy: {allow_implicit_invocation: false}`. Use lowercase, unquoted
+  booleans. Extra keys, duplicate keys and extra grants are refused.
+- The canonical roadmap entry and the `dvtp` alias require
+  `disable-model-invocation: true` and `allow_implicit_invocation: false`.
+  The canonical milestone entry and the `dvtm` alias leave model invocation
+  enabled and allow implicit invocation. Only the canonical milestone entry
+  can omit that policy file. The roadmap intake also allows implicit invocation.
+
 ### When ownership affects a start
 
 During the automatic-workflow-routing milestone, the component index exited 0

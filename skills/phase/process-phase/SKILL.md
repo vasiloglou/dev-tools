@@ -6,6 +6,25 @@ disable-model-invocation: true
 allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/codex_gate.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/coder_pool.py *) Bash(.devtools/bin/dvt-python scripts/components_index.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(agy *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
 ---
 
+For a project using native milestone progress, the optional `dvt-execution`
+contract belongs to the installed milestone phase guide. Its `milestone
+wave-start` reads a committed spec and checkpoint. Keep the following
+roadmap commands, trial registrations and approvals with their own history.
+
+## Optional installed completion checks
+
+Both plugins include review and capture tools. Their presence grants no
+permission. Ordinary roadmaps keep their existing verification policy.
+To require additional checks, use the owner's scoped decision and commit
+`NN-DVT-VERIFICATION.json` in the planning root. See the
+[selection fields](references/verify.md#installed-selection). Keep the
+usual report and final regression. Commit `NN-EVIDENCE/verification.json`
+and the selected review. Run `complete --phase NN --harness HARNESS`
+on a clean branch. Only for explicitly selected capture add
+`--usage-stdin` with the private completed check. Commit the returned
+attestation with the ordinary state changes. Later `evidence-check --phase NN`
+checks that public record without accessing the driver journal.
+
 # process-phase
 
 ## Ontology admission

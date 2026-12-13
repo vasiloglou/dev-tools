@@ -179,8 +179,9 @@ Set `DVT_PYTHON` to the executable name or path of the interpreter to use. The s
 
 ## Or install it as a Claude Code plugin
 
-The same skills ship as two Claude Code plugins, one per workflow, from the marketplace in
-this repository. A project installs one: both have a skill called `process-phase`.
+Choose one plugin from the `dvt` marketplace. In this checkout, either plugin
+can route a project to its roadmap or milestone workflow. The offline setup
+checks cover both clients. Live discovery and execution need separate verification.
 
 ```bash
 claude plugin marketplace add vasiloglou/dev-tools
@@ -190,16 +191,39 @@ claude plugin marketplace add vasiloglou/dev-tools
 claude plugin install dvtp@dvt
 ```
 
-`dvtp` holds the phase workflow and its helper agents. `dvtm` holds the
-milestone workflow. Each includes the component index, `review-pr`, `coders`,
-`handle-issue`, `dev-handoff`, `dev-takeover`, `disk-cleanup` and `gnd-application`. Their
-skills and agents are named after the plugin: `/dvtp:process-phase`,
-`dvtp:phase-implementer`, `/dvtp:review-pr`, `/dvtm:review-pr`. `--scope project` records the
-plugin in the project's `.claude/settings.json`, so every teammate gets it.
+Both packages contain 18 skills, five helper agents, the 23 roadmap templates
+and pytest support. Use the installed namespace for skills and agents such as
+`/dvtp:review-pr`, `/dvtm:review-pr` or `dvtm:phase-researcher`.
+The retired `phase-implementer` role remains for compatibility. The supervisor
+uses the coder tooling for implementation.
+Use `--scope project` to record the plugin in `.claude/settings.json`.
+
+| Workflow | Canonical entry in either namespace | Existing command |
+|---|---|---|
+| Roadmap | `process-roadmap-phase` requires explicit owner invocation | `/dvtp:process-phase` |
+| Milestone | `process-milestone-phase` allows discovery and retains the spec and owner gates | `/dvtm:process-phase` |
+
+The existing commands keep the original arguments and discovery policy. Neither
+alias preauthorizes tools. If the selected workflow differs, the alias returns
+the qualified canonical command for the owner and stops without writing.
+Only the canonical roadmap entry retains the original tool allowlist.
+
+Both canonical entries, `start-milestone` and `process-milestone` check the
+requested workflow before starting their protocols. A conflict stops the
+invocation without writing. The installed milestone coordinators use
+`process-milestone-phase` directly. Synced projects keep `process-phase`.
+
+A saved workflow takes precedence over the package default. The shared checks
+also consult the sync receipt and existing planning history. An unbound project
+defaults to roadmap with `dvtp` and milestone with `dvtm`. Conflicting choices or
+ambiguous histories require reconciliation. Switching packages never converts
+planning files or grants permission to start trials or capture usage.
 
 When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, refresh the
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project
-settings and any saved commands that use the old namespace.
+settings and any saved commands that use the old namespace. A disabled old
+name can remain alongside its enabled replacement. Enabling both `dvtp` and
+`dvtm` for the same client requires an explicit provider choice.
 
 Update every installed plugin and synced admission reader before committing an
 ownership mode. A fresh policy can start in advisory mode and report gaps as the
@@ -235,6 +259,26 @@ The launcher uses Python 3.11 or newer via `DVT_PYTHON` when needed. Choose plug
 sync or disabled per harness. For each plugin route, pass its exact installed
 root through `--codex-plugin-root` or `--claude-plugin-root` when needed.
 
+For example, to keep a roadmap with both plugins enabled in Codex, set
+`P` to the active `dvtm` installation and preview its route from the project root.
+
+```bash
+"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex plugin --codex-plugin-root "$P" --codex-provider dvtm
+```
+
+Each client can select `dvtp` or `dvtm` independently. With two enabled
+providers and no saved choice, include `--codex-provider` or `--claude-provider`
+for that client. With a single provider, the verified root identifies it.
+Setup saves the names under `providers` in the project configuration and
+hook receipt. A conflicting root stops setup before writes.
+
+Project plugin flags can be partial. Enabling another plugin leaves the
+saved route and guard in force. Explicitly disabling the bound plugin stops
+its callbacks. Setup reads only project flags, so supply the provider yourself
+when multiple installations are enabled across settings scopes. Older plugin
+routes without a saved provider belong to `dvtp` for phase and `dvtm` for
+milestone. With both enabled, name the original provider to keep it.
+
 Apply the same arguments with `apply`. Setup owns the delimited routing block,
 the Claude import when it adds one, and `.devtools/workflow-routing.json`.
 It registers one managed `UserPromptSubmit` handler in each enabled harness's
@@ -264,12 +308,46 @@ After a delivery upgrade, preview and reapply. Migrate obsolete `dvt-phase` or
 `dvt-milestone` selections to `dvtp` or `dvtm` before applying routing.
 For noninteractive Claude Code (`claude -p`), grant the selected intake and its
 read-only inspection command. For example, for phase 1 in a synced checkout,
-pass `--allowedTools 'Skill(route-roadmap-phase)' 'Bash(.devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py inspect --project . --harness claude --phase 1)'`
+pass `--allowedTools 'Skill(route-roadmap-phase)' 'Bash(".devtools/bin/dvt-python" ".claude/skills/workflow-routing/scripts/setup.py" inspect --project . --harness claude --phase 1)'`
 before `--` and the prompt. Match the project and phase arguments that the
-command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` and
-the installed plugin's absolute launcher and script paths. These permissions
-allow inspection. Execution still requires the owner's explicit invocation.
+command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` or
+`Skill(dvtm:route-roadmap-phase)` with the selected plugin's absolute launcher
+and script paths, keeping the double quotes around each path. Inspection returns the selected provider's
+`process-roadmap-phase` command. The owner must invoke it explicitly.
 
+To disable a route or move between sync and plugin, run its current setup script before removing
+its delivery. Retire one installation at a time. For example, to disable
+Codex while keeping a different Claude Code provider, set `C` and `P` to
+the current Codex and Claude Code plugin roots respectively.
+
+```bash
+"$C/bin/dvt-python" "$C/skills/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex disabled --claude plugin --claude-plugin-root "$P"
+```
+
+Repeat with `apply` after checking the preview. For sync, run the retiring
+client's synced script.
+
+For a provider switch, compare the client's saved name and workflow in
+`.devtools/workflow-routing.json` with the receipt under
+`.devtools/workflow-routing/hooks.json`. Set `P` to the new enabled plugin
+root. For example, keep a Codex roadmap and move from dvtp to dvtm.
+
+```bash
+"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . \
+  --workflow phase --codex plugin --codex-plugin-root "$P" --replace-provider codex dvtp dvtm
+```
+
+Include the peer's active delivery and root when applicable. Save the
+approved target and active peer delivery outside the project before
+repeating with `apply`. An interrupted transfer can only finish forward.
+Keep the pending receipt intact, restore the exact approved bytes at the
+original roots if needed and retry the identical request.
+After success omit the replacement option and check for an empty preview.
+For 0.1.96, use first setup with the existing workflow. That release had no
+routing receipt. See [upgrade and recovery](docs/adopt.html#provider-upgrade)
+for inspection, mixed delivery and previous-release checks.
+
+For guard changes and upgrades, select each active delivery explicitly.
 For mixed delivery, upgrade the plugin and sync the tracked copies first. Preview
 with both harness selections, reapply from the selected installed launcher,
 and run doctor with the current plugin roots. In a fresh session, ask to
@@ -310,9 +388,24 @@ plugin for the user, in every project.
 Pick the sync when the project changes the skills themselves, keeps a planning folder other
 than `.planning` on the milestone workflow, runs the component index in CI (CI needs a copy
 of `components_index.py` in the project), or wants Codex to take the skills for that project
-only. The phase workflow's `pytest --phase` plugin is in
-the plugin at `skills/process-phase/pytest/phase_selection.py`; copy it to the project's
-`conftest.py`, as the sync would.
+only. Both plugins include `skills/process-phase/pytest/phase_selection.py`.
+Copy it to the project's `conftest.py` for `pytest --phase NN` or the explicitly
+selected milestone acceptance suite, `pytest --milestone NAME/phase-N`.
+
+### Check a plugin change offline
+
+In a dev-tools checkout with Git and Python 3.11 or newer, run
+`bash devtools/ci_local.sh parity`. It exercises each generated installation
+alone with the roadmap and milestone workflows under both client configurations.
+With both providers enabled it checks unbound refusal and inspects saved
+routes before and after replacing each provider. The PR and release checks
+require the reviewed runner, catalog, instruction content and observed results.
+See [how to review a changed expectation](CONTRIBUTING.md#reviewing-new-expectations).
+The result applies to the tested tree. Check the installed version before
+using a new entry and
+[upgrade existing routes](https://vasiloglou.github.io/dev-tools/adopt.html#provider-upgrade)
+without changing the saved workflow. Live client behavior and changes to the
+meaning of instructions need separate verification.
 
 `plugins/` is generated from `skills/` and `agents/` by `devtools/build_plugins.py`. Never
 edit it by hand. A change to a skill is released as a new plugin version, since Claude Code
@@ -357,6 +450,11 @@ its own code; its plan, specs, review rounds and records are in
   one entry for each module of `devtools/` and `skills/`, searched before a module or a
   function is written. `search-cases.md` beside it holds the questions it was tested
   against.
+- **How a feature ships.** Use one implementation and test it in each plugin
+  installed alone. The [export inventory](devtools/plugin_inventory.json)
+  protects existing paths. The [offline cases](tests/fixtures/plugin-parity/cells.json)
+  pair success with refusal or absence. The [contribution rule](CONTRIBUTING.md#every-feature-ships-in-both-plugins)
+  explains how to register paired additions and check compatibility before release.
 - **What it changes for a contributor.** One thing: a test fails while that index is out
   of date, which a change to a script usually makes it, and the failure names the command
   that regenerates it. Otherwise a fix is a pull request, as

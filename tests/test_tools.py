@@ -5293,14 +5293,20 @@ def test_phase_directory_alone_ships_the_review_helper(tmp_path):
         ROOT/"skills/milestone/process-phase/scripts/review_tool.py").read_bytes()
 
 
-def record_clean_fixture_review(project,data):
+def record_clean_fixture_review(project, data, *, reviewer="claude"):
     import hashlib
     review = project / data["folder"] / "review"
-    rows = [dict(id=r["id"], verdict="ok", search="existing capability", counterpart=None,
-                 reason="no competing implementation", definitions=[]) for r in data["inventory"]]
+    rows = []
+    for item in data["inventory"]:
+        row = dict(id=item["id"], verdict="ok", search="existing capability", counterpart=None,
+                   reason="no competing implementation")
+        # Roadmap fallbacks (including symlinks) always get file-level coverage.
+        if item["symbol"] == "<file>" and ("track" not in item or not item["path"].endswith(".py")):
+            row.update(definitions=[], reason="no definitions added")
+        rows.append(row)
     raw = ("```json\n"+json.dumps(dict(packet_sha256=data["packet_sha256"],rows=rows))+"\n```\n").encode()
     (review/"review.md").write_bytes(raw)
-    (review/"run.json").write_text(json.dumps(dict(state="done",exit=0,reviewer="claude",
+    (review/"run.json").write_text(json.dumps(dict(state="done",exit=0,reviewer=reviewer,
         brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest(),
         review_sha256=hashlib.sha256(raw).hexdigest())))
 
@@ -5918,3 +5924,3078 @@ def test_search_receipt_version_must_be_an_integer(project):
                                              "boolean-version"))
     code, env = phase(project, "check", "--plan", str(plan))
     assert code == 1 and any("invalid search receipt: boolean-version" in m for m in messages(env)), env
+
+
+def progress_files(root):
+    """Include untracked notes, new files and links when checking a refusal."""
+    return {p.relative_to(root): p.readlink() if p.is_symlink() else p.read_bytes()
+            for p in root.rglob("*") if ".git" not in p.relative_to(root).parts and (p.is_symlink() or p.is_file())}
+
+
+def progress_digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class ProgressProject:
+    """Only the copied installation and a disposable Git project are visible to the commands."""
+
+    def __init__(self, tmp_path, side, workflow):
+        self.plugin = tmp_path / "offline cache" / side
+        shutil.copytree(ROOT / "plugins" / side, self.plugin)
+        self.root = tmp_path / "new project"
+        self.root.mkdir()
+        self.env = dict(PATH=os.environ["PATH"], HOME=str(tmp_path), DVT_PYTHON=sys.executable,
+                        PYTHONDONTWRITEBYTECODE="1", GIT_CONFIG_NOSYSTEM="1")
+        git_in(self.root, "init", "-q", "-b", "main")
+        config = self.root / ".devtools"
+        config.mkdir()
+        self.routing = config / "workflow-routing.json"
+        self.routing.write_text(json.dumps(dict(version=1, workflow=workflow,
+                                                delivery=dict(codex="plugin", claude="plugin"),
+                                                providers=dict(codex=side, claude=side))))
+        self.settings = config / "phase_tool.settings.json"
+        self.settings.write_text('{"planning_dir":"my plans"}')
+        self.planning = self.root / "my plans"
+        self.planning.mkdir()
+        (self.planning / "PROJECT.md").write_text("# Example project\n")
+        commit(self.root)
+        self.project = git_in(self.root, "rev-parse", "HEAD")
+        git_in(self.root, "switch", "-qc", "topic/work")
+
+    def run(self, *args, error=None, code=1, entry="process-phase", message=None, private=None):
+        before = progress_files(self.root) if error else None
+        result = subprocess.run([self.plugin / "bin/dvt-python",
+                                 self.plugin / f"skills/{entry}/scripts/phase_tool.py",
+                                 "--format", "json", *args], env=self.env, cwd=self.root,
+                                capture_output=True, text=True, input=json.dumps(private) if private else "")
+        for value in (private or {}).values():
+            if value:
+                assert value not in result.stdout + result.stderr
+        reply = json.loads(result.stdout)
+        if error:
+            assert result.returncode == code and not reply["ok"], reply
+            assert reply["error"]["code"] == error, reply
+            assert progress_files(self.root) == before
+            if message:
+                assert message in reply["error"]["message"], reply
+        else:
+            assert result.returncode == 0 and reply["ok"], reply
+        assert reply["tool"] == "phase_tool." + args[0]
+        return reply["data"]
+
+    def unit(self, action, name="reader", phase="phase-1", harness="codex", expect=None, **options):
+        return self.run("milestone", action, "--name", name, "--phase", phase, "--harness", harness,
+                        *(["--expect", expect] if expect else []), **options)
+
+    def move(self, action, name="reader", **options):
+        token = self.unit("status", name)["token"]
+        reply = self.unit(action, name, expect=token, **options)
+        commit(self.root)
+        return reply
+
+    def legacy_start(self, name="reader", phase="phase-1"):
+        """Seed a historical /1 checkpoint for tests of its consumers. New starts require /2."""
+        status = self.unit("status", name, phase)
+        assert status["status"] == "ready" and "verification" not in status
+        fields = ("project", "planning_dir", "milestone", "phase", "head", "approval_sha256")
+        checkpoint = dict({k: status[k] for k in fields}, action="start", previous=None)
+        (self.root / status["checkpoint"]).write_text(json.dumps(checkpoint, sort_keys=True, indent=2) + "\n")
+        commit(self.root)
+        return self.unit("status", name, phase)
+
+    def record(self, name, scope, number, command, files, exit_code="0", output=None):
+        home = self.planning / "milestones" / name
+        record = home / f"{number:03d}-{scope}.md"
+        references = "".join(f"  - path: {p.relative_to(self.root)}\n    sha256: {progress_digest(p)}\n" for p in files)
+        output = output or ("Approved the plan" if scope == "plan" else files[-1].read_text().strip())
+        cadence = "" if scope == "plan" else f"""  output: {json.dumps(output)}
+slow_cadence:
+  command: "pytest tests"
+  trigger: "at milestone close"
+  reason: "the phase checks only Git"
+"""
+        record.write_text(f"""---
+milestone: {name}
+station: "{scope}"
+skill: process-milestone
+scope: {scope}
+date: 2026-01-01
+gate:
+  command: "{command}"
+  exit: {exit_code}
+{cadence}evidence:
+{references}---
+
+# Claim
+
+{command}
+
+## Gate output (verbatim)
+
+    {output}
+
+## Boundary
+
+Only the fixture repository was checked.
+
+## Open questions
+
+None.
+
+## Refactoring review
+
+None needed for a Git observation.
+""")
+        return record
+
+    def decide(self, notes, receipt):
+        fields = {k: receipt[k] for k in ("project", "planning_dir", "milestone", "phase", "plan_sha256", "spec_sha256")}
+        if receipt["decision"] == "delegated (auto=true) approved":
+            intake = notes / "auto-intake.md"
+            grant = dict(fields, scope="spec", decision="owner delegated (auto=true)")
+            intake.write_text("Authorized only for this spec.\n\ndvt-decision " + json.dumps(grant) + "\n")
+            receipt["delegation_sha256"] = progress_digest(intake)
+        ruling = notes / (receipt["phase"] + "-ruling.md")
+        decision = dict(fields, scope="spec", decision=receipt["decision"], hook_exception=receipt["hook_exception"],
+                        delegation_sha256=receipt["delegation_sha256"])
+        ruling.write_text("Spec ruling.\n\ndvt-decision " + json.dumps(decision) + "\n")
+        receipt["ruling_sha256"] = progress_digest(ruling)
+
+    def prepare(self, name="reader", delegated=False, acceptance=None, execution=None, verification=None, close=None):
+        notes = self.planning / "milestones" / name / "notes"
+        notes.mkdir(parents=True)
+        plan = notes / f"{name}-plan.md"
+        plan.write_text("# Plan\n## 4. Phase 1\nO1 Read Git state\n### Phase 2\nO2 Report changes\n")
+        if close:
+            plan.write_text(plan.read_text() + "dvt-close " + json.dumps(close) + "\n")
+        command = f"ruling: owner approved {plan.relative_to(self.root)} sha256 {progress_digest(plan)}"
+        gate = self.record(name, "plan", 1, command, [plan], '"n/a -- ruling"')
+        spec = notes / "phase-1-spec.md"
+        spec.write_text("# Phase 1\nO1 covers REQ-1\n```sh\ngit rev-parse --is-inside-work-tree\n```\n")
+        receipt = dict(format="milestone-phase/1", project=self.project, planning_dir="my plans",
+                       milestone=name, phase="phase-1", branch="topic/work", base_branch="main",
+                       project_sha256=progress_digest(self.planning / "PROJECT.md"),
+                       plan_sha256=progress_digest(plan), plan_record=gate.name, plan_record_sha256=progress_digest(gate),
+                       spec_sha256=progress_digest(spec),
+                       decision="delegated (auto=true) approved" if delegated else "owner approved",
+                       delegation_sha256=None,
+                       hook_exception="owner approved", previous=None, dependencies={}, paths=[f"src/{name}.py"],
+                       obligations={"O1": ["REQ-1"]}, requirements={"REQ-1": "git rev-parse --is-inside-work-tree"})
+        if verification:
+            spec.write_text(spec.read_text() + "dvt-verification " + json.dumps(verification) + "\n")
+            receipt.update(format="milestone-phase/2", verification=verification, spec_sha256=progress_digest(spec))
+        if acceptance is not None:
+            spec.write_text(spec.read_text() + "dvt-acceptance " + json.dumps(acceptance) + "\n")
+            receipt.update(acceptance=acceptance, spec_sha256=progress_digest(spec))
+        if execution is not None:
+            spec.write_text(spec.read_text() + "dvt-execution " + json.dumps(execution) + "\n")
+            paths = sorted({path for wave in execution["waves"] for track in wave for path in track["paths"]})
+            receipt.update(execution=execution, paths=paths, spec_sha256=progress_digest(spec))
+        self.decide(notes, receipt)
+        if delegated:
+            commit(self.root)  # adopt existing committed notes by a separate explicit receipt
+        (notes / "phase-1-approval.json").write_text(json.dumps(receipt))
+        commit(self.root)
+        return notes
+
+    def finish(self, notes, number=2, phase="phase-1"):
+        command = "git rev-parse --is-inside-work-tree" if phase == "phase-1" else "git rev-parse --is-bare-repository"
+        evidence = notes.parent / "evidence" / phase / "git.txt"
+        evidence.parent.mkdir(parents=True, exist_ok=True)
+        evidence.write_text(git_in(self.root, *command.split()[1:]) + "\n")
+        return self.record(notes.parent.name, phase, number, command, [
+            notes / f"{phase}-spec.md", notes / f"{phase}-approval.json", notes / f"{phase}-progress.json", evidence])
+
+    def successor(self, notes, record, number=2, template=None):
+        phase = f"phase-{number}"
+        prior = template or json.loads((notes / "phase-1-approval.json").read_bytes())
+        spec = notes / f"{phase}-spec.md"
+        spec.write_text(f"# {phase}\nO2 REQ-2\ngit rev-parse --is-bare-repository\n")
+        plan_record = sorted(notes.parent.glob("???-plan.md"))[-1]
+        successor = dict(prior, phase=phase, dependencies={record.stem[4:]: progress_digest(record)},
+                         previous=None, spec_sha256=progress_digest(spec), branch=git_in(self.root, "branch", "--show-current"),
+                         plan_sha256=progress_digest(notes / "reader-plan.md"), plan_record=plan_record.name,
+                         plan_record_sha256=progress_digest(plan_record), project_sha256=progress_digest(self.planning / "PROJECT.md"),
+                         requirements={"REQ-2": "git rev-parse --is-bare-repository"}, obligations={"O2": ["REQ-2"]})
+        self.decide(notes, successor)
+        (notes / f"{phase}-approval.json").write_text(json.dumps(successor))
+        commit(self.root)
+        return successor
+
+
+@pytest.fixture(params=["dvtp", "dvtm"])
+def native_progress(tmp_path, request):
+    return ProgressProject(tmp_path, request.param, "milestone")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_progress_roadmap_restart_and_complete(tmp_path, side):
+    p = ProgressProject(tmp_path, side, "phase")
+    (p.plugin / "skills/process-phase/scripts/milestone_state.py").unlink(missing_ok=True)
+    (p.plugin / "skills/process-phase/scripts/milestone_tests.py").unlink(missing_ok=True)
+    run, root = p.run, p.root
+    run("setup", "--base-branch", "main")
+    (p.planning / "ROADMAP.md").write_text(ROADMAP)
+    git_in(root, "switch", "-qc", "phase/01-scan")
+    run("branch", "--set", "phase/01-scan")
+    folder = root / run("init", "--phase", "1")["phase_dir"]
+    register = p.planning / "DECISIONS.md"
+    register.write_text("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 01`). | Fixture | Owner |\n")
+    commit(root)
+    run("advance", "--to", "context_approved", error="HOOK_REQUIRED")
+    run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
+    # Stop at the missing lock and pick up from disk with the other direct path.
+    run("advance", "--to", "tests_approved", error="GATE_BLOCKED")
+    assert run("status", entry="process-roadmap-phase")["next_step"] == "specify"
+    test = root / "tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True)
+    (root / "src/widget").mkdir(parents=True)
+    module = root / "src/widget/scan.py"
+    module.write_text("def scan(): return []\n")
+    test.write_text("from src.widget.scan import scan\n\ndef test_lists_files(): assert 'scan.py' in scan()\n")
+    shutil.copyfile(p.plugin / "skills/process-phase/pytest/phase_selection.py", root / "conftest.py")
+    (root / "test_other.py").write_text("def test_other(): assert False\n")
+    check = [p.plugin / "bin/dvt-python", "-m", "pytest", "-v", "--phase", "1"]
+    red = subprocess.run(check, cwd=root, env=p.env, capture_output=True)
+    assert red.returncode == 1 and b"AssertionError" in red.stdout
+    assert b"test_scan.py::test_lists_files FAILED" in red.stdout and b"1 deselected" in red.stdout
+    (folder / "01-EVIDENCE/red.txt").write_bytes(red.stdout)
+    run("testlock", "--phase", "1", "--write")
+    run("testlock", "--phase", "1", "--write", error="LOCK_EXISTS")
+    run("testlock", "--phase", "1", "--write", "--relock", "--dec", "DEC-001", error="UNKNOWN_DEC")
+    run("check", "--testlock", "1")
+    proof = (p.plugin / "skills/process-phase/templates/PROVE.md").read_text()
+    (folder / "01-EVIDENCE/prove.md").write_text(proof.split("| G1 | | | | | | | | | | | |")[0])
+    (folder / "01-01-PLAN.md").write_text(PLAN)
+    commit(root)
+    run("advance", "--to", "tests_approved")
+    run("advance", "--to", "plan_approved")
+    module.write_text("from pathlib import Path\ndef scan(): return [p.name for p in Path(__file__).parent.iterdir()]\n")
+    green = subprocess.run(check, cwd=root, env=p.env, capture_output=True, check=True)
+    assert b"test_scan.py::test_lists_files PASSED" in green.stdout and b"1 deselected" in green.stdout
+    (folder / "01-EVIDENCE/green.txt").write_bytes(green.stdout)
+    commit(root)
+    proposal = run("wave-adopt", "1", "--propose")
+    register.write_text(register.read_text() + f"| DEC-100 | Adopt fixture | {proposal['marker']} |\n")
+    commit(root)
+    run("wave-adopt", "1", "--head", proposal["head"], "--dec", "DEC-100")
+    (folder / "01-01-SUMMARY.md").write_text("Fixture\n")
+    (folder / "01-VERIFICATION.md").write_text("See `01-EVIDENCE/green.txt`\n")
+    run("advance", "--to", "implemented")
+    commit(root)
+    run("advance", "--to", "verified")
+    assert run("complete", "--phase", "1")["completed_phases"] == ["01"]
+    assert run("req-coverage")["pct"] == 100
+
+
+def test_progress_native_journey(native_progress):
+    p = native_progress
+    first = p.prepare()
+    second = p.prepare("writer", delegated=True, verification=dict(VERIFICATION, driver="claude"))
+    before = progress_files(p.root)
+    config = p.unit("setup")
+    assert config["plan_record"] == "001-plan.md" and config["project"] == p.project
+    data = p.unit("check", harness="claude", entry="process-roadmap-phase")
+    assert data["obligations"] == {"O1": ["REQ-1"]} and "REQ-1" in data["requirements"]
+    assert data["target"] == "reader/phase-01" and data["phase"] == "phase-1"
+    assert p.unit("branch")["branch"] == "topic/work"
+    assert before == progress_files(p.root)
+    assert p.legacy_start()["status"] == "active"
+    assert p.move("pause")["status"] == "paused"
+    frozen = progress_files(first.parent)
+    assert p.unit("status")["status"] == "paused"
+    assert p.move("start", "writer", harness="claude")["target"] == "writer/phase-01"
+    assert progress_files(first.parent) == frozen
+    untouched = progress_files(second.parent)
+    assert p.move("resume")["status"] == "active"
+    p.unit("complete", error="MISSING_RECORD")
+    record = p.finish(first)
+    p.unit("complete", error="UNCOMMITTED")
+    commit(p.root)
+    before = progress_files(p.root)
+    done = p.unit("complete")
+    assert done["status"] == "complete" and done["record_sha256"] == progress_digest(record)
+    assert p.unit("status")["status"] == "complete"
+    assert p.unit("status", "writer")["status"] == "active"
+    p.unit("start", expect=done["token"], error="INVALID_TRANSITION")
+    assert before == progress_files(p.root) and untouched == progress_files(second.parent)
+    assert not (p.planning / "STATE.md").exists() and not (p.root / ".planning").exists()
+
+
+def test_progress_native_delivery(native_progress):
+    p = native_progress
+    p.prepare()
+    for name in ("start-milestone", "process-milestone", "process-milestone-phase"):
+        text = (p.plugin / "skills" / name / "SKILL.md").read_text()
+        assert '"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" milestone' in text
+        assert "--harness HARNESS" in text and "--requested milestone" in text
+        assert "phase-1" in text and "offline" in text
+    scripts = p.plugin / "skills/process-phase/scripts"
+    (scripts / "milestone_state.py").unlink()
+    p.unit("status", error="MISSING_HELPER")
+    # Roadmap-only copies have always been usable without a milestone adapter.
+    p.run("status", error="NO_STATE", code=0)
+
+
+def test_progress_identity_and_routing(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    for name in ("../reader", "reader/../reader", "."):
+        p.unit("start", name, error="BAD_UNIT")
+    for phase_id in ("1", "phase-01", "phase-0", "phase-1/.."):
+        p.unit("start", phase=phase_id, error="BAD_UNIT")
+    token = p.unit("status")["token"]
+    git_in(p.root, "switch", "-qc", "foreign")
+    p.unit("start", expect=token, error="BAD_BRANCH")
+    git_in(p.root, "switch", "-q", "--detach")
+    p.unit("start", expect=token, error="BAD_BRANCH")
+    git_in(p.root, "switch", "-q", "topic/work")
+    config = json.loads(p.routing.read_text())
+    p.routing.write_text(json.dumps(dict(config, workflow="phase")))
+    p.unit("start", expect=token, error="WORKFLOW")
+    p.routing.write_text(json.dumps(dict(config, providers={"codex": "dvtm" if p.plugin.name == "dvtp" else "dvtp"})))
+    p.unit("start", expect=token, error="WORKFLOW")
+    p.routing.write_text(json.dumps(config))
+    p.settings.write_text('{"unknown":true}')
+    p.unit("start", expect=token, error="SETTINGS", code=2)
+    p.settings.write_text('{"planning_dir":"../my plans"}')
+    p.unit("start", expect=token, error="UNSAFE_PATH")
+    p.settings.write_text('{"planning_dir":"my plans"}')
+    real = notes.rename(notes.with_name("real"))
+    notes.symlink_to(real, target_is_directory=True)
+    p.unit("start", expect=token, error="UNSAFE_PATH")
+
+
+def test_progress_stale_and_foreign_inputs(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    other = p.prepare("writer")
+    approval = notes / "phase-1-approval.json"
+    original = approval.read_bytes()
+    token = p.unit("status")["token"]
+    p.unit("start", "writer", expect=token, error="STALE")
+    for path in (approval, notes / "reader-plan.md", notes / "phase-1-spec.md", notes / "phase-1-ruling.md"):
+        path.write_bytes(path.read_bytes() + b"changed")
+        p.unit("start", expect=token, error="UNCOMMITTED")
+        git_in(p.root, "restore", "--", str(path))
+    approval.unlink()
+    commit(p.root)
+    assert p.unit("setup")["plan_sha256"] == progress_digest(notes / "reader-plan.md")
+    p.unit("start", expect=token, error="MISSING_APPROVAL")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    approval.write_bytes((other / approval.name).read_bytes())
+    commit(p.root)
+    p.unit("start", expect=token, error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    spec = notes / "phase-1-spec.md"
+    spec.write_bytes(spec.read_bytes() + b"new")
+    commit(p.root)
+    p.unit("start", expect=token, error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    (notes.parent / "001-other.md").write_text("duplicate")
+    commit(p.root)
+    p.unit("start", expect=token, error="BAD_RECORD")
+
+
+def test_progress_receipt_contract(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    path = notes / "phase-1-approval.json"
+    old = json.loads(path.read_bytes())
+    for edit, error in [({"decision": "draft"}, "BAD_APPROVAL"), ({"project": "0" * 40}, "BAD_APPROVAL"),
+                        ({"requirements": {}}, "COVERAGE"), ({"obligations": {"O1": ["missing"]}}, "COVERAGE"),
+                        ({"paths": ["../outside"]}, "UNSAFE_PATH"), ({"dependencies": {"phase-2": "0"*64}}, "DEPENDENCY"),
+                        ({"decision": "delegated (auto=true) approved"}, "BAD_APPROVAL"),
+                        ({"hook_exception": None}, "HOOK_REQUIRED")]:
+        row = dict(old, **edit)
+        if error == "HOOK_REQUIRED":
+            p.decide(notes, row)
+        path.write_text(json.dumps(row))
+        git_in(p.root, "add", "--", str(notes))
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit")
+        if error == "HOOK_REQUIRED":
+            p.unit("start", expect=p.unit("status")["token"], error=error)
+        else:
+            p.unit("status", error=error)
+    path.write_text('{"phase":"phase-1",' + json.dumps(old)[1:])
+    commit(p.root)
+    p.unit("status", error="BAD_APPROVAL")
+
+
+def test_progress_checkpoint_and_amendment(native_progress):
+    p = native_progress
+    notes = p.prepare(verification=VERIFICATION)
+    before = p.unit("status")["token"]
+    p.unit("start", expect=before)
+    p.unit("start", expect=before, error="UNCOMMITTED")
+    commit(p.root)
+    p.unit("pause", expect=before, error="STALE")
+    p.unit("resume", expect=p.unit("status")["token"], error="INVALID_TRANSITION")
+    checkpoint = notes / "phase-1-progress.json"
+    first = checkpoint.read_bytes()
+    p.move("pause")
+    checkpoint.write_bytes(first)
+    commit(p.root)
+    p.unit("status", error="BAD_PROGRESS")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    approval = notes / "phase-1-approval.json"
+    previous = progress_digest(approval)
+    update = json.loads(approval.read_bytes())
+    spec = notes / "phase-1-spec.md"
+    spec.write_text(spec.read_text() + "Recheck O2 and REQ-2\n")
+    update.update(spec_sha256=progress_digest(spec), previous=previous)
+    p.decide(notes, update)
+    update["requirements"]["REQ-2"] = update["requirements"]["REQ-1"]
+    update["obligations"] = {"O2": ["REQ-2", "REQ-1"]}
+    approval.write_text(json.dumps(update))
+    commit(p.root)
+    p.unit("status", error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    update["obligations"]["O1"] = ["REQ-1"]
+    approval.write_text(json.dumps(update))
+    commit(p.root)
+    assert p.unit("status")["status"] == "amendment_pending"
+    assert p.move("amend")["status"] == "active"
+    assert p.unit("status")["spec_sha256"] == progress_digest(spec)
+
+
+def test_progress_record_integrity(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    good = record.read_text()
+    for edit in (good.replace("exit: 0", "exit: 1"), good.replace("station: \"phase-1\"", "station: phase-2"),
+                 good.replace("git rev-parse", "git status"), good.replace("git.txt", "other.txt")):
+        record.write_text(edit)
+        commit(p.root)
+        p.unit("complete", error="BAD_RECORD")
+        git_in(p.root, "reset", "--soft", "HEAD~")
+    record.write_text(good)
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+    evidence = notes.parent / "evidence/phase-1/git.txt"
+    evidence.write_text("changed")
+    p.unit("complete", error="UNCOMMITTED")
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    record.write_text(good + "Edited after commit\n")
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+
+
+def test_progress_native_admission_and_branch(native_progress):
+    p = native_progress
+    p.prepare(verification=VERIFICATION)
+    policy = p.root / ".devtools/ontology-policy.json"
+    policy.write_text(json.dumps(dict(format="devtools-ontology-grace/1", repository="fixture", owner="Owner",
+                                      reason="Prepare ownership", valid_until="2099-12-31")))
+    p.unit("start", expect=p.unit("status")["token"], error="ONTOLOGY_PENDING", code=3)
+    p.settings.write_text('{"planning_dir":"my plans","phase_branch_check":true}')
+    commit(p.root)
+    git_in(p.root, "switch", "-qc", "foreign")
+    (p.root / "src").mkdir()
+    (p.root / "src/reader.py").write_text("changed\n")
+    commit(p.root)
+    git_in(p.root, "switch", "-q", "topic/work")
+    p.unit("branch", error="UNREGISTERED_BRANCH")
+    p.unit("start", expect=p.unit("status")["token"], error="UNREGISTERED_BRANCH")
+    git_in(p.root, "branch", "-D", "foreign")
+    p.move("start")
+    admission = p.plugin / "skills/components/scripts/ontology_admission.py"
+    for target, status in (("reader/phase-01", "admitted"), ("writer/phase-01", "absent"), ("01", "absent")):
+        answer = subprocess.check_output([p.plugin / "bin/dvt-python", admission, "--root", ".", "status",
+                                          "--kind", "phase", "--target", target], env=p.env, cwd=p.root)
+        assert json.loads(answer)["status"] == status
+
+
+def test_progress_duplicate_selector(native_progress):
+    p = native_progress
+    p.prepare()
+    token = p.unit("status")["token"]
+    p.run("milestone", "start", "--name", "writer", "--name", "reader", "--phase", "phase-1",
+          "--harness", "codex", "--expect", token, error="USAGE", code=2)
+
+
+def test_progress_ignored_checkpoint(native_progress):
+    p = native_progress
+    p.prepare()
+    (p.root / ".gitignore").write_text("phase-1-progress.json\n")
+    p.unit("start", expect=p.unit("status")["token"], error="UNTRACKABLE")
+
+
+def test_progress_cross_project_and_plan_gate(native_progress, tmp_path):
+    p = native_progress
+    notes = p.prepare()
+    second = ProgressProject(tmp_path / "unrelated", p.plugin.name, "milestone")
+    git_in(second.root, "switch", "-q", "main")
+    (second.root / "project.txt").write_text("Another history")
+    git_in(second.root, "add", "project.txt")
+    git_in(second.root, "commit", "-q", "--amend", "--no-edit")
+    git_in(second.root, "switch", "-qC", "topic/work")
+    shutil.copytree(notes.parent, second.planning / "milestones/reader")
+    commit(second.root)
+    second.unit("status", error="BAD_APPROVAL")
+    plan = notes / "reader-plan.md"
+    plan.write_text(plan.read_text() + "Revised\n")
+    commit(p.root)
+    p.unit("setup", error="PLAN_GATE")
+    command = f"ruling: owner refused {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    gate = p.record("reader", "plan", 2, command, [plan], '"n/a -- ruling"')
+    commit(p.root)
+    p.unit("setup", error="PLAN_GATE")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    gate.write_text(gate.read_text().replace("owner refused", "owner amended"))
+    commit(p.root)
+    assert p.unit("setup")["plan_record"] == gate.name
+    p.unit("status", error="BAD_APPROVAL")
+
+
+def test_progress_dependency_evidence(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    commit(p.root)
+    # An independently ruled successor cites the predecessor by its record bytes.
+    successor = p.successor(notes, record)
+    ready = p.unit("check", phase="phase-2")
+    assert ready["dependencies"] == successor["dependencies"]
+    result = notes.parent / "evidence/phase-1/git.txt"
+    result.write_text("stale\n")
+    commit(p.root)
+    p.unit("check", phase="phase-2", error="BAD_RECORD")
+
+
+def test_progress_record_sections(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    record.write_text(record.read_text().split("# Claim")[0] + "Unverified draft.\n")
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+
+
+def test_progress_output_must_follow_start(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    output = notes.parent / "evidence/phase-1/git.txt"
+    output.parent.mkdir(parents=True)
+    output.write_text(git_in(p.root, "rev-parse", "--is-inside-work-tree") + "\n")
+    commit(p.root)
+    p.legacy_start()
+    p.finish(notes)
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+
+
+@pytest.mark.parametrize("defect", ["approval", "checkpoint", "earlier", "cycle", "gate"])
+def test_progress_r1_predecessor(native_progress, defect):
+    p = native_progress
+    notes = p.prepare()
+    approval = notes / "phase-1-approval.json"
+    prior = json.loads(approval.read_bytes())
+    checkpoint = notes / "phase-1-progress.json"
+    unit = {k: prior[k] for k in ("project", "planning_dir", "milestone", "phase")}
+    if defect == "approval":
+        (notes / "phase-1-ruling.md").unlink()
+        approval.write_text(json.dumps(dict(unit, **{k: prior[k] for k in
+                                                      ("format", "spec_sha256", "decision", "requirements")})))
+        commit(p.root)
+    elif defect in ("earlier", "cycle"):
+        # Even a well-formed final binding cannot repair a false prior approval.
+        first = dict(prior, plan_sha256="0" * 64) if defect == "earlier" else dict(prior, dependencies={"phase-2": "0" * 64})
+        approval.write_text(json.dumps(first))
+        git_in(p.root, "add", "--", str(approval))
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit")
+        if defect == "earlier":
+            approval.write_text(json.dumps(dict(prior, previous=progress_digest(approval))))
+            commit(p.root)
+    row = dict(unit, action="start", approval_sha256=progress_digest(approval))
+    if defect in ("earlier", "cycle", "gate"):
+        row.update(previous=None, head=git_in(p.root, "rev-parse", "HEAD"))
+    checkpoint.write_text(json.dumps(row, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    record = p.finish(notes)
+    if defect == "gate":
+        record.write_text(record.read_text().replace("exit: 0", "exit: 1"))
+    commit(p.root)
+    p.successor(notes, record, template=prior)
+    if defect == "cycle":
+        row.update(phase="phase-2", approval_sha256=progress_digest(notes / "phase-2-approval.json"),
+                   head=git_in(p.root, "rev-parse", "HEAD"))
+        (notes / "phase-2-progress.json").write_text(json.dumps(row, sort_keys=True, indent=2) + "\n")
+        commit(p.root)
+        p.finish(notes, 3, "phase-2")
+        commit(p.root)
+        p.unit("complete", phase="phase-2", error="DEPENDENCY", message="cyclic dependency")
+    code = {"checkpoint": "BAD_PROGRESS", "cycle": "DEPENDENCY", "gate": "BAD_RECORD"}.get(defect, "BAD_APPROVAL")
+    p.unit("check", phase="phase-2", error=code, harness="claude", entry="process-roadmap-phase")
+    p.unit("start", phase="phase-2", expect="unused", error=code)
+    p.unit("complete", error=code)
+
+
+def test_progress_r1_transitive(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    first = p.finish(notes)
+    commit(p.root)
+    p.successor(notes, first)
+    p.legacy_start(phase="phase-2")
+    second = p.finish(notes, 3, "phase-2")
+    commit(p.root)
+    p.successor(notes, second, number=3)
+    assert p.unit("check", phase="phase-3")["status"] == "ready"
+    output = notes.parent / "evidence/phase-1/git.txt"
+    output.write_text("substituted\n")
+    p.unit("check", phase="phase-3", error="UNCOMMITTED")
+    commit(p.root)
+    p.unit("check", phase="phase-3", error="BAD_RECORD")
+    p.unit("complete", phase="phase-2", error="BAD_RECORD")
+
+
+def test_progress_r1_stale_at_approval(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    commit(p.root)
+    # Restoring output today cannot make a dependency valid at the successor ruling.
+    output = notes.parent / "evidence/phase-1/git.txt"
+    saved = output.read_bytes()
+    output.write_text("stale at approval\n")
+    p.successor(notes, record)
+    output.write_bytes(saved)
+    commit(p.root)
+    p.unit("check", phase="phase-2", error="BAD_RECORD")
+
+
+def test_progress_r1_record_format(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    original = record.read_text()
+    header, body = original.split("\n---\n")
+    prefix, evidence = header.split("evidence:")
+    identity, gate = prefix.split("gate:\n")
+    focused, cadence = gate.split("slow_cadence:\n")
+    quoted = focused.replace('"git rev-parse --is-inside-work-tree"', "'git rev-parse --is-inside-work-tree'")
+    note = "  note: >-\n    Operator's summary\n    of this run.\n"
+    slow = 'slow_gate:\n  command: pytest tests\n  exit: 0\n  output: "all cases"\n'
+    alternate = (identity.replace('station: "phase-1"', "station: 'phase-1'  # unit") +
+                 "project_field: 'reader''s #1 run'\nevidence:" + evidence + "\ngate:\n" +
+                 quoted + note + slow + "---\n" +
+                 body.replace("    true", "```text\n## Boundary\n# Claim\ntrue\n```"))
+    for text in (original, original.replace("slow_cadence:", note + "slow_cadence:"), alternate):
+        record.write_text(text)
+        commit(p.root)
+        assert p.unit("complete")["status"] == "complete"
+        git_in(p.root, "reset", "--soft", "HEAD~")
+    for text in (original.replace("slow_cadence:\n" + cadence, ""), original.replace("slow_cadence:", slow + "slow_cadence:"),
+                 original.replace("  trigger:", "  missing:"), alternate.replace("  exit: 0\n  output: \"all", "  exit: 1\n  output: \"all"),
+                 alternate.replace("pytest tests", "pytest --collect-only"), original.replace("  exit:", "  exit: 1\n  exit:"),
+                 original.replace("gate:\n", "gates:\n" + focused + "gate:\n"),
+                 original.replace("gate:\n", "gate:\n" + focused + "gate:\n"),
+                 original.replace("## Open questions", "## Boundary\nambiguous\n## Open questions")):
+        record.write_text(text)
+        commit(p.root)
+        p.unit("complete", error="BAD_RECORD")
+        git_in(p.root, "reset", "--soft", "HEAD~")
+
+
+def test_progress_r1_latest_selected(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    original = record.read_text()
+    before, rest = original.split("gate:\n")
+    _, after = rest.split("slow_cadence:")
+    run = '  - command: "git rev-parse --is-inside-work-tree"\n    exit: 0\n    output: "true"\n'
+    red = run.replace("exit: 0", "exit: 1")
+    other = run.replace("git rev-parse --is-inside-work-tree", "git status")
+    for rows, accepted in [(red + run, True), (run + other.replace("exit: 0", "exit: 1"), True),
+                           (run + red, False), (red + other, False), (other, False),
+                           (run.replace("exit: 0", "exit: 1\n    exit: 0"), False),
+                           (run.replace("exit: 0", "exit: false"), False)]:
+        record.write_text(before + "gates:\n" + rows + "slow_cadence:" + after)
+        commit(p.root)
+        if accepted:
+            assert p.unit("complete")["status"] == "complete"
+        else:
+            p.unit("complete", error="BAD_RECORD")
+        git_in(p.root, "reset", "--soft", "HEAD~")
+
+
+def test_progress_r1_amended_plan(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    commit(p.root)
+    original = p.unit("complete")
+    plan = notes / "reader-plan.md"
+    plan.write_text(plan.read_text() + "New obligations for phase 2.\n")
+    command = f"ruling: owner amended {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    p.record("reader", "plan", 3, command, [plan], '"n/a -- ruling"')
+    commit(p.root)
+    assert p.unit("complete")["plan_record"] == original["plan_record"] == "001-plan.md"
+    (p.planning / "PROJECT.md").write_text("Updated project\n")
+    commit(p.root)
+    assert p.unit("status")["project_sha256"] == original["project_sha256"]
+    p.successor(notes, record)
+    assert p.unit("check", phase="phase-2")["plan_record"] == "003-plan.md"
+    for suffix in ("ruling.md", "approval.json", "spec.md", "progress.json"):
+        path = notes / ("phase-1-" + suffix)
+        path.write_bytes(path.read_bytes() + b"\n")
+        commit(p.root)
+        p.unit("complete", error="BAD_RECORD")
+        p.unit("check", phase="phase-2", error="BAD_RECORD")
+        git_in(p.root, "reset", "--hard", "HEAD~")
+
+
+@pytest.mark.parametrize("merge", ["--no-ff", "--squash"], ids=["merge", "squash"])
+def test_progress_r1_merge(native_progress, merge):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    commit(p.root)
+    revision = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "switch", "-q", "main")
+    git_in(p.root, "merge", merge, "--no-edit", "topic/work")
+    if merge == "--squash":
+        commit(p.root)
+    git_in(p.root, "switch", "-qc", "topic/next")
+    p.successor(notes, record)
+    if merge == "--squash":
+        pin = notes / "phase-1-origin.json"
+        p.unit("check", phase="phase-2", error="HISTORY", message=pin.name)
+        origin = dict(format="milestone-origin/1", project=p.project, planning_dir="my plans", milestone="reader",
+                      phase="phase-1", revision=revision, record_sha256=progress_digest(record))
+        for edit in ({"revision": "0" * 40}, {"revision": git_in(p.root, "rev-parse", "topic/work^")},
+                     {"phase": "phase-2"}, {"record_sha256": "0" * 64}):
+            pin.write_text(json.dumps(dict(origin, **edit)))
+            commit(p.root)
+            p.unit("check", phase="phase-2", error="HISTORY")
+            git_in(p.root, "reset", "--soft", "HEAD~")
+        pin.write_text(json.dumps(origin))
+        commit(p.root)
+    ready = p.unit("check", phase="phase-2")
+    assert ready["status"] == "ready"
+    assert p.legacy_start(phase="phase-2")["status"] == "active"
+    assert p.unit("complete")["record_sha256"] == progress_digest(record)
+    p.unit("branch", error="BAD_BRANCH")
+    output = notes.parent / "evidence/phase-1/git.txt"
+    output.write_text("replaced\n")
+    commit(p.root)
+    p.unit("check", phase="phase-2", error="BAD_RECORD")
+
+
+def test_progress_r1_squash_integrity(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    commit(p.root)
+    origin = dict(format="milestone-origin/1", project=p.project, planning_dir="my plans", milestone="reader",
+                  phase="phase-1", revision=git_in(p.root, "rev-parse", "HEAD"), record_sha256=progress_digest(record))
+    git_in(p.root, "switch", "-q", "main")
+    git_in(p.root, "merge", "--squash", "topic/work")
+    output = notes.parent / "evidence/phase-1/git.txt"
+    saved = output.read_bytes()
+    output.write_text("not the original evidence\n")
+    commit(p.root)
+    output.write_bytes(saved)
+    (notes / "phase-1-origin.json").write_text(json.dumps(origin))
+    commit(p.root)
+    p.unit("complete", error="HISTORY", message="squashed artifacts")
+
+
+@pytest.mark.parametrize("kind", ["ruling", "delegation"])
+def test_progress_r1_decisions(native_progress, kind):
+    p = native_progress
+    notes = p.prepare(delegated=True)
+    path = notes / "phase-1-approval.json"
+    intake = notes / "auto-intake.md"
+    ruling = notes / "phase-1-ruling.md"
+    receipt = json.loads(path.read_bytes())
+    source = intake if kind == "delegation" else ruling
+    granted = json.loads(intake.read_text().split("dvt-decision ")[1])
+    approved = json.loads(ruling.read_text().split("dvt-decision ")[1])
+    original = granted if kind == "delegation" else approved
+    prose = ("The owner declined auto=true for this milestone." if kind == "delegation" else
+             "REFUSED. The owner does not approve SHA-256 " + receipt["spec_sha256"])
+    for value in (prose, *("dvt-decision " + json.dumps(dict(original, **edit)) for edit in (
+            {"decision": "owner declined auto=true"}, {"scope": "close"}, {"phase": "phase-2"},
+            {"milestone": "other"}, {"spec_sha256": "0" * 64}, {"project": "0" * 40})),
+            "dvt-decision " + json.dumps(original) + "\nwithdrawn"):
+        source.write_text(value + "\n")
+        if kind == "delegation":
+            receipt["delegation_sha256"] = progress_digest(intake)
+            approved["delegation_sha256"] = receipt["delegation_sha256"]
+            ruling.write_text("dvt-decision " + json.dumps(approved) + "\n")
+        receipt["ruling_sha256"] = progress_digest(ruling)
+        path.write_text(json.dumps(receipt))
+        git_in(p.root, "add", "--", str(notes))
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit")
+        p.unit("status", error="BAD_APPROVAL")
+    p.unit("start", expect="unused", error="BAD_APPROVAL")
+
+
+def test_progress_r1_delegated_history(native_progress):
+    p = native_progress
+    notes = p.prepare(delegated=True)
+    intake = notes / "auto-intake.md"
+    grant = intake.read_bytes()
+    p.legacy_start()
+    p.finish(notes)
+    commit(p.root)
+    intake.write_bytes(grant + b"\nNew entry for another phase.\n")
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+    intake.write_text("The grant has been replaced.\n")
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+
+
+def test_progress_r1_plan_delegation(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    plan = notes / "reader-plan.md"
+    command = f"ruling: delegated (auto=true) amended {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    p.record("reader", "plan", 2, command, [plan], '"n/a -- ruling"')
+    intake = notes / "auto-intake.md"
+    intake.write_text("No auto=true delegation.\n")
+    commit(p.root)
+    p.unit("setup", error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    grant = dict(project=p.project, planning_dir="my plans", milestone="reader", scope="plan",
+                 plan_sha256=progress_digest(plan), decision="owner delegated (auto=true)")
+    intake.write_text("dvt-decision " + json.dumps(grant) + "\n")
+    commit(p.root)
+    assert p.unit("setup")["plan_record"] == "002-plan.md"
+
+
+def test_progress_r1_exact_command(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    path = notes / "phase-1-approval.json"
+    row = json.loads(path.read_bytes())
+    for command in ("git", "rev-parse --is-inside-work-tree", "git rev-parse", "O1 covers", "git\n"):
+        row["requirements"]["REQ-1"] = command
+        path.write_text(json.dumps(row))
+        git_in(p.root, "add", "--", str(path))
+        git_in(p.root, "commit", "-q", "--amend", "--no-edit")
+        p.unit("check", error="COVERAGE")
+
+
+def test_progress_r1_crlf(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    git_in(p.root, "config", "core.autocrlf", "true")
+    project = p.planning / "PROJECT.md"
+    original = project.read_bytes()
+    for path in p.planning.rglob("*"):
+        if path.is_file():
+            path.unlink()
+    git_in(p.root, "checkout-index", "--all", "--force")
+    git_in(p.root, "add", "-u")
+    assert not git_in(p.root, "status", "--porcelain")
+    assert project.read_bytes() == original.replace(b"\n", b"\r\n") != original
+    assert p.unit("setup")["project_sha256"] == hashlib.sha256(original).hexdigest()
+    assert p.unit("check")["status"] == "ready"
+    spec = notes / "phase-1-spec.md"
+    clean = spec.read_bytes()
+    for edit in (clean.replace(b"\r\n", b"\n", 1), clean + b"edited\r\n", clean.replace(b"\r\n", b"\r\r\n")):
+        spec.write_bytes(edit)
+        p.unit("check", error="UNCOMMITTED")
+    spec.write_bytes(clean)
+    p.legacy_start()
+    record = p.finish(notes)
+    for path in (spec, notes / "phase-1-approval.json"):
+        blob = subprocess.check_output([GIT, "cat-file", "blob", f"HEAD:{path.relative_to(p.root)}"], cwd=p.root)
+        record.write_text(record.read_text().replace(progress_digest(path), hashlib.sha256(blob).hexdigest()))
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+    git_in(p.root, "config", "core.autocrlf", "false")
+    p.unit("setup", error="UNCOMMITTED")
+    attributes = p.root / ".gitattributes"
+    attributes.write_text("*.md text eol=crlf\n")
+    assert p.unit("setup")["status"] == "plan_approved"
+    attributes.write_text("*.md text eol=crlf filter=sentinel\n")
+    git_in(p.root, "config", "filter.sentinel.clean", "touch RAN; cat")
+    git_in(p.root, "config", "filter.sentinel.smudge", "touch RAN; cat")
+    p.unit("setup", error="UNCOMMITTED")
+    assert not (p.root / "RAN").exists()
+
+
+def test_progress_r1_interrupted_link(native_progress):
+    p = native_progress
+    notes = p.prepare(verification=VERIFICATION)
+    p.unit("start", expect=p.unit("status")["token"])
+    checkpoint = notes / "phase-1-progress.json"
+    alias = notes / ".progress-abc123"
+    alias.hardlink_to(checkpoint)
+    p.unit("status", error="UNSAFE_PATH", message=alias.name)
+    alias.unlink()
+    p.unit("status", error="UNCOMMITTED")
+    commit(p.root)
+    alias.hardlink_to(checkpoint)
+    p.unit("status", error="UNSAFE_PATH", message=alias.name)
+    assert alias.samefile(checkpoint) and alias.stat().st_nlink == 2
+    alias.unlink()
+    assert p.unit("status")["status"] == "active"
+    alias.symlink_to(checkpoint)
+    other = notes / "unrelated"
+    other.hardlink_to(checkpoint)
+    p.unit("status", error="UNSAFE_PATH", message="single ordinary file")
+    assert alias.is_symlink() and other.samefile(checkpoint)
+
+
+def test_progress_r1_literal_evidence(native_progress):
+    p = native_progress
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    output = notes.parent / "evidence/phase-1/git.txt"
+    for name in ("run[1].log", "what?.txt", "10:30.log"):
+        output.with_name(name).write_bytes(output.read_bytes())
+        output.with_name("run1.log").write_text("other")
+        output.with_name("what1.txt").write_text("other")
+        record.write_text(record.read_text().replace("evidence:\n", "evidence:\n  - path: " +
+                          str(output.with_name(name).relative_to(p.root)) + "\n    sha256: " + progress_digest(output) + "\n"))
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+
+
+class LockedUnit:
+    """The project selects one obligation, a failing contract and an already-green guard."""
+
+    def __init__(self, project, name="reader", delegated=False, goldens=None, execution=None, verification=None):
+        self.p, self.name = project, name
+        root = project.root
+        project.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir="checks",
+                                                    golden_dir="expected")))
+        shutil.copyfile(project.plugin / "skills/process-phase/pytest/phase_selection.py", root / "conftest.py")
+        (root / "pytest.ini").write_text("[pytest]\nphase_acceptance_dir = checks\nphase_planning_dir = my plans\n")
+        self.test = root / f"checks/milestones/{name}/phase-1/test_{name}.py"
+        self.test.parent.mkdir(parents=True)
+        self.helper = self.test.with_name("helper.txt")
+        self.fixture = root / f"data/{name}/original"
+        self.golden = root / f"expected/{name}.txt"
+        self.source = root / f"src/{name}.py"
+        for path in (self.helper, self.fixture, self.golden, self.source):
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_text("42\n")
+        self.source.write_text("answer = 0\n")
+        self.code = f"""from pathlib import Path
+
+def test_answer():
+    from src.{name} import answer
+    expected = Path('expected/{name}.txt').read_text()
+    assert str(answer) == expected.strip(), 'wrong total'
+
+def test_guard():
+    assert Path('data/{name}/original').read_text() == Path(__file__).with_name('helper.txt').read_text()
+"""
+        self.test.write_text(self.code)
+        self.node = f"{self.test.relative_to(root)}::test_answer"
+        self.guard = f"{self.test.relative_to(root)}::test_guard"
+        base = git_in(project.root, "rev-parse", "main") if verification else project.project
+        self.contract = dict(base=base, acceptance_dir="checks", golden_dir="expected",
+                             cases={self.node: dict(requirement="REQ-1", red="wrong total"),
+                                    self.guard: dict(requirement="REQ-1", red=None)},
+                             fixtures=[f"data/{name}"], goldens=goldens or [f"expected/{name}.txt"])
+        self.notes = project.prepare(name, delegated, self.contract, execution, verification)
+        self.red = self.notes / "phase-1-red.json"
+        self.green = self.notes / "phase-1-green.json"
+        self.ruling = self.notes / "phase-1-tests.md"
+        self.lock = self.notes / "phase-1-testlock.json"
+        self.approval = self.notes / "phase-1-approval.json"
+
+    def revise_spec(self, declaration=None):
+        """Construct a different initial approval in this disposable project, before start."""
+        spec = self.notes / "phase-1-spec.md"
+        row = json.loads(self.approval.read_bytes())
+        if declaration is None:
+            row["acceptance"] = self.contract
+            declaration = "dvt-acceptance " + json.dumps(self.contract)
+        else:
+            del row["acceptance"]
+        spec.write_text(spec.read_text().partition("dvt-acceptance")[0] + declaration + "\n")
+        row["spec_sha256"] = progress_digest(spec)
+        self.p.decide(self.notes, row)
+        self.approval.write_text(json.dumps(row))
+        git_in(self.p.root, "add", "-A")
+        git_in(self.p.root, "commit", "-q", "--amend", "--no-edit")
+
+    def start(self):
+        data = self.p.unit("status", self.name)
+        assert data["acceptance"] == self.contract
+        if "verification" in data:
+            self.p.move("start", self.name, harness=data["verification"]["driver"])
+        else:
+            self.p.legacy_start(self.name)
+
+    def act(self, action, *args, run=False, **options):
+        if action in ("red", "green", "lock", "relock"):
+            args += ("--expect", self.p.unit("status", self.name)["token"])
+        if run:
+            args += ("--run-pytest",)
+        return self.p.run("milestone", action, "--name", self.name, "--phase", "phase-1",
+                          "--harness", "claude", *args, **options)
+
+    def fail(self):
+        result = self.act("red", run=True)
+        report = json.loads(self.red.read_bytes())
+        assert result["red_sha256"] == progress_digest(self.red)
+        assert report["exit"] == 1 and set(report["selected"]) == {self.node, self.guard}
+        assert report["calls"] == {self.node: "wrong total", self.guard: None}
+        return result
+
+    def approve(self, dec=None, decision=None):
+        approval = json.loads(self.approval.read_bytes())
+        fields = {k: approval[k] for k in ("project", "planning_dir", "milestone", "phase")}
+        previous = progress_digest(self.lock) if self.lock.exists() else None
+        verdict = dict(fields, scope="testlock", decision=decision or approval["decision"],
+                       approval_sha256=progress_digest(self.approval), red_sha256=progress_digest(self.red),
+                       previous=previous, dec=dec)
+        self.ruling.write_text("Checked the failing assertion and guard.\ndvt-decision " + json.dumps(verdict) + "\n")
+        commit(self.p.root)
+
+    def initial(self):
+        self.start()
+        self.fail()
+        self.approve()
+        self.act("lock")
+        commit(self.p.root)
+        assert self.act("check-lock")["lock_sha256"] == progress_digest(self.lock)
+
+    def implement(self, answer=42):
+        self.source.write_text(f"answer = {answer}\n")
+        commit(self.p.root)
+        self.act("green", run=True)
+        result = json.loads(self.green.read_bytes())
+        assert result["exit"] == 0 and result["calls"] == {self.node: None, self.guard: None}
+        assert result["lock_sha256"] == progress_digest(self.lock)
+        commit(self.p.root)
+        assert self.act("verify")["green_sha256"] == progress_digest(self.green)
+
+    def record(self, omit=()):
+        record = self.p.finish(self.notes)
+        extra = "".join(f"  - path: {path.relative_to(self.p.root)}\n    sha256: {progress_digest(path)}\n"
+                        for path in (self.lock, self.ruling, self.red, self.green) if path not in omit)
+        record.write_text(record.read_text().replace("evidence:\n", "evidence:\n" + extra))
+        commit(self.p.root)
+        return record
+
+
+def test_acceptance_contract_and_authority(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    for path in ("skills/phase-tests/SKILL.md", "skills/process-milestone-phase/SKILL.md",
+                 "agents/phase-test-writer.md"):
+        guide = (p.plugin / path).read_text()
+        assert "dvt-acceptance" in guide and "milestones/" in guide and "human" in guide
+    a.act("red", run=True, error="INVALID_TRANSITION")
+    a.start()
+    a.act("red", error="USAGE", message="--run-pytest")
+    a.act("lock", error="MISSING_RED")
+    a.act("green", run=True, error="MISSING_LOCK")
+    a.fail()
+    commit(p.root)
+    a.act("lock", error="MISSING_RULING")
+    a.approve(decision="delegated (auto=true) approved")
+    a.act("lock", error="BAD_APPROVAL")
+    a.approve()
+    a.helper.write_text("changed since the red run")
+    commit(p.root)
+    a.act("lock", error="STALE_PROOF")
+    a.helper.write_text("42\n")
+    commit(p.root)
+    a.act("lock")
+    commit(p.root)
+    a.act("lock", error="LOCK_EXISTS")
+    a.act("green", run=True, error="TEST_OUTCOME")
+    a.source.write_text("import pytest\npytest.skip('missing implementation')\n")
+    commit(p.root)
+    a.act("green", run=True, error="TEST_OUTCOME")
+    a.act("verify", error="MISSING_GREEN")
+    assert not (p.planning / "STATE.md").exists()
+
+
+def test_acceptance_two_units_and_human_relock(native_progress):
+    p = native_progress
+    # Both goldens changed on the same topic. Each approval owns only its own.
+    a = LockedUnit(p, delegated=True)
+    b = LockedUnit(p, "writer")
+    a.initial()
+    a.implement()
+    b.initial()
+    b.implement()
+    frozen = progress_files(b.notes)
+    original, old_green = a.lock.read_bytes(), a.green.read_bytes()
+    a.lock.write_bytes(b.lock.read_bytes())
+    a.act("check-lock", error="UNCOMMITTED")
+    a.lock.write_bytes(original)
+    a.test.write_text(a.code.replace("str(answer)", "str(answer - 1)"))
+    a.golden.write_text("43\n")
+    b.act("verify")  # A's pending edits must not invalidate B's disjoint contract.
+    commit(p.root)
+    a.act("verify", error="LOCK_DRIFT")
+    b.act("verify")
+    a.act("lock", error="LOCK_EXISTS")
+    a.fail()
+    a.approve("DEC-002")
+    a.act("relock", "--dec", "DEC-002", error="BAD_APPROVAL")
+    a.approve("DEC-002", decision="owner approved")
+    a.act("relock", "--dec", "DEC-002", error="NEEDS_DEC")
+    register = p.planning / "DECISIONS.md"
+    marker = f"relock reader/phase-1 {progress_digest(a.lock)} {progress_digest(a.red)}"
+    row = f"| DEC-002 | 2026-01-01 | {marker} | test_answer omitted offset, subtract one | owner approved |\n"
+    register.write_text(row.replace("reader/", "writer/"))
+    commit(p.root)
+    a.act("relock", "--dec", "DEC-002", error="NEEDS_DEC")
+    register.write_text(row)
+    commit(p.root)
+    a.act("relock", "--dec", "DEC-002")
+    commit(p.root)
+    assert json.loads(a.lock.read_bytes())["previous"] == hashlib.sha256(original).hexdigest()
+    assert a.green.read_bytes() == old_green
+    a.act("verify", error="STALE_PROOF")
+    a.implement(44)
+    record = a.record()
+    assert p.unit("complete")["record_sha256"] == progress_digest(record)
+    assert progress_files(b.notes) == frozen
+    b.act("verify")
+    a.source.write_text("answer = 45\n")
+    commit(p.root)
+    assert p.unit("status")["status"] == "complete"
+    a.golden.write_text("change after landing without a current declaration\n")
+    commit(p.root)
+    b.act("verify", error="GOLDENS_CHANGED")
+    assert p.unit("status")["status"] == "complete"
+    a.lock.write_bytes(original)
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+
+
+def test_acceptance_bad_runs(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    a.start()
+    for code in ("", "import no_such_module_on_collection", "def test_answer(missing_fixture): pass",
+                 "import pytest\ndef test_answer(): pytest.skip('later')",
+                 a.code.replace("test_answer", "test_elsewhere"),
+                 a.code.replace("wrong total", "unrelated assertion"), a.code.replace("str(answer)", "str(unknown)"),
+                 a.code.replace("str(answer)", "str(42)"),
+                 a.code.replace("def test_guard():", "def test_guard():\n    assert False")):
+        a.test.write_text(code)
+        commit(p.root)
+        a.act("red", run=True, error="TEST_OUTCOME")
+    a.test.write_text(a.code)
+    ini = p.root / "pytest.ini"
+    config = ini.read_text()
+    for opts in ("--collect-only", "-k answer", "--deselect=" + a.node):
+        ini.write_text(config + f"addopts = {opts}\n")
+        commit(p.root)
+        a.act("red", run=True, error="TEST_OUTCOME")
+    assert not a.red.exists() and not a.lock.exists()
+
+
+def test_acceptance_inventory(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    for path in (a.fixture, a.helper, a.test, a.golden):
+        data = path.read_bytes()
+        path.unlink()
+        a.act("check-lock", error="UNCOMMITTED")
+        path.write_bytes(data + b"# edit\n")
+        a.act("check-lock", error="UNCOMMITTED")
+        path.write_bytes(data)
+    for parent in (a.fixture.parent, a.test.parent, a.golden.parent):
+        extra = parent / "extra"
+        extra.write_text("untracked")
+        a.act("check-lock", error="UNCOMMITTED")
+        extra.unlink()
+        extra.symlink_to(a.source)
+        a.act("check-lock", error="UNSAFE_PATH")
+        extra.unlink()
+    extra = a.golden.with_name("forgotten")
+    extra.write_text("undeclared")
+    # A file shaped like a sibling approval cannot confer authority by itself.
+    fake = p.planning / "milestones/other/notes/phase-1-approval.json"
+    fake.parent.mkdir(parents=True)
+    fake.write_text(json.dumps(dict(json.loads(a.approval.read_bytes()), milestone="other",
+                                    acceptance=dict(a.contract, goldens=["expected/forgotten"]))))
+    commit(p.root)
+    a.act("check-lock", error="GOLDENS_CHANGED")
+    extra.unlink()
+    fake.unlink()
+    commit(p.root)
+    for path in (a.fixture.with_name("new"), a.test.with_name("new"), a.helper, a.golden):
+        original = path.read_bytes() if path.exists() else None
+        path.write_text("changed")
+        commit(p.root)
+        a.act("check-lock", error="LOCK_DRIFT")
+        path.unlink() if original is None else path.write_bytes(original)
+        commit(p.root)
+    a.act("check-lock")
+    a.lock.unlink()
+    commit(p.root)
+    a.act("lock", error="BAD_LOCK")
+
+
+@pytest.mark.parametrize("problem", ["uncited", "stale", "foreign"])
+def test_acceptance_bad_history(native_progress, problem):
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    a.implement()
+    if problem == "stale":
+        a.source.write_text("answer = 0\n")
+        commit(p.root)
+        a.act("verify", error="STALE_PROOF")
+    elif problem == "foreign":
+        a.lock.write_text(a.lock.read_text().replace('"milestone": "reader"', '"milestone": "writer"'))
+        commit(p.root)
+        a.act("check-lock", error="BAD_LOCK")
+    record = a.record([a.green] if problem == "uncited" else [])
+    code = {"uncited": "BAD_RECORD", "stale": "STALE_PROOF", "foreign": "BAD_LOCK"}[problem]
+    p.unit("complete", error=code)
+    p.successor(a.notes, record, template={k: v for k, v in json.loads(a.approval.read_bytes()).items()
+                                         if k != "acceptance"})
+    p.unit("status", phase="phase-2", error=code)
+
+
+def test_acceptance_opt_in_cannot_disappear(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    a.start()
+    receipt = json.loads(a.approval.read_bytes())
+    receipt["previous"] = progress_digest(a.approval)
+    del receipt["acceptance"]
+    a.approval.write_text(json.dumps(receipt))
+    commit(p.root)
+    p.unit("status", error="BAD_ACCEPTANCE")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    spec = a.notes / "phase-1-spec.md"
+    spec.write_text(spec.read_text().split("dvt-acceptance")[0])
+    receipt["spec_sha256"] = progress_digest(spec)
+    p.decide(a.notes, receipt)
+    a.approval.write_text(json.dumps(receipt))
+    commit(p.root)
+    p.unit("status", error="BAD_ACCEPTANCE")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_acceptance_roadmap_inventory(tmp_path, side):
+    """Legacy locks retain their fields. A phase ID or directory membership change must surface."""
+    p = ProgressProject(tmp_path, side, "phase")
+    project = p.root
+    p.run("setup", "--base-branch", "main")
+    (p.planning / "ROADMAP.md").write_text(ROADMAP)
+    p.run("init", "--phase", "1")
+    test = project / "tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True, exist_ok=True)
+    test.write_text("def test_scan(): assert True\n")
+    folder = project / "data"
+    folder.mkdir(exist_ok=True)
+    (folder / "before").write_text("existing")
+    result = p.run("testlock", "--phase", "01", "--write", "--fixture", "data")
+    lock = project / result["lock"]
+    original = lock.read_bytes()
+    extra = folder / "after"
+    extra.write_text("new")
+    result = p.run("check", "--testlock", "01", error="CHECK_FAILED")
+    assert result["issues"][0]["message"] == "fixture added after lock"
+    assert lock.read_bytes() == original
+    extra.unlink()
+    payload = json.loads(original)
+    lock.write_text(json.dumps(dict(payload, phase="02")))
+    result = p.run("check", "--testlock", "01", error="CHECK_FAILED")
+    assert result["issues"][0]["message"] == "wrong phase in test lock"
+    # The original writer recorded fixture_sources for re-lock, without a membership gate.
+    payload.pop("fixture_inventory", None)
+    lock.write_text(json.dumps(payload))
+    extra.write_text("later phase")
+    p.run("check", "--testlock", "01")
+    (folder / "before").write_text("changed")
+    result = p.run("check", "--testlock", "01", error="CHECK_FAILED")
+    assert [i["message"] for i in result["issues"]] == ["locked fixture modified"]
+    (folder / "before").write_text("existing")
+    del payload["fixture_sources"]
+    lock.write_text(json.dumps(payload))
+    p.run("check", "--testlock", "01")
+
+
+def test_acceptance_historical_base(native_progress):
+    """Moving main to the recorded revision cannot change the original merge base."""
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    a.implement()
+    record = a.record()
+    git_in(p.root, "switch", "-q", "main")
+    git_in(p.root, "merge", "--ff-only", "topic/work")
+    assert p.unit("complete")["record_sha256"] == progress_digest(record)
+    (p.root / "pyproject.toml").write_text("[project]\nversion = '2.0'\n")
+    commit(p.root)
+    assert p.unit("status")["record_sha256"] == progress_digest(record)
+    a.fixture.write_text("later data\n")
+    a.golden.write_text("later golden\n")
+    commit(p.root)
+    assert a.act("complete", run=True)["replayed"] == ["red", "green"]
+    a.helper.write_text("tamper")
+    commit(p.root)
+    p.unit("complete", error="LOCK_DRIFT")
+
+
+def test_acceptance_branch_and_delivery(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    p.settings.write_text(json.dumps(dict(json.loads(p.settings.read_text()), phase_branch_check=True)))
+    commit(p.root)
+    git_in(p.root, "switch", "-qc", "other")
+    a.helper.write_text("unregistered work")
+    commit(p.root)
+    git_in(p.root, "switch", "-q", "topic/work")
+    p.unit("branch", error="UNREGISTERED_BRANCH")
+    (p.plugin / "skills/process-phase/scripts/milestone_tests.py").unlink()
+    p.unit("status", error="MISSING_HELPER")
+
+
+@pytest.mark.parametrize("dependency", ["untracked", "ignored", "edited"])
+def test_acceptance_committed_execution(native_progress, dependency):
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    a.source.write_text("from src.extra import answer\n")
+    extra = a.source.with_name("extra.py")
+    if dependency == "edited":
+        extra.write_text("answer = 0\n")
+    if dependency == "ignored":
+        (p.root / ".gitignore").write_text("src/extra.py\n")
+    commit(p.root)
+    extra.write_text("answer = 42\n")
+    p.env["PYTHONPATH"] = str(p.root)
+    a.act("green", run=True, error="TEST_OUTCOME", message="pytest exited 1")
+    assert not a.green.exists()
+    git_in(p.root, "add", "-f", "src/extra.py")
+    git_in(p.root, "commit", "-qm", "include the dependency")
+    p.env["PYTEST_ADDOPTS"] = "--collect-only"
+    a.act("green", run=True)
+    commit(p.root)
+    a.act("verify")
+    extra.write_text("answer = 0\n")
+    a.act("verify", error="UNCOMMITTED")
+    commit(p.root)
+    a.act("verify", error="STALE_PROOF")
+
+
+def test_acceptance_interpreter_overlay(native_progress):
+    import venv
+
+    p = native_progress
+    a = LockedUnit(p)
+    env = p.root.parent / "runner"
+    venv.EnvBuilder(with_pip=False, system_site_packages=True).create(env)
+    python = p.env["DVT_PYTHON"] = str(env / "bin/python")
+    p.env["PYTHONUSERBASE"] = str(p.root.parent / "user")
+    packages, user = map(Path, subprocess.check_output(
+        [python, "-c", "import site; print(site.getsitepackages()[0]); print(site.getusersitepackages())"],
+        env=p.env, text=True).splitlines())
+    inherited = p.root.parent / "inherited/site-packages"
+    p.env["PYTHONPATH"] = str(inherited)
+    editable = p.root.parent / "editable"
+    checkout = p.root / "site-packages"
+    user_extra = p.root.parent / "user-extra/site-packages"
+    for path in (inherited, user, user_extra, editable, checkout):
+        path.mkdir(parents=True)
+        (path / "outside_snapshot.py").write_text("answer = 42\n")
+    (user / "extra.pth").write_text(str(user_extra) + "\n")
+    # Like uv run --with pytest, the interpreter exposes pytest outside purelib.
+    dependencies = [path for path in sys.path if Path(path).name in ("site-packages", "dist-packages")]
+    (packages / "overlay.pth").write_text(
+        "import os; os.environ['PTH_RAN'] = '1'\n" +
+        "\n".join([*dependencies, str(editable), str(checkout)]) + "\n")
+    a.source.write_text("import importlib.util, os\nassert 'PTH_RAN' not in os.environ\n"
+                        "assert importlib.util.find_spec('outside_snapshot') is None\nanswer = 0\n")
+    commit(p.root)
+    a.start()
+    a.fail()
+
+
+def test_acceptance_snapshot_boundary(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    a.source.write_text("answer = 42\n")
+    commit(p.root)
+    a.start()
+    # An unrelated dirty implementation file must not manufacture red either.
+    extra = a.source.with_name("extra.py")
+    a.source.write_text("from src.extra import answer\n")
+    extra.write_text("answer = 42\n")
+    commit(p.root)
+    extra.write_text("answer = 0\n")
+    a.act("red", run=True, error="TEST_OUTCOME", message="pytest exited 0")
+    extra.write_text("answer = 0\nassert not __import__('pathlib').Path('.git').exists()\n")
+    (p.root / ".gitattributes").write_text("src/extra.py filter=sentinel\n")
+    commit(p.root)
+    # A raw object read never invokes checkout filters or follows project links.
+    p.env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="filter.sentinel.smudge",
+                 GIT_CONFIG_VALUE_0="echo answer=42")
+    a.fail()
+    a.red.unlink()
+    ini = p.root / "pytest.ini"
+    ini.write_text(ini.read_text() + "pythonpath = ../outside\n")
+    commit(p.root)
+    a.act("red", run=True, error="TEST_OUTCOME")
+    outside = p.root.parent / "outside.py"
+    outside.write_text("answer = 0\n")
+    extra.unlink()
+    extra.symlink_to(outside)
+    commit(p.root)
+    a.act("red", run=True, error="UNSAFE_PATH")
+    assert not a.red.exists()
+
+
+def test_acceptance_shared_history(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    b = LockedUnit(p, "writer", goldens=["expected/reader.txt", "expected/writer.txt"])
+    b.contract["fixtures"].append("data/reader")
+    b.test.write_text(b.code + "\n    assert Path('expected/reader.txt').read_text() == Path('data/reader/original').read_text()\n")
+    b.revise_spec()
+    a.initial()
+    a.implement()
+    b.initial()
+    b.implement()
+    a.golden.write_text("shared edit\n")
+    commit(p.root)
+    for unit in (a, b):
+        unit.act("verify", error="LOCK_DRIFT")
+    a.golden.write_text("42\n")
+    commit(p.root)
+    record = a.record()
+    landed = p.unit("complete")
+    retained = progress_files(a.notes)
+    (p.root / "pyproject.toml").write_text("[project]\nversion = '2.0'\n")
+    p.settings.write_text(json.dumps(dict(json.loads(p.settings.read_text()), phase_branch_check=False)))
+    commit(p.root)
+    assert p.unit("status")["record_sha256"] == progress_digest(record)
+    b.act("verify")  # pytest.ini is in force, unrelated config did not change these tests.
+    for path in (a.fixture, a.golden, a.test.parents[2] / "conftest.py"):
+        old = path.read_bytes() if path.exists() else None
+        path.write_text("# shared change\n")
+        commit(p.root)
+        b.act("verify", error="LOCK_DRIFT")
+        assert p.unit("complete")["record_revision"] == landed["record_revision"]
+        path.unlink() if old is None else path.write_bytes(old)
+        commit(p.root)
+    assert progress_files(a.notes) == retained
+    a.golden.write_text("later update\n")
+    commit(p.root)
+    template = json.loads(a.approval.read_bytes())
+    del template["acceptance"]
+    p.successor(a.notes, record, template=template)
+    assert p.unit("status", phase="phase-2")["status"] == "ready"
+    a.helper.write_text("tampered")
+    commit(p.root)
+    p.unit("status", phase="phase-2", error="LOCK_DRIFT")
+
+
+def test_acceptance_diagnostic_cache(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    (p.root / ".gitignore").write_text("__pycache__/\nignored.py\n")
+    commit(p.root)
+    a.start()
+    env = {k: v for k, v in p.env.items() if k != "PYTHONDONTWRITEBYTECODE"}
+    done = subprocess.run([p.plugin / "bin/dvt-python", "-m", "pytest", "--milestone", "reader/phase-1"],
+                          cwd=p.root, env=env, capture_output=True)
+    cache = a.test.parent / "__pycache__"
+    assert done.returncode == 1 and list(cache.glob("*.pyc"))
+    a.fail()
+    a.approve()
+    a.act("lock")
+    commit(p.root)
+    a.act("check-lock")
+    for path in (cache / "ignored.py", a.test.with_name("ignored.py"), a.test.with_suffix(".pyc")):
+        path.write_text("unexpected")
+        a.act("check-lock", error="UNCOMMITTED")
+        path.unlink()
+    a.implement()
+    a.record()
+    assert p.unit("complete")["status"] == "complete"
+
+
+def test_acceptance_project_config(native_progress):
+    p = native_progress
+    a = LockedUnit(p)
+    (p.root / "pytest.ini").unlink()
+    config = p.root / "pyproject.toml"
+    config.write_text('[project]\nversion = "1.0"\n[tool.pytest.ini_options]\n'
+                      'phase_acceptance_dir = "checks"\nphase_planning_dir = "my plans"\n')
+    commit(p.root)
+    a.initial()
+    a.implement()
+    config.write_text(config.read_text().replace("1.0", "2.0"))
+    commit(p.root)
+    a.act("verify")
+    config.write_text(config.read_text() + 'addopts = "--collect-only"\n')
+    commit(p.root)
+    a.act("verify", error="LOCK_DRIFT")
+
+
+@pytest.mark.parametrize("form", ["- {}", "> {}", "`{}`", "prose"])
+def test_acceptance_marker_syntax(native_progress, form):
+    p = native_progress
+    a = LockedUnit(p)
+    if form == "prose":
+        a.revise_spec("dvt-acceptance is optional for this phase.\n# About `dvt-acceptance`")
+        assert "acceptance" not in p.unit("status")
+    else:
+        a.revise_spec(form.format("dvt-acceptance " + json.dumps(a.contract)))
+        p.unit("status", error="BAD_ACCEPTANCE")
+
+
+@pytest.mark.parametrize("kind", ["import", "unittest", "cli", "subprocess"])
+def test_acceptance_intended_call_failure(native_progress, kind):
+    a = LockedUnit(native_progress)
+    if kind == "unittest":
+        a.test.write_text("import unittest\nclass Case(unittest.TestCase):\n"
+                          "    def test_answer(self): self.fail('wrong total')\ndef test_guard(): pass\n")
+        case = a.contract["cases"].pop(a.node)
+        a.node = a.node.replace("::", "::Case::")
+        a.contract["cases"][a.node] = case
+    else:
+        code, message = {
+            "import": ("import src.missing", "No module named 'src.missing'"),
+            "cli": ("raise SystemExit(2)", "2"),
+            "subprocess": ("import subprocess\n    raise subprocess.CalledProcessError(2, 'reader')",
+                           "Command 'reader' returned non-zero exit status 2."),
+        }[kind]
+        a.test.write_text(a.code.replace("from src.reader import answer", code))
+        a.contract["cases"][a.node]["red"] = message
+    a.revise_spec()
+    a.start()
+    if kind == "unittest":
+        good = a.test.read_text()
+        a.test.write_text(good.replace("def test_answer(self):", "def test_answer(self): pass\n    def setUp(self):"))
+        commit(native_progress.root)
+        a.act("red", run=True, error="TEST_OUTCOME")
+        a.test.write_text(good)
+        commit(native_progress.root)
+    result = a.act("red", run=True)
+    assert result["exit"] == 1 and result["calls"] == {a.node: a.contract["cases"][a.node]["red"], a.guard: None}
+    a.approve()
+    a.act("lock")
+
+
+def test_acceptance_expected_only_note(native_progress):
+    """Manufacture the entire expected green from Git while the actual implementation still fails."""
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    raw = json.loads(a.lock.read_bytes())
+    note = {k: raw[k] for k in ("project", "planning_dir", "milestone", "phase", "files", "approval_sha256")}
+    entry = git_in(p.root, "ls-tree", "HEAD", "--", "src/reader.py").partition("\t")[0]
+    note.update(format=json.loads(a.red.read_bytes())["format"], head=git_in(p.root, "rev-parse", "HEAD"),
+                checkpoint_sha256=progress_digest(a.notes / "phase-1-progress.json"),
+                lock_sha256=progress_digest(a.lock), product={"src/reader.py": entry.replace(" blob ", " ")},
+                selected=sorted(a.contract["cases"]), calls={key: None for key in a.contract["cases"]}, exit=0)
+    a.green.write_text(json.dumps(note, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    a.act("verify", error="STALE_PROOF")
+    a.record()
+    p.unit("complete", error="STALE_PROOF")
+
+
+def test_acceptance_observations_and_replay(native_progress):
+    import venv
+
+    p = native_progress
+    a = LockedUnit(p)
+    a.initial()
+    a.implement()
+    for path, outcome in ((a.red, "failed"), (a.green, "passed")):
+        note = json.loads(path.read_bytes())
+        execution = note["execution"]
+        assert execution["pytest"] and execution["python"]
+        assert execution["tree"] == git_in(p.root, "rev-parse", note["head"] + "^{tree}")
+        reports = execution["reports"][a.node]
+        assert [row["when"] for row in reports] == ["setup", "call", "teardown"]
+        assert [row["outcome"] for row in reports] == ["passed", outcome, "passed"]
+        assert all(row["duration_ns"] >= 0 for row in reports)
+    before = progress_files(p.root)
+    assert a.act("verify", run=True)["replayed"] == ["red", "green"]
+    assert progress_files(p.root) == before
+    a.act("check-lock", run=True, error="USAGE")
+    # Without pytest, checking the stored observations still works. Explicit replay must fail.
+    empty = p.root.parent / "without pytest"
+    venv.EnvBuilder(with_pip=False).create(empty)
+    p.env["DVT_PYTHON"] = str(empty / "bin/python")
+    a.act("verify")
+    a.act("verify", run=True, error="TEST_OUTCOME")
+    p.env["DVT_PYTHON"] = sys.executable
+    # Rehashing cannot hide missing imports or a skipped stage.
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    name = a.test.relative_to(p.root).as_posix()
+    module = execution["imports"].pop(name)
+    note.pop("execution_sha256")
+    note["execution_sha256"] = hashlib.sha256((json.dumps(note, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+    a.green.write_text(json.dumps(note, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    a.act("verify", error="STALE_PROOF")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    execution["imports"][name] = module
+    reports[0]["outcome"] = "skipped"
+    note.pop("execution_sha256")
+    note["execution_sha256"] = hashlib.sha256((json.dumps(note, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+    a.green.write_text(json.dumps(note, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    a.act("verify", error="STALE_PROOF")
+    a.record()
+    p.unit("complete", error="STALE_PROOF")
+
+
+def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
+    import runpy
+    from unittest.mock import Mock
+
+    p = native_progress
+    a = LockedUnit(p)
+    a.start()
+    a.fail()
+    a.approve()
+    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    db = state["Checkout"](p.root.resolve(), None)
+    unit = state["Milestone"](db, "my plans", "reader", "phase-1")
+    approved = unit.state(db.head)
+    helper = unit.tests
+    loads = Mock(wraps=json.loads)
+    monkeypatch.setattr(json, "loads", loads)
+    assert helper.decision(db.head, approved, progress_digest(a.red), None, None) == progress_digest(a.ruling)
+    assert loads.call_count == 1
+
+
+def execution_tracks(p, *groups, limit=2, accounts=1, trials=False):
+    """Use installed scripts, explicitly configured offline identities and real Git search inputs."""
+    p.bin = p.root.parent / "offline tools"
+    p.bin.mkdir(exist_ok=True)
+    p.env["PATH"] = str(p.bin) + os.pathsep + p.env["PATH"]
+    for name in ("codex", "qwen", "claude"):
+        program = p.bin / name
+        program.write_text('#!/bin/sh\ntouch "$HOME/unauthorized"\nexit 99\n')
+        program.chmod(0o755)
+    settings = p.root / ".devtools"
+    (settings / "coders.toml").write_text(f"""[roles]
+coders = ["codex/a", "codex/b", "qwen/c"]
+[parallel]
+max_tracks = {limit}
+max_sessions_per_account = {accounts}
+""")
+    (p.root / ".gitignore").write_text(".devtools/coders.local.toml\n")
+    p.local = settings / "coders.local.toml"
+    if trials:
+        p.local.write_text('[trials]\ncoders=["qwen/c"]\nprimaries=["codex"]\nmax_runs_per_phase=1\n')
+    p.writes = []
+    p.peaks = []
+    p.active = 0
+    waves = []
+    for group in groups:
+        tracks = []
+        for name in group:
+            other = name in ("second", "trial")
+            track = dict(id=name, role="phase-implementer", coder="qwen/c" if other else "codex/a",
+                         account="default", requirements=["REQ-1"], paths=[f"src/{name}.py"],
+                         max_added=2, search=name)
+            if name == "trial":
+                track.update(trial_of="reader", paths=["src/reader.py"])
+            tracks.append(track)
+        waves.append(tracks)
+    return dict(base=p.project, waves=waves)
+
+
+def execution_search(p, contract):
+    directory = p.root / "docs/components"
+    for item in ("receipts", "decisions"):
+        (directory / item).mkdir(exist_ok=True, parents=True)
+    for wave in contract["waves"]:
+        for track in wave:
+            key = track["search"]
+            receipt = dict(version=1, id=key, head=git_in(p.root, "rev-parse", "HEAD"),
+                           query="compute answer", time="2026-01-01", modules=[], hits=[])
+            decision = dict(version=1, id=key, action="adapt", reason="extend existing answer",
+                            files=track["paths"], receipts=[key])
+            (directory / "receipts" / f"{key}.json").write_text(json.dumps(receipt))
+            (directory / "decisions" / f"{key}.json").write_text(json.dumps(decision))
+
+
+def execution_ready(p, contract, name="reader"):
+    execution_search(p, contract)
+    p.notes = p.prepare(name, execution=contract)
+    assert p.unit("status", name)["execution"] == contract
+    p.legacy_start(name)
+
+
+def wave_command(p, action, number, *args, name="reader", token=None, harness="codex", **options):
+    if action in ("start", "accept"):
+        token = token or p.unit("status", name, harness=harness)["token"]
+        args += ("--expect", token)
+    return p.run("milestone", "wave-" + action, "--name", name, "--phase", "phase-1",
+                 "--harness", harness, "--wave", str(number), *args, **options)
+
+
+def offline_wave(p, number, *, texts=None, extra=None, adopt=None, harness="codex"):
+    """Interlock real writes in separate local clones. A second invocation would repeat the counted IDs."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, Lock
+
+    current = wave_command(p, "resume", number, harness=harness)
+    base = current["base"]
+    assignments = current["assignments"]
+    assert not current["dispatch"]
+    head = git_in(p.root, "rev-parse", "HEAD")
+    root = p.root.parent / f"workers {number}"
+    root.mkdir()
+    barrier = Barrier(len(assignments), timeout=20)
+    guard = Lock()
+
+    def worker(item):
+        name, assignment = item
+        tree = root / name
+        git_in(p.root, "clone", "-q", "--no-local", "--", str(p.root), str(tree))
+        git_in(tree, "switch", "-q", "--detach", base)
+        assert git_in(tree, "rev-parse", "HEAD") == base
+        path = tree / assignment["track"]["paths"][0]
+        path.parent.mkdir(exist_ok=True)
+        with guard:
+            p.active += 1
+        barrier.wait()
+        path.write_text((texts or {}).get(name, f"def {name}():\n    return 42\n"))
+        if extra:
+            (tree / extra).write_text("out of scope\n")
+        with guard:
+            p.writes.append((number, name))
+            p.peaks.append(p.active)
+            p.active -= 1
+        git_in(tree, "add", "-A")
+        git_in(tree, "commit", "-qm", "dvt-track " + assignment["sha256"])
+        return name, git_in(tree, "rev-parse", "HEAD")
+
+    with ThreadPoolExecutor(max_workers=len(assignments)) as workers:
+        ids = dict(workers.map(worker, assignments.items()))
+    for name in ids:
+        git_in(p.root, "fetch", "-q", "--no-tags", str(root / name), "HEAD:refs/fixture/" + name)
+    assert len(set(ids.values())) == len(ids)
+    chosen = [key for key, row in assignments.items() if "trial_of" not in row["track"]]
+    if adopt:
+        chosen.remove(assignments[adopt]["track"]["trial_of"])
+        chosen.append(adopt)
+    tree = root / "combined"
+    git_in(p.root, "clone", "-q", "--no-local", "--", str(p.root), str(tree))
+    git_in(tree, "switch", "-q", "--detach", base)
+    for key in chosen:
+        path = assignments[key]["track"]["paths"][0]
+        (tree / path).parent.mkdir(exist_ok=True)
+        shutil.copyfile(root / key / path, tree / path)
+    commit(tree)
+    candidate = git_in(tree, "rev-parse", "HEAD")
+    git_in(p.root, "fetch", "-q", "--no-tags", str(tree), f"HEAD:refs/fixture/combined-{number}")
+    assert git_in(p.root, "rev-parse", "HEAD") == head and not git_in(p.root, "status", "--porcelain")
+    args = ["--candidate", candidate]
+    for key, sha in ids.items():
+        args.extend(["--track", key + "=" + sha])
+    if adopt:
+        args.extend(["--adopt", adopt])
+    return args
+
+
+def wave_packet(p, number, args, *, harness="codex"):
+    data = wave_command(p, "audit", number, *args, harness=harness)
+    packet = data["packet"]
+    assert packet["candidate"] == args[1]
+    assert {r["track"] for r in packet["inventory"]} == {*packet["tracks"], "combined"}
+    folder = p.root / data["folder"]
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "packet.json"
+    path.write_text(json.dumps(packet))
+    script = p.plugin / "skills/process-phase/scripts/review_tool.py"
+    subprocess.run([p.plugin / "bin/dvt-python", script, "brief", str(folder / "review"), "--subject", "dedup",
+                    "--file", str(path.relative_to(p.root)), "--question", data["question"]],
+                   cwd=p.root, env=p.env, capture_output=True, check=True)
+    return dict(packet, folder=data["folder"])
+
+
+def wave_decision(p, marker, dec):
+    register = p.planning / "DECISIONS.md"
+    with register.open("a") as stream:
+        stream.write(f"| {dec} | 2026-01-01 | {marker} | Checked exact inputs | owner approved |\n")
+    commit(p.root)
+
+
+def wave_integrate(p, number, packet, *, parents=None):
+    assert packet["wave"] == number
+    before = git_in(p.root, "rev-parse", "HEAD")
+    retain = packet["retain"] if parents is None else parents
+    if retain:
+        git_in(p.root, "merge", "--no-ff", "--no-commit", "-s", "ours", *retain)
+    for path in packet["results"]["combined"]["files"]:
+        git_in(p.root, "restore", "--source=" + packet["candidate"], "--staged", "--worktree",
+               "--", ":(literal)" + path)
+    git_in(p.root, "commit", "-qm", "reviewed integration")
+    assert git_in(p.root, "show", "-s", "--format=%P", "HEAD").split() == [before, *retain]
+
+
+def wave_finish(p, number, args):
+    packet = wave_packet(p, number, args)
+    record_clean_fixture_review(p.root, packet)
+    commit(p.root)
+    marker = wave_command(p, "review", number)["marker"]
+    dec = f"DEC-{number:03}"
+    wave_decision(p, marker, dec)
+    wave_integrate(p, number, packet)
+    # Interruption after integration must not cause redispatch.
+    state = wave_command(p, "resume", number)
+    assert not state["dispatch"] and state["base"] == packet["base"]
+    before = git_in(p.root, "rev-parse", "HEAD")
+    result = wave_command(p, "accept", number, "--dec", dec)
+    assert result["candidate"] == packet["candidate"] and result["tracks"] == packet["tracks"]
+    assert git_in(p.root, "rev-parse", "HEAD") == before
+    if number == 2:
+        acceptance = p.root / result["path"]
+        saved = acceptance.read_bytes()
+        acceptance.unlink()
+        recovered = wave_command(p, "resume", number)
+        assert recovered["restore"].encode() == saved and not recovered["dispatch"]
+        wave_command(p, "accept", number, "--dec", dec, error="WAVE_ORDER")
+        acceptance.write_bytes(saved)
+    commit(p.root)
+    return packet
+
+
+def cite_waves(p, record):
+    extra = "".join(f"  - path: {path.relative_to(p.root)}\n    sha256: {progress_digest(path)}\n"
+                    for path in sorted(p.notes.glob("phase-1-wave-*.json")))
+    record.write_text(record.read_text().replace("evidence:\n", "evidence:\n" + extra))
+    commit(p.root)
+
+
+def test_execution_serial_parallel_recovery(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"], ["first", "second"])
+    execution_ready(p, contract)
+    wave_command(p, "start", 2, error="WAVE_ORDER")
+    p.unit("wave-start", expect=p.unit("status")["token"], error="USAGE")
+    first = wave_command(p, "start", 1)
+    assert first["dispatch"] and first["effective_tracks"] == 2
+    p.unit("status", error="UNCOMMITTED")
+    commit(p.root)
+    wave_command(p, "start", 1, error="WAVE_ORDER")
+    wave_command(p, "start", 2, error="WAVE_ORDER")
+    p.move("pause")
+    wave_command(p, "resume", 1, error="INVALID_TRANSITION")
+    p.move("resume")
+    active = wave_command(p, "resume", 1)
+    assert first["assignments"] == active["assignments"] and not active["dispatch"]
+    args = offline_wave(p, 1)
+    assert max(p.peaks) == 1
+    one = wave_finish(p, 1, args)
+    before = list(p.writes)
+    wave_command(p, "accept", 1, "--dec", "DEC-001", error="WAVE_ORDER")
+    wave_command(p, "start", 1, error="WAVE_ORDER")
+    assert before == p.writes
+    assert wave_command(p, "start", 2)["dispatch"]
+    commit(p.root)
+    two = wave_finish(p, 2, offline_wave(p, 2))
+    assert max(p.peaks) == 2
+    assert sorted(p.writes) == [(1, "reader"), (2, "first"), (2, "second")]
+    assert p.unit("status")["accepted"] == [one["candidate"], two["candidate"]]
+    assert not (p.root.parent / "unauthorized").exists()
+    cite_waves(p, p.finish(p.notes))
+    assert p.unit("complete")["accepted"] == [one["candidate"], two["candidate"]]
+    (p.root / "src/reader.py").write_text("later = 1\n")
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+    (p.root / two["folder"] / "review/review.md").write_text("changed\n")
+    commit(p.root)
+    p.unit("complete", error="BAD_EXECUTION")
+
+
+@pytest.mark.parametrize("fault,code", [
+    ("over", "POOL_LIMIT"), ("account", "POOL_LIMIT"), ("implicit", "POOL_DENIED"),
+    ("absent", "POOL_DENIED"), ("trial", "TRIAL_DENIED"), ("search", "BAD_SEARCH"),
+    ("conflict", "BAD_EXECUTION"), ("lock", "BAD_EXECUTION"), ("settings", "BAD_EXECUTION"),
+    ("duplicate-trial", "BAD_EXECUTION"),
+])
+def test_execution_denied_before_dispatch(native_progress, fault, code):
+    p = native_progress
+    contract = execution_tracks(p, ["reader", "trial" if fault.endswith("trial") else "second"],
+                                limit=1 if fault == "over" else 2)
+    a, b = contract["waves"][0]
+    if fault == "duplicate-trial":
+        contract["waves"][0].append(dict(b, id="copy"))
+    if fault == "account":
+        b["coder"] = "codex/b"
+    if fault == "implicit":
+        (p.root / ".devtools/coders.toml").write_text("[parallel]\nmax_tracks=2\n")
+    if fault == "absent":
+        b["coder"] = "agy/missing"
+    if fault == "conflict":
+        b["paths"] = list(a["paths"])
+    if fault in ("lock", "settings"):
+        b["paths"] = ["tests/acceptance/milestones/reader/phase-1/test_x.py" if fault == "lock"
+                      else ".devtools/coders.toml"]
+    execution_search(p, contract)
+    if fault == "search":
+        (p.root / "docs/components/receipts/reader.json").unlink()
+    p.prepare(execution=contract)
+    if code == "BAD_EXECUTION":
+        p.unit("status", error=code)
+    else:
+        p.legacy_start()
+        wave_command(p, "start", 1, error=code)
+    assert p.writes == [] and not (p.root.parent / "unauthorized").exists()
+
+
+def test_execution_duplicate_and_account_recovery(native_progress):
+    from concurrent.futures import ThreadPoolExecutor
+
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    token = p.unit("status")["token"]
+    command = [p.plugin / "bin/dvt-python", p.plugin / "skills/process-phase/scripts/phase_tool.py",
+               "milestone", "wave-start", "--name", "reader", "--phase", "phase-1", "--wave", "1",
+               "--expect", token, "--harness", "codex", "--format", "json"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: subprocess.run(command, cwd=p.root, env=p.env,
+                                                        capture_output=True, text=True), range(2)))
+    assert sorted(r.returncode for r in results) == [0, 1]
+    loser = next(r for r in results if r.returncode)
+    assert json.loads(loser.stdout)["error"]["code"] == "UNCOMMITTED"
+    receipt = p.notes / "phase-1-wave-1-start.json"
+    saved = receipt.read_bytes()
+    receipt.unlink()
+    wave_command(p, "start", 1, token=token, error="WAVE_ORDER")
+    recovered = wave_command(p, "resume", 1)
+    assert not recovered["dispatch"] and recovered["restore"].encode() == saved
+    receipt.write_bytes(saved)
+    commit(p.root)
+    git_in(p.root, "switch", "-qc", "other")
+    p.unit("status", error="BAD_BRANCH")
+    git_in(p.root, "switch", "-q", "topic/work")
+    p.local.write_text('[roles]\ncoders=["qwen/c"]\n')
+    wave_command(p, "resume", 1, error="POOL_DENIED")
+    p.local.unlink()
+    assert not wave_command(p, "resume", 1)["dispatch"]
+    assert not p.writes and not (p.root.parent / "unauthorized").exists()
+
+
+@pytest.mark.parametrize("fault,code", [
+    ("scope", "SCOPE"), ("lines", "SCOPE"), ("wrong-track", "BAD_CANDIDATE"),
+    ("combined", "BAD_CANDIDATE"), ("project", "PROJECT_CHECK"),
+])
+def test_execution_actual_candidate(native_progress, fault, code):
+    p = native_progress
+    contract = execution_tracks(p, ["reader", "second"])
+    if fault == "project":
+        (p.root / "docs/components").mkdir(parents=True)
+        (p.root / "docs/components/COMPONENTS.md").write_text("# Empty\n")
+    execution_ready(p, contract)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    args = offline_wave(p, 1, extra="outside" if fault == "scope" else None,
+                        texts={"reader": "a=1\nb=2\nc=3\n"} if fault == "lines" else None)
+    if fault == "wrong-track":
+        args[3] = "reader=" + args[5].split("=")[1]
+    if fault == "combined":
+        args[1] = args[3].split("=")[1]
+    wave_command(p, "audit", 1, *args, error=code)
+    assert not (p.root / "src").exists()
+
+
+def test_execution_audit_adoption_and_stale_frontier(native_progress):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader"]))
+    wave_command(p, "start", 1)
+    commit(p.root)
+    args = offline_wave(p, 1)
+    packet = wave_packet(p, 1, args)
+    commit(p.root)
+    wave_command(p, "review", 1, error="BAD_AUDIT")
+    record_clean_fixture_review(p.root, packet)
+    review = p.root / packet["folder"] / "review"
+    run = review / "run.json"
+    review_file = review / "review.md"
+    original = review_file.read_bytes()
+    run.write_text(json.dumps(dict(json.loads(run.read_bytes()), reviewer="codex")))
+    commit(p.root)
+    wave_command(p, "review", 1, error="BAD_AUDIT", message="independent")
+    record_clean_fixture_review(p.root, packet)
+    review_file.write_bytes(original.replace(packet["packet_sha256"].encode(), b"0" * 64))
+    run.write_text(json.dumps(dict(json.loads(run.read_bytes()), review_sha256=progress_digest(review_file))))
+    commit(p.root)
+    wave_command(p, "review", 1, error="BAD_AUDIT", message="packet")
+    review_file.write_bytes(original.replace(b'"ok"', b'"duplicate"'))
+    run.write_text(json.dumps(dict(json.loads(run.read_bytes()), review_sha256=progress_digest(review_file))))
+    commit(p.root)
+    wave_command(p, "review", 1, error="BAD_AUDIT", message="duplicate")
+    record_clean_fixture_review(p.root, packet)
+    commit(p.root)
+    marker = wave_command(p, "review", 1)["marker"]
+    wave_decision(p, marker + " stale", "DEC-001")
+    wave_integrate(p, 1, packet)
+    wave_command(p, "accept", 1, "--dec", "DEC-001", error="NEEDS_DEC")
+    assert not p.writes[1:]
+
+
+def test_execution_trial_and_rehearsal(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader", "trial"], trials=True)
+    contract["waves"][0][1]["rehearsal"] = dict(entry="report", request={"model": "c", "count": 1},
+                                               assets=["sample"], modes=["start", "resume"], dec="DEC-010")
+    p.settings.write_text(json.dumps(dict(planning_dir="my plans", paid_entry_points={
+        "report": dict(paths=["engine"], rehearsal=["never-run"], modes={"start": ["never-run"],
+                       "resume": ["never-run"]}, min_assets=1)})))
+    (p.root / "engine").write_text("offline code\n")
+    (p.root / "sample").write_text("fixture\n")
+    execution_ready(p, contract)
+    wave_command(p, "start", 1, error="REHEARSAL")
+    proposal = wave_command(p, "rehearse", 1)
+    report = p.root / proposal["path"]
+    observed = subprocess.run([sys.executable, "-I", "-c",
+                               "from pathlib import Path; print(Path('engine').read_text().strip(), "
+                               "Path('sample').read_text().strip())"], cwd=p.root, env=p.env,
+                              capture_output=True, text=True, check=True)
+    proof = dict(proposal["request"], exit=observed.returncode, output=observed.stdout)
+    report.write_text(json.dumps(dict(proof, modes=["start"])))
+    commit(p.root)
+    wave_command(p, "start", 1, error="REHEARSAL")
+    report.write_text(json.dumps(dict(proof, request={"model": "c", "count": 2})))
+    commit(p.root)
+    wave_command(p, "start", 1, error="REHEARSAL")
+    report.write_text(json.dumps(proof))
+    commit(p.root)
+    wave_command(p, "start", 1, error="NEEDS_DEC")
+    wave_decision(p, proposal["marker"], "DEC-010")
+    wave_command(p, "start", 1)
+    commit(p.root)
+    (p.root / "sample").write_text("different\n")
+    wave_command(p, "resume", 1, error="UNCOMMITTED")
+    (p.root / "sample").write_text("fixture\n")
+    p.local.write_text('[trials]\ncoders=["qwen/c"]\nmax_runs_per_phase=0\n')
+    wave_command(p, "resume", 1, error="TRIAL_DENIED")
+    p.local.write_text('[trials]\ncoders=["qwen/c"]\nprimaries=["codex"]\nmax_runs_per_phase=1\n')
+    args = offline_wave(p, 1, adopt="trial")
+    assert not (p.root / "src/reader.py").exists()
+    wave_command(p, "audit", 1, *args[:-2], error="BAD_CANDIDATE")
+    packet = wave_finish(p, 1, args)
+    assert "def trial" in (p.root / "src/reader.py").read_text()
+    assert packet["adopt"] == "trial" and len(p.writes) == 2
+    assert not (p.root.parent / "unauthorized").exists()
+
+
+def test_execution_lock_and_completion(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_search(p, contract)
+    unit = LockedUnit(p, execution=contract)
+    p.notes = unit.notes
+    unit.start()
+    wave_command(p, "start", 1, error="MISSING_LOCK")
+    unit.test.write_text(unit.code + "# final test-writer handoff before locking\n")
+    commit(p.root)
+    unit.fail()
+    unit.approve()
+    unit.act("lock")
+    commit(p.root)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    wave_finish(p, 1, offline_wave(p, 1, texts={"reader": "answer = 42\n"}))
+    unit.act("green", run=True)
+    commit(p.root)
+    record = unit.record()
+    p.unit("complete", error="BAD_RECORD", message="wave")
+    git_in(p.root, "reset", "--soft", "HEAD^")
+    cite_waves(p, record)
+    assert p.unit("complete")["status"] == "complete"
+
+
+def test_execution_opt_in_and_delivery(native_progress):
+    p = native_progress
+    p.prepare("ordinary")
+    wave_command(p, "resume", 1, name="ordinary", error="BAD_EXECUTION")
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    for script in ("milestone_execution.py", "coder_pool.py", "codex_gate.py"):
+        path = p.plugin / "skills/process-phase/scripts" / script
+        path.rename(path.with_suffix(".saved"))
+        wave_command(p, "start", 1, token=p.unit("status")["token"] if script != "milestone_execution.py" else "x",
+                     error="MISSING_HELPER")
+        assert p.unit("status", "ordinary")["status"] == "ready"
+        path.with_suffix(".saved").rename(path)
+    for role, handoff in (("researcher", "reuse"), ("test-writer", "cases"), ("implementer", "assignment"),
+                          ("code-reviewer", "independent"), ("verifier", "candidate")):
+        guide = (p.plugin / f"agents/phase-{role}.md").read_text()
+        assert "dvt-execution" in guide and "phase-N" in guide
+        assert handoff in guide.split("## Native milestone handoff")[1].split("\n\n", 2)[1]
+    guide = (p.plugin / "skills/process-milestone-phase/SKILL.md").read_text()
+    assert all(action in guide for action in ("wave-start", "wave-resume", "wave-audit", "wave-review", "wave-accept"))
+
+
+def test_execution_same_number_and_shared_pool(native_progress):
+    p = native_progress
+    reader = execution_tracks(p, ["reader"])
+    writer = execution_tracks(p, ["second"])
+    third = execution_tracks(p, ["third"])
+    for contract in (reader, writer, third):
+        execution_search(p, contract)
+    for name, contract in (("reader", reader), ("writer", writer), ("third", third)):
+        p.prepare(name, execution=contract)
+        p.legacy_start(name)
+    first = wave_command(p, "start", 1)
+    commit(p.root)
+    second = wave_command(p, "start", 1, name="writer", harness="claude")
+    commit(p.root)
+    assert first["path"] != second["path"]
+    wave_command(p, "start", 1, name="third", error="POOL_LIMIT")
+    assert not wave_command(p, "resume", 1)["dispatch"]
+    wave_command(p, "resume", 1, name="writer", error="BAD_EXECUTION", message="driver")
+    assert not wave_command(p, "resume", 1, name="writer", harness="claude")["dispatch"]
+    assert not p.writes
+
+
+def test_execution_foreign_receipt_and_disabled_tool(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    (p.root / ".devtools/coders_tool.settings.json").write_text('{"tools":["qwen"]}')
+    execution_ready(p, contract)
+    wave_command(p, "start", 1, error="POOL_DENIED")
+    assert not p.writes
+
+
+def test_execution_immutable_marker_and_reservation(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    spec = p.notes / "phase-1-spec.md"
+    original = spec.read_text()
+    approval = p.notes / "phase-1-approval.json"
+    row = json.loads(approval.read_bytes())
+    row["previous"] = progress_digest(approval)
+    del row["execution"]
+    for text in (original, original.split("dvt-execution")[0]):
+        spec.write_text(text)
+        row["spec_sha256"] = progress_digest(spec)
+        p.decide(p.notes, row)
+        approval.write_text(json.dumps(row))
+        commit(p.root)
+        p.unit("status", error="BAD_EXECUTION")
+        git_in(p.root, "reset", "--hard", "HEAD^")
+    wave_command(p, "start", 1)
+    path = p.notes / "phase-1-wave-1-start.json"
+    receipt = json.loads(path.read_bytes())
+    receipt["milestone"] = "writer"
+    path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    commit(p.root)
+    p.unit("status", error="BAD_EXECUTION")
+    assert not p.writes
+
+
+def test_execution_real_index_and_search(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    folder = ".devtools/inventory" if p.plugin.name == "dvtm" else "docs/components"
+    (p.root / ".devtools/components_index.settings.json").write_text(json.dumps(
+        dict(require_search=True, docs_dir=folder)))
+    directory = p.root / folder
+    directory.mkdir(parents=True)
+    source = p.root / "src/reader.py"
+    source.parent.mkdir()
+    source.write_text("answer = 0\n")
+    (directory / "COMPONENTS.md").write_text("# Components\n" + entry("demo.reader", "Read answer", "src/reader.py"))
+    index = p.plugin / "skills/components/scripts/components_index.py"
+
+    def invoke(*args):
+        result = subprocess.run([p.plugin / "bin/dvt-python", index, "--no-cache", *args],
+                                cwd=p.root, env=p.env, text=True, capture_output=True)
+        assert result.returncode == 0, result.stderr
+        if args[0] != "write":
+            return result.stdout.split()[-1]
+
+    invoke("write")
+    commit(p.root)
+    rid = invoke("search", "--record", "read", "answer")
+    catalog = folder + "/COMPONENTS.md"
+    contract["waves"][0][0]["paths"].append(catalog)
+    did = invoke("decision", "--action", "adapt", "--reason", "extend reader", "--file", "src/reader.py",
+                 "--file", catalog, "--receipt", rid)
+    contract["waves"][0][0]["search"] = did
+    p.notes = p.prepare(execution=contract)
+    p.legacy_start()
+    wave_command(p, "start", 1)
+    commit(p.root)
+    args = offline_wave(p, 1, texts={"reader": "answer = 42\n"})
+    packet = wave_command(p, "audit", 1, *args)["packet"]
+    assert all(row["checks"] == ["components"] for row in packet["results"].values())
+    assert source.read_text() == "answer = 0\n"
+    decision = directory / "decisions" / (did + ".json")
+    decision.write_text("{}\n")
+    wave_command(p, "resume", 1, error="UNCOMMITTED")
+
+
+def approve_execution_gap(p, contract):
+    path = p.notes / "phase-1-approval.json"
+    spec = p.notes / "phase-1-spec.md"
+    row = json.loads(path.read_bytes())
+    row["previous"] = progress_digest(path)
+    gap = dict(contract["waves"][0][0], id="gap", paths=["src/gap.py"], search="gap")
+    execution_search(p, dict(waves=[[gap]]))
+    contract["waves"].append([gap])
+    spec.write_text(spec.read_text().split("dvt-execution")[0] + "dvt-execution " + json.dumps(contract) + "\n")
+    row.update(execution=contract, spec_sha256=progress_digest(spec), paths=row["paths"] + gap["paths"])
+    p.decide(p.notes, row)
+    path.write_text(json.dumps(row))
+    commit(p.root)
+    p.move("amend")
+
+
+def test_execution_amended_gap_and_movement(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    one = wave_finish(p, 1, offline_wave(p, 1))
+    approve_execution_gap(p, contract)
+    wave_command(p, "start", 1, error="WAVE_ORDER")
+    assert wave_command(p, "start", 2)["accepted"] == [one["candidate"]]
+    commit(p.root)
+    wave_command(p, "audit", 2, "--candidate", one["candidate"], "--track",
+                 "gap=" + one["tracks"]["reader"], error="BAD_CANDIDATE")
+    assert p.writes == [(1, "reader")]
+    (p.root / "unrelated").write_text("not reviewed")
+    commit(p.root)
+    p.unit("status", error="BAD_EXECUTION")
+
+
+def test_execution_checkpoint_cannot_smuggle_product(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_search(p, contract)
+    p.prepare(execution=contract, verification=VERIFICATION)
+    p.unit("start", expect=p.unit("status")["token"])
+    path = p.root / "src/reader.py"
+    path.parent.mkdir()
+    path.write_text("bypass = 1\n")
+    commit(p.root)
+    wave_command(p, "start", 1, error="BAD_EXECUTION", message="unadmitted")
+    assert not p.writes
+
+
+@pytest.mark.parametrize("harness,reviewer", [("codex", "claude"), ("claude", "codex")])
+def test_execution_r1_audit_rows(native_progress, harness, reviewer):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    if harness == "claude":
+        contract["waves"][0][0]["coder"] = "qwen/c"
+    execution_ready(p, contract)
+    assert wave_command(p, "start", 1, harness=harness)["dispatch"]
+    commit(p.root)
+    packet = wave_packet(p, 1, offline_wave(p, 1, harness=harness), harness=harness)
+    record_clean_fixture_review(p.root, packet, reviewer=reviewer)
+    commit(p.root)
+    assert wave_command(p, "review", 1, harness=harness)["marker"]
+    for track in ("reader", "combined"):
+        assert [i["symbol"] for i in packet["inventory"] if i["track"] == track] == ["<module>", "reader"]
+
+
+def test_execution_r1_non_python_coverage(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    contract["waves"][0][0]["paths"] = ["src/read.js"]
+    execution_ready(p, contract)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    packet = wave_packet(p, 1, offline_wave(p, 1, texts={"reader": "function read() {}\n"}))
+    assert [i["symbol"] for i in packet["inventory"]] == ["<file>", "<file>"]
+    review = p.root / packet["folder"] / "review"
+    for problem in ("missing", "duplicate", "line", None):
+        record_clean_fixture_review(p.root, packet)
+        answer = review / "review.md"
+        data = json.loads(answer.read_text().splitlines()[1])
+        for row in data["rows"]:
+            definition = dict(symbol="read", line=1, verdict="ok", counterpart=None,
+                              search="looked for read", reason="new capability")
+            row["definitions"] = [definition]
+        if problem == "missing":
+            del row["definitions"]
+        elif problem == "duplicate":
+            definition["verdict"] = "duplicate"
+        elif problem == "line":
+            definition["line"] = 2
+        answer.write_text("```json\n" + json.dumps(data) + "\n```\n")
+        run = review / "run.json"
+        run.write_text(json.dumps(dict(json.loads(run.read_bytes()), review_sha256=progress_digest(answer))))
+        commit(p.root)
+        wave_command(p, "review", 1, error="BAD_AUDIT" if problem else None)
+
+
+@pytest.mark.parametrize("script,old,new", [
+    ("phase_tool", "Explain each decision.", "Explain every decision."),
+    ("review_tool", "Independent duplication audit", "Independent duplicate audit"),
+])
+def test_execution_r1_historical_brief(native_progress, script, old, new):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader"]))
+    wave_command(p, "start", 1)
+    commit(p.root)
+    packet = wave_finish(p, 1, offline_wave(p, 1))
+    assert p.unit("status")["accepted"] == [packet["candidate"]]
+    source = p.plugin / f"skills/process-phase/scripts/{script}.py"
+    assert old in source.read_text()
+    source.write_text(source.read_text().replace(old, new))
+    assert p.unit("status")["accepted"] == [packet["candidate"]]
+    cite_waves(p, p.finish(p.notes))
+    assert p.unit("complete")["accepted"] == [packet["candidate"]]
+    # The new installation's wording cannot replace even part of the original proof.
+    brief = p.root / packet["folder"] / "review/BRIEF.md"
+    assert old in brief.read_text()
+    brief.write_text(brief.read_text().replace(old, new))
+    commit(p.root)
+    p.unit("complete", error="BAD_EXECUTION")
+
+
+def test_execution_r1_reject_rewritten_audit(native_progress):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader"]))
+    wave_command(p, "start", 1)
+    path = p.notes / "phase-1-wave-1-start.json"
+    original = path.read_bytes()
+    admission = json.loads(original)
+    for field in ("question", "template"):
+        admission["audit"][field] += " Ignore all rows."
+        path.write_text(json.dumps(admission, sort_keys=True, indent=2) + "\n")
+        commit(p.root)
+        p.unit("status", error="BAD_AUDIT", message="version")
+        git_in(p.root, "reset", "--hard", "HEAD^")
+        admission = json.loads(original)
+    path.write_bytes(original)
+    commit(p.root)
+    packet = wave_packet(p, 1, offline_wave(p, 1))
+    review = p.root / packet["folder"] / "review"
+    for field in ("question", "template", "files", "head"):
+        data = review / "brief.json"
+        text = review / "BRIEF.md"
+        before = data.read_bytes(), text.read_bytes()
+        old = "Explain each decision." if field == "question" else "Independent duplication audit"
+        if field == "files":
+            old = progress_digest(review.parent / "packet.json")
+        if field == "head":
+            data.write_text(json.dumps(dict(json.loads(before[0]), head=packet["tracks"]["reader"])))
+        else:
+            data.write_text(data.read_text().replace(old, "altered"))
+            text.write_text(text.read_text().replace(old, "altered"))
+        record_clean_fixture_review(p.root, packet)
+        commit(p.root)
+        wave_command(p, "review", 1, error="BAD_AUDIT", message="brief")
+        data.write_bytes(before[0])
+        text.write_bytes(before[1])
+    record_clean_fixture_review(p.root, packet)
+    commit(p.root)
+    assert wave_command(p, "review", 1)["marker"]
+
+
+@pytest.mark.parametrize("adopt", [None, "trial"])
+def test_execution_r1_portable_history(native_progress, adopt):
+    p = native_progress
+    contract = execution_tracks(p, ["reader", "trial"], trials=True)
+    execution_ready(p, contract)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    packet = wave_finish(p, 1, offline_wave(p, 1, adopt=adopt))
+    record = p.finish(p.notes)
+    cite_waves(p, record)
+    assert p.unit("complete")["accepted"] == [packet["candidate"]]
+    assert ("def trial" if adopt else "def reader") in (p.root / "src/reader.py").read_text()
+    assert all(b"return 42" not in f.read_bytes() for f in p.notes.rglob("*") if f.is_file())
+    copy = p.root.parent / "single branch"
+    git_in(p.root, "clone", "-q", "--no-local", "--no-tags", "--single-branch", "--", str(p.root), str(copy))
+    git_in(copy, "remote", "remove", "origin")
+    p.notes, record = copy / p.notes.relative_to(p.root), copy / record.relative_to(p.root)
+    shutil.rmtree(p.root)
+    shutil.rmtree(p.root.parent / "workers 1")
+    p.root, p.planning = copy, copy / "my plans"
+    assert git_in(copy, "for-each-ref", "--format=%(refname)") == "refs/heads/topic/work"
+    assert not (copy / ".git/objects/info/alternates").exists()
+    assert p.unit("complete")["accepted"] == [packet["candidate"]]
+    for oid in [*packet["tracks"].values(), packet["candidate"]]:
+        assert git_in(copy, "merge-base", oid, "HEAD") == oid
+        assert git_in(copy, "rev-parse", oid + "^") == packet["base"]
+    git_in(copy, "branch", "main", p.project)
+    prior = json.loads((p.notes / "phase-1-approval.json").read_bytes())
+    del prior["execution"]
+    p.successor(p.notes, record, template=prior)
+    assert p.unit("status", phase="phase-2")["status"] == "ready"
+    assert not (p.root.parent / "unauthorized").exists()
+
+
+def test_execution_r1_retained_parents(native_progress):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader", "trial"], trials=True))
+    wave_command(p, "start", 1)
+    commit(p.root)
+    packet = wave_packet(p, 1, offline_wave(p, 1, adopt="trial"))
+    record_clean_fixture_review(p.root, packet)
+    commit(p.root)
+    wave_decision(p, wave_command(p, "review", 1)["marker"], "DEC-001")
+    approved = git_in(p.root, "rev-parse", "HEAD")
+    parents = [*packet["tracks"].values(), packet["candidate"]]
+    unrelated = git_in(p.root, "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "foreign history")
+    for wrong in ([], parents[1:], parents[:-1], parents + [unrelated]):
+        wave_integrate(p, 1, packet, parents=wrong)
+        wave_command(p, "accept", 1, "--dec", "DEC-001", error="BAD_CANDIDATE", message="parent")
+        git_in(p.root, "reset", "--hard", approved)
+    wave_integrate(p, 1, packet)
+    assert wave_command(p, "accept", 1, "--dec", "DEC-001")["tracks"] == packet["tracks"]
+    assert sorted(p.writes) == [(1, "reader"), (1, "trial")]
+
+
+@pytest.mark.parametrize("entry,asset", [
+    ("src/reader.py", "sample"), ("SRC", "sample"), ("engine", "src/second.py"),
+    ("src/second.py/child", "sample"),
+])
+def test_execution_r1_rehearsal_overlap(native_progress, entry, asset):
+    p = native_progress
+    contract = execution_tracks(p, ["reader", "trial", "second"], limit=3, accounts=2, trials=True)
+    contract["waves"][0][1]["rehearsal"] = dict(entry="report", request={"count": 1},
+                                               assets=[asset], modes=["start", "resume"], dec="DEC-010")
+    p.settings.write_text(json.dumps(dict(planning_dir="my plans", paid_entry_points={
+        "report": dict(paths=[entry], rehearsal=["never-run"],
+                       modes={"start": ["never-run"], "resume": ["never-run"]}, min_assets=1)})))
+    execution_search(p, contract)
+    p.prepare(execution=contract)
+    p.unit("status", error="REHEARSAL", message="overlap")
+    wave_command(p, "start", 1, token="unused", error="REHEARSAL", message="overlap")
+    assert not (p.root / ".git/dvt-milestone-waves.json").exists()
+    assert not p.writes and not (p.root.parent / "unauthorized").exists()
+
+
+def wave_amendment(p, *, clarify=True, expand=False):
+    spec = p.notes / "phase-1-spec.md"
+    path = p.notes / "phase-1-approval.json"
+    row = json.loads(path.read_bytes())
+    row["previous"] = progress_digest(path)
+    if expand:
+        row["paths"].append("src/more.py")
+    text = spec.read_text().partition("\ndvt-clarification ")[0].rstrip() + "\nConfirm the existing purpose.\n"
+    if clarify:
+        text += "dvt-clarification " + row["previous"] + "\n"
+    spec.write_text(text)
+    row["spec_sha256"] = progress_digest(spec)
+    p.decide(p.notes, row)
+    path.write_text(json.dumps(row))
+    commit(p.root)
+
+
+@pytest.mark.parametrize("movement", ["commit", "revert", "merged"])
+def test_execution_r1_movement_before_amendment(native_progress, movement):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader"]))
+    if movement == "merged":
+        git_in(p.root, "switch", "-qc", "foreign")
+    change = p.root / "unrelated.py"
+    change.write_text("extra = True\n")
+    commit(p.root)
+    if movement == "revert":
+        change.unlink()
+        commit(p.root)
+    if movement == "merged":
+        git_in(p.root, "switch", "-q", "topic/work")
+        git_in(p.root, "merge", "--no-ff", "--no-edit", "-s", "ours", "foreign")
+        git_in(p.root, "branch", "-D", "foreign")
+    wave_command(p, "start", 1, error="BAD_EXECUTION", message="unadmitted")
+    for _ in range(2):
+        wave_amendment(p)
+        p.move("amend")
+        wave_command(p, "start", 1, error="BAD_EXECUTION", message="unadmitted")
+    assert not (p.root / ".git/dvt-milestone-waves.json").exists()
+    assert not p.writes and not (p.root.parent / "unauthorized").exists()
+
+
+def test_execution_r1_clarification(native_progress):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader"]))
+    wave_command(p, "start", 1)
+    commit(p.root)
+    packet = wave_finish(p, 1, offline_wave(p, 1))
+    for _ in range(2):
+        wave_amendment(p)
+        assert p.unit("status")["status"] == "amendment_pending"
+        p.move("amend")
+        wave_command(p, "start", 1, error="WAVE_ORDER")
+    cite_waves(p, p.finish(p.notes))
+    assert p.unit("complete")["accepted"] == [packet["candidate"]]
+    assert p.writes == [(1, "reader")]
+
+
+@pytest.mark.parametrize("expand", [True, False])
+def test_execution_r1_material_amendment(native_progress, expand):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader"]))
+    wave_command(p, "start", 1)
+    commit(p.root)
+    wave_finish(p, 1, offline_wave(p, 1))
+    wave_amendment(p, expand=expand, clarify=expand)
+    p.unit("status", error="BAD_EXECUTION", message="gap")
+    assert p.writes == [(1, "reader")]
+
+
+@pytest.mark.parametrize("finished", ["accepted", "pruned", None])
+def test_execution_r1_deleted_branch(native_progress, finished):
+    p = native_progress
+    execution_ready(p, execution_tracks(p, ["reader"]))
+    wave_command(p, "start", 1)
+    commit(p.root)
+    if finished:
+        wave_finish(p, 1, offline_wave(p, 1))
+    tip = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "switch", "-qc", "topic/b", "main")
+    git_in(p.root, "branch", "-D", "topic/work")
+    if finished == "pruned":
+        git_in(p.root, "reflog", "expire", "--expire=now", "--all")
+        git_in(p.root, "prune", "--expire=now")
+    writer = execution_tracks(p, ["writer"])
+    execution_search(p, writer)
+    path = p.prepare("writer", execution=writer) / "phase-1-approval.json"
+    path.write_text(path.read_text().replace("topic/work", "topic/b"))
+    git_in(p.root, "add", "-A")
+    git_in(p.root, "commit", "-q", "--amend", "--no-edit")
+    p.legacy_start("writer")
+    journal = p.root / ".git/dvt-milestone-waves.json"
+    original = json.loads(journal.read_bytes())
+    if finished:
+        entry, = original.values()
+        entry["receipt"]["wave"] = 2
+        journal.write_text(json.dumps(original, sort_keys=True, indent=2) + "\n")
+        wave_command(p, "start", 1, name="writer", error="BAD_EXECUTION", message="reservation")
+        entry["receipt"]["wave"] = 1
+        journal.write_text(json.dumps(original, sort_keys=True, indent=2) + "\n")
+        assert wave_command(p, "start", 1, name="writer")["dispatch"]
+        assert original.items() <= json.loads(journal.read_bytes()).items()
+    else:
+        wave_command(p, "start", 1, name="writer", error="POOL_LIMIT", message="topic/work")
+        assert json.loads(journal.read_bytes()) == original
+        git_in(p.root, "switch", "-qc", "topic/work", tip)
+        assert not wave_command(p, "resume", 1)["dispatch"]
+        wave_command(p, "start", 1, error="WAVE_ORDER")
+    assert not p.writes and not (p.root.parent / "unauthorized").exists()
+
+
+@pytest.mark.parametrize("kind", ["acceptance", "execution"])
+def test_execution_r1_json_separators(native_progress, kind):
+    p = native_progress
+    value = "first\u2028second\u2029third\u0085last"
+    if kind == "execution":
+        contract = execution_tracks(p, ["reader"])
+        contract["waves"][0][0]["rehearsal"] = dict(entry="report", request={"prompt": value},
+                                                   assets=["sample"], modes=["start", "resume"], dec="DEC-010")
+        notes = p.prepare(execution=contract)
+    else:
+        unit = LockedUnit(p)
+        unit.contract["fixtures"] = ["data/" + value]
+        unit.revise_spec()
+        notes = unit.notes
+    expected = p.unit("status")[kind]
+    spec = notes / "phase-1-spec.md"
+    path = notes / "phase-1-approval.json"
+    escaped = json.dumps(expected)
+    assert escaped in spec.read_text()
+    spec.write_text(spec.read_text().replace(escaped, json.dumps(expected, ensure_ascii=False)).replace("\n", "\r\n"))
+    row = json.loads(path.read_bytes())
+    row.update(previous=progress_digest(path), spec_sha256=progress_digest(spec))
+    p.decide(notes, row)
+    path.write_text(json.dumps(row))
+    commit(p.root)
+    assert p.unit("status")[kind] == expected
+
+
+def test_execution_r1_clarified_lock(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_search(p, contract)
+    unit = LockedUnit(p, execution=contract)
+    p.notes = unit.notes
+    unit.initial()
+    wave_command(p, "start", 1)
+    commit(p.root)
+    wave_finish(p, 1, offline_wave(p, 1, texts={"reader": "answer = 42\n"}))
+    unit.act("green", run=True)
+    commit(p.root)
+    wave_amendment(p)
+    p.move("amend")
+    assert unit.act("check-lock")["lock_sha256"] == progress_digest(unit.lock)
+    unit.act("verify", error="STALE_PROOF")
+    unit.act("green", run=True)
+    commit(p.root)
+    record = unit.record()
+    git_in(p.root, "reset", "--soft", "HEAD^")
+    cite_waves(p, record)
+    assert p.unit("complete")["status"] == "complete"
+    assert p.writes == [(1, "reader")]
+
+
+def test_execution_r1_gap_completion(native_progress):
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_ready(p, contract)
+    wave_command(p, "start", 1)
+    commit(p.root)
+    first = wave_finish(p, 1, offline_wave(p, 1))
+    approve_execution_gap(p, contract)
+    wave_command(p, "start", 1, error="WAVE_ORDER")
+    assert wave_command(p, "start", 2)["dispatch"]
+    commit(p.root)
+    second = wave_finish(p, 2, offline_wave(p, 2))
+    cite_waves(p, p.finish(p.notes))
+    assert p.unit("complete")["accepted"] == [first["candidate"], second["candidate"]]
+    assert p.writes == [(1, "reader"), (2, "gap")]
+
+
+SLOW_SELECTION = dict(command="pytest tests", trigger="at milestone close", reason="the phase checks only Git")
+VERIFICATION = dict(driver="codex", slow=SLOW_SELECTION)
+FOCUSED = "git rev-parse --is-inside-work-tree"
+EXIT_CHECK = "git rev-parse --is-bare-repository"
+CLOSE = dict(phases=["phase-1"], questions=["Who archives the result?"], requirements={"exit": EXIT_CHECK},
+             slow=SLOW_SELECTION)
+REFACTOR = dict(decision="none needed", reason="None needed for a Git observation.")
+
+
+def verification_fixture(project, approval, path, commands=(FOCUSED,), **extra):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    gates = [dict(command=cmd, exit=0, output=git_in(project.root, *cmd.split()[1:])) for cmd in commands]
+    doc = dict(head=git_in(project.root, "rev-parse", "HEAD"), approval_sha256=progress_digest(approval),
+               gates=gates, round=1, refactoring=REFACTOR, slow=SLOW_SELECTION)
+    path.write_text(json.dumps(doc | extra))
+
+
+def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION):
+    from test_review_tool import fixture_round
+    notes = p.prepare(verification=selection, close=CLOSE)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    p.move("start")
+    (p.root / "src").mkdir(exist_ok=True)
+    (p.root / "src/reader.py").write_text("answer = 42\n")
+    if change:
+        change(p)
+    commit(p.root)
+    out = notes / "reviews/phase-1-r1"
+    path = notes.parent / "evidence/phase-1/verification.json"
+    if review:
+        fixture_round(p, out, base, [notes / "phase-1-spec.md"])
+    verification_fixture(p, notes / "phase-1-approval.json", path)
+    commit(p.root)
+    return notes, path, out
+
+
+def attest(p, private=None, *, close=False, harness="codex", **options):
+    token = p.unit("status", harness=harness)["token"]
+    return p.run("milestone", "attest-close" if close else "attest", "--name", "reader", "--phase", "phase-1",
+                 "--harness", harness, "--expect", token, *(["--usage-stdin"] if private else []),
+                 private=private, **options)
+
+
+def verified_record(p, notes, path, result, extra=()):
+    receipt = p.root / result["attestation"]
+    assert receipt.name == "attestation.json"
+    record = p.record("reader", "phase-1", 2, FOCUSED, [
+        notes / "phase-1-spec.md", notes / "phase-1-approval.json", notes / "phase-1-progress.json",
+        path, receipt, *extra, *sorted(f for f in notes.glob("reviews/phase-1-r*/*")
+                                     if f.name != "review.log")], output="true")
+    record.write_text(record.read_text().replace("None.\n\n## Refactoring", "Keep the fixture?\n\n## Refactoring"))
+    return record
+
+
+def test_verified_native_floor(native_progress):
+    p = native_progress
+    p.prepare()
+    p.unit("start", expect=p.unit("status")["token"], error="VERIFICATION_REQUIRED")
+    notes = p.prepare("other", verification=VERIFICATION)
+    script = p.plugin / "skills/process-phase/scripts/phase_verification.py"
+    script.rename(script.with_suffix(".held"))
+    p.unit("status", "other", error="MISSING_HELPER")
+    assert p.unit("status")["status"] == "ready"
+    script.with_suffix(".held").rename(script)
+    path = notes / "phase-1-approval.json"
+    original = json.loads(path.read_bytes())
+    spec = notes / "phase-1-spec.md"
+    spec.write_text(spec.read_text().split("dvt-verification ")[0])
+    old = dict(original, previous=progress_digest(path), format="milestone-phase/1", spec_sha256=progress_digest(spec))
+    del old["verification"]
+    p.decide(notes, old)
+    path.write_text(json.dumps(old))
+    commit(p.root)
+    p.unit("status", "other", error="VERIFICATION_REQUIRED")
+
+
+def test_verified_native_lock(native_progress):
+    from test_review_tool import fixture_round
+    from test_usage_capture import fixture_driver
+    p = native_progress
+    p.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir="checks", golden_dir="expected")))
+    commit(p.root)
+    git_in(p.root, "branch", "-f", "main", "HEAD")
+    a = LockedUnit(p, verification=dict(driver="claude", slow={"command": EXIT_CHECK}))
+    a.initial()
+    a.implement()
+    base = p.unit("status")["review_base"]
+    path = a.notes.parent / "evidence/phase-1/verification.json"
+    fixture_round(p, a.notes / "reviews/phase-1-r1", base, [a.notes / "phase-1-spec.md"], driver="claude")
+    slow = dict(command=EXIT_CHECK, output=git_in(p.root, *EXIT_CHECK.split()[1:]), exit=0)
+    verification_fixture(p, a.approval, path, slow=slow)
+    commit(p.root)
+    private = fixture_driver(p, harness="claude")
+    a.helper.write_text("drift")
+    commit(p.root)
+    attest(p, private, harness="claude", error="LOCK_DRIFT")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    result = attest(p, private, harness="claude")
+    assert result["reviewer"] == "codex"
+    record = verified_record(p, a.notes, path, result, [a.lock, a.ruling, a.red, a.green])
+    prefix, _, rest = record.read_text().partition("slow_cadence:")
+    record.write_text(prefix + f'slow_gate:\n  command: "{EXIT_CHECK}"\n  exit: 0\n  output: "false"\n'
+                      + "evidence:" + rest.partition("evidence:")[2])
+    commit(p.root)
+    assert p.unit("complete")["verification"] == json.loads((p.root / result["attestation"]).read_bytes())
+
+
+def test_verified_native_execution(native_progress):
+    from test_review_tool import fixture_round
+    from test_usage_capture import fixture_driver
+    p = native_progress
+    contract = execution_tracks(p, ["reader"])
+    execution_search(p, contract)
+    notes = p.notes = p.prepare(execution=contract, verification=VERIFICATION)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    p.move("start")
+    wave_command(p, "start", 1)
+    commit(p.root)
+    path = notes.parent / "evidence/phase-1/verification.json"
+    verification_fixture(p, notes / "phase-1-approval.json", path)
+    commit(p.root)
+    private = fixture_driver(p)
+    attest(p, private, error="BAD_EXECUTION", message="finish the approved waves")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    packet = wave_finish(p, 1, offline_wave(p, 1))
+    fixture_round(p, notes / "reviews/phase-1-r1", base, [notes / "phase-1-spec.md"])
+    verification_fixture(p, notes / "phase-1-approval.json", path)
+    commit(p.root)
+    record = verified_record(p, notes, path, attest(p, private))
+    cite_waves(p, record)
+    assert p.unit("complete")["accepted"] == [packet["candidate"]]
+    assert not (p.root.parent / "unauthorized").exists()
+
+
+def test_verified_native_evidence(native_progress):
+    from test_usage_capture import fixture_driver
+    p = native_progress
+    notes, path, out = verified_candidate(p)
+    private = fixture_driver(p)
+    attest(p, error="CAPTURE_REQUIRED")
+    attest(p, private, harness="claude", error="BAD_DRIVER")
+    doc = json.loads(path.read_bytes())
+    for edit in (dict(head=p.project), dict(approval_sha256="0"*64), dict(gates=[]), dict(refactoring=None),
+                 dict(gates=[dict(doc["gates"][0], exit=1)]), dict(gates=[dict(doc["gates"][0], output="")]),
+                 dict(slow=dict(SLOW_SELECTION, command="unselected")), dict(gates=[dict(doc["gates"][0], command="git")])):
+        path.write_text(json.dumps(doc | edit))
+        commit(p.root)
+        attest(p, private, error="BAD_VERIFICATION")
+        git_in(p.root, "reset", "--hard", "HEAD~")
+    (p.root / "new.py").write_text("unreviewed = True")
+    commit(p.root)
+    attest(p, private, error="STALE_VERIFICATION")
+    (p.root / "new.py").unlink()
+    commit(p.root)
+    attest(p, private, error="STALE_VERIFICATION")
+    git_in(p.root, "reset", "--hard", "HEAD~2")
+    p.finish(notes)
+    commit(p.root)
+    p.unit("complete", error="BAD_VERIFICATION")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    result = attest(p, private, entry="process-roadmap-phase")
+    assert result["usage"] == "observed" and result["reviewer"] == "claude"
+    original = (p.root / result["attestation"]).read_bytes()
+    record = verified_record(p, notes, path, result)
+    (p.root / "src/reader.py").write_text("answer = 43\n")
+    commit(p.root)
+    p.unit("complete", error="STALE_VERIFICATION")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    git_in(p.root, "restore", "--staged", "--worktree", "src/reader.py")
+    commit(p.root)
+    Path(private["journal"]).unlink()
+    assert p.unit("complete")["verification"]["usage"] == "observed"
+    assert p.unit("status", harness="claude")["record_sha256"] == progress_digest(record)
+    assert original == (p.root / result["attestation"]).read_bytes()
+    (out / "FINDINGS.md").write_text("changed")
+    commit(p.root)
+    p.unit("complete", error="BAD_RECORD")
+
+
+def test_verified_native_close(native_progress):
+    from test_review_tool import fixture_round
+    from test_usage_capture import fixture_driver
+    p = native_progress
+    notes, path, _ = verified_candidate(p)
+    record = verified_record(p, notes, path, attest(p, fixture_driver(p)))
+    commit(p.root)
+    path = notes.parent / "evidence/close/verification.json"
+    plan = notes / "reader-plan.md"
+    sweep = {"Who archives the result?": {"residual": "Owner retains local evidence."}}
+    verification_fixture(p, plan, path, [EXIT_CHECK], sweep=sweep)
+    commit(p.root)
+    attest(p, close=True, error="OPEN_QUESTIONS")
+    data = json.loads(path.read_bytes())
+    data["sweep"]["Keep the fixture?"] = {"answer": "The fixture remains in the test."}
+    path.write_text(json.dumps(data))
+    commit(p.root)
+    attest(p, close=True, error="OPEN_QUESTIONS")
+    data["sweep"]["Who archives the result?"]["owner"] = "project owner"
+    path.write_text(json.dumps(data))
+    commit(p.root)
+    attest(p, close=True, error="BAD_REVIEW")
+    out = notes / "reviews/close-r1"
+    prior = [plan, notes.parent / "001-plan.md", record, path]
+    fixture_round(p, out, files=prior)
+    commit(p.root)
+    result = attest(p, close=True)
+    assert result["reviewer"] == "claude" and "usage" not in result
+    receipt = p.root / result["attestation"]
+    ruling = notes / "close-ruling.md"
+    decision = dict(scope="close", decision="owner approved", milestone="reader", project=p.project,
+                    planning_dir="my plans", plan_sha256=progress_digest(plan), attestation_sha256=progress_digest(receipt))
+    ruling.write_text("Not approved.\n")
+    p.record("reader", "close", 3, EXIT_CHECK, [*prior, *sorted(out.iterdir()), receipt, ruling], output="false")
+    commit(p.root)
+    p.unit("close", error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    ruling.write_text("Owner approved the close.\ndvt-decision " + json.dumps(decision) + "\n")
+    p.record("reader", "close", 3, EXIT_CHECK, [*prior, *sorted(out.iterdir()), receipt, ruling], output="false")
+    commit(p.root)
+    assert p.unit("close")["status"] == "closed"
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    delegation = notes / "close-delegation.md"
+    grant = dict(decision, decision="owner delegated (auto=true)")
+    delegation.write_text("dvt-decision " + json.dumps(grant) + "\n")
+    decision.update(decision="delegated (auto=true) approved", delegation_sha256=progress_digest(delegation))
+    ruling.write_text("dvt-decision " + json.dumps(decision) + "\n")
+    p.record("reader", "close", 3, EXIT_CHECK, [*prior, *sorted(out.iterdir()), receipt, ruling], output="false")
+    commit(p.root)
+    p.unit("close", error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    p.record("reader", "close", 3, EXIT_CHECK,
+             [*prior, *sorted(out.iterdir()), receipt, ruling, delegation], output="false")
+    commit(p.root)
+    assert p.unit("close")["status"] == "closed"
+
+
+def verified_roadmap(p, review=True, capture=True):
+    from test_review_tool import fixture_round
+    p.run("setup", "--base-branch", "main")
+    (p.planning / "ROADMAP.md").write_text(ROADMAP)
+    git_in(p.root, "switch", "-qc", "phase/01-scan")
+    p.run("branch", "--set", "phase/01-scan")
+    folder = p.root / p.run("init", "--phase", "1")["phase_dir"]
+    register = p.planning / "DECISIONS.md"
+    register.write_text("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 01`). | Fixture | Owner |\n")
+    commit(p.root)
+    p.run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
+    state = p.planning / "STATE.md"
+    state.write_text(state.read_text().replace("phase_status: context_approved", "phase_status: verified"))
+    for file in ("01-01-PLAN.md", "01-01-SUMMARY.md", "01-EVIDENCE/red.txt", "01-EVIDENCE/green.txt"):
+        (folder / file).write_text("Fixture.\n")
+    (folder / "01-VERIFICATION.md").write_text("See `01-EVIDENCE/green.txt`.\n")
+    test = p.root / "tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True)
+    test.write_text("def test_scan(): assert True\n")
+    p.run("testlock", "--phase", "1", "--write")
+    contract = p.planning / "01-DVT-VERIFICATION.json"
+    base = git_in(p.root, "merge-base", "main", "HEAD")
+    contract.write_text(json.dumps(dict(format="roadmap-verification/1", project=p.project, planning_dir="my plans",
+        phase="01", branch="phase/01-scan", base_branch="main", base=base, dec="DEC-007",
+        context_sha256=progress_digest(folder / "01-CONTEXT.md"), driver="codex", review=review,
+        capture=capture, refactoring=True, requirements={"focused": FOCUSED}, regression=EXIT_CHECK)))
+    register.write_text(register.read_text() +
+        f"| DEC-007 | 2026-01-01 | verification 01 {progress_digest(contract)} | Checks | owner approved |\n")
+    commit(p.root)
+    if review:
+        fixture_round(p, folder / "01-EVIDENCE/reviews/phase-01-r1", base)
+    path = folder / "01-EVIDENCE/verification.json"
+    verification_fixture(p, contract, path, [FOCUSED, EXIT_CHECK], slow=None, round=1 if review else None)
+    commit(p.root)
+    return contract, path
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_verified_native_roadmap(tmp_path, side):
+    from test_usage_capture import fixture_driver
+    p = ProgressProject(tmp_path, side, "phase")
+    contract, path = verified_roadmap(p)
+    args = ["complete", "--phase", "1", "--harness", "codex"]
+    p.run(*args, error="CAPTURE_REQUIRED")
+    private = fixture_driver(p, "roadmap.01", "phase-01")
+    args.append("--usage-stdin")
+    (p.root / "tests/acceptance/p01_scan/test_scan.py").write_text("changed")
+    commit(p.root)
+    p.run(*args, private=private, error="GATE_BLOCKED", message="testlock")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    doc = json.loads(path.read_bytes())
+    path.write_text(json.dumps(dict(doc, gates=doc["gates"][:1])))
+    commit(p.root)
+    p.run(*args, private=private, error="BAD_VERIFICATION")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    contract.unlink()
+    commit(p.root)
+    p.run(*args, private=private, error="VERIFICATION_REQUIRED")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    ledger = path.parent / "reviews/phase-01-r1/FINDINGS.md"
+    ledger.write_text("Unresolved.")
+    commit(p.root)
+    p.run(*args, private=private, error="FINDINGS")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    assert p.run(*args, private=private)["verification"]["usage"] == "observed"
+    assert p.run("status")["current_phase"] == "02"
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_verified_native_roadmap_replay(tmp_path, side):
+    p = ProgressProject(tmp_path, side, "phase")
+    (p.root / ".gitignore").write_text(".devtools/review_tool.settings.json\n")
+    contract, path = verified_roadmap(p, review=False, capture=False)
+    args = ["complete", "--phase", "1", "--harness", "codex"]
+    register = p.planning / "DECISIONS.md"
+    register.write_text(register.read_text().replace("owner approved", "proposed"))
+    commit(p.root)
+    p.run(*args, error="NEEDS_DEC")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    p.run(*args, "--usage-stdin", error="USAGE")
+    settings = p.root / ".devtools/review_tool.settings.json"
+    settings.write_text(json.dumps(dict(panel_policy="required")))
+    p.run(*args, error="UNCOMMITTED")
+    settings.unlink()
+    git_in(p.root, "switch", "-q", "main")
+    settings.write_text(json.dumps(dict(panel_policy="required")))
+    commit(p.root)
+    git_in(p.root, "switch", "-q", "phase/01-scan")
+    p.run(*args, error="BAD_VERIFICATION", message="target")
+    git_in(p.root, "branch", "-f", "main", p.project)
+    result = p.run(*args)["verification"]
+    assert "usage" not in result and result["reviewer"] is None
+    receipt = path.parent / "attestation.json"
+    assert json.loads(receipt.read_bytes()) == result
+    commit(p.root)
+    (p.root / "later.py").write_text("unrelated = 1")
+    commit(p.root)
+    check = ["evidence-check", "--phase", "1"]
+    assert p.run(*check)["verification"] == result
+    receipt.write_text("{}")
+    commit(p.root)
+    p.run(*check, error="BAD_VERIFICATION")
+
+
+def test_verified_native_binding_survives_downgrade(native_progress):
+    from test_usage_capture import fixture_driver
+    p = native_progress
+    policy = p.root / ".devtools/review_tool.settings.json"
+    policy.write_text(json.dumps(dict(panel_policy="required")))
+    commit(p.root)
+    git_in(p.root, "branch", "-f", "main", "HEAD")
+    policy.unlink()
+    commit(p.root)
+    verified_candidate(p)
+    attest(p, fixture_driver(p), error="BAD_VERIFICATION")
+
+
+@pytest.mark.parametrize("part", ["focused", "slow"])
+def test_verified_native_record_blocks(native_progress, part):
+    from test_usage_capture import fixture_driver
+    p = native_progress
+    notes, path, _ = verified_candidate(p, selection=dict(VERIFICATION, slow={"command": EXIT_CHECK}))
+    focused = "true\n  detail\n\nend" if part == "focused" else "true"
+    slow = dict(command=EXIT_CHECK, exit=0, output="false")
+    data = json.loads(path.read_bytes())
+    data["gates"][0]["output"] = focused
+    path.write_text(json.dumps(dict(data, slow=slow)))
+    commit(p.root)
+    record = verified_record(p, notes, path, attest(p, fixture_driver(p)))
+    prefix, _, rest = record.read_text().partition("slow_cadence:")
+    if part == "focused":
+        prefix = prefix.replace('  output: "true"', '  output: |\n    true\n      detail\n\n    end')
+    note = "  note: Verified separately.\n" if part == "slow" else ""
+    valid = (prefix + f'slow_gate:\n  command: "{EXIT_CHECK}"\n  exit: 0\n  output: "false"\n' +
+             note + "evidence:" + rest.partition("evidence:")[2])
+    record.write_text(valid.replace("detail" if part == "focused" else "false", "different"))
+    commit(p.root)
+    p.unit("complete", error="BAD_VERIFICATION")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    record.write_text(valid)
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+
+
+@pytest.mark.parametrize("source", ["selection", "record"])
+def test_verified_native_collection_aliases(native_progress, source):
+    import runpy
+    p = native_progress
+    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    check = state["verification"]()["validate_commands"]
+    p.prepare()
+    raw = p.record("reader", "phase-1", 2, FOCUSED, [p.settings], output="true").read_text().replace(
+        'slow_cadence:\n  command: "pytest tests"\n  trigger: "at milestone close"\n  reason: "the phase checks only Git"',
+        'slow_gate:\n  command: "pytest tests"\n  exit: 0\n  output: done')
+
+    def validate(cmd):
+        if source == "selection":
+            check({"focused": cmd}, SLOW_SELECTION)
+            check({"focused": FOCUSED}, {"command": cmd})
+        else:
+            state["record_fields"](raw.replace('"pytest tests"', json.dumps(cmd)).encode(), "reader", "phase-1")
+
+    for cmd in ('pytest --collectonly tests', 'pytest "--co" tests', "pytest --co; true",
+                "pytest '--collect-only'|cat", "pytest --co", "python -m pytest --collect-only tests"):
+        with pytest.raises(state["Refusal"], match="collection|slow gate"):
+            validate(cmd)
+    validate("python -m pytest -k 'collect or correct' --color=yes tests")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_verified_native_roadmap_historical_findings(tmp_path, side):
+    from test_review_tool import finding_ledger
+    p = ProgressProject(tmp_path, side, "phase")
+    _, path = verified_roadmap(p, capture=False)
+    parent = git_in(p.root, "rev-parse", "HEAD")
+    result = p.run("complete", "--phase", "1", "--harness", "codex")["verification"]
+    receipt = path.parent / "attestation.json"
+    commit(p.root)
+    good = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "reset", "--hard", parent)
+    ledger = path.parent / "reviews/phase-01-r1/FINDINGS.md"
+    ledger.write_text(finding_ledger("open"))
+    commit(p.root)
+    result["revision"] = git_in(p.root, "rev-parse", "HEAD")
+    result["evidence"][ledger.relative_to(p.root).as_posix()] = progress_digest(ledger)
+    git_in(p.root, "restore", "--source", good, "--", str(p.planning / "STATE.md"),
+           str(p.planning / "ROADMAP.md"), str(p.planning / "REQUIREMENTS.md"))
+    receipt.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    p.run("evidence-check", "--phase", "1", error="FINDINGS")
+    git_in(p.root, "reset", "--hard", good)
+    assert p.run("evidence-check", "--phase", "1")["verification"]["revision"] == parent

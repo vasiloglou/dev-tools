@@ -1,0 +1,185 @@
+{
+  "base": "300ca411",
+  "base_commit": "300ca41190150dd7e93bbd7903eafbfce7951522",
+  "claims": [
+    "9A No active migration exceptions and no dropped public feature.",
+    "9B Every path has an executable probe or instruction control and every required cell must produce positive or negative evidence.",
+    "9C One-sided changes, identical but broken implementations, missing evidence and single-route failures block shipment."
+  ],
+  "created": "2026-12-13T13:10:07.312296+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/reviews/phase-9-r1/diff.patch",
+      "sha256": "10d036b4d352ca5755d79d1a01d88d282ff5ad4a88e87d3115f6f90208557d33"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "c6e482030a30c72a09343fa6f16bef03ac17ed9b8b8c30e984742b5180ec32cb"
+    },
+    {
+      "path": ".devtools/components/decisions/14c9346b4aff465f979703c167b04bd3.json",
+      "sha256": "48284c203f60f027ff184553c1de166bc2635711fe706c2177a6de06bc033ca7"
+    },
+    {
+      "path": ".devtools/components/decisions/2e9184e85776466dbb883f86cb4f902d.json",
+      "sha256": "a622f204b04a22f806fec942110c5da82ca08dcc8053ac96e1d79de12a852083"
+    },
+    {
+      "path": ".devtools/components/decisions/c22bb76b7a3a4a5a90136aa8533267c6.json",
+      "sha256": "7dc1206772ebfe6107f2270e277760f17c746a5476fb42406417f97a18b81a0d"
+    },
+    {
+      "path": ".devtools/components/decisions/c72d0a0a9b984bc99a111ba8eb41abf7.json",
+      "sha256": "51406af5c327f5e5d5c23e931cb610a33faacfda67cbb0995f3ab666b2964161"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "6ff4b05bb6f3b697442e87e4a23892f1f265919f05b2630c965cb1c009f2c5a2"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "3ca585a06ff7552c9f6e98d611f57ac5e9f13b970e2440b156195a783fd882ff"
+    },
+    {
+      "path": ".devtools/components/receipts/176567f34c454363adb7e7e7ae8f0caa.json",
+      "sha256": "d23f0dc1676f1b6f86cdebcb31cf1fea7376ab436c60c36f1ba1be8d5a19362b"
+    },
+    {
+      "path": ".devtools/components/receipts/1968440d3d0849faa47393a8b9df326f.json",
+      "sha256": "60c45d282d4bfbb5971cba2302ac856e5749904b3ef7b4b06f049d54b869bbe5"
+    },
+    {
+      "path": ".devtools/components/receipts/39689691a0a94d2faab5bbef8f07b8f2.json",
+      "sha256": "275667a4758eb785e62e4f693f35eb9fc71ee7a8ca4162d041affcc9ff1a3817"
+    },
+    {
+      "path": ".devtools/components/receipts/bfd376e0f0ca41d6913d55931bb9cac6.json",
+      "sha256": "cd56bbee16e8cc7151c6b335504cb0e5a9e4044b71c09663af280ed7e11a8ad9"
+    },
+    {
+      "path": ".devtools/components/receipts/cfcaac44aaf0427b803a4e77731fe74b.json",
+      "sha256": "d9cbd046bf1a8c48466bd87f7f313b98f0d52e064f88708a3743d4efed75369c"
+    },
+    {
+      "path": ".devtools/components/receipts/d1298dd07d94424eb4eaa8b0187184b0.json",
+      "sha256": "e86c73c44f3cc984fa7090d2bbf15fdfdb96e6f9d9376d44bef761cb2d7786df"
+    },
+    {
+      "path": ".devtools/components/receipts/d7e1c665a49f4c8499552f512bf07314.json",
+      "sha256": "fffa16ce85a3a8cb5a16b77b26b3e118f3d64cdcc136bd52d2db177bbecec790"
+    },
+    {
+      "path": ".devtools/components/receipts/e3caa73b54724040a6ba81b582dfc10e.json",
+      "sha256": "0ec7824cb01e3d2204ba1f68df56db77344545b7c821a8cd10f661fde7cff91b"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "3e95c740006fba2940bc7ee5daa4744d3cee355565032ea95a0148b36ed2f241"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "71eae02b453e4a2f46168a3c4cbee56e83c61b3a6bd4374428442ec6eb7886e8"
+    },
+    {
+      "path": ".github/workflows/gates.yml",
+      "sha256": "89c1945981fd53e3fe530f07e58f1499aceb649ee0d32f7b832ea09d9203c1d2"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/README.md",
+      "sha256": "b88dde5a3f2a3c29ec563b2520d3ac62de0d243b13fa4f970ae14a0dcf7a58fe"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-9-ruling.md",
+      "sha256": "6f0a8871c3fdbf0d6347f63573ea0755010393c6ce52f3359791852f19da0df3"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-9-spec.md",
+      "sha256": "ba25528250202b665b9971c0bb20d3f3748f7a95148f1ecd63068e691ae0cb00"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-9/component-review.md",
+      "sha256": "20de9a4c00c9aec4d7bcd833833cb9e59f6714ae753e663d4b5282502f1982d9"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-9/initial-tests.md",
+      "sha256": "fdabe4a8a6ffb10d6f88f048c87001bd06e6a6b48a54eea8fe81e8d402a8c24b"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-9/reach-start.json",
+      "sha256": "186b459b215e2abdb1808fa3cac5311fb2bc8ee3529680b652edeaebe4b1eff6"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-9/readiness-initial.json",
+      "sha256": "dde302ebaa9776d6a2ac8426d2111b17f7ae2701c524ae15e5085496d4a0768b"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "5b51bdcbdddc2aa7d75566e714452913fb41d097bd167d225f899f2fb31a093c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "6ce30251d0c78d591e63cf06d86c52533bdb578717876cf2c2bba9e28e68a01e"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "2d374b688f83c48fd69c43f6a4af4afae2f6c4445bdd19feb27fa21d02c5af51"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "f6cb8c31767e1cd9b40db040f476db4aff380860f137a6838ef2ec650e539159"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "b08e8026add3e7224e5e0c8bd99c8a5631e5aa0439b94f4a02e484e0824d81b2"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "333d7f13b62b68f745fa5820d55fac904e3a307250753cf741b3df7026a05070"
+    },
+    {
+      "path": "docs/contribute.html",
+      "sha256": "b4e7cda25de4846ecf9b016c06f35378612fae8d56428d99aa970e19b75ee208"
+    },
+    {
+      "path": "docs/index.html",
+      "sha256": "17229d98fb8bd21c00515740ebad6adbf92c95d31a87db6ad2d50c2a4d956a24"
+    },
+    {
+      "path": "examples/milestone-project.devtools.toml",
+      "sha256": "0d9c7d019fc72977d8cf2c68aa6f6d5c1d7eeb352a8f0a01c0d04df157011729"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "29b70aabd316fedc2645a6a24dc4fea49d221f8343998f68afaa60f4b36b1376"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "c9b76f4e8a1baa401756ee6fca5e9dc9e1ad51f32663d1d674e59fccc7a836db"
+    },
+    {
+      "path": "tests/test_ci_local.py",
+      "sha256": "41dd31aa0c22f5cc23a270e3f0dde378ed86afc374e53a31b937b47d1497f3b2"
+    },
+    {
+      "path": "tests/test_own_index.py",
+      "sha256": "a1bfe435765b7f5204b554f07f2bba00d0dd5860070b0ead46dbf3ef66951e97"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "f2b61ead5d59fa6db5b21f93c37804aa2c6cf935b12d47cbf79cde6c356f08e0"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "d52557242756b42d3d5090191942289ad616c6feb3f31913347ae6b4926b9115"
+    }
+  ],
+  "head": "5b8fff101bf131420bc087d3b36b0f83ed4f2146",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute the independent minimum and actual coverage of the installed commands, both workflows and client controls. Check that PR, local and release callers cannot silently omit required behavior or certify a different candidate. No actual publication, tags here, live services, private traces or settings.",
+  "subject": "phase",
+  "version": 1
+}

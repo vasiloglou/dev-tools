@@ -1,4 +1,5 @@
 """Exercise the shipped project upgrade inspector in real Git projects."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -13,6 +14,17 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT/"plugins/dvtm"
 UNIT = ".devtools/commit-checks"
 POLICY = ".devtools/reachability.json"
+PRIOR = "skills/commit-checks/references/upgrade-prior.json"
+SELECTION = "skills/process-phase/references/verification-selection.md"
+SUPPORTED_RELEASES = {
+    "plugins-v0.1.53": "4ab142d046900e81ea71de500c4d61562a75064f",
+    "plugins-v0.1.54": "11191b6b37a2ae5f64b2c288ed52f8877721d78b",
+    "plugins-v0.1.58": "0dd174e50b1c579e3f7db61429f16511613d39e7",
+    "plugins-v0.1.60": "42c3df4323080fffd77d5ec681058eeee7e91d84",
+    "plugins-v0.1.66": "462bc237e0c58edbefbaf290c0f52149c000170f",
+    "plugins-v0.1.96": "9d289256ecb8a70d2b7c803e5620b8b85a0b9c5e",
+    "plugins-v0.2.0": "166725738f8ccb14381760555aeb06475b8f4da9",
+}
 
 
 def git(repo, *args):
@@ -274,13 +286,23 @@ def test_review_prior_install_and_unrelated_ci(project, tmp_path, monkeypatch):
     hook = PLUGIN/"skills/commit-checks/hooks/pre-commit"
     put(repo, UNIT+"/hooks/pre-commit", hook.read_bytes())
     (repo/UNIT/"hooks/pre-commit").chmod(0o750)
-    manifest = (PLUGIN/".claude-plugin/plugin.json").read_text()
-    prior = manifest.replace(json.loads(manifest)["version"], "0.1.46").replace('"dvtm"', '"dvt-milestone"')
-    put(repo, UNIT+"/plugin/.claude-plugin/plugin.json", prior)
+    # The 0.1.46 manifest includes the original description and keywords.
+    prior = subprocess.check_output([
+        "git", "--no-replace-objects", "cat-file", "blob",
+        "698fa3d037dc1731825c077478fb435fefccbacf:plugins/dvt-milestone/.claude-plugin/plugin.json",
+    ], cwd=ROOT)
+    assert json.loads(prior)["version"] == "0.1.46"
+    manifest = UNIT + "/plugin/.claude-plugin/plugin.json"
+    put(repo, manifest, prior)
     put(repo, ".github/workflows/lint.yml", "steps:\n  - run: semver --range '>=1.0' 1.2.3\n")
     head = save(repo)
     shadow = tmp_path/"shadow"
     git(repo, "clone", "-q", str(repo), str(shadow))
+    put(repo, manifest, prior + b" ")
+    with pytest.raises(ValueError, match="plugin.json differs from release"):
+        adopter.prepare(repo, shadow, base, head, ["demo"])
+    assert (repo/manifest).read_bytes() == prior + b" " and not (repo/POLICY).exists()
+    put(repo, manifest, prior)
     names = adopter.prepare(repo, shadow, base, head, ["demo"])
     assert ".github/workflows/lint.yml" not in names
     assert POLICY in adopter.publish(repo, shadow, names, head)
@@ -366,6 +388,68 @@ def test_enabled_upgrade_refuses_invalid_backfill_before_publishing(project, tmp
     assert not (repo / POLICY).exists()
 
 
+def test_upgrade_prior_catalog():
+    def released(revision, provider, path):
+        return subprocess.check_output([
+            "git", "--no-replace-objects", "cat-file", "blob", f"{revision}:plugins/{provider}/{path}",
+        ], cwd=ROOT)
+
+    # Keep the 0.2.0 catalog intact. Each new digest must come from a released file at that path.
+    previous = released(SUPPORTED_RELEASES["plugins-v0.2.0"], "dvtm", PRIOR)
+    expected = {key: set(values) for key, values in json.loads(previous).items()}
+    expected[PRIOR].add(hashlib.sha256(previous).hexdigest())
+    for tag, revision in SUPPORTED_RELEASES.items():
+        provider = "dvt-milestone" if tag == "plugins-v0.1.53" else "dvtm"
+        for path in (PRIOR, SELECTION):
+            expected.setdefault(path, set()).add(hashlib.sha256(released(revision, provider, path)).hexdigest())
+    # Pin the changed companions independently of the proposed installer's inventory.
+    for tag in ("plugins-v0.1.96", "plugins-v0.2.0"):
+        revision = SUPPORTED_RELEASES[tag]
+        for provider in ("dvtp", "dvtm"):
+            paths = [
+                ".claude-plugin/plugin.json", "skills/commit-checks/scripts/check.py",
+                "skills/commit-checks/scripts/install.py", "skills/process-phase/references/review-tool.md",
+                "skills/process-phase/scripts/review_tool.py",
+            ]
+            if provider == "dvtp":
+                paths.extend(["skills/process-phase/references/implement.md", "skills/process-phase/scripts/phase_tool.py"])
+                if tag == "plugins-v0.2.0":
+                    paths.append("skills/process-phase/scripts/codex_gate.py")
+            if tag == "plugins-v0.2.0":
+                paths.extend(["skills/components/scripts/rules_check.py", "skills/workflow-routing/scripts/setup.py",
+                              "skills/workflow-routing/scripts/hook_setup.py"])
+            for path in paths:
+                expected.setdefault(path, set()).add(hashlib.sha256(released(revision, provider, path)).hexdigest())
+    catalog = (ROOT / PRIOR).read_bytes()
+    assert {k: sorted(v) for k, v in json.loads(catalog).items()} == {k: sorted(v) for k, v in expected.items()}
+    for provider in ("dvtp", "dvtm"):
+        assert (ROOT / "plugins" / provider / PRIOR).read_bytes() == catalog
+
+
+def install_supported_release(repo, tmp_path, tag, old_name):
+    release = tmp_path / "release"
+    git(ROOT, "clone", "-q", "--shared", "--branch", tag, str(ROOT), str(release))
+    assert git(release, "--no-replace-objects", "rev-parse", "HEAD") == SUPPORTED_RELEASES[tag]
+    installer = release / "plugins" / old_name / "skills/commit-checks/scripts/install.py"
+    subprocess.run([sys.executable, installer, "--root", repo, "--prepare-manual"], check=True)
+
+
+def test_upgrade_refuses_edited_verification_selection(project, tmp_path):
+    from test_workflow_routing_setup import snapshot
+
+    repo, _ = project
+    install_supported_release(repo, tmp_path, "plugins-v0.1.53", "dvt-milestone")
+    path = f"{UNIT}/plugin/{SELECTION}"
+    put(repo, path, (repo / path).read_bytes() + b" ")
+    base = save(repo)
+    before = snapshot(repo)
+    error = action(repo, "enable", "--target", base, "--root", "demo", code=2)
+    assert f"{path} differs from release; preserve and reconcile the local file" in error
+    assert snapshot(repo) == before
+    assert git(repo, "rev-parse", "HEAD") == base
+    assert not git(repo, "status", "--porcelain")
+
+
 @pytest.mark.parametrize(("tag", "old_name", "new_name"), [
     ("plugins-v0.1.53", "dvt-phase", "dvtp"),
     ("plugins-v0.1.53", "dvt-milestone", "dvtm"),
@@ -380,10 +464,7 @@ def test_enabled_upgrade_refuses_invalid_backfill_before_publishing(project, tmp
 ])
 def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_name):
     repo, _ = project
-    release = tmp_path / "release"
-    git(ROOT, "clone", "-q", "--shared", "--branch", tag, str(ROOT), str(release))
-    installer = release / "plugins" / old_name / "skills/commit-checks/scripts/install.py"
-    subprocess.run([sys.executable, installer, "--root", repo, "--prepare-manual"], check=True)
+    install_supported_release(repo, tmp_path, tag, old_name)
     base = save(repo)
 
     if tag in ("plugins-v0.1.58", "plugins-v0.1.60"):
@@ -625,3 +706,140 @@ def test_upgrade_refreshes_both_known_workflow_copies(project, tag):
     base = save(repo)
     action(repo, "enable", "--target", base, "--root", "demo", plugin=PLUGIN)
     assert all((repo / path).read_bytes() == (PLUGIN / official).read_bytes() for path in paths)
+
+
+def routed_release(repo, tmp_path, tag, workflow, provider):
+    from test_workflow_routing_setup import (
+        PLUGINS, check_exit, client_settings, extract_plugin, installed_setup, paired_plugin,
+    )
+
+    old = f"dvt-{workflow}" if tag == "plugins-v0.1.53" else PLUGINS[workflow]
+    previous, version = extract_plugin(tmp_path, SUPPORTED_RELEASES[tag], old)
+    assert tag == f"plugins-v{version}"
+    installer = previous / "skills/commit-checks/scripts/install.py"
+    subprocess.run([sys.executable, "-I", installer, "--root", repo, "--prepare-manual"], check=True)
+    put(repo, ".devtools/project.md", "Keep the selected workflow.\n")
+    put(repo, ".devtools/components_index.settings.json", '{"package_dir":"src"}\n')
+    put(repo, POLICY, json.dumps(dict(version=1, runtime=True, threshold=37, source_dirs=["src"],
+                                     roots={"demo": {"path": "src/demo/cli.py", "name": "main"}})))
+    put(repo, ".planning/STATE.md" if workflow == "phase" else ".planning/milestones/red/001-plan.md",
+        "Owner gate pending\n")
+    plugin = paired_plugin(tmp_path, provider)
+    client_settings(repo, "codex", **{provider: True})
+    check_exit(installed_setup(repo, plugin, "apply", "--workflow", workflow, "--codex", "plugin",
+                               "--codex-plugin-root", plugin, "--codex-provider", provider), 0)
+    return previous, plugin, save(repo)
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+@pytest.mark.parametrize("tag,switch", [
+    ("plugins-v0.1.53", True), ("plugins-v0.1.96", True), ("plugins-v0.2.0", True),
+    ("plugins-v0.1.96", False), ("plugins-v0.2.0", False),
+])
+def test_parity_upgrade_reach(project, tmp_path, workflow, tag, switch):
+    from test_workflow_routing_setup import PLUGINS, snapshot
+
+    repo, base = project
+    old = PLUGINS[workflow]
+    provider = ("dvtm" if old == "dvtp" else "dvtp") if switch else old
+    previous, plugin, head = routed_release(repo, tmp_path, tag, workflow, provider)
+    # Switched projects exercise adoption. Same-provider upgrades also check the old base verifier.
+    target = base if switch else head
+    command = ("enable", "--target", target)
+    before = snapshot(repo)
+    if switch:
+        refusal = f"wrong provider {old}; use {provider}"
+        assert refusal in inspect(repo, target, plugin, code=2)
+        assert snapshot(repo) == before
+        for prior in (None, plugin, repo / UNIT / "plugin"):
+            options = ("--previous-release", prior) if prior else ()
+            assert refusal in action(repo, *command, *options, plugin=plugin, code=2)
+            assert snapshot(repo) == before
+        command += ("--previous-release", previous)
+    else:
+        shutil.rmtree(previous)
+    result = json.loads(action(repo, *command, plugin=plugin))
+    assert result["ok"] and result["evidence_ok"] and result["head"] == head
+    assert result["status"] == ("adoption-trial" if switch else "enforced")
+    assert result["token_backfill"] == {"status": "not-opted-in"}
+    assert result["roots"] == json.loads(before[Path(POLICY)][1])["roots"]
+    assert git(repo, "rev-parse", "HEAD") == head and not git(repo, "diff", "--cached")
+    after = snapshot(repo)
+    for path, original in before.items():
+        if not path.is_relative_to(UNIT):
+            assert after[path] == original
+    assert (repo / UNIT / "plugin/.claude-plugin/plugin.json").read_bytes() == (
+        plugin / ".claude-plugin/plugin.json").read_bytes()
+    save(repo)
+    assert git(repo, "rev-parse", "HEAD^{tree}") == result["tree"]
+    saved = snapshot(repo)
+    report = inspect(repo, target, plugin)
+    assert report["threshold"] == 37 and report["declined"] == ["skills/coders"]
+    phase = next(row for row in report["checks"] if row["name"] == "phase")
+    if workflow == "phase":
+        assert phase["state"] == "present"
+    else:
+        assert phase["state"] == "manual" and "milestone" in phase["reason"]
+    assert snapshot(repo) == saved
+    put(repo, ".codex/config.toml", f'[plugins."{provider}@dvt"]\nenabled=false\n')
+    saved = snapshot(repo)
+    assert f"provider {provider} is not enabled" in inspect(repo, target, plugin, code=2)
+    assert snapshot(repo) == saved
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+@pytest.mark.parametrize("tag", ["plugins-v0.1.53", "plugins-v0.1.96", "plugins-v0.2.0"])
+def test_parity_upgrade_reach_edited_checker(project, tmp_path, workflow, tag):
+    from test_workflow_routing_setup import PLUGINS, snapshot
+
+    repo, base = project
+    provider = PLUGINS[workflow]
+    switch = tag == "plugins-v0.1.53"
+    if switch:
+        provider = "dvtm" if provider == "dvtp" else "dvtp"
+    previous, plugin, head = routed_release(repo, tmp_path, tag, workflow, provider)
+    path = f"{UNIT}/scripts/check.py"
+    put(repo, path, (repo / path).read_bytes() + b" ")
+    before = snapshot(repo)
+    prior = ("--previous-release", previous)
+    for options in ([prior] if switch else [(), prior]):
+        # Existing roots take precedence even when the checker also needs reconciliation.
+        error = action(repo, "enable", "--target", base, "--root", "demo", *options, plugin=plugin, code=2)
+        assert "already defines the roots" in error and snapshot(repo) == before
+        error = action(repo, "enable", "--target", base, *options, plugin=plugin, code=2)
+        assert f"{path} differs from release; preserve and reconcile the local file" in error
+        assert snapshot(repo) == before
+        assert git(repo, "rev-parse", "HEAD") == head and not git(repo, "diff", "--cached")
+        if not options:
+            assert "--previous-release" in error and "trusted" in error
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("layout", ["split", "union"])
+def test_paired_mode_reach(project, tmp_path, monkeypatch, side, layout):
+    from test_plugins import mode_install
+
+    repo, base = project
+    plugin = mode_install(tmp_path, side, layout)
+    config = dict(version=1, delivery={"claude": "plugin", "codex": "disabled"},
+                  providers={"claude": side})
+    path = ".devtools/workflow-routing.json"
+    put(repo, path, json.dumps(dict(config, workflow="milestone")))
+    put(repo, ".claude/settings.json", '{"enabledPlugins":{"dvtp@dvt":true,"dvtm@dvt":true}}')
+    put(repo, ".devtools/components_index.settings.json", "{}")
+    shutil.copytree(plugin, repo / UNIT / "plugin")
+    save(repo)
+    adopter = adoption_api(monkeypatch)
+    assert adopter.release_plugin(repo).name == side
+    phase = next(r for r in inspect(repo, base, plugin)["checks"] if r["name"] == "phase")
+    assert phase["state"] == "manual" and "milestone" in phase["reason"]
+    put(repo, path, json.dumps(dict(config, workflow="phase")))
+    save(repo)
+    phase = next(r for r in inspect(repo, base, plugin)["checks"] if r["name"] == "phase")
+    assert phase["state"] == ("present" if layout == "union" or side == "dvtp" else "manual")
+    (repo / path).unlink()
+    before = git(repo, "status", "--porcelain")
+    with pytest.raises(ValueError, match="multiple enabled"):
+        adopter.release_plugin(repo)
+    assert "multiple enabled" in inspect(repo, base, plugin, code=2)
+    assert git(repo, "status", "--porcelain") == before

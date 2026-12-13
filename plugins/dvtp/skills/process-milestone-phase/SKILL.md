@@ -1,0 +1,833 @@
+---
+name: process-milestone-phase
+description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
+---
+
+> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+
+Run this read-only check from the project root before any protocol activity,
+including intake, admission, capture or writes. Replace HARNESS with `claude`
+or `codex` for the current client. Keep the original arguments verbatim.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py" resolve --project . --harness HARNESS --requested milestone
+```
+
+Continue only on exit 0 with output `milestone`. Otherwise report the conflict
+or error and stop without writing. Keep all invocation restrictions and owner gates.
+
+## Native milestone progress
+
+Roadmap status reads STATE.md. For offline checks of a native milestone in
+either plugin, use the explicit command below only when the project adopts it.
+The existing protocol below still applies, including in sync-only projects.
+Run at the project root. Substitute the installed plugin root in Codex or
+use Claude Code's plugin root, and replace HARNESS with `codex` or `claude`.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" milestone status --name NAME --phase phase-1 --harness HARNESS --format json
+```
+
+Use a full Git history with one root commit. Use the project's configured
+`planning_dir` and a local topic branch with its base present locally. Use the
+canonical plan and spec paths. After the plan gate commit, replace `status`
+with `setup` for a read-only plan check. Copy its identity and digests into
+`notes/phase-N-approval.json` **only at an authorized spec ruling**. For prior
+notes, have the owner explicitly adopt the exact bytes under the current gates.
+Keep the old evidence. Leave already recorded or incompatible units on their
+original protocol. Never infer a ruling from prose or convert automatically.
+
+Use exactly these fields, replacing example values with the approved inputs.
+Each SHA is lowercase SHA-256 of the committed blob. Use the blob bytes
+when Git checks out LF as CRLF. The check allows that exact text expansion
+under the checkout settings. It does not run clean or smudge filters or
+normalize other edits. Commit the receipt with or after its inputs and
+before starting.
+
+```json
+{
+  "format": "milestone-phase/2", "project": "root Git commit", "project_sha256": "PROJECT.md SHA",
+  "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
+  "branch": "topic/reader", "base_branch": "main", "paths": ["src/reader.py"],
+  "plan_record": "001-plan.md", "plan_record_sha256": "record SHA", "plan_sha256": "plan SHA",
+  "spec_sha256": "spec SHA", "ruling_sha256": "phase-1-ruling.md SHA",
+  "decision": "owner approved", "delegation_sha256": null, "hook_exception": null,
+  "previous": null, "dependencies": {}, "obligations": {"O1": ["REQ-1"]},
+  "requirements": {"REQ-1": "pytest tests/test_reader.py"},
+  "verification": {"driver":"codex","slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"phase checks the reader"}}
+}
+```
+
+### Verified completion in an installed plugin
+
+The earlier checkpoint proved approval and progress but could reach a record
+without checking the final review or observed driver turn. New native starts
+require version 2. Keep version 1 checkpoints and records on their original
+protocol. To adopt a pending spec explicitly, renew the approval and cite the
+previous receipt. Add one line to the spec matching the receipt exactly.
+
+```text
+dvt-verification {"driver":"codex","slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"phase checks the reader"}}
+```
+
+Use the actual driver. Keep the focused selection ledger and list each run
+in `requirements`. For a separately selected slow run keep just `command`
+in `slow`. This declaration grants no permission to run it. Retain the
+selection across amendments. Commit any numbered SAFETY and REACH start
+files under `notes/` with the checkpoint. Keep their original Git refs.
+
+1. Commit the tested work, including selected locks and wave evidence.
+   On this clean revision, use the installed review helper's
+   `brief notes/reviews/phase-N-r1 --subject phase --base BASE --file SPEC --question QUESTION`
+   with repository-relative paths including the milestone folder, the full
+   `review_base` from status and the approved spec. Obtain the independently
+   authorized review. Keep the brief, patch, answer and completed ledger.
+2. Follow the [verification contract](references/verification-selection.md#installed-verification).
+   Commit `evidence/phase-N/verification.json` and the round. After the
+   measured driver stops, run the same milestone command with
+   `attest --expect TOKEN --usage-stdin` and fresh status. Supply the private
+   check on stdin. Use `--safety-python PYTHON` for the project interpreter
+   when needed. This reads existing observations and runs configured safety
+   and reach checks. It never starts capture, buys a run or launches a reviewer.
+3. Cite every returned evidence path, the attestation and ordinary phase
+   artifacts. Copy the gate outputs and refactoring rationale into the
+   record. Commit **only** the new numbered record and
+   `evidence/phase-N/attestation.json` together on that exact parent.
+   Run `complete`. A later status or dependency check replays the public
+   evidence without the journal. Inspect an interrupted write before retrying.
+   Changed inputs need new evidence and any required new authorization.
+
+**Decisions.** A refusal can mention the right hash or quote `auto=true`.
+Keep the normal dated ruling and authorization evidence. End
+`notes/phase-N-ruling.md` with one unindented line of this form, using the
+exact values from this unit. Then hash the whole note for `ruling_sha256`.
+
+```text
+dvt-decision {"project":"root Git commit","planning_dir":".planning","milestone":"reader","phase":"phase-1","scope":"spec","plan_sha256":"plan SHA","spec_sha256":"spec SHA","decision":"owner approved","delegation_sha256":null,"hook_exception":null}
+```
+
+For a delegated spec, first end the authorized `notes/auto-intake.md` entry
+with the same line through `spec_sha256`, followed by
+`,"decision":"owner delegated (auto=true)"}`. This must be the final line
+of the note at the ruling. Use `delegated (auto=true) approved` and the
+whole intake's SHA in `decision` and `delegation_sha256` of both the ruling
+and receipt. For a delegated **plan** gate, use the intake line with
+`"scope":"plan"`, omitting `phase` and `spec_sha256` at the plan record commit.
+Each object has exactly the named keys. Keep the existing intake and guard
+conventions. Check the owner's actual instruction, scope and revocation on
+every resume. These lines record existing decisions and grant no consent.
+Only an explicit phase-scoped owner exception to the missing commit hook
+permits `"hook_exception": "owner approved"` in the ruling and receipt.
+
+Adopt earlier prose only with explicit authorization for the exact unit and
+bytes. Preserve it, append the new decision and commit the first receipt
+before starting. Never backdate decisions or replace recorded evidence.
+Changed active inputs, including a later intake entry, need a fresh ruling.
+Map each prerequisite phase ID to its verified native phase record SHA. List
+literal project-relative paths. Brackets and question marks in evidence names
+are literal on filesystems that allow them. Keep the planning directory free
+of glob characters and colons. Map all harvested obligations to requirements and each
+requirement to an exact command on its own line in the spec, for example
+inside a shell code fence. Omit prompts, bullets and line continuations.
+Only surrounding spaces and tabs on that line are ignored. Include IDs
+as alphanumeric words, optionally joined by hyphens, periods or underscores.
+The check reads these strings as data. Audit completeness against the plan.
+
+`check` validates the binding and coverage. `branch` checks local ownership.
+For `start`, `pause`, `resume` or `amend`, append `--expect TOKEN` from fresh
+`status`. Each writes `notes/phase-N-progress.json` in the planning tree.
+Commit it and any configured start anchors on that head. After interruption, check the diff
+against the last returned checkpoint digest before committing. If that result
+was lost, inspect the pending change before restoring and retrying.
+If a first write left two names for one file, stop writers. Verify the named
+`.progress-*` sibling is untracked, both names are regular files with the
+same device and inode, and the link count is exactly two. Preserve the
+checkpoint. Unlink only that verified temporary name and rerun `status`.
+If anything differs, stop and investigate. Never delete by wildcard.
+For an approved amendment, cite the prior receipt SHA in `previous`, retain
+all mappings and paths, renew the ruling and use a new numbered plan gate if
+the plan changed. Recheck affected evidence. A token grants no authority.
+
+After verification and the record commit, `complete` checks the numbered
+record without writing. Cite the spec, receipt, committed active checkpoint
+and fresh output under `evidence/phase-N/` by path and SHA. Retain new output
+after the start or amendment checkpoint commit. Use the
+[phase record](references/review-and-record.md) with a single `gate` or
+ordered `gates`, each with command, numeric exit and output. Keep earlier
+red attempts. The last exit of **each exact selected command** must be zero.
+Include exactly one `slow_gate` with its own successful run and output or
+`slow_cadence` with command, trigger and reason. Neither can stand in for
+missing focused evidence. Use two-space block indentation, plain,
+single-quoted or JSON-quoted strings, and scalar project fields. Notes and
+output also accept indented blocks. Quote values containing a colon followed
+by a space or a comment marker. Fence verbatim headings. Flow collections,
+aliases, duplicate keys, multiple records for one phase and external-only
+evidence cannot establish completion here.
+
+**History.** Keep each receipt, checkpoint and record commit intact. Merging
+the phase branch preserves the proof. For completed units, including every
+prerequisite, the check replays the original approvals and checkpoint
+sequence at the record commit and verifies retained evidence in the current
+checkout. Keep the original intake intact and append later entries. A later
+approved plan or project edit leaves completed receipts alone. Use the latest
+plan gate for new units. Use `branch` and transitions
+only on the approved branch.
+
+For a squash, retain the original branch history under a durable Git ref.
+If it is missing locally, restore that history from a trusted copy. After
+verifying the match, commit `notes/phase-N-origin.json` with these fields.
+
+```json
+{
+  "format": "milestone-origin/1", "project": "root Git commit",
+  "planning_dir": ".planning", "milestone": "reader", "phase": "phase-1",
+  "revision": "full original record commit ID", "record_sha256": "numbered record SHA"
+}
+```
+
+The original commit must introduce the same record in this project after
+the active checkpoint. The squash must preserve its evidence and approval
+inputs exactly. A pin alone proves nothing. If the original history is lost,
+leave the unit on its original protocol. Never reconstruct a checkpoint.
+Keep the independent review, capture and close requirements in force.
+
+### Optional locked acceptance
+
+Roadmap phase numbers repeat across milestones. When the owner selects this
+gate in either installed plugin, use the native unit above and the
+[phase-tests protocol](../phase-tests/SKILL.md). Keep all other gates.
+Without explicit selection, omit both the spec declaration and the receipt
+field. Older approvals and records continue unchanged.
+
+Before the spec ruling, include one unindented line like this. Copy its
+JSON object exactly to the additional `acceptance` field of the approval.
+Keep the marker and JSON on that line. Bullets, blockquotes, inline code
+and duplicate declarations make the selection ambiguous and are refused.
+Ordinary prose about the option leaves the gate unchanged.
+
+```text
+dvt-acceptance {"base":"full Git merge base ID","acceptance_dir":"tests/acceptance","golden_dir":"tests/golden","cases":{"tests/acceptance/milestones/reader/phase-1/test_reader.py::test_total":{"requirement":"REQ-1","red":"wrong total"}},"fixtures":["tests/data/reader"],"goldens":["tests/golden/total.txt"]}
+```
+
+Use the full merge base of the registered local base branch and topic at
+start. Keep the base available. Match both roots to the phase settings.
+Each node names an approved requirement. Use the expected first line of
+the call failure described in phase-tests, or JSON null for a guard. At least one case must
+fail as planned. Include every implementation input in the approval's
+`paths`. Keep external helpers and data in `fixtures`, listing a directory
+to freeze all its members. Declare each golden the unit consumes. Every
+changed golden since the base must be declared by this unit or another
+approved unit sharing the topic, base and golden directory. Declare shared
+goldens in each consumer. Changing a shared locked input requires fresh
+evidence and a human re-lock for each affected active unit. Use literal
+project-relative paths and separate ordinary directories. Commit all selected
+inputs, including ignored sources. Untracked bytecode files under
+`__pycache__` stay outside the run.
+
+After committing `start`, follow the phase-tests instructions for `red`,
+`lock`, `check-lock`, `green` and `verify`. A replacement requires a new
+human decision and DEC even under delegation. In addition to the usual
+phase output, cite all four committed notes by path and digest in the
+numbered record, namely `phase-N-red.json`, `phase-N-tests.md`,
+`phase-N-testlock.json` and `phase-N-green.json`. Completion and dependency
+checks validate the observed pytest reports at the recorded revision. Preserve
+the unit's test directory, all cited evidence and decisions, including the
+history of earlier locks. Later shared settings, fixtures, goldens and product
+changes leave that historical claim intact. Only with separate authorization
+to execute both trusted snapshots may you add `--run-pytest` to `verify` or
+`complete` for a fresh replay of this unit. See phase-tests for runner limits.
+
+## Supervise selected execution waves
+
+The roadmap wave commands read numbered plans. In either installation, use
+the native progress command above for NAME/phase-N. Leave execution unselected
+unless the owner chooses it. At the spec gate add exactly one literal line
+like this and copy its object into `execution` in the approval. Use real
+values and a fresh ruling. Never infer a grant from an installed tool.
+
+```text
+dvt-execution {"base":"full merge base ID","waves":[[{"id":"reader","role":"phase-implementer","coder":"codex/model","account":"default","requirements":["REQ-1"],"paths":["src/reader.py"],"max_added":40,"search":"decision-id"}]]}
+```
+
+The outer array runs in order starting at wave 1. Group independent tracks
+in one inner array, each with a unique ID, exact approved files, requirement
+IDs and added-line budget. Use one track per wave for serial work. Never
+share a writable path. Keep the test lock, planning and settings out of scope.
+Use a single physical line for each JSON declaration. Raw Unicode separators
+inside JSON strings and their escaped forms have the same meaning.
+Reserve an independent reviewer in the opposite harness from the driver.
+Keep both the reviewer and the supervisor out of the coder's work.
+Before selecting execution, confirm the owner permits retaining **every**
+candidate commit in project history, including an unchosen trial or primary.
+Inspect the files, commit messages and authorship for private data before
+integration. Keep raw logs, prompts, credentials and capture files private.
+Stop if a candidate cannot be shared with everyone who can clone the branch.
+
+Use the installed components script to `search --record WORDS` and `decision
+--action adapt --reason REASON --file FILE --receipt ID`
+for the declared files before approval. Commit the search receipts and
+decision with or before the approval. Set `search` to the decision ID. Have
+the researcher report competing implementations and the test writer map each
+requirement to cases. Commit the active checkpoint and any selected test lock
+before work. The implementer handoff belongs to the supervisor. The retired
+delegate stays retired. An advisory code reviewer cannot provide the
+independent audit. The verifier checks actual results against the spec.
+
+Use the same name, phase, harness and `--format json` throughout. Append
+`--wave W` to each wave action and supply a fresh `--expect TOKEN` from
+`status` for both writes. Work from the approved topic branch. The installed
+`${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/implement.md` describes the
+isolated supervisor loop and the coders skill gives the capture boundaries.
+
+1. Check the explicit pool, trial consent, any rehearsal and remaining
+   authority. Run `wave-start` once. Only a fresh `dispatch: true` reserves
+   work. Commit the returned admission file alone before any worker starts.
+   Obtain its committed `base` using `wave-resume`. This read checks the
+   reservation and current consent. It never permits a second launch.
+2. For each assignment use a separate disposable clone at that exact base.
+   Give the coder the verified brief and run the authorized focused checks.
+   Retain one candidate commit per assignment with a message line
+   `dvt-track SHA256` using its returned digest. Preserve each object under
+   a temporary private ref outside `refs/heads` in the checking clone. Build a
+   single combined commit on the same base in another isolated copy. Include
+   exactly the primary changes. To propose a trial replacement, substitute
+   that track for its primary and add `--adopt TRIAL_ID` below.
+3. Run `wave-audit --candidate COMBINED_SHA --track ID=SHA`, repeating
+   `--track` even for discarded trials. Save its `data.packet` object as
+   `packet.json` under `data.folder`. Use the same installed review helper
+   with `brief FOLDER/review --subject dedup --file FOLDER/packet.json
+   --question QUESTION` and the exact `data.question` as one argument.
+   Admission pins that question and the versioned brief template. Python
+   files have a `<module>` row and rows for their definitions. Each non-Python
+   `<file>` row requires a `definitions` array, even when empty. Preserve the
+   original brief and answer byte for byte across installations.
+   Supply arguments as data. Never evaluate generated command strings.
+   Obtain the separately authorized other-tool review or required panel.
+   Retain the packet, brief and independent answer in Git. A refusal needs
+   a corrected candidate and fresh audit. Never waive a duplicate.
+4. Run `wave-review`. Check each track and combined result, then obtain
+   the owner's separate adoption decision. Commit one row in the planning
+   folder's `DECISIONS.md` in the form
+   `| DEC-001 | DATE | MARKER | REASON | owner approved |` using the exact
+   marker. With separate integration permission, use the decision tip as
+   the landing commit's first parent and every ID in `packet.retain` as
+   the remaining parents, in order. Apply exactly the combined file changes
+   on top of the decision tip. See the implementation reference for the
+   Git procedure. Run `wave-accept --dec DEC-001` at that commit. Commit
+   the returned acceptance file alone. The tool never merges, switches
+   branches or starts a coder.
+5. On interruption check `status`, the committed receipts, the original
+   clone's reservation and private worker history. Restore an interrupted
+   receipt before continuing. If `wave-resume` returns `restore`, save
+   that string verbatim at `path` and commit it alone, without dispatch.
+   Keep the original Git common directory and its wave reservations while
+   work is pending. A missing branch does not cancel a reservation. Restore
+   the named branch at its verified tip and use `wave-resume` there.
+   Keep completed tracks, retry acceptance at the original integration and
+   stop on uncertain dispatch. Never replay an accepted wave. Append a new
+   approved wave for a gap. Cite every start and acceptance receipt in the
+   numbered record. Preserve the landing's parents through integration.
+   An unsquashed single-branch clone can verify accepted work without
+   private refs or worker checkouts. Keep the existing capture, independent
+   review, required panel and completion gates.
+
+An amendment leaves the original start boundary in force. Reconcile
+unadmitted changes even if a later commit reverted them. Finish pending
+work before amending. For a wording-only clarification end the revised
+spec with `dvt-clarification SHA256` using the previous approval file's
+digest. Obtain a new ruling, link the new approval to that same digest
+and run `amend`. Keep all scope, authority, requirements, paths, test
+cases and execution inputs identical. Preserve the original lock and
+obtain fresh green evidence if selected. After the last accepted wave,
+a material change needs an additional approved wave.
+
+For a requested comparison put a second track after its primary with the
+same requirements, paths and budget, a different configured coder and
+`"trial_of":"reader"`. Honor local consent and the cap across waves.
+For a declared cost boundary also include, on the affected track,
+`"rehearsal":{"entry":"report","request":{"count":1},"assets":["data/sample"],"modes":["start","resume"],"dec":"DEC-010"}`.
+Keep one such entry per wave. Keep every track's writes clear of the
+rehearsed code and assets, including entire declared directories. Use
+`wave-rehearse` before admission, run the
+trusted no-cost rehearsal separately on those inputs and commit its returned
+request fields with integer `exit` and nonempty observed `output` at the
+returned path. Obtain the separate owner decision for its spend marker in
+the same row format. A receipt checks the declared scope only. No launch,
+payment, setup change or resumption follows automatically.
+
+# Process Phase
+
+## Check the existing spec gate
+
+Resolve the named phase in its canonical milestone plan and check the plan gate.
+If the plan gate is outstanding, report it and stop at that gate.
+Before intake writes, drafting or implementation, read the existing spec and
+its owner or delegated ruling evidence for the current bytes.
+Preserve existing spec bytes while its owner gate is pending. On a request to stop at that gate,
+report it with the current spec intact. A request to complete a draft or amend
+the spec authorizes that scoped edit after inspection. Review and gate the
+revised bytes under this protocol. If a spec is absent, prepare it under step 1
+when the request authorizes drafting.
+
+Resolve auto intake before optional coder maintenance. In auto mode, skip the version
+probe unless maintenance was selected. Nested phases reuse the milestone's choice
+and probe result. In manual mode, or for selected maintenance when due, run
+the following if the project takes the `coders` skill:
+`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
+otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
+the table and ask the owner whether to update, keep the current agents, or ask
+again later. Record the owner's response with `versions --answered update|keep|later`.
+Run an update only with the owner's explicit choice of tool and command. A probe
+error is reported and work continues. A nested phase uses the same answer stamp.
+
+**Project hook.** If `.devtools/project.md` exists in the project,
+read it first. The project owns it; it names the project's review instrument,
+test and gate commands, standing design rules and any project-specific record
+fields, and it governs project-specific matters.
+
+**Component index.** A project that keeps one (the `components` skill is
+installed and `docs/components/COMPONENTS.md` exists, or `.devtools/project.md`
+names another location) uses it in three steps: the spec records what was
+searched and reused (step 1), the index changes with the code (step 3), and its
+check against the phase's changed files is a gate in the record (step 6). A
+project with no index skips all three; nothing else in this skill depends on it.
+
+## Required phase token recording
+
+Before the implementation driver's first prompt, identify the active client, exact worktree and candidate submit and stop source. An existing native hook or a supported stream controller explicitly authorized by the owner for this scope can supply capture. For a configured source, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher, then check a fresh driver prompt as below. Exit 0 reuses the source without a setup question. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`. Pass `--journal FILE` throughout to select another private journal. Arm again on each phase or worktree switch.
+
+If entry refuses, diagnose before proposing setup. Confirm that the event cwd and `--repo` resolve to the same Git worktree, including when the main and linked checkouts share Git history. Reopen the requested worktree if they differ. Confirm the canonical private journal, current binding, actual driver session and configured submit and stop handlers. Use the canonical path throughout if a symlinked journal directory is refused. Verify the resolved interpreter and script and the client's reload and trust status. Correct the session or invocation and retry on a fresh prompt where possible.
+
+If the source is absent, stale or still unusable after those diagnostics, ask the owner before changing capture setup. Ask whether to apply the exact worktree-local proposal or **Skip setup**. Name the active client and its version, the checkout, the settings file and what will be added or replaced, both events and their actual commands with quoted executable, script, journal and trace-root paths, the single producer, and the owner action for reload or trust. Explain that the observer reads the driver's transcript under the authorized local trace root and retains observed token counters, run metadata and coverage issues in the named private journal outside the project's Git worktrees. Explain how you will arm that worktree and journal, require an entry `check` exit 0 in a fresh verification turn, and require the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Use the coders skill's native setup instructions. An existing supported stream controller may be offered with its actual launch command and the same worktree, data and verification scope. When neither is supported, ask whether to move to a supported client or skip, and keep entry blocked in the current client.
+
+Honor prior explicit approval that matches the proposal, including the client, checkout, source, commands and private data scope. Ask for a revised approval when that setup changes. Require explicit owner approval for this scope before using a stream controller, including before launching it. Apply only the approved setup, obtain any required client trust or reload action, arm and require a fresh entry check. If the owner skips or declines setup, or required trust or support is unavailable, report the missing prerequisite. Implementation stays blocked at entry and phase completion stays pending. Continue independent preparation within the authorized scope.
+
+Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Require exit 0 and retain the returned run ID privately. After each implementation turn ends, repeat the check with `--completed RUN_ID`. Exit 0 with observed implementation usage satisfies the check. On refusal, keep completion pending and diagnose the stop event, worktree, journal, trace root or writer version. Resolve gaps as described below before recording phase completion. Record commands with private identifiers redacted and their exits. A controller already authorized for this scope can supervise the measured driver and launch later turns under that approval. A native driver crosses prompt boundaries after arming and before completion. Without an authorized controller, stop at that boundary and resume on the next prompt.
+
+A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`. Use the same check arguments with `--runs` to recover lost run IDs and inspect run status and coverage. The listing is diagnostic. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source, obtaining revised approval if setup changes, and re-verify the affected work in a fresh measured driver turn. Repeating `Stop` for an already completed run cannot supply missing usage. Keep the original gap in the record and require the new run's `check --completed RUN_ID` to exit 0 with observed implementation usage before advancing. The completion report includes observed counters, unknown rows and trace-level issues that can cover other turns in the same trace. Verify before changing the milestone or phase binding.
+
+## Reachability evidence for enabled projects
+
+Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
+
+A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
+
+## Python safety contract evidence
+
+For projects with an enabled `.devtools/python-safety.json`, run the delivered `python_contracts.py begin --target TARGET --state PHASE-SAFETY-START.json --trusted` before edits. Retain the exact start file and its Git ref with the phase. Stage the intended product and verification inputs before `python_contracts.py phase --target TARGET --state PHASE-SAFETY-START.json --output PHASE-SAFETY-REPORT.json --trusted`. Use the project test interpreter through `--python`. List this command and its exit in the phase record.
+
+A previous report is a recovery hint. A fresh checkout can inspect it with `--inspect --prior REPORT`; inspection does not execute the cases and cannot satisfy the phase gate. Restore a missing start ref from the originating checkout. A standalone PR uses its own cumulative merge base.
+
+## Summary
+
+**What:** one phase of a milestone, executed end to end under the plan's
+own section 8 execution protocol. Six numbered steps, an owner gate before any
+code, and a record that binds the result to bytes on disk.
+
+**The protocol, in one table.** Each step's detail lives in the reference it
+names; this table is the contract.
+
+| # | Step | Produces | Stops? |
+|---|---|---|---|
+| 0 | **Harvest** the phase's obligations from every source that assigns one | the obligations table that opens the spec note | no |
+| 1 | **Spec** | `notes/phase-N-spec.md` | STOP in manual mode |
+| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | STOP in manual mode |
+| 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | prompt boundary after arming for native capture |
+| 4 | **Adversarial review of the diff** | the review round (`notes/reviews/phase-N-r1/`: brief, review, findings ledger) + one regression test per finding | no |
+| 5 | **Refactoring review** | the record's `Refactoring review` section | no |
+| 6 | **Record + commit** | `milestones/<milestone>/NNN-phase-N.md` + a commit in the record contract's grammar | measured turn must finish first; then done |
+
+`notes/` is the milestone's own folder, `.planning/milestones/<milestone>/notes/`
+([record format](references/milestone-record-format.md)).
+
+**When to use:**
+- The owner says "phase N", "the next phase", or "process this phase"
+- A phase's spec needs writing, or a written spec needs executing
+- A finished phase needs its review, its refactoring review, or its record
+
+**When NOT to use:**
+- Revising the milestone plan itself — that is a separate artifact held to the
+  project's plan-review bar (`.devtools/project.md`; default: one independent
+  reviewer in a different tool), and this skill consumes the plan, never edits
+  it. A phase that finds the plan wrong records a **refuted premise** and an
+  open-questions row naming the repair; the plan is repaired at milestone close
+  ([process-milestone](../process-milestone/SKILL.md))
+- The milestone-close record — it cites every phase record and performs the
+  open-questions sweep, which is not a phase's work
+- Work that one of the project's own workflow skills owns
+  (`.devtools/project.md` names any). A phase record's `skill:` field says so
+  explicitly
+
+## Auto intake
+
+Resolve the named milestone or standalone phase and read the owner’s current
+instructions. An existing intake for that scope, or evidence the scoped run already
+started, makes this a resume. Use the resume rule below even in a new chat.
+For a fresh scope, take intake once. List required external actions and genuinely relevant
+optional ones together (for example the review tool, packet, recipients and budget).
+Use choices the owner already made for this scope. If choices remain, offer one
+bundled intake with a local-only option before any external action. A project default
+suggests an instrument; only explicit owner authorization permits its use. An
+unanswered intake grants nothing. Continue independent local work while waiting.
+
+Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
+scope, owner instruction or verifiable source, selected actions and limits, and
+any declined actions. Omitted optional actions stay off. Honor a later owner
+amendment or revocation immediately and append it. On handoff or resume use the
+latest applicable decision and check its scope and limits against the owner’s
+message in the chat or an owner-authenticated handoff containing that message.
+An agent-written note or a commit alone cannot grant permission. Without a verifiable prior choice on resume,
+continue local-only. A milestone intake covers nested phases; a direct phase
+intake ends with that phase. A new, wider invocation gets its own intake.
+
+After intake, resolve authorized workflow rulings under delegation without further
+approval prompts, including prompts in linked references. Capture setup requires
+separate explicit owner consent. Bundle that choice into intake if the concrete
+proposal is already known, or ask when first identified. Honor matching prior
+approval as described in [required phase token recording](#required-phase-token-recording). Use the selected
+reviewer within its limits and work sequentially when optional helpers were
+omitted. If a mandatory external action is unavailable or a required gate still
+fails after in-scope repair, report the unmet prerequisite in a status
+entry in `notes/auto-intake.md` naming the gate, failure and evidence needed
+to resume. Read these entries on takeover. Continue independent work and leave
+the affected completion record pending.
+Only a new owner instruction can expand the grant. Project and host restrictions
+continue to apply.
+
+## Invocation and delegated approval
+
+Invoke as `process-milestone-phase PHASE MILESTONE [auto=true|auto=false]`; omission means
+`auto=false`. Natural-language authorization to auto approve supplies `auto=true`
+for the named scope. This is a skill argument, not a command-line flag.
+
+With `auto=true`, the user's explicit delegation supplies approval at steps 1
+and 2. Complete the spec and implementability sweep before recording each
+ruling as **delegated approval (auto=true)** with date, authorization, chosen
+instrument, exact artifact SHA-256, budget and compatibility decisions. Continue through the workflow gates under that delegation and cross the capture prompt boundaries stated above. Capture setup requires its own explicit owner consent, including under `auto=true`. Never label these agent decisions a
+human reading of the artifact. Apply the same recorded delegation to amendments
+and changed corpus answers within the authorized scope; retain the prior answer
+and explain the change. The default instrument still follows
+`references/review-convergence.md`. Optional spec reviews default to omitted
+unless needed to settle a concrete uncertainty or expressly requested.
+
+The STOP rows and owner-gate asks below apply when `auto=false`; with `auto=true`
+they are recorded transitions, preserving spec-before-implementation ordering.
+Delegation does not waive required reviews, falsifiable cases, reproduction,
+compatibility, verification, evidence, convergence or commits. It neither
+fabricates passing results nor authorizes unrelated destructive/external work,
+broad suites or opt-in gates. A technical refusal remains a refusal; continue
+independent authorized work and report any genuine unmet prerequisite.
+
+A milestone-wide auto instruction persists across its phases until revoked.
+Required plan and close reviews still run under their own protocol. Record their
+delegated owner dispositions separately; this skill remains a phase workflow.
+
+## Ontology admission
+
+Before writing a new workflow start, run the shared ontology admission command. Use the `ontology_admission.py` script in the installed components skill, or the synced copy named in `.devtools-receipt.json`. Run it from the project root as `python3 SCRIPT --root . start --kind KIND --target TARGET`. Supply `--exporter` if the installed component exporter is elsewhere. For a milestone use the milestone ID. For a phase use `MILESTONE/phase-NN` in both the direct and coordinated paths. On exit 0 report the ownership warning once if present and continue to the ordinary owner gate. Read only `current_warning` on reuse and only `warning` on first admission. Only verified ownership supplies a current snapshot for lookup. On exit 3 keep the request pending and perform no start writes. Report the request ID and recovery action. Resume with the same kind and target after repairs. An admitted duplicate supplies the existing start ID. If the planned artifact already exists, continue from it without allocating another. A phase started under an earlier release can retain its recorded state and report the pending ontology when it resumes.
+
+## Step 0 — Harvest the obligations
+
+Before phase work, run the delivered commit-checks inspector with
+`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python .devtools/commit-checks/scripts/install.py --phase-readiness --root . --target <target-ref>`.
+Use the configured sync destination if it differs. In a plugin installation use
+`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/install.py` with the same arguments.
+Record its JSON and exit in the phase evidence. Exit 0 permits entry. Exit 1 requires installation
+or a phase-scoped owner exception. Exit 2 requires fixing the inspection error. Record an exception
+beside the original exit. Before completion, report reachability readiness and retain any required gate result.
+
+**A phase's obligations are not in one place, and the plan is deliberate about
+that.** A spec that reads only the phase's own bullets in section 4 will ship
+missing half of what binds it. Collect all of it, by name, before writing prose.
+
+| Source | What it assigns | How it must appear in the spec |
+|---|---|---|
+| §4, the phase's own section | the deliverables and the **Criteria** list | each criterion becomes a named test with an expected exit |
+| §4, the phase's **Residual** paragraph (when present) | an accepted risk, stated in the reviewers' own terms | copied forward verbatim into the spec and then into the record's boundary |
+| §9 verification story, this phase's row | the proof obligation | the row is quoted; the spec says which test discharges each clause |
+| §0 design rules | rules earlier phases already paid for, binding every remaining phase | each rule bound to this phase's work **by name**, or argued inapplicable |
+| §10 open-questions ledger | rows whose owner column names this phase | each becomes a **decision** the owner rules on at step 2 |
+| §5 skill-surface table | skill edits and their **pin sites** | pin sites listed; counts measured at execution time, never derived |
+| §6 risk register | the failure classes this phase can re-commit | named in the spec's own coverage argument |
+| §7 out of scope | what a reviewer must not ask for | a short "out of scope for this phase" section |
+| prior phase records | boundaries, open questions and refuted premises still live | anything this phase inherits or discharges, cited by path |
+
+**This is the step to fan out.** Harvesting is mechanical reading across a large
+plan and several records, which is exactly what parallel readers are good at and
+exactly where a single pass silently skips a row. See
+[`references/agent-delegation.md`](references/agent-delegation.md) for what to
+delegate, when the owner's go-ahead for it is asked and the default without
+one, what each agent returns, and the rule that governs every finding one
+brings back.
+
+**Output:** an obligations table at the head of the spec note. Never a pointer —
+"see the plan" is how an obligation goes unmet without anyone noticing.
+
+## Step 1 — Prepare the spec for its gate
+
+Expand the phase's plan section into a scannable spec at
+`notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
+rule list, and the test list with expected exits. Full contract in
+[`references/spec-note-contract.md`](references/spec-note-contract.md).
+A draft that `start-milestone` already wrote at that path for the first phase
+is the starting point. When the scoped request authorizes completing it, use
+the contract and step 0's obligations table in that same file.
+In a project with a component index, the Design section opens with the reuse
+table the contract describes: for every capability the phase builds, the
+searches run under the `components` skill's Consult steps and the decision.
+A capability with no recorded search is an open item, the same as an
+unharvested obligation.
+The test list includes a verification-selection ledger under
+[`references/verification-selection.md`](references/verification-selection.md):
+plan-mandated gates, direct phase tests, impact closure, and an explicit
+disposition for broader historical suites. A full repository replay is not an
+implicit per-phase gate.
+
+Before offering the spec at the gate, run the **implementability sweep** — for
+every requirement, can *some* implementation satisfy it as written? The rule
+and its named failure shapes are in
+[`references/review-convergence.md`](references/review-convergence.md);
+implementability is a gate precondition, not a review discovery.
+
+Proceed to the owner or delegated ruling. No implementation file is created, edited, or sketched before
+step 2 clears. This is the protocol's one hard ordering rule.
+
+## Step 2 — The owner gate
+
+In manual mode the owner decides the following three items. In auto mode the driver
+records its decisions for this phase under the existing delegation.
+
+1. **The approval instrument.** Either the spec prose, or a committed fixture
+   corpus authored first with narrated expected outcomes — the corpus-first
+   pattern, where the owner approves by reading the fixture stories and the
+   spec stands as the design record. Corpus-first costs an authoring session
+   before implementation, and a phase adopts it only if it earns that cost —
+   so choose and record the instrument for each phase. For the
+   three phase shapes named in
+   [`references/review-convergence.md`](references/review-convergence.md) —
+   serialized formats, exit-code contracts, validation predicates — that
+   reference sets corpus-first as the default answer and puts the burden of
+   argument on prose. The rule lives there, not here.
+2. **Whether the project's review instrument (`.devtools/project.md`) runs
+   over the spec bytes.** The project's plan-review bar
+   (`.devtools/project.md`; default: one independent reviewer in a different
+   tool) is mandated for plan review and milestone close, not per phase. A
+   review here is the owner's call. If one runs, note the standing hazard: a
+   repair pass introduces defects of its own, so any repair round re-checks the
+   neighbours of every edit, and repaired bytes carry no review opinion until
+   re-reviewed. **Repeated rounds over one artifact are bounded, and the bound
+   is declared before round two** — fill the convergence ledger each round, and
+   when the stop rule of
+   [`references/review-convergence.md`](references/review-convergence.md) fires,
+   the next instrument is implementation, not another review round. That
+   reference is the rule's one home; do not paraphrase its conditions here or
+   anywhere. The instrument's invocation, preconditions and credential handling
+   are the project's (`.devtools/project.md`); a precondition that fails stops
+   the run before any reviewer is launched.
+3. **Every ledger row harvested at step 0.** Each gets a ruling, marked in the
+   spec with the owner or delegated mark and a date, so a later reader can tell a decision
+   from a draft.
+
+**Opt-in gates.** Read
+[`references/architect-overrides.md`](references/architect-overrides.md) when
+an opt-in gate or a repeat of one is proposed. A phase end, milestone close,
+changed source, or historical plan clause does not itself authorize or require
+a new run. The owner must explicitly request one for a named subject and
+scope. Focused verification still follows the phase's impact boundary; earlier
+evidence never becomes evidence about changed bytes.
+
+In manual mode, wait for the owner’s go-ahead. In auto mode, record the delegated ruling. In either mode, use [required phase token recording](#required-phase-token-recording) before implementation. A native driver pauses at the prompt boundary. A stream controller can launch the fresh turn once the owner has explicitly authorized that controller for this scope.
+
+## Step 3 — Implement + verify
+
+- If corpus-first was chosen: the harness lands **red** first — every case
+  failing because the lane does not exist — and each subsequent commit names the
+  cases it turns green.
+- Keep the owner-approved corpus's meanings stable. Add implementation and
+  adversarial regression cases as separately identified successors and bind
+  their results in the completion record; changing an approved expected answer
+  returns that answer to the owner gate.
+- Implement lane by lane, not file by file. A lane is a boundary a test can sit
+  on (loader → evaluator → CLI → report), so each lane ends green.
+- The section 9 row runs as written. Its clauses are the gate, not a summary of
+  the gate.
+- Run the verification-selection ledger from the approved spec. Select tests by
+  changed inputs and downstream contracts, not by age or runtime, and apply the
+  inheritance, invalidation, cadence, and isolation rules in
+  [`references/verification-selection.md`](references/verification-selection.md).
+- A selected test that already fails on the base tree, before the phase's first
+  edit, is a known red. The known-red rule in
+  [`references/review-and-record.md`](references/review-and-record.md) (the
+  phase extensions) applies here, at step 3; its proof goes in with the
+  implementation findings.
+- Use the reduced test selection for ordinary phase work: direct phase
+  tests and focused affected-consumer tests under the project's default test
+  configuration. Preserve the configured exclusions; do not launch an
+  exhaustive historical replay merely because its inputs changed. The exact
+  selection and explicit-request rule live in the verification-selection
+  reference. An invalidated old claim becomes unavailable until its selected
+  current-byte controls run; it does not authorize a broad replay.
+- **The shipment rule applies without exception: a declared branch that has no
+  case which can fail it does not ship.** This is the protocol's defining defect
+  class, and a careful spec draft still commits it. Count coverage per
+  **branch**, not per class: a finding class whose second half is unreachable
+  with the chosen fixtures is half-covered, and closing it may mean editing the
+  fixtures themselves rather than adding cases.
+- **Solve the class of input, not the examples in the tests.** A matcher that
+  holds for the committed fixtures only is the failure class "Code fitted to
+  its examples" in [`references/standing-rules.md`](references/standing-rules.md),
+  which says what to use instead and where a regular expression is the right
+  tool. Step 4's reviewer is told to look for it.
+- In a project with a component index, the index changes in the same commit as
+  the code: follow the `components` skill's Update rules for every module the
+  phase adds, moves or retires, and regenerate.
+- Record implementation findings **as they are found**, in the spec's own
+  findings section, including the ones that refute the spec. A finding discovered
+  and then quietly designed around is the same as one never found.
+
+## Step 4 — Adversarial review of the diff
+
+A single reviewer is admissible for a phase diff **and the record must say
+"one reviewer is one reviewer"**; the project's plan-review bar
+(`.devtools/project.md`; default: one independent reviewer in a different
+tool) remains the bar for plan review and milestone close. Invocation, prompt
+shape, the reproduce-before-believe rule, the retained-evidence sanitization
+trap, and what a review that finds nothing still owes are in
+[`references/review-and-record.md`](references/review-and-record.md). For a
+panel-required project, use `review-panel` for independent spec and phase diff
+reviews, with Full and the current `panel-gate` result before using the ledger.
+Where the project names no instrument of its own, the review helper
+([`references/review-tool.md`](references/review-tool.md)) writes the brief,
+runs the reviewer in the other harness and keeps the findings ledger.
+
+Every finding is reproduced before it is believed, every fix carries a
+regression test **proven to fail against the pre-fix code**, and the reviewer's
+findings are retained verbatim.
+
+Every finding is then **triaged for MVP relevance before any of it is fixed** —
+blocking, hardening, or completeness, with completeness deferred by default. The
+classes, the default handling, and why a reviewer's severity rating cannot do
+this job are in
+[`references/review-convergence.md`](references/review-convergence.md).
+
+## Step 5 — Refactoring review
+
+After the code and its adversarial review land, ask one question explicitly:
+**what did this phase's work reveal about existing structure that should
+change?**
+
+The record carries a `Refactoring review` section with one of exactly two honest
+answers:
+
+- **Refactors EXECUTED** — each named, behavior-preserving, landed behind the
+  same green gates as the phase's own work.
+- **"None needed"**, argued from what the phase actually touched. An asserted
+  negative fails record review the same way an unfalsifiable gate does.
+
+A refactor **seen but deferred** is an open-questions row with a named target
+milestone. Never silent debt.
+
+## Step 6 — Record + commit
+
+Run the completed-turn checks from [required phase token recording](#required-phase-token-recording) before writing the record. Include each command’s exit, the observed coverage and any gaps with their re-verification results. A failed or missing check blocks the record until the affected work has a successful completed check under the gap rule.
+
+The record is the phase's completion. Contract, scope tokens, the phase-specific
+extensions to the base record format, and the commit grammar are in
+[`references/review-and-record.md`](references/review-and-record.md). In short:
+gate commands and exits **verbatim**, evidence bound by path + sha256, a
+mandatory boundary section, open questions, refuted premises when a belief died,
+and the refactoring-review section from step 5.
+
+In a project with a component index, run its check against the phase's base
+before writing the record, and list it among the record's gates with its
+command and exit verbatim:
+
+```bash
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py changed --base <the phase's base commit> --strict
+```
+
+Fix every `fail:`. For each `reread:` line, read the entry beside the diff; the
+end of the line names the public names to look for. If
+the phase changed what the component does, edit the entry's `does` or `verbs`;
+if it did not, add or update the entry's `reread:` line (the `components` skill,
+"Before a PR"). Name those entries in the record too. A sentence in the record
+alone does not answer the line: the index keeps no trace of it, and from plugin
+0.1.8 `--strict` exits 1 while a component's `reread:` line is left. A
+subsystem's line (`its members changed`) is advice and never fails: answer it
+the same way when the phase changed the flow. For a `warn:` (a new
+caller of a retired component), call the replacement, or record the reason in
+the boundary section and, once no component's `reread:` line is left, rerun
+without `--strict`, saying so. In a
+project with rules of its own (`docs/components/rules.json`), also run
+`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
+and list it the same way: fix every `fail:`, record the reason for a `warn:`
+that stays, and record a `skip:` (the checker is not installed) or an exit 2
+(the check did not run) as not run, never as passed. Duplicates
+and tangles the phase exposed in code it did not touch go to the step 5 answer
+as deferred refactors, not into this phase.
+
+When the project takes the `coders` skill, stamp every counted commit with the driving tool and session model. Follow that skill’s record-commit order, quote the pending check in the record and run `check --base <phase-base>` on the resulting HEAD before reporting completion.
+
+The commit uses the record contract's grammar with a phase scope token, an
+evidence-bearing body, `--` rather than em-dashes, **no backticks anywhere in
+the message**, and the record path on its own closing line. Stage by explicit
+path — never `git add -A`.
+
+This step has no STOP while the commit stays inside what the gate at step 2
+approved. The go-ahead rule, and the case in which the commit does stop for the
+owner, are in
+[`references/milestone-record-format.md`](references/milestone-record-format.md)
+(When a record is due).
+
+## Phase shapes this protocol has to cover
+
+The six steps do not change. What changes is where the difficulty sits, and a
+spec that misreads its own shape discharges the wrong obligations.
+
+| Shape | Example work | Where the difficulty sits |
+|---|---|---|
+| **Schema / loader** | a format version, a new reader | backward compatibility pinned by identity tests; old readers frozen, and any admitted exception named |
+| **Evaluator** | new checking semantics | the branch table and its coverage; the fixtures' reachability; a normative order with exactly one home |
+| **Enablement** | a new input kind, a subprocess runner, a hardened parser | trust boundaries -- every refusal exercised, and an accepted **residual** restated in the reviewers' own terms rather than softened |
+| **Harness / orchestration** | a step harness, a skill rewritten as a thin wrapper | the order pinned as a **literal**; fake-step tests for the branches; and at least ONE real end-to-end run, since a walk of fakes proves the harness, not the walk |
+| **Read-only view** | a coverage or report surface | criteria that are **absences** -- no aggregate number, no file written, no command consuming the output. An absence is pinned field-for-field, because an absence test that cannot fail is the protocol's defining defect wearing its most convincing disguise |
+| **Dogfood** | a migration run over this repository | the gate output **is** the artifact. Criteria must be predicates a run can fail -- "the tool shows an honest wall of open work" is not one; "the committed output is cited by digest and its uncovered count is strictly greater than zero" is |
+
+Two structural notes:
+
+- **Multi-part phases** (a tool plus its dogfood run, say) get one spec covering
+  both parts and one record per part, numbered monotonically. A part that lands
+  separately gets its own gate output; neither part's record claims the other's.
+- **A criterion may not depend on a phase the plan calls optional.** If this
+  phase's criteria need an earlier phase's output, that dependency is **hard**,
+  and if the plan's header says otherwise the plan is wrong -- record it as a
+  refuted premise with an open-questions row, and say so before implementing
+  against a dependency that might not be there.
+
+## The rules that bind every phase
+
+The plan's section 0 design rules, the project's standing design rules
+(`.devtools/project.md`), and the failure classes a phase can re-commit bind
+every phase; their format and the protocol's own failure classes are in
+[`references/standing-rules.md`](references/standing-rules.md). A spec discharges
+each **by name** or argues it inapplicable; silence on one is a review finding.
+
+## Limits — what this skill does not establish
+
+- **A completed walk of these six steps is not an acceptance claim.** Each step
+  has its own gate and each gate speaks for itself; running them in order adds
+  no authority to any of them.
+- **The adversarial review is one reviewer's reading**, usually without the
+  ability to run the full suite. It is evidence, not a proof of correctness.
+- **An independence pass, where one runs, is a disagreement locator.** An
+  agreeing reader and an agreeing implementation can be wrong together, and
+  nothing in this protocol separates that case.
+- **Repeated review rounds are not monotone improvement.** Same-reviewer
+  finding counts need not fall from round to round, because each repair round
+  can open the next round's findings and an adversarial reviewer rarely comes
+  back empty. Only the convergence measures in
+  [`references/review-convergence.md`](references/review-convergence.md)
+  distinguish progress from churn; a finding count alone never does.
+- **This skill never edits the milestone plan.** Record the owner decision or delegated
+  ruling before proceeding beyond its gate.

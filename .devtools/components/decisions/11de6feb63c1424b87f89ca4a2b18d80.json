@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Apply the policy floor to the selected review, capture, safety, refactoring and close evidence. Preserve independent consent and the issue workflow.",
+  "files": [
+    "skills/milestone/process-milestone/SKILL.md",
+    "skills/handle-issue/SKILL.md",
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "21b79425ed0b4360929828f5bc249dba",
+    "638fbcb84a1849f4902b7de348384d5a"
+  ],
+  "version": 1,
+  "id": "11de6feb63c1424b87f89ca4a2b18d80"
+}

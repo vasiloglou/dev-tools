@@ -1,0 +1,82 @@
+{
+  "query": "phase advance complete",
+  "time": "2026-12-13T05:53:26.816027+00:00",
+  "head": "9eae0ed71815666cc7a78eba6b784d25421b4e1d",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.agy_result",
+        "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator.recover_witness",
+        "skills.milestone.process-phase.scripts.review_tool.run_panel_round"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.finished_elsewhere",
+        "skills.phase.process-phase.scripts.phase_tool.open_phases",
+        "skills.phase.process-phase.scripts.phase_tool.next_phase",
+        "skills.phase.process-phase.scripts.phase_tool.switched_phase_branches",
+        "skills.phase.process-phase.scripts.phase_tool.norm_phase"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.review_tool.agy_result",
+        "skills.phase.process-phase.scripts.review_tool.PanelCoordinator.recover_witness",
+        "skills.phase.process-phase.scripts.review_tool.run_panel_round"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "phase.test_selection"
+    }
+  ],
+  "version": 1,
+  "id": "11d6d875f66941b79020bc0742636d9e"
+}

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Preserve the trusted export comparator and gate dry runs and publication on paired behavior.",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "39689691a0a94d2faab5bbef8f07b8f2",
+    "cfcaac44aaf0427b803a4e77731fe74b"
+  ],
+  "version": 1,
+  "id": "c22bb76b7a3a4a5a90136aa8533267c6"
+}

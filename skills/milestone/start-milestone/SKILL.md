@@ -47,6 +47,11 @@ Before writing a new workflow start, run the shared ontology admission command. 
 
 ## Phase token recording
 
+For installed native progression, include the `dvt-close` selection from
+the process-milestone close protocol in the plan before its ruling. Select
+the driver, focused gates and slow cadence at each version 2 spec gate.
+The earlier native checkpoint alone could not establish the final review.
+
 Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
 
 ## Resolve the milestone and scope
@@ -188,6 +193,19 @@ The plan review and the plan gate are recorded in the plan-gate record of the
 Before that record exists, say in the plan's status line and in the report
 whether the plan review ran (instrument and reviewed SHA-256) or did not (and
 why), so an unreviewed plan never reads as reviewed.
+
+For a project that explicitly chooses native progress checks in either plugin,
+verify the committed plan gate offline from the project root. Replace NAME,
+phase-1 and HARNESS with the actual milestone, phase and `codex` or `claude`.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" milestone setup --name NAME --phase phase-1 --harness HARNESS --format json
+```
+
+This reads the selected planning folder and reports the project, plan and
+record digests for the [phase receipt](../process-phase/SKILL.md#native-milestone-progress).
+It creates no roadmap, approval or phase start. Keep earlier records intact.
+Synced projects without this plugin command continue their existing protocol.
 
 Report the canonical plan and first draft spec, phase count, readiness, decisions
 and next action. Default `auto=false`; implementation follows the concrete spec's

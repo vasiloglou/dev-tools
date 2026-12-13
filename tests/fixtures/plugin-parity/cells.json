@@ -1,0 +1,826 @@
+{
+  "solo": [
+    "dvtp/phase/codex",
+    "dvtm/phase/codex",
+    "dvtp/phase/claude",
+    "dvtm/phase/claude",
+    "dvtp/milestone/codex",
+    "dvtm/milestone/codex",
+    "dvtp/milestone/claude",
+    "dvtm/milestone/claude"
+  ],
+  "dual": [
+    "dvtp/phase/codex",
+    "dvtm/phase/codex",
+    "unbound/phase/codex",
+    "dvtp/phase/claude",
+    "dvtm/phase/claude",
+    "unbound/phase/claude",
+    "dvtp/milestone/codex",
+    "dvtm/milestone/codex",
+    "unbound/milestone/codex",
+    "dvtp/milestone/claude",
+    "dvtm/milestone/claude",
+    "unbound/milestone/claude"
+  ],
+  "features": {
+    "identity": {
+      "mode": "both",
+      "positive": "Verify the provider, version and launcher argument boundaries",
+      "negative": "Reject an unavailable interpreter before the script runs",
+      "owners": {
+        ".claude-plugin/plugin.json": "\"repository\": \"https://github.com/vasiloglou/dev-tools\"",
+        "bin/dvt-python": "@dvt_python",
+        "skills/commit-checks/hooks/dvt-python": "@dvt_python"
+      }
+    },
+    "routing": {
+      "mode": "both",
+      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider",
+      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes",
+      "owners": {
+        "skills/workflow-routing/SKILL.md": "--replace-provider",
+        "skills/workflow-routing/scripts/setup.py": "@setup",
+        "skills/workflow-routing/scripts/hook_setup.py": "@hook_setup",
+        "skills/workflow-routing/scripts/prompt.py": "@prompt",
+        "skills/process-phase/SKILL.md": "verbatim for explicit owner continuation and stop without writing",
+        "skills/process-phase/agents/openai.yaml": "allow_implicit_invocation: {legacy}"
+      }
+    },
+    "roadmap": {
+      "mode": "phase",
+      "positive": "Read phase 01 and return the explicit installed continuation",
+      "negative": "Refuse milestone intake and implicit roadmap execution",
+      "owners": {
+        "skills/route-roadmap-phase/SKILL.md": "inspect --project PATH --harness HARNESS --phase PHASE",
+        "skills/route-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: true",
+        "skills/process-roadmap-phase/SKILL.md": "--requested phase",
+        "skills/process-roadmap-phase/agents/openai.yaml": "allow_implicit_invocation: false",
+        "skills/process-phase/scripts/phase_tool.py": "@phase_tool",
+        "skills/process-roadmap-phase/scripts/phase_tool.py": "@phase_tool",
+        "skills/process-phase/scripts/gates.json": "check --testlock {NN}",
+        "skills/process-roadmap-phase/scripts/gates.json": "check --testlock {NN}",
+        "skills/process-phase/references/artifact-formats.md": "## STATE.md",
+        "skills/process-roadmap-phase/references/artifact-formats.md": "## STATE.md",
+        "skills/process-phase/references/close.md": "Bookkeeping through phase_tool",
+        "skills/process-roadmap-phase/references/close.md": "Bookkeeping through phase_tool",
+        "skills/process-phase/references/discuss.md": "Find the gray areas",
+        "skills/process-roadmap-phase/references/discuss.md": "Find the gray areas",
+        "skills/process-phase/references/gates.md": "Process checks",
+        "skills/process-roadmap-phase/references/gates.md": "Process checks",
+        "skills/process-phase/references/implement.md": "Native milestone supervisor",
+        "skills/process-roadmap-phase/references/implement.md": "Native milestone supervisor",
+        "skills/process-phase/references/orient.md": "Ask phase_tool where you are",
+        "skills/process-roadmap-phase/references/orient.md": "Ask phase_tool where you are",
+        "skills/process-phase/references/plan.md": "Research, only where the plan depends",
+        "skills/process-roadmap-phase/references/plan.md": "Research, only where the plan depends",
+        "skills/process-phase/references/specify.md": "Who writes",
+        "skills/process-roadmap-phase/references/specify.md": "Who writes",
+        "skills/process-phase/references/trials.md": "Rehearse a paid launch",
+        "skills/process-roadmap-phase/references/trials.md": "Rehearse a paid launch",
+        "skills/process-phase/references/verify.md": "Installed selection",
+        "skills/process-roadmap-phase/references/verify.md": "Installed selection"
+      }
+    },
+    "planning": {
+      "mode": "phase",
+      "positive": "Verify the complete reviewed roadmap scaffolding and acceptance traceability fields",
+      "negative": "Reject an unreviewed template even when the original placeholder remains",
+      "owners": {
+        "skills/process-phase/templates/BRIEF.md": "{{TASK}}",
+        "skills/process-roadmap-phase/templates/BRIEF.md": "{{TASK}}",
+        "skills/process-phase/templates/CONTEXT.md": "## Concrete Intent",
+        "skills/process-roadmap-phase/templates/CONTEXT.md": "## Concrete Intent",
+        "skills/process-phase/templates/DEFERRED.md": "Deferral ledger",
+        "skills/process-roadmap-phase/templates/DEFERRED.md": "Deferral ledger",
+        "skills/process-phase/templates/DISCUSSION-LOG.md": "## Batch 1",
+        "skills/process-roadmap-phase/templates/DISCUSSION-LOG.md": "## Batch 1",
+        "skills/process-phase/templates/PLAN.md": "turns_green:",
+        "skills/process-roadmap-phase/templates/PLAN.md": "turns_green:",
+        "skills/process-phase/templates/PROVE.md": "Goals and targets",
+        "skills/process-roadmap-phase/templates/PROVE.md": "Goals and targets",
+        "skills/process-phase/templates/RESEARCH.md": "## Findings",
+        "skills/process-roadmap-phase/templates/RESEARCH.md": "## Findings",
+        "skills/process-phase/templates/SUMMARY.md": "## Tests turned green",
+        "skills/process-roadmap-phase/templates/SUMMARY.md": "## Tests turned green",
+        "skills/process-phase/templates/TESTS.md": "## Traceability",
+        "skills/process-roadmap-phase/templates/TESTS.md": "## Traceability",
+        "skills/process-phase/templates/UAT.md": "## Script",
+        "skills/process-roadmap-phase/templates/UAT.md": "## Script",
+        "skills/process-phase/templates/VERIFICATION.md": "## Commands and results",
+        "skills/process-roadmap-phase/templates/VERIFICATION.md": "## Commands and results",
+        "skills/process-phase/templates/continue-here.md": "## Next task",
+        "skills/process-roadmap-phase/templates/continue-here.md": "## Next task",
+        "skills/process-phase/templates/planning/DECISIONS.md": "# Decisions",
+        "skills/process-roadmap-phase/templates/planning/DECISIONS.md": "# Decisions",
+        "skills/process-phase/templates/planning/GLOSSARY.md": "# Glossary",
+        "skills/process-roadmap-phase/templates/planning/GLOSSARY.md": "# Glossary",
+        "skills/process-phase/templates/planning/MANIFESTO.md": "# Manifesto",
+        "skills/process-roadmap-phase/templates/planning/MANIFESTO.md": "# Manifesto",
+        "skills/process-phase/templates/planning/MIGRATION.md": "# Migration",
+        "skills/process-roadmap-phase/templates/planning/MIGRATION.md": "# Migration",
+        "skills/process-phase/templates/planning/OPEN-QUESTIONS.md": "# Open questions",
+        "skills/process-roadmap-phase/templates/planning/OPEN-QUESTIONS.md": "# Open questions",
+        "skills/process-phase/templates/planning/README.md": "# Planning",
+        "skills/process-roadmap-phase/templates/planning/README.md": "# Planning",
+        "skills/process-phase/templates/planning/REQUIREMENTS.md": "## What users need",
+        "skills/process-roadmap-phase/templates/planning/REQUIREMENTS.md": "## What users need",
+        "skills/process-phase/templates/planning/RISKS.md": "# Risks",
+        "skills/process-roadmap-phase/templates/planning/RISKS.md": "# Risks",
+        "skills/process-phase/templates/planning/ROADMAP.md": "## Phase 1: First phase",
+        "skills/process-roadmap-phase/templates/planning/ROADMAP.md": "## Phase 1: First phase",
+        "skills/process-phase/templates/planning/STATE.md": "registered_branches: {}",
+        "skills/process-roadmap-phase/templates/planning/STATE.md": "registered_branches: {}",
+        "skills/process-phase/templates/planning/planned-paths.txt": "tests/acceptance/p01_first_phase/",
+        "skills/process-roadmap-phase/templates/planning/planned-paths.txt": "tests/acceptance/p01_first_phase/"
+      }
+    },
+    "milestone": {
+      "mode": "milestone",
+      "positive": "Resolve the two coordinators and read the gate of a native numbered record",
+      "negative": "Refuse duplicate record fields and missing spec or ruling instructions",
+      "owners": {
+        "skills/start-milestone/SKILL.md": "Check the existing plan gate",
+        "skills/process-milestone/SKILL.md": "attest-close",
+        "skills/process-milestone-phase/SKILL.md": "milestone-phase/2",
+        "skills/process-phase/scripts/milestone_state.py": "@milestone_state",
+        "skills/process-roadmap-phase/scripts/milestone_state.py": "@milestone_state",
+        "skills/process-phase/references/agent-delegation.md": "The one rule",
+        "skills/process-milestone-phase/references/agent-delegation.md": "The one rule",
+        "skills/process-phase/references/architect-overrides.md": "Valid override instrument",
+        "skills/process-milestone-phase/references/architect-overrides.md": "Valid override instrument",
+        "skills/process-phase/references/milestone-record-format.md": "When a record is due",
+        "skills/process-milestone-phase/references/milestone-record-format.md": "When a record is due",
+        "skills/process-phase/references/review-and-record.md": "Adversarial review of the diff",
+        "skills/process-milestone-phase/references/review-and-record.md": "Adversarial review of the diff",
+        "skills/process-phase/references/review-convergence.md": "The stop rule",
+        "skills/process-milestone-phase/references/review-convergence.md": "The stop rule",
+        "skills/process-phase/references/review-tool.md": "One round is one folder",
+        "skills/process-milestone-phase/references/review-tool.md": "One round is one folder",
+        "skills/process-phase/references/routing-planning-root.md": ".planning",
+        "skills/process-milestone-phase/references/routing-planning-root.md": ".planning",
+        "skills/process-phase/references/spec-note-contract.md": "Required sections, in order",
+        "skills/process-milestone-phase/references/spec-note-contract.md": "Required sections, in order",
+        "skills/process-phase/references/standing-rules.md": "The format of a standing rule",
+        "skills/process-milestone-phase/references/standing-rules.md": "The format of a standing rule",
+        "skills/process-phase/references/verification-selection.md": "Live checks and public replay",
+        "skills/process-milestone-phase/references/verification-selection.md": "Live checks and public replay"
+      }
+    },
+    "acceptance": {
+      "mode": "both",
+      "positive": "Select only the intended unit and validate the exact red and green calls",
+      "negative": "Exclude the peer unit and refuse a skipped call",
+      "owners": {
+        "skills/phase-tests/SKILL.md": "pytest --milestone reader/phase-1",
+        "skills/phase-tests/references/checklist.md": "## Coverage",
+        "skills/phase-tests/references/examples.md": "exit codes and unchanged input",
+        "skills/process-phase/pytest/phase_selection.py": "@phase_selection",
+        "skills/process-phase/scripts/milestone_tests.py": "@milestone_tests",
+        "skills/process-roadmap-phase/scripts/milestone_tests.py": "@milestone_tests"
+      }
+    },
+    "execution": {
+      "mode": "both",
+      "positive": "Compute available tracks and check literal scope and wave capacity",
+      "negative": "Reject oversubscription, invalid trial limits and out-of-scope paths",
+      "owners": {
+        "skills/process-phase/scripts/coder_pool.py": "@coder_pool",
+        "skills/process-roadmap-phase/scripts/coder_pool.py": "@coder_pool",
+        "skills/process-phase/scripts/codex_gate.py": "@codex_gate",
+        "skills/process-roadmap-phase/scripts/codex_gate.py": "@codex_gate",
+        "skills/process-phase/scripts/milestone_execution.py": "@milestone_execution",
+        "skills/process-roadmap-phase/scripts/milestone_execution.py": "@milestone_execution"
+      }
+    },
+    "roles": {
+      "mode": "both",
+      "positive": "Read all five qualified roles and verify their complete instructions and native handoff boundaries",
+      "negative": "Reject altered delegation, tool or authority instructions without dispatch",
+      "owners": {
+        "agents/phase-code-reviewer.md": "tools: Read, Grep, Glob, Bash",
+        "agents/phase-implementer.md": "Do not spawn this retired delegate",
+        "agents/phase-researcher.md": "Never edits files",
+        "agents/phase-test-writer.md": "skills: phase-tests",
+        "agents/phase-verifier.md": "Check the selected lock and green proof"
+      }
+    },
+    "attribution": {
+      "mode": "both",
+      "positive": "Emit a Coded-By trailer with explicit model and CLI version",
+      "negative": "Reject an unknown tool and preserve the milestone pool opt-in",
+      "owners": {
+        "skills/coders/SKILL.md": "coders stamp --tool TOOL --model MODEL",
+        "skills/coders/scripts/coders_tool.py": "@coders_tool"
+      }
+    },
+    "usage": {
+      "mode": "both",
+      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count",
+      "owners": {
+        "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
+        "skills/coders/scripts/usage_capture.py": "@usage_capture"
+      }
+    },
+    "review": {
+      "mode": "both",
+      "positive": "Select the other reviewer, check the panel verdict and settle inherited questions",
+      "negative": "Reject absent driver, unsupported verdict and unanswered question",
+      "owners": {
+        "skills/review-pr/SKILL.md": "read the supplied PR diff after opening this skill",
+        "skills/review-panel/SKILL.md": "panel-synthesis --round-id ROUND --clusters CLAIMS.json",
+        "skills/handle-issue/SKILL.md": "read the export after opening this skill",
+        "skills/process-phase/scripts/review_tool.py": "@review_tool",
+        "skills/process-milestone-phase/scripts/review_tool.py": "@review_tool",
+        "skills/process-phase/scripts/phase_verification.py": "@phase_verification",
+        "skills/process-roadmap-phase/scripts/phase_verification.py": "@phase_verification"
+      }
+    },
+    "components": {
+      "mode": "both",
+      "positive": "Search the installed index for an owned symbol and validate both kinds of rule examples",
+      "negative": "Reject missing components, conflicting rule selectors and malformed examples",
+      "owners": {
+        "skills/components/SKILL.md": "components_index.py search",
+        "skills/components/scripts/components_index.py": "@components_index",
+        "skills/components/scripts/rules_check.py": "@rules_check",
+        "skills/components/references/build.md": "Read before you write",
+        "skills/components/references/reader-brief.md": "## Your group",
+        "skills/components/references/reach.md": "Observe a console invocation",
+        "skills/components/references/review.md": "Reread every entry",
+        "skills/components/references/rules.md": "## Before a PR",
+        "skills/components/references/search-rules.json": "module_search",
+        "skills/components/references/phase-trial-rules.json": "paid_trial_authorized",
+        "skills/components/references/phase-branch-rules.json": "phase_work_branch_registered",
+        "skills/components/references/handoff-rules.json": "listed_present_or_waived",
+        "skills/gnd-application/SKILL.md": "Bind the plan to a model"
+      }
+    },
+    "ownership": {
+      "mode": "both",
+      "positive": "Publish the disposable ownership snapshot and inspect an absent phase request",
+      "negative": "Refuse an empty source scope, invalid request ID and a path outside the repository",
+      "owners": {
+        "skills/components/scripts/ontology_admission.py": "@ontology_admission",
+        "skills/components/scripts/ontology_snapshot.py": "@ontology_snapshot"
+      }
+    },
+    "commits": {
+      "mode": "both",
+      "positive": "Exercise the standalone hook, passive installer diagnosis, GND requirements and safety comparison",
+      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check sync excludes plugin companions",
+      "owners": {
+        "skills/commit-checks/SKILL.md": "--staged",
+        "skills/commit-checks/scripts/check.py": "@check",
+        "skills/commit-checks/scripts/install.py": "@install",
+        "skills/commit-checks/scripts/python_contracts.py": "@python_contracts",
+        "skills/commit-checks/hooks/pre-commit": "@pre_commit",
+        "skills/commit-checks/references/components-check.yml": "--range \"$BASE_SHA..$HEAD_SHA\"",
+        "skills/commit-checks/references/phase_tool.sha256": "sha256",
+        "skills/commit-checks/references/toolchain.json": "\"requires-python\": \">=3.11\"",
+        "skills/commit-checks/references/upgrade-prior.json": "skills/commit-checks/scripts/check.py"
+      }
+    },
+    "reach": {
+      "mode": "both",
+      "positive": "Read committed evidence, classify source paths, verify the disabled gate, join console reports and observe a probe",
+      "negative": "Reject missing revisions and blobs, invalid thresholds, mismatched evidence, overlapping roots and an absent entry",
+      "owners": {
+        "skills/commit-checks/scripts/reach_changes.py": "@reach_changes",
+        "skills/commit-checks/scripts/reach_evidence.py": "@reach_evidence",
+        "skills/commit-checks/scripts/reach_gate.py": "@reach_gate",
+        "skills/commit-checks/scripts/reach_probe.py": "@reach_probe",
+        "skills/commit-checks/scripts/reach_evidence.orm.json": "urn:dev-tools:evidence:1",
+        "skills/components/scripts/python_reach.py": "@python_reach",
+        "skills/components/scripts/python_reach.orm.json": "urn:dev-tools:python-reach:1"
+      }
+    },
+    "upgrade": {
+      "mode": "both",
+      "positive": "Inspect an offline target and preserve adoption preferences and custom sync destinations",
+      "negative": "Reject a missing target, ambiguous mappings and nonboolean project choices",
+      "owners": {
+        "skills/commit-checks/scripts/reach_adopt.py": "@reach_adopt",
+        "skills/commit-checks/scripts/reach_upgrade.py": "@reach_upgrade"
+      }
+    },
+    "handoff": {
+      "mode": "both",
+      "positive": "Find the branch note and read its next action",
+      "negative": "Withhold the note and require an explicit absence report",
+      "owners": {
+        "skills/dev-handoff/SKILL.md": "scripts/handoff.py",
+        "skills/dev-takeover/SKILL.md": "<tool> takeover --repo PATH",
+        "skills/dev-handoff/references/handoff.md": "## What check reports",
+        "skills/dev-handoff/references/handoff.orm.json": "urn:devtools:handoff@1",
+        "skills/dev-handoff/scripts/handoff.py": "@handoff"
+      }
+    },
+    "cleanup": {
+      "mode": "both",
+      "positive": "Scan an isolated scratch file and verify its review tier in the written report",
+      "negative": "Refuse a malformed removal plan before any deletion",
+      "owners": {
+        "skills/disk-cleanup/SKILL.md": "disk_cleanup.py scan",
+        "skills/disk-cleanup/scripts/disk_cleanup.py": "@disk_cleanup"
+      }
+    }
+  },
+  "documents": {
+    ".claude-plugin/plugin.json": {
+      "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
+      "dvtm": "dc3a2e34a22ae009ecf19ff6b308b971b7a01c98452e52a61d560be11c04fa10"
+    },
+    "agents/phase-code-reviewer.md": "48f864309cf760099a8ab22b508a113e45a10c125a7afd47a54c4f72ac127a7a",
+    "agents/phase-implementer.md": {
+      "dvtp": "1158b333bd59173b807f8909ce1ab1caac629e8f30c45e41af99b6b74cf2449c",
+      "dvtm": "3cbc21b618ae777799addc93fc8198b4f3e1ba3315894b71861e36c241fd9072"
+    },
+    "agents/phase-researcher.md": "76ad3d71adaaa089a70bbc2e74c51d683c4f60768b837a9d0fe246a6abcb5a96",
+    "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
+    "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
+    "skills/coders/SKILL.md": {
+      "dvtp": "cf1ed47b33e333fee4fcc559600a2c86371202c28e6fd7e4ab91a7922c3c3b4b",
+      "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
+    },
+    "skills/commit-checks/SKILL.md": {
+      "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
+      "dvtm": "271b654833d289097db3084f42c2a7eee4cffc78aef5a3e13a8ae1e20942115d"
+    },
+    "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
+    "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
+    "skills/commit-checks/references/upgrade-prior.json": "b86f21135d6e9f39506a35a263906994e7e3e120420d9096acb48b1d0c4af693",
+    "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
+    "skills/components/SKILL.md": {
+      "dvtp": "156039f0e1b2c6b07f05d12a2b3dfbf6cc5b385c600b9d7aa8d3694f2d62b4a8",
+      "dvtm": "466350a86d91ac1a2d2759973b76cf84f5f851ef4b9769fe0783bb0d3fa90e4b"
+    },
+    "skills/components/references/build.md": "1098f1dd2f80107d85f951819f59553b9383ca32aa7d611e216ffa97f1ef1639",
+    "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
+    "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
+    "skills/components/references/phase-trial-rules.json": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50",
+    "skills/components/references/reach.md": "a37ad916502adfe88406bbde83d86448a8feb22f13f2b241bd895c06a4221e79",
+    "skills/components/references/reader-brief.md": "178981bfbcb93d394e17f5efb8e628f38180113bc9c947ff68cb06a3cf90adea",
+    "skills/components/references/review.md": "f08cc78ca94b6f41b0a9db592423e6e614aba48e7363ecad93b2f714485ecf4d",
+    "skills/components/references/rules.md": "129d69617b6b906256470d28d94ddd2d772e7c6317995e76a2a0fd4782328678",
+    "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
+    "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+    "skills/dev-handoff/SKILL.md": {
+      "dvtp": "c30b0a12cf2a5dd1de94d20dc25912b11bab4de958ddda31e4a9e48e24374d8f",
+      "dvtm": "f90f836ffbe6180d3bdbc3f83662844b9edadb62feaf6c1e52b19505385a6ae2"
+    },
+    "skills/dev-handoff/references/handoff.md": "cb617247bde6520cc80833af5a5d5e0c5fb38266ce873119a77fa9b08235f5d5",
+    "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
+    "skills/dev-takeover/SKILL.md": {
+      "dvtp": "a869efd020902a28211a32a287f7bac51a71d8eecb2a4fcede72a14707597ab7",
+      "dvtm": "63ca96ecc1ea8fd8ede1c754b6b8e486eda622ae4d80b9b6cd3aefd25e6f2019"
+    },
+    "skills/disk-cleanup/SKILL.md": {
+      "dvtp": "6ba0d7cc1e4b2d5613df8b5ecdb50e28547d3ce2c37897152454621bde303364",
+      "dvtm": "499bab469a3c610623333c8859c011cbf8c01deef75fe68c4a290504dff6c119"
+    },
+    "skills/gnd-application/SKILL.md": {
+      "dvtp": "b544072210f6df46890e65e41667913d728cf512ee24c5efcd8a3a615a2b9a28",
+      "dvtm": "1c99182376a02c56a043aafdc60345f4898aace722d6ed2554a6b35bd7d3d2de"
+    },
+    "skills/handle-issue/SKILL.md": {
+      "dvtp": "f5751a5b82fcdabc456f27f619ca9fda637f8cb81c27366f4b4c18797e457592",
+      "dvtm": "0377c2748b39a5e39496475dc21d3ab0f838ec565dc59db71aa315524c59dbe0"
+    },
+    "skills/phase-tests/SKILL.md": {
+      "dvtp": "97417f1a01c927f49647e9ce7429c53424a4408cb95b27b87f2eb837eedd59fe",
+      "dvtm": "f21e83cb2c991dcd05296f68dac459ce8b736dce95c7358c2eed569109aede31"
+    },
+    "skills/phase-tests/references/checklist.md": {
+      "dvtp": "10874b8c6adb50eb728c6b6452c681a7773785b6921eb57ebdc9d41577c9bc96",
+      "dvtm": "981bd70f6185d722e2a1505735a7b8c970f3048b137f5d86eed5271d93ad3469"
+    },
+    "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
+    "skills/process-milestone-phase/SKILL.md": {
+      "dvtp": "e28aa8d486410de80fde6c570ff3eca17d702e296ce2abb5085017708825cb82",
+      "dvtm": "ab40f8b824fa62161eaf26a1b22ba9143ac70f8a9dae009dbefb91e7f0e487e1"
+    },
+    "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+    "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+    "skills/process-milestone-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
+    "skills/process-milestone-phase/references/review-and-record.md": "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d",
+    "skills/process-milestone-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
+    "skills/process-milestone-phase/references/review-tool.md": "3c2fa0c6a6ad04bc767eb7c2324570f92d0eee044ce749068b938ad010b423c4",
+    "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+    "skills/process-milestone-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
+    "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+    "skills/process-milestone-phase/references/verification-selection.md": "1a772a1e4d1a5afffd5a2c01938d7fd8ecc2b28a8650cc0d49ede34eb4022977",
+    "skills/process-milestone/SKILL.md": {
+      "dvtp": "50eeec2c248fcd295eee9360cb4d7be4a7d7d7a9080c778c1407d6df4a99530e",
+      "dvtm": "cbc6446e383076dd6104ed41290df52f5868bc5bb913855d31ad2ee869043e2e"
+    },
+    "skills/process-phase/SKILL.md": {
+      "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf",
+      "dvtm": "ea57917daa647cbd5e07dcfb7266d3e24be30a2ebae5da0c461589bfe2361b35"
+    },
+    "skills/process-phase/agents/openai.yaml": {
+      "dvtp": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+      "dvtm": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
+    },
+    "skills/process-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+    "skills/process-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+    "skills/process-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
+    "skills/process-phase/references/close.md": "fc778b2eb0e35ebfe91b39c4cb544010f0f974083796352b6bb2f6ab58e2ccd0",
+    "skills/process-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
+    "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
+    "skills/process-phase/references/implement.md": {
+      "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
+      "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
+    },
+    "skills/process-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
+    "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+    "skills/process-phase/references/plan.md": {
+      "dvtp": "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
+      "dvtm": "cf11d3f80214ef757e450008d0a58b981dd2cf5a779c79ba53afdc1a5fbe55ee"
+    },
+    "skills/process-phase/references/review-and-record.md": "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d",
+    "skills/process-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
+    "skills/process-phase/references/review-tool.md": "3c2fa0c6a6ad04bc767eb7c2324570f92d0eee044ce749068b938ad010b423c4",
+    "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+    "skills/process-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
+    "skills/process-phase/references/specify.md": {
+      "dvtp": "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855",
+      "dvtm": "ed9494aafedae941f321a4c7b49136e5ae09e15ac0d8f09fecc297c65baaadfd"
+    },
+    "skills/process-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+    "skills/process-phase/references/trials.md": "c1493eb9b92b75e059243dbce7d61108ccfea9daea39cf85aefafd35d027ce87",
+    "skills/process-phase/references/verification-selection.md": "1a772a1e4d1a5afffd5a2c01938d7fd8ecc2b28a8650cc0d49ede34eb4022977",
+    "skills/process-phase/references/verify.md": {
+      "dvtp": "9321192d4f6f262f3d5862fa3a2d456dbe749d6cafb4d204d072d8c49c25fd20",
+      "dvtm": "3d4ade504b58d2b91a3acc63f2192a095b83efd7f8d4231641eb00438fe6b2ed"
+    },
+    "skills/process-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
+    "skills/process-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
+    "skills/process-phase/templates/CONTEXT.md": "b160128f6f74fd47b2cc904e0daf0a4eaa3cdec264f52f69398da52daed064ab",
+    "skills/process-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
+    "skills/process-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
+    "skills/process-phase/templates/PLAN.md": "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0",
+    "skills/process-phase/templates/PROVE.md": "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7",
+    "skills/process-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
+    "skills/process-phase/templates/SUMMARY.md": "b4b3b0c63b1014d0a1b4787cb9120277a5bb71abe3c785d3f5be2dc18badb6d3",
+    "skills/process-phase/templates/TESTS.md": "f13d5a436a3ba3f1bfcd508426d5ad12c4e07b819e5fb77b55ea58de20c472c5",
+    "skills/process-phase/templates/UAT.md": "e915f1c8120c3784d89f474aa57a2a1068fb5b05b855274e8781c3c0518c7ccd",
+    "skills/process-phase/templates/VERIFICATION.md": "9f9415fa7e27a29d2878c8021a907fa42690c6856e78ff384479a3da18c527db",
+    "skills/process-phase/templates/continue-here.md": "aedf5ce00543908cfa432cfa8ef01def9fed1f2c0a180c1957b92f0c789b77b7",
+    "skills/process-phase/templates/planning/DECISIONS.md": "13c00fee4527425568d8606d8ab649207e1332594d9a9b56b4de6e5210124d05",
+    "skills/process-phase/templates/planning/GLOSSARY.md": "52fb3c314fc650505aa0d2e21eb69792e130d787a70baa103954b5fe1691da87",
+    "skills/process-phase/templates/planning/MANIFESTO.md": "4ed2f1b4cd85a1100891fa5c5a610cc5aa32fa17dab4264d57c6dbfa58e4da8e",
+    "skills/process-phase/templates/planning/MIGRATION.md": "32736fdf3c52e43dc5e3b935771d3263d57a74f8995926c4608a5279af61b583",
+    "skills/process-phase/templates/planning/OPEN-QUESTIONS.md": "2e8f279ed419e8342dc67ca43784efb41e668a2035199c022d80b63e8bd4d4e8",
+    "skills/process-phase/templates/planning/README.md": "d34b90fa8975bcf3125ead79b7fd5e13710fb3599d28e90f268cb3b0bc846f50",
+    "skills/process-phase/templates/planning/REQUIREMENTS.md": "ea9c527ddd1a84fe8a9293ff2ec4ad70e0fb5249fe5e91f40e9253704f9b8869",
+    "skills/process-phase/templates/planning/RISKS.md": "ecbd01057ac80ee25771ac13b559ead6f2d3e1aa54bfea329286fc7dba38118a",
+    "skills/process-phase/templates/planning/ROADMAP.md": "026b3d95481d18870e1e336a24b9b992b45db6f197aaee730a0d976de2ff42e2",
+    "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
+    "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
+    "skills/process-roadmap-phase/SKILL.md": {
+      "dvtp": "0c6f7c7b9ba3537e6aa4b46f12d83733d7cf6bd82db4697909d539ca762819a5",
+      "dvtm": "96bb6df46f607f55d7940b4336ac1395c435d773615b9b0bccf6982d32d8e7dc"
+    },
+    "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+    "skills/process-roadmap-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
+    "skills/process-roadmap-phase/references/close.md": "fc778b2eb0e35ebfe91b39c4cb544010f0f974083796352b6bb2f6ab58e2ccd0",
+    "skills/process-roadmap-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
+    "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
+    "skills/process-roadmap-phase/references/implement.md": {
+      "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
+      "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
+    },
+    "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+    "skills/process-roadmap-phase/references/plan.md": {
+      "dvtp": "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
+      "dvtm": "cf11d3f80214ef757e450008d0a58b981dd2cf5a779c79ba53afdc1a5fbe55ee"
+    },
+    "skills/process-roadmap-phase/references/specify.md": {
+      "dvtp": "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855",
+      "dvtm": "ed9494aafedae941f321a4c7b49136e5ae09e15ac0d8f09fecc297c65baaadfd"
+    },
+    "skills/process-roadmap-phase/references/trials.md": "c1493eb9b92b75e059243dbce7d61108ccfea9daea39cf85aefafd35d027ce87",
+    "skills/process-roadmap-phase/references/verify.md": {
+      "dvtp": "9321192d4f6f262f3d5862fa3a2d456dbe749d6cafb4d204d072d8c49c25fd20",
+      "dvtm": "3d4ade504b58d2b91a3acc63f2192a095b83efd7f8d4231641eb00438fe6b2ed"
+    },
+    "skills/process-roadmap-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
+    "skills/process-roadmap-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
+    "skills/process-roadmap-phase/templates/CONTEXT.md": "b160128f6f74fd47b2cc904e0daf0a4eaa3cdec264f52f69398da52daed064ab",
+    "skills/process-roadmap-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
+    "skills/process-roadmap-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
+    "skills/process-roadmap-phase/templates/PLAN.md": "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0",
+    "skills/process-roadmap-phase/templates/PROVE.md": "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7",
+    "skills/process-roadmap-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
+    "skills/process-roadmap-phase/templates/SUMMARY.md": "b4b3b0c63b1014d0a1b4787cb9120277a5bb71abe3c785d3f5be2dc18badb6d3",
+    "skills/process-roadmap-phase/templates/TESTS.md": "f13d5a436a3ba3f1bfcd508426d5ad12c4e07b819e5fb77b55ea58de20c472c5",
+    "skills/process-roadmap-phase/templates/UAT.md": "e915f1c8120c3784d89f474aa57a2a1068fb5b05b855274e8781c3c0518c7ccd",
+    "skills/process-roadmap-phase/templates/VERIFICATION.md": "9f9415fa7e27a29d2878c8021a907fa42690c6856e78ff384479a3da18c527db",
+    "skills/process-roadmap-phase/templates/continue-here.md": "aedf5ce00543908cfa432cfa8ef01def9fed1f2c0a180c1957b92f0c789b77b7",
+    "skills/process-roadmap-phase/templates/planning/DECISIONS.md": "13c00fee4527425568d8606d8ab649207e1332594d9a9b56b4de6e5210124d05",
+    "skills/process-roadmap-phase/templates/planning/GLOSSARY.md": "52fb3c314fc650505aa0d2e21eb69792e130d787a70baa103954b5fe1691da87",
+    "skills/process-roadmap-phase/templates/planning/MANIFESTO.md": "4ed2f1b4cd85a1100891fa5c5a610cc5aa32fa17dab4264d57c6dbfa58e4da8e",
+    "skills/process-roadmap-phase/templates/planning/MIGRATION.md": "32736fdf3c52e43dc5e3b935771d3263d57a74f8995926c4608a5279af61b583",
+    "skills/process-roadmap-phase/templates/planning/OPEN-QUESTIONS.md": "2e8f279ed419e8342dc67ca43784efb41e668a2035199c022d80b63e8bd4d4e8",
+    "skills/process-roadmap-phase/templates/planning/README.md": "d34b90fa8975bcf3125ead79b7fd5e13710fb3599d28e90f268cb3b0bc846f50",
+    "skills/process-roadmap-phase/templates/planning/REQUIREMENTS.md": "ea9c527ddd1a84fe8a9293ff2ec4ad70e0fb5249fe5e91f40e9253704f9b8869",
+    "skills/process-roadmap-phase/templates/planning/RISKS.md": "ecbd01057ac80ee25771ac13b559ead6f2d3e1aa54bfea329286fc7dba38118a",
+    "skills/process-roadmap-phase/templates/planning/ROADMAP.md": "026b3d95481d18870e1e336a24b9b992b45db6f197aaee730a0d976de2ff42e2",
+    "skills/process-roadmap-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
+    "skills/process-roadmap-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
+    "skills/review-panel/SKILL.md": {
+      "dvtp": "bc39ccb80097c6a4389cc91e274cb6c256bffc96754852b305bedafbf21e0d03",
+      "dvtm": "83dd916f1a19864647ae89ab8e6a7dbd443660ac3c2a9e1947f2f32e44194c80"
+    },
+    "skills/review-pr/SKILL.md": {
+      "dvtp": "93f6fb53724a339a98ff3444317704beae53fa3488412d03433b8edd12ff0883",
+      "dvtm": "497c0891936e2c5bfa03cf77eaf4ddb8f4ab33913055ea135329eafa4580c011"
+    },
+    "skills/route-roadmap-phase/SKILL.md": {
+      "dvtp": "beac7c119ed60199d784b7a9ed89567b1635e7e8e27cfd57320ee9714fecaeaa",
+      "dvtm": "b3673dbc82b8232de08a628996f9989a5f771051059f50c5f94fa66c8864ac61"
+    },
+    "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
+    "skills/start-milestone/SKILL.md": {
+      "dvtp": "2b8d92ee2d40cbc1abdb46da50198ff9719a9bcc88fea0ba932d402e48924f2f",
+      "dvtm": "c5b34e422150944660a6635b8ba6752d0a65a2bcfe525771e2d38e96d1d0b162"
+    },
+    "skills/workflow-routing/SKILL.md": {
+      "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
+      "dvtm": "4cf6b808349ff72b75e21e065c15801fa175ef70fcdd849ab465a78050007029"
+    }
+  },
+  "observations": {
+    "dvt_python": [
+      "one argument\n",
+      "dvt-python: cannot find 'missing-interpreter'. Set DVT_PYTHON to Python 3.11 or newer.\n"
+    ],
+    "setup": [
+      [
+        "milestone",
+        "phase"
+      ],
+      "roadmap routing is not enabled for this harness"
+    ],
+    "hook_setup": [
+      {
+        "version": 1
+      },
+      "settings: expected a valid JSON object; repair the file and rerun preview"
+    ],
+    "prompt": [
+      [
+        "src/sample.py"
+      ],
+      "dev-tools: write guard could not verify its inputs"
+    ],
+    "phase_tool": [
+      "01",
+      "UNKNOWN_PHASE"
+    ],
+    "milestone_state": [
+      {
+        "station": "phase-1",
+        "gates": [
+          {
+            "command": "check",
+            "exit": "0"
+          }
+        ]
+      },
+      "('BAD_RECORD', 'duplicate or misplaced record field: station')"
+    ],
+    "phase_selection": [
+      [
+        [
+          "p01_first/test_one.py"
+        ],
+        [
+          "milestones/a/phase-1/test_two.py"
+        ]
+      ],
+      "select only one milestone or roadmap phase"
+    ],
+    "milestone_tests": [
+      [
+        null,
+        null
+      ],
+      [
+        "('BAD_CALL', 'pytest exited 1. Need the exact selected calls and expected outcomes')",
+        "('BAD_CALL', 'pytest exited 0. Need the exact selected calls and expected outcomes')"
+      ]
+    ],
+    "coder_pool": [
+      [
+        2,
+        3
+      ],
+      "coder pool configuration: roles.coders must be a list of tool names"
+    ],
+    "codex_gate": [
+      {
+        "files": 1,
+        "added": 1,
+        "violations": []
+      },
+      [
+        "outside allowlist: src/proposed.py",
+        "added 1 lines exceeds max-added 0"
+      ]
+    ],
+    "milestone_execution": [
+      [
+        null,
+        true
+      ],
+      [
+        "('POOL_LIMIT', 'exceeds effective tracks or shared tool/account capacity')",
+        "('POOL_LIMIT', 'exceeds effective tracks or shared tool/account capacity')"
+      ]
+    ],
+    "coders_tool": [
+      [
+        "Coded-By: codex/sample; cli=1\n",
+        [
+          true,
+          false
+        ]
+      ],
+      "coders: unknown tool\n"
+    ],
+    "usage_accounting": [
+      [
+        [
+          8,
+          3,
+          null,
+          7,
+          2
+        ],
+        0
+      ],
+      "usage accounting: invalid private snapshot or digest"
+    ],
+    "usage_capture": [
+      [
+        1,
+        12
+      ],
+      "usage capture: arm the implementation worktree for this milestone and phase before its next prompt"
+    ],
+    "review_tool": [
+      [
+        "claude",
+        "codex"
+      ],
+      "error: reviewer = auto, and neither Claude Code nor Codex is running this: pass --reviewer\n"
+    ],
+    "phase_verification": [
+      [
+        null,
+        null
+      ],
+      [
+        "('BAD_VERIFICATION', 'select exact focused commands, not collection alone')",
+        "('OPEN_QUESTIONS', 'disposition every inherited and recorded open question')"
+      ]
+    ],
+    "components_index": [
+      [
+        "component double: twice",
+        "symbol src.sample.twice (line 1): (no docstring)"
+      ],
+      "no component missing"
+    ],
+    "rules_check": [
+      [
+        {
+          "handoff-rules.json": 3,
+          "phase-branch-rules.json": 1,
+          "phase-trial-rules.json": 21,
+          "search-rules.json": 9
+        },
+        [
+          true,
+          false
+        ]
+      ],
+      "leave out --base"
+    ],
+    "ontology_admission": [
+      {
+        "kind": "phase",
+        "target": "case",
+        "status": "absent"
+      },
+      "target must be a stable workflow ID"
+    ],
+    "ontology_snapshot": [
+      "indexed",
+      "ontology snapshot: a source scope prefix has no paths in the selected Git tree"
+    ],
+    "check": [
+      [
+        [
+          true,
+          false
+        ],
+        {
+          "required": false
+        }
+      ],
+      "commit checks could not run: project_rules must be true or false"
+    ],
+    "install": [
+      [
+        "commit hook",
+        false,
+        "not installed in this clone"
+      ],
+      "commit checks: the commit-checks unit must be a directory inside the project without symbolic links"
+    ],
+    "pre_commit": [
+      "fixture exited 0",
+      "fixture exited 1"
+    ],
+    "python_contracts": [
+      [
+        "disabled",
+        0
+      ],
+      "unverified"
+    ],
+    "reach_changes": [
+      [
+        [
+          "deleted_module",
+          "src/sample.py",
+          ""
+        ],
+        [
+          "deleted_definition",
+          "src/sample.py",
+          "twice"
+        ]
+      ],
+      "threshold must be a positive integer"
+    ],
+    "reach_evidence": [
+      [
+        "entered",
+        "possible"
+      ],
+      "console reports differ or are missing the binding: revision"
+    ],
+    "reach_gate": [
+      {
+        "ok": true,
+        "status": "disabled"
+      },
+      "reach gate refused: git rev-parse"
+    ],
+    "reach_probe": [
+      18,
+      "missing callable gone"
+    ],
+    "python_reach": [
+      "complete",
+      "unknown root: sample:gone"
+    ],
+    "reach_adopt": [
+      {
+        "declined": true
+      },
+      ".devtools/reach-upgrade.json: expected boolean project choices"
+    ],
+    "reach_upgrade": [
+      [
+        "missing",
+        [
+          "select-roots",
+          "decline"
+        ]
+      ],
+      "upgrade refused: supply --target remote/branch or a full offline commit"
+    ],
+    "handoff": [
+      [
+        "main",
+        "Read the spec"
+      ],
+      []
+    ],
+    "disk_cleanup": [
+      [
+        1,
+        "scratch",
+        "review",
+        "fixture"
+      ],
+      "disk_cleanup.py remove: scan.json: not a version 1 report of scan"
+    ]
+  }
+}

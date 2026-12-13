@@ -78,6 +78,16 @@
     <li>
       <h3>Specify <span class="gate">you approve</span></h3>
       <p>Phase IDs accept up to four numeric segments. For example, <code>--phase 12.5.5</code> selects acceptance packages named <code>p12_5_5_&lt;slug&gt;</code>. Parent and child phases each have their own test lock.</p>
+      <p>For a milestone with <a href="milestone.html#acceptance">approved locked tests</a>,
+        use <code>pytest --milestone reader/phase-1</code>. That selector uses both
+        names, so a second milestone's phase 1 stays out. Ordinary tests under
+        <code>milestones/</code> outside the unit directories remain visible.
+        Roadmap selection and the completed phases in <code>STATE.md</code>
+        keep their usual meaning.</p>
+      <p>New roadmap locks with declared fixtures record an exact inventory.
+        Adding files to a locked fixture directory requires a human decision
+        and a re-lock. Older locks still check only the recorded fixture
+        hashes until an approved re-lock.</p>
       <p>The agent writes acceptance tests for the targets that held, and runs them to confirm they fail for the right reason. Then the tests are <strong>locked</strong>: a fingerprint of every test file is recorded. From here on, a change to a locked test is detected, and only your recorded decision can re-lock it.</p>
       <p class="leaves"><strong>Leaves behind:</strong> the acceptance tests, the record of their failing run, and the lock file.</p>
     </li>
@@ -98,11 +108,29 @@
     </li>
     <li>
       <h3>Verify</h3>
+      <p>For an installed plugin, an owner can select extra completion checks
+        in <code>NN-DVT-VERIFICATION.json</code> under the planning root.
+        Bind its digest in the phase decision. Keep the focused results and
+        final regression in <code>NN-EVIDENCE/verification.json</code>.
+        The optional checks read an existing independent review, refactoring
+        decision and <a href="coders.html#verification">private observation</a>
+        as selected. Removing a committed selection blocks completion.
+        Without a selection, code review remains optional. Keep review settings
+        consistent with the base, including an absent settings file. When
+        repairs require a new review, keep earlier rounds, commit the fix,
+        retest and replace the verification with the new head and authorized
+        round. Keep private logs outside Git.</p>
       <p>The full test suite runs <strong>once</strong>, on the finished code. Results from earlier focused runs are reused, not repeated. A gap is a real failing test or an unmet exit criterion, and it sends the phase back to planning for that gap only. An advisory check compares what the branch changed with what the plans declared: a file no plan named is a warning to record as a deviation, and a new component no plan named is a finding.</p>
       <p class="leaves"><strong>Leaves behind:</strong> the verification report and the log of the full run.</p>
     </li>
     <li>
       <h3>Close <span class="gate">you approve</span></h3>
+      <p>For a selected phase add <code>--harness</code> to
+        <code>complete</code>. Commit the resulting attestation with the state
+        transition and use <code>evidence-check --phase NN</code> for replay.
+        Replay checks the historical patch, review and findings against Git.
+        Only live completion can check current panel eligibility and selected
+        private observations or run the configured safety and reach gates.</p>
       <p>The agent records the lessons, updates the component index with any new code, checks the change against the index and, where the project has them, against its own <a href="components.html">rules</a>, and marks the phase complete. Completion can select a suggested next phase as <code>not_started</code>. Its admission runs when you explicitly activate or start it in a repository with an ontology policy. Merging to your base branch and releasing stay your decisions.</p>
       <p class="leaves"><strong>Leaves behind:</strong> an updated roadmap and project state, ready for the next session, which may be a different agent on a different day.</p>
     </li>
@@ -112,6 +140,10 @@
 <section><div class="wrap">
   <div class="section-head">
     <h2>Registering a branch that holds phase work</h2>
+    <p>These commands use the roadmap's STATE.md. With a milestone plan, use
+      <a href="milestone.html#progress">native milestone progress</a> in either
+      plugin. The milestone and phase together identify the branch registration.
+      Changing plugins leaves the planning folder and workflow choice intact.</p>
     <p>The installed hook checks what is staged. The delivered pull-request workflow repeats the checks for every commit in the proposed range. Phase-branch registration remains a local gate at <code>advance</code> and <code>complete</code> because another clone can have unpushed branches.</p>
     <p>The phase example checks local branches when a phase advances or completes. In this fixture, a commit on a second branch changes a file named by the plan. Registering that branch lets the phase proceed.</p>
   </div>
@@ -561,6 +593,12 @@ parallel:
   <p>The milestone review helper offers Kimi, GLM, Qwen Max, Antigravity CLI, and DeepSeek as explicit reviewers. Each reads the frozen review packet at high effort or below. Select Antigravity with <code>--reviewer agy</code> and set <code>agy_model</code> to <code>gemini-4-neon-high</code>. The helper uses the existing Antigravity login and verifies that the stream contains one completed review and no tool actions before accepting the verdict.</p>
   <p>After a plan, the independent duplication audit covers new Python modules and added function or class definitions, plus each changed non-Python product file. Unparseable Python uses file-level review. A fixture that also counts as product goes through the same audit before the supervisor records its new lock. An edit confined to an existing Python function or a module-level assignment can have an empty inventory. Non-empty inventories require the other supported reviewer CLI (Claude Code for a Codex driver, or Codex for a Claude Code driver). The reviewer verifies the packet file against the SHA-256 in the brief, then copies the packet’s top-level <code>packet_sha256</code> value into the JSON response. The checker also accepts the SHA-256 of the exact published packet file, including for panel reviews. A duplicate or parallel path needs a reviewed repair or a reason in the plan summary.</p>
 <p>Wave admission records the phase branch before dispatch. Work stays on an isolated integration branch, even for a solo plan. The supervisor can fast-forward the phase branch once each plan audit and any combined wave audit cover the exact candidate. A later wave waits until then.</p>
+<p>For a <a href="milestone.html#execution">native milestone wave</a>, both
+  plugins use the approved spec, milestone name and phase together. The
+  supervisor retains each reviewed candidate as a parent of the landing
+  and checks the exact combined change and owner decision. The milestone tool observes the integration
+  commit and leaves the branch in place. Keep roadmap waivers and adoption
+  receipts with the plans they cover.</p>
   <h2 id="parallel">Plans that run side by side</h2>
   <p>Independent plans share a wave and run at the same time, each in its own working copy. That only works when they touch different files. Before you approve the plans, one check reads them together. It lists two plans of one wave that name the same file, a plan that depends on one in a later wave, and a plan whose list of tests differs from what its tasks claim.</p>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a scratch project · two plans in one wave</b><em>captured</em></div>

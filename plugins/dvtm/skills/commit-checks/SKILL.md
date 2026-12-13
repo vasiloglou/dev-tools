@@ -49,6 +49,20 @@ The gate skips projects without the Git-local `devtools.usageBackfill` setting. 
 
 After updating the plugin, run its trusted `skills/commit-checks/scripts/reach_upgrade.py` from the project. In a sync installation use the script in the updated dev-tools checkout. A successful sync reports missing wiring even on a no-op. A shared plugin update takes effect for each repository when its project upgrade is invoked.
 
+Before an upgrade, inspect the existing installation and retain a trusted copy
+of its plugin root outside the project. Run an approved `enable` from the
+selected provider. A switch from the bundled checker's provider requires
+`--previous-release PATH` pointing to that exact old installation, including
+its manifest. For ownership, `dvt-phase` means `dvtp` and `dvt-milestone`
+means `dvtm`.
+
+With the same provider, known release files can update without that option.
+If a file differs, compare it with the trusted original. For an unrecognized
+release, supply the original with `--previous-release PATH`. Preserve and
+reconcile local edits separately. Never use the project's own bundle as the
+reference. Inspect the committed result again. Keep the workflow's existing
+reach gates and the project's capture choices.
+
 1. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main`. Substitute the actual PR target or a full offline commit. Show the maintainer each selectable command, source directory, scope and both endpoint bindings.
 2. Ask which roots to enable and whether to run the trial in this project's test environment. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND` after that choice. Repeat `--root` for additional commands. For manual selection use `--root logical=path.py:callable` or a trailing colon for a script. Omit roots for an existing policy. Use `--include-path PATH` for each additional uncommitted source or evidence file to include.
 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.

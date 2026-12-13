@@ -1,0 +1,15 @@
+{
+  "action": "reuse",
+  "reason": "Use the existing test-first protocol and role with native milestone requirements, explicit authorization and a separate lock per unit.",
+  "files": [
+    "skills/phase/phase-tests/SKILL.md",
+    "agents/phase-test-writer.md",
+    "skills/milestone/process-phase/SKILL.md"
+  ],
+  "receipts": [
+    "e9c9c6c287d545fc8b5b51b28ebbb475",
+    "a1475d817ede4ed7a11ba50abe37f881"
+  ],
+  "version": 1,
+  "id": "fd89e931bf0d4a8a8eace7de935e30ec"
+}

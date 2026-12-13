@@ -63,6 +63,8 @@ Run from the repository root. The commands select Python 3.11. Use the pinned GN
 | All tests (milestone close) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` |
 | One test file (a focused gate) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests/<file>.py -q` |
 | The plugins match the skills | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check` |
+| The packages preserve the merge base's exports | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"` |
+| Both installations exercise the required behavior offline | `bash devtools/ci_local.sh parity` |
 | The three hand-off rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require` |
 | The search requirement rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --search --require` |
 | The trial and rehearsal rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require` |
@@ -90,6 +92,13 @@ For a phase, run the focused tests for the change and the applicable command gat
   that pull request.
 
 ## Standing design rules
+
+Apply the [plugin contribution rule](../CONTRIBUTING.md#every-feature-ships-in-both-plugins)
+to every feature. Keep both transitional maps empty. Review the shared source,
+`devtools/plugin_inventory.json`, [required cases](../tests/fixtures/plugin-parity/cells.json)
+and compatibility guidance together. Even a change inside an existing file
+needs paired success and refusal or absence evidence. Check the meaning of
+instructions, the case selection and all gate callers in human review.
 
 The rules are the seven under "What makes a change easy to accept" in `CONTRIBUTING.md`,
 which is where they are stated. A spec discharges each one by name, or says in one

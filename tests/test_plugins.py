@@ -2,9 +2,13 @@
 the skills. Scripts that run from a plugin install read the project's settings in .devtools/;
 each test copies a plugin out of the repository, as Claude Code's install cache does, and runs
 its scripts in a new git project."""
+import hashlib
 import importlib.util
 import json
+import os
 import re
+import runpy
+import shlex
 import shutil
 import subprocess
 import sys
@@ -13,6 +17,11 @@ from pathlib import Path
 import pytest
 
 from test_ontology_admission import install_empty_policy
+from test_release_plugins import (
+    BUILDER, COPIED, EXTRA, GUARDED, INVENTORY, MANIFEST, MIGRATION, NOTES, ORIGINAL, PHASE, READER, RELEASE, SIDES,
+    commit, comparator, drop_export, frozen_exports, frozen_inventory, git, guarded_file, install_checker,
+    output_state, paired_addition, provision_comparator,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("build_plugins", ROOT / "devtools/build_plugins.py")
@@ -28,9 +37,9 @@ def markdown(plugin: str):
 @pytest.fixture
 def installed(tmp_path):
     """Copy a plugin out of the repository (a cache install) and make an empty git project."""
-    def install(plugin: str) -> tuple[Path, Path]:
+    def install(plugin: str, root=ROOT) -> tuple[Path, Path]:
         copy = tmp_path / "cache" / plugin
-        shutil.copytree(ROOT / "plugins" / plugin, copy)
+        shutil.copytree(root / "plugins" / plugin, copy)
         project = tmp_path / "project"
         project.mkdir(exist_ok=True)
         subprocess.run(["git", "init", "-q"], cwd=project, check=True)
@@ -71,8 +80,8 @@ def test_each_skill_is_named_after_its_folder(plugin):
     skills = sorted((ROOT / "plugins" / plugin / "skills").glob("*/SKILL.md"))
     assert skills
     for path in skills:
-        name = re.search(r"^name: (\S+)$", path.read_text(), re.M).group(1)
-        assert name == path.parent.name
+        fields, _, _ = build_plugins.skill_parts(path.read_bytes(), plugin, str(path))
+        assert fields["name"] == path.parent.name
         assert f"Installed from the `{plugin}` plugin" in path.read_text()
         # Codex installs the same plugin but leaves ${CLAUDE_PLUGIN_ROOT} empty: the note says what it is.
         assert "two levels above this file" in path.read_text() and "Codex leaves it empty" in path.read_text()
@@ -96,10 +105,11 @@ def test_a_rewrite_that_matches_nothing_fails_the_build(monkeypatch):
 
 
 def test_scripts_are_copied_byte_for_byte_with_their_mode():
-    for name, spec in build_plugins.PLUGINS.items():
-        for skill, source in spec["skills"].items():
+    for name in PLUGINS:
+        for skill, source in build_plugins.SKILLS.items():
             for script in (ROOT / source).rglob("*.py"):
-                copy = ROOT / "plugins" / name / "skills" / skill / script.relative_to(ROOT / source)
+                folder = "process-phase" if script.is_symlink() else skill
+                copy = ROOT / "plugins" / name / "skills" / folder / script.relative_to(ROOT / source)
                 assert copy.read_bytes() == script.read_bytes()
                 assert copy.stat().st_mode & 0o777 == script.stat().st_mode & 0o777
 
@@ -211,15 +221,20 @@ def test_every_skill_a_project_syncs_is_in_its_workflows_plugin(example, plugin)
     config = tomllib.loads((ROOT / example).read_text())
     synced = {entry["source"] for entry in config["sync"] if (ROOT / entry["source"] / "SKILL.md").is_file()}
     assert synced
-    assert synced <= set(build_plugins.PLUGINS[plugin]["skills"].values()), synced - set(
-        build_plugins.PLUGINS[plugin]["skills"].values())
+    for source in synced:
+        skill, = [name for name, folder in build_plugins.SKILLS.items() if folder == source]
+        assert (ROOT / "plugins" / plugin / "skills" / skill / "SKILL.md").is_file()
 
 
 @pytest.mark.skipif(not (shutil.which("gnd") or __import__("os").environ.get("GND_COMMAND")),
                     reason="GND is not installed (put gnd on PATH or set GND_COMMAND)")
 @pytest.mark.parametrize("plugin", PLUGINS)
-def test_starter_rules_pass_their_own_test_in_each_plugin(installed, plugin):
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_starter_rules_pass_their_own_test_in_each_plugin(installed, plugin, workflow):
     copy, project = installed(plugin)
+    (project / ".devtools/workflow-routing.json").write_text(json.dumps(dict(
+        version=1, workflow=workflow, providers={"codex": plugin},
+        delivery={"codex": "plugin", "claude": "disabled"})))
     (project / "src/app").mkdir(parents=True)
     (project / "src/app/__init__.py").write_text('"""App."""\n')
     gnd = __import__("os").environ.get("GND_COMMAND") or shutil.which("gnd")
@@ -230,7 +245,7 @@ def test_starter_rules_pass_their_own_test_in_each_plugin(installed, plugin):
     done = run(project, scripts / "rules_check.py", "test")
     assert done.returncode == 0 and " 0 wrong" in done.stdout, done.stdout + done.stderr
     skipped = "skip: plan_names_the_components_it_touches: a rule about plans"
-    assert (skipped in done.stdout) == (plugin == "dvtm"), done.stdout
+    assert (skipped in done.stdout) == (workflow == "milestone"), done.stdout
 
 
 @pytest.mark.parametrize(("workflow", "plugin_name"), [("phase", "dvtp"), ("milestone", "dvtm")])
@@ -276,7 +291,7 @@ def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workfl
     if not has_index:
         assert "index_script" in result.stderr
     stamp = run(project, tool, "stamp", "--from-pool", "codex", "--model", "m1")
-    if workflow == "phase":
+    if layout == "plugin" or workflow == "phase":
         assert stamp.stdout == "Coded-By: codex/m1; cli=9.9.9\n", stamp.stderr
     else:
         assert stamp.returncode == 2 and "pool_script" in stamp.stderr
@@ -309,3 +324,1054 @@ def test_pr135_plugin_skill_token():
     for suffix in ("", "/commit-checks/scripts/check.py", "/review-panel/SKILL.md"):
         rendered = build_plugins.rewrite("{{devtools:skill_root}}" + suffix, "dvtm", "test", {})
         assert rendered == "$" + "{CLAUDE_PLUGIN_ROOT}/skills" + suffix
+
+
+POLICY = "skills/process-phase/agents/openai.yaml"
+
+
+def test_parity_frozen_inventory(candidate):
+    expected = frozen_inventory()
+    assert (candidate / INVENTORY).is_file(), INVENTORY
+    actual = json.loads((candidate / INVENTORY).read_text())
+    assert actual["version"] == expected["version"]
+    assert sorted(actual["shared"]) == expected["shared"]
+    assert actual["transitional"] == expected["transitional"]
+
+
+@pytest.fixture
+def candidate(tmp_path, request):
+    revision = getattr(request, "param", GUARDED)
+    archive = subprocess.check_output(["git", "-c", "tar.umask=0022", "archive", revision, "--",
+                                       *COPIED, "CONTRIBUTING.md"], cwd=ROOT)
+    subprocess.run(["tar", "-xpf", "-"], cwd=tmp_path, input=archive, check=True)
+    install_checker(tmp_path)
+    answers = json.loads((NOTES / "phase-1-answers.json").read_text())
+    expected = "0.2.0" if revision in (GUARDED, RELEASE) else answers["inventory_version"]
+    assert (tmp_path / "devtools/PLUGIN_VERSION").read_text().strip() == expected
+    done = run(tmp_path, BUILDER, "--check")
+    assert done.returncode == 0, done.stdout + done.stderr
+    return tmp_path
+
+
+@pytest.mark.parametrize("candidate", [ORIGINAL, RELEASE], indirect=True, ids=["A01", "A02"])
+def test_parity_baseline(candidate, installed):
+    version = (candidate / "devtools/PLUGIN_VERSION").read_text().strip()
+    expected = frozen_exports(RELEASE if version == "0.2.0" else ORIGINAL)
+    assert len(set(expected["dvtp"]) | set(expected["dvtm"])) == 117
+    assert expected["dvtp"][PHASE] != expected["dvtm"][PHASE]
+    headers = {}
+    for side, count in zip(SIDES, (111, 68)):
+        package, project = installed(side, candidate)
+        paths = {p.relative_to(package).as_posix(): (f"{p.lstat().st_mode:o}", hashlib.sha256(p.read_bytes()).hexdigest())
+                 for p in package.rglob("*") if p.is_file()}
+        assert paths == expected[side]
+        assert len(paths) == count and sum(mode == "100755" for mode, _ in paths.values()) == 6
+        assert len(list((package / "agents").glob("*.md"))) == (5 if side == "dvtp" else 0)
+        assert json.loads((package / MANIFEST).read_text())["version"] == version
+        names = set()
+        for skill in (package / "skills").glob("*/SKILL.md"):
+            text = skill.read_text()
+            head = text.index("\n---\n") + 5
+            note = build_plugins.note(side)
+            assert text.startswith(note, head) and text.count(note) == 1
+            name = re.search(r"^name: (\S+)$", text, re.M)[1]
+            assert name == skill.parent.name
+            names.add(name)
+            if name != "process-phase":
+                headers.setdefault(name, []).append(text.replace(note, "", 1))
+        assert len(names) == 14
+        done = subprocess.run([package / "bin/dvt-python", package / "skills/components/scripts/components_index.py",
+                               "--help"], env=dict(os.environ, DVT_PYTHON=sys.executable), cwd=project,
+                              text=True, capture_output=True)
+        assert done.returncode == 0 and "usage:" in done.stdout, done.stderr
+        shutil.rmtree(package)  # Neither install can satisfy the other's imports.
+    pairs = [bodies for bodies in headers.values() if len(bodies) == 2]
+    assert len(pairs) == 11 and all(left == right for left, right in pairs)
+
+
+def test_parity_paired_addition(candidate):
+    paired_addition(candidate)  # A03
+
+
+def assert_refused(root, path, reason, *sides, setup=""):
+    """Run the entire sequence before asserting, including after an unexpected write."""
+    before = output_state(root)
+    results = []
+    for args in (("--check",), (), ("--check",)):
+        if setup:
+            code = "from devtools import build_plugins as b\n" + setup + "\nraise SystemExit(b.main())"
+            done = run(root, "-c", code, *args)
+        else:
+            done = run(root, BUILDER, *args)
+        after = output_state(root)
+        changed = sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
+        results.append((done.returncode, done.stderr, changed))
+    assert [status for status, _, _ in results] == [1, 1, 1], results
+    for _, error, changed in results:
+        assert not changed, changed
+        assert "Traceback" not in error and path in error and re.search(reason, error.replace(path, ""), re.I), error
+        for side in sides:
+            assert any(side in line and path in line and re.search(reason, line, re.I)
+                       for line in error.splitlines()), error
+        if len(sides) > 1:
+            assert [error.index(s) for s in sorted(sides)] == sorted(error.index(s) for s in sides), error
+
+
+@pytest.mark.parametrize("case", ["B01", "B02", "B03", "B04", "B05", "B06", "C01"])
+def test_parity_membership(candidate, case):
+    researcher = candidate / "agents/phase-researcher.md"
+    tests = candidate / "skills/phase/phase-tests"
+    if case == "B01":
+        path = "agents/phase-verifier.md"
+        (candidate / path).unlink()
+        assert_refused(candidate, "references/project", "rewrites that matched nothing")
+        # Supply the lost rewrite example in shared prose without restoring the agent.
+        with (candidate / READER).open("a") as f:
+            f.write("\nSee `references/project.md`\nbeside the process-phase skill.\n")
+        assert_refused(candidate, path, "missing|removed", "dvtp")
+    elif case == "B02":
+        (candidate / READER).unlink()
+        assert_refused(candidate, READER, "missing|removed", *SIDES)
+    elif case == "B03":
+        path = "agents/phase-probe.md"
+        shutil.copy2(researcher, candidate / path)
+        assert_refused(candidate, path, "unexpected|unregistered|undeclared|extra", "dvtp")
+    elif case == "B04":
+        (tests / "references/examples.md").rename(tests / "references/examples-renamed.md")
+        assert_refused(candidate, "skills/phase-tests/references/examples.md", "missing|removed", "dvtp")
+    elif case == "B05":
+        source = candidate / "skills/unregistered/SKILL.md"
+        source.parent.mkdir()
+        shutil.copy2(tests / "SKILL.md", source)
+        assert_refused(candidate, "skills/unregistered", "unclassified|unmapped|unregistered|undeclared")
+    elif case == "B06":
+        researcher.unlink()
+        assert_refused(candidate, "agents/phase-researcher.md", "missing|removed", "dvtp")
+    else:
+        with (tests / "references/checklist.md").open("a") as f:
+            f.write("\nParity fixture.\n")
+        assert_refused(candidate, "skills/phase-tests/references/checklist.md", "digest|changed|sha256", "dvtp")
+
+
+def test_parity_unregistered_pair(candidate):
+    (candidate / EXTRA).write_text("One shared reference.\n")
+    assert_refused(candidate, EXTRA, "unexpected|unregistered|undeclared|extra", *SIDES)
+
+
+def render_on(side, path, fault):
+    """Inject a fault after one renderer returns, before the real build validates or writes."""
+    return f"""
+render = b.build_plugin
+path = {path!r}
+def altered(name, *args, **kwargs):
+    files = render(name, *args, **kwargs)
+    if name == {side!r}:
+        {fault}
+    return files
+b.build_plugin = altered
+"""
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("fault, path, reason", [
+    ("add", EXTRA, "unexpected|unregistered|undeclared|extra"),
+    ("remove", READER, "missing|removed"),
+    ("redirect", READER, "source|origin"),
+    ("collision", READER, "duplicate|collision"),
+])
+def test_parity_membership_one_side(candidate, side, fault, path, reason):
+    if fault == "add":
+        setup = f"b.PLUGINS[{side!r}]['files'][{path!r}] = {READER!r}"
+    elif fault == "remove":
+        setup = render_on(side, path, "del files[path]")
+    elif fault == "collision":
+        # Even identical bytes must not silently overwrite a destination.
+        setup = f"b.PLUGINS[{side!r}]['files'][{path!r}] = {path!r}"
+    else:
+        # Only the source path differs. Preserve bytes, permissions and destination.
+        shutil.copy2(candidate / READER, candidate / "shadow.md")
+        setup = f"""
+render, shipped = b.build_plugin, b.shipped
+def altered(name, *args, **kwargs):
+    def sources(folder):
+        for source, relative in shipped(folder):
+            if name == {side!r} and source == b.ROOT / {path!r}:
+                source = b.ROOT / "shadow.md"
+            yield source, relative
+    b.shipped = sources
+    return render(name, *args, **kwargs)
+b.build_plugin = altered
+"""
+    assert_refused(candidate, path, reason, side, setup=setup)
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("fault, path, reason", [
+    ("protocol", PHASE, "digest|sha256|protocol|changed"),
+    ("mode", "bin/dvt-python", "mode|execut"),
+    ("mode", "skills/components/scripts/rules_check.py", "mode|execut"),
+    ("script", "skills/components/scripts/components_index.py", "differ|mismatch|bytes|payload"),
+    ("prose", "skills/components/SKILL.md", "differ|mismatch|bytes|payload"),
+    ("banner", "skills/components/SKILL.md", "banner|note|position"),
+])
+def test_parity_payload(candidate, side, fault, path, reason):
+    # C02. A namespace outside the one generated banner is ordinary payload.
+    other, = set(SIDES) - {side}
+    if fault == "prose":
+        with (candidate / path).open("a") as f:
+            f.write(f"\nRun {other}:components.\n")
+    change = {
+        "protocol": f"files[path] = (b.OUT / {other!r} / path).read_bytes().replace("
+                    f"b.note({other!r}).encode(), b.note(name).encode(), 1)",
+        "mode": "b.MODES[b.OUT / name / path] &= ~0o100",
+        "script": "files[path] += b'# unilateral change'",
+        "prose": f"files[path] = files[path].replace(b'{other}:components', b'{side}:components')",
+        "banner": "files[path] = files[path].replace(b.note(name).encode(), b'', 1) + b.note(name).encode()",
+    }[fault]
+    assert_refused(candidate, path, reason, side, setup=render_on(side, path, change))
+
+
+def test_parity_payload_swap(candidate):
+    roadmap, milestone = (candidate / f"skills/{workflow}/process-phase/SKILL.md"
+                          for workflow in ("phase", "milestone"))
+    left, right = roadmap.read_bytes(), milestone.read_bytes()
+    roadmap.write_bytes(right)
+    milestone.write_bytes(left)
+    assert_refused(candidate, PHASE, "digest|sha256|protocol|changed", *SIDES)
+
+
+@pytest.mark.parametrize("path", [POLICY, "skills/route-roadmap-phase/agents/openai.yaml",
+                                  "agents/phase-implementer.md"])
+def test_parity_payload_roadmap(candidate, path):
+    if path.startswith("agents/"):
+        change = "files[path] = files[path].replace(b'dvtp:', b'dvtm:')"
+        reason = "digest|sha256|namespace|changed"
+    else:
+        change, reason = "del files[path]", "missing|removed"
+    assert_refused(candidate, path, reason, "dvtp", setup=render_on("dvtp", path, change))
+
+
+@pytest.mark.parametrize("fault, reason", [
+    ("missing", "missing|not found|no such file|required"),
+    ("malformed", "json|parse|expecting"), ("version", "version|schema"),
+    ("duplicate-key", "duplicate|repeated"), ("unknown", "unknown|unexpected|field"),
+    ("missing-group", "shared|required|missing"), ("missing-side", "dvtm|transitional"),
+    ("type", "string|path|type"), ("traversal", "path|relative|traversal"),
+    ("absolute", "path|relative|absolute"), ("wildcard", "path|literal|glob"),
+    ("duplicate-path", "duplicate|repeated"), ("digest", "digest|sha256"),
+])
+def test_parity_invalid_inventory(candidate, fault, reason):
+    path = candidate / INVENTORY
+    data = json.loads(path.read_text())
+    if fault == "missing":
+        path.unlink()
+    elif fault == "malformed":
+        path.write_text("{")
+    elif fault == "duplicate-key":
+        path.write_text('{"version": 1,' + json.dumps(data)[1:])
+    else:
+        if fault == "version":
+            data["version"] += 1
+        elif fault == "unknown":
+            data["exceptions"] = []
+        elif fault == "missing-group":
+            del data["shared"]
+        elif fault == "missing-side":
+            del data["transitional"]["dvtm"]
+        elif fault == "digest":
+            data["transitional"]["dvtp"][PHASE] = data["transitional"]["dvtp"][PHASE][:-1]
+        else:
+            item = {"type": 7, "traversal": "../escape", "absolute": "/tmp/escape",
+                    "wildcard": "skills/*/SKILL.md", "duplicate-path": READER}[fault]
+            data["shared"].append(item)
+        path.write_text(json.dumps(data))
+    assert_refused(candidate, "plugin_inventory.json", reason)
+    if fault == "missing":
+        main = runpy.run_path(str(candidate / BUILDER))["main"]
+        with pytest.raises(SystemExit) as refusal:
+            main(["--check"])
+        assert refusal.value.code == f"{INVENTORY}: missing inventory"
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("field", ["name", "version", "repository", "source"])
+def test_parity_invalid_metadata(candidate, side, field):
+    # D02. Alter the serialized metadata, leaving the declarations intact.
+    setup = f"""
+encode = b.json.dumps
+def corrupt(obj, *args, **kwargs):
+    if isinstance(obj, dict) and obj.get("name") == {side!r} and {field!r} != "source":
+        obj = dict(obj, {field}="wrong")
+    if isinstance(obj, dict) and "plugins" in obj and {field!r} == "source":
+        entry, = [p for p in obj["plugins"] if p["name"] == {side!r}]
+        entry["source"] = "./plugins/wrong"
+    return encode(obj, *args, **kwargs)
+b.json.dumps = corrupt
+"""
+    assert_refused(candidate, "marketplace.json" if field == "source" else MANIFEST, field, side, setup=setup)
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("fault", ["stale", "symlink"])
+def test_parity_no_writes(candidate, side, fault):
+    path = Path("plugins") / side / READER
+    copy = candidate / path
+    if fault == "stale":
+        copy.write_text("stale\n")
+    else:
+        target = candidate / "devtools/identical.md"
+        copy.rename(target)
+        copy.symlink_to(target)
+    before = output_state(candidate)
+    done = run(candidate, BUILDER, "--check")
+    assert done.returncode == 1 and done.stdout.splitlines() == [f"stale: {path}"]
+    assert output_state(candidate) == before
+
+
+def parity_history(tmp_path, *, bootstrap=False, missing_runner=False):
+    """G. Local full history, separate refs. Never create a worktree in the project."""
+    root = tmp_path / "head"
+    git(tmp_path, "clone", "-q", "--shared", "--no-checkout", "--no-tags", str(ROOT), str(root))
+    git(root, "remote", "remove", "origin")
+    provision_comparator(root)
+    git(root, "checkout", "-q", "--detach", RELEASE)
+    assert git(root, "rev-parse", "--is-shallow-repository") == "false"
+    install_checker(root)
+    # Give the parent its own independent evidence, also editable in the proposed tree.
+    evidence = root / NOTES.relative_to(ROOT)
+    evidence.mkdir(parents=True)
+    for name in ("file-inventory.csv", "phase-1-answers.json"):
+        shutil.copy2(NOTES / name, evidence / name)
+    for module in ("test_plugins.py", "test_release_plugins.py"):
+        (root / "tests" / module).write_bytes(guarded_file(f"tests/{module}"))
+    if missing_runner:
+        (root / BUILDER).unlink()
+    if not bootstrap:
+        commit(root, "Adopt the inventory")
+    return root, git(root, "rev-parse", "HEAD")
+
+
+def coordinated_deletion(root):
+    drop_export(root, READER, amend_inventory=True)
+    csv_file = root / NOTES.relative_to(ROOT) / "file-inventory.csv"
+    rows = csv_file.read_text().splitlines(keepends=True)
+    csv_file.write_text("".join(row for row in rows if f",{READER}," not in row))
+    answers = csv_file.with_name("phase-1-answers.json")
+    key = json.loads(answers.read_text())
+    key["inputs_sha256"][csv_file.name] = hashlib.sha256(csv_file.read_bytes()).hexdigest()
+    answers.write_text(json.dumps(key))
+    git(root, "restore", "--source", RELEASE, "--", "tests/test_plugins.py", "tests/test_release_plugins.py")
+
+
+CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
+
+
+def migrate_packages(root):
+    """G03. Keep each original body under its canonical name, with thin legacy aliases."""
+    packages = {s: root / "plugins" / s for s in SIDES}
+    protocols = {s: (p / PHASE).read_text() for s, p in packages.items()}
+    policy = (packages["dvtp"] / POLICY).read_text()
+    inventory = json.loads((root / INVENTORY).read_text())
+    for side, package in packages.items():
+        for origin, name in CANONICAL.items():
+            for rel in inventory["transitional"][origin]:
+                if rel in (PHASE, POLICY) or side == origin:
+                    continue
+                source, target = packages[origin] / rel, package / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                data = source.read_bytes().replace(build_plugins.note(origin).encode(), build_plugins.note(side).encode())
+                target.write_bytes(data.replace(f"{origin}:phase-".encode(), f"{side}:phase-".encode()))
+                shutil.copymode(source, target)
+            canonical = package / "skills" / name / "SKILL.md"
+            canonical.parent.mkdir()
+            text = protocols[origin].replace(build_plugins.note(origin), build_plugins.note(side), 1)
+            canonical.write_text(text.replace("name: process-phase\n", f"name: {name}\n", 1))
+        roadmap = package / POLICY.replace("process-phase", CANONICAL["dvtp"])
+        roadmap.parent.mkdir()
+        roadmap.write_text(policy)
+        (package / POLICY).parent.mkdir(exist_ok=True)
+        (package / POLICY).write_text(policy if side == "dvtp" else policy.replace("false", "true"))
+        controls = "disable-model-invocation: true\n" if side == "dvtp" else ""
+        (package / PHASE).write_text(
+            f"---\nname: process-phase\ndescription: Legacy phase entry.\n{controls}---\n"
+            f"{build_plugins.note(side)}\nUse {side}:{CANONICAL[side]} with the original arguments. "
+            f"For the other mode return {side}:{CANONICAL['dvtm' if side == 'dvtp' else 'dvtp']} without writing.\n")
+    paths = [{p.relative_to(package).as_posix() for p in package.rglob("*") if p.is_file()}
+             for package in packages.values()]
+    assert paths[0] == paths[1]
+    inventory.update(shared=sorted(paths[0] - {MANIFEST}), transitional={s: {} for s in SIDES})
+    (root / INVENTORY).write_text(json.dumps(inventory))
+
+
+@pytest.mark.parametrize("case, side", [
+    ("clean", None), ("paired", None), ("deletion", None), ("unavailable", None),
+    ("growth", "dvtp"), ("growth", "dvtm"), ("mode", "dvtp"), ("mode", "dvtm"),
+    ("digest", "dvtp"), ("digest", "dvtm"), ("migration", None),
+    ("lost-protocol", "dvtp"), ("lost-protocol", "dvtm"),
+    ("alias-grant", "dvtm"), ("implicit-roadmap", "dvtp"),
+])
+def test_parity_merge_base(tmp_path, case, side):
+    root, base = parity_history(tmp_path)
+    trusted = tmp_path / "trusted"
+    git(root, "worktree", "add", "-q", "--detach", str(trusted), base)
+    reason = None
+    if case == "paired":
+        paired_addition(root)
+    elif case == "deletion":
+        coordinated_deletion(root)
+        reason = READER
+    elif case == "unavailable":
+        reason = base = "missing-parity-base"
+    elif case == "growth":
+        (root / "plugins" / side / EXTRA).write_text("Unilateral addition\n")
+        reason = EXTRA
+    elif case == "mode":
+        reason = "bin/dvt-python"
+        (root / "plugins" / side / reason).chmod(0o644)
+    elif case == "digest":
+        # The proposed digest agrees with the rewritten protocol. The parent's does not.
+        reason = PHASE
+        path = root / "plugins" / side / PHASE
+        path.write_bytes(path.read_bytes() + b"\nChanged.\n")
+        inventory = json.loads((root / INVENTORY).read_text())
+        inventory["transitional"][side][PHASE] = hashlib.sha256(path.read_bytes()).hexdigest()
+        (root / INVENTORY).write_text(json.dumps(inventory))
+    elif case != "clean":
+        migrate_packages(root)
+        if case == "lost-protocol":
+            # Both packages agree and both names survive. Only the body is lost.
+            reason = CANONICAL[side]
+            for package in SIDES:
+                path = root / "plugins" / package / "skills" / reason / "SKILL.md"
+                path.write_text(path.read_text().split("\n---\n", 1)[0] + "\n---\n" + build_plugins.note(package))
+        elif case == "alias-grant":
+            reason = PHASE
+            path = root / "plugins" / side / PHASE
+            path.write_text(path.read_text().replace("description:", "allowed-tools: Bash\ndescription:", 1))
+        elif case == "implicit-roadmap":
+            reason = POLICY
+            path = root / "plugins" / side / POLICY
+            path.write_text(path.read_text().replace("false", "true"))
+    # A parent comparison may read the candidate as data only.
+    (root / BUILDER).write_text("raise SystemExit('candidate Python executed')\n")
+    commit(root, "Propose candidate")
+    before = output_state(root)
+    done = run(root, trusted / BUILDER, "--check", "--parity-base", base)
+    assert output_state(root) == before
+    assert done.returncode == (1 if reason else 0), done.stdout + done.stderr
+    assert "candidate Python executed" not in done.stderr and "Traceback" not in done.stderr
+    if reason:
+        assert reason in done.stderr, done.stderr
+
+
+def migration_history(tmp_path, case="successor"):
+    """The first PR can include both the migration and later paired edits."""
+    root, base = parity_history(tmp_path)
+    migrate_packages(root)
+    protocol = f"skills/{CANONICAL['dvtm']}/SKILL.md"
+    market = root / ".claude-plugin/marketplace.json"
+    original = market.read_bytes()
+    if case == "fake":
+        for side in SIDES:
+            path = root / "plugins" / side / protocol
+            path.write_text(path.read_text() + "\nAlready changed.\n")
+    if case == "bad-market":
+        market.write_text("{}")
+    if case == "lost-addition":
+        inventory = json.loads((root / INVENTORY).read_text())
+        inventory["shared"].append(EXTRA)
+        (root / INVENTORY).write_text(json.dumps(inventory))
+        for side in SIDES:
+            (root / "plugins" / side / EXTRA).write_text("New at migration.\n")
+    # Neither the intermediate checker nor the final one is a trusted runner.
+    (root / BUILDER).write_text("raise SystemExit('archived checker executed')\n")
+    commit(root, "Migrate both protocols")
+    migration = git(root, "rev-parse", "HEAD")
+    market.write_bytes(original)
+    if case in {"lost-addition", "deletion"}:
+        lost = EXTRA if case == "lost-addition" else READER
+        inventory = json.loads((root / INVENTORY).read_text())
+        inventory["shared"].remove(lost)
+        (root / INVENTORY).write_text(json.dumps(inventory))
+        for side in SIDES:
+            (root / "plugins" / side / lost).unlink()
+    for side in SIDES:
+        for name in (protocol, "skills/phase-tests/SKILL.md"):
+            path = root / "plugins" / side / name
+            path.write_text(path.read_text() + "\nPaired edit.\n")
+    (root / BUILDER).write_bytes(comparator())
+    commit(root, "Edit paired payloads")
+    if case == "squash":
+        # The object still exists but is no longer an ancestor.
+        squashed = git(root, "-c", "user.name=t", "-c", "user.email=t@example.com",
+                       "commit-tree", "HEAD^{tree}", "-p", base, "-m", "Squash")
+        git(root, "switch", "-q", "--detach", squashed)
+    return root, base, migration
+
+
+@pytest.mark.parametrize("case, reason", [
+    ("successor", None), ("squash", "process-milestone-phase"), ("fake", "process-milestone-phase"),
+    ("bad-market", "marketplace.json"), ("deletion", READER), ("lost-addition", EXTRA),
+])
+def test_parity_migration_history(tmp_path, case, reason):
+    root, base, migration = migration_history(tmp_path, case)
+    if not reason:
+        control = run(root, ROOT / BUILDER, "--check", "--parity-base", migration)
+        assert control.returncode == 0, control.stderr
+    for split in (base, RELEASE):
+        done = run(root, ROOT / BUILDER, "--check", "--parity-base", split)
+        assert done.returncode == int(bool(reason)), done.stderr
+        assert "archived checker executed" not in done.stderr
+        if reason:
+            assert reason in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("target, changes", [
+    ("manifest", {"hooks": {}, "mcpServers": {}, "skills": "./bin"}),
+    ("entry", {"hooks": {}, "commands": [], "strict": False}),
+    ("market", {"hooks": {}}), ("entry", {"keywords": [{}]}),
+    ("manifest", {"description": {"hooks": {}}}),
+    ("descriptive", {"description": "Updated prose.", "keywords": ["updated"]}),
+])
+def test_parity_metadata_schema(tmp_path, target, changes):
+    root, base = parity_history(tmp_path)
+    manifest = root / "plugins/dvtp" / MANIFEST
+    market = root / ".claude-plugin/marketplace.json"
+    if target in {"manifest", "descriptive"}:
+        manifest.write_text(json.dumps({**json.loads(manifest.read_text()), **changes}))
+    if target != "manifest":
+        value = json.loads(market.read_text())
+        (value if target == "market" else value["plugins"][0]).update(changes)
+        market.write_text(json.dumps(value))
+    done = run(root, ROOT / BUILDER, "--check", "--parity-base", base)
+    assert done.returncode == int(target != "descriptive"), done.stderr
+    if target != "descriptive":
+        assert (MANIFEST if target == "manifest" else "marketplace.json") in done.stderr
+
+
+@pytest.mark.parametrize("relative", ["skills/__pycache__/SKILL.md", "skills/.DS_Store"])
+def test_parity_tracked_cache(tmp_path, relative):
+    root, base = parity_history(tmp_path)
+    extra = root / "plugins/dvtp" / relative
+    extra.parent.mkdir(exist_ok=True)
+    extra.write_text("Local cache.\n")
+    checks = [("--check",), ("--check", "--parity-base", base)]
+    for args in checks + [()]:
+        assert run(root, BUILDER, *args).returncode == 0
+    assert extra.read_text() == "Local cache.\n"
+    git(root, "add", "-f", "--", str(extra.relative_to(root)))
+    commit(root, "Track a hidden export")
+    results = [run(root, BUILDER, *args) for args in checks + [()]]
+    assert [r.returncode for r in results] == [1, 1, 1]
+    assert all(relative in r.stdout + r.stderr for r in results)
+    assert extra.read_text() == "Local cache.\n"
+
+
+@pytest.mark.parametrize("header", [
+    'name: "coders"  # name\ndescription: >-\n  First line\n  second line',
+    "name:   'coders'\n# note\ndescription: |\n  A quoted # example\n  More text",
+    "name:  coders  \nallowed-tools:  # tools\n  - Read\n  - 'Grep'\n",
+])
+def test_parity_skill_header(header):
+    path = "skills/coders/SKILL.md"
+    data = f"---\n{header}\n---\n{build_plugins.note('dvtp')}Body".encode()
+    fields, raw, body = build_plugins.skill_parts(data, "dvtp", path)
+    assert fields["name"] == "coders" and body == b"Body"
+    assert raw == f"---\n{header}\n---\n".encode()
+
+
+@pytest.mark.parametrize("policy, expected", [
+    ("# explicit\npolicy:  # note\n    allow_implicit_invocation: false # stay explicit\n", False),
+    ("policy: {allow_implicit_invocation: true} # default\n", True),
+    ("policy:\n  allow_implicit_invocation: 'false'", None),
+    ("policy:\n  allow_implicit_invocation: true\n  allow_implicit_invocation: false", None),
+    ("policy: {allow_implicit_invocation: false, grants: [Bash]}", None),
+    ("interface:\n  display_name: example\npolicy:\n  allow_implicit_invocation: false", None),
+])
+def test_parity_closed_policy(policy, expected):
+    if expected is None:
+        with pytest.raises(ValueError, match="allow_implicit_invocation"):
+            build_plugins.implicit_invocation(policy.encode())
+    else:
+        assert build_plugins.implicit_invocation(policy.encode()) is expected
+
+
+@pytest.fixture(scope="module")
+def union_files(tmp_path_factory):
+    root, _ = parity_history(tmp_path_factory.mktemp("permissions"))
+    migrate_packages(root)
+    files = build_plugins.disk_packages(root)["dvtp"]
+    assert not build_plugins.union_controls("dvtp", files)
+    return files
+
+
+@pytest.mark.parametrize("fault", ["suffix", "prefix", "quoted-boolean", "duplicate", "list-grant",
+                                    "roadmap-grant", "milestone-grant", "nested", "dedented"])
+def test_parity_union_permissions(union_files, fault):
+    files = union_files.copy()
+    path = PHASE
+    if fault in {"roadmap-grant", "milestone-grant"}:
+        path = f"skills/process-{fault.split('-')[0]}-phase/SKILL.md"
+    data = files[path].data.decode()
+    token = "dvtp:process-roadmap-phase"
+    if fault in {"suffix", "prefix"}:
+        data = data.replace(token, token + "-v2" if fault == "suffix" else "other-" + token)
+    elif fault == "roadmap-grant":
+        data = data.replace("allowed-tools: ", "allowed-tools: Bash ")
+    elif fault == "quoted-boolean":
+        data = data.replace(": true\n", ": 'true'\n")
+    elif fault == "dedented":
+        data = data.replace("description: Legacy phase entry.", "description: >\n    Legacy\n  allowed-tools: Bash")
+    else:
+        grant = {"duplicate": "name: process-phase", "list-grant": "allowed-tools:\n  - Bash",
+                 "milestone-grant": "allowed-tools: Bash", "nested": "  allowed-tools: Bash"}[fault]
+        data = data.replace("\n---\n", f"\n{grant}\n---\n", 1)
+    files[path] = files[path]._replace(data=data.encode())
+    assert any(path in error for error in build_plugins.union_controls("dvtp", files))
+
+
+def mode_install(directory, side, layout):
+    """Run today's shared readers with either the original or combined payload."""
+    tree = directory / "delivery"
+    tree.mkdir()
+    archive = subprocess.check_output(["git", "-c", "tar.umask=0022", "archive", GUARDED, "--",
+                                       "plugins", INVENTORY], cwd=ROOT)
+    subprocess.run(["tar", "-xpf", "-"], cwd=tree, input=archive, check=True)
+    if layout == "union":
+        migrate_packages(tree)
+    package = tree / "plugins" / side
+    shutil.rmtree(package.with_name("dvtm" if side == "dvtp" else "dvtp"))
+    for skill in ("workflow-routing", "coders", "components", "commit-checks"):
+        for script in (ROOT / "skills" / skill / "scripts").glob("*.py"):
+            shutil.copy2(script, package / script.relative_to(ROOT))
+    return package
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("layout", ["split", "union"])
+def test_paired_mode(tmp_path, side, layout):
+    plugin = mode_install(tmp_path, side, layout)
+    project = tmp_path / "project"
+    project.mkdir()
+    setup = plugin / "skills/workflow-routing/scripts/setup.py"
+    resolve = runpy.run_path(str(setup))["resolve_workflow"]
+    default = "phase" if side == "dvtp" else "milestone"
+    other = "milestone" if side == "dvtp" else "phase"
+    assert resolve(project, plugin=plugin) == default
+    assert resolve(project, plugin=plugin, requested=other) == other
+    config = project / ".devtools/workflow-routing.json"
+    config.parent.mkdir()
+    rules = plugin / "skills/components/scripts/rules_check.py"
+    probe = ("import runpy,sys; print(runpy.run_path(sys.argv[1])['SETTINGS']['phase_script'])")
+    for workflow in (default, other):
+        config.write_text(json.dumps(dict(version=1, workflow=workflow, providers={"codex": side},
+                                          delivery={"codex": "plugin", "claude": "disabled"})))
+        assert resolve(project, plugin=plugin, harness="codex") == workflow
+        with pytest.raises(ValueError, match="conflict"):
+            resolve(project, plugin=plugin, requested="phase" if workflow == "milestone" else "milestone")
+        with pytest.raises(ValueError, match="disabled"):
+            resolve(project, plugin=plugin, harness="claude")
+        result = run(project, "-c", probe, str(rules))
+        assert result.returncode == 0, result.stderr
+        expected = plugin / "skills/process-phase/scripts/phase_tool.py"
+        assert result.stdout.strip() == (str(expected.resolve()) if workflow == "phase" else "")
+    config.unlink()
+    receipt = project / ".devtools-receipt.json"
+    receipt.write_text(json.dumps({"files": {"custom/SKILL.md": {
+        "origin": f"skills/{other}/process-phase/SKILL.md"}}}))
+    assert resolve(project, plugin=plugin) == other
+    receipt.unlink()
+    planning = project / ".planning"
+    (planning / "milestones/demo").mkdir(parents=True)
+    assert resolve(project, plugin=plugin) == "milestone"
+    (planning / "STATE.md").write_text("phase 1")
+    before = sorted(project.rglob("*"))
+    with pytest.raises(ValueError, match="ambiguous"):
+        resolve(project, plugin=plugin, requested=default)
+    assert sorted(project.rglob("*")) == before
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_mode_binding(installed, side, harness):
+    plugin, project = installed(side)
+    resolve = runpy.run_path(str(ROOT / "skills/workflow-routing/scripts/setup.py"))["resolve_workflow"]
+    settings = project / (".claude/settings.json" if harness == "claude" else ".codex/config.toml")
+    settings.parent.mkdir()
+    settings.write_text('{"enabledPlugins":{"dvtp@dvt":true,"dvtm@dvt":true}}' if harness == "claude"
+                        else '[plugins."dvtp@dvt"]\nenabled=true\n[plugins."dvtm@dvt"]\nenabled=true\n')
+    config = project / ".devtools/workflow-routing.json"
+    delivery = {"codex": "disabled", "claude": "disabled", harness: "plugin"}
+    data = dict(version=1, workflow="milestone", delivery=delivery)
+    config.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="multiple enabled"):
+        resolve(project, plugin=plugin, harness=harness)
+    for provider in SIDES:
+        config.write_text(json.dumps(dict(data, providers={harness: provider})))
+        if provider == side:
+            assert resolve(project, plugin=plugin, harness=harness) == "milestone"
+        else:
+            with pytest.raises(ValueError, match="provider"):
+                resolve(project, plugin=plugin, harness=harness)
+    for providers in ({"other": side}, {harness: "unknown"}, {"claude": side, "codex": side}, []):
+        config.write_text(json.dumps(dict(data, providers=providers)))
+        with pytest.raises(ValueError, match="schema"):
+            resolve(project, plugin=plugin, harness=harness)
+    config.write_text('{"workflow":"phase",' + json.dumps(data)[1:])
+    with pytest.raises(ValueError, match="cannot read"):
+        resolve(project, plugin=plugin, harness=harness)
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_catalog(installed, side):
+    package, project = installed(side)
+    baseline = frozen_exports(ORIGINAL)
+    paths = {path: mode for files in baseline.values() for path, (mode, _) in files.items()}
+    assert len(paths) == 117
+    expected = {Path(p).parent.name for p in paths if p.endswith("/SKILL.md")} | set(CANONICAL.values())
+    assert len(expected) == 18
+    assert {p.parent.name for p in (package / "skills").glob("*/SKILL.md")} == expected
+    shared = set(baseline["dvtp"]) & set(baseline["dvtm"])
+    for origin, canonical in CANONICAL.items():
+        # Each protocol still reads its own relative references from its folder.
+        for path in baseline[origin]:
+            if not path.startswith("skills/process-phase/"):
+                continue
+            if origin == "dvtp" and (path in shared - {PHASE} or "/pytest/" in path):
+                continue
+            paths[path.replace("process-phase", canonical)] = paths[path]
+    for entry in ("process-phase", "process-roadmap-phase"):
+        paths[f"skills/{entry}/scripts/milestone_execution.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
+        paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
+    assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
+              if path.is_file() and "__pycache__" not in path.parts}
+    assert assets == paths
+    inventory = json.loads((ROOT / INVENTORY).read_bytes())
+    assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
+    assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
+    assert len(list((package / "agents").glob("*.md"))) == 5
+    templates = package / "skills/process-phase/templates"
+    assert sum(p.is_file() for p in templates.rglob("*")) == 23
+    for path in package.rglob("*.md"):
+        for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+\.(?:md|py|json))\b", path.read_text()):
+            assert (package / ref).is_file(), (path, ref)
+    for name in ("phase_tool", "coder_pool", "review_tool"):
+        done = subprocess.run([package / "bin/dvt-python", package / f"skills/process-phase/scripts/{name}.py",
+                               "--help"], cwd=project, env=dict(os.environ, DVT_PYTHON=sys.executable),
+                              text=True, capture_output=True)
+        assert done.returncode == 0 and "usage:" in done.stdout, done.stderr
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_first_transition(side):
+    for origin, entry in CANONICAL.items():
+        path = PHASE.replace("process-phase", entry)
+        data = subprocess.check_output(["git", "--no-replace-objects", "cat-file", "blob",
+                                        f"{MIGRATION}:plugins/{side}/{path}"], cwd=ROOT)
+        original = guarded_file(f"plugins/{origin}/{PHASE}")
+        expected = original.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
+        assert data == expected.replace(build_plugins.note(origin).encode(), build_plugins.note(side).encode(), 1)
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_invocation(installed, side):
+    plugin, project = installed(side)
+    fields, _, alias = build_plugins.skill_parts((plugin / PHASE).read_bytes(), side, PHASE)
+    assert "allowed-tools" not in fields
+    assert (fields.get("disable-model-invocation") == "true") == (side == "dvtp")
+    assert build_plugins.implicit_invocation((plugin / POLICY).read_bytes()) == (side == "dvtm")
+    alias = alias.decode()
+    assert "verbatim" in alias and "stop" in alias and "without writing" in alias
+    assert "resolve --project" in alias and "--harness" in alias
+    for origin, entry in CANONICAL.items():
+        assert f"{side}:{entry}" in alias
+        path = PHASE.replace("process-phase", entry)
+        data = (plugin / path).read_bytes()
+        original = guarded_file(f"plugins/{origin}/{PHASE}")
+        _, original_header, protocol = build_plugins.skill_parts(original, origin, PHASE)
+        fields, header, body = build_plugins.skill_parts(data, side, path)
+        assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
+        if origin == "dvtm":
+            protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
+        assert body.endswith(protocol)
+        assert ("allowed-tools" in fields) == (origin == "dvtp")
+        policy = plugin / POLICY.replace("process-phase", entry)
+        assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")
+        for relative in re.findall(r"(?<![\w./>-])((?:references|templates|scripts)/[\w./-]+\.(?:md|json))", body.decode()):
+            assert ((plugin / path).parent / relative).is_file(), relative
+    helpers = set()
+    for path in plugin.rglob("*.md"):
+        helpers.update(re.findall(r"`(dvt[pm]):(phase-[\w-]+)`", path.read_text()))
+    assert helpers == {(side, p.stem) for p in (plugin / "agents").glob("*.md")}
+    route = project / ".devtools/workflow-routing.json"
+    selection = plugin / "skills/workflow-routing/scripts/setup.py"
+    for mode in ("phase", "milestone"):
+        route.write_text(json.dumps(dict(version=1, workflow=mode, providers={"codex": side},
+                                         delivery={"claude": "disabled", "codex": "plugin"})))
+        before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
+        args = ("resolve", "--project", ".", "--harness", "codex")
+        done = run(project, selection, *args)
+        assert done.returncode == 0 and done.stdout.strip() == mode
+        opposite = "phase" if mode == "milestone" else "milestone"
+        refused = run(project, selection, *args, "--requested", opposite)
+        assert refused.returncode == 1 and "conflicts" in refused.stderr
+        assert {p: p.read_bytes() for p in project.rglob("*") if p.is_file()} == before
+
+
+def test_paired_catalog_comparator(tmp_path):
+    # Execute the pinned Git blob directly, with today's proposed disk tree as data.
+    runner = tmp_path / BUILDER
+    runner.parent.mkdir()
+    runner.write_bytes(comparator())
+    for checker in (runner, ROOT / BUILDER):
+        for base in (GUARDED, RELEASE):
+            result = run(ROOT, checker, "--check", "--parity-base", base)
+            assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_catalog_missing_resource(monkeypatch, side):
+    original = build_plugins.build_plugin
+    path = "skills/process-roadmap-phase/references/verify.md"
+
+    def omit(name, *args, **kwargs):
+        files = original(name, *args, **kwargs)
+        if name == side:
+            del files[path]
+        return files
+
+    monkeypatch.setattr(build_plugins, "build_plugin", omit)
+    with pytest.raises(SystemExit, match=f"{side}/{path}: missing export"):
+        build_plugins.build()
+
+
+def test_paired_mode_legacy_receipt_and_planning_root(installed):
+    plugin, root = installed("dvtp")
+    owner, _ = installed("dvtm")
+    resolve = runpy.run_path(str(ROOT / "skills/workflow-routing/scripts/setup.py"))["resolve_workflow"]
+    settings = root / ".devtools"
+    (settings / "phase_tool.settings.json").write_text('{"planning_dir":"plan"}')
+    (root / "plan/milestones/first").mkdir(parents=True)
+    assert resolve(root, plugin=plugin) == "milestone"
+    (root / "plan/ROADMAP.md").write_text("## Phase 1: First\n")
+    with pytest.raises(ValueError, match="ambiguous"):
+        resolve(root, plugin=plugin)
+    receipt = settings / "workflow-routing/hooks.json"
+    receipt.parent.mkdir()
+    delivery = {"codex": "plugin", "claude": "sync"}
+    config = dict(version=1, workflow="milestone", delivery=delivery)
+    receipt.write_text(json.dumps(dict(version=1, current=dict(
+        config=config, handlers={}, planning_dir="plan", sha256="0" * 64))))
+    with pytest.raises(ValueError, match="wrong provider dvtp; use the selected provider dvtm"):
+        resolve(root, plugin=plugin, harness="codex")
+    assert resolve(root, plugin=owner, harness="codex") == "milestone"
+    assert resolve(root, plugin=None, harness="claude") == "milestone"
+    with pytest.raises(ValueError, match="sync"):
+        resolve(root, plugin=plugin, harness="claude")
+    (settings / "workflow-routing.json").write_text(json.dumps(dict(config, workflow="phase")))
+    with pytest.raises(ValueError, match="receipt conflicts"):
+        resolve(root, plugin=plugin)
+
+
+def test_paired_mode_per_client(installed):
+    p, root = installed("dvtp")
+    m, _ = installed("dvtm")
+    resolve = runpy.run_path(str(ROOT / "skills/workflow-routing/scripts/setup.py"))["resolve_workflow"]
+    route = root / ".devtools/workflow-routing.json"
+    config = dict(version=1, workflow="phase", delivery={"codex": "plugin", "claude": "plugin"})
+    route.write_text(json.dumps(dict(config, providers={"codex": "dvtp", "claude": "dvtm"})))
+    for client, selected, wrong in (("codex", p, m), ("claude", m, p)):
+        assert resolve(root, plugin=selected, harness=client) == "phase"
+        with pytest.raises(ValueError, match="wrong provider"):
+            resolve(root, plugin=wrong, harness=client)
+    route.write_text(json.dumps(config))
+    flags = root / ".claude/settings.json"
+    flags.parent.mkdir()
+    flags.write_text('{"enabledPlugins":{"dvtm@dvt":true}}')
+    # A pre-binding phase route still belongs to dvtp. A project flag cannot move it.
+    assert resolve(root, plugin=p, harness="claude") == "phase"
+    with pytest.raises(ValueError, match="wrong provider dvtm; use the selected provider dvtp"):
+        resolve(root, plugin=m, harness="claude")
+    # Fresh selection still uses the sole enabled plugin and the project's history.
+    route.unlink()
+    (root / ".planning").mkdir()
+    (root / ".planning/STATE.md").write_text("phase 1")
+    assert resolve(root, plugin=m, harness="claude") == "phase"
+    with pytest.raises(ValueError, match="wrong provider"):
+        resolve(root, plugin=p, harness="claude")
+    flags.write_text('{"enabledPlugins":{"dvtm@dvt":false}}')
+    with pytest.raises(ValueError, match="disabled"):
+        resolve(root, plugin=m, harness="claude")
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_gsd_archive(installed, side, monkeypatch):
+    plugin, root = installed(side)
+    monkeypatch.chdir(root)
+    planning = root / ".planning"
+    history = planning / "milestones"
+    history.mkdir(parents=True)
+    (planning / "STATE.md").write_text("current_phase: 02\n")
+    (planning / "archive/gsd").mkdir(parents=True)
+    (planning / "archive/gsd/CONVERSION.md").write_text("# Moving from GSD to dev-tools\n")
+    scripts = plugin / "skills"
+    resolve = runpy.run_path(str(scripts / "workflow-routing/scripts/setup.py"))["resolve_workflow"]
+    # A conversion record alone cannot explain an empty or mixed milestone root.
+    with pytest.raises(ValueError, match="ambiguous"):
+        resolve(root, plugin=plugin)
+    (history / "v1.12-ROADMAP.md").write_text("# Shipped\n")
+    (history / "v1.12-REQUIREMENTS.md").write_text("# Requirements\n")
+    assert resolve(root, plugin=plugin) == "phase"
+    archived = history / "v1.12-phases"
+    (archived / "01-first").mkdir(parents=True)
+    (archived / "01-first/01-01-SUMMARY.md").write_text("# First\n")
+    assert resolve(root, plugin=plugin) == "phase"
+    checks = runpy.run_path(str(scripts / "commit-checks/scripts/check.py"))
+    checks["locations"](root)
+    coders = runpy.run_path(str(scripts / "coders/scripts/coders_tool.py"))
+    assert coders["load_settings"](root)["pool_script"].is_file()
+    rules = runpy.run_path(str(scripts / "components/scripts/rules_check.py"))
+    assert Path(rules["SETTINGS"]["phase_script"]).is_file()
+    with pytest.raises(ValueError, match="existing phase workflow"):
+        resolve(root, plugin=plugin, requested="milestone")
+    # A real milestone may even have a name that resembles a GSD archive.
+    for milestone in (history / "active", archived):
+        notes = milestone / "notes"
+        notes.mkdir(parents=True)
+        (notes / f"{milestone.name}-plan.md").write_text("# Live plan\n")
+        with pytest.raises(ValueError, match="ambiguous"):
+            resolve(root, plugin=plugin, requested="phase")
+        shutil.rmtree(notes)
+        if milestone != archived:
+            milestone.rmdir()
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+@pytest.mark.parametrize("side,legacy", [("dvtp", "dvt-phase"), ("dvtm", "dvt-milestone")])
+def test_paired_legacy_spelling(installed, side, legacy, harness):
+    plugin, root = installed(side)
+    routing = runpy.run_path(str(plugin / "skills/workflow-routing/scripts/setup.py"))
+    settings = root / (".claude/settings.json" if harness == "claude" else ".codex/config.toml")
+    settings.parent.mkdir()
+    flags = [(legacy, False), (side, True)]
+    other = "dvtm" if side == "dvtp" else "dvtp"
+    for rows in (flags, flags[::-1], flags + [(other, True)], [(legacy, False), (side, False)]):
+        values = {name + "@dvt": flag for name, flag in rows}
+        settings.write_text(json.dumps({"enabledPlugins": values}) if harness == "claude" else
+                            "".join(f'[plugins."{key}"]\nenabled={json.dumps(v)}\n' for key, v in values.items()))
+        before = settings.read_bytes()
+        if len(rows) > 2:
+            with pytest.raises(ValueError, match="multiple enabled providers"):
+                routing["resolve_workflow"](root, plugin=plugin, harness=harness)
+        elif not values[side + "@dvt"]:
+            with pytest.raises(ValueError, match="disabled"):
+                routing["resolve_workflow"](root, plugin=plugin, harness=harness)
+        else:
+            assert routing["provider_settings"](root, harness) == {side: True}
+            expected = "phase" if side == "dvtp" else "milestone"
+            assert routing["resolve_workflow"](root, plugin=plugin, harness=harness) == expected
+        assert settings.read_bytes() == before
+
+
+@pytest.mark.parametrize("heading", [
+    "## Phase 2 - cleanup notes", "##  Phase 3", "## Phase 1:", "## Phase 1.2.3: Test",
+    "## Phase 01: First", "### Phase 4: GSD", "## Phase 3.2: Example\r\n",
+])
+def test_paired_roadmap_grammar(installed, heading, monkeypatch):
+    plugin, root = installed("dvtp")
+    monkeypatch.chdir(root)
+    planning = root / ".planning"
+    (planning / "milestones/live").mkdir(parents=True)
+    roadmap = planning / "ROADMAP.md"
+    roadmap.write_text("# Roadmap\n" + heading + "\n")
+    tool = runpy.run_path(str(plugin / "skills/process-phase/scripts/phase_tool.py"))
+    resolve = runpy.run_path(str(plugin / "skills/workflow-routing/scripts/setup.py"))["resolve_workflow"]
+    if tool["PHASE_HEADING"].search(roadmap.read_text()):
+        with pytest.raises(ValueError, match="ambiguous"):
+            resolve(root, plugin=plugin)
+    else:
+        assert resolve(root, plugin=plugin) == "milestone"
+
+
+def test_paired_hint_from_header_only(tmp_path, monkeypatch):
+    shutil.copytree(ROOT / "skills", tmp_path / "skills", symlinks=True)
+    path = tmp_path / "skills/phase/process-phase/SKILL.md"
+    path.write_text(path.read_text() + "\nargument-hint: body example\n")
+    monkeypatch.setattr(build_plugins, "ROOT", tmp_path)
+    monkeypatch.setattr(build_plugins, "MODES", {})
+    files = build_plugins.build_plugin("dvtp", build_plugins.PLUGINS["dvtp"], {}, {}, {}, "0.1.0")
+    alias, _, _ = build_plugins.skill_parts(files[PHASE], "dvtp", PHASE)
+    canonical = "skills/process-roadmap-phase/SKILL.md"
+    original, _, body = build_plugins.skill_parts(files[canonical], "dvtp", canonical)
+    assert b"argument-hint: body example" in body
+    assert alias["argument-hint"] == original["argument-hint"]
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("entry,mode", [
+    ("process-roadmap-phase", "phase"), ("process-milestone-phase", "milestone"),
+    ("start-milestone", "milestone"), ("process-milestone", "milestone"),
+])
+def test_paired_workflow_guard(installed, side, entry, mode):
+    plugin, root = installed(side)
+    path = f"skills/{entry}/SKILL.md"
+    fields, _, body = build_plugins.skill_parts((plugin / path).read_bytes(), side, path)
+    guard, heading, _ = body.decode().partition("\n# ")
+    assert heading and "read-only" in guard and "before" in guard
+    assert "stop" in guard and "without writing" in guard and "verbatim" in guard
+    assert ("allowed-tools" in fields) == (mode == "phase")
+    assert (fields.get("disable-model-invocation") == "true") == (mode == "phase")
+    command, = re.findall(r"^(.+setup\.py.* resolve .+)$", guard, re.M)
+    args = shlex.split(command)
+    assert args == ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python",
+                    "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py",
+                    "resolve", "--project", ".", "--harness", "HARNESS", "--requested", mode]
+    harness = "claude" if side == "dvtp" else "codex"
+    argv = [arg.replace("${CLAUDE_PLUGIN_ROOT}", str(plugin)).replace("HARNESS", harness) for arg in args]
+    route = root / ".devtools/workflow-routing.json"
+    for saved in ("phase", "milestone"):
+        route.write_text(json.dumps(dict(version=1, workflow=saved, providers={harness: side},
+                                         delivery={"claude": "plugin", "codex": "plugin"})))
+        before = {p: p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
+        done = subprocess.run(argv, cwd=root, env=dict(os.environ, DVT_PYTHON=sys.executable),
+                              capture_output=True, text=True)
+        if saved == mode:
+            assert done.returncode == 0 and done.stdout.strip() == mode, done.stderr
+        else:
+            assert done.returncode == 1 and f"conflicts with the existing {saved} workflow" in done.stderr
+        assert {p: p.read_bytes() if p.is_file() else None for p in root.rglob("*")} == before
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_paired_milestone_links(installed, side):
+    plugin, _ = installed(side)
+    for base, target in ((plugin / "skills", "process-milestone-phase"), (ROOT / "skills/milestone", "process-phase")):
+        phase = (base / target / "SKILL.md").read_text()
+        for name in ("start-milestone", "process-milestone"):
+            text = (base / name / "SKILL.md").read_text()
+            assert f"[{target}](../{target}/SKILL.md)" in text
+            assert ("--requested milestone" in text) == (target == "process-milestone-phase")
+            if name == "process-milestone":
+                assert f"`{target} PHASE MILESTONE`" in text
+                for title in ("Auto intake", "Required phase token recording"):
+                    anchor = title.lower().replace(" ", "-")
+                    assert f"(../{target}/SKILL.md#{anchor})" in text
+                    assert f"## {title}" in phase.splitlines()
+        assert f"`{target} PHASE MILESTONE [auto=true|auto=false]`" in phase
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_verified_native_guidance(installed, side):
+    package, _ = installed(side)
+    def skill(name):
+        return (package / "skills" / name / "SKILL.md").read_text()
+    for name in ("process-milestone-phase", "process-roadmap-phase"):
+        assert "--usage-stdin" in skill(name) and "verification.json" in skill(name)
+    assert "attest-close" in skill("process-milestone")
+    assert "milestone-phase/2" in skill("process-milestone-phase")
+    issue = skill("handle-issue")
+    offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
+    assert "verification" in offline and "approval" in offline and "gh " not in offline
+    assert "ROADMAP" in issue and "start-milestone" in issue and "explicit approval for that" in issue

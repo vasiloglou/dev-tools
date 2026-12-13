@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Apply existing trial isolation, spend and rehearsal admission to explicit milestone tracks without authorizing providers. Keep role guidance shared.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/milestone/process-phase/SKILL.md",
+    "skills/phase/process-phase/references/implement.md"
+  ],
+  "receipts": [
+    "8e5936411dbc4d3c8e679a3ccf932b52",
+    "87ed6cf0ab544cc0bd81f60474853522"
+  ],
+  "version": 1,
+  "id": "7a1e9c7342864d81a01128a32ff0d022"
+}

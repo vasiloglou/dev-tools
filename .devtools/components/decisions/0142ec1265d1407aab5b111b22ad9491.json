@@ -1,0 +1,13 @@
+{
+  "action": "reuse",
+  "reason": "Use the isolated installation fixtures to check the routing and sync consumers of generated paths.",
+  "files": [
+    "tests/test_plugins.py"
+  ],
+  "receipts": [
+    "95f619fc8b434c96ac2ec27fe6502cac",
+    "c3ab02b6d293498aa6829b85c70e90ec"
+  ],
+  "version": 1,
+  "id": "0142ec1265d1407aab5b111b22ad9491"
+}

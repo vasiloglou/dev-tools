@@ -4,6 +4,17 @@
 # To opt into routing and its project prompt hook, preview and apply using:
 #   .devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py preview --project . --workflow phase --claude sync
 # Then trust the checkout in Claude Code and restart the session.
+# For a Codex plugin alongside this sync, keep one policy in .devtools/project.md.
+# Match package_prefix and phase_branch_check in .devtools/phase_tool.settings.json.
+# Add --codex plugin --codex-plugin-root "$P" to the preview above for first setup.
+# Either current plugin can run process-roadmap-phase by explicit invocation.
+# If both are enabled, select the installed provider, for example --codex-provider dvtm.
+# Keep the synced process-phase path below when changing plugin names.
+# To change a saved Codex binding, use the new plugin's launcher and setup instead.
+# Keep --workflow phase --claude sync and the Codex options, adding
+# --replace-provider codex dvtp dvtm for that direction only. Check the preview
+# before applying. For Codex sync instead, replace .claude/skills throughout
+# with .agents/skills, including process_skill, and select the Claude plugin.
 # In a new project, follow with:
 #   python3 .claude/skills/process-phase/scripts/phase_tool.py setup
 

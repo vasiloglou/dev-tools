@@ -1,0 +1,226 @@
+{
+  "base": "1d41164f",
+  "base_commit": "1d41164fab757847ca7c92dff63a76c67745bc83",
+  "claims": [
+    "3A Both isolated plugins can configure both workflows through both clients with qualified continuations.",
+    "3B Invalid roots, conflicting deliveries and wrong providers cannot write.",
+    "3C Roadmap intake is read only and callbacks honor the saved workflow and current opt-in.",
+    "3D When both plugins are enabled only the bound provider can configure the project."
+  ],
+  "created": "2026-12-13T05:22:59.274427+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "45a774e323394049b239ef067c90b6bdec3c4b8b4c8d419ee88488363d6c5929"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "c3b5822094026cacbf45b29b3ce0821ac0b10c5c95f7d27b73c1b49d610987fa"
+    },
+    {
+      "path": ".devtools/components/decisions/171582ad32934de4b1060d4fdcd00339.json",
+      "sha256": "4ae283a4d21947e3406b89b7467ff58ef291ccaee675551df8c7b3f41663b31c"
+    },
+    {
+      "path": ".devtools/components/decisions/6cc7528d550946adaa10ddda03e3952e.json",
+      "sha256": "b798a12f85ad13ea25b564cd15c39765ac7613bb045069e3981292cb4e1573d0"
+    },
+    {
+      "path": ".devtools/components/decisions/d47c2dcc8da84263940426694b2b0d6a.json",
+      "sha256": "e8d24fc697c28001dc4997a4bd823ee81c7541b6b4d83960fbeb8f3712e1b25f"
+    },
+    {
+      "path": ".devtools/components/decisions/d6cfdaf403864f9c837ca3da5d9cc2d2.json",
+      "sha256": "0e344a9c6d3f10f68dcf028f940ed4d92d8c9c39b3e447825d87c133a52b4f2f"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "0e3c8c55530243d5be4c0f1f388c41da6fd6257d9e0978ec859dadaad7398935"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "4715a7ebde31732c227e5666e9a481fec01185af6a6bd51c81f5e7faf55becfc"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "b35cb01321cbec1993adff6523bcd11b7de78f38f09c6b49263c6a4a60651418"
+    },
+    {
+      "path": ".devtools/components/receipts/32f4b5a185914091ab0531530163e090.json",
+      "sha256": "ef33c00614777df5c6e89b271e1dc08598e4fba20723816fd5c450c653940529"
+    },
+    {
+      "path": ".devtools/components/receipts/33696fd3f1f148fbb267558f7860431b.json",
+      "sha256": "7f551ea5eb3244abdac04439f2b28eb34a5d6e7c85a369ebcfcfd95d628d703b"
+    },
+    {
+      "path": ".devtools/components/receipts/33c6278a0a1f487888037860ea2c24a9.json",
+      "sha256": "c742eafa834405cd0540a72c80f64c5b012760ad79324f44b253f8cc986c635a"
+    },
+    {
+      "path": ".devtools/components/receipts/5fbed31f2943478a8a6843300aab41ad.json",
+      "sha256": "df59b20e8df6e14cbaaac471e8f5393183ab937a7100a3910f2cd9533abf3a81"
+    },
+    {
+      "path": ".devtools/components/receipts/68d498d243b5493cbdf57726ddc19ef7.json",
+      "sha256": "901fa7c0b4c5b4cc12063688780ff69fe51e55b7bd5fdd7699dd62b34ba454c3"
+    },
+    {
+      "path": ".devtools/components/receipts/70843c6088774846b8d6073bf47e1594.json",
+      "sha256": "5b086be4a41de373a0db6d14821ddb33b17bfc2997fcb37f1cc8773ce6b4b73c"
+    },
+    {
+      "path": ".devtools/components/receipts/9c5256caf2514ceb8e58911ced4390c5.json",
+      "sha256": "c4dc4b2351c889e7ccbf828f1ccae403e7a5cd3a42864d0f8f14297e420a34ba"
+    },
+    {
+      "path": ".devtools/components/receipts/f9f503aefb1741d0a5ad3e3d77a43851.json",
+      "sha256": "6e7d34bad06014d7747a146822a15bf6dfd11450992e61f44ff28a84e45f5127"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "c950888ff2b1d77950c653efb1e95e36dda19e605953ff82363509703cf15d46"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/README.md",
+      "sha256": "15e1f79ca5670e2767837f03fb2118e7a066e47797e4076e03152f16c1d9b57c"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-3-ruling.md",
+      "sha256": "c2780f9bb0c9aa34e379da56aa1167f520ef920cfe9f8b5c8fa880925afa2f8d"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-3-spec.md",
+      "sha256": "63eba257971ce9328c40e31daeeb6cdc55de24139957fb0b75f679c12fb3afb3"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-3/component-review.md",
+      "sha256": "da54729240fd36695d2c94fceb416e7043cacd808c9ccb518beeeecdde079146"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-3/initial-tests.md",
+      "sha256": "2e6f9346fd2041055bc4fdd08904c7b8966c74e2cf1335270147b80ba850585e"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-3/reach-start.json",
+      "sha256": "3ce27bde4533df0cbd6fafb4f558e9f489d18a208ff37779fb2c19f6e9a0b56f"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-3/readiness-initial.json",
+      "sha256": "dde302ebaa9776d6a2ac8426d2111b17f7ae2701c524ae15e5085496d4a0768b"
+    },
+    {
+      "path": "README.md",
+      "sha256": "1f45eddb40eda37c6adf480061c700484ee8837d9fa4d230143036b28af027c2"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "3ab94c04d24986f3af288ba1cda2c0bbddbc5a89dff097182805f54578e1ea75"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "aeced594de0156c71f82217a2c6c86593c365a62f7b588665e81d7ecc285028c"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "a36bda7487a23bb4b034b58a1a629be16a6691e1c9cd7b6b331991e16852986e"
+    },
+    {
+      "path": "docs/index.html",
+      "sha256": "032f8a26e9f6071d3c5b8b12b1b04a13677f0177c67f149c15c7bcf64275bbb5"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "8540e489edeec8ed3211a10b9dfa5de72535589489715ab316e30c3293047b52"
+    },
+    {
+      "path": "plugins/dvtm/skills/route-roadmap-phase/SKILL.md",
+      "sha256": "2e6885f407c059def7d30086df3fe7902d56dba677a8e89e6282a86fa1f3e365"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/SKILL.md",
+      "sha256": "96ea3f9f7c8fe660c8366af0ac5e971fb5ddc8d5a140b4fc99b6a91910ad505a"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "e13ddba65d721afd0caf61c00def919dab6072aae6fcd1743f4aaf62ec2debc8"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "21cb16846b97ebad0ad6236f65c4428657095f85ccfb481bc021c166db6ab2ce"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/setup.py",
+      "sha256": "5c5a6abd712abd430fdd997f96550602a02eab9c36d0f05c65f8c70ccbf6720d"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "0d2d5581ae00aa44b3447d20799fed6d7bf40d0eb1a8d03f3d1341a1653259ac"
+    },
+    {
+      "path": "plugins/dvtp/skills/route-roadmap-phase/SKILL.md",
+      "sha256": "cc70650ceafad153cd89a68b1fd170ffc197510d4d0d6714704e080177f7cb1c"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/SKILL.md",
+      "sha256": "c8c364a2eb40d3a66a5e8a32976cdc8023d35d7472e948b5c113ae5f23e10e17"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "e13ddba65d721afd0caf61c00def919dab6072aae6fcd1743f4aaf62ec2debc8"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "21cb16846b97ebad0ad6236f65c4428657095f85ccfb481bc021c166db6ab2ce"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/setup.py",
+      "sha256": "5c5a6abd712abd430fdd997f96550602a02eab9c36d0f05c65f8c70ccbf6720d"
+    },
+    {
+      "path": "skills/route-roadmap-phase/SKILL.md",
+      "sha256": "a8cca91d1ec24c2da71fe2cb553322f97976c95e25e8204293028c37600acdb7"
+    },
+    {
+      "path": "skills/workflow-routing/SKILL.md",
+      "sha256": "b3ccfd67917ecccb2ffdadcd70d7eaa73546141607558126fc3b1edb7d76abda"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "e13ddba65d721afd0caf61c00def919dab6072aae6fcd1743f4aaf62ec2debc8"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/prompt.py",
+      "sha256": "21cb16846b97ebad0ad6236f65c4428657095f85ccfb481bc021c166db6ab2ce"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/setup.py",
+      "sha256": "5c5a6abd712abd430fdd997f96550602a02eab9c36d0f05c65f8c70ccbf6720d"
+    },
+    {
+      "path": "tests/test_own_index.py",
+      "sha256": "b500fc33ee41505cb39cb5899700bac7da202a799c38594f59b184b7f77d3b7e"
+    },
+    {
+      "path": "tests/test_workflow_routing_guard.py",
+      "sha256": "3073132c665c1e3fae430d4310b019ce2fbb70de39ac54d8847afb7f0acd45a5"
+    },
+    {
+      "path": "tests/test_workflow_routing_hooks.py",
+      "sha256": "6dfab915a96ad15a9e1eace97a729867f8f5f1446506446a2fc04944c78dd479"
+    },
+    {
+      "path": "tests/test_workflow_routing_setup.py",
+      "sha256": "1bf1ffe5b69438e583556c212b258ac1d774ed6b3c4a0df80b09106397b80712"
+    }
+  ],
+  "head": "9086d6b5905a7e0196c8e135d2a6121b0dce8ea5",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to falsify provider ownership and workflow preservation for setup, opt-out, repeated apply, doctor, intake and callback execution, including mixed and interrupted delivery. Identify any path to an unauthorized write or silently lost guard.",
+  "subject": "phase",
+  "version": 1
+}

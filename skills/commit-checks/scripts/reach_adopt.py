@@ -10,7 +10,7 @@ import tempfile
 
 from install import delivery_sources
 from reach_upgrade import (INDEX, POLICY, RELEASE, WORKER, WORKFLOW, blob, git,
-                           inventory, local, locations, policy_for, read_config, root_report)
+                           inventory, local, locations, policy_for, project_route, read_config, root_report)
 
 PREFERENCE = ".devtools/reach-upgrade.json"
 
@@ -78,10 +78,17 @@ def select_policy(repo, base, head, choices):
     return cfg
 
 
-def release_plugin(mapped):
-    if (RELEASE/".claude-plugin/plugin.json").is_file():
+def release_plugin(project):
+    mode, providers = project_route(project)
+    manifest = RELEASE/".claude-plugin/plugin.json"
+    if manifest.is_file():
+        name = json.loads(manifest.read_bytes())["name"]
+        if providers and name not in providers:
+            raise ValueError(f"wrong upgrade provider {name}; use {', '.join(sorted(providers))}")
         return RELEASE
-    name = "dvtp" if "skills/phase/process-phase" in mapped else "dvtm"
+    if len(providers) > 1:
+        raise ValueError("run upgrade from the selected client's provider")
+    name = next(iter(providers), "dvtp" if mode == "phase" else "dvtm")
     plugin = RELEASE/"plugins"/name
     if not (plugin/".claude-plugin/plugin.json").is_file():
         raise ValueError("run upgrade from an installed plugin or trusted dev-tools checkout")
@@ -145,7 +152,7 @@ def prepare(project, shadow, base, head, choices, previous=None):
         raise ValueError("project declined reachability; explicitly reconsider first")
     cfg, mapped = read_config(shadow)
     policy = select_policy(shadow, base, head, choices)
-    plugin = release_plugin(mapped)
+    plugin = release_plugin(shadow)
     historic = json.loads((plugin/"skills/commit-checks/references/upgrade-prior.json").read_bytes())
     wanted = companions(project, mapped, cfg.get("declined", []), previous, plugin, historic)
     for dest, (src, old) in wanted.items():
@@ -153,7 +160,9 @@ def prepare(project, shadow, base, head, choices, previous=None):
         current = local(project, dest)
         key = str(src.relative_to(plugin))
         if current.exists() and not matches_release(current.read_bytes(), src, old, historic.get(key, ())):
-            raise ValueError(f"{dest} differs from release; preserve and reconcile the local file")
+            hint = (". For an unrecognized release, retry with --previous-release PATH pointing to "
+                    "the exact trusted plugin outside the project" if previous is None else "")
+            raise ValueError(f"{dest} differs from release; preserve and reconcile the local file{hint}")
         if current.exists() and current.stat().st_mode & 0o100 != src.stat().st_mode & 0o100:
             raise ValueError(f"{dest}: reconcile local executable mode")
         atomic(path, src.read_bytes(), src.stat().st_mode & 0o777)
@@ -167,7 +176,7 @@ def prepare(project, shadow, base, head, choices, previous=None):
                                           "extra_source_dirs":policy["source_dirs"][1:]}, indent=2)+"\n").encode())
     paths, _, settings = locations(shadow)
     writer = paths[INDEX]
-    if not writer.is_file() or writer.read_bytes() != (release_plugin(mapped)/INDEX).read_bytes():
+    if not writer.is_file() or writer.read_bytes() != (plugin/INDEX).read_bytes():
         raise ValueError(f"reconcile component index writer at {writer.relative_to(shadow)}")
     for directory in [settings[INDEX].get("package_dir", "src"), *settings[INDEX].get("extra_source_dirs", [])]:
         local(shadow, directory)
@@ -250,8 +259,7 @@ def verify_base_tools(repo, base, previous):
     from reach_gate import pinned_verifier
     if blob(repo, base, POLICY) is None:
         return
-    _, mapped = read_config(repo)
-    plugin = release_plugin(mapped)
+    plugin = release_plugin(repo)
     prior = json.loads((plugin/"skills/commit-checks/references/upgrade-prior.json").read_bytes())
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -270,6 +278,55 @@ def verify_base_tools(repo, base, previous):
             raise ValueError(f"base verifier differs from trusted release: {name}")
 
 
+def index_controls(root):
+    scripts, _, settings = locations(root)
+    adjacent = str(scripts[INDEX].relative_to(root).with_suffix(".settings.json"))
+    catalog = str(Path(settings[INDEX].get("docs_dir", "docs/components"))/"COMPONENTS.md")
+    return adjacent, catalog
+
+
+def previous_bundle(project, mapped, previous):
+    """An old bundle is upgrade input only when the operator supplies its exact external release."""
+    if previous is None or previous.resolve().is_relative_to(project):
+        return None
+    unit = mapped.get("skills/commit-checks", ".devtools/commit-checks")
+    manifest = ".claude-plugin/plugin.json"
+    name = f"{unit}/plugin/{manifest}"
+    source = previous / manifest
+    installed = local(project, name)
+    if not installed.is_file() or not source.is_file():
+        return None
+    prior = source.read_bytes()
+    if installed.read_bytes() != prior:
+        return None
+    # Resolve historical bundle ownership as check.locations does, only after an exact match.
+    owner = json.loads(prior).get("name")
+    owner = {"dvt-phase": "dvtp", "dvt-milestone": "dvtm"}.get(owner, owner)
+    _, providers = project_route(project)
+    return name if owner in ("dvtp", "dvtm") and providers and owner not in providers else None
+
+
+def proposed_index_controls(project, shadow, plugin, manifest):
+    """Resolve index paths with the selected identity in the disposable checkout only.
+
+    No bundled tool runs here. Restore the old manifest before taking the input snapshot.
+    prepare() checks each old file against its trusted source before running the new writer.
+    """
+    path = local(shadow, manifest)
+    prior = local(project, manifest).read_bytes()
+    if not path.is_file() or path.read_bytes() != prior:
+        raise ValueError(f"{manifest} changed; reconcile the previous release before upgrading")
+    atomic(path, (plugin / ".claude-plugin/plugin.json").read_bytes())
+    try:
+        adjacent, catalog = index_controls(shadow)
+        if local(project, adjacent).is_file() or local(shadow, adjacent).is_file():
+            overlay(project, shadow, [adjacent])
+            adjacent, catalog = index_controls(shadow)
+        return adjacent, catalog
+    finally:
+        atomic(path, prior)
+
+
 def enable(project, target, choices, extra, previous=None):
     from reach_gate import merge_base, run
     from reach_upgrade import resolve_target, token_backfill
@@ -281,12 +338,15 @@ def enable(project, target, choices, extra, previous=None):
     target = resolve_target(project, target)
     head = git(project, "rev-parse", "HEAD").decode().strip()
     base = merge_base(project, target, head)
-    read_config(project)
-    scripts, _, settings = locations(project)
-    adjacent = str(scripts[INDEX].relative_to(project).with_suffix(".settings.json"))
-    catalog = str(Path(settings[INDEX].get("docs_dir", "docs/components"))/"COMPONENTS.md")
-    controls = {".devtools.toml", ".devtools-receipt.json", POLICY, PREFERENCE, catalog,
-                ".devtools/components_index.settings.json", adjacent}
+    _, mapped = read_config(project)
+    plugin = release_plugin(project)
+    manifest = previous_bundle(project, mapped, previous)
+    controls = {".devtools.toml", ".devtools-receipt.json", POLICY, PREFERENCE,
+                ".devtools/components_index.settings.json", ".devtools/workflow-routing.json",
+                ".devtools/workflow-routing/hooks.json", ".devtools/phase_tool.settings.json",
+                ".claude/settings.json", ".codex/config.toml"}
+    if not manifest:
+        controls.update(index_controls(project))
     selected = sorted(set(extra) | {p for p in controls if local(project,p).is_file() or blob(project,head,p) is not None})
     staged_overlap(project, selected)
     with tempfile.TemporaryDirectory() as tmp:
@@ -294,6 +354,12 @@ def enable(project, target, choices, extra, previous=None):
         git(project, "clone", "--quiet", "--shared", "--no-checkout", "--", str(project), str(shadow))
         git(shadow, "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", head)
         overlay(project, shadow, selected)
+        if manifest:
+            controls = proposed_index_controls(project, shadow, plugin, manifest)
+            extra_inputs = [p for p in controls if local(project, p).is_file() or blob(project, head, p) is not None]
+            selected = sorted(set(selected) | set(extra_inputs))
+            staged_overlap(project, selected)
+            overlay(project, shadow, extra_inputs)
         start = snapshot(shadow, head, selected)
         names = prepare(project, shadow, base, start, choices, previous)
         staged_overlap(project, names)

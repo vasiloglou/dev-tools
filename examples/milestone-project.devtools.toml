@@ -4,6 +4,17 @@
 # To opt into routing and its project prompt hook, preview and apply using:
 #   .devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py preview --project . --workflow milestone --claude sync
 # Then trust the checkout in Claude Code and restart the session.
+# For a Codex plugin alongside this sync, keep .planning and one policy in
+# .devtools/project.md. Match the review settings in .devtools/review_tool.settings.json.
+# Add --codex plugin --codex-plugin-root "$P" to the preview above for first setup.
+# Either current plugin can run process-milestone-phase. If both are enabled,
+# also select the installed provider, for example --codex-provider dvtp.
+# Keep the synced process-phase path below when changing plugin names.
+# To change a saved Codex binding, use the new plugin's launcher and setup instead.
+# Keep --workflow milestone --claude sync and the Codex options, adding
+# --replace-provider codex dvtm dvtp for that direction only. Check the preview
+# before applying. For Codex sync instead, replace .claude/skills throughout
+# with .agents/skills and select the Claude plugin.
 #
 # `values` fills the planning folder into the skills' text. Each milestone's records go in
 # <planning_dir>/milestones/<milestone>/. The phase review helper

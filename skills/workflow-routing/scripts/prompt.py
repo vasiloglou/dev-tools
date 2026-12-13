@@ -1,4 +1,5 @@
 # dev-tools write-guard-v1
+# dev-tools routing-providers-v1
 """Read worktree-bound context and guard supported native write requests."""
 
 import hashlib
@@ -10,6 +11,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tomllib
 
 
 EVENT = "UserPromptSubmit"
@@ -185,27 +187,83 @@ def milestone_facts(root, planning):
     return scope, "recorded", milestone, head
 
 
+def provider_active(root, harness, config):
+    """Recheck project enablement locally, without loading a plugin or executing project code."""
+    if config["delivery"][harness] == "sync":
+        return True
+    flags = {}
+    if harness == "claude":
+        for name in (".claude/settings.json", ".claude/settings.local.json"):
+            try:
+                body = bounded_file(root, name)
+            except FileNotFoundError:
+                continue
+            entries = json.loads(body, object_pairs_hook=unique_object).get("enabledPlugins", {})
+            if not isinstance(entries, dict):
+                return False
+            flags.update(entries)
+    else:
+        try:
+            body = bounded_file(root, ".codex/config.toml")
+        except FileNotFoundError:
+            body = b""
+        entries = tomllib.loads(body.decode()).get("plugins", {})
+        if not isinstance(entries, dict):
+            return False
+        flags = {key: row.get("enabled") if isinstance(row, dict) else None for key, row in entries.items()}
+    selected = {}
+    for workflow, provider in (("phase", "dvtp"), ("milestone", "dvtm")):
+        current, legacy = f"{provider}@dvt", f"dvt-{workflow}@dvt"
+        if current in flags and legacy in flags and flags[legacy] is not False:
+            return False
+        if current in flags or legacy in flags:
+            value = flags.get(current, flags.get(legacy))
+            if type(value) is not bool:
+                return False
+            selected[provider] = value
+    bound = config.get("providers", {}).get(harness)
+    if not bound:
+        # Preserve the original owner, but keep ambiguous unbound installs inert.
+        if sum(selected.values()) > 1:
+            return False
+        bound = "dvtp" if config["workflow"] == "phase" else "dvtm"
+    # Project flags are partial. A different enabled plugin cannot silence the owner.
+    return selected.get(bound) is not False
+
+
 def opt_in(root, harness, script, guard=False):
+    if script != root / LOCAL / "prompt.py":
+        return None
     try:
         config = json.loads(bounded_file(root, ".devtools/workflow-routing.json"), object_pairs_hook=unique_object)
     except FileNotFoundError:
         return None
-    if (set(config) - {"write_guard"} != {"version", "workflow", "delivery"}
+    providers = config.get("providers", {})
+    if (set(config) - {"write_guard", "providers"} != {"version", "workflow", "delivery"}
             or ("write_guard" in config and config["write_guard"] is not True)
             or (guard and config.get("write_guard") is not True)
             or type(config["version"]) is not int
             or config["version"] != 1 or config["workflow"] not in ("phase", "milestone")
             or set(config["delivery"]) != {"codex", "claude"}
             or any(value not in ("disabled", "plugin", "sync") for value in config["delivery"].values())
-            or config["delivery"][harness] == "disabled"):
+            or config["delivery"][harness] == "disabled"
+            or not isinstance(providers, dict)
+            or any(config["delivery"].get(client) != "plugin" or name not in ("dvtp", "dvtm")
+                   for client, name in providers.items())
+            or not provider_active(root, harness, config)):
         return None
-    receipt = json.loads(bounded_file(root, LOCAL / "hooks.json"), object_pairs_hook=unique_object)
-    if receipt.get("version") != 1:
+    try:
+        receipt = json.loads(bounded_file(root, LOCAL / "hooks.json"), object_pairs_hook=unique_object)
+    except FileNotFoundError:
+        return None
+    if (type(receipt.get("version")) is not int or receipt["version"] != 1
+            or not isinstance(receipt.get("current"), dict)):
         return None
     digest = hashlib.sha256(bounded_file(root, script)).hexdigest()
     for binding in (receipt.get("current"), receipt.get("previous")):
         key = "guards" if guard else "handlers"
-        if binding and binding["config"] == config and binding["sha256"] == digest and harness in binding.get(key, {}):
+        if (binding and binding["config"] == config and binding["sha256"] == digest
+                and harness in binding["handlers"] and harness in binding.get(key, {})):
             planning = Path(binding["planning_dir"])
             if not planning.is_absolute() and ".." not in planning.parts:
                 return config["workflow"], planning

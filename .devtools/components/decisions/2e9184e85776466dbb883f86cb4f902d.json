@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend the offline preview driver to run independent paired cases against the real generated installations.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "1968440d3d0849faa47393a8b9df326f",
+    "e3caa73b54724040a6ba81b582dfc10e"
+  ],
+  "version": 1,
+  "id": "2e9184e85776466dbb883f86cb4f902d"
+}

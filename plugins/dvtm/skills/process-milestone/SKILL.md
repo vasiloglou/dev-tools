@@ -5,6 +5,17 @@ description: Execute or resume a named development milestone through its phases,
 
 > **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
 
+Run this read-only check from the project root before any protocol activity,
+including intake, admission, capture or writes. Replace HARNESS with `claude`
+or `codex` for the current client. Keep the original arguments verbatim.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py" resolve --project . --harness HARNESS --requested milestone
+```
+
+Continue only on exit 0 with output `milestone`. Otherwise report the conflict
+or error and stop without writing. Keep all invocation restrictions and owner gates.
+
 # Process Milestone
 
 For a named run, start with [readiness](#resolve-readiness-before-execution).
@@ -25,7 +36,7 @@ again later. Record the owner's response with `versions --answered update|keep|l
 Run an update only with the owner's explicit choice of tool and command. A probe
 error is reported and work continues. A nested phase uses the same answer stamp.
 
-Coordinate a whole milestone using [process-phase](../process-phase/SKILL.md).
+Coordinate a whole milestone using [process-milestone-phase](../process-milestone-phase/SKILL.md).
 The phase skill remains the normative execution protocol; this skill selects
 ready phases, preserves milestone-wide authorization and owns the final question
 sweep and close record. This is a development-process skill, not a product
@@ -38,7 +49,7 @@ project-specific record fields, and it governs project-specific matters.
 
 ## Phase token recording
 
-Include required private token capture in each numbered phase. Follow [required phase token recording](../process-phase/SKILL.md#required-phase-token-recording) for source reuse, explicit owner consent for setup even under `auto=true`, and the live entry check before implementation. Require its completed-run checks and gap recovery before accepting the phase record or advancing.
+Include required private token capture in each numbered phase. Follow [required phase token recording](../process-milestone-phase/SKILL.md#required-phase-token-recording) for source reuse, explicit owner consent for setup even under `auto=true`, and the live entry check before implementation. Require its completed-run checks and gap recovery before accepting the phase record or advancing.
 
 ## Invocation and authority
 
@@ -48,16 +59,16 @@ natural-language request with the same explicit delegation. Omission defaults
 to `auto=false`. A request to create/install this skill does not invoke it.
 
 Resolve the named scope from the user's request and existing conversation. A
-whole-milestone execution request selects this coordinator and process-phase
+whole-milestone execution request selects this coordinator and process-milestone-phase
 for that milestone; no further sibling handoff permission is needed between its
 phases. It does not select a paid review instrument or authorize reviewer
 subagents.
 
 With `auto=false`, prepare concrete artifacts and stop at outstanding owner
-gates required by the effective plan or process-phase. Honor already recorded
+gates required by the effective plan or process-milestone-phase. Honor already recorded
 approval rather than asking again for the same scope and bytes.
 
-With `auto=true`, complete the [auto intake](../process-phase/SKILL.md#auto-intake)
+With `auto=true`, complete the [auto intake](../process-milestone-phase/SKILL.md#auto-intake)
 once for the named milestone and pass that decision to each nested phase.
 Explicit owner delegation covers plan/spec/close approval
 rulings and amendments within this named milestone. Complete each artifact's
@@ -99,7 +110,7 @@ labels alone do not establish readiness. Verify cited artifacts/digests; changed
 bytes invalidate only affected claims and controls. Preserve historical records
 and make missing/stale evidence explicit instead of silently replacing it.
 Read the first unfinished phase's existing spec and its ruling evidence before dispatching
-`process-phase`. If the plan gate is outstanding, surface it first. If the ready
+`process-milestone-phase`. If the plan gate is outstanding, surface it first. If the ready
 phase's existing spec awaits approval, keep its bytes and follow the spec gate
 in the phase protocol. A phase with no spec can still prepare one when the
 request authorizes drafting.
@@ -118,7 +129,7 @@ plan-review bar (`.devtools/project.md`; default: one independent reviewer in
 a different tool) remains binding where the plan or protocol requires it.
 Explicitly selected review tools/delegation can be used within their scope and
 credential contract.
-Where the project names none, the instrument to offer is process-phase's
+Where the project names none, the instrument to offer is process-milestone-phase's
 [review helper](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md) (`--subject plan`,
 `phase`, `close` or `pr`).
 If a required instrument is missing after auto intake, report the affected gate
@@ -134,19 +145,34 @@ Use the same phase target as the direct phase workflow for each dispatched phase
 
 ## Run the ready phases
 
+When the project selects [native milestone progress](../process-milestone-phase/SKILL.md#native-milestone-progress),
+check each unit offline with the selected plugin. Substitute the actual NAME,
+phase-1 and HARNESS (`codex` or `claude`). Use the same planning_dir as the plan.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" milestone status --name NAME --phase phase-1 --harness HARNESS --format json
+```
+
+Use `setup` for a plan awaiting its first spec. A missing receipt leaves
+execution pending. After both approvals, run `check` and `branch`, then
+`start` with the current token. Use `pause` and `resume` across interruptions.
+Observe `complete` after the record commit before dispatching dependents.
+Keep all independent admission, capture, review and close gates. Installation
+alone changes no existing project or synced workflow.
+
 Select the first unfinished phase whose hard prerequisites are discharged.
 Follow the plan's dependency order; do not launch parallel implementation merely
 because phases look independent. Optional phases cannot supply required inputs.
 For a completed requested milestone, report its recorded result unless the owner
 explicitly asks to reopen it.
 
-For each phase, use `process-phase PHASE MILESTONE` with the effective auto setting:
+For each phase, use `process-milestone-phase PHASE MILESTONE` with the effective auto setting:
 
 1. Harvest all phase, cross-cutting and carryover obligations, including the
    plan's sections 0, 4, 9 and 10 and relevant review/compatibility inventories.
 2. Prepare the spec and implementability sweep before its owner/delegated gate.
 3. Implement, run focused affected gates, review the diff independently, review
-   refactoring, and record/commit under process-phase's contracts.
+   refactoring, and record/commit under process-milestone-phase's contracts.
 4. Audit every criterion against measured evidence. Skipped lanes,
    collection-only checks and missing reviewer results are not completed gates.
 5. Recompute readiness. With auto=true, approval carries forward, but each native
@@ -171,6 +197,38 @@ the local record and commits. In every mode, never push directly to main or merg
 without explicit owner authorization for that action. Preserve unrelated user changes.
 
 ## Close the named milestone
+
+For installed native progress the phase record alone cannot establish
+closure. Bind the required phases in order, inherited questions, exit gates
+and slow selection to the approved plan with one line of this form.
+
+```text
+dvt-close {"phases":["phase-1"],"questions":["Who maintains the reader?"],"requirements":{"exit":"pytest tests/test_reader.py"},"slow":{"command":"pytest tests","trigger":"separately selected CI","reason":"bounded exit checks"}}
+```
+
+Use the completed terminal phase, its branch and driver. Commit only
+`evidence/close/verification.json` after testing. Use the phase format with
+the plan digest and add `sweep`. Map each plan question and each nonempty
+open-question line from earlier records (except `None.`) to an object with
+`answer` and its evidence in the text, both `residual` and `owner` for an
+accepted residual, or all three of `deferred`, `owner` and `target`.
+Use one question per line. Record new product work in a phase before
+the close checks. Leave no unanswered question in the close record.
+Give the distinct `close-r1` round `--subject close` and one `--file` for
+the plan, every earlier numbered record and the verification file. Commit
+the finished round under `notes/reviews/`. Run `milestone attest-close`
+with the same selectors and a fresh `--expect TOKEN`. It reads existing
+review evidence. It grants no authority.
+
+Obtain the separate ruling. End `notes/close-ruling.md` with `dvt-decision`
+and a JSON object containing `project`, `planning_dir`, `milestone`, `scope`
+set to `close`, `plan_sha256`, `attestation_sha256` and `decision` set to
+`owner approved`. For delegated close retain the same object with decision
+`owner delegated (auto=true)` in `notes/close-delegation.md` under its own
+`dvt-decision` line. Use `delegated (auto=true) approved` and include that
+file's `delegation_sha256` in the ruling. Cite all inputs and evidence.
+Commit just the ruling, applicable delegation, close attestation and
+numbered close record on the attested parent. Verify with `milestone close`.
 
 After all mandatory phases have their own completed gates and records, evaluate
 the milestone's actual exit predicates and impact closure. Perform the required

@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Use the same verification checks from the native completion paths. Preserve existing default gates, scope, revision and independent project safety policy.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "a56876109b6d4fe4b8a2501f2d663fc7",
+    "90019a5ae304433caf894e48a9b5a66c"
+  ],
+  "version": 1,
+  "id": "59a7b6e587eb4ca4a92f84f3023245ce"
+}

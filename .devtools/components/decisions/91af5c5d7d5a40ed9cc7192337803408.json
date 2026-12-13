@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Check existing adoption and enforcement against the selected workflow and intended delivery.",
+  "files": [
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/commit-checks/scripts/reach_adopt.py"
+  ],
+  "receipts": [
+    "6a4be5aa44a74b69a51c3dcb0fafca03",
+    "67749a0081664021bf03cbbf673845d7"
+  ],
+  "version": 1,
+  "id": "91af5c5d7d5a40ed9cc7192337803408"
+}

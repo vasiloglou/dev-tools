@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse approved plan and spec digests, local branch checks and the existing ontology admission procedure for milestone units.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_state.py"
+  ],
+  "receipts": [
+    "9ae077ab80ba4345a728430cdab68cd0",
+    "65d07a6ceb464889919afbcac1ff3288"
+  ],
+  "version": 1,
+  "id": "a3540ce63175436485d2f5de014a41a2"
+}

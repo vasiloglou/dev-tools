@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse plugins.release tag checks and move candidate validation ahead of version changes in bump.",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "4849e921c79441cbb2b95604425ec925",
+    "92d77e6fefa14de1880df62b0a89f03e"
+  ],
+  "version": 1,
+  "id": "21118ab2bb264244b6d3ac19c4a0f8f9"
+}

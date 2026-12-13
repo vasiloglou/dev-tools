@@ -1,0 +1,78 @@
+{
+  "query": "plugin parity preview",
+  "time": "2026-12-13T05:12:53.086005+00:00",
+  "head": "f3dc89f3c7e646129ba1ecf1e7dc2f337723bb95",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "plugins.build"
+    },
+    {
+      "kind": "component",
+      "id": "plugins.release"
+    },
+    {
+      "kind": "component",
+      "id": "routing.setup"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/build_plugins.py",
+      "symbols": [
+        "devtools.build_plugins.note",
+        "devtools.build_plugins.rewrite",
+        "devtools.build_plugins.build_plugin",
+        "devtools.build_plugins.parity_errors",
+        "devtools.build_plugins.parity_base_errors"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/workflow-routing/scripts/setup.py",
+      "symbols": [
+        "skills.workflow-routing.scripts.setup.resolve_workflow",
+        "skills.workflow-routing.scripts.setup.plugin_install",
+        "skills.workflow-routing.scripts.setup.check_plugin_skill",
+        "skills.workflow-routing.scripts.setup.route_files",
+        "skills.workflow-routing.scripts.setup.check_invoking_plugin"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "f9f503aefb1741d0a5ad3e3d77a43851"
+}

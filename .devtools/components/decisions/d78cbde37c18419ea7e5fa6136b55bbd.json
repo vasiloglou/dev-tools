@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Preserve hand-off and note interpretation across plugin and sync consumers.",
+  "files": [
+    "skills/dev-handoff/scripts/handoff.py"
+  ],
+  "receipts": [
+    "5b96280094584fafb09b5d5234a45239",
+    "7b9866f9cd6e45b9baf8a9e395773d37"
+  ],
+  "version": 1,
+  "id": "d78cbde37c18419ea7e5fa6136b55bbd"
+}

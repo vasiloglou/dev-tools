@@ -21,7 +21,7 @@ import tomllib
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from check import INDEX, PHASE, git, locations
+from check import INDEX, PHASE, git, locations, project_route
 from reach_changes import inventory, scope
 from reach_evidence import Snapshot, execute, module_name, python_for_gnd, safe, worker_path
 from reach_gate import POLICY, blob, commit, merge_base, pinned_locations
@@ -249,25 +249,31 @@ def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
     paths, _, settings = locations(repo)
     docs = str(safe(settings[INDEX].get("docs_dir", "docs/components")) / "COMPONENTS.md")
     checks.append(check_files(repo, head, "index", [(str(paths[INDEX].relative_to(repo)), release/INDEX), (docs, None)]))
-    phase = str(paths[PHASE].relative_to(repo))
-    ref = release/"skills/process-phase/scripts/phase_tool.py"
-    if not ref.is_file():
-        ref = release/"skills/phase/process-phase/scripts/phase_tool.py"
-    if not ref.is_file():
-        ref = reference_unit/"references/phase_tool.sha256"
-    phase_check = check_files(repo, head, "phase", [(phase, ref)])
+    mode, providers = project_route(repo)
+    if not mode and "skills/milestone/process-phase" in mapped:
+        mode = "milestone"  # A standalone sync can omit the routing companion.
+    if not mode and len(providers) == 1:
+        mode = "phase" if "dvtp" in providers else "milestone"
+    # A bundled roadmap implementation is not evidence of milestone wiring.
+    if mode == "milestone" or paths[PHASE] is None:
+        phase_check = dict(name="phase", state="missing",
+                           path=mapped.get("skills/milestone/process-phase", "skills/process-milestone-phase"))
+    else:
+        phase = str(paths[PHASE].relative_to(repo))
+        if (release/".claude-plugin/plugin.json").is_file():
+            ref = reference_unit/"references/phase_tool.sha256"
+        else:
+            ref = release/PHASE
+        phase_check = check_files(repo, head, "phase", [(phase, ref)])
     if phase_check["state"] == "missing":
-        setup = local(repo, ".claude/settings.json")
-        enabled = json.loads(setup.read_bytes()).get("enabledPlugins", {}) if setup.exists() else {}
-        if "skills/milestone/process-phase" in mapped or enabled.get("dvtm@dvt") or enabled.get("dvt-milestone@dvt"):
+        if mode == "milestone":
             phase_check.update(state="manual", reason="milestone skill instructs begin and completion; procedural wiring")
         else:
             preference = local(repo, ".devtools/reach-upgrade.json")
             choice = json.loads(preference.read_bytes()) if preference.exists() else {}
             committed_choice = blob(repo, head, ".devtools/reach-upgrade.json")
             standalone = (choice.get("standalone") is True and committed_choice == preference.read_bytes()
-                          and not any("process-phase" in key for key in mapped)
-                          and not (enabled.get("dvtp@dvt") or enabled.get("dvt-phase@dvt")))
+                          and not any("process-phase" in key for key in mapped) and not mode)
             phase_check.update(state="inapplicable" if standalone else "manual",
                                reason="explicit standalone checks" if standalone else "verify phase workflow selection")
     checks.append(phase_check)

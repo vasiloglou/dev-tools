@@ -1,0 +1,40 @@
+---
+name: process-phase
+description: Continue a @workflow@ phase under the project's existing workflow and owner gates.
+@controls@---
+
+# Continue a phase
+
+Keep the original argument text verbatim, including quoting, phase or milestone
+identifiers, flags and any explicit `auto=true` or `auto=false`. Do not interpret
+the arguments as a shell command or infer delegation from the installed plugin.
+
+Before acting, run this read-only check from the project root. Replace HARNESS
+with `claude` or `codex` for the current client. On any error, report it and stop
+without writing.
+
+```sh
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py resolve --project . --harness HARNESS
+```
+
+- For `phase`, the execution skill is `@plugin@:process-roadmap-phase`. Roadmap
+  execution always requires explicit owner invocation.
+- For `milestone`, the execution skill is `@plugin@:process-milestone-phase`.
+
+Only if the result is `@mode@`, read the corresponding installed skill and follow
+its complete protocol with the original arguments and unchanged project settings.
+Keep its owner gates and approval scope. This entry grants no tool permissions.
+
+For the other result, return the fully qualified command above with the original
+arguments verbatim for explicit owner continuation and stop without writing.
+Do not invoke it, convert the project, start a trial or enable capture.
+
+## Required phase token recording
+
+Milestone callers follow [required phase token recording](../process-milestone-phase/SKILL.md#required-phase-token-recording)
+only after the workflow check and with the required consent.
+
+## Auto intake
+
+For milestone delegation use the [auto intake](../process-milestone-phase/SKILL.md#auto-intake)
+in the same installed protocol. A read-only request never authorizes execution.

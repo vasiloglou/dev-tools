@@ -95,6 +95,17 @@ def receipt_state(value):
             or not isinstance(value["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["sha256"])
             or not isinstance(value["handlers"], dict) or not value["handlers"].keys() <= DESTINATIONS.keys()):
         raise ValueError(f"{RECEIPT}: invalid ownership record")
+    # A companion digest alone cannot identify which of two identical
+    # installations was selected. Its client binding is part of the receipt.
+    config = value["config"]
+    if "providers" in config:
+        providers = config["providers"]
+        delivery = config.get("delivery")
+        if (not isinstance(providers, dict) or not isinstance(delivery, dict)
+                or any(delivery.get(client) != "plugin" or provider not in ("dvtp", "dvtm")
+                       for client, provider in providers.items())
+                or set(value["handlers"]) != {client for client, route in delivery.items() if route != "disabled"}):
+            raise ValueError(f"{RECEIPT}: invalid provider ownership record")
     for harness, saved in value["handlers"].items():
         if not known_group(harness, saved):
             raise ValueError(f"{RECEIPT}: invalid managed {harness} definition")
@@ -181,9 +192,8 @@ def plan(root, config, routes, original, *, doctor):
     previous = receipt["previous"] if pending else current
     options = [previous, current] if pending else [previous]
 
-    sources = {(
-        directory.parent / "workflow-routing/scripts/prompt.py"
-    ).read_bytes() for directory, _, _, _ in routes.values()}
+    sources = {(route.directory.parent / "workflow-routing/scripts/prompt.py").read_bytes()
+               for route in routes.values()}
     if not routes:
         sources = {before[COMPANION][0]}
     if len(sources) != 1:
@@ -194,13 +204,15 @@ def plan(root, config, routes, original, *, doctor):
         raise ValueError("selected companion lacks write guard v1 support; update the plugin or sync delivery")
     desired = {
         "config": config,
-        "planning_dir": (next(iter(routes.values()))[2]["planning_dir"] if routes
+        "planning_dir": (next(iter(routes.values())).settings["planning_dir"] if routes
                          else previous["planning_dir"] if previous else "."),
         "sha256": hashlib.sha256(source).hexdigest(),
         "handlers": {harness: group(harness) for harness in routes},
     }
     if config.get("write_guard"):
         desired["guards"] = {harness: group(harness, desired["sha256"]) for harness in routes}
+    if previous and previous["handlers"] and routes and previous["planning_dir"] != desired["planning_dir"]:
+        raise ValueError(f"{RECEIPT}: planning_dir differs from the previous routing setup")
     if pending and current != desired:
         raise ValueError(f"{RECEIPT}: rerun interrupted apply with the original delivery options and bytes")
 

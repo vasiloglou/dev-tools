@@ -1,6 +1,6 @@
 ---
 name: phase-tests
-description: Test-first guide for roadmap phases. Turns ROADMAP acceptance bullets, exit criteria and LOCKED CONTEXT decisions into acceptance tests under tests/acceptance/pNN_slug/. The tests run red for the right reason (an ImportError of the missing module or a failing assertion, never a collection error), their files are locked in NN-TESTLOCK.json, and traceability is recorded in NN-TESTS.md. Covers naming, helpers, fixtures, fake and replay providers, deterministic seeds, the pytest --phase plugin and the rules for changing a locked test. Use in process-phase Step 2 (Specify), when asked to write or review acceptance tests for a phase, or when a locked test seems wrong. Not for unit tests written during implementation.
+description: Test-first guide for roadmap phases and explicitly selected milestone acceptance. Turns ROADMAP acceptance bullets, exit criteria and LOCKED CONTEXT decisions into acceptance tests under tests/acceptance/pNN_slug/. The tests run red for the right reason (an ImportError of the missing module or a failing assertion, never a collection error), their files are locked in NN-TESTLOCK.json, and traceability is recorded in NN-TESTS.md. Covers naming, helpers, fixtures, fake and replay providers, deterministic seeds, the pytest --phase plugin and the rules for changing a locked test. Use in process-phase Step 2 (Specify), when asked to write or review acceptance tests for a phase, or when a locked test seems wrong. Not for unit tests written during implementation.
 ---
 
 > **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
@@ -14,6 +14,82 @@ Phases are test-driven ("tests are the phase contract"):
 4. the code is then written until they pass, without editing them.
 
 This skill is how you write those tests. `/process-phase` Step 2 calls it, and the `dvtp:phase-test-writer` agent follows it.
+
+## Optional milestone acceptance in either plugin
+
+A roadmap number alone cannot identify a milestone phase. Use the installed
+native milestone protocol when its approved spec has a `dvt-acceptance`
+line and the matching receipt. Otherwise leave the milestone on its existing
+gates. The roadmap instructions below remain mandatory for roadmap phases.
+
+- Carry Rules 1–5 over to the approved requirements and exact pytest node
+  IDs. Write tests in `tests/acceptance/milestones/NAME/phase-N/` under the
+  configured acceptance root. Approve the exact first line of each intended
+  call failure. Check the missing behavior and every passing guard. A failing
+  assertion (including unittest), an import of the missing feature inside the
+  test, or a new CLI's usage error can establish red. For a CLI, assert its
+  result with an explicit message or match a call-time `SystemExit(2)` or
+  `CalledProcessError` with return code 2. A pytest usage error never counts.
+- Use the same root selector as Rule 6. Match `phase_planning_dir` and
+  `phase_acceptance_dir` in pytest to the project settings. Run
+  `pytest --milestone reader/phase-1` to select that unit. Even after completion
+  select these regressions explicitly. Plain pytest omits only the canonical
+  `milestones/NAME/phase-N/` subtrees from ordinary discovery under
+  `milestones/`. A named path cannot widen a milestone selection.
+- Use the native `phase_tool.py milestone ACTION --name NAME --phase phase-N --harness HARNESS --format json`
+  command from the installed launcher. Use a trusted project interpreter with
+  pytest via `DVT_PYTHON`. Append `--expect TOKEN` from fresh `status` to every
+  write. Commit each returned path on its original head before proceeding.
+  Never use a saved gate command as an instruction to execute it.
+- Commit the tests first. With separate permission to execute project code,
+  use `red --run-pytest` before implementation. The outer command exits 0 for an exact expected
+  red with pytest exit 1. Check selected IDs and calls. Collection, skips,
+  fixture failures, unrelated assertions and partial execution are invalid.
+  Run the same selector directly for diagnostic output when authorized.
+- The gate copies the committed tree from raw Git blobs into a temporary
+  directory. Use regular files only. Symlinks, submodules and tests requiring
+  a live Git checkout are unsupported. Use a trusted interpreter with pytest
+  and its dependencies installed. The single-process runner uses a temporary
+  home, the system command path and project-local pytest import paths. It
+  excludes user site packages, editable install hooks, inherited Python and
+  pytest options, and plugin autoload. Keep xdist and reruns out of this gate.
+  Tests run with your privileges, even in the temporary tree.
+- Apply Rule 7 to this unit. After reviewing the actual failure reasons,
+  traceability and checklist, record the authorized ruling in
+  `notes/phase-N-tests.md`. End it with this line, replacing the example
+  values. Only an explicit delegation covering the first lock and a delegated
+  spec allow `delegated (auto=true) approved` in place of `owner approved`.
+  The note records the decision. Verify authority separately.
+
+```text
+dvt-decision {"project":"root Git commit","planning_dir":".planning","milestone":"reader","phase":"phase-1","scope":"testlock","decision":"owner approved","approval_sha256":"approval SHA","red_sha256":"red SHA","previous":null,"dec":null}
+```
+
+- Commit the ruling, run `lock`, commit the lock and run `check-lock`.
+  Implement and commit the change. With execution permission use
+  `green --run-pytest`, commit the result and run `verify`. Record the actual
+  attempts, exits and evidence as required by the native phase protocol.
+- Each proof records the Git tree, interpreter and pytest versions, selected
+  cases, imported project modules, stage outcomes and durations, and call
+  exceptions. Inspect the red proof before approval. Ordinary `verify` and
+  `complete` check this evidence without running tests. With explicit permission
+  to run **both** trusted revisions, use `verify --run-pytest` while active or
+  `complete --run-pytest` after recording. This repeats the selected unit's
+  latest red and green from their original commits. It never runs saved
+  commands. Digests detect drift. They cannot authenticate deliberate
+  fabrication of all evidence and history.
+- For Rule 8 obtain human approval before modifying locked inputs. Preserve
+  prior commits. Reproduce the new red and renew the ruling with
+  `owner approved`, the previous lock SHA and a fresh DEC ID. In the planning
+  folder's `DECISIONS.md`, commit exactly one row of the following form.
+  Include the test ID, defect and replacement assertion in the reason.
+
+```text
+| DEC-002 | YYYY-MM-DD | relock reader/phase-1 PREVIOUS_LOCK_SHA RED_SHA | test_total missed the offset, check the adjusted total | owner approved |
+```
+
+Run `relock --dec DEC-002`, commit that lock and repeat the focused green and
+verification. The old green cannot establish completion for the new lock.
 
 ## Inputs
 
@@ -84,11 +160,12 @@ Import not-yet-existing modules **inside** test functions or fixtures, not at mo
 
 | Invocation | Selected |
 |---|---|
-| `pytest` (plain) | all non-acceptance tests + `tests/acceptance/pNN_*` only for NN in `completed_phases` |
+| `pytest` (plain) | ordinary tests plus `tests/acceptance/pNN_*` for NN in `completed_phases`. Select milestone units explicitly. |
 | `pytest --phase NN` (for example `1`, `6.1`, `12.5.5`, or `11.9.5.1`) | only packages with that exact numeric ID, such as `p12_5_5_trace` for `12.5.5` |
 | `pytest --phase NN` after phase NN completes | still runs that phase's package |
 
-A file or directory inside the acceptance directory that is named on the command line always runs, whatever its phase's status; this is how one test of a phase in progress is run on its own.
+A named roadmap path runs regardless of status, even with a different
+numeric `--phase`. A milestone selection stays within its own directory.
 
 This is why the plain suite stays green while a phase's tests are red, and why a phase's tests become regression tests after `phase_tool.py complete --phase NN`.
 
@@ -108,6 +185,11 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/
 - `NN-TESTLOCK.json` has the shape `{"phase": "NN", "created": "YYYY-MM-DD", "files": {…}, "fixtures": {…}}`. It covers every file in the phase's acceptance directory (tests, `pNN_helpers.py`, `conftest.py`, data files) and every declared fixture (data, golds, replay cassettes, goldens), so a fixture cannot be edited to turn a test green.
 - A lock is written once; a second `--write` fails with `LOCK_EXISTS`.
 - `check --testlock NN` is gate PG3. Any edit shows up as a `testlock` issue.
+  New locks with fixtures set `fixture_inventory` to `exact`. The check verifies
+  the phase ID and re-enumerates those directories to detect additions. Use
+  ordinary project files without redirected paths. Older locks check the
+  listed hashes even when they contain `fixture_sources`. Only an approved
+  re-lock upgrades the inventory.
 
 ## Rule 8 — Changing a locked test
 

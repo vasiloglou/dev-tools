@@ -1,0 +1,7 @@
+# Close repair authorization · December 13, 2026
+
+Delegated approval (auto=true) under the original intake and plan. The close reviewer approved the candidate with no blocking finding. Discharge close F1 as in-scope phase 9 hardening under the existing review budget. Use a fresh measured phase-9 repair turn. Preserve record 010, its approved spec and all original evidence. Record the new observation separately at close. No additional independent review, client changes or publication are authorized by this ruling.
+
+Reproduce an added dependency, shell defaults and a preceding script replacement. Verify the actual reviewed workflow source against an independent expected digest in the installed behavior checker, after existing diagnostics. Retain tests for disabled steps. Update both runner pins and the contributor guidance for intentional changes. Recheck the callers against healthy and changed workflow fixtures, including release refusal with unchanged refs, plus installed parity, the package comparison, index, range and reach. Preserve the same exports and existing release floor. This protects against workflow-only drift. Reviewers remain responsible for coordinated changes to the policy and its pins.
+
+The remaining four observations concern close evidence and navigation. Include fresh refusal results, coverage limitations, ownership, inherited sources and labels in the close record. No plan change.

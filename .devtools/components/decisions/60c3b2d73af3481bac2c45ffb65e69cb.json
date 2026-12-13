@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Exercise mixed delivery with the existing copy and receipt behavior. Keep unrelated sync paths unchanged.",
+  "files": [
+    "devtools/sync.py"
+  ],
+  "receipts": [
+    "31e3b0520ee54aa2a4441d3fc9076b00",
+    "157df1b9459a4da7b86d744e8014d691"
+  ],
+  "version": 1,
+  "id": "60c3b2d73af3481bac2c45ffb65e69cb"
+}

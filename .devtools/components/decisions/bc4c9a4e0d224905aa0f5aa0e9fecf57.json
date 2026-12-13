@@ -1,0 +1,14 @@
+{
+  "action": "reuse",
+  "reason": "Verify the explicitly selected private driver evidence through the installed check. Publish only the minimal unit-scoped result, never private traces.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py",
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "b019c6ead2bb4c4185c3c232955ad3c6",
+    "b446ce95e66943c0b7ce5769df83f4ba"
+  ],
+  "version": 1,
+  "id": "bc4c9a4e0d224905aa0f5aa0e9fecf57"
+}

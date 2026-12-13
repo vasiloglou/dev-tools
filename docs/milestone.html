@@ -123,6 +123,167 @@
   </ol>
 </div></section>
 
+<section id="progress" class="band"><div class="wrap">
+  <div class="section-head">
+    <h2>Check one milestone phase</h2>
+    <p>Both <code>dvtp</code> and <code>dvtm</code> include this optional check.
+      Run it from the project root with the installed plugin's launcher.
+      Claude Code supplies the plugin root. In Codex, substitute the installed
+      directory and set the harness to <code>codex</code>. These checks exercise
+      local files and Git history offline. They establish no live client behavior.</p>
+  </div>
+  <pre class="code">"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" \
+  "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" \
+  milestone status --name reader --phase phase-1 --harness claude --format json</pre>
+  <p>Use <code>milestone setup</code> to check the latest committed plan ruling.
+    The phase protocol gives the fields for <code>notes/phase-1-approval.json</code>.
+    Commit that receipt only after the owner or authorized delegate has approved
+    the exact spec. End the ruling and any delegation with the protocol's
+    <code>dvt-decision</code> line. Prose alone cannot establish an approval.
+    Adoption of earlier notes needs an explicit ruling. Existing
+    workflows, including synced copies, can continue without conversion.</p>
+  <p>Use <code>check</code> for obligations and requirements and <code>branch</code>
+    for local ownership. Run <code>status</code> before each transition. Supply
+    its token as <code>--expect TOKEN</code> to <code>start</code>, <code>pause</code>,
+    <code>resume</code> or <code>amend</code>. Commit the returned checkpoint path
+    before continuing. <code>complete</code> reads the committed phase record and
+    verifies its citations. Each milestone has its own phase 1. A checkpoint
+    grants no approval and cannot replace the phase review or milestone close.</p>
+  <p>Write each selected command on its own line in the spec. Record attempts
+    in order, including red runs. The latest attempt for each selected command
+    must exit 0. Keep the broad run or its cadence separate. Use committed
+    blob digests even with a CRLF checkout.</p>
+  <p>New native starts use <code>milestone-phase/2</code> and a matching
+    <code>dvt-verification</code> line in the spec. Existing version 1 records
+    remain readable. After the selected gates and independent diff review,
+    commit <code>evidence/phase-N/verification.json</code> and the round.
+    Use <code>milestone attest --expect TOKEN --usage-stdin</code> with
+    the same unit selectors and the <a href="coders.html#verification">private
+    driver check</a>. Resolve every blocking finding, retain the refactoring
+    rationale and restore any missing safety or reach evidence. Commit the
+    attestation with the numbered record on the verified revision.</p>
+  <p>After a refusal, preserve the prior round and verification. Commit the
+    repair after the reviewed head, update its ledger and test again. Use
+    the next authorized round against the same base. Replace the verification
+    with the new head and round. The gate checks the old verification in
+    the reviewed diff and the new results separately. Keep private logs out
+    of Git. Installed phase and close reviews discard diagnostic streams.</p>
+  <p>Bind the phase list, questions and exit checks with <code>dvt-close</code>
+    in the approved plan. After the terminal phase, commit the exit evidence
+    and question sweep. Obtain a distinct independent close review. Run
+    <code>milestone attest-close</code> with a fresh status token, obtain the
+    separate close ruling and commit both with the numbered close record.
+    Verify it with <code>milestone close</code>. These commands authorize no
+    payment, issue action or publication.</p>
+  <p>Completion checks every prerequisite at its original record commit and
+    compares retained evidence with the checkout. It reconstructs the raw
+    Git diff, brief, configured review command or panel packet and checks
+    the verdict, ledgers and repair history. Public replay checks consistency.
+    It cannot authenticate a private run or an unsigned attestation. Later plan amendments and
+    project edits leave those approvals intact. Merge commits preserve the
+    original history. Before squashing, keep the original commits available.
+    Follow the phase protocol to pin the record commit in
+    <code>notes/phase-1-origin.json</code>. Without verifiable history the
+    phase cannot serve as a prerequisite.</p>
+</div></section>
+
+<section id="execution" class="band"><div class="wrap">
+  <div class="section-head">
+    <h2>Supervise isolated work and recover a wave</h2>
+    <p>In either plugin the owner can select <code>dvt-execution</code> in
+      the spec and repeat the declaration in its approval. Unselected phases
+      keep their existing gates. Each wave names exact files, requirements,
+      a line budget, search decisions and <a href="coders.html">coder accounts</a>.
+      Run one track at a time or group independent tracks within both limits.</p>
+  </div>
+  <p>The researcher identifies reusable components. The test writer maps
+    approved requirements to cases. The supervisor owns the implementer
+    handoff and keeps the retired delegate inactive. A local code reviewer
+    can advise on scope. The separate independent audit covers every track
+    and the combined change. The verifier checks the actual results against
+    the approved commands and cadence.</p>
+  <ol>
+    <li>Use the native command above with the approved unit and
+      <code>--wave 1</code>. Start from the active checkpoint and any selected
+      lock. For a declared cost boundary use <code>wave-rehearse</code> to
+      identify the exact request, assets, code and modes. Record a trusted
+      no-cost observation and obtain the separate owner decision. No track
+      in the wave may change the rehearsed code or assets.</li>
+    <li>Use <code>wave-start</code> once. Commit its admission alone. Check
+      <code>wave-resume</code> for the exact base and assignments. Only a
+      fresh admission permits dispatch. Preserve private clones while work
+      is pending. Restore a missing branch for a pending reservation and
+      inspect existing work before resuming. Never repeat a completed track.</li>
+    <li>Check the isolated and combined commits with <code>wave-audit</code>.
+      Obtain the independent review. Use <code>wave-review</code> for the
+      exact adoption marker, including any proposed trial substitution.
+      Preserve the exact question, brief and answer. Commit the human
+      decision before landing the reviewed change.</li>
+    <li>Run <code>wave-accept</code> with the decision ID at the integration
+      commit. Commit its receipt alone. Supply the current status token for
+      both writes. Cite each admission and acceptance in the phase record.
+      A gap needs its own approved wave and fresh evidence.</li>
+  </ol>
+  <p>Confirm retention permission before selecting execution. The landing
+    takes the decision tip as first parent and the packet's ordered
+    <code>retain</code> list as its remaining parents. Every reviewed
+    candidate, including unchosen work, travels in Git history. Keep raw
+    logs and credentials private. Only the combined changes enter the
+    landing tree. Preserve that history so a single-branch clone can
+    verify the accepted work. No worker, payment or branch change runs
+    automatically.</p>
+  <p>An amendment preserves the original start boundary. For a wording-only
+    clarification, end the revised spec with <code>dvt-clarification SHA256</code>
+    naming the previous approval digest. Obtain the new ruling and approval,
+    run <code>amend</code> and repeat the selected green checks. An unchanged
+    scope and test lock need no additional product change.</p>
+</div></section>
+
+<section id="acceptance" class="band"><div class="wrap">
+  <div class="section-head">
+    <h2>Lock acceptance tests for one phase</h2>
+    <p>Both plugins support this optional gate. A milestone name keeps two
+      phases numbered 1 separate. The owner selects the exact cases, expected
+      call failures, fixtures, golden files and base revision in a
+      <code>dvt-acceptance</code> line in the spec. The approval repeats the
+      declaration. Older records keep their existing gates.</p>
+  </div>
+  <p>Load the delivered pytest selector at the project root. Put tests in
+    <code>tests/acceptance/milestones/reader/phase-1/</code> or the equivalent
+    configured directory. Run <code>pytest --milestone reader/phase-1</code>
+    explicitly, including after completion. Plain pytest leaves these
+    packages out. Use <a href="phase.html">roadmap selection</a> for numbered
+    roadmap phases.</p>
+  <p>Use the milestone command above with an active, committed checkpoint.
+    The installed phase-tests guide gives the ruling format. With permission
+    to run project code, use <code>red --run-pytest</code> and inspect the
+    executed assertions before the initial ruling. Commit the proof and
+    ruling, then use <code>lock</code> and commit the lock. Check it with
+    <code>check-lock</code>. After implementing and committing the change,
+    use <code>green --run-pytest</code>, commit the result and run
+    <code>verify</code>. Supply a fresh status token with <code>--expect</code>
+    for each write. Cite both results, the ruling and the lock in the phase
+    record alongside its other evidence.</p>
+  <p>A replacement needs a separate human ruling and committed decision
+    even in auto mode. Record fresh red evidence, bind the prior lock and
+    replacement in the decision, run <code>relock --dec DEC-002</code> with
+    the actual decision ID and obtain a new focused green. Completion checks
+    the history without executing tests.</p>
+  <p>The runner reads regular files directly from the committed Git tree.
+    Use a trusted interpreter with pytest installed. Tests run in a temporary
+    directory with your privileges. Each result records the tree, imported
+    project modules, runner versions and observed setup, call and teardown
+    reports. An expected list of outcomes alone cannot establish execution.
+    With permission to run both trusted revisions, use
+    <code>verify --run-pytest</code> or <code>complete --run-pytest</code>
+    to replay this unit. The evidence relies on trusted project history.</p>
+  <p>Declare each unit’s golden files separately. Active units that share
+    a changed locked input each need a human re-lock and fresh evidence.
+    After completion, the original record remains verifiable as shared
+    configuration and data evolve. Preserve the unit’s own tests, helpers,
+    decisions and cited evidence.</p>
+</div></section>
+
 <section class="band"><div class="wrap">
   <div class="section-head">
     <h2>Records that cannot be quietly rewritten</h2>

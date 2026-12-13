@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Build on the paired resolver and the existing preview, apply, doctor and inspect lifecycle.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "68d498d243b5493cbdf57726ddc19ef7",
+    "33c6278a0a1f487888037860ea2c24a9"
+  ],
+  "version": 1,
+  "id": "6cc7528d550946adaa10ddda03e3952e"
+}

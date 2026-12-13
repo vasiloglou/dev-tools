@@ -1,0 +1,257 @@
+{
+  "base": "be85f789",
+  "base_commit": "be85f789afb8357591ee3d857fb2f3898c45c70b",
+  "claims": [
+    "5A Installed selectors and phase commands exercise meaningful red, lock and green for both native structures.",
+    "5B Missing cases, collection errors, stale or foreign proof and drifting tests, fixtures or goldens are refused.",
+    "5C Changing the lock needs an explicit human decision and new evidence for just the affected unit."
+  ],
+  "created": "2026-12-13T07:30:41.313773+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/reviews/phase-5-r1/diff.patch",
+      "sha256": "b44c4d8a46476d642a008b39643216f21ecfbac4dd3284b8b26bee32d7acc6d3"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "958c86f9f5cb25cfc7ce1d1cc68c650fc9c735c6f77df3023a27b1fe60d02681"
+    },
+    {
+      "path": ".devtools/components/decisions/829778efb9644730ae18b7619b5b427a.json",
+      "sha256": "9c09dbe9fe8bcf42de8e5e81872af1620b37921ae43d3098262581c32da23628"
+    },
+    {
+      "path": ".devtools/components/decisions/b615a621660d49228ab7e016232c0bba.json",
+      "sha256": "2f6dedeb72e4c9ac7ee7c0df2f4be1080fa771692013d34c83925ef210396d73"
+    },
+    {
+      "path": ".devtools/components/decisions/fd89e931bf0d4a8a8eace7de935e30ec.json",
+      "sha256": "c30e27c694af68b50483d9c8cb58635d3d0287e39b58e5ac27fcbf680d0b4baa"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "601be4aa401d79e18fe6c9661493715a9080202419f7c6157d020c99961ff89e"
+    },
+    {
+      "path": ".devtools/components/receipts/0326494250f1447496726381d1545d45.json",
+      "sha256": "2ca4d3f54889fe3c3807f5c7e4578adfb39546a22bb8a5e34c78f731347f3fab"
+    },
+    {
+      "path": ".devtools/components/receipts/32569d2623f44abbb8631705bf49da0e.json",
+      "sha256": "2fc0408dd8a6cea126b3f1bc85a003c1fbab4fa4acf426a23644ffb567a48e52"
+    },
+    {
+      "path": ".devtools/components/receipts/6e0d4d0077de4eff94bd9bf849eed93b.json",
+      "sha256": "4356a147c76c6a75f64e1e6f6b5e14c3e69858656fc8b0fa894ed902b49900b3"
+    },
+    {
+      "path": ".devtools/components/receipts/a1475d817ede4ed7a11ba50abe37f881.json",
+      "sha256": "7092fd743f21b905c53ace292639c0f1aeb30aa81bbb620e43fc1667faf0fa80"
+    },
+    {
+      "path": ".devtools/components/receipts/e46b985de8404041a7714a72f0fe6fbb.json",
+      "sha256": "6ece683c9e0f126139876296c02fd8e0c54c118c753c55400d977067a2df4bee"
+    },
+    {
+      "path": ".devtools/components/receipts/e9c9c6c287d545fc8b5b51b28ebbb475.json",
+      "sha256": "c62b173cfd5df5bee1e009ffd328d79266e29591db37812589e6040220d0904b"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "594ae4b83c58bcfd944e9504043bc80a3195597e601944b485862cddd2d9db21"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/README.md",
+      "sha256": "e6eb632ea3e1d34478d9423e25ae00a08df142eb2363a5f9a97f9b2e0b883af0"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-5-ruling.md",
+      "sha256": "52b3edad4c8ba8b3cd48b09a87aab6d633b11cf7a5d34b5e42e9087158504bf2"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-5-spec.md",
+      "sha256": "7bdc1d56ae485ecef833afe95058fa086ca1e84a3159639d7f60ea6fb27192b6"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-5/component-review.md",
+      "sha256": "57f9762e06154cede52ef961442b33860b670a0c42944e17150b67ed178f256a"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-5/initial-tests.md",
+      "sha256": "a2e95e7f2650bdc5f13aa23fc546166902bdae38c1caf95f61d823f8430c90dc"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-5/reach-start.json",
+      "sha256": "64821c236a493adae59275c0cd6be1a0f23fc068bcef79876989c22011c15e1d"
+    },
+    {
+      "path": ".planning/milestones/plugin-feature-parity/notes/phase-5/readiness-initial.json",
+      "sha256": "dde302ebaa9776d6a2ac8426d2111b17f7ae2701c524ae15e5085496d4a0768b"
+    },
+    {
+      "path": "agents/phase-test-writer.md",
+      "sha256": "e1719f5df37029382fdf2494a66106d84512757846b20778b49e4e15b5d07a01"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "5b57e3b8c153d1d33b0c0f1ee29d3de1bf93232ed95aa78b80fe885e99faa915"
+    },
+    {
+      "path": "devtools/plugin_inventory.json",
+      "sha256": "328f53f2c87614ea44c52ca1f978cbb88aa28335c2d2acdc70eec0d9be62fcc2"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "fb8b3c79d91c21857e7c546ba1548c647095705c10844ad22e1d300b642efc29"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "0d9145f661afdd62c5d5d86e5a0382da5686ebf302411332dc955e792b80e5ce"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "51fb2adf3ec54612617f943e57debff4d349bcb9c3e12519c526e4c22095512e"
+    },
+    {
+      "path": "plugins/dvtm/agents/phase-test-writer.md",
+      "sha256": "bb82ff1d6682fd5e76edfc53b7deb6b80ae789874452954aba3354dabb5adf88"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "c1d5d964f3ae210ea4481bcf241ab49ca47b3e91783249f3c1395616f2ba100b"
+    },
+    {
+      "path": "plugins/dvtm/skills/phase-tests/SKILL.md",
+      "sha256": "efa3e38fcec1c912c5fecc74300f89caf2af06f2f57d6c01cd1411961dd004bd"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/SKILL.md",
+      "sha256": "530adbb8c18ab8db86941beed93091271689a717c69a6e36cda17e506d496159"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/pytest/phase_selection.py",
+      "sha256": "714feb0d38362536da006b836b29c5f3a199e223c57f4915880513d78bb603f7"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "2051c7722d991ae6b62a5afe2d1908797cfecbdccf2346df4cde75de618eb26b"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_tests.py",
+      "sha256": "8c59cdfbe13d5b41bed5193dbe4b8c4251c83345b35f6544a7df4fb6ecef321a"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "0b29036796bdae53a013784b512f914afa223472d4e63c0c734932dd701bc7be"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "2051c7722d991ae6b62a5afe2d1908797cfecbdccf2346df4cde75de618eb26b"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_tests.py",
+      "sha256": "8c59cdfbe13d5b41bed5193dbe4b8c4251c83345b35f6544a7df4fb6ecef321a"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "0b29036796bdae53a013784b512f914afa223472d4e63c0c734932dd701bc7be"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "484699c14bc235d89917bea6079bb66c6245607999ba99641188656ef6986635"
+    },
+    {
+      "path": "plugins/dvtp/agents/phase-test-writer.md",
+      "sha256": "bb82ff1d6682fd5e76edfc53b7deb6b80ae789874452954aba3354dabb5adf88"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "c1d5d964f3ae210ea4481bcf241ab49ca47b3e91783249f3c1395616f2ba100b"
+    },
+    {
+      "path": "plugins/dvtp/skills/phase-tests/SKILL.md",
+      "sha256": "8912f511b91360f596c55fc5c30891e34ebf77bfca9106a5f5e57a47dca00981"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/SKILL.md",
+      "sha256": "5496fa858588bafe0fd961eaa554466e45d028c877f372890fef593ddfad4928"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/pytest/phase_selection.py",
+      "sha256": "714feb0d38362536da006b836b29c5f3a199e223c57f4915880513d78bb603f7"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "2051c7722d991ae6b62a5afe2d1908797cfecbdccf2346df4cde75de618eb26b"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_tests.py",
+      "sha256": "8c59cdfbe13d5b41bed5193dbe4b8c4251c83345b35f6544a7df4fb6ecef321a"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "0b29036796bdae53a013784b512f914afa223472d4e63c0c734932dd701bc7be"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "2051c7722d991ae6b62a5afe2d1908797cfecbdccf2346df4cde75de618eb26b"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_tests.py",
+      "sha256": "8c59cdfbe13d5b41bed5193dbe4b8c4251c83345b35f6544a7df4fb6ecef321a"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "0b29036796bdae53a013784b512f914afa223472d4e63c0c734932dd701bc7be"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "5b301f82cff2fccf4ba37bc85c55cbaa92820d7cc434a75bf194f9979dcde9ce"
+    },
+    {
+      "path": "skills/phase/phase-tests/SKILL.md",
+      "sha256": "a7d2125eea231961f1d8c9e373a70de5fc2fff084dec18d5506dfe7bdcd189ba"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/milestone_state.py",
+      "sha256": "2051c7722d991ae6b62a5afe2d1908797cfecbdccf2346df4cde75de618eb26b"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/milestone_tests.py",
+      "sha256": "8c59cdfbe13d5b41bed5193dbe4b8c4251c83345b35f6544a7df4fb6ecef321a"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "0b29036796bdae53a013784b512f914afa223472d4e63c0c734932dd701bc7be"
+    },
+    {
+      "path": "skills/phase/pytest/phase_selection.py",
+      "sha256": "714feb0d38362536da006b836b29c5f3a199e223c57f4915880513d78bb603f7"
+    },
+    {
+      "path": "tests/test_phase_selection.py",
+      "sha256": "16dd366e239897a91f62045d784b5e294eb495ca5047c0fbc33039ad7274a017"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "f718bb1850af8f199aeddd9e2233df1975b5a34d3086a99af26b866c431183c0"
+    },
+    {
+      "path": "tests/test_toolchain.py",
+      "sha256": "a349e189d981f25a210005cc2308a69c5907a11e2dc27bffaf058826613b1f1b"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "4c318e9e61ccd8fbe3d20b52b4dc3400cc3ae0502f0ab903cce67ecb9588dbeb"
+    }
+  ],
+  "head": "306b3541ad0fa946446d5e7a10be4fc7bd4b5a57",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can unexecuted, wrong-unit or stale evidence satisfy an approved acceptance contract? Check realistic pytest selection, intended red, human re-lock boundaries, golden drift and historical completion in both workflows.",
+  "subject": "phase",
+  "version": 1
+}

@@ -4,18 +4,38 @@ description: Set up or diagnose repository-scoped dev-tools workflow routing aft
 disable-model-invocation: true
 ---
 
-After installing or syncing every required route skill, run the delivered command with
-the project's Python 3.11+ launcher:
+After installing or syncing the route skills, run the delivered Python 3.11+
+launcher from the target worktree. Substitute the active delivery in this
+roadmap preview for Codex.
 
 ```sh
-.devtools/bin/dvt-python {{devtools:skill_root}}/workflow-routing/scripts/setup.py preview --project PATH --workflow phase
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex DELIVERY
 ```
 
-Use `--workflow milestone` for milestone repositories.
-Provide the selected `--codex` and `--claude` delivery values. Pass the exact active
-plugin roots for plugin selections if the invoking harness cannot supply them.
-Apply the same arguments with `apply` when the owner requests setup. Use
-`doctor --project PATH` to diagnose existing wiring.
+Use `--workflow milestone` for milestone repositories. Choose `plugin`, `sync`
+or `disabled` separately for `--codex` and `--claude`. For plugin delivery
+use `--codex plugin --codex-plugin-root PATH`.
+Use `--claude-plugin-root PATH` for Claude Code unless it supplies its invoking
+root. Use the selected installation's launcher and script.
+
+Both plugins support either routing choice. Select the project's existing
+workflow even when it differs from the package default. If both plugins are
+enabled for one client, bind that client with `--codex-provider dvtm` or
+`--claude-provider dvtp`, substituting the selected name. Use one provider
+per plugin client. A cached copy alone establishes no choice.
+
+Setup reads project enablement only. If both providers are enabled across
+settings scopes, name the selected one. A missing project flag leaves a saved
+binding in force. An explicit disable blocks that provider. Older plugin
+routes without a binding belong to `dvtp` for phase and `dvtm` for milestone.
+To keep an older route with both names enabled, bind its original provider.
+Projects from before routing (including 0.1.96) use first setup. Select
+their native workflow and provider explicitly. Leave existing plans in place.
+
+Apply the same arguments with `apply` when the owner requests setup. Setup
+saves the provider names with the workflow and hook receipt. Run
+`doctor --project .` with the same plugin roots to check existing wiring.
+Reconcile conflicting bindings before proceeding. Setup grants no delegation.
 
 Apply registers one project `UserPromptSubmit` handler per enabled harness and
 installs its portable companion and ownership receipt under
@@ -23,6 +43,39 @@ installs its portable companion and ownership receipt under
 hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
+
+For a guard change or companion upgrade, update all active deliveries first.
+Select every active client again and supply each plugin root. Keep synced
+planning and review settings aligned with the project. Use ordinary preview
+and apply for a same-provider update. To disable a route or move between
+plugin and sync, use that client's current installation while it is available.
+Retire different installations one at a time.
+
+To change a saved plugin binding, check the workflow, delivery and providers
+in `.devtools/workflow-routing.json` against `.devtools/workflow-routing/hooks.json`.
+Run the new provider's setup with `--replace-provider CLIENT OLD NEW` on both
+preview and the owner-requested apply. For example, to keep a Codex roadmap
+and Claude Code sync, set P to the enabled dvtm root and preview the change.
+
+```sh
+"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . \
+  --workflow phase --codex plugin --codex-plugin-root "$P" --claude sync \
+  --replace-provider codex dvtp dvtm
+```
+
+Change one binding at a time. Keep the guard and peer delivery unchanged.
+Before apply, save the approved target and any active peer delivery outside
+the project, including hidden files and executable modes. Keep the exact
+apply command and roots.
+
+An interrupted transfer can only finish forward. Leave the pending receipt
+intact. Never edit or delete it or reverse the request. If either delivery
+changed, preserve the newer files separately and restore the approved bytes
+at the original roots from the saved copies. If the copies are unavailable,
+stop until the exact releases can be restored. Rerun the original apply
+including `--replace-provider`. After success omit that option, run doctor
+with the current roots and confirm an ordinary preview shows no diff.
+Keep pending decisions and locks in force.
 
 The managed instructions tell both harnesses to read the installed owning
 skill first, then read each authoritative file in its own tool call. A direct

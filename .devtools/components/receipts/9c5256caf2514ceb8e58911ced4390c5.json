@@ -1,0 +1,78 @@
+{
+  "query": "setup workflow routing",
+  "time": "2026-12-13T05:12:53.370496+00:00",
+  "head": "f3dc89f3c7e646129ba1ecf1e7dc2f337723bb95",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "routing.setup"
+    },
+    {
+      "kind": "module",
+      "id": "skills/workflow-routing/scripts/hook_setup.py",
+      "symbols": []
+    },
+    {
+      "kind": "module",
+      "id": "skills/workflow-routing/scripts/setup.py",
+      "symbols": [
+        "skills.workflow-routing.scripts.setup.routing_hooks",
+        "skills.workflow-routing.scripts.setup.project_route",
+        "skills.workflow-routing.scripts.setup.project_workflow",
+        "skills.workflow-routing.scripts.setup.verified_provider",
+        "skills.workflow-routing.scripts.setup.resolve_workflow"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.ontology_workflow_lock",
+        "skills.phase.process-phase.scripts.phase_tool.cmd_setup",
+        "skills.phase.process-phase.scripts.phase_tool.check_plans",
+        "skills.phase.process-phase.scripts.phase_tool.check_scope"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "9c5256caf2514ceb8e58911ced4390c5"
+}

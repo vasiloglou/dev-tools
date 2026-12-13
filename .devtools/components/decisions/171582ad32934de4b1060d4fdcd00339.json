@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing receipt and native hook routing without creating a second writer.",
+  "files": [
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py"
+  ],
+  "receipts": [
+    "5fbed31f2943478a8a6843300aab41ad",
+    "33696fd3f1f148fbb267558f7860431b"
+  ],
+  "version": 1,
+  "id": "171582ad32934de4b1060d4fdcd00339"
+}
