@@ -18,24 +18,44 @@ The following shows the field shapes. Substitute the observed results.
 ```
 
 Include each selected command once with its final exit and nonempty output.
+Collection flags (`--co`, `--collect-only`, `--collectonly`) cannot establish
+a run. Quoting a flag or chaining commands does not change that rule.
 Keep prior attempts in the record. Copy the approved cadence verbatim or
-give the selected slow run's command, exit and output. Record `executed`
+give the selected slow run's command, exit and output. An extra `note`
+in `slow_gate` is commentary. For multiline output use a literal `|` block
+with common indentation. Copy its text into JSON without the record's
+indentation or final line break. Keep internal spacing. Record `executed`
 or `none needed` with a reason. Carry deferred work into open questions.
 The checker reads command strings as data. It checks recorded outcomes,
 not the truth of a manually reported observation. Retain the actual logs.
 Commit all tested inputs before preparing a clean diff review. Reconcile
-project settings with the protected target first. An ignored override
-cannot establish a public policy. Keep private data outside those settings.
-After testing only the verification file and its selected round can change.
+project settings with the protected target first. If the review settings
+file is absent, the installed defaults apply. Introducing that file on
+the unit branch, changing it, deleting it or using an ignored override
+blocks verification. Keep private data outside those settings.
+After testing only the verification file and its new round can change.
 
 Use the other harness and the configured read-only model and effort.
-Check `review_tool.py status ROUND` for a legacy round. Keep a single
-terminal verdict and one disposition per F-number. Record `No findings.`
-only for a review without findings. Resolve every blocking finding.
-Keep every numbered round and close its ledger. Select the latest round.
-After a change, even a revert, obtain review of the final bytes within
-the authorized budget or leave completion pending. Keep private logs
-outside Git and the review folder. For a required Full project panel,
+Check `review_tool.py status ROUND` for a legacy round. Ask for each
+finding on a new line starting with its label, such as `F1.` or `F2:`.
+Headings, list markers and bold labels are supported. References within
+prose do not declare findings. Require a final verdict. A summary can repeat
+it, but conflicting verdicts fail. Give each declared finding one disposition.
+Record `No findings.` only for an approval without findings.
+
+Keep every numbered round and close its ledger. A fixed finding needs a
+repair commit strictly after that round's reviewed head, included in the
+later tested revision. After a refusal, commit the repair, then the ledger
+with the repair ID. Keep the old verification in place. Test the new head
+and obtain the next authorized review against the original base. Commit the
+new round with a replacement `verification.json` naming that head and round.
+The brief still covers the old verification bytes. Standalone status may
+report just that file as changed. The native gate checks both its original
+digest and the replacement results. A product change, even a revert, needs
+fresh verification. If another review lacks authorization, leave the unit
+pending. Never add a private log to the commit. Move older logs outside Git.
+
+For a required Full project panel,
 retain the current gate seat answer as `review.md` and use
 `panel-round.json` with `round_id`, `packet_sha256` and, for a diff,
 `ref` naming the preserved reviewed ref. The installed gate reads the
@@ -48,6 +68,25 @@ the repository. Keep the journal outside every worktree. Use the latest
 completed observed implementation turn for the active binding. Retain
 interruption gaps and re-verify affected work before retrying. An
 attestation reports only the observation result for the unit.
+
+### Live checks and public replay
+
+Use `milestone attest` for a phase, `milestone attest-close` for close or
+roadmap `complete` for a selected roadmap. At that boundary the installed
+tool checks the checkout and target, checks the configured review status
+or current panel result, verifies selected private driver evidence and runs
+configured Python safety and reach gates. Close has its own review and
+uses the earlier phases' retained observation results.
+
+Later milestone `complete`, `close` and roadmap `evidence-check` compare
+the public claim with the original Git revisions. They check the selection,
+gate results, recorded policy, raw patch, rendered brief, answer, verdict,
+ledger and repair history for the retained rounds. They reconstruct the
+configured command or panel packet. They do not contact reviewers, read
+private journals or coordinator state, or execute recorded commands. A
+consistent public claim cannot authenticate an actual private observation,
+reviewer identity, panel eligibility, gate execution or the origin of an
+unsigned attestation. Retain the live result at the trusted boundary.
 
 Use this reference when authoring a phase's verification contract and when
 executing step 3. Its purpose is to make the repository health check

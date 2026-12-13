@@ -182,6 +182,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - hand off: handoff.notes
 - hand-off level: handoff.notes
 - handoff note: handoff.notes
+- historical review packet: review.rounds
 - historical usage coverage: coders.usage
 - history row of one place: cleanup.scan
 - hook readiness: commits.install
@@ -319,6 +320,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - python safety contracts: commits.check
 - qwen coder: phase.coder_pool
 - raise version: plugins.release
+- raw review diff: review.rounds
 - read prompt hook context: routing.prompt
 - read the upstream tree: sync.copies
 - rebuild plugins: plugins.build
@@ -343,6 +345,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
 - replay milestone acceptance: phase.state
+- replay verified completion: phase.state
 - report repairs: coders.attribution
 - report rewrites: coders.attribution
 - repository discovery: cleanup.scan
@@ -352,6 +355,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - restarted phase numbering: migrate.from_gsd
 - resume native track: phase.state
 - review brief: review.rounds
+- review git links: review.rounds
 - review round: review.rounds
 - review run census: coders.usage
 - review status: review.rounds
@@ -696,7 +700,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### review.rounds
 - does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest.
-- verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
+- verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples, raw review diff, review Git links, historical review packet
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py
 - uses: (none)
@@ -704,13 +708,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, phase.state
 - tests: tests/test_review_tool.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is a Stop, exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value of the settings checked for its type); does and verbs still true
+- reread: 2026-12-13. Read the bound patch as bytes, preserve product link metadata, keep phase diagnostics private and validate historical panels.
 
 ## The phase workflow
 
 ### phase.state
 - does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts.
-- verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep
+- verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep, replay verified completion
 - status: canonical
 - modules: skills/phase/process-phase/scripts/milestone_execution.py, skills/phase/process-phase/scripts/milestone_state.py, skills/phase/process-phase/scripts/milestone_tests.py, skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/phase_verification.py
 - uses: (none)
@@ -721,7 +725,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_tools.py, tests/test_phase_branches.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
-- reread: 2026-12-13. Check selected verification, private usage result, independent review, refactoring and closure artifacts through the native entry points.
+- reread: 2026-12-13. Recheck verified closure against the recorded review policy and public proof. Keep the private driver check live. Support a later review after a committed refusal.
 
 ### phase.coder_pool
 - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)

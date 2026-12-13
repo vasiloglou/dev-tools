@@ -28,7 +28,8 @@ One review round is one folder, DIR, which ``brief`` creates and nothing rewrite
 reviewer in the other harness from the one running this script (``reviewer = "auto"``:
 Codex read-only from Claude Code, ``claude -p`` in plan mode from Codex), in the
 background, with stdin closed. The reviewer's answer is saved word for word in
-``review.md`` and its log in ``review.log``; ``run.json`` records the command (with the
+``review.md``. Installed phase and close rounds discard the private log. Other
+rounds use ``review.log``, which stays out of Git. ``run.json`` records the command (with the
 folder as ``{dir}``), the exit and the SHA-256 of the brief and of the review.
 
 ``status`` reports each round under the paths given: the run, the ledger, and every
@@ -38,8 +39,8 @@ round's review finishes.
 
 ``post`` shows the comment it would put on the PR (the review, its head SHA and the
 ledger) and posts it only with ``--yes``, which the owner's approval supplies.
-``sanitize`` replaces this machine's absolute paths in ``review.md`` and ``review.log``
-before they are committed, and says so at the top of ``review.md``.
+``sanitize`` replaces this machine's absolute paths in ``review.md`` and any ``review.log``
+before retaining the answer, and says so at the top of ``review.md``.
 
 Exit codes: 0 ok, 1 a check found something (a changed file, an unfinished ledger, a
 failed run, an unreviewed file), 2 the command could not run (usage, no brief, no git, a
@@ -63,6 +64,7 @@ import datetime
 import fcntl
 import hashlib
 import http.client
+import io
 import json
 import os
 import re
@@ -201,12 +203,13 @@ class Stop(Exception):
 
 
 def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
-                  historical: bool = False) -> dict:
+                  historical: bool = False, raw: bytes | None = None) -> dict:
     """The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use."""
     settings = dict(DEFAULT_SETTINGS if defaults is None else defaults)
-    if path.is_file():
+    if raw is not None or path.is_file():
         try:
-            raw = path.read_bytes()
+            if raw is None:
+                raw = path.read_bytes()
             loaded = json.loads(raw.decode("utf-8"))
         except (OSError, UnicodeDecodeError, ValueError) as exc:
             raise Stop(f"{path}: not valid JSON: {exc}")
@@ -288,7 +291,52 @@ def repo_root() -> Path:
 
 
 def looks_secret(path: str) -> bool:
-    return bool(CREDENTIAL.search(path)) and not path.lower().endswith(SAMPLE)
+    return Path(path).name == "review.log" or bool(CREDENTIAL.search(path)) and not path.lower().endswith(SAMPLE)
+
+
+DIFF_CONFIG = ("-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", "-c", "diff.renames=true")
+
+
+def review_diff(root, base, head=None, paths=()):
+    """Retain raw Git bytes, with no external diff driver or text conversion."""
+    return subprocess.run(
+        ["git", "--no-replace-objects", *DIFF_CONFIG, "diff", "--no-color", "--no-ext-diff", "--no-textconv",
+         "--ignore-submodules=none", "--submodule=short", "-M", "--src-prefix=a/", "--dst-prefix=b/", base,
+         *([head] if head else []), "--", *[":(literal)" + p for p in paths]],
+        cwd=root, capture_output=True, check=True, timeout=30).stdout
+
+
+def git_links(root, revision, paths):
+    """Return only link payloads. Never open a target or enter a submodule."""
+    if not paths:
+        return {}
+    rows = subprocess.run(["git", "--no-replace-objects", "ls-tree", "-z", revision, "--",
+                           *[":(literal)" + p for p in paths]], cwd=root, capture_output=True,
+                          check=True, timeout=30).stdout
+    links = {}
+    for row in rows.split(b"\0"):
+        if not row:
+            continue
+        meta, name = row.split(b"\t", 1)
+        mode, kind, oid = meta.split()
+        if (mode, kind) == (b"120000", b"blob"):
+            data = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", oid],
+                                  cwd=root, capture_output=True, check=True, timeout=30).stdout
+        elif (mode, kind) == (b"160000", b"commit"):
+            data = oid
+        else:
+            continue
+        links[os.fsdecode(name)] = (mode.decode(), data)
+    return links
+
+
+def current_link(root, label, mode):
+    link = git_links(root, "HEAD", [label]).get(label)
+    if (not link or link[0] != mode or git(root, "--no-replace-objects", "diff", "--quiet", "--no-ext-diff",
+                                           "--no-textconv", "--ignore-submodules=none", "HEAD", "--",
+                                           ":(literal)" + label, check=False).returncode):
+        return None
+    return link[1]
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -350,7 +398,7 @@ def split_diff(text: str) -> list[tuple[list[str], str]]:
     """(paths, block) for each file of a unified git diff. The paths come from the block's
     header only, the lines before its first hunk, and name both sides of a rename or copy."""
     blocks, paths, lines, header = [], [], [], False
-    for line in text.splitlines(keepends=True):
+    for line in io.StringIO(text, newline="\n"):
         bare = line.rstrip("\n")
         if line.startswith("diff --git "):
             if lines:
@@ -406,6 +454,14 @@ def cmd_brief(args, settings) -> int:
     files, notes, deleted, left_out = [], [], [], []
 
     def add(rel: str, named: bool) -> None:
+        if not named and rel in links:
+            mode, data = links[rel]
+            if current_link(root, rel, mode) != data:
+                raise Stop(f"commit or restore the product link before review: {rel}")
+            files.append({"path": rel, "sha256": hashlib.sha256(data).hexdigest(), "git_mode": mode})
+            return
+        if (root / rel).is_symlink():
+            raise Stop(f"expected an ordinary file or a committed product link: {rel}")
         path = (root / rel).resolve()
         try:
             rel = path.relative_to(root).as_posix()
@@ -432,7 +488,7 @@ def cmd_brief(args, settings) -> int:
 
     head = git(root, "rev-parse", "HEAD", check=False).stdout.strip()
     dirty = bool(git(root, "status", "--porcelain", "--untracked-files=no", check=False).stdout.strip())
-    diff, pr, tainted = None, None, []
+    diff, pr, tainted, links = None, None, [], {}
     base_commit = None
     if args.base:
         resolved_base = git(root, "rev-parse", "--verify", "--quiet", "--end-of-options",
@@ -443,8 +499,8 @@ def cmd_brief(args, settings) -> int:
         # Which files changed, from git itself (-z: no quoting), with renames found whatever
         # diff.renames says. An entry that names a credential file on either side is left out
         # whole, and only the other entries are diffed.
-        fixed = ["-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", "-c", "diff.renames=true"]
-        fields = git(root, *fixed, "diff", "--name-status", "-z", "-M", base_commit, "--").stdout.split("\0")
+        fields = git(root, "--no-replace-objects", *DIFF_CONFIG, "diff", "--no-ext-diff", "--no-textconv",
+                     "--ignore-submodules=none", "--name-status", "-z", "-M", base_commit, "--").stdout.split("\0")
         entries, i = [], 0
         while i < len(fields) and fields[i]:
             width = 3 if fields[i][0] in "RC" else 2
@@ -452,11 +508,12 @@ def cmd_brief(args, settings) -> int:
             i += width
         tainted = [p for entry in entries if any(looks_secret(q) for q in entry) for p in entry]
         kept = [p for entry in entries if not any(looks_secret(q) for q in entry) for p in entry]
-        diff = ""
+        diff = b""
         if kept:
-            diff = git(root, *fixed, "diff", "--no-color", "--no-ext-diff", "-M", "--src-prefix=a/",
-                       "--dst-prefix=b/", base_commit, "--", *[":(literal)" + p for p in kept]).stdout
-            diff, more = without_secrets(diff)
+            links = git_links(root, head, kept)
+            raw = review_diff(root, base_commit, None if dirty else head, kept)
+            filtered, more = without_secrets(raw.decode("utf-8", "surrogateescape"))
+            diff = filtered.encode("utf-8", "surrogateescape")
             tainted += more
         untracked = git(root, "ls-files", "--others", "--exclude-standard", "-z").stdout.split("\0")
         for rel in [p for p in kept + untracked if p]:
@@ -475,7 +532,7 @@ def cmd_brief(args, settings) -> int:
     out.mkdir(parents=True, exist_ok=True)
     if diff is not None:
         left_out += [p for p in tainted if p not in left_out]
-        (out / "diff.patch").write_text(diff, encoding="utf-8")
+        (out / "diff.patch").write_bytes(diff if isinstance(diff, bytes) else diff.encode("utf-8"))
         files.insert(0, {"path": shown(root, out / "diff.patch"), "sha256": sha256(out / "diff.patch")})
     brief = {
         "version": 1,
@@ -553,6 +610,10 @@ def brief_text(root: Path, out: Path, brief: dict, *, pr_head_available: bool | 
               "your answer: you are not reading the bytes this brief names.", "",
               "| File | SHA-256 |", "|---|---|"]
     lines += ["| `{}` | `{}` |".format(f["path"], f["sha256"]) for f in brief["files"]]
+    for entry in brief["files"]:
+        if "git_mode" in entry:
+            lines += ["", f"Read `{entry['path']}` only as Git mode {entry['git_mode']}. "
+                      "Hash the link blob or gitlink object ID without a newline. Never follow it."]
     lines += ["", "You may read anything else in the repository that helps you answer.", ""]
     if brief["subject"] in DIFF_SUBJECTS:
         lines += FITTED_CHECK
@@ -603,7 +664,11 @@ def changed_files(root: Path, out: Path, brief: dict) -> list[str]:
     problems = []
     for f in brief["files"]:
         path = root / f["path"] if not os.path.isabs(f["path"]) else Path(f["path"])
-        if not path.is_file():
+        if "git_mode" in f:
+            data = current_link(root, f["path"], f["git_mode"])
+            if data is None or hashlib.sha256(data).hexdigest() != f["sha256"]:
+                problems.append("changed since the brief: {}".format(f["path"]))
+        elif not path.is_file():
             problems.append("missing: {}".format(f["path"]))
         elif sha256(path) != f["sha256"]:
             problems.append("changed since the brief: {}".format(f["path"]))
@@ -779,18 +844,27 @@ def bound_packet(root: Path, out: Path, brief: dict) -> str:
     return review_packet(root, brief)
 
 
-def review_packet(root: Path, brief: dict) -> str:
+def review_packet(root: Path, brief: dict, *, blobs=None) -> str:
     """Read only allowlisted text and require that its bytes still match the brief."""
     files = []
     for entry in brief["files"]:
         label = entry["path"]
-        path = (root / label).resolve()
-        if not path.is_relative_to(root):
+        path = root / label
+        if blobs is None and "git_mode" not in entry:
+            path = path.resolve()
+        if not path.is_relative_to(root) or ".." in Path(label).parts:
             raise Stop(f"review packet file is outside the checkout: {label}")
         if looks_secret(label) or looks_secret(path.relative_to(root).as_posix()):
             raise Stop(f"review packet file looks like a credential file: {label}")
         try:
-            data = path.read_bytes()
+            if blobs is not None:
+                data = blobs[label]
+            elif "git_mode" in entry:
+                data = current_link(root, label, entry["git_mode"])
+                if data is None:
+                    raise Stop(f"changed since the brief: {label}")
+            else:
+                data = path.read_bytes()
             if hashlib.sha256(data).hexdigest() != entry["sha256"]:
                 raise Stop(f"changed since the brief: {label}")
             if b"\0" in data:
@@ -1104,6 +1178,14 @@ def packet_cli_review(run: dict, packet: str) -> str:
             raise Stop(f"{name} did not return usable review output or model evidence") from error
 
 
+def review_log(out, brief):
+    # Installed phase and close rounds are committed as a unit. Never put the
+    # diagnostic stream or a failed packet response beside that evidence.
+    if PLUGIN and brief.get("subject") in ("phase", "close"):
+        return Path(os.devnull)
+    return out / "review.log"
+
+
 def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
     if (sha256(out / "BRIEF.md") != run["brief_sha256"]
             or sha256(out / "brief.json") != run["packet_brief_sha256"]):
@@ -1114,7 +1196,7 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
         raise Stop("the requested model and high effort could not be established")
     if terminal_verdict(text) not in VERDICTS:
         if isinstance(text, str) and text.strip():
-            with (out / "review.log").open("a", encoding="utf-8") as log:
+            with review_log(out, brief).open("a", encoding="utf-8") as log:
                 log.write("Unverified reviewer response:\n" + text + "\n")
         raise Stop("the reviewer did not return a terminal VERDICT line")
     if (changed_files(root, out, brief) or sha256(out / "BRIEF.md") != run["brief_sha256"]
@@ -1127,7 +1209,8 @@ def watch(root: Path, out: Path, journal=None) -> int:
     run = read_json(out / "run.json")
     run.update(state="running", pid=os.getpid())
     write_json(out / "run.json", run)
-    changed = changed_files(root, out, read_json(out / "brief.json"))
+    brief = read_json(out / "brief.json")
+    changed = changed_files(root, out, brief)
     if changed:  # the bytes moved between run's check and this start
         run.update(state="failed", exit=None, finished=now(), review_sha256=None,
                    note="not started: " + "; ".join(changed))
@@ -1136,7 +1219,7 @@ def watch(root: Path, out: Path, journal=None) -> int:
     argv = [part.replace("{dir}", str(out.resolve())) for part in run["argv"]]
     note, code = "", None
     with contextlib.ExitStack() as files:
-        log = files.enter_context(open(out / "review.log", "ab"))
+        log = files.enter_context(review_log(out, brief).open("ab"))
         try:
             if run["reviewer"] == "gemini":
                 raise Stop(AGY_MIGRATION)
@@ -1208,7 +1291,7 @@ class FrozenPacket(NamedTuple):
     fixture_id: str = ""
     root: Path | None = None
 
-    def verify(self) -> None:
+    def verify(self, *, superseded=None) -> None:
         if panel_digest(self.payload) != self.sha256:
             raise PanelRefusal("unsafe_input")
         try:
@@ -1221,7 +1304,7 @@ class FrozenPacket(NamedTuple):
         except (KeyError, ValueError, TypeError) as error:
             raise PanelRefusal("unsafe_input") from error
         if self.root is not None:
-            panel_subject(self.root, json.loads(self.inventory))
+            panel_subject(self.root, json.loads(self.inventory), superseded=superseded)
 
 
 def panel_answer_contract(contract) -> bytes:
@@ -1252,7 +1335,7 @@ def panel_answer_instruction(contract: bytes) -> str:
         return "End with exactly one of these lines, with no formatting: " + values
     return "Return exactly one fenced JSON audit object matching the packet's inventory and checksum."
 
-def panel_subject(root: Path, inventory: dict) -> None:
+def panel_subject(root: Path, inventory: dict, *, superseded=None) -> None:
     for ref, oid in inventory["refs"].items():
         resolved = git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", check=False)
         if resolved.returncode or resolved.stdout.strip() != oid:
@@ -1261,14 +1344,25 @@ def panel_subject(root: Path, inventory: dict) -> None:
         rel = Path(label)
         path = root / rel
         try:
-            if (rel.is_absolute() or ".." in rel.parts or path.resolve() != path
-                    or looks_secret(label) or not path.is_file() or sha256(path) != expected):
+            if rel.is_absolute() or ".." in rel.parts or looks_secret(label):
+                raise PanelRefusal("stale_subject")
+            if label in inventory.get("links", {}):
+                data = current_link(root, label, inventory["links"][label])
+                if data is None or panel_digest(data) != expected:
+                    raise PanelRefusal("stale_subject")
+                continue
+            if path.resolve() != path or not path.is_file():
+                raise PanelRefusal("stale_subject")
+            # Only the native verifier can supply the verified old blob digest.
+            if rel.name == "verification.json" and superseded == (label, expected):
+                continue
+            if sha256(path) != expected:
                 raise PanelRefusal("stale_subject")
         except OSError as error:
             raise PanelRefusal("stale_subject") from error
 
 
-def freeze_panel_packet(root: Path, round_dir: Path, brief: dict) -> FrozenPacket:
+def freeze_panel_packet(root: Path, round_dir: Path, brief: dict, *, blobs=None) -> FrozenPacket:
     """Bind the canonical review brief, its pinned subject, and the caller's answer shape."""
     profile = brief.get("panel_profile")
     if profile not in PANEL_PROFILES:
@@ -1276,6 +1370,9 @@ def freeze_panel_packet(root: Path, round_dir: Path, brief: dict) -> FrozenPacke
     contract = panel_answer_contract(brief.get("answer_contract"))
     root = root.resolve()
     inventory = {"files": {row["path"]: row["sha256"] for row in brief["files"]}, "refs": {}}
+    links = {row["path"]: row["git_mode"] for row in brief["files"] if "git_mode" in row}
+    if links:
+        inventory["links"] = links
     # Commit IDs in an ordinary brief are already pinned. A caller can additionally bind moving refs.
     for oid in (brief.get("base_commit") or brief.get("base"), brief.get("head")):
         if oid:
@@ -1293,11 +1390,14 @@ def freeze_panel_packet(root: Path, round_dir: Path, brief: dict) -> FrozenPacke
         raise PanelRefusal("unsafe_input")
     for label in inventory["files"]:
         path = root / label
-        if Path(label).is_absolute() or path.resolve() != path or looks_secret(label):
+        if (Path(label).is_absolute() or ".." in Path(label).parts or looks_secret(label)
+                or blobs is None and label not in links and path.resolve() != path):
             raise PanelRefusal("unsafe_input")
-    panel_subject(root, inventory)
+    if blobs is None:
+        panel_subject(root, inventory)
     try:
-        represented = json.loads(bound_packet(root, round_dir, brief))
+        represented = json.loads(bound_packet(root, round_dir, brief) if blobs is None
+                                 else review_packet(root, brief, blobs=blobs))
     except (Stop, OSError, ValueError) as error:
         raise PanelRefusal("unsafe_input") from error
     if any(re.search(r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|(?:sk-ant-|sk-or-v1-)[A-Za-z0-9_-]{16,}", row["text"])
@@ -1917,7 +2017,7 @@ def finalize_panel_round(coordinator: PanelCoordinator, round_id: str, *, recove
 
 def panel_gate_evidence(coordinator: PanelCoordinator, round_id: str, seat: str, *,
                         packet: FrozenPacket | None = None,
-                        expected_purpose: str | None = None) -> PanelGateEvidence:
+                        expected_purpose: str | None = None, superseded=None) -> PanelGateEvidence:
     """Return a gate-bearing result only while every admitted generation is current."""
     with coordinator.transaction(read_only=True) as state:
         round_ = state["rounds"].get(round_id, {})
@@ -1936,7 +2036,7 @@ def panel_gate_evidence(coordinator: PanelCoordinator, round_id: str, seat: str,
                 or packet is not None and (round_["packet"] != packet.sha256
                                            or round_["root"] != str(packet.root))):
             raise PanelRefusal("authorization_invalid", seat)
-        panel_subject(Path(round_["root"]), round_["inventory"])
+        panel_subject(Path(round_["root"]), round_["inventory"], superseded=superseded)
         return PanelGateEvidence(purpose, round_["packet"], completed, len(round_["seats"]), attempts[seat]["answer"])
 
 
@@ -2428,6 +2528,10 @@ def panel_caller_packet(root: Path, out: Path, brief: dict, profile: str, refs=(
             raise PanelRefusal("stale_subject")
     if brief["subject"] == "phase" and brief["head"] not in pinned.values():
         raise PanelRefusal("stale_subject")
+    return freeze_panel_packet(root, out, panel_brief(brief, profile, pinned, verdicts))
+
+
+def panel_brief(brief, profile, pinned, verdicts=()):
     if brief["subject"] == "dedup":
         contract = {"form": "dedup_json", "schema": "existing_dedup_v1"}
     elif profile == "light":
@@ -2435,19 +2539,18 @@ def panel_caller_packet(root: Path, out: Path, brief: dict, profile: str, refs=(
     else:
         contract = {"form": "text_final_verdict",
                     "allowed_verdicts": list(verdicts or ("APPROVE", "CHANGES_REQUESTED"))}
-    return freeze_panel_packet(root, out, brief | {"panel_profile": profile, "panel_refs": pinned,
-                                                  "answer_contract": contract})
+    return brief | {"panel_profile": profile, "panel_refs": pinned, "answer_contract": contract}
 
 
 def read_panel_gate(settings: dict, packet: FrozenPacket, round_id: str, driver: str,
-                    expected_sha256: str, purpose: str = "project_panel") -> dict:
+                    expected_sha256: str, purpose: str = "project_panel", *, superseded=None) -> dict:
     if (driver not in ("codex", "claude") or packet.profile != "full" or packet.sha256 != expected_sha256
             or not isinstance(round_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", round_id)):
         raise PanelRefusal("authorization_invalid")
-    packet.verify()
+    packet.verify(superseded=superseded)
     seat = "claude" if driver == "codex" else "codex"
     result = panel_gate_evidence(configured_panel_coordinator(settings), round_id, seat,
-                                 packet=packet, expected_purpose=purpose)
+                                 packet=packet, expected_purpose=purpose, superseded=superseded)
     return {"round_id": round_id, "gate_seat": seat, **result._asdict()}
 
 
@@ -2545,7 +2648,11 @@ def ledger_problems(root: Path, out: Path, finished: bool) -> tuple[list[dict], 
     path = out / "FINDINGS.md"
     if not path.is_file():
         return [], ["no FINDINGS.md"] if finished else []
-    text = path.read_text(encoding="utf-8")
+    return check_ledger(root, path.read_text(encoding="utf-8"), finished)
+
+
+def check_ledger(root: Path, text: str, finished: bool) -> tuple[list[dict], list[str]]:
+    """Use the same ledger checks on a live file and its retained Git blob."""
     rows, problems = ledger_rows(text), []
     if finished and not rows and not says_none(text):
         problems.append(f"the ledger has no rows: fill it, or write the line '{NO_FINDINGS}'")
@@ -2571,7 +2678,8 @@ def ledger_problems(root: Path, out: Path, finished: bool) -> tuple[list[dict], 
             where = row.get("Repaired at", "").strip("` ")
             if not where:
                 problems.append(f"{fid}: fixed, with no commit or tag for the repaired bytes")
-            elif git(root, "rev-parse", "--verify", "--quiet", where + "^{commit}", check=False).returncode:
+            elif git(root, "--no-replace-objects", "rev-parse", "--verify", "--quiet", "--end-of-options",
+                     where + "^{commit}", check=False).returncode:
                 problems.append(f"{fid}: Repaired at {where!r} is not a commit or tag here")
             if not row.get("Notes"):
                 problems.append(f"{fid}: fixed, with no regression test in Notes")
@@ -2601,9 +2709,10 @@ def cmd_status(args, settings) -> int:
         elif state in ("starting", "running"):
             problems.insert(0, f"still {state}")
         elif state in ("failed", "stopped"):
-            problems.insert(0, "the review {}{}: see review.log".format(
+            log = "" if review_log(out, brief) == Path(os.devnull) else ": see review.log"
+            problems.insert(0, "the review {}{}{}".format(
                 state, " ({})".format(run.get("note")) if run.get("note") else
-                " (exit {})".format(run.get("exit")) if run.get("exit") is not None else ""))
+                " (exit {})".format(run.get("exit")) if run.get("exit") is not None else "", log))
         review = out / "review.md"
         if state == "done":
             if not review.is_file() or not review.read_text(encoding="utf-8", errors="replace").strip():
@@ -2622,17 +2731,18 @@ def cmd_status(args, settings) -> int:
         report.append({"round": shown(root, out), "subject": brief.get("subject"), "state": state,
                        "reviewer": run.get("reviewer"), "model": run.get("model"),
                        "findings": len(rows), "problems": problems})
-        own = [f for f in brief.get("files", []) if (root / f["path"]).resolve().parent == out.resolve()]
+        own = [f for f in brief.get("files", []) if (root / f["path"]).parent.resolve() == out.resolve()]
         problems += changed_files(root, out, {"files": own})  # the round's own diff.patch
         for f in brief.get("files", []):
             if f["path"] not in latest or brief["created"] >= latest[f["path"]][0]:
-                latest[f["path"]] = (brief["created"], shown(root, out), f["sha256"], state)
+                latest[f["path"]] = (brief["created"], shown(root, out), f["sha256"], state, f.get("git_mode"))
     coverage = []
-    for rel, (_, where, digest, state) in sorted(latest.items()):
+    for rel, (_, where, digest, state, mode) in sorted(latest.items()):
         path = root / rel
-        if not path.is_file():
+        link = current_link(root, rel, mode) if mode else None
+        if (link is None if mode else not path.is_file()):
             coverage.append({"path": rel, "state": "missing", "round": where})
-        elif sha256(path) != digest:
+        elif (hashlib.sha256(link).hexdigest() if mode else sha256(path)) != digest:
             coverage.append({"path": rel, "state": "unreviewed", "round": where,
                              "why": f"changed since {where} read {digest[:12]}"})
         elif state != "done":

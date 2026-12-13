@@ -87,6 +87,14 @@ on either side is dropped whole, and a credential renamed to an innocent name is
 not listed under its new name either. A PR that
 moves while its brief is written is refused: the diff must be the head's.
 
+The phase patch retains Git's bytes, including carriage returns and
+non-UTF-8 text. External diff tools and text conversion are disabled.
+For a changed product symlink, the digest covers the Git link blob. For
+a gitlink it covers the ASCII commit ID without a trailing newline. Use
+the mode in the brief and inspect the Git entry. Never follow a link to
+read its target. Named evidence must be an ordinary file. Text packet
+reviewers still require UTF-8 text without NUL bytes.
+
 **A `phase` or `pr` brief carries one standing check, whatever the question:**
 the reviewer looks for code fitted to its examples (`standing-rules.md`, "Code
 fitted to its examples"), builds a legal input the tests and fixtures lack, runs
@@ -123,7 +131,9 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <skill>/scripts/review_tool.py run <dir>
   "high"` also caps Codex and Claude in the project. An empty setting retains
   legacy defaults for those two routes.
 - **Run evidence.** `--wait` keeps the runner in the foreground. The reviewer
-  response goes to `review.md` and failure summaries go to `review.log`.
+  response goes to `review.md`. Installed phase and close rounds discard
+  the diagnostic stream. Other rounds can produce a private `review.log`.
+  Keep it outside Git even after sanitizing the answer.
   Antigravity's raw stderr stays private. For packet
   reviewers, `run.json` records the route, requested and observed model, and the
   request or session effort control. Failed routes cannot complete a round.

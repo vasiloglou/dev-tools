@@ -10,9 +10,11 @@ import os
 from pathlib import Path, PureWindowsPath
 import re
 import runpy
+import shlex
 import stat
 import subprocess
 import tempfile
+import textwrap
 from typing import NamedTuple
 
 
@@ -84,12 +86,16 @@ def document(data, code):
     return value
 
 
-def safe(root, name):
-    """Use literal repository paths for Git and the filesystem, including evidence."""
+def literal_path(root, name):
     require(isinstance(name, str) and not re.search(r"[\x00-\x1f\\]", name) and not PureWindowsPath(name).drive
             and all(p.casefold() not in ("", ".", "..", ".git") for p in name.split("/")),
             "UNSAFE_PATH", f"expected a literal project-relative path: {name!r}")
-    path = root / name
+    return root / name
+
+
+def safe(root, name):
+    """Use literal repository paths for Git and the filesystem, including evidence."""
+    path = literal_path(root, name)
     try:
         literal = path.resolve() == path and not path.is_symlink()
     except (OSError, RuntimeError):
@@ -337,8 +343,8 @@ def record_header(header):
             prefix = indent + ("    " if item else "  ")
             while index < len(lines) and (not lines[index].strip() or lines[index].startswith(prefix)):
                 index += 1
-            value = "\n".join(lines[start:index]).strip()
-            require(value, "BAD_RECORD", f"empty {key} block")
+            value = textwrap.dedent("\n".join(lines[start:index])).strip("\n")
+            require(value.strip(), "BAD_RECORD", f"empty {key} block")
             row[key] = value
         else:
             if key == "exit" and not re.fullmatch(r"(?:0|[1-9][0-9]*)(?: +#.*)?", value):
@@ -375,6 +381,19 @@ def check_sections(body, scope):
     return content
 
 
+def run_command(value):
+    """Recognize explicit collection options in quoted or compound commands. Never execute them."""
+    if not isinstance(value, str) or not value.strip() or re.search(r"[\0\r\n]", value):
+        return False
+    words = shlex.shlex(value, posix=True, punctuation_chars=True)
+    words.whitespace_split = True
+    words.commenters = ""
+    try:
+        return not any(word in ("--co", "--collect-only", "--collectonly") for word in words)
+    except ValueError:
+        return False
+
+
 def record_fields(raw, name, scope):
     """Recognize the block form of milestone-record-format.md and the phase extensions."""
     header, sep, body = raw.decode().removeprefix("\ufeff").replace("\r\n", "\n").partition("\n---\n")
@@ -401,8 +420,7 @@ def record_fields(raw, name, scope):
                     "BAD_RECORD", "expected slow cadence command, trigger and reason")
         else:
             slow = fields["slow_gate"][0]
-            require(slow.get("exit") == "0" and not re.search(r"(?<!\S)--co(?:llect-only)?(?:\s|$)",
-                                                              slow.get("command", "")),
+            require(slow.get("exit") == "0" and run_command(slow.get("command")),
                     "BAD_RECORD", "slow gate must run and exit 0")
     for gate in rows + fields.get("slow_gate", []):
         require({"command", "exit"} <= gate.keys() <= {"command", "exit", "output", "note"}
@@ -425,7 +443,8 @@ def decision_note(raw, expected, *, decisions=None):
 
 def verification():
     return Milestone.companion("phase_verification.py", record_header=record_header,
-                               check_sections=check_sections, Milestone=Milestone, PHASE=PHASE)
+                               check_sections=check_sections, Milestone=Milestone, PHASE=PHASE,
+                               run_command=run_command)
 
 
 def roadmap(pl, args, tool, nn, state, path, replay):
@@ -672,7 +691,15 @@ class Milestone:
         paths = receipt["paths"]
         require(isinstance(paths, list) and paths, "COVERAGE", "declare the phase's affected paths")
         for path in paths:
-            safe(self.git.root, path)
+            # These names select Git paths for branch checks. A committed product
+            # link can be named here, never followed as evidence or a wave write.
+            leaf = literal_path(self.git.root, path)
+            if "verification" in receipt and leaf.parent.resolve() == leaf.parent and leaf.is_symlink():
+                row = git(self.git.root, "ls-tree", "-z", self.git.head, "--", ":(literal)" + path)
+                require(row.startswith(b"120000 blob ") and row.endswith(b"\t" + os.fsencode(path) + b"\0"),
+                        "UNSAFE_PATH", "expected a committed product link")
+            else:
+                safe(self.git.root, path)
         deps = receipt["dependencies"]
         require(isinstance(deps, dict), "DEPENDENCY", "expected phase to record digest mapping")
         for phase, sha in deps.items():

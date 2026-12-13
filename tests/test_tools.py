@@ -8588,13 +8588,15 @@ def verification_fixture(project, approval, path, commands=(FOCUSED,), **extra):
     path.write_text(json.dumps(doc | extra))
 
 
-def verified_candidate(p, *, review=True):
+def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION):
     from test_review_tool import fixture_round
-    notes = p.prepare(verification=VERIFICATION, close=CLOSE)
+    notes = p.prepare(verification=selection, close=CLOSE)
     base = git_in(p.root, "rev-parse", "HEAD")
     p.move("start")
     (p.root / "src").mkdir(exist_ok=True)
     (p.root / "src/reader.py").write_text("answer = 42\n")
+    if change:
+        change(p)
     commit(p.root)
     out = notes / "reviews/phase-1-r1"
     path = notes.parent / "evidence/phase-1/verification.json"
@@ -8617,7 +8619,8 @@ def verified_record(p, notes, path, result, extra=()):
     assert receipt.name == "attestation.json"
     record = p.record("reader", "phase-1", 2, FOCUSED, [
         notes / "phase-1-spec.md", notes / "phase-1-approval.json", notes / "phase-1-progress.json",
-        path, receipt, *extra, *sorted((notes / "reviews/phase-1-r1").iterdir())], output="true")
+        path, receipt, *extra, *sorted(f for f in notes.glob("reviews/phase-1-r*/*")
+                                     if f.name != "review.log")], output="true")
     record.write_text(record.read_text().replace("None.\n\n## Refactoring", "Keep the fixture?\n\n## Refactoring"))
     return record
 
@@ -8919,3 +8922,80 @@ def test_verified_native_binding_survives_downgrade(native_progress):
     commit(p.root)
     verified_candidate(p)
     attest(p, fixture_driver(p), error="BAD_VERIFICATION")
+
+
+@pytest.mark.parametrize("part", ["focused", "slow"])
+def test_verified_native_record_blocks(native_progress, part):
+    from test_usage_capture import fixture_driver
+    p = native_progress
+    notes, path, _ = verified_candidate(p, selection=dict(VERIFICATION, slow={"command": EXIT_CHECK}))
+    focused = "true\n  detail\n\nend" if part == "focused" else "true"
+    slow = dict(command=EXIT_CHECK, exit=0, output="false")
+    data = json.loads(path.read_bytes())
+    data["gates"][0]["output"] = focused
+    path.write_text(json.dumps(dict(data, slow=slow)))
+    commit(p.root)
+    record = verified_record(p, notes, path, attest(p, fixture_driver(p)))
+    prefix, _, rest = record.read_text().partition("slow_cadence:")
+    if part == "focused":
+        prefix = prefix.replace('  output: "true"', '  output: |\n    true\n      detail\n\n    end')
+    note = "  note: Verified separately.\n" if part == "slow" else ""
+    valid = (prefix + f'slow_gate:\n  command: "{EXIT_CHECK}"\n  exit: 0\n  output: "false"\n' +
+             note + "evidence:" + rest.partition("evidence:")[2])
+    record.write_text(valid.replace("detail" if part == "focused" else "false", "different"))
+    commit(p.root)
+    p.unit("complete", error="BAD_VERIFICATION")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    record.write_text(valid)
+    commit(p.root)
+    assert p.unit("complete")["status"] == "complete"
+
+
+@pytest.mark.parametrize("source", ["selection", "record"])
+def test_verified_native_collection_aliases(native_progress, source):
+    import runpy
+    p = native_progress
+    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    check = state["verification"]()["validate_commands"]
+    p.prepare()
+    raw = p.record("reader", "phase-1", 2, FOCUSED, [p.settings], output="true").read_text().replace(
+        'slow_cadence:\n  command: "pytest tests"\n  trigger: "at milestone close"\n  reason: "the phase checks only Git"',
+        'slow_gate:\n  command: "pytest tests"\n  exit: 0\n  output: done')
+
+    def validate(cmd):
+        if source == "selection":
+            check({"focused": cmd}, SLOW_SELECTION)
+            check({"focused": FOCUSED}, {"command": cmd})
+        else:
+            state["record_fields"](raw.replace('"pytest tests"', json.dumps(cmd)).encode(), "reader", "phase-1")
+
+    for cmd in ('pytest --collectonly tests', 'pytest "--co" tests', "pytest --co; true",
+                "pytest '--collect-only'|cat", "pytest --co", "python -m pytest --collect-only tests"):
+        with pytest.raises(state["Refusal"], match="collection|slow gate"):
+            validate(cmd)
+    validate("python -m pytest -k 'collect or correct' --color=yes tests")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_verified_native_roadmap_historical_findings(tmp_path, side):
+    from test_review_tool import finding_ledger
+    p = ProgressProject(tmp_path, side, "phase")
+    _, path = verified_roadmap(p, capture=False)
+    parent = git_in(p.root, "rev-parse", "HEAD")
+    result = p.run("complete", "--phase", "1", "--harness", "codex")["verification"]
+    receipt = path.parent / "attestation.json"
+    commit(p.root)
+    good = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "reset", "--hard", parent)
+    ledger = path.parent / "reviews/phase-01-r1/FINDINGS.md"
+    ledger.write_text(finding_ledger("open"))
+    commit(p.root)
+    result["revision"] = git_in(p.root, "rev-parse", "HEAD")
+    result["evidence"][ledger.relative_to(p.root).as_posix()] = progress_digest(ledger)
+    git_in(p.root, "restore", "--source", good, "--", str(p.planning / "STATE.md"),
+           str(p.planning / "ROADMAP.md"), str(p.planning / "REQUIREMENTS.md"))
+    receipt.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
+    commit(p.root)
+    p.run("evidence-check", "--phase", "1", error="FINDINGS")
+    git_in(p.root, "reset", "--hard", good)
+    assert p.run("evidence-check", "--phase", "1")["verification"]["revision"] == parent

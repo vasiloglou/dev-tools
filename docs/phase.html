@@ -115,7 +115,11 @@
         The optional checks read an existing independent review, refactoring
         decision and <a href="coders.html#verification">private observation</a>
         as selected. Removing a committed selection blocks completion.
-        Without a selection, code review remains optional.</p>
+        Without a selection, code review remains optional. Keep review settings
+        consistent with the base, including an absent settings file. When
+        repairs require a new review, keep earlier rounds, commit the fix,
+        retest and replace the verification with the new head and authorized
+        round. Keep private logs outside Git.</p>
       <p>The full test suite runs <strong>once</strong>, on the finished code. Results from earlier focused runs are reused, not repeated. A gap is a real failing test or an unmet exit criterion, and it sends the phase back to planning for that gap only. An advisory check compares what the branch changed with what the plans declared: a file no plan named is a warning to record as a deviation, and a new component no plan named is a finding.</p>
       <p class="leaves"><strong>Leaves behind:</strong> the verification report and the log of the full run.</p>
     </li>
@@ -123,7 +127,10 @@
       <h3>Close <span class="gate">you approve</span></h3>
       <p>For a selected phase add <code>--harness</code> to
         <code>complete</code>. Commit the resulting attestation with the state
-        transition and use <code>evidence-check --phase NN</code> for replay.</p>
+        transition and use <code>evidence-check --phase NN</code> for replay.
+        Replay checks the historical patch, review and findings against Git.
+        Only live completion can check current panel eligibility and selected
+        private observations or run the configured safety and reach gates.</p>
       <p>The agent records the lessons, updates the component index with any new code, checks the change against the index and, where the project has them, against its own <a href="components.html">rules</a>, and marks the phase complete. Completion can select a suggested next phase as <code>not_started</code>. Its admission runs when you explicitly activate or start it in a repository with an ontology policy. Merging to your base branch and releasing stay your decisions.</p>
       <p class="leaves"><strong>Leaves behind:</strong> an updated roadmap and project state, ready for the next session, which may be a different agent on a different day.</p>
     </li>

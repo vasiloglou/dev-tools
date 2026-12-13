@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from milestone_state import (Milestone, PHASE, Refusal, check_sections, decision_note, digest,
-                                 document, encode, git, record_header, require, safe)
+                                 document, encode, git, record_header, require, run_command, safe)
 
 
 BAD = "BAD_VERIFICATION"
@@ -31,7 +31,7 @@ def text(value):
 
 
 def command(value):
-    return (text(value) and not re.search(r"[\0\r\n]|(?<!\S)--co(?:llect-only)?(?:\s|$)", value))
+    return run_command(value)
 
 
 def validate(receipt):
@@ -111,7 +111,8 @@ def ancestor(db, before, after):
 def clean(db):
     require(not git(db.root, "status", "--porcelain", "-z", "--untracked-files=all", "--ignore-submodules=none")
             and all(row.startswith(b"H ") for row in git(db.root, "ls-files", "-v", "-z").split(b"\0") if row),
-            "UNCOMMITTED", "commit the tested tree, verification and review, restore hidden or dirty inputs")
+            "UNCOMMITTED", "move private logs outside Git, commit only tested work and public evidence, "
+            "restore hidden or dirty inputs")
 
 
 def target_base(db, branch):
@@ -135,15 +136,26 @@ def begin(m, pl, receipt, args):
     db.tool.phase_reach_evidence(pl, m.phase, receipt, "begin", args.safety_python, folder=db.root / m.notes)
 
 
-def findings(helper, db, folder, answer, tested):
+def declarations(answer):
+    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+    labels = []
+    for line in answer.splitlines():
+        item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
+        if label:
+            labels.append(label[1])
+    return labels
+
+
+def findings(helper, db, ledger, answer, reviewed, tested):
     code = "FINDINGS"
-    ledger = (folder / "FINDINGS.md").read_text(encoding="utf-8")
-    rows, problems = helper["ledger_problems"](db.root, folder, True)
+    rows, problems = helper["check_ledger"](db.root, ledger, True)
     ids = [row.get("Id") for row in rows]
     verdict = helper["terminal_verdict"](answer)
+    verdicts = {helper["terminal_verdict"](line.lstrip("# ")) for line in answer.splitlines()}
     require(not problems and verdict in helper["VERDICTS"] and len(set(ids)) == len(ids)
-            and sum(helper["terminal_verdict"](line) in helper["VERDICTS"] for line in answer.splitlines()) == 1
-            and set(ids) == set(re.findall(r"\bF[0-9]+\b", answer))
+            and verdicts & helper["VERDICTS"] == {verdict}
+            and sorted(ids) == sorted(declarations(answer))
             and (rows or verdict == "VERDICT: APPROVE") and bool(rows) != helper["says_none"](ledger),
             code, "require a terminal verdict and one closed ledger row per finding, or No findings.")
     for row in rows:
@@ -155,19 +167,24 @@ def findings(helper, db, folder, answer, tested):
             repaired = row["Repaired at"].strip("` ")
             require(not repaired.startswith("-"), code, "use a repair commit or tag")
             revision = git(db.root, "rev-parse", "--verify", "--end-of-options", repaired + "^{commit}")
-            require(ancestor(db, revision.decode().strip(), tested), code, "the repair is outside the tested history")
+            repair = revision.decode().strip()
+            require(reviewed != repair and ancestor(db, reviewed, repair) and ancestor(db, repair, tested),
+                    code, "a repair must follow its reviewed head and be included in the later tested revision")
 
 
 class Verification:
     """Bind both structures to their own selection, tested revision and retained artifacts."""
 
-    def __init__(self, db, unit, approval, scope, base, folder, reviews, selection, required, files):
+    def __init__(self, db, unit, approval, scope, base, folder, reviews, selection, required, files,
+                 branch, anchor_prefix):
         self.db, self.unit, self.approval = db, unit, approval
         self.scope, self.base, self.folder, self.reviews = scope, base, folder, reviews
         self.selection, self.required, self.files = selection, required, files
+        self.branch, self.anchor_prefix = branch, anchor_prefix
         self.path = folder + "/verification.json"
         self.receipt = folder + "/attestation.json"
         self.proof = {}
+        self.prior_rounds = set()
         self.close = scope == "close"
 
     def read(self, path, code=BAD):
@@ -214,105 +231,174 @@ class Verification:
     def review(self, live, panel):
         db, number = self.db, self.row["round"]
         require(type(number) is int and 0 < number <= 9999, REVIEW, "select the independent review round")
-        prefix = f"{self.reviews}/{self.scope}-r{number}"
-        folder = safe(db.root, prefix)
-        brief = document(self.read(prefix + "/brief.json", REVIEW), REVIEW)
+        self.read(f"{self.reviews}/{self.scope}-r{number}/brief.json", REVIEW)
         listing = git(db.root, "ls-tree", "-z", "--name-only", self.rev + ":" + self.reviews)
         rounds = {name.decode() for name in listing.split(b"\0") if name.startswith((self.scope + "-r").encode())
                   and name.rsplit(b"-r", 1)[-1].isdigit()}
         require(rounds == {f"{self.scope}-r{i}" for i in range(1, number + 1)}, REVIEW,
                 "retain all rounds in order and use the latest for the tested revision")
-        earlier = []
-        for i in range(1, number):
-            prior = f"{self.reviews}/{self.scope}-r{i}"
-            self.read(prior + "/FINDINGS.md", "FINDINGS")
-            earlier.append((safe(db.root, prior), self.read(prior + "/review.md", REVIEW).decode()))
-        rendered = self.read(prefix + "/BRIEF.md", REVIEW)
-        answer = self.read(prefix + "/review.md", REVIEW).decode()
-        self.read(prefix + "/FINDINGS.md", "FINDINGS")
-        tested = self.head
-        subject, base = ("close", None) if self.close else ("phase", self.base)
-        scope = set(self.files)
-        deleted = set()
-        if self.close:
-            tested = brief.get("head")
-            require(ancestor(db, tested, self.rev) and ancestor(db, self.head, tested)
-                    and changes(db, self.head, tested) == {self.path}
-                    and db.tree(tested, self.path) == db.tree(self.rev, self.path),
-                    REVIEW, "review the current exit evidence and question sweep")
-            scope.add(self.path)
-        else:
-            for path in changes(db, base, tested):
-                (scope if db.tree(tested, path) else deleted).add(path)
-        require(type(brief.get("version")) is int and brief["version"] == 1 and brief.get("subject") == subject
-                and brief.get("base") == brief.get("base_commit") == base and brief.get("head") == tested
-                and brief.get("dirty") is False and brief.get("pr") is None and text(brief.get("question"))
-                and brief.get("left_out") == brief.get("notes") == []
-                and sorted(brief.get("deleted", [])) == sorted(deleted),
-                REVIEW, "use the exact subject, approved base and clean tested revision")
-        inventory = {p: digest(db.historical(tested, p, REVIEW)) for p in scope}
-        if base:
-            path = prefix + "/diff.patch"
-            patch = self.read(path, REVIEW)
-            inventory[path] = digest(patch)
-            if live:
-                diff = git(db.root, "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false",
-                           "-c", "diff.renames=true", "diff", "--no-color", "--no-ext-diff", "--no-textconv",
-                           "-M", "--src-prefix=a/", "--dst-prefix=b/", base, tested, "--")
-                require(patch == diff, REVIEW, "the reviewed patch differs from the tested diff")
-        files = brief.get("files")
-        require(isinstance(files, list) and len(files) == len(inventory)
-                and all(isinstance(f, dict) and f.keys() == {"path", "sha256"} for f in files)
-                and {f["path"]: f["sha256"] for f in files} == inventory,
-                REVIEW, "review the full diff and spec or all close inputs")
-        driver = self.selection["driver"]
-        reviewer = "claude" if driver == "codex" else "codex"
-        if panel:
-            binding = document(self.read(prefix + "/panel-round.json", REVIEW), REVIEW)
-        else:
-            run = document(self.read(prefix + "/run.json", REVIEW), REVIEW)
-            require(run.get("state") == "done" and type(run.get("exit")) is int and run["exit"] == 0
-                    and run.get("reviewer") == reviewer and run.get("brief_sha256") == digest(rendered)
-                    and digest(answer.encode()) in (run.get("review_sha256"), run.get("sanitized_sha256")),
-                    REVIEW, "require a finished independent review bound to the brief and answer")
-        if not live:
-            return reviewer
         script = installed(db, "process-phase/scripts/review_tool.py")
         helper = runpy.run_path(str(script))
-        try:
-            settings = helper["load_runtime_settings"](db.root)
-            require(settings["reviewer"] in ("auto", reviewer) and (settings["panel_policy"] == "required") == panel,
-                    REVIEW, "resolve the project reviewer or panel selection conflict")
-            require(helper["brief_text"](db.root, folder, brief).encode() == rendered,
-                    REVIEW, "BRIEF.md must represent this exact review")
-            for location, response in [*earlier, (folder, answer)]:
-                findings(helper, db, location, response, self.head)
-            if panel:
-                refs = [] if self.close else [binding["ref"]]
-                packet = helper["panel_caller_packet"](db.root, folder, brief, "full", refs)
-                result = helper["read_panel_gate"](settings, packet, binding["round_id"], driver, binding["packet_sha256"])
-                require(result["answer"] == answer, REVIEW, "retain the current gate seat answer")
-            else:
-                model = settings[reviewer + "_model"] or "codex default"
-                effort = settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"]
-                require(run.get("model") == model and run.get("effort") == effort
-                        and (run.get("argv"), run.get("stdout")) == helper["command"](reviewer, settings),
-                        REVIEW, "the review run must use the configured read-only command, model and effort")
-                status = subprocess.run([sys.executable, "-I", "-B", script, "status", prefix, "--format", "json"],
-                                        cwd=db.root, stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
-                require(status.returncode == 0 and json.loads(status.stdout)["ok"] is True,
-                        REVIEW, "review_tool.py status must confirm the ledger, answer and coverage")
-        except Refusal:
-            raise
-        except Exception as exc:
-            raise Refusal(REVIEW, "verify installed review settings, brief, ledger and current panel evidence") from exc
+        reviewer = "claude" if self.selection["driver"] == "codex" else "codex"
+        prior = self.base
+        for index in range(1, number + 1):
+            prefix = f"{self.reviews}/{self.scope}-r{index}"
+            latest = index == number
+            if not latest:
+                self.prior_rounds.add(prefix)
+            try:
+                prior = self.review_round(helper, script, prefix, prior, reviewer, panel, latest, live and latest)
+            except Refusal:
+                raise
+            except Exception as exc:
+                raise Refusal(REVIEW, "verify installed review settings, brief, ledger and current panel evidence") from exc
         return reviewer
 
-    def inspect(self, rev, policy_base, live):
+    def review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live):
+        """Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point."""
         db = self.db
+        folder = safe(db.root, prefix)
+        raw = self.read(prefix + "/brief.json", REVIEW)
+        brief = document(raw, REVIEW)
+        rendered = self.read(prefix + "/BRIEF.md", REVIEW)
+        answer = self.read(prefix + "/review.md", REVIEW).decode()
+        ledger = self.read(prefix + "/FINDINGS.md", "FINDINGS").decode()
+        require(not db.tree(self.rev, prefix + "/review.log"), REVIEW, "keep private review logs out of Git")
+        reviewed = brief.get("head")
+        subject, base = ("close", None) if self.close else ("phase", self.base)
+        require(ancestor(db, reviewed, self.rev if self.close else self.head) and ancestor(db, prior, reviewed),
+                REVIEW, "retain the reviewed heads in order within the tested history")
+        if latest:
+            if self.close:
+                require(ancestor(db, self.head, reviewed) and changes(db, self.head, reviewed) == {self.path}
+                        and db.tree(reviewed, self.path) == db.tree(self.rev, self.path),
+                        REVIEW, "review the current exit evidence and question sweep")
+            else:
+                require(reviewed == self.head, REVIEW, "review the clean tested revision")
+        blobs, links, deleted = self.review_inputs(helper, prefix, base, reviewed)
+        require(type(brief.get("version")) is int and brief["version"] == 1 and brief.get("subject") == subject
+                and "base" in brief and "base_commit" in brief and brief["base"] == brief["base_commit"] == base
+                and brief.get("dirty") is False and brief.get("pr") is None and text(brief.get("question"))
+                and brief.get("left_out") == brief.get("notes") == [] and text(brief.get("created"))
+                and isinstance(brief.get("claims"), list) and all(map(text, brief["claims"]))
+                and sorted(brief.get("deleted", [])) == sorted(deleted),
+                REVIEW, "use the exact subject, approved base and clean tested revision")
+        inventory = {p: dict(path=p, sha256=digest(data)) for p, data in blobs.items()}
+        for path, (mode, _) in links.items():
+            inventory[path]["git_mode"] = mode
+        files = brief.get("files")
+        require(isinstance(files, list) and len(files) == len(inventory)
+                and {f["path"]: f for f in files} == inventory
+                and not any(helper["looks_secret"](p) for p in inventory)
+                and helper["brief_text"](db.root, folder, brief).encode() == rendered,
+                REVIEW, "review the full diff and spec or all close inputs in the exact rendered brief")
+        # An earlier refused attempt describes its own command. Only the latest
+        # may satisfy the protected project policy and live independent gate.
+        settings_at = self.rev if latest else reviewed
+        source = db.historical(settings_at, SETTINGS, BAD) if db.tree(settings_at, SETTINGS) else b"{}"
+        settings = helper["load_settings"](raw=source)
+        require(settings["reviewer"] in ("auto", reviewer) and (settings["panel_policy"] == "required") == panel
+                and (not live or settings == helper["load_runtime_settings"](db.root)),
+                REVIEW, "resolve the project reviewer or panel selection conflict")
+        superseded = None
+        if not self.close and self.path in inventory:
+            superseded = (self.path, inventory[self.path]["sha256"])
+        if panel:
+            binding = document(self.read(prefix + "/panel-round.json", REVIEW), REVIEW)
+            refs = {} if self.close else {binding["ref"]: reviewed}
+            require(re.fullmatch(r"[A-Za-z0-9_-]{1,100}", binding["round_id"]) and settings["panel_coordinator"],
+                    REVIEW, "bind a configured panel round")
+            full = helper["panel_brief"](brief, "full", refs)
+            packet = helper["freeze_panel_packet"](db.root, folder, full, blobs=blobs)
+            require(packet.sha256 == binding["packet_sha256"], REVIEW, "retain the exact reviewed panel packet")
+        else:
+            run = document(self.read(prefix + "/run.json", REVIEW), REVIEW)
+            model = settings[reviewer + "_model"] or "codex default"
+            effort = settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"]
+            require(run.get("state") == "done" and type(run.get("exit")) is int and run["exit"] == 0
+                    and run.get("reviewer") == reviewer and run.get("brief_sha256") == digest(rendered)
+                    and (not run.get("packet_brief_sha256") or run["packet_brief_sha256"] == digest(raw))
+                    and digest(answer.encode()) in (run.get("review_sha256"), run.get("sanitized_sha256")),
+                    REVIEW, "require a finished independent review bound to the brief and answer")
+            require(run.get("model") == model and run.get("effort") == effort
+                    and (run.get("argv"), run.get("stdout")) == helper["command"](reviewer, settings),
+                    REVIEW, "the review run must use the configured read-only command, model and effort")
+        findings(helper, db, ledger, answer, reviewed, self.head)
+        if live and panel:
+            result = helper["read_panel_gate"](settings, packet, binding["round_id"], self.selection["driver"],
+                                               binding["packet_sha256"], superseded=superseded)
+            require(result["answer"] == answer, REVIEW, "retain the current gate seat answer")
+        elif live:
+            self.status(script, prefix, superseded)
+        return reviewed
+
+    def review_inputs(self, helper, prefix, base, reviewed):
+        db = self.db
+        blobs = {p: db.historical(reviewed, p, REVIEW) for p in self.files}
+        if self.close:
+            blobs[self.path] = db.historical(reviewed, self.path, REVIEW)
+            return blobs, {}, set()
+        paths = changes(db, base, reviewed)
+        links = helper["git_links"](db.root, reviewed, paths)
+        deleted = set()
+        for path in paths:
+            if path in links:
+                require(path not in self.files and not path.startswith((self.folder + "/", self.reviews + "/")),
+                        "UNSAFE_PATH", "verification and review evidence must be ordinary tracked files")
+                blobs[path] = links[path][1]
+            elif db.tree(reviewed, path):
+                blobs[path] = db.historical(reviewed, path, REVIEW)
+            else:
+                deleted.add(path)
+        path = prefix + "/diff.patch"
+        blobs[path] = self.read(path, REVIEW)
+        require(blobs[path] == helper["review_diff"](db.root, base, reviewed),
+                REVIEW, "the reviewed patch differs from the tested diff")
+        return blobs, links, deleted
+
+    def status(self, script, prefix, superseded):
+        """Only the old unit verification may have been replaced after its full diff was reviewed."""
+        status = subprocess.run([sys.executable, "-I", "-B", script, "status", prefix, "--format", "json"],
+                                cwd=self.db.root, stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+        report = json.loads(status.stdout)
+        pending = [(row["path"], row["state"]) for row in report["coverage"] if row["state"] != "reviewed"]
+        require(status.returncode == 0 and report["ok"] is True or
+                status.returncode == 1 and superseded and pending == [(self.path, "unreviewed")]
+                and len(report["rounds"]) == 1 and not report["rounds"][0]["problems"],
+                REVIEW, "review_tool.py status must confirm the ledger, answer and coverage")
+
+    def policy_checks(self, policy_base, target):
+        """Check committed gate selection and start bindings without executing a historical runner."""
+        db, gates = self.db, {}
+        for key, path in POLICIES.items():
+            code = "PYTHON_SAFETY" if key == "python_safety" else "REACH_EVIDENCE"
+            protected, current = db.tree(policy_base, path), db.tree(self.rev, path)
+            require(not db.tree(self.base, path) or protected or current,
+                    code, "restore the policy enabled at unit entry")
+            if not (protected or current):
+                continue
+            gates[key] = 0
+            suffix = "SAFETY" if key == "python_safety" else "REACH"
+            anchor = f"{self.anchor_prefix}-{suffix}-START.json"
+            if not protected and not db.tree(self.rev, anchor):
+                continue  # Policy adoption during this unit has no entry baseline.
+            raw = db.read(anchor, code) if target else db.historical(self.rev, anchor, code)
+            entry = document(raw, code)
+            start, upstream = entry.get("start"), entry.get("target_sha")
+            targets = (target,) if target else (self.branch, "origin/" + self.branch)
+            require(type(entry.get("version")) is int and entry["version"] == 1 and entry.get("target") in targets
+                    and ("milestone" not in self.unit or start == self.base) and ancestor(db, start, self.head)
+                    and isinstance(upstream, str) and re.fullmatch(r"[0-9a-f]{%d}" % len(db.head), upstream)
+                    and git(db.root, "merge-base", "--all", start, upstream).decode().split() == [entry.get("base")],
+                    code, "restore the original phase anchor and target")
+        return gates
+
+    def inspect(self, rev, policy_base, target=None):
+        db = self.db
+        live = target is not None
         if getattr(self, "rev", None) != rev:
             self.results(rev)
-        require(ancestor(db, policy_base, rev), BAD, "verify the recorded policy base")
+        require(ancestor(db, policy_base, self.head), BAD, "verify the recorded policy base")
         protected = {}
         for path in PROTECTED_SETTINGS:
             if live:
@@ -320,7 +406,7 @@ class Verification:
             current = db.tree(rev, path)
             for source in (policy_base, self.base):
                 original = db.tree(source, path)
-                require(not original or original == current, BAD,
+                require(original == current, BAD,
                         "reconcile changed protected settings with the approved base: " + path)
             if current:
                 protected[path] = document(db.historical(rev, path, BAD), BAD)
@@ -339,9 +425,10 @@ class Verification:
         else:
             require(self.row["round"] is None, REVIEW, "use null for an unselected round")
         delta = changes(db, self.head, rev, history=True)
-        require(delta <= self.proof.keys() and db.tree(self.head, self.path) != db.tree(rev, self.path),
+        require(delta <= self.proof.keys() and not any(p.rpartition("/")[0] in self.prior_rounds for p in delta)
+                and db.tree(self.head, self.path) != db.tree(rev, self.path),
                 STALE, "only the selected verification and review may follow the tested revision")
-        gates = {key: 0 for key, path in POLICIES.items() if db.tree(policy_base, path) or db.tree(rev, path)}
+        gates = self.policy_checks(policy_base, target)
         receipt = dict(format="phase-verification/1", **self.unit, scope=self.scope, approval_sha256=self.approval,
                        revision=rev, tested=self.head, base=self.base, policy_base=policy_base, evidence=self.proof,
                        driver=self.selection["driver"], reviewer=reviewer, panel=panel, checks=gates)
@@ -364,15 +451,7 @@ class Verification:
             code = "PYTHON_SAFETY" if key == "python_safety" else "REACH_EVIDENCE"
             db.read(path, code, optional=True)
             require(db.tree(tip, path) == db.tree(policy_base, path), code, "reconcile changed target policy")
-            require(not db.tree(self.base, path) or db.tree(policy_base, path) or db.tree(db.head, path),
-                    code, "restore the policy enabled at unit entry")
-            if db.tree(policy_base, path):
-                suffix = "SAFETY" if key == "python_safety" else "REACH"
-                anchor = (folder / f"{nn}-{suffix}-START.json").relative_to(db.root).as_posix()
-                entry = document(db.read(anchor, code), code)
-                require(entry.get("target") == target and (not binding or entry.get("start") == self.base),
-                        code, "restore the original phase anchor and target")
-        receipt = self.inspect(db.head, policy_base, True)
+        receipt = self.inspect(db.head, policy_base, target)
         if self.selection["capture"]:
             driver_check(db, args, *(binding or ("roadmap." + nn, "phase-" + nn.split(".")[0])))
         else:
@@ -394,7 +473,7 @@ class Verification:
         require(saved.get("revision") == parent and not db.tree(parent, self.receipt)
                 and changes(db, parent, rev) <= {path, self.receipt, *extra},
                 STALE, "commit only the attestation, ruling if applicable, and numbered record on the verified revision")
-        expected = self.inspect(parent, saved.get("policy_base"), False)
+        expected = self.inspect(parent, saved.get("policy_base"))
         require(raw == encode(expected) and self.proof.keys() <= citations.keys(), BAD,
                 "restore the exact public attestation and cite every retained review artifact")
         header, _, body = db.historical(rev, path, BAD).decode().replace("\r\n", "\n").partition("\n---\n")
@@ -412,7 +491,9 @@ class Verification:
         if "trigger" in slow:
             require(fields.get("slow_cadence") == [slow], BAD, "restore the selected slow cadence")
         else:
-            require(fields.get("slow_gate") == [dict(slow, exit="0")], BAD, "restore the selected slow gate")
+            observed = fields.get("slow_gate", [{}])[0]
+            require({k: v for k, v in observed.items() if k != "note"} == dict(slow, exit="0"),
+                    BAD, "restore the selected slow gate")
         require(self.row["refactoring"]["reason"] in sections["## Refactoring review"],
                 BAD, "retain the separate refactoring rationale in the numbered record")
         return expected
@@ -421,7 +502,8 @@ class Verification:
 def phase_check(m, state):
     selection = dict(state.receipt["verification"], review=True, capture=True, refactoring=True)
     return Verification(m.git, m.unit, state.approval, m.phase, state.activation, f"{m.home}/evidence/{m.phase}",
-                        m.notes + "/reviews", selection, state.receipt["requirements"], [m.spec])
+                        m.notes + "/reviews", selection, state.receipt["requirements"], [m.spec],
+                        state.receipt["base_branch"], f"{m.notes}/{m.phase}")
 
 
 def replay(m, state, rev, path, citations):
@@ -480,7 +562,8 @@ def close_check(m, state, rev):
                      review=True, refactoring=True, capture=False)
     unit = {k: v for k, v in m.unit.items() if k != "phase"}
     check = Verification(db, unit, digest(plan), "close", state.activation, m.home + "/evidence/close",
-                         m.notes + "/reviews", selection, contract["requirements"], files)
+                         m.notes + "/reviews", selection, contract["requirements"], files,
+                         state.receipt["base_branch"], f"{m.notes}/{m.phase}")
     check.results(rev)
     terminal = m.introduction(rev, f"{m.home}/{m.latest(rev, m.phase, 'MISSING_RECORD')}")
     require(ancestor(db, terminal, check.head) and all(p.startswith(m.home + "/") for p in
@@ -567,7 +650,8 @@ def roadmap_selection(db, pl, nn, path, rev):
     evidence = folder.relative_to(db.root).as_posix() + f"/{nn}-EVIDENCE"
     return Verification(db, unit, digest(raw), "phase-" + nn, selection["base"], evidence,
                         evidence + "/reviews", dict(selection, slow=None),
-                        dict(selection["requirements"], regression=selection["regression"]), [])
+                        dict(selection["requirements"], regression=selection["regression"]), [],
+                        state["base_branch"], folder.relative_to(db.root).as_posix() + "/" + nn)
 
 
 def roadmap(db, pl, args, nn, state, path):
@@ -591,7 +675,7 @@ def roadmap_replay(db, pl, nn, path):
     landing = history[0]
     parent = db.parent(landing, BAD)
     check = roadmap_selection(db, pl, nn, path, parent)
-    result = check.inspect(parent, check.base, False)
+    result = check.inspect(parent, check.base)
     state = db.tool.PLANNING + "/STATE.md"
     metadata = db.tool.parse_frontmatter(db.historical(landing, state, BAD).decode())
     require(nn in db.tool.phase_list(metadata.get("completed_phases", "")) and db.read(receipt, BAD) == encode(result)
