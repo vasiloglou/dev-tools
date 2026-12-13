@@ -1049,7 +1049,7 @@ ORIGINAL_ROUTING = "34a215028cf9b008d1c143000f123f1d19031f8d"
 COMPANION = ".devtools/workflow-routing/prompt.py"
 
 
-def prior_plugin(tmp_path, revision, provider):
+def extract_plugin(tmp_path, revision, provider):
     """Extract only the original installation, with its real modes and manifest."""
     folder = tmp_path / "previous release"
     folder.mkdir()
@@ -1061,7 +1061,12 @@ def prior_plugin(tmp_path, revision, provider):
     plugin = folder / "plugins" / provider
     manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_bytes())
     assert manifest["name"] == provider
-    assert manifest["version"] == {BEFORE_ROUTING: "0.1.96", ORIGINAL_ROUTING: "0.1.111"}[revision]
+    return plugin, manifest["version"]
+
+
+def prior_plugin(tmp_path, revision, provider):
+    plugin, version = extract_plugin(tmp_path, revision, provider)
+    assert version == {BEFORE_ROUTING: "0.1.96", ORIGINAL_ROUTING: "0.1.111"}[revision]
     assert (plugin / PLUGIN_ENTRY).exists() == (revision == ORIGINAL_ROUTING)
     return plugin
 
@@ -1252,13 +1257,18 @@ def test_parity_upgrade_mixed(project, tmp_path, workflow, synced, client):
     assert snapshot(project) == after
 
 
-def replacement(project, tmp_path, client="codex"):
-    old, new = (paired_plugin(tmp_path, p) for p in ("dvtp", "dvtm"))
+def replacement(project, tmp_path, client="codex", *, workflow="phase", peer=None):
+    source = PLUGINS[workflow]
+    target = "dvtm" if source == "dvtp" else "dvtp"
+    old, new = (paired_plugin(tmp_path, p) for p in (source, target))
     client_settings(project, client, dvtp=True, dvtm=True)
-    options = ("--workflow", "phase", f"--{client}", "plugin", f"--{client}-plugin-root")
+    options = ("--workflow", workflow)
+    if peer:
+        options += (f"--{peer}", "plugin", f"--{peer}-plugin-root", old)
+    options += (f"--{client}", "plugin", f"--{client}-plugin-root")
     check_exit(installed_setup(project, old, "apply", *options, old, f"--{client}-provider",
-                               "dvtp", "--write-guard"), 0)
-    return old, new, (*options, new, "--replace-provider", client, "dvtp", "dvtm")
+                               source, "--write-guard"), 0)
+    return old, new, (*options, new, "--replace-provider", client, source, target)
 
 
 @pytest.mark.parametrize("problem,reason", [
@@ -1379,6 +1389,78 @@ def test_parity_upgrade_recovery(project, tmp_path, monkeypatch, interrupt):
     stale = installed_setup(project, new, "apply", *args)
     check_exit(stale, 1)
     assert "expected dvtp" in stale.stderr and snapshot(project) == before
+
+
+@pytest.mark.parametrize("workflow,client,other", [("phase", "codex", "claude"), ("milestone", "claude", "codex")])
+@pytest.mark.parametrize("changed", ["target", "peer"])
+def test_parity_upgrade_restore_interrupted_delivery(project, tmp_path, monkeypatch, workflow, client, other, changed):
+    peer = other if changed == "peer" else None
+    old, new, request = replacement(project, tmp_path, client, workflow=workflow, peer=peer)
+    source, target = request[-2:]
+    ordinary = request[:-4]
+    roots = (f"--{client}-plugin-root", new)
+    if peer:
+        roots += (f"--{peer}-plugin-root", old)
+    before = snapshot(project)
+    check_exit(installed_setup(project, new, "preview", *request), 0)
+    assert snapshot(project) == before
+    approved = tmp_path / "approved"
+    shutil.copytree(new, approved / target)
+    if peer:
+        shutil.copytree(old, approved / source)
+
+    monkeypatch.chdir(project)
+    main = runpy.run_path(str(new / PLUGIN_ENTRY))["main"]
+    atomic = main.__globals__["atomic_write"]
+
+    def interrupt_write(path, content, mode):
+        if path == project / SETTINGS:
+            raise OSError("interrupted replacement")
+        atomic(path, content, mode)
+
+    monkeypatch.setitem(main.__globals__, "atomic_write", interrupt_write)
+    assert main(["apply", "--project", ".", *map(str, request)]) == 2
+    pending = snapshot(project)
+    receipt = json.loads((project / HOOK_RECEIPT).read_bytes())
+    assert receipt["previous"]["config"]["providers"][client] == source
+    assert receipt["current"]["config"]["providers"][client] == target
+
+    delivery, backup = (old, approved / source) if peer else (new, approved / target)
+    companion = Path(PLUGIN_ENTRY).with_name("prompt.py")
+    with (delivery / companion).open("ab") as stream:
+        stream.write(b"# updated release\n")
+    reason = "selected deliveries disagree" if peer else "original delivery options and bytes"
+    original = (*ordinary[:-1], old)
+    reverse = (*original, "--replace-provider", client, target, source)
+    for caller, action, args, diagnostic in (
+        (new, "apply", request, reason),
+        (old, "apply", original, "original --replace-provider request"),
+        (old, "apply", reverse, f"expected {target}, but the saved provider is {source}"),
+        (new, "doctor", roots, "retry apply"),
+        (new, "resolve", ("--harness", client), "retry apply"),
+    ):
+        refusal = installed_setup(project, caller, action, *args)
+        check_exit(refusal, 1)
+        assert diagnostic in refusal.stderr and snapshot(project) == pending
+
+    shutil.copy2(backup / companion, delivery / companion)
+    assert snapshot(delivery) == snapshot(backup)
+    assert snapshot(project) == pending
+    check_exit(installed_setup(project, new, "apply", *request), 0)
+    final = json.loads((project / HOOK_RECEIPT).read_bytes())
+    assert final == {"version": 1, "current": receipt["current"]}
+    config = json.loads((project / SETTINGS).read_bytes())
+    assert config == final["current"]["config"] and config["workflow"] == workflow and config["write_guard"]
+    if peer:
+        assert config["providers"][peer] == source
+    finished = snapshot(project)
+    check_exit(installed_setup(project, new, "doctor", *roots), 0)
+    resolved = installed_setup(project, new, "resolve", "--harness", client)
+    check_exit(resolved, 0)
+    assert resolved.stdout.strip() == workflow
+    preview = installed_setup(project, new, "preview", *ordinary)
+    check_exit(preview, 0)
+    assert "--- a/" not in preview.stdout and snapshot(project) == finished
 
 
 @pytest.mark.parametrize("changed", [".claude-plugin/plugin.json", "skills/process-roadmap-phase/agents/openai.yaml"])

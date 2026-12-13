@@ -588,13 +588,20 @@ next_step: discuss</pre></div>
     <p>Choose a reported entry point. Use the Python interpreter from the project’s test environment to run the trial with the same target. A missing first-time selection exits 3 and returns the available choices as JSON.</p>
     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND</pre>
     <p>Inspect the existing installation before a <a href="#provider-upgrade">provider change</a>.
-      Keep a trusted copy of the original plugin outside the project. After the change,
-      inspection can report the old bundled checker as the wrong provider. With approval
-      to run the adoption trial, run <code>enable</code> from the selected installation
-      with <code>--previous-release "$OLD"</code> pointing to that original plugin root.
-      Omit <code>--root</code> for a policy with saved roots. Reconcile edited files
-      separately. Review the proposed files and rerun inspection on the committed result.
-      Milestone begin and completion checks remain procedural.</p>
+      Keep a trusted copy of the original plugin outside the project. After a switch,
+      inspection can report the old bundled checker as the wrong provider. Run the
+      approved <code>enable</code> from the selected installation. A change of
+      checker provider requires <code>--previous-release "$OLD"</code> pointing
+      to the exact original plugin root, including its manifest. The old names
+      <code>dvt-phase</code> and <code>dvt-milestone</code> identify <code>dvtp</code>
+      and <code>dvtm</code> respectively. Omit <code>--root</code> for saved roots.</p>
+    <p>With the same provider, unmodified 0.1.96 and 0.2.0 bundles can upgrade
+      without the previous directory. If a file differs, compare it with the
+      trusted original. For an unrecognized release, retry with
+      <code>--previous-release "$OLD"</code>. Never point it at the project's
+      own bundle. Preserve and reconcile local edits separately. Review the
+      proposed files and rerun inspection on the committed result. Milestone
+      begin and completion checks remain procedural.</p>
     <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p>
     <p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
     <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
@@ -729,18 +736,28 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
 <pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" preview --project . \
   --workflow milestone --codex sync --claude plugin --claude-plugin-root "$P" \
   --replace-provider claude dvtm dvtp</pre>
-  <p>Check the client, namespace and hook changes. With the owner's approval
-    repeat the command with <code>apply</code>. Leave the peer and guard unchanged.
+  <p>Check the client, namespace and hook changes. Before applying, save a
+    complete copy of the approved target and each active peer delivery outside
+    the project. Include hidden files and executable modes. Keep the exact
+    command and installation roots. With the owner's approval repeat the
+    command with <code>apply</code>. Leave the peer and guard unchanged.
     After success, run the commands below and repeat the preview without
     <code>--replace-provider</code>. Expect the saved workflow and no diff.</p>
 <pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" doctor --project . --claude-plugin-root "$P"
 "$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" resolve --project . --harness claude</pre>
-  <p>After an interruption retry the original apply with identical arguments
-    and installation bytes. For a stale name or wrong root, check the worktree,
-    binding and enabled providers. For drift, save local edits separately and
-    restore the matching instructions, settings, companion and receipt from
-    one trusted revision. Reconcile differences with the owner and preview
-    again. Keep <a href="handoff.html#provider-change">unfinished work</a>
+  <p>An interrupted transfer can only finish forward. Leave the pending
+    <code>.devtools/workflow-routing/hooks.json</code> intact. An ordinary
+    apply or a reverse request cannot cancel the transfer. If either delivery
+    changed, save the newer files separately and restore the approved copies
+    at the original roots, including <code>skills/workflow-routing/scripts/prompt.py</code>.
+    If the exact bytes are unavailable, keep the transfer paused. Retry the
+    original <code>apply</code> with the same <code>--replace-provider</code>
+    arguments and all original options. Then run the checks above.</p>
+  <p>Outside an interrupted transfer, check the worktree, binding and enabled
+    providers for a stale name or wrong root. For drift, save local edits
+    separately and restore the matching instructions, settings, companion and
+    receipt from one trusted revision. Reconcile differences with the owner
+    and preview again. Keep <a href="handoff.html#provider-change">unfinished work</a>
     paused until its own gates allow continuation.</p>
   <p>Setup registers one <code>UserPromptSubmit</code> handler per enabled
     harness in <code>.codex/hooks.json</code> or <code>.claude/settings.json</code>.

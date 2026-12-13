@@ -335,8 +335,11 @@ root. For example, keep a Codex roadmap and move from dvtp to dvtm.
   --workflow phase --codex plugin --codex-plugin-root "$P" --replace-provider codex dvtp dvtm
 ```
 
-Include the peer's active delivery and root when applicable. Repeat with
-`apply` after approval. Retry an interruption with the identical request.
+Include the peer's active delivery and root when applicable. Save the
+approved target and active peer delivery outside the project before
+repeating with `apply`. An interrupted transfer can only finish forward.
+Keep the pending receipt intact, restore the exact approved bytes at the
+original roots if needed and retry the identical request.
 After success omit the replacement option and check for an empty preview.
 For 0.1.96, use first setup with the existing workflow. That release had no
 routing receipt. See [upgrade and recovery](docs/adopt.html#provider-upgrade)

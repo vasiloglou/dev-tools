@@ -160,7 +160,9 @@ def prepare(project, shadow, base, head, choices, previous=None):
         current = local(project, dest)
         key = str(src.relative_to(plugin))
         if current.exists() and not matches_release(current.read_bytes(), src, old, historic.get(key, ())):
-            raise ValueError(f"{dest} differs from release; preserve and reconcile the local file")
+            hint = (". For an unrecognized release, retry with --previous-release PATH pointing to "
+                    "the exact trusted plugin outside the project" if previous is None else "")
+            raise ValueError(f"{dest} differs from release; preserve and reconcile the local file{hint}")
         if current.exists() and current.stat().st_mode & 0o100 != src.stat().st_mode & 0o100:
             raise ValueError(f"{dest}: reconcile local executable mode")
         atomic(path, src.read_bytes(), src.stat().st_mode & 0o777)
@@ -292,9 +294,14 @@ def previous_bundle(project, mapped, previous):
     name = f"{unit}/plugin/{manifest}"
     source = previous / manifest
     installed = local(project, name)
-    if not installed.is_file() or not source.is_file() or installed.read_bytes() != source.read_bytes():
+    if not installed.is_file() or not source.is_file():
         return None
-    owner = json.loads(source.read_bytes()).get("name")
+    prior = source.read_bytes()
+    if installed.read_bytes() != prior:
+        return None
+    # Resolve historical bundle ownership as check.locations does, only after an exact match.
+    owner = json.loads(prior).get("name")
+    owner = {"dvt-phase": "dvtp", "dvt-milestone": "dvtm"}.get(owner, owner)
     _, providers = project_route(project)
     return name if owner in ("dvtp", "dvtm") and providers and owner not in providers else None
 

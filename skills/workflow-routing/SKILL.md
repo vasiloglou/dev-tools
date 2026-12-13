@@ -64,11 +64,18 @@ and Claude Code sync, set P to the enabled dvtm root and preview the change.
 ```
 
 Change one binding at a time. Keep the guard and peer delivery unchanged.
-If interrupted, retry from the same installation with the same arguments
-and bytes. For drift, preserve local edits and restore the recorded assets
-from a trusted revision before previewing again. After success omit
-`--replace-provider`. Run doctor with the current roots and confirm an
-ordinary preview shows no diff. Keep pending decisions and locks in force.
+Before apply, save the approved target and any active peer delivery outside
+the project, including hidden files and executable modes. Keep the exact
+apply command and roots.
+
+An interrupted transfer can only finish forward. Leave the pending receipt
+intact. Never edit or delete it or reverse the request. If either delivery
+changed, preserve the newer files separately and restore the approved bytes
+at the original roots from the saved copies. If the copies are unavailable,
+stop until the exact releases can be restored. Rerun the original apply
+including `--replace-provider`. After success omit that option, run doctor
+with the current roots and confirm an ordinary preview shows no diff.
+Keep pending decisions and locks in force.
 
 The managed instructions tell both harnesses to read the installed owning
 skill first, then read each authoritative file in its own tool call. A direct
