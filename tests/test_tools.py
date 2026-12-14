@@ -9113,6 +9113,306 @@ def test_mvp_first_compatibility_refusal(mvp, defect):
     p.refuse("setup", "legacy|dvt-mvp|pin|ancestor")
 
 
+ROADMAP_NODE = "tests/acceptance/p01_scan/test_scan.py::test_lists_files"
+ROADMAP_SCAN = SCAN.replace("if p.is_file()", "if p.is_file() and not p.name.startswith('.')")
+ROADMAP_TESTS = r"""
+def test_skips_hidden(tmp_path):
+    (tmp_path / ".hidden").touch()
+    (tmp_path / "visible").touch()
+    assert subprocess.check_output([sys.executable, 'scan.py', tmp_path]) == b'visible\n'
+
+def test_sample():
+    from pathlib import Path
+    assert sorted(p.name for p in Path('sample').iterdir()) == ['a.txt', 'b.csv']
+"""
+APPROVE_SCAN = ("advance", "--to", "plan_approved")
+START_FILTER = ("wave-start", "01", "2")
+
+
+class RoadmapScan(MvpProject):
+    def prepare_scan(self, *, single=False, mode=None):
+        self.run("setup", "--base-branch", "main")
+        (self.planning / "ROADMAP.md").write_text(ROADMAP)
+        git_in(self.root, "switch", "-qc", "phase/01-scan")
+        self.run("branch", "--set", "phase/01-scan")
+        self.folder = self.root / self.run("init", "--phase", "01")["phase_dir"]
+        self.context = self.folder / "01-CONTEXT.md"
+        self.register = self.planning / "DECISIONS.md"
+        self.register.write_text("| DEC-099 | 2026-01-01 | Fixture (`hook-exception 01`). | Tests | Owner |\n")
+        commit(self.root)
+        self.run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
+        self.tests = self.root / ROADMAP_NODE.split("::")[0]
+        self.tests.parent.parent.mkdir(parents=True)
+        self.sample()
+        self.scanner = self.root / "scan.py"
+        self.scanner.write_text(SCAN + "print('pending')\n")
+        catalog = self.root / "docs/components/COMPONENTS.md"
+        catalog.parent.mkdir(parents=True)
+        catalog.write_text("# Components\n")
+        skill = self.plugin / "skills/process-phase"
+        shutil.copyfile(skill / "pytest/phase_selection.py", self.root / "conftest.py")
+        options = {"collect": "--collect-only", "missing": "-k test_filters_files"}.get(mode, "")
+        (self.root / "pytest.ini").write_text(f"[pytest]\nphase_planning_dir = my plans\naddopts = {options}\n")
+        source = LIST_TEST + ROADMAP_TESTS + ("" if single else FILTER_TEST)
+        body = '    assert request.config.getoption("--phase") in ("1", "01")\n'
+        if mode == "skip":
+            body += '    import pytest\n    pytest.skip("scanner unavailable")\n'
+        source = source.replace("test_lists_files():\n", "test_lists_files(request):\n" + body)
+        self.tests.write_text("import sys\n" + source.replace("'python'", "sys.executable"))
+        self.trace = self.folder / "01-TESTS.md"
+        table = TESTS.replace("Still prints sizes", "Frozen input").replace("test_sizes[kb, mb]", "test_sample")
+        if not single:
+            row = "| 4 | Filter | `test_scan.py::test_filters_files` | AssertionError | contract |\n"
+            table = table.replace("\n## Red run", row + "\n## Red run")
+        self.trace.write_text(table.replace("ImportError", "AssertionError"))
+        self.evidence = self.folder / "01-EVIDENCE"
+        red = self.observe("python -m pytest -q --phase 01 -o addopts=", code=1)
+        (self.evidence / "red.txt").write_text(red + "\n")
+        proof = (skill / "templates/PROVE.md").read_text()
+        (self.evidence / "prove.md").write_text(proof.split("| G1 | | | | | | | | | | | |")[0])
+        lock = self.run("testlock", "--phase", "01", "--write", "--fixture", "sample")
+        self.lock = self.root / lock["lock"]
+        commit(self.root)
+        self.run("advance", "--to", "tests_approved")
+        self.first = self.folder / "01-01-PLAN.md"
+        self.second = self.folder / "01-02-PLAN.md"
+        check = "python -m pytest -q --phase 01"
+        plan = plan_text("01", files="`scan.py`", test="test_lists_files")
+        plan = plan.replace("pytest tests/unit -q", check + " " + ROADMAP_NODE)
+        if not single:
+            hidden = ROADMAP_NODE.replace("lists_files", "skips_hidden")
+            plan = plan.replace(ROADMAP_NODE + "]", f"{ROADMAP_NODE}, {hidden}]")
+            plan = plan.replace(ROADMAP_NODE + "`", f"{ROADMAP_NODE}`, `{hidden}`", 1)
+            second = plan_text("02", 2, "[01-01]", "`scan.py`", "test_filters_files")
+            self.second.write_text(second.replace("pytest tests/unit -q", check))
+        self.first.write_text(plan.replace("wave: 1", f"wave: 1\nmvp_case: {ROADMAP_NODE}"))
+
+    def blocked(self, reason, *args, entry="process-phase"):
+        before = git_in(self.root, "show-ref", "--head", "--heads")
+        if args[0] == "advance":
+            data = self.run(*args, error="GATE_BLOCKED", entry=entry)
+            assert re.search(reason, "\n".join(data["hard"]), re.I), data
+        else:
+            self.run(*args, error=re.compile(reason, re.I), entry=entry)
+        assert git_in(self.root, "show-ref", "--head", "--heads") == before
+
+    def approve_scan(self, entry="process-phase"):
+        self.run(*APPROVE_SCAN, entry=entry)
+        commit(self.root)
+
+    def candidate(self, wave="1", *, broken=False, retry=False):
+        start = self.run("wave-start", "01", wave, *(["--restart"] if retry else []))
+        git_in(self.root, "switch", "-q", start["integration_branch"])
+        suffix = FILTER if wave == "2" else ""
+        self.scanner.write_text(ROADMAP_SCAN + suffix + ("print(names[0])\n" if broken else PRINT_NAMES))
+        git_in(self.root, "commit", "-qm", "Scanner", "--only", "scan.py")
+        tip = git_in(self.root, "rev-parse", "HEAD")
+        self.observe("python scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
+        if broken:
+            assert "b.csv" in self.observe("python -m pytest -q --phase 01 " + ROADMAP_NODE, code=1)
+        git_in(self.root, "switch", "-q", "phase/01-scan")
+        audit = self.run("dedup-audit", "01-0" + wave, "--base", start["base"], "--candidate", tip,
+                         "--driver", "codex", "--round", "2" if retry else "1")
+        assert audit["inventory"] == []
+        return "wave-accept", "01", wave, "--candidate", tip
+
+
+@pytest.fixture(params=["dvtp", "dvtm"])
+def roadmap_scan(tmp_path, request):
+    p = RoadmapScan(tmp_path, request.param, "phase")
+    p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
+    return p
+
+
+def test_mvp_roadmap_coverage_unclaimed(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan(single=True)
+    p.run("check", "--plan", p.first)
+    issues = p.run("check", "--plans", "01", error="CHECK_FAILED")["issues"]
+    assert [row["message"] for row in issues] == ["no plan task turns this test green: test_scan.py::test_skips_hidden"]
+    p.blocked("test_skips_hidden", *APPROVE_SCAN)
+    p.blocked("test_skips_hidden", *APPROVE_SCAN, "--override", "DEC-099", entry="process-roadmap-phase")
+
+
+def test_mvp_roadmap_coverage(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.run("check", "--plans", "01")
+    first, trace = p.first.read_text(), p.trace.read_text()
+    case = "mvp_case: " + ROADMAP_NODE
+    # The plan and table agree, but this path is outside the locked phase.
+    foreign = ROADMAP_NODE.replace("p01_scan", "p02_dupes")
+    p.first.write_text(first.replace(ROADMAP_NODE, foreign))
+    p.trace.write_text(trace.replace("test_scan.py::test_lists_files", foreign))
+    p.blocked("lock|mvp_case|prototype", *APPROVE_SCAN)
+    p.first.write_text(first)
+    p.trace.write_text(trace)
+    for path, change, reason in [
+        (p.trace, trace.split("## Traceability")[0], "Traceability"),
+        (p.trace, trace.split("| 1 |")[0], "Traceability|contract"),
+        (p.first, first.replace(case, ""), "mvp_case|prototype"),
+        (p.first, first.replace(case, case.replace("lists_files", "sample")), "guard|contract|mvp_case"),
+        (p.first, first.replace(case, case.replace("lists_files", "filters_files")), "claim|01-01|mvp_case"),
+        (p.first, first.replace("wave: 1", "wave: 2"), "first wave|wave 1|prototype"),
+        (p.second, plan_text("02", files="`filter.py`", test="test_filters_files"), "wave|leaf|prototype"),
+        (p.lock, json.dumps(dict(json.loads(p.lock.read_bytes()), files={})), "lock"),
+    ]:
+        original = path.read_bytes()
+        path.write_text(change)
+        p.blocked(reason, *APPROVE_SCAN, "--override", "DEC-099")
+        path.write_bytes(original)
+    # The filter waits. An independent documentation plan with no contract claim can start now.
+    leaf = plan_text("03", files="`docs/usage.md`", test="test_lists_files")
+    (p.folder / "01-03-PLAN.md").write_text(leaf.replace(f"`{ROADMAP_NODE}`", "none").replace(ROADMAP_NODE, ""))
+    p.run("check", "--plans", "01")
+    p.approve_scan(entry="process-roadmap-phase")
+    assert set(p.run("wave-start", "01", "1")["plans"]) == {"01-01", "01-03"}
+
+
+def test_mvp_roadmap_listing(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    partial = p.candidate(broken=True)
+    p.blocked("--run-pytest", *partial)
+    p.blocked("pytest exited 1|test_lists_files|failed", *partial, "--run-pytest")
+    p.blocked("missing wave accepted|prototype", *START_FILTER)
+    assert not list(p.evidence.rglob("accepted.json"))
+    complete = p.candidate(retry=True)
+    p.blocked("--run-pytest", *complete)
+    result = p.run(*complete, "--run-pytest")
+    assert result["candidate"] == git_in(p.root, "rev-parse", "HEAD") == complete[-1]
+    assert p.run(*complete) == result
+    p.run(*p.candidate("2"))
+    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
+    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    assert "4 passed" in p.observe("python -m pytest -q --phase 01")
+    p.run("check", "--testlock", "01")
+    for plan in ("01-01", "01-02"):
+        (p.folder / f"{plan}-SUMMARY.md").write_text("Scanner checks exited 0.\n")
+    p.run("advance", "--to", "implemented")
+
+
+@pytest.mark.parametrize("mode,exit_code,signal", [
+    ("skip", 0, "1 skipped"), ("collect", 0, "1 test collected"), ("missing", 5, "1 deselected"),
+])
+def test_mvp_roadmap_replay_no_call(roadmap_scan, mode, exit_code, signal):
+    p = roadmap_scan
+    p.prepare_scan(mode=mode)
+    p.approve_scan()
+    attempt = p.candidate()
+    assert signal in p.observe("python -m pytest -q --phase 01 " + ROADMAP_NODE, code=exit_code)
+    p.blocked("pytest exited|call|skipped|test_lists_files", *attempt, "--run-pytest")
+    p.blocked("missing wave accepted|prototype", *START_FILTER)
+
+
+def test_mvp_roadmap_replay_gap(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    attempt = p.candidate()
+    result = p.run(*attempt, "--run-pytest")
+    accepted, = p.evidence.glob("dedup/waves/1/*/accepted.json")
+    pending = accepted.parent / "integrations" / (attempt[-1] + ".json")
+    original = accepted.read_bytes()
+    assert json.loads(original) == result == json.loads(pending.read_bytes())
+    # Vary only the observation. Keep the outer wave and both copies consistent.
+    key, = [k for k, value in result.items() if ROADMAP_NODE in json.dumps(value)]
+    proof = json.dumps(result[key])
+    reason = "mvp|prototype|proof|pytest|observation"
+    for old, new in [(attempt[-1], result["base"]), (progress_digest(p.first), progress_digest(p.second)),
+                     (progress_digest(p.lock), progress_digest(p.trace)),
+                     (ROADMAP_NODE, ROADMAP_NODE.replace("lists_files", "skips_hidden")),
+                     ('"passed"', '"skipped"'), (None, None)]:
+        changed = result.copy()
+        if old:
+            assert old in proof
+            changed[key] = json.loads(proof.replace(old, new))
+        else:
+            del changed[key]
+        for path in (accepted, pending):
+            path.write_text(json.dumps(changed, indent=2, sort_keys=True) + "\n")
+        p.blocked(reason, *START_FILTER)
+    p.blocked(reason, *attempt)
+    p.blocked(reason, "advance", "--to", "implemented", "--override", "DEC-099")
+    accepted.unlink()
+    p.blocked(reason, *attempt)
+    pending.write_bytes(original)
+    assert p.run(*attempt) == result and accepted.read_bytes() == original
+    p.run("advance", "--to", "gaps_found")
+    register = ("dedup-init", "01", "--gap-plan", "01-02", "--base", result["base"])
+    plan = p.second.read_text()
+    p.second.write_text(plan.replace("test_filters_files", "test_skips_hidden"))
+    p.run(*register)
+    p.blocked("test_filters_files", *APPROVE_SCAN, "--override", "DEC-099")
+    p.second.write_text(plan + "\nAlso check filtering with an empty suffix.\n")
+    p.run(*register)
+    accepted.write_text(json.dumps({k: v for k, v in result.items() if k != key}))
+    p.blocked(reason, *APPROVE_SCAN)
+    accepted.write_bytes(original)
+    p.approve_scan()
+    p.run(*START_FILTER)
+
+
+def test_mvp_roadmap_replay_adoption(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    p.scanner.write_text(ROADMAP_SCAN + FILTER + PRINT_NAMES)
+    commit(p.root)
+    proposal = p.run("wave-adopt", "01", "--propose")
+    p.register.write_text(p.register.read_text() + f"| DEC-100 | Adopt scan | {proposal['marker']} |\n")
+    commit(p.root)
+    adopt = ("wave-adopt", "01", "--head", proposal["head"], "--dec", "DEC-100")
+    p.blocked("--run-pytest", *adopt)
+    result = p.run(*adopt, "--run-pytest")
+    assert result["head"] == proposal["head"] and p.run(*adopt) == result
+    receipt, = p.evidence.glob("dedup/adoptions/*.json")
+    original = receipt.read_bytes()
+    assert ROADMAP_NODE.encode() in original
+    receipt.write_bytes(original.replace(ROADMAP_NODE.encode(), b"test_scan.py::test_sample"))
+    implement = ("advance", "--to", "implemented", "--override", "DEC-099")
+    p.blocked("mvp|prototype|proof|adoption|pytest", *implement)
+    receipt.write_bytes(original)
+    p.run(*implement)
+
+
+def test_mvp_roadmap_compatibility_downgrade(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    original = p.context.read_text()
+    marker = "mvp_version: 1\n"
+    assert marker in original.split("\n---\n")[0] + "\n"
+    assert not p.run("init", "--phase", "01", entry="process-roadmap-phase")["created"]
+    assert p.context.read_text() == original
+    for replacement in ("", "mvp_version: 0\n"):
+        p.context.write_text(original.replace(marker, replacement))
+        p.blocked("mvp|version|downgrade", "init", "--phase", "01")
+        p.blocked("mvp|version|downgrade", *APPROVE_SCAN)
+    p.context.write_text(original)
+    (p.plugin / "skills/process-phase/templates/CONTEXT.md").unlink()
+    other = p.root / p.run("init", "--phase", "02")["phase_dir"]
+    assert marker in (other / "02-CONTEXT.md").read_text().split("\n---\n")[0] + "\n"
+
+
+def test_mvp_roadmap_compatibility_legacy(roadmap_scan):
+    p = roadmap_scan
+    # Let the pre-upgrade writer initialize and approve the unmarked phase.
+    skill = p.plugin / "skills/process-phase"
+    for name in ("scripts/phase_tool.py", "templates/CONTEXT.md"):
+        path = f"plugins/{p.plugin.name}/skills/process-phase/{name}"
+        (skill / name).write_bytes(subprocess.check_output([GIT, "show", "f1b498de:" + path], cwd=ROOT))
+    p.prepare_scan(single=True)
+    p.first.write_text(p.first.read_text().replace("mvp_case: " + ROADMAP_NODE + "\n", ""))
+    p.run(*APPROVE_SCAN)
+    commit(p.root)
+    shutil.copytree(ROOT / "plugins" / p.plugin.name, p.plugin, dirs_exist_ok=True)
+    before = progress_files(p.root)
+    assert "legacy" in json.dumps(p.run("init", "--phase", "01")).lower()
+    assert progress_files(p.root) == before and "mvp_version" not in p.context.read_text()
+    p.run(*p.candidate())
+
+
 def test_verified_native_floor(native_progress):
     p = native_progress
     p.prepare()

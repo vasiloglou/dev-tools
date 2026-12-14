@@ -255,6 +255,36 @@ def require(condition, code, message):
     assert re.search("DEPENDENCY|core|LIST", json.dumps(expected[1]))
 
 
+def test_parity_mvp_roadmap_unclaimed(repo):
+    gate = runpy.run_path(str(repo / RUNNER))
+    cases, _, _ = gate["catalog"]()
+    requests = {path: probe for path, probe in gate["probe_requests"](cases).items() if probe[0] == "phase_tool"}
+    # Change only the alias in one installation after catalog checks. The CLI exits at main.
+    name = "skills/process-phase/scripts/phase_tool.py"
+    path = repo / "plugins/dvtp" / name
+    original = path.read_text()
+    mutation = '''
+checked_gate = gate_problems
+def gate_problems(pl, nn, target, *args, **kwargs):
+    issues = checked_gate(pl, nn, target, *args, **kwargs)
+    if target == "plan_approved":
+        return [issue for issue in issues if "no plan task turns this test green" not in issue]
+    return issues
+'''
+    point = 'if __name__ == "__main__":'
+    assert original.count(point) == 1 and name in requests
+    try:
+        path.write_text(original.replace(point, mutation + "\n" + point))
+        with pytest.raises(ValueError, match=r"phase_tool\.py:.*(got 0|observed 0|missing refusal)"):
+            gate["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_text(original)
+    expected = cases["observations"]["phase_tool"]
+    for side in SIDES:
+        assert gate["installed_probes"](side, requests) == dict.fromkeys(requests, expected)
+    assert re.search("GATE_BLOCKED|no plan task turns|unclaimed", json.dumps(expected[1]))
+
+
 def test_parity_git_warning(repo):
     # Apple Git can warn on stderr before the snapshot tool reports its own refusal.
     name = "skills/components/scripts/ontology_snapshot.py"
