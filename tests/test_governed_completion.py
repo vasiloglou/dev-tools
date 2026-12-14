@@ -1107,7 +1107,9 @@ def test_r1_roadmap_entry_and_wave(review_project):
     (p.planning / "ROADMAP.md").write_text(native.ROADMAP)
     git(p.root, "switch", "-qc", "phase/01-scan")
     p.run("branch", "--set", "phase/01-scan")
-    folder = p.root / p.run("init", "--phase", "1")["phase_dir"]
+    # This waiver-based plan predates mandatory prototype locks.
+    with native.pre_mvp_writer(p.plugin / "skills/process-phase"):
+        folder = p.root / p.run("init", "--phase", "1")["phase_dir"]
     (folder / "01-TESTS.md").write_text(native.TESTS)
     (folder / "01-01-PLAN.md").write_text(native.PLAN.replace("src/widget/scan.py", "src/reader.py"))
     register = p.planning / "DECISIONS.md"
