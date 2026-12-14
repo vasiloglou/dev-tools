@@ -1,0 +1,649 @@
+diff --git a/docs/dependency-exposure.html b/docs/dependency-exposure.html
+new file mode 100644
+index 00000000..40caf0cb
+--- /dev/null
++++ b/docs/dependency-exposure.html
+@@ -0,0 +1,160 @@
++<!doctype html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Who needs to talk before work starts? · dev-tools</title>
++<meta name="description" content="Follow three bookshop plans through a spending limit, then try the saved job that stops the next import. Run the example offline with Python.">
++<link rel="stylesheet" href="assets/style.css">
++<style>
++  main { overflow-wrap: anywhere; }
++  .plans { padding-top: 12px; }
++  figure { margin: 0; }
++  .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0 0; padding: 0; list-style: none; }
++  .lanes li { margin: 0; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
++  .lanes b { font: 600 1.4rem var(--serif); }
++  .lanes span { margin-right: 10px; }
++  .lanes code { display: table; margin: 8px 0; }
++  .limit { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px; color: var(--gate); background: var(--gate-bg); border-top: 2px solid; border-radius: 0 0 var(--radius) var(--radius); }
++  .limit svg { flex: none; }
++  details { margin-top: 20px; }
++  summary { padding: 12px 16px; cursor: pointer; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 96px; }
++  summary::marker { color: var(--accent); }
++  summary:hover { border-color: var(--accent); }
++  summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
++  details[open] summary { margin-bottom: 20px; }
++  .route { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 20px 0 16px; }
++  .route span { position: relative; margin-bottom: 12px; padding-bottom: 4px; text-align: center; color: var(--accent); font: 600 .85rem var(--mono); border-bottom: 2px solid; }
++  .route span::after { content: ""; position: absolute; width: 7px; height: 7px; bottom: -5px; right: 1px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
++  .route code { padding: 6px 8px; }
++  .evidence { margin: 16px 0 22px; align-items: stretch; }
++  .term .bar b { color: var(--term-ink); }
++  @media (max-width: 900px) {
++    .nav { position: static; }
++    .lanes { grid-template-columns: 1fr; gap: 0; }
++    .lanes li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; padding: 12px; border-radius: 0; }
++    .lanes li:first-child { border-radius: var(--radius) var(--radius) 0 0; }
++    .lanes b { font-size: 1.12rem; }
++    .lanes p { grid-column: 1 / -1; }
++    .lanes code { margin: 0; }
++    .limit { font-size: .9rem; }
++  }
++  @media (max-width: 480px) {
++    .evidence .card { padding: 12px; }
++    .route code, .route span, .lanes code { font-size: .75rem; }
++    .route code { padding: 5px 3px; }
++  }
++</style>
++</head>
++<body>
++<header class="nav"><div class="wrap">
++  <a class="brand" href="index.html">dev<span>-</span>tools</a>
++  <nav>
++    <a href="why.html">Why</a>
++    <a href="phase.html">Phase workflow</a>
++    <a href="milestone.html">Milestone workflow</a>
++    <a href="components.html">Component index</a>
++    <a href="handoff.html">Hand-offs</a>
++    <a href="cleanup.html">Disk cleanup</a>
++    <a href="adopt.html">Add it to your project</a>
++    <a href="contribute.html">Contribute</a>
++  </nav>
++</div></header>
++
++<main>
++<div class="page-head"><div class="wrap">
++  <p class="eyebrow">The bookshop · A parallel planning exercise</p>
++  <h1>Who needs to talk before work starts?</h1>
++  <p class="lede">Halfway through a catalog import, the bookshop spends its last credit. The next description needs a translation. How can the import pause for permission and keep the work already paid for?</p>
++</div></div>
++
++<section class="plans"><div class="wrap">
++  <figure>
++    <figcaption><strong>Before work</strong> · Three plans can start together. No two write the same file under <code>src/books/</code>.</figcaption>
++    <ol class="lanes" role="list">
++      <li class="card"><div><span class="eyebrow">01-01</span><b>Catalog</b></div><code>stops/</code><p>Keep completed titles when the import pauses.</p></li>
++      <li class="card"><div><span class="eyebrow">01-02</span><b>Translation</b></div><code>translate.py</code><p>Ask before buying another translation.</p></li>
++      <li class="card"><div><span class="eyebrow">01-03</span><b>Covers</b></div><code>covers.py</code><p>Give missing images a placeholder.</p></li>
++    </ol>
++    <div class="limit">
++      <svg aria-hidden="true" width="96" height="18" viewBox="0 0 96 18" fill="currentColor">
++        <circle cx="8" cy="9" r="8"/><circle cx="28" cy="9" r="8"/><circle cx="48" cy="9" r="8"/><circle cx="68" cy="9" r="8"/><circle cx="88" cy="9" r="8"/>
++        <path d="M8 5v8 M28 5v8 M48 5v8 M68 5v8 M88 5v8" stroke="var(--gate-bg)" stroke-width="2"/>
++      </svg>
++      <strong>Daily limit reached · 5 of 5 credits spent</strong>
++    </div>
++  </figure>
++
++  <details>
++    <summary>Pick two plans, then reveal what connects them</summary>
++    <h2>Catalog and Translation share the decision</h2>
++    <p>Plan 01-01 owns the entire <code>stops/</code> directory. Comparing file names alone misses the connection to a file inside it.</p>
++    <figure>
++      <figcaption>Follow what the catalog supplies to the translator. The arrow points to the file that uses it.</figcaption>
++      <div class="two evidence">
++        <div class="card">
++          <h3>Before work · The limit</h3>
++          <div class="route" aria-hidden="true"><code>policy.py</code><span>DAILY_LIMIT</span><code>translate.py</code></div>
++          <p>Plan 01-02 lists <code>src/books/stops/policy.py</code> under <code>read_first</code>. Line 1 of <code>translate.py</code> already imports <code>DAILY_LIMIT</code> from that file.</p>
++        </div>
++        <div class="card">
++          <h3>After repair · The question</h3>
++          <div class="route" aria-hidden="true"><code>offers.py</code><span>ask_limit</span><code>translate.py</code></div>
++          <p>At first integration, the translator checks the limit itself. The repair adds <code>ask_limit</code> in <code>stops/offers.py</code> and imports it on line 2 of <code>translate.py</code>.</p>
++        </div>
++      </div>
++    </figure>
++    <p><strong>Ask before starting</strong> · Who checks the limit, and what should the translator receive when it’s time to pause? The two plans can work in parallel once they agree.</p>
++    <p><strong>Covers can proceed independently.</strong> The placeholder in <code>covers.py</code> uses neither the limit nor the question.</p>
++  </details>
++</div></section>
++
++<section class="band"><div class="wrap">
++  <p class="eyebrow">The next import</p>
++  <div class="section-head">
++    <h2>Can a single plan miss a dependency?</h2>
++    <p>Only plan 01-04 starts the second wave. It writes a notice to <code>run.json</code> even when the bookseller has set no standing policy. The original reader knows just one field, <code>limit</code>.</p>
++    <pre class="code">{"limit": 5, <span class="k">"stop_notice": "Ask before spending"</span>}</pre>
++  </div>
++  <details>
++    <summary>Will the original reader accept this job? Reveal both runs</summary>
++    <p><strong>The import stops before the first title.</strong> The reader rejects <code>stop_notice</code>. Only after this failure does plan 01-05 take responsibility for reading the new fields.</p>
++    <p>Try it offline with Python 3.11 or newer. From the repository root, run <code>cd examples/dependency-exposure</code>, then run each command separately.</p>
++    <div class="two">
++      <div class="term"><div class="bar"><i></i><i></i><i></i><b>Original · Refused</b><em class="bad">exit 1</em></div>
++<pre data-capture="original"><span class="p">$</span> <span class="cmd">python3 round_trip.py notice original</span>
++{
++  "scenario": "notice",
++  "reader": "original",
++  "accepted": <span class="bad">false</span>,
++  "unexpected": [
++    <span class="bad">"stop_notice"</span>
++  ]
++}
++</pre></div>
++      <div class="term"><div class="bar"><i></i><i></i><i></i><b>Repaired · Accepted</b><em class="ok">exit 0</em></div>
++<pre data-capture="repaired"><span class="p">$</span> <span class="cmd">python3 round_trip.py notice repaired</span>
++{
++  "scenario": "notice",
++  "reader": "repaired",
++  "accepted": <span class="ok">true</span>,
++  "unexpected": <span class="ok">[]</span>
++}
++</pre></div>
++    </div>
++    <p class="caption">Each command writes the same job in a fresh temporary directory. The repaired reader accepts <code>stop_policy</code> and <code>stop_notice</code> as optional nonempty strings. Both readers still reject an unrelated key.</p>
++    <p><strong>Before changing a saved file, name its reader.</strong> Who will check that it can load the new file with the default settings?</p>
++  </details>
++  <div class="next">
++    <a class="btn primary" href="https://github.com/vasiloglou/dev-tools/tree/main/examples/dependency-exposure">Try all five cases</a>
++    <a class="btn" href="phase.html">How a phase runs</a>
++  </div>
++</div></section>
++</main>
++
++<footer><div class="wrap">
++  <span>dev-tools · development-process skills for Claude Code and Codex</span>
++  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools/">Source on GitHub</a></span>
++</div></footer>
++</body>
++</html>
+diff --git a/docs/index.html b/docs/index.html
+index ff212d55..ad1b9c3a 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -85,7 +85,8 @@ ace2f59 docs(03): plan phase (1 plans)
+ <section><div class="wrap">
+   <div class="section-head">
+     <h2>What it looks like</h2>
+-    <p>The terminal frames on this site are real output, captured from a small demo project called <code>shelf</code> (a command-line tool that lists the files in a folder) that was taken through the process. The output is untouched. Only the long paths of the four helper scripts are shortened in the command lines, to <code>phase-tool</code>, <code>components</code>, <code>handoff</code> and <code>devtools-sync</code>.</p>
++    <p>The terminal frames below show real output from <code>shelf</code>, a small command-line tool that lists the files in a folder. The output is untouched. Only the long paths of the four helper scripts are shortened in the command lines, to <code>phase-tool</code>, <code>components</code>, <code>handoff</code> and <code>devtools-sync</code>.</p>
++    <p><a href="dependency-exposure.html">Who needs to talk before work starts?</a> Try a bookshop example where three plans change separate files and two share a spending limit.</p>
+   </div>
+ 
+   <div class="feature">
+diff --git a/examples/dependency-exposure/README.md b/examples/dependency-exposure/README.md
+new file mode 100644
+index 00000000..b6b91085
+--- /dev/null
++++ b/examples/dependency-exposure/README.md
+@@ -0,0 +1,85 @@
++# Who needs to talk before work starts?
++
++A bookshop has spent all five credits for the day. The next title needs a
++translation. Who should agree on how to pause the import without losing the
++work already paid for?
++
++## Predict the connection
++
++Start with the [plans before work](before/.planning/phases/01-book-import/).
++The three plans in the first wave can start together. No two write the same file.
++
++| Plan | Writes under `src/books/` | Goal |
++| --- | --- | --- |
++| 01-01 · Catalog | `stops/` | Keep completed titles when the import pauses. |
++| 01-02 · Translation | `translate.py` | Ask before buying another translation. |
++| 01-03 · Covers | `covers.py` | Give missing images a placeholder. |
++
++<details>
++<summary>Which two need to talk?</summary>
++
++**Catalog and Translation** need to agree on when to ask and what the answer
++looks like. Plan 01-01 owns the whole directory. Plan 01-02 names
++`src/books/stops/policy.py` in `read_first`. Matching only identical file
++names would miss this connection.
++
++- **Before work**, [translate.py](before/src/books/translate.py) already imports
++  `DAILY_LIMIT` from that policy on line 1.
++- **At the first integration**, [the translator](first/src/books/translate.py)
++  checks the limit itself. It still imports only the constant.
++- **After repair**, [stops/offers.py](repair/src/books/stops/offers.py) defines
++  `ask_limit`. Line 2 of [translate.py](repair/src/books/translate.py) imports
++  the new helper. The original plans gave a reason to talk before this helper existed.
++
++The placeholder in [covers.py](first/src/books/covers.py) needs neither the
++limit nor the question. Covers can proceed independently.
++
++</details>
++
++## Will the next import start?
++
++In the second wave only plan 01-04 is assigned. It saves a notice in
++`run.json` even without a standing policy. The reader expects just `limit`.
++Predict what it will do with `{"limit": 5, "stop_notice": "Ask before spending"}`.
++
++Use Python 3.11 or newer. From the repository root, run these commands
++separately. [round_trip.py](round_trip.py) uses only the standard library.
++Each run writes and reads a fresh temporary file, then removes it.
++
++```sh
++cd examples/dependency-exposure
++python3 round_trip.py notice original
++python3 round_trip.py notice repaired
++```
++
++<details>
++<summary>Compare the results and try the other cases</summary>
++
++The original reader rejects `stop_notice` and exits 1. Only the repair adds
++[plan 01-05](repair/.planning/phases/01-book-import/01-05-PLAN.md) to update
++the reader. The repaired reader accepts the same notice and exits 0.
++The writer worked alone at the start, so there was no second plan to pair
++it with. Before changing a saved file, ask who will check that its reader
++can load the new file with the default settings.
++
++Replace `notice` in either command with a case below. Both readers require
++a positive integer limit. The repaired reader also accepts two optional
++nonempty strings.
++
++| Case | Fields added to `limit` | Original exit | Repaired exit |
++| --- | --- | --- | --- |
++| `base` | None | 0 | 0 |
++| `policy` | `stop_policy` | 1 | 0 |
++| `notice` | `stop_notice` | 1 | 0 |
++| `both` | `stop_notice`, `stop_policy` | 1 | 0 |
++| `unknown` | `unexpected` | 1 | 1 |
++
++Exit 1 lists unrecognized fields in alphabetical order. Invalid command
++arguments exit 2. Try `unknown` to check that the repaired reader still
++rejects an unrelated field.
++
++</details>
++
++The snapshot files are for inspection only. The example runs offline and
++leaves the plans unchanged. Open the [illustrated walkthrough](../../docs/dependency-exposure.html)
++locally to compare the two runs side by side.
+diff --git a/examples/dependency-exposure/round_trip.py b/examples/dependency-exposure/round_trip.py
+new file mode 100644
+index 00000000..494afad3
+--- /dev/null
++++ b/examples/dependency-exposure/round_trip.py
+@@ -0,0 +1,78 @@
++"""Write a bookshop job file and try to load it with a chosen reader."""
++import argparse
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++
++POLICY = {"stop_policy": "ask"}
++NOTICE = {"stop_notice": "Ask before spending"}
++SCENARIOS = {
++    "base": {},
++    "policy": POLICY,
++    "notice": NOTICE,
++    "both": POLICY | NOTICE,
++    "unknown": {"unexpected": True},
++}
++OPTIONAL_FIELDS = {
++    "original": set(),
++    "repaired": {"stop_policy", "stop_notice"},
++}
++
++
++class UnexpectedKeys(ValueError):
++    """Only this refusal is an expected outcome of the demonstration."""
++
++    def __init__(self, keys: list[str]):
++        self.keys = keys
++        super().__init__("Unrecognized fields " + ", ".join(keys))
++
++
++def write_config(path: Path, *, scenario: str) -> None:
++    config = {"limit": 5, **SCENARIOS[scenario]}
++    path.write_text(json.dumps(config) + "\n", encoding="utf-8")
++
++
++def read_config(path: Path, *, reader: str) -> dict:
++    config = json.loads(path.read_text(encoding="utf-8"))
++    if not isinstance(config, dict):
++        raise ValueError("Expected a JSON object")
++    optional = OPTIONAL_FIELDS[reader]
++    extra = sorted(config.keys() - {"limit"} - optional)
++    if extra:
++        raise UnexpectedKeys(extra)
++    limit = config.get("limit")
++    if type(limit) is not int or limit <= 0:
++        raise ValueError("limit must be a positive integer")
++    for field in optional.intersection(config):
++        if not isinstance(config[field], str) or not config[field]:
++            raise ValueError(f"{field} must be a nonempty string")
++    return config
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("scenario", choices=SCENARIOS)
++    parser.add_argument("reader", choices=OPTIONAL_FIELDS)
++    args = parser.parse_args(argv)
++
++    with TemporaryDirectory() as directory:
++        path = Path(directory) / "run.json"
++        write_config(path, scenario=args.scenario)
++        unexpected = []
++        try:
++            read_config(path, reader=args.reader)
++        except UnexpectedKeys as error:
++            unexpected = error.keys
++
++    print(json.dumps({
++        "scenario": args.scenario,
++        "reader": args.reader,
++        "accepted": not unexpected,
++        "unexpected": unexpected,
++    }, indent=2))
++    return 1 if unexpected else 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/test_dependency_exposure.py b/tests/test_dependency_exposure.py
+new file mode 100644
+index 00000000..9d4db56b
+--- /dev/null
++++ b/tests/test_dependency_exposure.py
+@@ -0,0 +1,288 @@
++"""Check the bookshop snapshots as data and run only the standalone demonstration."""
++import ast
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import shutil
++import subprocess
++import sys
++from xml.etree import ElementTree
++
++import pytest
++
++from test_disk_cleanup import PageReader
++
++
++ROOT = Path(__file__).resolve().parents[1]
++EXAMPLE = ROOT / "examples/dependency-exposure"
++KEYS = ROOT / "tests/fixtures/dependency-exposure"
++EXPECTED = json.loads((KEYS / "expected.json").read_bytes())
++SNAPSHOTS = ("before", "first", "repair")
++PLANS = ".planning/phases/01-book-import"
++SCRIPT = EXAMPLE / "round_trip.py"
++PYTHON = [sys.executable, "-I", "-S", "-B"]
++
++
++def inventory(root):
++    return [{"snapshot": name, "path": file.relative_to(root / name).as_posix(),
++             "sha256": hashlib.sha256(file.read_bytes()).hexdigest()}
++            for name in SNAPSHOTS for file in sorted((root / name).rglob("*")) if file.is_file()]
++
++
++def test_frozen_inventory_and_leaks(tmp_path):
++    manifest = json.loads((KEYS / "manifest.json").read_bytes())
++    assert inventory(EXAMPLE) == manifest
++    for name in SNAPSHOTS:
++        shutil.copytree(EXAMPLE / name, tmp_path / name)
++    before = tmp_path / "before"
++    for source in (KEYS / "expected.json", EXAMPLE / "repair/src/books/stops/offers.py"):
++        extra = shutil.copy(source, before)
++        assert inventory(tmp_path) != manifest
++        Path(extra).unlink()
++    plan = before / PLANS / "01-01-PLAN.md"
++    plan.write_text("changed")
++    assert inventory(tmp_path) != manifest
++    plan.unlink()
++    assert inventory(tmp_path) != manifest
++
++
++# Run the installed functions with no other package, checkout or site modules on sys.path.
++PROBE = """
++import itertools, json, runpy, sys
++from pathlib import Path
++tool = runpy.run_path(sys.argv[1])
++overlap = tool["overlap"]
++plans = {}
++for path in sorted(Path(sys.argv[2]).glob("*-PLAN.md")):
++    plan = tool["parse_plan"](path.read_text(encoding="utf-8"))
++    task, = plan["tasks"]
++    scope, = task["files"]
++    plans[path.name.removesuffix("-PLAN.md")] = (
++        plan["wave"], scope, task["read_first"], plan["depends_on"], sorted(tool["dedup_declarations"](plan)))
++pairs = list(itertools.permutations(plans, 2))
++shared = [(a, b) for a, b in pairs if overlap(plans[a][1], plans[b][1])]
++reads = [(a, b, p) for a, b in pairs for p in plans[b][2] if overlap(plans[a][1], p)]
++owners = {p.as_posix(): [a for a in plans if overlap(plans[a][1], p.as_posix())] for p in Path("src").rglob("*.py")}
++print(json.dumps([plans, shared, reads, owners]))
++"""
++
++
++def installed_reader(tmp_path, delivery):
++    if delivery == "sync":
++        project = tmp_path / "project"
++        project.mkdir()
++        (project / ".devtools.toml").write_text(
++            '[[sync]]\nsource = "skills/phase/process-phase"\ndest = ".agents/skills/process-phase"\n')
++        subprocess.run([*PYTHON, ROOT / "devtools/sync.py", "apply", "--as-is", "--project", project],
++                       cwd=project, capture_output=True, check=True)
++        home = project.rename(tmp_path / "moved") / ".agents"
++    else:
++        home = tmp_path / delivery
++        shutil.copytree(ROOT / "plugins" / delivery, home)
++    return home / "skills/process-phase/scripts/phase_tool.py"
++
++
++def imports(root, owners):
++    """Resolve the fixture's absolute imports without loading any bookshop code."""
++    found, definitions = [], set()
++    for path, (consumer,) in sorted(owners.items()):
++        for node in ast.parse((root / path).read_bytes()).body:
++            if isinstance(node, ast.FunctionDef):
++                definitions.add((path, node.name))
++            if isinstance(node, ast.ImportFrom):
++                source = "src/" + node.module.replace(".", "/") + ".py"
++                producer, = owners[source]
++                if producer != consumer:
++                    for alias in node.names:
++                        found.append(dict(producer=producer, consumer=consumer, path=path, line=node.lineno,
++                                          definition=source, name=alias.name))
++    return found, definitions
++
++
++@pytest.mark.parametrize("delivery", ["dvtp", "dvtm", "sync"])
++def test_ownership_and_chronology(tmp_path, delivery):
++    reader = installed_reader(tmp_path, delivery)
++    wave = EXPECTED["wave_1"]
++    alert, = wave["alerts"]
++    edge = [alert["producer"], alert["consumer"], alert["read_first"]]
++    scopes = {"01-01": "stops/", "01-02": "translate.py", "01-03": "covers.py",
++              "01-04": "save_run.py", "01-05": "load_run.py"}
++
++    def probe(root):
++        return json.loads(subprocess.check_output([*PYTHON, "-c", PROBE, reader, PLANS], cwd=root))
++
++    def check_reads(reads, name):
++        assert reads == [edge] + ([["01-04", "01-05", "src/books/save_run.py"]] if name == "repair" else [])
++
++    for name in SNAPSHOTS:
++        root = tmp_path / name
++        shutil.copytree(EXAMPLE / name, root)
++        plans, shared, reads, owners = probe(root)
++        assert shared == wave["overlap"]
++        assert [p for p in plans if plans[p][0] == 1] == wave["roster"]
++        assert [p for p in plans if plans[p][0] == 2] == EXPECTED["wave_2"][name]
++        check_reads(reads, name)
++        assert owners["src/books/covers.py"] == wave["unrelated"]
++        for plan, (_, scope, paths, deps, additions) in plans.items():
++            assert scope == "src/books/" + scopes[plan]
++            assert paths == [p for _, b, p in reads if b == plan]
++            assert deps == wave["declared_prerequisites"] and additions == []
++        links, definitions = imports(root, owners)
++        if name == "before":
++            site = alert["import"]
++            assert site["module"].replace(".", "/") + ".py" == edge[2].removeprefix("src/")
++            assert links == [dict(producer=edge[0], consumer=edge[1], definition=edge[2],
++                                  path=site["path"], line=site["line"], name=site["name"])]
++            original = links
++        else:
++            new = wave[name + "_new_imports"]
++            assert links == original + new
++            assert all((row["definition"], row["name"]) in definitions for row in new)
++            assert ("src/books/stops/offers.py", "ask_limit") not in definitions or name == "repair"
++
++    before = tmp_path / "before"
++    plan = before / PLANS / "01-01-PLAN.md"
++    plan.write_text(plan.read_text().replace("stops/", "stops"))
++    missing = probe(before)[2]
++    assert missing == []  # Losing the directory declaration loses the witness.
++    with pytest.raises(AssertionError):
++        check_reads(missing, "before")
++    repair = tmp_path / "repair"
++    (repair / "src/books/covers.py").write_text("COVER = 'new'\n")
++    (repair / "src/books/stops/offers.py").rename(repair / "src/books/stops/dialog.py")
++    for file in (repair / "src/books/translate.py", repair / "src/books/stops/dialog.py"):
++        file.write_text(file.read_text().replace("offers", "dialog").replace("ask_limit", "prompt"))
++    changed, _ = imports(repair, probe(repair)[3])
++    helper, = wave["repair_new_imports"]
++    assert changed == original + [dict(helper, definition="src/books/stops/dialog.py", name="prompt")]
++
++
++@pytest.mark.parametrize("scenario", EXPECTED["round_trip"])
++@pytest.mark.parametrize("reader", ["original", "repaired"])
++def test_round_trip(tmp_path, scenario, reader):
++    unexpected = EXPECTED["round_trip"][scenario][reader]
++    result = subprocess.run([*PYTHON, SCRIPT, scenario, reader], cwd=tmp_path, capture_output=True)
++    code = EXPECTED["exit_codes"]["nonempty_unexpected" if unexpected else "empty_unexpected"]
++    assert result.returncode == code and not result.stderr, result.stderr
++    report = json.loads(result.stdout)
++    assert report["accepted"] is (not unexpected)
++    assert report == dict(scenario=scenario, reader=reader, accepted=not unexpected, unexpected=unexpected)
++    assert not list(tmp_path.iterdir())
++    demo = runpy.run_path(str(SCRIPT))
++    path = tmp_path / "job.json"
++    demo["write_config"](path, scenario=scenario)
++    values = {"limit": 5}
++    if scenario in ("policy", "both"):
++        values["stop_policy"] = "ask"
++    if scenario in ("notice", "both"):
++        values["stop_notice"] = "Ask before spending"
++    if scenario == "unknown":
++        values["unexpected"] = True
++    assert json.loads(path.read_text(encoding="utf-8")) == values
++    if unexpected:
++        with pytest.raises(ValueError):
++            demo["read_config"](path, reader=reader)
++    else:
++        assert demo["read_config"](path, reader=reader) == values
++
++
++def test_invalid_data_and_cli(tmp_path, capsys, monkeypatch):
++    demo = runpy.run_path(str(SCRIPT))
++    path = tmp_path / "job.json"
++    for reader in ("original", "repaired"):
++        for invalid in ("{", "[]", "null", "{}", '{"limit":0}', '{"limit":-1}', '{"limit":true}',
++                        '{"limit":1.0}', '{"limit":"5"}', '{"limit":5,"other":0}'):
++            path.write_text(invalid)
++            with pytest.raises(ValueError):
++                demo["read_config"](path, reader=reader)
++        path.write_text('{"zebra":1,"alpha":2}')
++        with pytest.raises(ValueError, match="alpha.*zebra"):
++            demo["read_config"](path, reader=reader)
++    for key in ("stop_policy", "stop_notice"):
++        valid = {"limit": 17, key: "Café"}
++        path.write_text(json.dumps(valid, ensure_ascii=False), encoding="utf-8")
++        assert demo["read_config"](path, reader="repaired") == valid
++        for bad in ("", 2, None):
++            path.write_text(json.dumps({"limit": 1, key: bad}))
++            with pytest.raises(ValueError):
++                demo["read_config"](path, reader="repaired")
++    for args in (["bad", "original"], ["both", "bad"], []):
++        with pytest.raises(SystemExit) as error:
++            demo["main"](args)
++        assert error.value.code == EXPECTED["exit_codes"]["invalid_cli"]
++
++    def unavailable(*args, **kwargs):
++        raise OSError("unavailable")
++
++    monkeypatch.setitem(demo["main"].__globals__, "read_config", unavailable)
++    with pytest.raises(OSError, match="unavailable"):
++        demo["main"](["base", "original"])
++    assert not capsys.readouterr().out
++
++
++def test_offline_and_temporary(tmp_path):
++    project = tmp_path / "bookshop"
++    shutil.copytree(EXAMPLE / "before", project)
++    subprocess.run(["git", "init", "-q", project], check=True)
++    script = shutil.copy(SCRIPT, tmp_path / "renamed.py")
++
++    def state():
++        return {p: p.read_bytes() if p.is_file() else None for p in tmp_path.rglob("*")}
++
++    before = state()
++    guard = """
++import runpy, sys
++def check(event, args):
++    if event.startswith("socket.") or event in ("subprocess.Popen", "os.system"):
++        raise AssertionError(event)
++sys.addaudithook(check)
++sys.argv.pop(0)
++runpy.run_path(sys.argv[0], run_name="__main__")
++"""
++    result = subprocess.run([*PYTHON, "-c", guard, script, "unknown", "repaired"], cwd=project,
++                            env={**os.environ, "TMPDIR": str(tmp_path)}, capture_output=True)
++    assert result.returncode == 1 and json.loads(result.stdout)["unexpected"] == ["unexpected"]
++    assert state() == before
++
++
++def test_walkthrough_and_captures(tmp_path):
++    docs = ROOT / "docs"
++    page = docs / "dependency-exposure.html"
++    html = page.read_text()
++    readme = (EXAMPLE / "README.md").read_text()
++    index = (docs / "index.html").read_text().split("<main>")[1].split("</main>")[0]
++    assert f'href="{page.name}"' in index
++
++    def check_links(text):
++        for link in re.findall(r'href="([^"]+)"', text):
++            prefix = "https://github.com/vasiloglou/dev-tools/"
++            local = link.removeprefix(prefix).removeprefix("tree/main/").removeprefix("blob/main/")
++            assert ((ROOT if link.startswith(prefix) else docs) / local).exists(), link
++
++    check_links(html)
++    assert "examples/dependency-exposure" in html and "round_trip.py" in readme
++    for link in re.findall(r"\]\(([^)]+)\)", readme):
++        assert (EXAMPLE / link).exists(), link
++    with pytest.raises(AssertionError, match="missing.html"):
++        check_links(html.replace('href="index.html"', 'href="missing.html"'))
++    reveals = [ElementTree.fromstring(block) for block in re.findall(r"<details.*?</details>", html, re.S)]
++    assert len(reveals) == 2
++    for reveal in reveals:
++        assert reveal[0].tag == "summary" and reveal[0].text.strip() and "open" not in reveal.attrib
++    first, second = ["".join(item.itertext()) for item in reveals]
++    assert all(token in first and token in readme for token in ("DAILY_LIMIT", "ask_limit", "covers.py"))
++    assert "stop_notice" in second and "stop_notice" in readme
++    assert "<figure" in html and "<figcaption" in html
++    shutil.copy(SCRIPT, tmp_path)
++    captures = PageReader(html).captures
++    assert [name for name, _ in captures] == ["original", "repaired"]
++    for reader, body in captures:
++        command, output = body.split("\n", 1)
++        assert command == f"$ python3 round_trip.py notice {reader}"
++        assert command[2:] in readme
++        run = subprocess.run([sys.executable, *command.split()[2:]], cwd=tmp_path, capture_output=True)
++        assert run.returncode == (1 if reader == "original" else 0)
++        assert run.stdout == output.encode()

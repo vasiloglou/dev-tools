@@ -6,8 +6,8 @@
 
 | Phase | Demonstration | Readiness |
 |---|---|---|
-| 1 | A book import reaches its spending limit. Predict which plans share a helper, then see a reader reject a new field. | Plan approved. Prepare the independent cases and phase ruling. |
-| 2 | Use the optional dependency-exposure skill before a roadmap wave. | Requires phase 1. |
+| 1 | A book import reaches its spending limit. Predict which plans share a helper, then see a reader reject a new field. | [Completed](002-phase-1.md) · [review](notes/reviews/phase-1-r1/FINDINGS.md) · [browser](notes/phase-1/layout.md). |
+| 2 | Use the optional dependency-exposure skill before a roadmap wave. | Ready for the phase 2 gate. |
 | 3 | Compare the first integrated code with the repaired candidate. | Requires phase 2. |
 | 4 | Score hidden work partition forecasts against deterministic checks. | Requires phase 3. Offline evidence is mandatory. |
 

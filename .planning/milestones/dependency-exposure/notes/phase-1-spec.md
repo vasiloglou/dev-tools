@@ -143,3 +143,7 @@ Estimated 70–100 lines of demonstration Python, 160–240 test lines, 180–30
 ## 11. Approval instrument
 
 The three snapshot trees including Python-shaped example inputs are inert corpus data to freeze before approval. Keep executable demonstration code outside that corpus. Later phases add separate sibling trees with independent keys and must not change these inputs. Corpus first approved. During phase preparation author `tests/fixtures/dependency-exposure/README.md` as an input-only entry point with the separate expected key and manifest in that directory. Bind the approved corpus and spec digests at the owner gate. Obtain any required commit authorization before retaining the failing cases in Git. No model or private fixture is needed.
+
+## Implementation findings · 2026-12-13
+
+On 7eff1962 the example met all frozen outcomes. The [diff review](reviews/phase-1-r1/review.md) exposed false negatives in the page tests, valid syntax that they rejected, an ambiguous CLI exit and an index note that narrowed a site-wide convention. I reproduced each, including the write error and the missing first import explanation. Repair 41f8e436 adds a distinct diagnostic exit 3 for I/O errors. The documented schema and argparse outcomes remain unchanged. Revised G1 exited 0 on 28 tests. The walkthrough page itself is unchanged after M1.
