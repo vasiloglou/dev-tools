@@ -11,6 +11,14 @@
 | 3 | Compare the first integrated code with the repaired candidate. | [Completed](004-phase-3.md) · [spec](notes/phase-3-spec.md) · [review](notes/reviews/phase-3-r1/FINDINGS.md) · [browser](notes/phase-3/layout.md). |
 | 4 | Score hidden work partition forecasts against deterministic checks. | [Completed](005-phase-4.md) · [spec](notes/phase-4-spec.md) · [review](notes/reviews/phase-4-r1/FINDINGS.md) · [browser](notes/phase-4/layout.md). |
 
+## Local close · 2026-12-14
+
+[006 · Close record](006-close.md) · [Delegated ruling](notes/close-ruling.md) · [Question sweep](notes/close/sweep.md) · [Offline decision](notes/phase-4/decision.md)
+
+The owner [selected Gemini 4 Neon](notes/phase-4/reviewer-selection.md). [Round 1](notes/reviews/close-r1/FINDINGS.md) requested complete evidence. [Round 2](notes/reviews/close-r2/review.md) approved the local close. [Both documentation gaps](notes/reviews/close-r2/FINDINGS.md) were addressed. No live model benefit has been established. No release or publication.
+
+[Bookshop exercise](../../../examples/dependency-exposure/README.md) · [Skill](../../../skills/dependency-exposure/SKILL.md) · [Pages walkthrough](../../../docs/dependency-exposure.html)
+
 ## Independent plan review
 
 The owner approved the revised scope with anonymous publication. The two independent Claude Code reviews through review_tool.py used Fable 5.2 at high effort. The initial review surfaced workflow and evaluation issues. The second verified the repairs and approved the pre-anonymization version. The original briefs, files, responses, patch and ledgers remain outside Git because those materials identify the source. [Review dispositions](notes/plan-review.md) summarize the outcomes.
