@@ -708,8 +708,10 @@ def test_preview_delivery(tmp_path, delivery, harness):
     helper = skill / "scripts/partition_forecast.py"
     assert helper.is_file()
     binding = {k: data[k] for k in ("phase", "wave", "plans", "repository", "source_root", "base")}
+    plans = json.loads(subprocess.check_output(
+        [*PYTHON, "-c", PROBE, tool, Path(data["plans"][0]["path"]).parent], cwd=root))[0]
     snap = dict(source="synthetic", project="shop", first_attempt=True, attempt="one", binding=binding,
-                files={p["id"]: [p["path"]] for p in data["plans"]}, input_id=data["input_id"])
+                files={p["id"]: [plans[p["id"]][1]] for p in data["plans"]}, input_id=data["input_id"])
     digest = hashlib.sha256((json.dumps(snap, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
     for extra in ({}, {"answer": "PRIVATE_TEXT"}):
         packet = subprocess.run([*PYTHON, helper, "packet"], cwd=root, input=json.dumps(
@@ -1394,10 +1396,12 @@ def test_forecast_projection(tmp_path):
     example = runpy.run_path(str(EXAMPLE / "forecast.py"))["example"]
     root = project(tmp_path)
     base = freeze(root)
+    plans = json.loads(subprocess.check_output([*PYTHON, "-c", PROBE, TOOL, PLANS], cwd=root))[0]
     for wave in (1, 2):
         data = example(wave)
         real = preview(root, base, wave)
         snap = data["packet"]["snapshot"]
+        assert snap["files"] == {p: [info[1]] for p, info in plans.items() if info[0] == wave}
         for field in ("phase", "wave", "source_root", "plans"):
             assert snap["binding"][field] == real[field]
         assert data["rules"]["coverage"] == real["coverage"] == "complete"
@@ -1409,5 +1413,10 @@ def test_forecast_projection(tmp_path):
         assert data["first"]["stage"] == "first"
         assert data["first"]["pairs"] == (COMPARISONS["first"]["tracked"] if wave == 1 else
                                           EXPECTED["wave_2"]["pair_credit"])
+        if wave == 1:
+            original = assembly(root, real, "first")
+            compared = preview(root, base, options=pin(root, original))["comparison"]
+            assert data["first"]["pairs"] == compared["tracked"]
+            assert data["first"]["coverage"] == compared["coverage"]
         assert set(data["first"]["tracks"]) == set(snap["files"])
         assert "01-05" not in json.dumps(snap)

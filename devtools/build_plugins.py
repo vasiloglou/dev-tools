@@ -595,12 +595,18 @@ def union_controls(side: str, files: dict[str, Export]) -> list[str]:
     # two clients must agree and neither may receive a tool grant.
     skill = "skills/dependency-exposure/SKILL.md"
     policy = "skills/dependency-exposure/agents/openai.yaml"
-    if skill in files or policy in files:
+    forecast = "skills/dependency-exposure/scripts/partition_forecast.py"
+    reference = "skills/dependency-exposure/references/forecast.md"
+    if skill in files or policy in files or forecast in files or reference in files:
         try:
             fields, _, body = skill_parts(files[skill].data, side, skill)
             if (fields.keys() - allowed or fields.get("disable-model-invocation") != "true"
                     or not body.strip() or implicit_invocation(files[policy].data)):
                 raise ValueError("expected explicit invocation only")
+            if forecast in files or reference in files or b"references/forecast.md" in body:
+                if (forecast not in files or reference not in files or b"references/forecast.md" not in body
+                        or b"partition_forecast.py" not in files[reference].data):
+                    raise ValueError("incomplete forecast helper or instructions")
         except (KeyError, ValueError) as exc:
             errors.append(f"{side}/{skill}: missing or invalid invocation policy ({exc})")
     for origin, name in CANONICAL.items():

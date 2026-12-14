@@ -112,6 +112,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - count extra dirs: components.index
 - coverage: components.index
 - credential files left out: review.rounds
+- cutoff decision: phase.forecast
 - dead code candidates: components.reach
 - declared symbols: phase.state
 - declined units: sync.copies
@@ -248,6 +249,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - milestone testlock: phase.state
 - minor version: plugins.release
 - missing judge: commits.check
+- missing role: phase.forecast
 - module moved to another component: components.index
 - module removed from a component: components.index
 - module_runs fact: components.index
@@ -275,6 +277,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - ownership mode: components.ontology
 - ownership warning: phase.state
 - package cache: cleanup.scan
+- pair recall: phase.forecast
 - paired catalog: plugins.build
 - paired release gate: subsystem.release
 - parallel tracks: phase.coder_pool
@@ -282,6 +285,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - parity base: plugins.build
 - parked phases: migrate.from_gsd
 - parse cache: components.index
+- partition forecast: phase.forecast
 - patch version: plugins.release
 - path spelling: components.index
 - pause milestone phase: phase.state
@@ -359,6 +363,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - remove rows: cleanup.scan
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
+- repair event: phase.forecast
 - repair manifest: phase.state
 - replace client provider: routing.setup
 - replay milestone acceptance: phase.state
@@ -397,7 +402,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - safe to remove: cleanup.scan
 - sanitize review: review.rounds
 - scan report json: cleanup.scan
+- score forecast: phase.forecast
 - scratch folders: cleanup.scan
+- seal packet: phase.forecast
 - search components: components.index
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
@@ -410,6 +417,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
 - sha256 repository: components.index
+- shadow experiment: phase.forecast
 - shared scopes: phase.state
 - show component: components.index
 - show note: handoff.notes
@@ -456,6 +464,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - track cap: subsystem.phase_status
 - tracked files never replaced: handoff.notes
 - trial policy: phase.coder_pool
+- two of three vote: phase.forecast
 - unanswered reread line: components.index
 - unassigned baseline: components.index
 - unassigned modules: components.index
@@ -541,20 +550,20 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-13. Render the dependency preview with the roadmap guard and check explicit invocation in both clients.
+- reread: 2026-12-13. Check that the optional forecast script ships with its reference and the explicit roadmap skill in both clients.
 
 ### plugins.parity
 - does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
-- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.forecast, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
 - verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
 - used_by: (none)
-- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
+- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +8 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Both clients check a direct import and an alias with unknown misses in each installation. Swapped labels and a mismatched stage still cause refusal.
+- reread: 2026-12-13. Both installations exercise forecast preparation, sealing, scoring and an inconclusive decision. Changed submissions and leaked answers cause refusal.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -568,7 +577,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Release and local checks pin the partial comparison case and its runner. Both still require 178 paths and 42 executable pairs.
+- reread: 2026-12-13. Release and local checks pin the forecast cases and runner. Both require 180 paths and 43 executable pairs.
 
 ## Taking the skills into a project
 
@@ -786,6 +795,18 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_tools.py, tests/test_phase_round_checks.py
 - reread: 2026-12-13. Share scope and added-line checks between roadmap rounds and native milestone candidates with exact approved paths.
 
+### phase.forecast
+- does: Build a partition forecast packet, seal numbered submissions and score directed pairs and repair events against independent evidence. Calculate the advisory decision for a hidden comparison offline.
+- verbs: partition forecast, shadow experiment, seal packet, score forecast, pair recall, missing role, repair event, two of three vote, cutoff decision
+- in: Approved snapshot, submissions, preview witnesses, first integration, adjudicated repairs and separate digests on stdin
+- out: JSON packet, digest, scores or decision without model calls or dispatch
+- status: experimental
+- modules: skills/dependency-exposure/scripts/partition_forecast.py
+- uses: (none)
+- used_by: (none)
+- run_by: plugins.parity
+- tests: tests/test_partition_forecast.py, tests/test_dependency_exposure.py, tests/test_plugin_parity.py
+
 ### phase.test_selection
 - does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py) Selects an exact phase ID of up to four numeric segments using underscore-separated package names.
 - verbs: select acceptance tests, acceptance tests by phase, pytest plugin, pytest phase option, deselect tests, completed phases, conftest, run tests of one phase, run a named acceptance test, inserted phase, milestone pytest selection
@@ -808,7 +829,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Both plugins deliver the explicit wave comparison. The release gate checks the same paired behavior as the local command.
+- reread: 2026-12-13. The renderer checks delivery of the offline experiment. Release and local checks require the same installed observations.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

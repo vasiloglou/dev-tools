@@ -148,6 +148,12 @@ def test_forecast_allowlist_and_roster():
         snap = snapshot()
         snap["files"]["B"] = [path]
         invoke("packet", request(snap), error=True)
+    for change in (dict(attempt="not an admission"), dict(project="PRIVATE review"),
+                   dict(first_attempt=1), dict(source="review")):
+        invoke("packet", request(snapshot() | change), error=True)
+    snap = snapshot()
+    snap["files"]["A"] = []
+    invoke("packet", request(snap), error=True)
     for change in ("stale", "duplicate", "later", "omit", "order", "digest", "wave"):
         snap = snapshot()
         binding = snap["binding"]
@@ -259,7 +265,8 @@ def test_forecast_frozen_bookshop(answer):
             changed["calls"][0]["submission"]["risks"][0][field] += "_other"
             result = invoke("score", pinned(changed))
             assert result["verified_statements"] == 1 and result["forecast_events"] == 0
-            assert result["methods"] == methods
+            for name, metric in methods.items():
+                assert {k: v for k, v in metric.items() if k != "events"}.items() <= result["methods"][name].items()
 
 
 def test_forecast_direction_and_vote():
@@ -284,6 +291,7 @@ def test_forecast_distinct_events_and_disputes():
     events = [event(a), event(b)]
     single = invoke("score", case(guesses=[[a, b], [], []], events=events))
     assert single["verified_statements"] == 2 and single["forecast_events"] == 0
+    assert single["methods"]["call_1"]["events"] == 0
     repeated = invoke("score", case(guesses=[[a, a], [], []], events=events))
     assert repeated["verified_statements"] == 2 and repeated["forecast_events"] == 0
     assert repeated["methods"]["forecast_vote"]["pairs"] == []
@@ -296,6 +304,10 @@ def test_forecast_distinct_events_and_disputes():
     assert result["rule_events"] == 1 and result["forecast_events"] == 2 and result["incremental_events"] == 1
     assert result["methods"]["union"]["events"] == result["methods"]["import"]["events"] == 1
     assert result["methods"]["forecast_and_union"]["events"] == 2
+    assert result["methods"]["call_1"]["events"] == 2
+    assert result["methods"]["call_3"]["events"] == 0
+    for other in (event(a) | {"pair": BC}, event(a) | {"evidence": pin("different")}):
+        invoke("score", case(events=[event(a), other]), error=True)
     for second in (None, "verified", "unverified"):
         result = invoke("score", case(guesses=[[a], [a], []], events=[event(a, "disputed", second)]))
         assert result["complete"] is (second is not None)
@@ -343,9 +355,12 @@ def test_forecast_incomplete_or_ineligible():
     waves = sample()
     for field in ("privacy_breach", "budget_breach"):
         assert invoke("decision", decision([], **{field: True}))["status"] == "stop"
-    for replacement in (waves[:9], waves[:9] + [waves[0]], waves[:9] + [case(snapshot(10, ["A"]))],
-                        waves[:9] + [case(snapshot(10) | {"first_attempt": False})]):
-        assert invoke("decision", decision(replacement))["status"] == "inconclusive"
+    for issue, replacement in (("sample_size", waves[:9]), ("repeat", waves[:9] + [waves[0]]),
+                               ("repeat", waves[:9] + [case(snapshot(1) | {"attempt": "another"})]),
+                               ("solo", waves[:9] + [case(snapshot(10, ["A"]))]),
+                               ("restart", waves[:9] + [case(snapshot(10) | {"first_attempt": False})])):
+        outcome = invoke("decision", decision(replacement))
+        assert outcome["status"] == "inconclusive" and issue in outcome["issues"]
     invoke("decision", decision(waves, packets=decision(waves)["packets"][::-1]), error=True)
     invoke("decision", decision(waves, source="live"), error=True)
     for status in ("missing", "failed"):
@@ -354,7 +369,9 @@ def test_forecast_incomplete_or_ineligible():
         result = invoke("score", pinned(changed[0]))
         assert not result["complete"] and result["statuses"] == ["ok", "ok", status]
         assert result["methods"]["call_3"]["pairs"] is None
-        assert invoke("decision", decision(changed))["status"] == "inconclusive"
+        outcome = invoke("decision", decision(changed))
+        assert outcome["status"] == "inconclusive" and "incomplete" in outcome["issues"]
+        assert outcome["calls"] == {"ok": 29, status: 1}
     for section in ("rules", "first", "repairs"):
         changed = deepcopy(waves)
         changed[0][section]["coverage"] = "partial"
@@ -367,6 +384,13 @@ def test_forecast_incomplete_or_ineligible():
     result = invoke("score", pinned(waves[0]))
     assert result["methods"]["union"]["hits"] is None and not result["complete"]
     assert invoke("decision", decision(waves))["status"] == "inconclusive"
+    missing = case(guesses=[[risk()], [], []])
+    missing["repairs"].update(coverage="unknown", events=None)
+    result = invoke("score", pinned(missing))
+    assert not result["complete"] and result["ledger"][0]["verdict"] == "unknown"
+    assert result["rule_events"] is result["forecast_events"] is result["incremental_events"] is None
+    assert result["verified_statements"] is None
+    invoke("score", pinned(dict(missing, repairs=missing["repairs"] | {"events": []})), error=True)
 
 
 def test_forecast_public_inputs():
@@ -376,7 +400,7 @@ def test_forecast_public_inputs():
         data = demo["example"](wave)
         snap = data["packet"]["snapshot"]
         assert list(snap["files"]) == answer["roster"] and snap["binding"]["wave"] == wave
-        observed = [[[* (r["pair"] or [None, None]), r["interface"], r["role"], r["mechanism"]]
+        observed = [[[*(r["pair"] or [None, None]), r["interface"], r["role"], r["mechanism"]]
                      for r in call["submission"]["risks"]] for call in data["calls"]]
         assert observed == STATEMENTS[str(wave)]
         assert [[e["interface"], e["role"], e["mechanism"]] for e in data["repairs"]["events"]] == EVENTS[str(wave)]

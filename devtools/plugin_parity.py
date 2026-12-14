@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "1a75e3594eb291fdfefe2664f495ea71f2f65c9fa35ac406e247ce75a4fa311e"
+CASE_SHA256 = "1ba97a7f6bb36bce84b4dd9806203010fe91f0e0bbe31077caf49af19d6aade0"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -110,7 +110,9 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
-ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml"})
+ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
+                  "skills/dependency-exposure/scripts/partition_forecast.py",
+                  "skills/dependency-exposure/references/forecast.md"})
 
 
 def require(condition, message):
@@ -1002,6 +1004,7 @@ class Probes:
                 data = check()
                 observed(data["base"], base)
                 require("comparison" not in data, "comparison ran without a request")
+                require("forecast" not in data, "forecast ran without a request")
                 pair, = data["pairs"]
                 site, = pair["witnesses"]
                 found[client] = observed([data["coverage"], pair["producer"], pair["consumer"], site["kind"],
@@ -1037,6 +1040,60 @@ class Probes:
                     ["partial", [], None, None, None, []]))
                 manifest.write_bytes(raw)
         return found, refused
+
+    def partition_forecast(self, path):
+        """Two calls agree on a direction and a separate missing role. Only the latter was repaired."""
+        def pin(value):
+            return digest((json.dumps(value, indent=2, sort_keys=True) + "\n").encode())
+
+        def run(action, value, refusal=""):
+            out, err = command(path, action, stdin=json.dumps(value), code=2 if refusal else 0, reason=refusal)
+            if refusal:
+                observed(out, "")
+                return observed(err.strip(), "partition forecast: " + refusal)
+            observed(err, "")
+            return json.loads(out)
+
+        pair = ["03-01", "03-02"]
+        binding = dict(phase="03", wave=1, repository="a" * 64, base="b" * 40, source_root="src",
+                       plans=[dict(id=p, path=f"plans/{p}.md", sha256=pin(p)) for p in pair])
+        snap = dict(binding=binding, input_id=pin(binding), attempt="trial-1", first_attempt=True,
+                    project="sample", source="synthetic", files={pair[0]: ["src/a.py"], pair[1]: ["src/b.py"]})
+        request = dict(snapshot=snap, snapshot_sha256=pin(snap))
+        prepared = run("packet", request)
+        question = ("Which plans may need a shared primitive, or which role is missing? "
+                    "Suggest a grouping or order with a falsifiable reason. Use no tools. "
+                    "Give at most two risks or abstain.")
+        packet = dict(method="partition-v1", slots=[1, 2, 3], question=question, snapshot=snap)
+        checksum = pin(packet)
+        observed(prepared, dict(packet=packet, packet_sha256=checksum))
+        key = dict(pair=None, interface="job", role="loader", mechanism="unknown_field")
+        missing = dict(key, reason="Loading rejects the new key.", partition="Add a reader test.")
+        shared = dict(pair=pair, interface="src/a.py", role="caller", mechanism="missing_export",
+                      reason="A new import needs the export.", partition="Agree on its name first.")
+        calls = []
+        for number, risks in enumerate(([shared, missing], [missing, shared], []), 1):
+            call = dict(packet_sha256=checksum, submission=dict(call=number, status="ok", risks=risks))
+            observed(run("seal", dict(call, packet=packet)), dict(sha256=pin(call)))
+            calls.append(call)
+        common = dict(packet_sha256=checksum, coverage="complete")
+        data = dict(packet=packet, rules=dict(common, prerequisites=[], overlap=[], witnesses=[]),
+                    first=dict(common, stage="first", candidate="c" * 40, pairs=[pair],
+                               tracks={pair[0]: "d" * 40, pair[1]: "e" * 40}),
+                    repairs=dict(common, stage="repair",
+                                 events=[dict(key, evidence="f" * 64, verdict="verified", second=None)]))
+        pins = {k: pin(v) for k, v in data.items()}
+        attempt = dict(data, calls=calls, pins=dict(pins, calls=list(map(pin, calls))))
+        report = run("score", attempt)
+        vote = report["methods"]["forecast_vote"]
+        decision = run("decision", dict(waves=[attempt], packets=[checksum], source="synthetic",
+                                        privacy_breach=False, budget_breach=False))
+        positive = observed([vote["pairs"], vote["hits"], vote["possible"], report["statements"],
+                             report["verified_statements"], report["forecast_events"], decision["status"]],
+                            [[pair], 1, 2, 4, 2, 1, "inconclusive"])
+        calls[0]["submission"]["risks"] = [shared]
+        return positive, [run("score", attempt, "digest mismatch"),
+                          run("packet", dict(request, answer=[]), "missing or unexpected fields")]
 
     def milestone_state(self, path):
         read = load(path)["record_header"]
@@ -1237,7 +1294,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 42, "coverage: expected 42 executable probes")
+    require(len(requests) == 43, "coverage: expected 43 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

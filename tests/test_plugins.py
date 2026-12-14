@@ -945,6 +945,14 @@ def test_paired_exposure_permissions(side, file, old, new):
     assert any("dependency-exposure" in error for error in build_plugins.union_controls(side, files))
 
 
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("file", ["references/forecast.md", "scripts/partition_forecast.py"])
+def test_paired_forecast_delivery(side, file):
+    files = build_plugins.disk_packages(ROOT)[side]
+    del files["skills/dependency-exposure/" + file]
+    assert any("incomplete forecast" in error for error in build_plugins.union_controls(side, files))
+
+
 def mode_install(directory, side, layout):
     """Run today's shared readers with either the original or combined payload."""
     tree = directory / "delivery"
@@ -1048,6 +1056,8 @@ def test_paired_catalog(installed, side):
     assert len(expected) == 19
     paths["skills/dependency-exposure/SKILL.md"] = "100644"
     paths["skills/dependency-exposure/agents/openai.yaml"] = "100644"
+    paths["skills/dependency-exposure/references/forecast.md"] = "100644"
+    paths["skills/dependency-exposure/scripts/partition_forecast.py"] = "100644"
     assert {p.parent.name for p in (package / "skills").glob("*/SKILL.md")} == expected
     shared = set(baseline["dvtp"]) & set(baseline["dvtm"])
     for origin, canonical in CANONICAL.items():
@@ -1067,7 +1077,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 177 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 179 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5

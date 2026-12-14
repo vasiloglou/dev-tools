@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "No existing offline evaluator separates directed pair scoring, missing roles and blinded repair predictions. The shipped module must never dispatch a forecast or write a plan.",
+  "files": [
+    "skills/dependency-exposure/scripts/partition_forecast.py"
+  ],
+  "receipts": [
+    "91bc875375b945bfb4be244bf4236334",
+    "410637bec73d4200ae40deae6aef14c9"
+  ],
+  "version": 1,
+  "id": "c02febe6fc5a4f6a894f7997d1e7e00a"
+}

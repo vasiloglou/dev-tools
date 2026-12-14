@@ -167,6 +167,28 @@ Repair    Tracked pairs 1   Matches 1
     <p class="caption">Each command writes the same job in a fresh temporary directory. The repaired reader accepts <code>stop_policy</code> and <code>stop_notice</code> as optional nonempty strings. Both readers still reject an unrelated key.</p>
     <p><strong>Before changing a saved file, name its reader.</strong> Who will check that it can load the new file with the default settings?</p>
   </details>
+  <details>
+    <summary id="forecast">Could a forecast earn credit with no pair to predict?</summary>
+    <h3>Try three hidden guesses per wave</h3>
+    <p>Run the <a href="https://github.com/vasiloglou/dev-tools/blob/main/examples/dependency-exposure/forecast.py">offline forecast example</a> from the checkout with Python 3.11 or newer. It scores scripted answers against a projection of the bookshop snapshots. In each wave two calls make predictions and the third abstains.</p>
+    <pre class="code" data-capture="forecast">$ python3 examples/dependency-exposure/forecast.py
+Synthetic forecasts · no model calls
+Wave 1 · 6 possible pairs
+  Rule pairs 1 · voted pairs 1
+  Voted first hits 0 · extra alerts 1
+  Verified statements 1/3
+  Rule repairs 0 · additional voted repairs 0
+Wave 2 · 0 possible pairs
+  Rule pairs 0 · voted pairs 0
+  Voted first hits 0 · extra alerts 0
+  Verified statements 2/3
+  Rule repairs 0 · additional voted repairs 1
+Model benefit remains unproven.
+</pre>
+    <p><strong>Wave 1.</strong> Two calls name the same pair. Only one anticipates the duplicate check, and the new import appears only after repair. The pair counts as an extra alert at first integration.</p>
+    <p><strong>Wave 2.</strong> Two calls name the same file, reader and failure. That earns one repair warning. A solo writer still has no other plan to pair with. Try loading a new job with the original reader before deciding who should change it.</p>
+    <p>These results check the scoring. A solo example cannot count toward the ten multi-plan waves in the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/dependency-exposure/references/forecast.md">proposed shadow experiment</a>. A live trial needs separate owner approval. Keep both preview and forecasts hidden from the people doing the work.</p>
+  </details>
   <div class="next">
     <a class="btn primary" href="https://github.com/vasiloglou/dev-tools/tree/main/examples/dependency-exposure">Try all five cases</a>
     <a class="btn" href="phase.html">How a phase runs</a>

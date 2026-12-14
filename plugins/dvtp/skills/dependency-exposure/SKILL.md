@@ -1,6 +1,6 @@
 ---
 name: dependency-exposure
-description: Preview shared interfaces in a committed roadmap wave or compare a pinned first candidate or repair. Run this read-only check only when the owner explicitly requests it.
+description: Preview roadmap dependencies, compare a pinned candidate or score a hidden partition forecast offline. Run this read-only check only when the owner explicitly requests it.
 argument-hint: "NN W --base FULL_SHA [--source-root src] [--missing-first | --candidate FULL_SHA --stage first|repair --manifest FILE --manifest-sha256 HEX]"
 disable-model-invocation: true
 ---
@@ -136,3 +136,14 @@ unknown. Both `extra_alerts` and `missed_pairs` are null. Read `lower_bounds`
 for the verified pairs in each category. A miss needs a complete preview.
 An extra alert needs a complete candidate comparison. An empty lower bound
 cannot establish that the total is zero.
+
+## Test a partition forecast offline
+
+A directory read can suggest a link without predicting the repair. A solo
+writer can miss a reader entirely. On a separate explicit request, follow
+the [shadow experiment](references/forecast.md) to measure these outcomes.
+Use the offline helper only with authorized local inputs. It cannot call
+a model or dispatch work. For a hidden comparison the independent operator
+keeps **both** the preview and forecasts away from the supervisor and workers.
+Skip the experiment to keep the ordinary checks unchanged. A live trial,
+transfer or spend needs separate owner approval.

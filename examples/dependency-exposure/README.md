@@ -163,3 +163,41 @@ script prints a message to standard error and exits 3.
 The snapshot files are for inspection only. The example runs offline and
 leaves the plans unchanged. Open the [illustrated walkthrough](../../docs/dependency-exposure.html)
 locally to compare the two runs side by side.
+
+## Would a hidden forecast have helped?
+
+From the root of the checkout, run the [forecast.py](forecast.py) example
+with Python 3.11 or newer. It uses only the installed offline helper.
+No model, credentials or network access are needed.
+
+```sh
+python3 examples/dependency-exposure/forecast.py
+```
+
+<details>
+<summary>Why does one warning count even when there are no pairs?</summary>
+
+Each wave gets three scripted calls. One abstains. In wave 1 two calls
+pick the same direction, but only one predicts the duplicated check.
+The shared helper appears in the repair. There are no first hits.
+In wave 2 two calls agree on the file, reader and failure mechanism.
+That earns one repair warning without creating a pair. Test a change to
+a saved format with its oldest supported reader before splitting the work.
+
+These are synthetic results. The example projects the original preview
+and comparison onto the checked snapshots. It keeps original plan IDs,
+paths, byte digests and declared files. Stable content hashes stand in
+for temporary repository and Git IDs. Wave 1 uses the first track files.
+Wave 2 uses the saved notice, the reader test and the later reader plan.
+The [independent pins](forecast-pins.json) bind the inputs, three call
+slots, rule evidence, first outcome and repairs separately. Changing a
+scripted answer without its original pin causes refusal.
+
+For a real roadmap, explicitly select the optional
+[shadow experiment](../../skills/dependency-exposure/references/forecast.md)
+in the saved plugin or synced skill. Keep both the preview and forecasts
+hidden. Separate owner approval, private storage and blinded evaluation
+are essential. A solo wave is useful for this exercise and ineligible
+for the prospective sample. No model benefit or time saving is established.
+
+</details>
