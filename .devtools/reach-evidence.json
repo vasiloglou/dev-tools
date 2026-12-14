@@ -4702,6 +4702,23 @@
         "stdout": ""
       }
     },
+    "125d4583b7e2d2521ca54531c6779a15a584e7c2ecd0eb3ff97143223fddeebd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py check at base line 1170. Require the new executable observation alongside every previous probe. G6 verifies 43 pairs. G7 removes the helper behavior as a mutation. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "12838390052a88b73cbfacc9c5436ef7d1e0972cd2cf9f3d2308f00374f5d3b0": {
       "base": {
         "argv": [
@@ -7683,6 +7700,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1dae06ebd5c2a7b98dc1bec3dbbc5ef1a8b63c78c383944dbbc2e8bf8739a816": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/release_plugins.py check_behavior at base line 222. Require the larger reviewed export count while retaining the executable checks and rejection of incomplete summaries. G6 exercises the summary and G7 tests release refusals. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -12874,6 +12908,23 @@
         "stdout": ""
       }
     },
+    "31db47d5d2fa6ea9ae38d7ed27c54c3dbc93a4e825246c77cf61adee0b1c118a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py check at base line 1255. Require the new executable observation alongside every previous probe. G6 verifies 43 pairs. G7 removes the helper behavior as a mutation. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "31e31c8976c3950baf6cc9765b4a88a9043c36f1a4c32726ce3eb20acd03f96f": {
       "base": {
         "argv": [
@@ -15159,6 +15210,23 @@
         "stdout": ""
       }
     },
+    "3b00b3f02a8d67ac1aca0699f2b8909de73f6ddd4b4bc937457880c87ba1d8cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/build_plugins.py union_controls at base line 599. Keep the existing explicit invocation controls. Require the offline helper and operator reference together. G3 compares generated files and G7 exercises incomplete packaging. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3b02d8c06449723682520326572cc177a7b408dd65e1f6b3829f90b48cf48653": {
       "disposition": "Phase 3. Replay the build root for growth in skills/workflow-routing/scripts/setup.py:active_routes (dependency, line 570). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -17369,6 +17437,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4329a88e80a5eeaacbca566d1bd301c2efad03f3488dd3ff5ff915aad6c00593": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/build_plugins.py union_controls at base line 605. Keep the existing explicit invocation controls. Require the offline helper and operator reference together. G3 compares generated files and G7 exercises incomplete packaging. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -24894,6 +24979,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5ef5db252af12906bb134fc5b00d13b319242aabde5c10009f01eb2b6ddf2ed0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py guidance at base line 260. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -33009,6 +33111,23 @@
         "stdout": ""
       }
     },
+    "7bc25e8ee76ec4747b1baecc56722ce56c1ad3976d9f1f753873da2b27e6e145": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py check at base line 1157. Require the new executable observation alongside every previous probe. G6 verifies 43 pairs. G7 removes the helper behavior as a mutation. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7be2c1baf1d95a421a1ad412b44b51624de289047ea863fdce4a0daff1397612": {
       "base": {
         "argv": [
@@ -34171,6 +34290,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8056fae184972ed76a5717a0eabdc1089d4f8368f5548be8a6c49ae9a47bcaba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/build_plugins.py union_controls at base line 600. Keep the existing explicit invocation controls. Require the offline helper and operator reference together. G3 compares generated files and G7 exercises incomplete packaging. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -38611,6 +38747,23 @@
         "stdout": ""
       }
     },
+    "8fa9b20bf894858ed7876061a416f5c02fa2042a67f5d4f99094fe5df712be16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/build_plugins.py union_controls at base line 603. Keep the existing explicit invocation controls. Require the offline helper and operator reference together. G3 compares generated files and G7 exercises incomplete packaging. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8fbd33f4a8bf3fdb330049ecd3708f3804838e64bb2374597142be6a238608e8": {
       "base": {
         "argv": [
@@ -40096,6 +40249,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "949351b094846ea380c403dee601aebedd451918b603d2dfb6fa4d24c201a7ac": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. skills/phase/process-phase/scripts/phase_tool.py parse_plan at base line 1612. Factor the field parsing for strict preview validation while preserving defaults for existing callers. G1 checks malformed and valid input. G8 exercises the existing admission path. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -43774,6 +43944,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a1d83fc5b1a45bbad17e7aa2e8e0e3dbe62def74466a0f6373e1e7d9da12c29e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py guidance at base line 254. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -55959,6 +56146,23 @@
         "stdout": ""
       }
     },
+    "cf18fb8039f12b4693ca72f0fb02eea9a6004aa2eb0b654bd97f745b8fb48be6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py guidance at base line 251. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cf3182c6606a6354e1803002b04127d1336fa477ff9fc4996e5b12817bf929ab": {
       "base": {
         "argv": [
@@ -60600,6 +60804,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e14b0c3689e4917ded220f6a56576af296774dccdae0f245f2f37bf0e64be520": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/release_plugins.py check_behavior at base line 222. Require the larger reviewed export count while retaining the executable checks and rejection of incomplete summaries. G6 exercises the summary and G7 tests release refusals. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -68687,6 +68908,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ff0e9be206a823fa00e2f6f5bd7a313b728849cd28edd3981f4b95aebf178382": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py check at base line 1268. Require the new executable observation alongside every previous probe. G6 verifies 43 pairs. G7 removes the helper behavior as a mutation. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
