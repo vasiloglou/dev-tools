@@ -9,7 +9,7 @@
 | 1 | A book import reaches its spending limit. Predict which plans share a helper, then see a reader reject a new field. | [Completed](002-phase-1.md) · [review](notes/reviews/phase-1-r1/FINDINGS.md) · [browser](notes/phase-1/layout.md). |
 | 2 | Use the optional dependency-exposure skill before a roadmap wave. | [Completed](003-phase-2.md) · [spec](notes/phase-2-spec.md) · [review](notes/reviews/phase-2-r1/FINDINGS.md) · [browser](notes/phase-2/layout.md). |
 | 3 | Compare the first integrated code with the repaired candidate. | [Completed](004-phase-3.md) · [spec](notes/phase-3-spec.md) · [review](notes/reviews/phase-3-r1/FINDINGS.md) · [browser](notes/phase-3/layout.md). |
-| 4 | Score hidden work partition forecasts against deterministic checks. | Ready for the phase 4 gate. Offline evidence is mandatory. |
+| 4 | Score hidden work partition forecasts against deterministic checks. | [Completed](005-phase-4.md) · [spec](notes/phase-4-spec.md) · [review](notes/reviews/phase-4-r1/FINDINGS.md) · [browser](notes/phase-4/layout.md). |
 
 ## Independent plan review
 

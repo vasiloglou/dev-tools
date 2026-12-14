@@ -176,3 +176,11 @@ Estimate 400–720 lines of offline helper logic, 100–210 public example lines
 ## 11. Approval instrument
 
 Corpus first. Bind all inputs under `tests/fixtures/dependency-exposure-phase-4` by SHA-256 before implementation. Keep the expected answers separate from product logic. The coordinator checks scope and approvals before committing the failing tests. Retain any corrections as dated additions.
+
+## Implementation findings · 2026-12-14
+
+The original 23 focused regressions failed before implementation and exited 0 on the first version. The original operator guidance and scorer treated the optional pair as part of repair identity. The [review](reviews/phase-4-r1/review.md) exposed the ambiguity in §6.4. The words “Include the first roster pair for pair risks where applicable” refer to recording pair data for pair metrics only. Plan §4 and D2 govern repair identity. The exact key is interface, role and mechanism, regardless of pair. No approved answer changes.
+
+On 2cfccc7f two corroborations with different pair annotations earned zero events while a duplicate key with different pair annotations could earn two. A project alias could count a repeated wave. See the [six dispositions](reviews/phase-4-r1/FINDINGS.md). Local data labeled live in a control exercises only the branch requesting owner review. No live trial ran.
+
+The repaired version 2d179cbc refuses duplicate events with different annotations, counts pair and missing-role statements for one exact triplet as corroboration, flags a wave repeated under an alias and withholds totals after a failed call. A control with a simulated live label reaches owner review only on qualifying evidence. It makes no calls. Changing both repository location and alias can hide continuity, so the custodian must check it independently.
