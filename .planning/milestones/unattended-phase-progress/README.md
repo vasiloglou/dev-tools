@@ -1,25 +1,27 @@
 # Unattended progress through measured phases
 
-[Issue #145](https://github.com/vasiloglou/dev-tools/issues/145) · December 13, 2026 · **[Plan approved by delegation](001-plan.md)** · 4 of 4 phases recorded
+[Issue #145](https://github.com/vasiloglou/dev-tools/issues/145) · December 14, 2026 · **[Closed locally by delegation](006-close.md)** · Four of four required phases recorded
 
-The owner should be able to authorize a run once, leave the chat and return to verified work or a specific decision. A chat rooted in checkout A must never supply implementation usage for checkout B. The same contract applies to `dvtm` and `dvtp`.
+Both `dvtm` and `dvtp` can advance an approved milestone when a trusted supervisor starts and verifies each Codex turn in the target checkout. The owner chat can stay in its original checkout. A wrong checkout cannot supply implementation usage.
 
-## Owner reading order
+## What was verified
 
-1. [Milestone plan](notes/unattended-phase-progress-plan.md) · Review the four completion predicates and the proposed live Codex coverage for each plugin. SHA-256 `bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234`.
-2. [Phase 1 casebook](notes/phase-1-corpus/README.md) · Consider the 14 checkout and recovery situations before reading the [proposed answers](notes/phase-1-answers.md).
-3. [Phase 1 spec](notes/phase-1-spec.md) · Review the diagnostic order, privacy limits and paired tests.
+| Installation | Measured milestone | Measured roadmap | Limits |
+|---|---|---|---|
+| [dvtm](evidence/phase-4/dvtm.json) | Two dependent phases and close | Phase 01 completed | No launch of 02 |
+| [dvtp](evidence/phase-4/dvtp.json) | Two dependent phases and close from a verified plan and first spec | Phase 01 completed | Two earlier refusals. The final supervisor paused during startup. No launch of 02. |
 
-## Readiness
+Neither completed walk required a new owner message. The live route used explicit installations of the 0.2.21 candidate and Codex CLI 0.177.4. The [initial trials](evidence/phase-4/initial-trials.md), [recovery](evidence/phase-4/recovery.md) and [authority checks](evidence/phase-4/review-checks.md) explain what was tested. Default timing on dvtp, automatic desktop routing and live unattended Claude Code remain unverified.
 
-| Phase | Outcome | Prerequisite |
-|---|---|---|
-| 1 | Explain why the submit reached another checkout | Recorded after the paired and native checks exited 0 |
-| 2 | Start and finish a real measured turn | [Recorded](003-phase-2.md) after the repaired controller qualified and completed a measured edit in B |
-| 3 | Advance milestones and finish one authorized roadmap phase | [Recorded](004-phase-3.md) with offline success and refusal in both providers |
-| 4 | Demonstrate both isolated installations | [Recorded](005-phase-4.md) · [Initial trials](evidence/phase-4/initial-trials.md) and [dvtp recovery](evidence/phase-4/recovery.md) · Both completed the milestone and one measured roadmap phase. |
-| Close | Reconcile all predicates, questions and residuals | Four records, independent close review and owner ruling |
+## Records
 
-**Next action.** Verify the three close gates, sweep the questions and obtain the separate close review. The [authority checks](evidence/phase-4/review-checks.md) supplement the original journey reports.
+| Record | Evidence |
+|---|---|
+| [001 · Plan gate](001-plan.md) | [Approved plan](notes/unattended-phase-progress-plan.md), [intake](notes/auto-intake.md), [reviewer change](notes/reviewer-selection.md) and [recovery approval](notes/recovery-authorization.md) |
+| [002 · Checkout diagnostic](002-phase-1.md) | [Casebook](notes/phase-1-corpus/README.md), [answers](notes/phase-1-answers.md) and [spec](notes/phase-1-spec.md) |
+| [003 · Measured controller](003-phase-2.md) | [Linked-checkout pilot](evidence/phase-2/pilot.md) |
+| [004 · Workflow progression](004-phase-3.md) | [Scope and recovery rules](notes/phase-3-spec.md) |
+| [005 · Installed trials](005-phase-4.md) | [Trial card](notes/phase-4-corpus/README.md) and [live gates](evidence/phase-4/live-gates.md) |
+| [006 · Close](006-close.md) | [Exit verification](evidence/close/verification.json), [question sweep](notes/close-question-sweep.md) and [delegated ruling](notes/close-ruling.md) |
 
-The planning probe reproduced the misleading prompt with synthetic submits for both harnesses. An isolated read-only Codex qualification in this linked worktree produced one observation. This establishes the local supervisor route only. The isolated GND installation matches the project's pin.
+The [independent close review](notes/reviews/close-r1/review.md) requested changes. Read the [dispositions](notes/reviews/close-r1/FINDINGS.md), [reconciliation](evidence/close/reconciliation.md) and [36 charged attempts](evidence/close/driver-attempts.json). The two remaining questions concern review packet size and configuration drift. All 14 review slots were used. No push, pull request, merge, tag or publication.
