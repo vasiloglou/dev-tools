@@ -1,0 +1,26 @@
+# MVP first, then add one outcome at a time
+
+[Issue #146](https://github.com/vasiloglou/dev-tools/issues/146) · [Milestone plan](notes/mvp-first-planning-plan.md) · [Phase 1 spec](notes/phase-1-spec.md)
+
+**[Plan approved](001-plan.md) on December 13, 2026.** Phase 1 has [delegated approval](notes/phase-1-gate.md) and awaits [usage capture](notes/auto-intake.md). One [independent review](notes/reviews/plan-r1/review.md) requested changes. The [ledger](notes/reviews/plan-r1/FINDINGS.md) explains what changed. No implementation has started.
+
+**The first question is “What could the owner try today?”** Pick the smallest real example that answers it. Work backward to find the few things that must come first. Set a checkpoint for showing the result. Keep everything else in a short list with a reason and a destination.
+
+| What happens | What the workflow does next |
+|---|---|
+| The example fails or the checkpoint arrives without a result | Show what broke. Fix the blocker, simplify the approach or ask for a narrower scope. Hold back new features. |
+| The example works | Show the input, result, evidence and elapsed time. Take the smallest ready addition already authorized. |
+| The addition works | Check the original example still works. Repeat for the next required outcome. |
+| Only optional work remains | Stop adding. Run the ordinary completion checks and leave optional work for a separate choice. |
+
+For this milestone, **phase 1 is the MVP**. Give each plugin the same project. Listing a directory must work before adding a filter. After filtering works, listing must still work. Export stays deferred.
+
+| Phase | What it adds |
+|---|---|
+| 1 | Demonstrate that sequence using milestones in both `dvtm` and `dvtp`. |
+| 2 | Repeat the demonstration using roadmaps in both plugins. |
+| 3 | Prevent review findings from silently expanding the plan. |
+| 4 | Check assumptions that could invalidate acceptance. |
+| 5 | Report where scope grew and estimates missed. |
+
+The three operational issues are [outside this milestone](notes/mvp-first-planning-plan.md#7-outside-this-milestone).
