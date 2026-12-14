@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "622f675f51b3f742c8e653d4b7129d7285f920587ebfc102ec4491f2d687e4ff"
+CASE_SHA256 = "f35d202f65bb0f402c33adae0beabfde66cda2450b4d486ee0798b25d2236233"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1029,7 +1029,60 @@ class Probes:
         planning.rmdir()
         with tempfile.TemporaryDirectory() as temp:
             found, refused = self._exposure(path, project_at(Path(temp)))
-        return [entry["id"], found], [denied["error"]["code"], refused]
+        with tempfile.TemporaryDirectory() as temp:
+            pair, missing = self._claim_controls(path, project_at(Path(temp)))
+        return [entry["id"], found, pair], [denied["error"]["code"], refused, missing]
+
+    def _claim_controls(self, path, project):
+        """Remove a negative case and rebind every digest so only the pair is missing."""
+        planning = project / ".planning"
+        phase = planning / "phases/04-lending"
+        evidence = phase / "04-EVIDENCE"
+        evidence.mkdir(parents=True)
+        (planning / "STATE.md").write_text("---\ncurrent_phase: 04\n---\n")
+        (planning / "ROADMAP.md").write_text("## Phase 4: Lending\n- **Slug:** lending\n")
+        (phase / "04-CONTEXT.md").write_text(
+            "---\ntrial_home: trials\nclaim_controls: required\n---\n## Goals and targets\n"
+            "| Goal id | Verdict |\n|---|---|\n| G1 | Go |\n")
+
+        def run(*args, code=0):
+            return json.loads(command(path, "--root", project, "--format", "json", *args,
+                                      env=environment(project.parent), code=code)[0])
+
+        trial = run("trial", "--phase", "04", "--new", "--question", "Can inactive patrons borrow?",
+                    "--asset", "copy", "--rerun", "local replay")["data"]["id"]
+        run("trial", "--phase", "04", "--close", trial, "--disposition", "kept", "--result", "measured")
+
+        def save(name, value):
+            raw = json.dumps(value).encode()
+            (project / "trials" / trial / name).write_bytes(raw)
+            return digest(raw)
+
+        def prove(inputs, expected, controls, code):
+            claim = dict(goal="G1", hypothesis="Active members only", scope="One branch",
+                         falsifier="Inactive loan", limits="No renewals", controls=controls)
+            sha = save("controls.json", dict(version=1, trial=trial, claims=[claim],
+                       inputs_sha256=save("inputs.json", inputs),
+                       expectations_sha256=save("expectations.json", expected)))
+            (evidence / "prove.md").write_text(
+                "---\nprove_format: 2\n---\n## 4. Validated oracle cases\n### Claim controls\n"
+                f"| Goal | Trial id | SHA256 |\n|---|---|---|\n| G1 | {trial} | {sha} |\n"
+                "## 5. Contract\n### Method record\n"
+                "| Goal | Asset (hash) | Metric before → after; items lost | Inputs given (paths) | "
+                "Tools allowed | Instruction file (path, sha256) | Model, effort | Turns | Wall | Spend | "
+                "Evidence folder | Trial id |\n|" + "---|" * 12 + "\n| G1 |" + " none |" * 9 +
+                f" trials | {trial} |\n")
+            try:
+                return run("check", "--prove", "04", code=code)
+            except ValueError as exc:
+                # The isolated worker reports only the last line of the exception.
+                raise ValueError(f"claim controls: {str(exc).splitlines()[0]}") from exc
+
+        good = {"id": "a", "observed": "allow"}
+        bad = {"id": "b", "observed": "deny"}
+        pair = prove({"a": "active", "b": "inactive"}, {"a": "allow", "b": "deny"}, [good, bad], 0)
+        missing = prove({"a": "active"}, {"a": "allow"}, [good], 1)
+        return pair["data"]["checks"], [i["message"] for i in missing["data"]["issues"]]
 
     def _exposure(self, path, project):
         """Exercise preview and comparison in both clients on separate sibling histories."""

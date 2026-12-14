@@ -668,3 +668,16 @@ def advance(route, selection, supervisor):
 """)
     done = run_installed_probe(repo, side, path, "usage_controller", expected)
     assert done.returncode == 1 and path in done.stderr, (done.stdout, done.stderr)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_claim_controls(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = "def check_prove(pl: Planning, nn: str, notes=None) -> list:"
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + "\n    return []"))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "phase_tool.py: claim controls:" in done.stderr, done.stderr
+    assert "expected exit 1" in done.stderr and "got 0" in done.stderr

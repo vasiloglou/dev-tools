@@ -49,6 +49,63 @@ Trial writers share `.trials.lock` in the trial home. Leave the file in
 place between commands so concurrent writers use the same lock. To keep
 it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
 
+## Paired claim controls
+
+A lending check that always allows can look right on an active member.
+Before measuring, write down a case that must fail too. To require this
+pair, set `claim_controls: required` alongside `trial_home` in the phase
+CONTEXT front matter. Omit the setting for existing behavior. Use
+`prove_format: 2` in prove.md. Under §4 add the template's single
+`### Claim controls` table. For each Go and measured Pivot in CONTEXT,
+supply exactly one method row and one binding with the same goal and
+registered trial id. Use the lowercase SHA-256 of the exact controls.json
+bytes. A shared trial repeats that digest for all its retained goals.
+
+For example, save these three UTF-8 JSON objects in the kept trial's own
+directory. Use regular files without links. Replace each digest placeholder
+with the lowercase SHA-256 of the named file's raw bytes. Keep only these
+fields, with unique keys and nonblank text.
+
+1. Write opaque case inputs in `inputs.json` before running the subject.
+
+   ```json
+   {"a":"active member","b":"inactive member"}
+   ```
+
+2. Record independent answers in `expectations.json` before measuring.
+
+   ```json
+   {"a":"allow","b":"deny"}
+   ```
+
+3. Write the observed results in `controls.json`.
+
+   ```json
+   {
+     "version": 1, "trial": "EXP-001-trial",
+     "inputs_sha256": "<inputs digest>",
+     "expectations_sha256": "<expectations digest>",
+     "claims": [{
+       "goal": "G1", "hypothesis": "Only active members may borrow",
+       "scope": "One available copy at one branch",
+       "falsifier": "An inactive member borrows", "limits": "No renewals",
+       "controls": [{"id":"a","observed":"allow"},{"id":"b","observed":"deny"}]
+     }]
+   }
+   ```
+
+Use one claim per retained goal, both labels per claim and each case id
+exactly once across the trial's claims. The same ids must appear in all
+three files. Keep failed explorations and killed goals in raw results and
+conclusions. For a Pivot, bind the measured replacement and preserve the
+earlier evidence separately. Keep the usual deferrals and owner decisions.
+
+`check --prove NN` checks registration, kept close, file bindings and
+agreement even for a plain folder. Missing evidence, a mismatch or an
+inconclusive `unknown` observation exits 1. The oracle summary cannot
+override the files. This checks structure only. It neither runs the subject
+nor establishes who wrote the answers or when.
+
 ## Rehearse a paid launch
 
 A project that declares paid entry points configures a zero-cost rehearsal

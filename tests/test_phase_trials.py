@@ -1,4 +1,5 @@
 """Public phase commands for registered analysis experiments and legacy prove records."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -339,3 +340,179 @@ def test_blank_explicit_native_result_uses_the_answer(project):
     conclusions(home / trial)
     run("trial", "--close", trial, "--phase", "04", "--result", " \n ")
     assert json.loads((home / "trials.jsonl").read_text())["close"]["result"] == "Q1: answered"
+
+
+def claim_fixture(project, case):
+    repo, run = project
+    phase = repo / ".planning/phases/04-local"
+    context = phase / "04-CONTEXT.md"
+    plain = case != "native"
+    trial = register(run, plain=plain)
+    folder = repo / "trials/04" / trial
+    if not plain:
+        conclusions(folder)
+    if case != "open":
+        run("trial", "--phase", "04", "--close", trial, "--result", "measured",
+            "--disposition", "dropped" if case == "dropped" else "kept", plain=plain)
+    log = folder.parent / "trials.jsonl"
+    if case in ("foreign", "stale close"):
+        row = json.loads(log.read_text())
+        if case == "foreign":
+            row["phase"] = "05"
+        else:
+            row["close"]["result"] = "changed"
+        log.write_text(json.dumps(row) + "\n")
+    mode = "optional" if case == "mode" else "required"
+    home = "" if case == "no home" else "trial_home: trials/04\n"
+    verdict = "Pivot: replacement measured" if case == "pivot" else "Go"
+    goals = "| Goal id | Verdict |\n|---|---|\n| G1 | " + verdict + " |\n"
+    if case == "shared":
+        goals += "| G2 | Go |\n"
+    if case == "mixed":
+        goals += "| G2 | Kill |\n"
+        (folder / "failed.txt").write_text("G2 failed, no renewals\n")
+    if case == "missing verdict":
+        goals = goals.replace("Go |", " |")
+    context.write_text(f"---\n{home}claim_controls: {mode}\n---\n## Goals and targets\n" + goals)
+    method(repo, trial, version=case != "legacy")
+    proof = phase / "04-EVIDENCE/prove.md"
+    methods = proof.read_text()
+    row = methods.splitlines()[-1]
+    if case == "missing verdict":
+        methods = methods.removesuffix(row + "\n")
+    if case == "second method table":
+        methods += methods[methods.index("### Method record"):]
+    if case in ("shared", "duplicate method"):
+        methods += (row.replace("G1", "G2") if case == "shared" else row) + "\n"
+    if case == "outside evidence":
+        methods = methods.replace("trials/04", ".planning")
+    if case == "mixed":
+        methods += "\n## 6. Deferrals\n| Deferred item | Reason | Destination |\n|---|---|---|\n| G2 | failed.txt | todo |\n"
+
+    def save(name, obj):
+        raw = json.dumps(obj).encode()
+        if name == "controls":
+            if case == "duplicate key":
+                raw = b'{"version":1,' + raw[1:]
+            elif case == "encoding":
+                raw += b"\xff"
+            elif case == "malformed":
+                raw = raw[:-1]
+        (folder / (name + ".json")).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    claims, inputs, expected = [], {}, {}
+    for goal in (["G1", "G2"] if case == "shared" else ["G1"]):
+        good, bad = goal + "-active", goal + "-inactive"
+        inputs.update({good: "eligible patron", bad: "inactive patron"})
+        expected.update({good: "allow", bad: "deny"})
+        if case == "one side":
+            expected[bad] = "allow"
+        controls = [{"id": good, "observed": "allow"}, {"id": bad, "observed": expected[bad]}]
+        claims.append(dict(goal=goal, hypothesis="Only active patrons borrow", scope="One copy",
+                           falsifier="Inactive patron borrows", limits="No renewals", controls=controls))
+    if case == "unpaired":
+        del inputs[bad]
+    if case == "blank input":
+        inputs[good] = " "
+    report = dict(version=1, trial=trial, inputs_sha256=save("inputs", inputs),
+                  expectations_sha256=save("expectations", expected), claims=claims)
+    if case == "empty":
+        controls.clear()
+    elif case == "repeat":
+        controls.append(controls[0])
+    elif case == "blank":
+        claims[0]["limits"] = " "
+    elif case == "enum":
+        controls[0]["observed"] = "yes"
+    elif case == "wrong allow":
+        controls[1]["observed"] = "allow"
+    elif case in ("wrong deny", "unknown"):
+        controls[0]["observed"] = "deny" if case == "wrong deny" else "unknown"
+    elif case == "field":
+        report["extra"] = True
+    elif case == "version":
+        report["version"] = True
+    elif case == "trial":
+        report["trial"] = "EXP-099-trial"
+    elif case == "missing goal":
+        claims.clear()
+    elif case == "extra goal":
+        claims.append(dict(claims[0], goal="G3"))
+    digest = save("controls", report)
+    heading = "### Claim controls\n"
+    binding = f"| G1 | {trial} | {digest} |\n"
+    section = "## 4. Validated oracle cases\n" + heading + "| Goal | Trial id | SHA256 |\n|---|---|---|\n" + binding
+    if case == "missing verdict":
+        section = section.removesuffix(binding)
+    if case == "shared":
+        section += binding.replace("G1", "G2")
+    elif case == "duplicate binding":
+        section += binding
+    elif case == "duplicate heading":
+        section += heading
+    elif case == "invalid digest":
+        section = section.replace(digest, digest.upper())
+    elif case == "wrong section":
+        section = section.replace("4.", "3.")
+    elif case == "missing table":
+        section = ""
+    proof.write_text(methods.replace("### Method record", section + "\n## 5. Contract\n### Method record", 1))
+    if case in ("controls", "inputs", "expectations"):
+        with (folder / (case + ".json")).open("ab") as stream:
+            stream.write(b"\n")
+    if case in ("missing", "directory", "symlink"):
+        path = folder / "controls.json"
+        path.rename(repo / "outside")
+        if case == "directory":
+            path.mkdir()
+        if case == "symlink":
+            path.symlink_to(repo / "outside")
+    if case == "linked folder":
+        folder.rename(repo / "outside")
+        folder.symlink_to(repo / "outside")
+    return folder
+
+
+@pytest.mark.parametrize("case", ["plain", "pivot", "shared", "mixed",
+                                  pytest.param("native", marks=pytest.mark.skipif(not GND, reason="requires GND"))])
+def test_claim_controls_replay(project, case):
+    folder = claim_fixture(project, case)
+    run = project[1]
+    result = run("check", "--prove", "04", plain=case != "native")
+    assert run("check", "--prove", "04", plain=case != "native") == result
+    if case == "mixed":
+        assert (folder / "failed.txt").read_text() == "G2 failed, no renewals\n"
+
+
+@pytest.mark.parametrize("case", [
+    "one side", "empty", "repeat", "blank", "enum", "field", "version", "malformed",
+    "duplicate key", "encoding", "wrong allow", "wrong deny", "unknown", "duplicate heading",
+    "missing verdict", "second method table", "wrong section", "missing table", "invalid digest", "unpaired", "blank input", "inputs",
+    "expectations", "controls", "missing goal", "extra goal", "duplicate method", "duplicate binding",
+    "trial", "missing", "directory", "symlink", "linked folder", "outside evidence", "open",
+    "dropped", "foreign", "mode", "legacy", "no home", "stale close",
+])
+def test_claim_controls_refuse(project, case):
+    folder = claim_fixture(project, case)
+    response = project[1]("check", "--prove", "04", plain=True, code=1)
+    assert response["error"]["code"] == "CHECK_FAILED"
+    result = json.dumps(response)
+    assert "eligible patron" not in result
+    if case in ("wrong allow", "wrong deny", "unknown"):
+        assert folder.name in result and ("G1-inactive" if case == "wrong allow" else "G1-active") in result
+        assert ("inconclusive" if case == "unknown" else "mismatch") in result
+
+
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_claim_controls_synced(project, client, monkeypatch):
+    from test_sync import mixed_example
+
+    repo, run = project
+    skills = mixed_example(repo, "phase", client)
+    monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
+    folder = claim_fixture(project, "plain")
+    run("check", "--prove", "04", plain=True)
+    (folder / "inputs.json").unlink()
+    refused = run("check", "--prove", "04", plain=True, code=1)
+    assert "invalid claim files" in json.dumps(refused)

@@ -24,6 +24,14 @@ Print the trial summary with `phase_tool.py status --phase NN`. The trial log an
 | Case id | Check | Real case (good/bad) | Expected | Actual | Evidence |
 |---|---|---|---|---|---|
 
+<!-- Only for claim_controls: required, uncomment this block and fill one row
+per retained goal with the SHA-256 of the trial's controls.json. See references/trials.md.
+### Claim controls
+| Goal | Trial id | SHA256 |
+|---|---|---|
+| G1 | EXP-001-trial | replace with lowercase digest |
+-->
+
 ## 5. Smallest outcome contract
 <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
 

@@ -74,6 +74,9 @@ the artifact check.
 4. **Validated oracle cases.** Run each check the tests will rely on (counters,
    census rules, reference builders) once on a known-good and a known-bad real
    case from the prototype, and record the expected and actual answers.
+   A complete method row can still describe a check that always allows.
+   To require a discriminating pair, select `claim_controls: required` in
+   CONTEXT and follow “Paired claim controls” in `references/trials.md`.
 5. **Smallest outcome contract.** Only the targets that held and the outcomes
    the prototype showed matter. Specify locks exactly these. Fill the **method
    record**: one row per Go or Pivot goal with the asset hash, metric

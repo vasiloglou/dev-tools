@@ -2544,6 +2544,127 @@ def method_table(text):
     return heading, markdown_tables(section)
 
 
+def _control_file(folder, name, expected):
+    """Read exactly the bytes bound by the parent document."""
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError
+        return result
+
+    path = folder / name
+    if path.is_symlink() or not path.is_file():
+        raise ValueError
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError
+    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    if not isinstance(obj, dict):
+        raise ValueError
+    return obj
+
+
+def _claim_cases(folder, digest, goals):
+    """Validate the trial projection and return all observed discrepancies."""
+    def text(value):
+        return isinstance(value, str) and value.strip()
+
+    report = _control_file(folder, "controls.json", digest)
+    if (report.keys() != {"version", "trial", "inputs_sha256", "expectations_sha256", "claims"}
+            or type(report["version"]) is not int or report["version"] != 1
+            or report["trial"] != folder.name or not isinstance(report["claims"], list)):
+        raise ValueError
+    inputs = _control_file(folder, "inputs.json", report["inputs_sha256"])
+    labels = _control_file(folder, "expectations.json", report["expectations_sha256"])
+    if (inputs.keys() != labels.keys() or not all(map(text, inputs.values()))
+            or any(value not in ("allow", "deny") for value in labels.values())):
+        raise ValueError
+    seen, cases, problems = set(), set(), []
+    fields = {"goal", "hypothesis", "scope", "falsifier", "limits"}
+    for claim in report["claims"]:
+        if (not isinstance(claim, dict) or claim.keys() != fields | {"controls"}
+                or not all(text(claim[k]) for k in fields) or not isinstance(claim["controls"], list)):
+            raise ValueError
+        goal = claim["goal"]
+        if goal not in goals or goal in seen:
+            raise ValueError
+        seen.add(goal)
+        sides = set()
+        for control in claim["controls"]:
+            if not isinstance(control, dict) or control.keys() != {"id", "observed"}:
+                raise ValueError
+            key, observed = control["id"], control["observed"]
+            if not text(key) or key in cases or key not in labels:
+                raise ValueError
+            cases.add(key)
+            sides.add(labels[key])
+            if observed != labels[key]:
+                reason = "inconclusive" if observed == "unknown" else "mismatch"
+                problems.append(f"{goal} control {key}: {reason}")
+        if sides != {"allow", "deny"}:
+            problems.append(f"{goal} needs both allow and deny controls")
+    if seen != goals or cases != inputs.keys():
+        raise ValueError
+    return problems
+
+
+def _claim_bindings(text, methods, retained):
+    """Join methods to a single controls table under section 4."""
+    headings = list(re.finditer(r"^### Claim controls[ \t]*$", text, re.M))
+    if len(headings) != 1:
+        raise ValueError
+    heading = headings[0]
+    parents = re.findall(r"^#{1,2} .*$", text[:heading.start()], re.M)
+    if not parents or not parents[-1].startswith("## 4. "):
+        raise ValueError
+    body = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
+    tables = markdown_tables(body)
+    if len(tables) != 1 or tables[0][0][1] != ["Goal", "Trial id", "SHA256"]:
+        raise ValueError
+    wanted = {row[0]: literal_cell(row[-1]) for row in methods}
+    if len(wanted) != len(methods) or wanted.keys() != retained:
+        raise ValueError
+    bindings = {}
+    for _, (goal, trial, digest) in tables[0][1:]:
+        if wanted.pop(goal, None) != trial or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError
+        first, goals = bindings.setdefault(trial, (digest, set()))
+        if first != digest:
+            raise ValueError
+        goals.add(goal)
+    if wanted:
+        raise ValueError
+    return bindings
+
+
+def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
+    """Use the same trial facts even when the plain-folder rule judge is unavailable."""
+    def problem(message):
+        return issue(rel(pl.root, path), 0, "prove", "Claim controls: " + message)
+
+    home = trial_home(pl, nn)
+    try:
+        bindings = _claim_bindings(text, methods, retained)
+    except ValueError:
+        return [problem("expected one section 4 binding per retained method with a trial id and SHA256")]
+    if len(facts.get("method_inside_home", [])) != len(methods):
+        return [problem("method evidence must be inside the trial home")]
+    problems = []
+    for trial, (digest, goals) in bindings.items():
+        required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
+                    "answered_trial", "unchanged_conclusions")
+        if not all({"trial": trial} in facts.get(key, []) for key in required):
+            problems.append(problem(f"{trial} needs a kept, unchanged close in phase {nn}"))
+            continue
+        try:
+            discrepancies = _claim_cases(home / trial, digest, goals)
+        except (OSError, ValueError, RecursionError):
+            problems.append(problem(f"{trial} invalid claim files or digests for {', '.join(sorted(goals))}"))
+        else:
+            problems.extend(problem(f"{trial} {message}") for message in discrepancies)
+    return problems
+
+
 def check_prove(pl: Planning, nn: str, notes=None) -> list:
     pdir = pl.phase_dir(nn)
     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
@@ -2567,6 +2688,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
     context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
+    mode = parse_frontmatter(context_text).get("claim_controls")
+    selected = {}
     for table in markdown_tables(goal_section):
         if not table or "Verdict" not in table[0][1]:
             continue
@@ -2574,9 +2697,24 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
         for _, cells in table[1:]:
             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
                 issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
+            if mode == "required":
+                value = cells[verdict] if len(cells) > verdict else ""
+                if not cells[0] or cells[0] in selected or not re.fullmatch(r"Go|Pivot:\s*\S.*|Kill(?:\b.*)?", value):
+                    issues.append(issue(rel(pl.root, path), 0, "prove", "expected a unique goal and measured verdict"))
+                selected[cells[0]] = value
+    if mode is not None and (mode != "required" or version != "2"):
+        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
+        return issues
     if version == "2":
         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
         facts = trial_facts(pl, nn, methods)
+        if mode == "required":
+            if not facts.get("trial_log"):
+                return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
+            if not selected or len(tables) != 1 or len(re.findall(r"^### Method record\b", text, re.M)) != 1:
+                issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
+            retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
+            issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=text, path=path))
         # Plain, unpaid registrations keep the original structural prove gate on a machine
         # without GND. An enabled requirement or native experiment still needs its judge.
         if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
