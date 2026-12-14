@@ -844,3 +844,24 @@ def test_import_cannot_select_contract(retained):
         assert refused.returncode == 2, "an explicit contract option at import must not rewrite the ledger"
         assert "contract" in refused.stderr.lower()
         assert feature_snapshot(w.box) == before
+
+
+def test_implicit_lock_refuses_invalid_evidence_before_reservation(tmp_path):
+    w = project(tmp_path)
+    lock = w.root / "contract.json"
+    original = json.loads(lock.read_bytes())
+    args = list(offline_trial(w, ""))
+    for raw, reason in [
+        (encoded(dict(original, brief_sha256="0" * 64)), "input_mismatch"),
+        (encoded(dict(original, primary="codex/other")), "identity_mismatch"),
+        (encoded(dict(original, tests=[])), "missing_test"),
+        (encoded(original)[:-1], "invalid evidence"),
+    ]:
+        lock.write_bytes(raw)
+        git(w.root, "commit", "-qam", "Change the implicit lock\n\nCoded-By: human")
+        args[args.index("--base") + 1] = git(w.root, "rev-parse", "HEAD")
+        lock.write_bytes(encoded(original))
+        before = feature_snapshot(w.box)
+        denied = invoke(w, *args)
+        assert (denied.returncode, denied.stderr.strip()) == (2, "coders: comparison refused: " + reason)
+        assert feature_snapshot(w.box) == before

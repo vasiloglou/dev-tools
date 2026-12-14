@@ -35,3 +35,9 @@ pre-import run and may round to zero. Git and the locked test supply
 independent line counts and exits. Replay checks the retained observations
 without authenticating their author or reproducing a run. It gives no
 cost verdict or authority to adopt a patch.
+
+Run `python -B -m pytest -q -p no:cacheprovider tests/test_trial_comparison.py -k zero_line_comparison`
+to replay a measured failure and a success with no edits, an unchanged
+primary, empty-file creation and deletion, and a change of executable bit.
+Each pair contributes one outcome. Removing the retained zero-byte patch
+drops matched coverage to zero.

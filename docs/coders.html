@@ -91,6 +91,12 @@ codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
     Use <code>coders report --phase-dir FOLDER --json</code> or
     <code>coders report --wave PATH/packet.json --json</code> for an approved milestone wave.
     Neither report starts a coder or chooses a patch.</p>
+  <p>For a roadmap trial, enable both tools in the project and confirm local pool consent.
+    Give <code>--contract PATH</code> when running the trial. Omit it at import.
+    A matching root contract also works. A lock for another task leaves ordinary trials alone.
+    Keep both patches even when empty. A verified unchanged checkout, an executable-bit
+    change or an empty file added or removed can all yield zero changed lines.
+    A missing patch excludes the pair.</p>
   <p>Read <code>comparison.pairs</code> for outcomes, attempts and exclusions.
     A failed test is still a measurement. A missing test removes the pair.
     Each metric in <code>coverage</code> counts pairs where both sides were measured.

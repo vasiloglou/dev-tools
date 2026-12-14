@@ -464,6 +464,8 @@ review_tool.py status notes/reviews</pre>
     Both isolated candidates share the approved spec, requirements, paths, line budget and locked tests.
     Keep local consent, session limits and the phase cap in force.
     With retention permission, keep both commits and record each test result privately.
+    Each candidate needs a changed path, even for a mode-only change with zero changed lines.
+    The private <code>dvt-track</code> line ties the candidate to its assignment.
     Read the <a href="coders.html#matched">matched comparison</a> with
     <code>coders report --wave PATH/packet.json --json</code> after committing the audit packet.
     A comparison grants no permission to adopt a candidate. With the <a href="coders.html">coders skill</a>, counted milestone commits name their writer. The phase records the attribution check and checks the finished commit before completion.</p>

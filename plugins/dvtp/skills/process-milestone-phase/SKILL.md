@@ -358,7 +358,10 @@ same requirements, paths and budget, a different configured coder and
 For a measured comparison, lock the acceptance cases before admission.
 Give each isolated candidate the approved spec and the same scoped
 requirements, paths and line limit. Retain each assignment, candidate
-commit and observed exit for every locked case. Follow the coders skill
+commit and observed exit for every locked case. Wave audit requires a
+changed path even if the line count is zero. The private candidate's
+`dvt-track` line binds its assignment. Check counted commits separately
+for `Coded-By` attribution. Follow the coders skill
 for private wave observations and `coders report --wave PATH/packet.json --json`
 after committing the packet. A missing test or an unlocked wave cannot
 support a matched comparison. Reporting gives no permission to launch

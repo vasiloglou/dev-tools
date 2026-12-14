@@ -1753,6 +1753,16 @@
         "stdout": ""
       }
     },
+    "04525a4855a74f98a5b46647adcd13fb8163ce350e7c34c83ad5c29b07d2684d": {
+      "disposition": "Phase 6. locations line 344, column 25, locate(root, label).is_file. Check whether a relative label supplies a project index before falling back to the bundle. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0453d835d96c438b9fa6ef2fae3d8bbe50d382af8dc3071a771adbc0ee2f18c8": {
       "disposition": "locations at 278, Path(dest).is_relative_to. Compare each destination to the other client's path prefixes by path components. Similar directory names do not count as descendants. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -2059,6 +2069,23 @@
     },
     "0554807242839c54b3f71aca202d4a681095cd5ad220148546a57a49f3ba8193": {
       "disposition": "Phase 5. Probes.install line 1220, column 38, diagnose. Compare Claude JSON and text observations with the configured rows. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "05552f97fa4a0acea639681574705c6b4d6a58791f86fe72a1a27b3ffbc3a0b2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base devtools/plugin_parity.py check lines 1157\u20131167. Retained at lines 1815\u20131825. Both route matrices still validate every result and compare dvtm with dvtp for each client and workflow. The added zero-line and admission controls run with the installed probes before the matrices. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -2748,6 +2775,23 @@
         "stdout": ""
       }
     },
+    "07474cfac72550da494df685ae8e867ff30c04a5b6a650b819a4e9ed7f6d7379": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/hook_setup.py receipt_state line 97. Extended. The receipt permits the startup section alongside guards and still rejects malformed ownership records. Each saved startup group must match the current declaration or a vetted release and client fingerprint. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "074c7177c118d121a7bc193f5b2887f248774dc42d9c6209d2cb001b1e5feb64": {
       "disposition": "Probes.install at 985, json.dumps. Serialize project enablement and the project-wide disable flag before writing Claude settings. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -3188,6 +3232,16 @@
         "stdout": ""
       }
     },
+    "08524dd2f2ee0b8613c3b171f2c194e8cb2bd8395b5778d747d2812462eaed2f": {
+      "disposition": "Phase 6. locations line 284, column 13, locate. Resolve the public sync configuration through the selected path reader. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "085b006af842f4dfcd4f08771c248971c3bfdd1eebe4849a0f4e416829c38184": {
       "base": {
         "argv": [
@@ -3368,6 +3422,16 @@
         "stdout": ""
       }
     },
+    "088382b5fb23ae15e9b2d27079b58672b1db4062bd8ee25115f2a163bc667ee5": {
+      "disposition": "Phase 6. Probes.install line 1345, column 20, (claude / 'settings.json').write_text. Repeat the local capture declarations in project settings to create a duplicate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "088bab0f1a8b41bd342a29ffad9320f05c5f75452e61174e32b98df914666936": {
       "disposition": "Probes.install at 1168, dict. Combine both Claude command groups with a local false value that overrides the project disable flag. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -3470,6 +3534,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "08fbe6fe69f47abb85198c69f52f1c61195d00e19f413c3d75b8612c49ec2158": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 137. Retained. The equipment copy supplies the rules checker only if the native path is absent and no explicit mapping selected it. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -3887,6 +3968,16 @@
         "stdout": ""
       }
     },
+    "0a5385fb15e5b50ccf6252c044404a3ac37c84aa688f0e6982c249fe99b9eac6": {
+      "disposition": "Phase 6. locations line 373, column 37, locate(root, sources[INDEX]).is_file. Use the conventional Claude index only if the unselected default is absent and the conventional file exists. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0a638959c107424db868c1f79b9369d95cc8dd365c4263fa5413cf7f7f29f1ac": {
       "base": {
         "argv": [
@@ -4084,6 +4175,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0b1b77461505cb07209a1794d91b0ad8fe6eb09d5fe9c335294d6295e3d198b2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py project_route line 66. Moved. routing_reader also looks for the bundled resolver. A recognized plugin with no resolver still refuses the route. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -4425,6 +4533,16 @@
         "stdout": ""
       }
     },
+    "0c233e7046b2eb7cc9866ba67e6a178e4f2199eca91df2e8816a8aec47794808": {
+      "disposition": "Phase 6. Probes.install line 1322, column 34, dict. Change only the affected row for the capture gap or milestone comparison limitation. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0c395c034e279d3247f5ae485af1807947d1343f5ded210f041acff01b6ec918": {
       "base": {
         "argv": [
@@ -4529,6 +4647,16 @@
         "stdout": ""
       },
       "disposition": "Both edition builds retain their generated-file check. The approved pin-change and stale-consumer tests separately exercise the materializer, file modes and launcher assets.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0c861a64380a20d8480d7a11ec8105ccc336548b4213f64523a23749bbefd135": {
+      "disposition": "Phase 6. locations line 367, column 41, locate. Check for a native phase tool before choosing a workflow-specific fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -4914,6 +5042,16 @@
     },
     "0de000e5c2026b69a000a3abd7c5e1391b5729b84c50eeb5e985567640efcc7f": {
       "disposition": "Phase 5. locations line 337, column 50, locate. Check the default catalog through the project locator in passive mode. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0e03c0d812f4c9d9eb947d48db67378ce09ec9e9f4adf65e958bbd8937077510": {
+      "disposition": "Phase 6. locations line 348, column 21, locate. Resolve the chosen index path before deriving its plugin root. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -5490,6 +5628,16 @@
         "stdout": ""
       },
       "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 946-948, now at 949-951. Waves still require selected execution, an active unrecorded phase and no close record. Wave start and resume now request governed entry before those checks. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0fa790f72bc75069093372bffb975e1992817bd3c8d3292deff8305ba24553db": {
+      "disposition": "Phase 6. Probes.install line 1249, column 32, line.partition(' ')[2].strip. Require a nonempty explanation after every action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -6676,6 +6824,23 @@
         "stdout": ""
       }
     },
+    "13d5f30575285682c8543d2bd4e0bf51833be09bec0fca4e9c2d7aa69e5ee804": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 119. Retained. A relative script label selects a project index when it exists or no bundle is available. Passive inspection validates the path. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "13e76ff4a53aa625f427142fb1c9cc0fb35d7709cabe7ed2bb7f69be0107a102": {
       "disposition": "Phase 6. Probes.install line 1173, column 19, invoke(project, 'git', 'rev-parse', 'HEAD')[0].strip. Read the fixture HEAD for the expected checkout and target identities. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -6958,6 +7123,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "148b08b34e7159fe095b082c32302089a1b8ebf721bf0f99ce10564fb627de8d": {
+      "disposition": "Phase 6. Probes.install line 1247, column 16, actions.extend. Append feature actions in row order after any required workflow selection. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -7752,6 +7927,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "174fddeffbfaea3ee929b85db3ed991bc82e1f3a1e74794d629a70e6228701be": {
+      "disposition": "Phase 6. locations line 307, column 11, other_client. Exclude receipt destinations for the other client before selecting tools. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -8601,6 +8786,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1961e5955fe8216bb7904a212a3f7524787e64f3ff8a5fd8e67c50f0b85160a2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/hook_setup.py reconcile.is_reserved lines 160\u2013163. Replaced by reserved_command and exact reserved membership in reconcile. Prompt, guard and startup handlers have distinct ownership checks. Duplicate, unowned or edited declarations still block the write. The build scenario checks package consistency at both endpoints. It does not exercise this deleted helper.",
       "head": {
         "argv": [
           "--check"
@@ -9545,6 +9747,23 @@
         "stdout": ""
       }
     },
+    "1bf674f82e8905ac8b9655f8eb9b7a680ec5d1c087c17aaa4e8ad429b22b1083": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py reachability_status line 313. Retained. Without a policy or preference the empty choice yields not_enabled. Passive inspection can establish absence from the same isolated tree listing. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1bfdbf7b6a4c2070031ed20775c15d319253a6ff31f434381eb87f615e81a5f1": {
       "base": {
         "argv": [
@@ -10125,6 +10344,16 @@
         "stdout": ""
       }
     },
+    "1d601036badf8a1d2a0bd060ce102df22bcac0129ff6324c329c509904a94d08": {
+      "disposition": "Phase 6. Probes.install line 1365, column 12, gaps.append. Retain the select_workflow action for the incomplete sync. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1d68a0d98f60d3c11e53a933640d170e8a5afd6332fb5ebd5489a11edcd36a6e": {
       "base": {
         "argv": [
@@ -10615,6 +10844,16 @@
         "stdout": ""
       }
     },
+    "1f4140c31839abe61756f426d39fa88e075690c5152d86ce989419d422d36e23": {
+      "disposition": "Phase 6. Probes.install line 1336, column 34, hooks.values. Adapt both submit and stop handlers for Claude. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1f4903110c6af106ff3d15dd772b56cccdf98af723fd333783edc47bbfdd4a0d": {
       "base": {
         "argv": [
@@ -10624,6 +10863,16 @@
         "stdout": ""
       },
       "disposition": "Phase 5, merge base skills/phase/process-phase/scripts/milestone_state.py observe lines 978\u2013986. Retained. Wave start and resume check the inspector and hook decision before dispatching execution. The governed entry check is separate. Compare build --check at both endpoints for packaged consistency. This does not establish branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1f6d2201aa62a4fbfbc7a4bc2ba7340c98b9e814770db442b54df067d8b3af78": {
+      "disposition": "Phase 6. Probes.install line 1225, column 20, args.extend. Pass the installed delivery root only for a consented plugin inspection. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -10705,6 +10954,16 @@
     },
     "1fbb3a2e7b639b3b2859126b20fee0273dd4e2a099e08f5a190f02ff2fed9c38": {
       "disposition": "locations at 313, is_file. Require a manifest file under the selected unit before treating the bundle as available. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1fcf2df86a911463bef82ca6659602c413bcfe3807ac7901fe50df4997f05e04": {
+      "disposition": "Phase 6. Probes.install line 1269, column 16, invoke. Unset the fixture's explicit hooks path to exercise implicit hook discovery. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -10967,6 +11226,16 @@
         "stdout": ""
       }
     },
+    "20483bde08e20a3623fee75376691bf3f85ddf829eb4dade3e7ab5bf6835ee3e": {
+      "disposition": "Phase 6. Probes.install line 1249, column 32, line.partition. Require a nonempty explanation after every action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2050c93cf929165fc3a0cecb15aeb7e7bbd4baa34613cea57b3b4e967b1c2d14": {
       "base": {
         "argv": [
@@ -11144,6 +11413,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "20bdb3fb8872eaf731f8de318d004caf4c1f83b2baf113cdff11e6d16c31ec0c": {
+      "disposition": "Phase 6. Probes.install line 1243, column 64, len. Separate the expected feature rows from the guidance that follows. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -11557,6 +11836,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "224eca25aedf863ada8b8ee1718c5cf4c67e6fcc1299a5b9db08dda13a6c19ef": {
+      "disposition": "Phase 6. Probes.install line 1331, column 61, dict. Select Claude plugin delivery and disable the Codex route for this comparison. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -13011,6 +13300,16 @@
         "stdout": ""
       }
     },
+    "26ea8f7dcc94f0a63338a64173d57ad1c3678e9748d6562de67c27fe7cbeb973": {
+      "disposition": "Phase 6. locations line 373, column 37, locate. Use the conventional Claude index only if the unselected default is absent and the conventional file exists. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "26f395b594f7b5dff7d0bc4cf42c0623d427d4a11e90cb5613c670a85611c4fb": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 235). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -13575,6 +13874,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "284f9da55c1383a277cc78deb4bd725db22890e8c9749ab02d48a3d9ef4e5b79": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py reachability_status line 300. Retained. Policy data must be a mapping with version 1. An invalid policy still raises an error before any fallback preference is considered. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -14307,6 +14623,16 @@
         "stdout": ""
       },
       "disposition": "Phase 4 refreshes the cumulative source binding. The configured build root verifies packaged artifacts at both revisions. The phase\u2019s focused tests cover the actual changed CLI behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2a4d6da496111a11b0b6d33f078790488ee960d412b6a6186ab377e3454a8326": {
+      "disposition": "Phase 6. Probes.install line 1302, column 46, json.dumps. Persist that route only inside the fixture. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -16807,6 +17133,23 @@
         "stdout": ""
       }
     },
+    "31714b455f62d30d366241fe12fc89fb3599319ac7b5edddfa41e9f143ac79e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/coders/scripts/coders_tool.py available_trials line 935. Split. A preview with no database still returns ledger-filtered choices without creating it. Existing runs are read in read-only mode and a linked database is refused. Only a reservation takes the immediate transaction. The caller now validates the primary against project tools before preview and validates a selected contract before reservation. See test_comparison_from_aliased_checkout, test_trial_primary_tool_authority and test_trial_concurrent_cap. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "317b729763414401c815431e299b8319a6236163e69e1aeff6b26aff898b5c47": {
       "base": {
         "argv": [
@@ -17041,6 +17384,23 @@
         "stdout": ""
       }
     },
+    "31e350c20836af43f47ccd89704396a867b797ff02f840d07a299de5ac3dea09": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/phase/process-phase/scripts/milestone_state.py observe lines 978\u2013986. Retained. Before wave start or resume the inspector must exist and readiness must succeed or the missing hook must have an approved exception. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "31f1af1253773038cde104c5c103908a120a07f7e5ffd8ee6db77c62f7f98cab": {
       "base": {
         "argv": [
@@ -17236,6 +17596,23 @@
     },
     "32ae1be0ddcebad668f8c9c56e8e7ab3a0783d1f54bd6e462f8ab53f040e222b": {
       "disposition": "Phase 5. Probes.install line 1106, column 90, environment. Prepare the selected consent, delivery and output options and compare the checkout before and after diagnosis. Static result unproved. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "32b43e3ffc894fddda21c368bc0e19535e7d2585517b751aa69a772d91e44d02": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1244\u20131246. Retained. Preview and apply accept each client's delivery choice and explicit provider. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -19193,6 +19570,23 @@
         "stdout": ""
       }
     },
+    "37bdb5ad7353556a0a84765a71cba5faa092ae0a505f60f6417f73aadfa90fc1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, phase start devtools/plugin_parity.py check lines 1723\u20131733. Retained at lines 1815\u20131825. Both route matrices still validate every result and compare dvtm with dvtp for each client and workflow. The added zero-line and admission controls run with the installed probes before the matrices. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "37c3c0cf6eb60b4230a0665f1a622084f8d902b5bfa89c821ec9cc6ddb64a898": {
       "disposition": "Probes.install at 919, invoke. Unset the fixture's explicit local hooks path so the default hook cannot be treated as confirmed wiring. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -19811,6 +20205,16 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3980a958f5a8b73e66603266b8e19437a0403c9a68d073909500c8032b101deb": {
+      "disposition": "Phase 6. Probes.install line 1214, column 13, tempfile.TemporaryDirectory. Use a separate temporary home for the doctor fixture. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -20506,6 +20910,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "3b84cd2870379995eef53d8879d69514fd1db9edf890718ee1e81d4490bcbb30": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/dev-handoff/scripts/handoff.py main lines 1605\u20131609. Retained. Takeover still renders the Python safety reason or status and includes a next command when the inspection supplies one. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -22466,6 +22887,16 @@
         "stdout": ""
       }
     },
+    "412c7e1974cd082d28627e8a2075e90af3bed4dc871ae0b32605ace7ffbab479": {
+      "disposition": "Phase 6. Probes.install line 1345, column 69, dict. Repeat the local capture declarations in project settings to create a duplicate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "414c8ab74d50de0fb4f8128571edc1962ac36aaefed795fbf730b84477abb725": {
       "base": {
         "argv": [
@@ -23442,6 +23873,81 @@
         "stdout": ""
       }
     },
+    "43a4540700ad2750963820fe869ce26efe5fa302fd41a65588009505a44cdacc": {
+      "disposition": "Phase 6. The locations function at lines 264\u2013406 selects ordinary or passive path resolution. The dvtm preview_install scenario checks the shared locator choice at line 268 and compares shared and installed checkers for both workflows. Require phase-only tool selection, passive GND status and the invalid project_rules refusal. Build --check separately verifies package consistency.",
+      "focus": {
+        "entry": {
+          "name": "preview_install",
+          "path": "devtools/plugin_parity.py"
+        },
+        "head": {
+          "args": [
+            "dvtm"
+          ],
+          "expect": {
+            "check": [
+              [
+                [
+                  true,
+                  false
+                ],
+                {
+                  "required": false
+                }
+              ],
+              "commit checks could not run: project_rules must be true or false"
+            ],
+            "install": [
+              [
+                [
+                  "commit hook",
+                  false,
+                  "not installed in this clone"
+                ],
+                [
+                  "index pages",
+                  "graph graph",
+                  "ownership required",
+                  "hook managed",
+                  "project_rules rules",
+                  "reachability base",
+                  "capture handlers",
+                  "attribution tooling",
+                  "comparison trials"
+                ],
+                [
+                  "codex text 9",
+                  "claude text 9"
+                ]
+              ],
+              [
+                "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
+                [
+                  "claude text 9 select_workflow inspect_index install_hook review_capture inspect_coders review_trials",
+                  "claude duplicate partial",
+                  "capture unknown stale_reference",
+                  "capture broken partial",
+                  "capture broken handlers_disabled",
+                  "capture unknown unsupported",
+                  "comparison unknown unsupported",
+                  "capture broken observer_missing",
+                  "sync select_workflow"
+                ],
+                "commit checks: invalid target or checkout revision"
+              ]
+            ]
+          },
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "43bae0b76a18bea3f4425def3827bac740d6bf4be988c743b23dc54b547d9871": {
       "disposition": "locations at 341, locate(root, label).is_file. Check whether the relative script label identifies an existing project file before preferring it to a bundle. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -24089,6 +24595,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "459937f8997dcac8ea6f953e87bfbf032f3d70d756ea148baafb21e94c629b27": {
+      "disposition": "Phase 6. Probes.install line 1235, column 27, diagnostic.strip. Return the normalized refusal for the parity comparison. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -24983,6 +25499,16 @@
         "stdout": ""
       }
     },
+    "4771f3eaaa4e7644bd246db97acd898f8c9981384fedb8672e614d061adf1e62": {
+      "disposition": "Phase 6. Probes.install line 1335, column 58, json.dumps. Write the project declaration with the selected plugin and disabled hooks. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "477c0e5b70b6e04e7fe355a65a116c272374d7f08dfc4cb4338a580978bec981": {
       "base": {
         "argv": [
@@ -25756,6 +26282,16 @@
         "stdout": ""
       }
     },
+    "49476f5b1d908c35ef638139f9aad7ecb7aca37fea1efe622a5f22b1e8c3b1bf": {
+      "disposition": "Phase 6. Probes.install line 1314, column 24, all. Compare workflow, provider, harness, delivery, revisions, release versions and the absence of a route action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "494bc8ffe0f176bde5a439f1367f26dfcfce7b6fea18a5464203484d2686ee9f": {
       "base": {
         "argv": [
@@ -26447,6 +26983,81 @@
         "stdout": ""
       }
     },
+    "4b516a095d0785b4934d05a2020df9feb5d40ec66aeb39ed7ecf39abb4271746": {
+      "disposition": "Phase 6. Probes.install lines 1197\u20131366 extend the installed feature doctor checks. The dvtp preview_install scenario calls feature_project at line 1216. Require nine configured rows for each client, ordered guidance without consent, capture and comparison gaps, an invalid target refusal and the sync route action. Build --check separately verifies package consistency.",
+      "focus": {
+        "entry": {
+          "name": "preview_install",
+          "path": "devtools/plugin_parity.py"
+        },
+        "head": {
+          "args": [
+            "dvtp"
+          ],
+          "expect": {
+            "check": [
+              [
+                [
+                  true,
+                  false
+                ],
+                {
+                  "required": false
+                }
+              ],
+              "commit checks could not run: project_rules must be true or false"
+            ],
+            "install": [
+              [
+                [
+                  "commit hook",
+                  false,
+                  "not installed in this clone"
+                ],
+                [
+                  "index pages",
+                  "graph graph",
+                  "ownership required",
+                  "hook managed",
+                  "project_rules rules",
+                  "reachability base",
+                  "capture handlers",
+                  "attribution tooling",
+                  "comparison trials"
+                ],
+                [
+                  "codex text 9",
+                  "claude text 9"
+                ]
+              ],
+              [
+                "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
+                [
+                  "claude text 9 select_workflow inspect_index install_hook review_capture inspect_coders review_trials",
+                  "claude duplicate partial",
+                  "capture unknown stale_reference",
+                  "capture broken partial",
+                  "capture broken handlers_disabled",
+                  "capture unknown unsupported",
+                  "comparison unknown unsupported",
+                  "capture broken observer_missing",
+                  "sync select_workflow"
+                ],
+                "commit checks: invalid target or checkout revision"
+              ]
+            ]
+          },
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4b53d877256d7b217b237891f3b3babba8b414989c8b792e8e6b291d206b2bfc": {
       "disposition": "Probes.install at 833, p.read_bytes. Save the original bytes of both local files and the module page before changing the private fixture. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -26734,6 +27345,16 @@
         "stdout": ""
       }
     },
+    "4c972db0e8626c70562494a49b25eb2d37a171760ad4a1b5ad900e5acef17514": {
+      "disposition": "Phase 6. Probes.install line 1275, column 23, expected.copy. Copy the healthy expectation before introducing public gaps and unread private features. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4c9b3f18fcebfab6a30084ad340669b01daf60889640730128da3620c96efeb6": {
       "disposition": "Probes.install at 1071, columns.split. Check column names and order independently of table spacing. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -26893,6 +27514,23 @@
         "stdout": ""
       }
     },
+    "4cf179081f29e17e0f400b2a544217b600c7670fda276bcc63d249f01b9a66d9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/phase/process-phase/scripts/phase_tool.py advance_locked line 4171. Retained. Starting a roadmap phase still checks ontology admission alongside governed entry. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4cf45389cc3406c33cbbc8237be28f54ce993891720a6e4fe877078d5bfd606d": {
       "base": {
         "argv": [
@@ -27036,6 +27674,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "4dae25a7bb08ff8178acfe480ec3a3161a1a4af6e658ab4c353ef7276e0492e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py reachability_status lines 298\u2013302. Adapted. A tracked policy still wins over preference. Passive inspection validates its mode and reads its blob from the isolated tree listing before checking version 1. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -28585,6 +29240,23 @@
         "stdout": ""
       }
     },
+    "5254bed7819b67ac2a82fbdc1f65eeb1cadf000a31b1a827e65b09ddde0555ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py configure lines 1121\u20131123. Extended. Apply and readiness preview both collect the ownership receipt, companion, policy, sync and runtime inputs for the approval check. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5255d42a8d2cfa2b17906d3491b1e67b121f502bc108bcac32a4eee6eaa5fab2": {
       "base": {
         "argv": [
@@ -30080,6 +30752,16 @@
         "stdout": ""
       }
     },
+    "567b14b5d806bf33ace677998ce150c48a8d7fd42da982ca63266854cd7e6ebb": {
+      "disposition": "Phase 6. Probes.install line 1328, column 20, renderings.append. Check and retain the healthy nine-row Codex text rendering. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "567f012a9ff3b4c014c4d1c4113378bdfcea73e50fde3fcb76eb0a707a82109e": {
       "disposition": "Probes.install at 1023-1192. The dvtp preview_install scenario checks the legacy doctor and its refusal, then opens a second disposable checkout at 1040. It expects nine configured features in text and JSON for both clients, ordered guidance without consent, duplicate and stale handler reports, a missing observer, a milestone comparison gap, an invalid target refusal and a sync route gap. The build checks packaging separately.",
       "focus": {
@@ -30850,6 +31532,16 @@
         "stdout": ""
       }
     },
+    "584708760aa143d49639c6294313f7de96cbd0ed70c06b8e4cc914062ba9df48": {
+      "disposition": "Phase 6. Probes.install line 1248, column 25, line.partition. Check each guidance line's leading action against that ordered list. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "584a4f48a3be8a76e239ebd7dabcfb160e4905505d30d1900c3d3a881fdbb693": {
       "base": {
         "argv": [
@@ -31166,6 +31858,16 @@
     },
     "59358f675ffc1d6ab748e5dfa9c1f0e0ff8b8ce3b288bb26bf4ad0cb82666ac7": {
       "disposition": "Phase 5. locations line 307, column 11, other_client. Exclude receipt destinations for the other client before selecting tools. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "593aad3e561744501767dee1426e945e69a449c5fb0fa07df1c19f4ddfa81793": {
+      "disposition": "Phase 6. Probes.install line 1354, column 22, diagnose. Request an absent target and expect the specific exit 2 refusal. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -31564,6 +32266,23 @@
         "stdout": ""
       }
     },
+    "5a7555ae327c50384f0359b1f3c0fcbb3ef48e7fc0cc93718714ac368a96e224": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/install.py readiness_report line 125. Moved to readiness_target. Missing symbolic HEAD or an unrelated target on an unborn checkout still raises a target error. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5a8274ea9a41a9c0932f0c7d5f448f2b6aee275df15638a7f86209c64bdf46d1": {
       "base": {
         "argv": [
@@ -31658,6 +32377,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5acd5400799b60a698fb4131b9cd2391a08f31c94c60458c0f2b792dbf12a427": {
+      "disposition": "Phase 6. Probes.install line 1217, column 19, invoke(project, 'git', 'rev-parse', 'HEAD')[0].strip. Read the fixture HEAD for the expected checkout and target identities. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -31864,6 +32593,16 @@
         "stdout": ""
       }
     },
+    "5b6bf3713a201502f0c697dd9079044e587d8d25ef94227b0eb2fbd1b6603024": {
+      "disposition": "Phase 6. Probes.install line 1328, column 38, diagnose. Check and retain the healthy nine-row Codex text rendering. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5b7b231ab2c74c3759d46b07efe5e2939f346908d0bc595cee324d9af51c6355": {
       "base": {
         "argv": [
@@ -31963,6 +32702,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5bb366673139d40d1d20c4b88d805508070c11fe4436a54f8f321acc5db9b6d7": {
+      "disposition": "Phase 6. locations line 281, column 15, any. Detect sync destinations under the other client's skill directories. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -33121,6 +33870,16 @@
         "stdout": ""
       }
     },
+    "5ed4a12a241344b14d36fd65553d07cadd90c1c4a79502f597eea3760ee7e418": {
+      "disposition": "Phase 6. locations line 337, column 15, (root / name if route is None else locate(root, name)).is_file. Check the default catalog through the project locator in passive mode. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5ef06684ee4209f3dc2b17df15074740e1cec9db90515e6eb36148fe40d69b5b": {
       "base": {
         "argv": [
@@ -33327,6 +34086,16 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5f207921f01911fa04ca47c9cd538b0f060f6053190d6ef7bfee974f1bc1a0f6": {
+      "disposition": "Phase 6. Probes.install line 1250, column 53, len. Summarize the client, row count and ordered actions for parity. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -33677,6 +34446,16 @@
     },
     "603af8d9f5cf2dd472e76aea3f34a8689f3e726e5f606333a869075549031c2a": {
       "disposition": "Phase 5. locations line 373, column 80, locate(root, conventional).is_file. Use the conventional Claude index only if the unselected default is absent and the conventional file exists. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "604706b36d603c00d6a676bd7f2ec4383f3987799af9a04fb233426cbac09923": {
+      "disposition": "Phase 6. locations line 364, column 41, locate(root, sources[RULES]).is_file. Check for native project rules before taking a bundled fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -34793,6 +35572,16 @@
         "stdout": ""
       }
     },
+    "63061514361825acf70419198dfaa62c44d28321d215fea8b5828a52201572c7": {
+      "disposition": "Phase 6. Probes.install line 1343, column 38, diagnose. Check and retain the healthy nine-row Claude text rendering. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6306cc1a33689ce7b3f765e3ba66a1d4eed79648045c5310dd5c7a0cb83f9c81": {
       "base": {
         "argv": [
@@ -34819,6 +35608,23 @@
         "stdout": ""
       },
       "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at phase 4 start 946-948, now at 949-951. Waves still require selected execution, an active unrecorded phase and no close record. Wave start and resume now request governed entry before those checks. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "630bcee9530a4efe8048fafa4cf8556928592071d09cf911319952c9c7c5b453": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations lines 140\u2013143. Retained. If the unselected native phase tool is missing, use the chosen workflow or infer it from the provider before selecting a fallback. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -35948,6 +36754,16 @@
         "stdout": ""
       }
     },
+    "65c2b844df0e96e3dad766951b24c440bba3632125e142b386cc5db5313310bb": {
+      "disposition": "Phase 6. Probes.install line 1313, column 42, int. Expect exit 0 for configured capture and exit 1 for each gap. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "65c74283d62bb22d82f9272787056a77447f12bf41664425e60047c920a9f5d0": {
       "disposition": "Probes.install line 847, expected.copy. Copy the configured expectation for each case so a changed row cannot affect later cases. The build verifies packaging. The dvtp preview runs this probe separately.",
       "head": {
@@ -36667,6 +37483,26 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "67d7f436bf8b9045bc31288187fbbd47f3e48c4b5b67cef43bb273190801a9bb": {
+      "disposition": "Phase 6. Probes.install line 1271, column 16, hook.parent.mkdir. Prepare the default Git hooks directory in the fixture. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "67dc391d7479392ba150fa2d3ac1b407c4ca10394d02880a3aaf43c364e458bb": {
+      "disposition": "Phase 6. Probes.install line 1272, column 16, hook.write_text. Place a plausible manual pre-commit declaration at the implicit location. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -37784,6 +38620,23 @@
         "stdout": ""
       }
     },
+    "6b3d7518c40739da5da859fc980463e0a139585f965ee1c95ee52625a7302091": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/phase/process-phase/scripts/phase_tool.py advance_locked lines 4192\u20134200. Retained. Readiness errors stop advancement. A missing hook needs the scoped exception decision before phase reach tracking starts. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6b4e2fbeeb985391d884381e3e4a85dfa8cb9bd25ae3991bb115907a68b405f5": {
       "base": {
         "argv": [
@@ -38402,6 +39255,16 @@
     },
     "6ced2493df70d537c62c283c29801f5c379ff5347c6fc14e5150ac4d6df91de2": {
       "disposition": "locations at 361, locate. Locate the rules candidate under the current path policy before testing for native tooling. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6cf4a119160c10517db12f292abd0d5bb345fd3bc32efe8c5bee5a5018f51e0d": {
+      "disposition": "Phase 6. Probes.install line 1242, column 24, columns.split. Require the six named columns in order. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -39205,6 +40068,16 @@
         "stdout": ""
       }
     },
+    "6ef7a0b88899d268b4d0a0bac743638e1ea5e85c34916364b70fe383f74d7bb7": {
+      "disposition": "Phase 6. locations line 288, column 37, other_client. Skip sync mappings that belong to the other client. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6ef9cbf23bf9599a241b84e5f1891eae4ed6f20f568b0bd71367adbdf7d6c734": {
       "base": {
         "argv": [
@@ -39805,6 +40678,16 @@
         "stdout": ""
       }
     },
+    "71843c51cfb38638ad4d424994a3053ba2565bc543b735fa1e25f4a5783c24b1": {
+      "disposition": "Phase 6. Probes.install line 1310, column 70, dict. Serialize both submit and stop declarations in the fixture's Codex hooks file. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "71944735f801ea5c88fd75152cbd572bea9d70ae0ac35d48d8ac5240cef716d7": {
       "base": {
         "argv": [
@@ -39902,6 +40785,23 @@
     },
     "71e62236a0f7aa12561277fddf188999dba601f5ffb2743eb520cead8b767103": {
       "disposition": "Phase 6. Probes.install line 1270, column 24, all. Compare workflow, provider, harness, delivery, revisions, release versions and the absence of a route action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "71e8ca4f6ba41c4a1b87bf9cc02f88cad3204b14eea4fafb59009547e15fa409": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1248\u20131249. Retained. Resolve still requires the harness and accepts a requested workflow. Permission has its own branch. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -40079,6 +40979,16 @@
         "stdout": ""
       }
     },
+    "7269f69fe6576531454a10c89fc300de12ae0aba46cc475fa41e562f3640c2e6": {
+      "disposition": "Phase 6. Probes.install line 1284, column 16, hook.unlink. Remove the temporary manual hook before subsequent cases. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "726a7634df9417e5109ee17c958bbaa697062eb576c8051652f8f0c2fc76c2df": {
       "base": {
         "argv": [
@@ -40152,6 +41062,16 @@
     },
     "7271825b001f1b994c67acd440643c2c6ab986a06602cbd2e04c3625070ec264": {
       "disposition": "Probes.install at 1069, column 65, len. Use the same row count as the start of guidance so missing or extra action lines are visible. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "727d4f0e013fc4b624e8654a6888578d5efe7e80ace0e0daa0b9ea0689772ed3": {
+      "disposition": "Phase 6. Probes.install line 1308, column 30, dict. Build a literal capture handler with the selected enabled state. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -40684,6 +41604,23 @@
         "stdout": ""
       }
     },
+    "73b6e8888818f1a36735b2dfe448f9cecf66df8dae70a467937b9af8bc4da8df": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/phase/process-phase/scripts/milestone_state.py observe line 1022. Retained. Start initializes verification after the approved driver check. Other actions skip that initialization. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "73c35ca7268535a54871b867a9106ae479ca8dc08fa9d2942f55d2cf7e7c05a5": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (subject, line 215). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -41103,6 +42040,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "74ae4a5c99a0ce503ec0a2d9437e66f7572e651af8402ec9321aeaf67d6dd102": {
+      "disposition": "Phase 6. Probes.install line 1227, column 20, args.append. Request JSON for structured comparisons and leave text mode separate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -42572,6 +43519,16 @@
         "stdout": ""
       }
     },
+    "7875065614ada0463dd9efc67066845223c6374c6eba6f8306d5ca625e9cb42f": {
+      "disposition": "Phase 6. Probes.install line 1344, column 32, private_gaps. Record the separate no-consent result with its ordered actions. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "787a66cea033f08d36540642eea2262c4f2c46ace1d4894e5f9d561200e292b3": {
       "base": {
         "argv": [
@@ -43294,6 +44251,16 @@
         "stdout": ""
       }
     },
+    "7a56d3fcb7e484b3e4851322470a0035c254d01383286951400ab9a88e43000f": {
+      "disposition": "Phase 6. Probes.install line 1314, column 67, dict. Compare workflow, provider, harness, delivery, revisions, release versions and the absence of a route action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7a5be12d9a20211ed8f09a2177d52ca141e5c8cec5fc87b72ce0d86971bb327d": {
       "disposition": "Probes.install at 1139, int. Map the expected configured setup to exit 0 and each expected gap to exit 1 independently of the observed rows. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -43313,6 +44280,16 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7a61c40fb2fb2ecc7f7fffcef313c8cd5eaeb61a8d0243a199e12cff7f405fd5": {
+      "disposition": "Phase 6. locations line 364, column 41, locate. Check for native project rules before taking a bundled fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -43699,6 +44676,23 @@
     },
     "7ba700c15ea3091b9444a17de8a27cb7c0202298f6583b297b147ec75b043468": {
       "disposition": "Probes.install at 1098, int. Map the expected configured setup to exit 0 and each expected gap to exit 1 independently of the observed rows. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7bb1a67b12bc593d7aa1847272a6270a6b1b94520ccef66aa15f800519dd25e1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/install.py readiness_report lines 123\u2013126. Preserved in readiness_target. Without a commit, inspect the symbolic HEAD, accept only HEAD or a spelling of the current branch and return an empty base list. test_startup_unborn_doctor covers the matching and unrelated targets. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -44636,6 +45630,16 @@
         "stdout": ""
       }
     },
+    "7e8610daff2b0ebb2acdd60655daf435bb764e064e54eda606bbf124eaddf600": {
+      "disposition": "Phase 6. locations line 380, column 20, locate. Resolve every final tool destination through the selected path reader. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7e88a329114daf14bea730960f0b2fa6f65f38e33790ab45153229d238239aa1": {
       "base": {
         "argv": [
@@ -44738,6 +45742,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7ecdd7d26e334da51df00db134230b6f70d72bb4626176768652774e5d6c8ee1": {
+      "disposition": "Phase 6. locations line 373, column 80, locate(root, conventional).is_file. Use the conventional Claude index only if the unselected default is absent and the conventional file exists. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -45143,6 +46157,23 @@
     },
     "7fd23f4158a8a4bebe0b3c0d2de737bd53444760ea94f5dc2a1846cddbcb36f2": {
       "disposition": "Phase 6. Probes.install line 1301, column 20, (claude / 'settings.json').write_text. Repeat the local capture declarations in project settings to create a duplicate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8012099dfac93f69c3fcdc246492032c46b8a9bac02bb294eddcf5a7bf95aaba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/dev-handoff/scripts/handoff.py main lines 1600\u20131602. Retained. Takeover still inspects a supplied safety state using the requested target or fallback after processing governed entry. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -45831,6 +46862,16 @@
         "stdout": ""
       }
     },
+    "81d987e7756877e3101256c3a7400d5653fe64ece5e8cd3747757f6fa4760a17": {
+      "disposition": "Phase 6. Probes.install line 1229, column 90, environment. Give the doctor an isolated environment rooted in the disposable home. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "81da2572e0ac356f37fb582dc752b752fab94f2c1e8ac53bb91ed5540e8d3298": {
       "base": {
         "argv": [
@@ -46409,6 +47450,16 @@
         "stdout": ""
       }
     },
+    "836849bebd832edaee1b44f0df51a80ce974bb5eb0cd7a12c68c31e2476790d3": {
+      "disposition": "Phase 6. locations line 332, column 15, locate(root, manifest.relative_to(root)).is_file. Check the candidate manifest using a project-relative path. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8375dc3977eeb06ab75ff60344b4ade83eee78322d0a8a086832a62a68883ef3": {
       "disposition": "Probes.install line 809, Path.write_text. Write both synthetic event groups in the project hook document without enabling a client. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
@@ -46524,6 +47575,23 @@
         "stdout": ""
       }
     },
+    "83b983efbd7712c4f6902a6b071061d05abfa3d68b8e3c9076510eb65e9273df": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, phase start devtools/release_plugins.py check_behavior line 222. Updated. The release guard pins the runner and catalog for zero-line trial evidence, contract selection and enabled primary tools. It still refuses runner errors and requires the exact summary of 8 solo routes, 12 dual routes, 181 paths, 46 executable pairs, zero skipped and a SHA-256 digest. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "83baf8b71a74b4c3607e428a34572a80545626e169f0eb852b419f6695ae8b6c": {
       "base": {
         "argv": [
@@ -46582,6 +47650,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "83c98ccf26bcad9bad8a7cb89aac179fb716a07a7fc890389a3500cb852a1524": {
+      "disposition": "Phase 6. Probes.install line 1313, column 25, diagnose. Expect exit 0 for configured capture and exit 1 for each gap. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -46724,6 +47802,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8413b2a401fad695bb729967d0d2374cbc2fd8226b82d3c0787f31385d7d348e": {
+      "disposition": "Phase 6. Probes.install line 1233, column 40, diagnostic.strip. Check the exact invalid-target diagnostic and require empty standard output. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -46898,6 +47986,16 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "84884412f71a02104c2fade7cdf470d9c14b1f9ade1d0b4b6e999c495ee5b098": {
+      "disposition": "Phase 6. Probes.install line 1286, column 37, saved.items. Iterate over the original files saved before checking private gaps. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -48382,6 +49480,23 @@
         "stdout": ""
       }
     },
+    "88a37a5d76d74bd21aab790aea9bfffbf7058c50f954b5042aa92b31458f588b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/phase/process-phase/scripts/milestone_state.py observe lines 1013\u20131016. Retained. Starting a unit still requires approved verification and the matching implementation harness in addition to fresh entry. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "88a48fde879c2ccbc70300a7c6232fb2d07bb78588e25871e18f2c3bf2db31db": {
       "base": {
         "argv": [
@@ -48690,6 +49805,23 @@
         "stdout": ""
       }
     },
+    "8988bc986cb8d6a2a55b2bd456eb26513dde83cf1900178852f15f7df13b133c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations lines 120\u2013121. Retained. The bundled index fills the unselected slot when the project label cannot supply a usable index. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "898be4d083ba77be5e891b99594f634dc96447c2ff9c522102822788bec758d9": {
       "base": {
         "argv": [
@@ -48750,6 +49882,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "899eaaa2a5f650f3fd6a8e1eaaff8cc832a67e43fd037b3134bf3bcc485344d1": {
+      "disposition": "Phase 6. Probes.install line 1223, column 20, args.append. Add local inspection only in cases with consent. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -49236,6 +50378,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8b1faac52d5e7e540a806b3dd60a047ec46ee057eade10085d0c56d79b1c5aa2": {
+      "disposition": "Phase 6. Probes.install line 1274, column 16, hook.chmod. Make that hook executable while keeping its effective binding unknown. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -50247,6 +51399,16 @@
         "stdout": ""
       }
     },
+    "8e0f2fb3eaf1f52109e3d63e6bdf3a8c536ff16a091bf6e3dfbf468c5b3f70f8": {
+      "disposition": "Phase 6. Probes.install line 1252, column 24, dict. Build the independent nine-row expectation with configured setup and unverified execution. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8e10658704d78f1fe55c44021c70ab9aaa6cb125eea85c433f7f55ae91050e98": {
       "base": {
         "argv": [
@@ -50815,6 +51977,16 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1343. Return readiness checks to takeover without the pilot byte injection path. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8f3033aa3c21bbfb67d2c7e6eecbc16dee8a832429ab182b660e8c8203be2eb5": {
+      "disposition": "Phase 6. Probes.install line 1331, column 20, (project / CONFIG).write_text. Select Claude plugin delivery and disable the Codex route for this comparison. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -51688,6 +52860,23 @@
         "stdout": ""
       }
     },
+    "915423075e4585df176d39c75dfdf549f233d4d4745b9d4464926ced502ebb5b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py project_route line 64. Moved. routing_reader finds the shared resolver before project_route calls it. Passive inspection can use the delivered routing code. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "91551ef6cd41de4a9bbb44abec19387610a8305d9b6ea98abd351e598b933957": {
       "disposition": "locations at 278, Path(dest).is_relative_to. Compare each destination to the other client's path prefixes by path components. Similar directory names do not count as descendants. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -52284,6 +53473,23 @@
         "stdout": ""
       }
     },
+    "92f1415d301e13a5f8db5b4b57fbb2fc837560aee3c87759fa98d80f91dd4d2b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py reachability_status line 311. Split by reader. Ordinary Git still reads the final revision's preference. Passive inspection reads only the regular blob identified by the isolated policy lookup. test_startup_isolated_preference_read checks a decline and a redirected preference. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "92fb21f4cc99cac2d55e0cd82371a8d42d52f0339cf34edc7822732b75e6b276": {
       "base": {
         "argv": [
@@ -52450,6 +53656,16 @@
         "stdout": ""
       }
     },
+    "9381f2a9e5914315f48bd4f48b8789ab9d8e9db320026ac86b874aea6a1ee127": {
+      "disposition": "Phase 6. Probes.install line 1228, column 25, _snapshot. Snapshot the entire fixture before invoking the installed doctor. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "938eb052a77601c18ed883b4e214d6ae41994625a7cc01c8213d7455c66b2132": {
       "base": {
         "argv": [
@@ -52469,6 +53685,16 @@
     },
     "93a8f7ca77fe4b2e8be46280bc1b68bc2ef772ba99bd962806fc647df1d54791": {
       "disposition": "locations at 311, locate. Locate the project index settings before considering a script label or bundled index. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "93a93c695d76fd249249c4e6ca900027caaae2ddd52ad815913fec803c0a32ba": {
+      "disposition": "Phase 6. Probes.install line 1215, column 19, Path(folder).resolve. Use the canonical path of that disposable home. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -53213,6 +54439,23 @@
         "stdout": ""
       }
     },
+    "9551d3b7ea50405c61fe6a78ea06fcc2c772960eeb6b1259401e7081cc4d0ac3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base devtools/sync.py cmd_apply lines 636\u2013640. Retained. After writing the journal, sync applies only planned creates, updates and deletions. It checks feature choices even when every action is keep. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "955a652eeda9f212382450e3160962116930162efc650bd2047f3c533a07015e": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -53635,6 +54878,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "968e9746f90fb8ee287bac060733d0a53a87291cf68bb12fa77d1e87cf424af0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base devtools/release_plugins.py check_behavior line 222. Updated. The release guard pins the runner and catalog for zero-line trial evidence, contract selection and enabled primary tools. It still refuses runner errors and requires the exact summary of 8 solo routes, 12 dual routes, 181 paths, 46 executable pairs, zero skipped and a SHA-256 digest. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -54145,6 +55405,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "982242581101b5d0db63b9447240c6d0cadaaa495451f7361de1a711f63b922b": {
+      "disposition": "Phase 6. Probes.install line 1358, column 29, sync_feature_tools. Build a synced project with all required feature tools. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -54904,6 +56174,23 @@
         "stdout": ""
       }
     },
+    "9a515ea1fe685f160d627eb491c22418fbdb64088d321c5a687c2fe2a2716d1a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base devtools/plugin_parity.py check line 1170. Retained at line 1828. Each missing solo or dual cell still counts as skipped. A missing route or executable observation prevents a successful summary. The 0.2.28 trial checks extend an existing probe without changing the required counts. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9a549134389bf86328ce492beb3018e4859526d59dde31a611c6ebb0392d1b2f": {
       "base": {
         "argv": [
@@ -55286,6 +56573,23 @@
         "stdout": ""
       }
     },
+    "9b3c83e05b9053e90421871b6f8aa2e87635f46573add60ef0db79c718cecc29": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base devtools/sync.py cmd_apply line 618. Retained. Sync counts each planned action before reporting blocked changes or a dry run. A release reminder leaves the counts unchanged. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9b490124257089198112b705cd53062fc98132c3608aef0ae345c8342353d78d": {
       "disposition": "Phase 6. Probes.install line 1270, column 67, dict(...).items. Compare workflow, provider, harness, delivery, revisions, release versions and the absence of a route action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -55366,6 +56670,16 @@
     },
     "9b5a23f8fcbfdd12fe3016fd7c1356967f57c61497631ed4a6c6a1ed0f755eb6": {
       "disposition": "Probes.install line 874, diagnose. Require exit one for duplicate Claude producers with a resolved route. The build verifies packaging. The dvtp preview runs this probe separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9b5a5bb14221f94aacf7b4abdcd8a339c614249ce6dfca9a532c90f9d893eb29": {
+      "disposition": "Phase 6. Probes.install line 1343, column 20, renderings.append. Check and retain the healthy nine-row Claude text rendering. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -55896,6 +57210,23 @@
         "stdout": ""
       }
     },
+    "9cce1d04e441ddb044f6c781e663324c8244ea503b4717e90414dba1378847b1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, phase start devtools/plugin_parity.py check line 1736. Retained at line 1828. Each missing solo or dual cell still counts as skipped. A missing route or executable observation prevents a successful summary. The 0.2.28 trial checks extend an existing probe without changing the required counts. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9cd2278a7e9146f991786216a1ef74caf385d1e0cd3aadd9af7b091203cecb53": {
       "disposition": "Probes.install at 1165, dict. Combine both Claude command groups with a local false value that overrides the project disable flag. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -55920,6 +57251,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9cf9f995b3264c8f7e8dd51a58784b25dc8161c436b77e82a229a3e8065a4153": {
+      "disposition": "Phase 6. Probes.install line 1310, column 59, json.dumps. Serialize both submit and stop declarations in the fixture's Codex hooks file. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -56015,6 +57356,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9d4a9e1175cf681cf59e96e8fef8a86488da6b2d8ee5fd743ed2d7a2447ad413": {
+      "disposition": "Phase 6. locations line 373, column 80, locate. Use the conventional Claude index only if the unselected default is absent and the conventional file exists. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -56150,6 +57501,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9d921029ac8fb5f216347b79d704689ac5ed20a298a2073a5a6082fb994c9935": {
+      "disposition": "Phase 6. Probes.install line 1340, column 28, diagnose. Require healthy Claude JSON, the expected provider and the same configured features. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -56472,6 +57833,16 @@
         "stdout": ""
       }
     },
+    "9e77dc6104cd67ec2949ea23f5da3cb5d19ee407b4ddbaadb6d6a6b8e14ed9a1": {
+      "disposition": "Phase 6. Probes.install line 1244, column 25, line.split. Compare each feature row with the expected fields, including dashes for absent values. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9e77f718e18d42a494a17aa97cd357151688cbf67dc2735b477c15498b10dc97": {
       "disposition": "Phase 6. Probes.install line 1191, column 27, diagnostic.strip. Return the normalized refusal for the parity comparison. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -56543,6 +57914,16 @@
         "stdout": ""
       }
     },
+    "9ed62f11c61dff4afa4db6a3f79c13776cc7ab9afeb8ff130ce1b174421c58ee": {
+      "disposition": "Phase 6. Probes.install line 1287, column 20, file.write_bytes. Restore the exact local settings, trials and generated page. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9edb75f5440776d62d5db1ce5f53dfb1931932c3392604789a71639b5e40bdf6": {
       "base": {
         "argv": [
@@ -56601,6 +57982,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9f0b48743988818084acfa077b931e1b2528c1cae45119a1e7e10980583a5970": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/phase/process-phase/scripts/milestone_state.py observe lines 950\u2013951. Retained. Locked tests require selected acceptance and an active phase without a record. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -56723,6 +58121,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9f57e290ae372f64089d68fbfed0e5653653e42c1b1c9bdc20b344a3225993d8": {
+      "disposition": "Phase 6. locations line 314, column 20, locate. Resolve project index settings with the selected locator. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -56919,6 +58327,16 @@
         "stdout": ""
       }
     },
+    "9fe8913a2eaaa61acc534a4dddc18146f76985eb43c5cd59736373fe43134349": {
+      "disposition": "Phase 6. Probes.install line 1266, column 16, local.write_text. Leave malformed local Claude settings as a trap for the no-consent inspection. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9fed22a2d77944c356d6c29d80ae445b66833da1c6faf0eee820ec363180cd4c": {
       "base": {
         "argv": [
@@ -57112,6 +58530,23 @@
         "stdout": ""
       }
     },
+    "a06f095c5f8a22b30f0dd30afe9515a59351396e86ddb15184ce10a65096a2f2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1251\u20131252. Retained. The intake inspector requires a harness and phase under the expanded action dispatch. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a08abfb830dcd0a7c8d482978772b2d2d7d78a7583653d8a203bee1404dc2265": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -57148,6 +58583,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a0a380c19fab1d56f0525ba1e9ce2e1fba719cdaca7e33014684cda17af9b924": {
+      "disposition": "Phase 6. Probes.install line 1344, column 20, gaps.append. Record the separate no-consent result with its ordered actions. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -57390,6 +58835,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a1763b5e2f7966fb41ea0e39429f8438e285a5079bb367c1a290d1ef87f03b83": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1238\u20131246. Extended. Preview and apply retain workflow, replacement, guard and delivery options and add readiness, target, sync root and approval. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -57708,6 +59170,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a2703db7378cca40fb04b2369b094eb93ded6c1f1c4a08de8f1cca699e0fcc80": {
+      "disposition": "Phase 6. Probes.install line 1350, column 20, gaps.append. Retain the duplicate diagnosis for comparison across installations. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -58366,6 +59838,16 @@
         "stdout": ""
       }
     },
+    "a3eeca2a53efe22dd90c285e694b4074833325a8071f117a4a0b47b0fb19c9fd": {
+      "disposition": "Phase 6. Probes.install line 1230, column 24, _snapshot. Compare the checkout and delivery after the doctor, including refusal cases. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a3f8f86f8799b14b18f696616e6e19e70feb84b100e691872df41845f05eab5e": {
       "base": {
         "argv": [
@@ -58791,6 +60273,16 @@
     },
     "a52174bdb95ce9c7b9cc20aca090e899076e7325a7d5f7f4635ee1edbf902ca0": {
       "disposition": "Probes.install at 1173, expected.copy. Copy the configured expectations before changing the duplicate case so subsequent checks retain the healthy baseline. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a5230bc361cad5ed48f04fb56b02b36c7a0f08539d507c6c6bdee46cacee57d2": {
+      "disposition": "Phase 6. Probes.install line 1314, column 67, dict(...).items. Compare workflow, provider, harness, delivery, revisions, release versions and the absence of a route action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -59498,6 +60990,16 @@
         "stdout": ""
       }
     },
+    "a67ad91bdd0f313b356229e75d0f8be988ef46b3cec93e57caed90db966dce65": {
+      "disposition": "Phase 6. Probes.install line 1362, column 25, diagnose. Compare sync with and without that entry. The same nine configured rows must accompany the change in route action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a687b56dbc52b42331c718dfef09c4e158b52460dc3e9ae3dac51aa02df45e39": {
       "base": {
         "argv": [
@@ -59978,6 +61480,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py reachability_status lines 298\u2013302. Adapted. A tracked policy still wins over preference. Passive inspection validates its mode and reads its blob from the isolated tree listing before checking version 1. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a7eb735cf8a9c7181386eb0a233826afa5a32ad789e360a6cf46a791fa2e6ba1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1250\u20131255. Retained. Inspect still requires client and phase. The remaining setup actions receive the client plugin root options. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -60531,6 +62050,23 @@
         "stdout": ""
       }
     },
+    "a96fefa75d0ca6eae33857e7bc208b436d528cc0a19b82cd1e13bb7a657c0e7d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, phase start skills/coders/scripts/coders_tool.py available_trials line 935. Split. A preview with no database still returns ledger-filtered choices without creating it. Existing runs are read in read-only mode and a linked database is refused. Only a reservation takes the immediate transaction. The caller now validates the primary against project tools before preview and validates a selected contract before reservation. See test_comparison_from_aliased_checkout, test_trial_primary_tool_authority and test_trial_concurrent_cap. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a97a69211134063cb7cfbf496ef151a46674a7d1263509eeeb1bf0ebdb321f9b": {
       "disposition": "locations in dvtm. The build checks the packaged checker without exercising its location choices. preview_install compares shared and installed checkers in both workflows and exercises the installed feature doctor. C1 and C33 cover complete and omitted sync tools.",
       "focus": {
@@ -60962,6 +62498,16 @@
         "stdout": ""
       }
     },
+    "aaacd8bec8bb79e35e66b6367d117dea730baddbc5a6ad0c8b1e00cd781a1464": {
+      "disposition": "Phase 6. locations line 328, column 16, script.parents[3].is_relative_to. Keep passive equipment discovery inside the checkout and exclude client roots. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "aaaf008dbf53112d699db90be6e96e30ee8dd97a1fa6a0d9ace3647c4a789b61": {
       "base": {
         "argv": [
@@ -61174,6 +62720,16 @@
         "stdout": ""
       },
       "disposition": "Cumulative base check at 1157-1167. Two loops use the same solo and dual lane iterable, so the classifier cannot pair their bodies after the probe count changes. The first body remains at 1465-1475. It checks each route observation and compares both providers by client and workflow. The build replays verify packaging. Standalone parity exercises the route comparisons.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ab8ac167646d415f9c968dc4c96addcd48ad4bf5970153b718bcf4d622474ca1": {
+      "disposition": "Phase 6. Probes.install line 1347, column 29, expected.copy. Preserve every unaffected configured feature in the duplicate case. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -61785,6 +63341,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "adb3a1169272bf7c9c369fc0134fd850516a536248da96871ea462fe0a3c4a2e": {
+      "disposition": "Phase 6. locations line 332, column 28, manifest.relative_to. Check the candidate manifest using a project-relative path. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -62840,6 +64406,16 @@
         "stdout": ""
       }
     },
+    "b0f1feebfb59a1ed1692957fd2bb0caadf38228e86f6b9eb7c441b5d97a42d03": {
+      "disposition": "Phase 6. locations line 304, column 26, locate. Read the project receipt through the selected path reader and extract its file map. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b0f4975fbfc1da0587dab63c51491505ec022e9dec4bfc97523df9b99a2eb111": {
       "disposition": "Probes.install at 1084, diagnose. Diagnose the native sync without a plugin delivery root before and after the workflow entry is removed. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -63376,6 +64952,23 @@
         "stdout": ""
       }
     },
+    "b246f4ecbf6784aa533d64c5ecbdfd61f2d8b50859773c8a59b96ff826b2e457": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations lines 114\u2013124. Adapted. An unselected index can use a project label or the bundled catalog. Passive inspection checks the config, label and equipment manifest through the project locator. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b262ac5b66354769dbfd9a8cfaf24d7295c450b64cf5f8f0a76141ba087b75b5": {
       "base": {
         "argv": [
@@ -63816,6 +65409,16 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base devtools/plugin_parity.py check line 1170. Retained. Each lane contributes missing route cells to the skipped count. The new executable probe expands the verified set without relaxing the zero-skip requirement. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b42cbfa1c21dfdb443d28f3aa09e35455576551522ea74c2d25299655aa937c3": {
+      "disposition": "Phase 6. Probes.install line 1345, column 58, json.dumps. Repeat the local capture declarations in project settings to create a duplicate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -64597,6 +66200,16 @@
         "stdout": ""
       }
     },
+    "b63e5343f4c4466b3865f98f9ab2f232ed2521ae86bd7354dcd52f073d513ac3": {
+      "disposition": "Phase 6. locations line 379, column 16, sources.pop. Drop unselected coder, observer and pool tools from sync inspection. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b643ed878bd5639d8ff749c1c0f4233a6cd7f88bcf776d1ecdc73483a34550ee": {
       "base": {
         "argv": [
@@ -65032,6 +66645,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b756d1dad19cc7905c266241770b2afb795f4a9dd24de5cf008f4b744cc0df90": {
+      "disposition": "Phase 6. locations line 349, column 11, plugin_at. Use plugin_at to recognize the selected index's equipment. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -66299,6 +67922,16 @@
         "stdout": ""
       }
     },
+    "babb09b02d7bdd8406fd95cfce12ae3a7b6d805b8100b93e99aa1f3a7ceb0fd1": {
+      "disposition": "Phase 6. locations line 271, column 12, sources.update. Use source paths for the index, project rules and phase tools on a source route. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bad30223fb70d4faf0e9e9da7900cd18ee4e3b3157e4c3675b89b0346df67665": {
       "disposition": "Phase 5. locations line 380, column 20, locate. Resolve every final tool destination through the selected path reader. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -66691,6 +68324,16 @@
         "stdout": ""
       }
     },
+    "bbf78a60bf50075ca85c396ed002c3a46bae8e2a161c013939c2022d34bc7604": {
+      "disposition": "Phase 6. Probes.install line 1339, column 75, dict. Set the local override to false so these local handlers are visible despite the project setting. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bbf8c96d7815062f4f4ae3fd5455cd01b3502e43146d89671960370455bfa648": {
       "disposition": "Phase 5. Probes.install line 1144, column 16, trials.write_text. Create a no-consent case with malformed local declarations, a missing page and an implicit hook path. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
       "head": {
@@ -66715,6 +68358,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "bc13fbf27d36e59c3335e67f57d17f32199ed0912f80af41433f07b94753bcfd": {
+      "disposition": "Phase 6. Probes.install line 1285, column 16, invoke. Restore the managed hooks directory in the disposable checkout. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -67294,6 +68947,16 @@
         "stdout": ""
       }
     },
+    "bd8f3666901f4ef3e3aaf652b1c98812f308ea53c7b10a29e7ce472bc26df32d": {
+      "disposition": "Phase 6. Probes.install line 1250, column 23, ' '.join. Summarize the client, row count and ordered actions for parity. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bd946f75d1286c1b594af22c6da936cae571515461d69c0eab06bf6d93842d76": {
       "base": {
         "argv": [
@@ -67428,6 +69091,40 @@
         "stdout": ""
       },
       "disposition": "The build root checks generated delivery at both revisions. It does not run commit-checks.scripts.reach_adopt:prepare directly. Separate sync and workflow fixtures exercise project installation and the protected custom runner.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bdf238691bc3b057a261db43aa5e2c960135336de11e8700f96a64a418f80dd1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main line 1255. Retained. The per-client plugin root is still parsed as a path. Permission and resolve use the invoking installation. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bdfa4fde54b685cf21dfcf96072630c6ef621634ed7dedee7d210e943f54af8b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py configure lines 1126\u20131129. Retained. When collecting proposal inputs, bind provider settings for each newly selected or previously bound plugin client. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -69023,6 +70720,16 @@
         "stdout": ""
       }
     },
+    "c30ae08593d802170f5063f3160783732626b82263186850de4841453aa532c4": {
+      "disposition": "Phase 6. Probes.install line 1249, column 28, all. Require a nonempty explanation after every action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c313eb4a01b39075f085617315a4fba7525461566cac59237523706087b2e75e": {
       "base": {
         "argv": [
@@ -69212,6 +70919,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c36f4052704e2798bc56bfe9ef73a4858cb515597f55ed89fa639171df941ac7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 124. Moved to plugin_at. The index can select plugin equipment only after checking its manifest. Passive discovery excludes client roots and paths outside the project. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -69525,6 +71249,23 @@
         "stdout": ""
       }
     },
+    "c456a331aef015cb11d8c4278c63602c4b6e80cff79eb1cf6d706c2eab0ce1a8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1235\u20131255. Extended. Each action still requires a project. The parser now includes permission and disables abbreviated subcommand options. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c4750d3c4e7b841bfc293ec45e15c7c55004ff85ac8d82d4f3ff9d3636023ef1": {
       "base": {
         "argv": [
@@ -69598,6 +71339,23 @@
         "stdout": ""
       }
     },
+    "c4d0c3a045f44d465607e7b5ba2c80bd0e71045d96ed0304ec253109b44ff936": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/phase/process-phase/scripts/milestone_state.py observe lines 990\u2013994. Retained. Test actions still dispatch to the acceptance runner, allow replay on verification and remove the token before returning details. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c4d25cdf2ed1ad62d6ea2866f3703fec420ea7e349ae13ee2b025dee0197b09d": {
       "base": {
         "argv": [
@@ -69651,6 +71409,16 @@
         "stdout": ""
       },
       "disposition": "locations at base 137. A missing rules reader still falls back to the selected equipment unless sync already chose a destination. The file check now uses the same locator as the index. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c4f49ac2ebe7b34cac0ab63cb10e18b0103af0a7b40b683fb817ce5e44092c6f": {
+      "disposition": "Phase 6. Probes.install line 1335, column 20, (claude / 'settings.json').write_text. Write the project declaration with the selected plugin and disabled hooks. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -69780,6 +71548,16 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c5554ed350eb920a1a23b4c5003f3aa6aa81e5edf1c6f062d75ad69032a47e2d": {
+      "disposition": "Phase 6. Probes.install line 1282, column 34, dict. Set independent expectations for a partial index, implicit hook and unread local features. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -70095,6 +71873,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c64da4f983ec7b75262d539a6974fdca0a848d71f9e531a99e7b88dad3e10628": {
+      "disposition": "Phase 6. locations line 337, column 50, locate. Check the default catalog through the project locator in passive mode. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -70838,6 +72626,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c7cabde103d9484cea7d641f9bc1fcff664ac2de003e9ebe155ef3f014ff1e14": {
+      "disposition": "Phase 6. locations line 281, column 19, Path(dest).is_relative_to. Detect sync destinations under the other client's skill directories. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -72294,6 +74092,16 @@
         "stdout": ""
       }
     },
+    "cb8818a00837375a6f9fcac675e9e834f0d02d5c53f9fccdc6e77fbe55b35b91": {
+      "disposition": "Phase 6. Probes.install line 1267, column 16, trials.write_text. Use malformed local trial settings to check that comparison evidence stays unread. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cb9ea667377435945bebff4d8ec77e1d8476710a52f280155b286c5083b25417": {
       "disposition": "locations at 278, Path(dest).is_relative_to. Compare each destination to the other client's path prefixes by path components. Similar directory names do not count as descendants. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
@@ -73102,6 +74910,16 @@
         "stdout": ""
       }
     },
+    "ce5d40e3e94db5cbc87b78fe24f030a74522a2e696c6caad23b077c476bdac0e": {
+      "disposition": "Phase 6. Probes.install line 1283, column 25, diagnose. Request the Claude text diagnosis without consent. Expect exit 1 and ordered guidance. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ce74eed5011ad6796996a3c944c1727d6f97ebc5ddbf361a2283dd63688f0684": {
       "disposition": "Phase 5. Probes.install line 1216, column 30, dict. Build a literal capture handler with the selected enabled state. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -73234,6 +75052,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ce8e7c8e932947ae9354012276e3c231ee8893ce3f722b29d3704386979fa995": {
+      "disposition": "Phase 6. Probes.install line 1338, column 45, handler['command'].replace. Replace only the harness argument on the synthetic capture commands. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -73480,6 +75308,16 @@
     },
     "cf33dca0a93a5401c190cde5b7c80b0adba74bd420abaa218e732d25c0055527": {
       "disposition": "Probes.install at 1053-1055, json.dumps. Encode the Claude phase route and explicit provider binding as JSON for the client switch. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cf3401f198261c25285960dc04f8a65f1d1b8d16ada15e107bdec39f53837c5c": {
+      "disposition": "Phase 6. Probes.install line 1339, column 64, json.dumps. Set the local override to false so these local handlers are visible despite the project setting. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -74107,6 +75945,16 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d0be623b50bc0044aa616cd3ec38a902c4091e1fec9faa2487542ca09ae3db91": {
+      "disposition": "Phase 6. locations line 316, column 14, locate(root, unit / 'plugin/.claude-plugin/plugin.json').is_file. Check for a bundled plugin manifest before considering its equipment. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -75069,6 +76917,16 @@
     },
     "d34ba9abfa6e1fad9b9bc2869f949db0656f530c0c7563133950e90f7081d774": {
       "disposition": "Phase 6. Probes.install line 1199, column 64, len. Separate the expected feature rows from the guidance that follows. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d35d98dfd468b1c2ed81a86d5c46d63869cad46a29c685570744c17c3786e53d": {
+      "disposition": "Phase 6. locations line 304, column 14, read_object(locate(root, '.devtools-receipt.json')).get. Read the project receipt through the selected path reader and extract its file map. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -76065,6 +77923,23 @@
         "stdout": ""
       }
     },
+    "d6dce7aa4ec7808353cb76fa43659b983212a9fee79445a76deb01e256b4eda0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1254\u20131255. Retained. Preview, apply and doctor still register one plugin root flag for each supported client. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d6e0aa2b52e94d8011389055a69098b1c3067952208e986059ad55399b77547b": {
       "base": {
         "argv": [
@@ -76501,6 +78376,16 @@
     },
     "d823fa0153f9ccee67afc194f41f082e9e3f4bbb5c3641bb9b0cc2be4de3a566": {
       "disposition": "locations line 261, any. Compare destinations by complete discovery path components to keep the other client's sync trees out of the selected mapping. The build verifies packaging. The dvtm preview exercises locations without proving each branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d829c70db29366286f591aa90d0b83068f9660b8e066c70560ae9b5b4fef3935": {
+      "disposition": "Phase 6. Probes.install line 1339, column 20, (claude / 'settings.local.json').write_text. Set the local override to false so these local handlers are visible despite the project setting. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -77375,6 +79260,16 @@
         "stdout": ""
       }
     },
+    "dadf21ad6eb1e823c766190c8ac22b6b691f5603ad1224732d274f34e0be28fc": {
+      "disposition": "Phase 6. Probes.install line 1346, column 32, diagnose. Require the duplicate Claude declaration to return exit 1. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dae1a3ecc3038ab8ad0648efa0d7a9e0bf561ef53528de806345c8b1a92024ab": {
       "disposition": "Probes.install at 1045, feature_project. Build a synthetic repository with installed checks, tracked policy, module pages and local trials, plus a versioned copy of the selected plugin. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -77429,6 +79324,16 @@
         "stdout": ""
       }
     },
+    "dafac9b4c3c656c6aa6e2e212997bf8741f7ccb0df939a8d8d7993169bff01a5": {
+      "disposition": "Phase 6. locations line 339, column 74, default_catalog. Consult the default catalog when the index is unselected and a bundle is present. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "db077089c0a4451c68a305ad2c3a5d21f2852c539dcf3f411ef84a539fe932b5": {
       "base": {
         "argv": [
@@ -77443,6 +79348,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "db0b8ef5583f54429363faa2642cb1e7ea14b1e96c667f3271e186a8fa2687d1": {
+      "disposition": "Phase 6. Probes.install line 1265, column 28, p.read_bytes. Save local settings, trial data and the generated page for restoration. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -77843,6 +79758,16 @@
         "stdout": ""
       }
     },
+    "dc45a5f02782718f4238d266c82dde666be6c343c26ab450d546a2476984cf3d": {
+      "disposition": "Phase 6. locations line 367, column 41, locate(root, sources[PHASE]).is_file. Check for a native phase tool before choosing a workflow-specific fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dc50a2595fbd3d97f2b1b8d3b648f8bdcf390bd2e1bc5cd7a30f8c827134e917": {
       "base": {
         "argv": [
@@ -78074,6 +79999,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "dcf108dd243d51f0333d46aef584a82ec1481eeb1944911347dc291edbfcf715": {
+      "disposition": "Phase 6. Probes.install line 1243, column 41, len. Separate the expected feature rows from the guidance that follows. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -78409,6 +80344,16 @@
         "stdout": ""
       }
     },
+    "dde7675078cd06e64dc7cdef0efa16a41492ff9b39f560458a52fd4e75054810": {
+      "disposition": "Phase 6. Probes.install line 1318, column 23, expected.copy. Start each case from the full configured expectation. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dde80e552b8262691e0749bef5cc614ffe8f73aef5dc1add236444225d53070b": {
       "disposition": "Phase 5. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -78477,6 +80422,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "de03301bdb1fecf6a24dee6738692e30f418bf88e0be42c51d61121adafd7fd3": {
+      "disposition": "Phase 6. Probes.install line 1216, column 32, feature_project. Prepare the committed nine-feature project and a matching plugin delivery. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -78924,6 +80879,23 @@
         "stdout": ""
       }
     },
+    "df3b19a816f1e8c59c877c06a625838b39d2db9c065e4a072da10e35d31c1688": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 135. Split by caller. A conflicting provider still raises an error in ordinary checks. Passive inspection asks the developer to select the workflow. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "df3b5af1560f94a6bf53b1bd11561db91671ed5093266109f72f5029c4981be7": {
       "disposition": "Probes.install at 1164, json.dumps. Serialize project enablement and the project-wide disable flag before writing Claude settings. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -78990,6 +80962,16 @@
         "stdout": ""
       }
     },
+    "df540c1c5cf0647c9df283a70069d31c43318594b3b7560bea15ea093bf99e88": {
+      "disposition": "Phase 6. Probes.install line 1217, column 19, invoke. Read the fixture HEAD for the expected checkout and target identities. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "df58570721b905372efd48ed897a2bcc2c63c9f88d60944842279ec81666f1d1": {
       "disposition": "Phase 5. Probes.install line 1135, column 20, args.append. Request JSON for structured comparisons and leave text mode separate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -79019,6 +81001,16 @@
     },
     "df6e6e27c1e43002aaed41bfcd1caffc2b9b2c8e20f37206018b4936c3f3925a": {
       "disposition": "Phase 5. Probes.install line 1239, column 20, (project / CONFIG).write_text. Select Claude plugin delivery and disable the Codex route for this comparison. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "df8a586f5912f0888bffbaaca7eb467440f8f7d0a0b7c349f74f4b1105517a83": {
+      "disposition": "Phase 6. Probes.install line 1302, column 16, (project / CONFIG).write_text. Persist that route only inside the fixture. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -79117,6 +81109,16 @@
     },
     "dfc315d8efabced7668f0b80bb9c47fb04b7ed82ace9949052307842c415cce2": {
       "disposition": "Phase 5. locations line 270, column 12, sources.update. Include coder, observer and pool paths for source and sync routes. Static result unsupported target. dvtm preview_install compares shared and installed workflow results for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dfdb1f83f4a60cc5d0b88d982cca166f812348a27f7fe38a4c84b728a2e138fc": {
+      "disposition": "Phase 6. Probes.install line 1300, column 24, dict. Construct the workflow and Codex provider binding for each capture or comparison case. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -79364,6 +81366,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5, merge base devtools/plugin_parity.py check line 1170. Retained. The second loop over those lanes still counts absent route cells before the zero-skip check. Compare build --check at both endpoints for packaged consistency. This does not establish branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e08c310e5a4a2e323f60d99eae40c0e2549a4fdc1dd28a22da5ab22bc9fb3879": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 121. Retained. The selected bundled index is still stored relative to the checkout before the final locator resolves it. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -81406,6 +83425,16 @@
         "stdout": ""
       }
     },
+    "e5bb9e41aa7a8597f0696630e53e6d01d06b053b1293a3e100328cf3e0889217": {
+      "disposition": "Phase 6. Probes.install line 1330, column 20, claude.mkdir. Create the Claude settings directory inside the fixture. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e5c7c36e458cde9701a7dd013b82aa9940e853c1d4fe66371f21b59fafdb67e3": {
       "base": {
         "argv": [
@@ -81642,6 +83671,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e6885d9b9d58127db361bb411a7fc9a8fecc8eed6aa26cfb557c6766d6d4d18f": {
+      "disposition": "Phase 6. Probes.install line 1361, column 20, workflow_entry.unlink. Remove only the synced workflow entry for the negative route case. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -82606,6 +84645,23 @@
         "stdout": ""
       }
     },
+    "e8fe12250212883d46ee6135574a2d39dd913cbed6555f5ce7bd30d4ebf1b8d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/phase/process-phase/scripts/milestone_state.py observe lines 946\u2013948. Retained. Wave actions require selected execution and an active approved unit before its record or close. Governed entry adds a separate check. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e90726ea4cbf6cb4e2d4aec2507daa8f1784fb84cbe9b366351a7dabccf6e5d1": {
       "base": {
         "argv": [
@@ -83158,6 +85214,16 @@
         "stdout": ""
       }
     },
+    "eaff4506e4e1d4c39321456e6b44061210f63384125ecee11c5aa763962ee8c4": {
+      "disposition": "Phase 6. locations line 273, column 12, sources.update. Include coder, observer and pool tools for source and sync inspection. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "eb04518aca03b86984853a5912b54b1ea0351db8983109b30da61b80c3ff78cf": {
       "disposition": "Probes.install at 843, expected.copy. Copy the configured row list before replacing the five expectations specific to the private inspection control. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -83285,6 +85351,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.reach_gate:pinned_locations. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eb5d205b9509b1d94c87cfa71d2b83cfd172812dc801a7f79671344d056a0447": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations lines 142\u2013143. Retained. Only phase mode selects the bundled roadmap tool and records it as selected. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -84365,6 +86448,16 @@
         "stdout": ""
       }
     },
+    "ee073635778f2d2737ba33cdd00abd82f63cf4523f405eaa79171b992c7c92d0": {
+      "disposition": "Phase 6. Probes.install line 1353, column 20, gaps.append. Record the feature, setup state and evidence for every nonconfigured variant. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ee0b758409d51a79f870715c25832054659917cef0eb3b6870fdb33049414e5a": {
       "disposition": "locations at 361, locate. Locate the rules candidate under the current path policy before testing for native tooling. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -84387,6 +86480,16 @@
     },
     "ee0df40e0a7587666185340096682381a7b50f680a20d1d82871d2e5ed80044f": {
       "disposition": "Probes.install at 817, line.partition. Separate each guidance identifier from its explanatory text before testing that text for content. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ee18aea042c75568c812b739e366e9e6c71d9f20db98e1a400a5777ab300ef0c": {
+      "disposition": "Phase 6. Probes.install line 1331, column 50, json.dumps. Select Claude plugin delivery and disable the Codex route for this comparison. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -85078,6 +87181,23 @@
     },
     "efeb052b317274d89a45d1022440bb24162de525cc1d69333fccfc43a42901da": {
       "disposition": "locations at 370, locate(root, conventional).is_file. Require the conventional Claude index file to exist before using it as a fallback. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eff4aeb76001fb8fc104dc80008b49e1f5013b80654607355b83fb94c3f10fae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 146. Retained. A conventional Claude index can replace a missing unselected default only if that copy exists. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
       "head": {
         "argv": [
           "--check"
@@ -85839,6 +87959,16 @@
     },
     "f28ae6699b969db212483cf626c1824c4a1d26b967ed8039c7fc234b49000af3": {
       "disposition": "Probes.install at 820-821, dict. Construct the nine configured, selected and unverified expectations with explicit evidence and no corrective actions. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f28fdf75baf5ff9129e158a5163340f050dae418f1041bd008acbb03fff58738": {
+      "disposition": "Phase 6. Probes.install line 1348, column 32, dict. Require broken capture with partial evidence and review_capture guidance. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -86945,6 +89075,16 @@
         "stdout": ""
       }
     },
+    "f55c310905dd481aae37024a8dc83e3ccde7bc35909589822da52fdf89157afa": {
+      "disposition": "Phase 6. locations line 332, column 15, locate. Check the candidate manifest using a project-relative path. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f55ca36826147eef2bc7cf9dd4867bb1cdc3095a8137fdb6eb65094b41191dce": {
       "base": {
         "argv": [
@@ -88022,6 +90162,16 @@
         "stdout": ""
       }
     },
+    "f861558d3f64d73934cbaf3c9a199c885147d8534bf1929dfbe2845056f93e71": {
+      "disposition": "Phase 6. Probes.install line 1268, column 16, page.unlink. Remove a generated module page so the index needs attention. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f87a41ee42b5e818b417cb7693c7cbc432d0464d11e08c7d0300fb5111229ebd": {
       "disposition": "Phase 5. locations line 332, column 15, locate(root, manifest.relative_to(root)).is_file. Check the candidate manifest using a project-relative path. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -88762,6 +90912,16 @@
         "stdout": ""
       }
     },
+    "fa3fc510e79f60616388bffdc7f0c7c94d26e8f15820fa27c7f4ca42bd6a6cb6": {
+      "disposition": "Phase 6. Probes.install line 1312, column 20, (delivery / 'skills/coders/scripts/usage_capture.py').unlink. Remove the current observer to distinguish missing delivery from a stale command. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "fa4b346dfc8538fd817e334fb350ef7f5e768e44e129ef545a3ec2cd14e24d42": {
       "disposition": "Probes.install at 1187, workflow_entry.unlink. Remove only the sync workflow entry for the second invocation. The nine configured rows isolate the route action as the cause of exit 1. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -88837,6 +90997,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fa8fa38089785acd1de499d87f992d44d65c97531bb623bc391ed513b595978d": {
+      "disposition": "Phase 6. locations line 352, column 19, locate. Locate the equipment manifest before comparing its provider with the route. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -89074,6 +91244,23 @@
         "stdout": ""
       }
     },
+    "fb02f4fe83e8c6d9c95dd903579aa038e25deb9e80b44486daaa45ee5abea054": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 6, merge base skills/commit-checks/scripts/install.py readiness_report lines 128\u2013129. Moved to readiness_target. With a commit present, resolve the requested commit and ask Git for all merge bases with HEAD. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "fb0aaf189e4736f79e451174a36a281345ae8345e3c4a931d458b562e3ba1dbc": {
       "base": {
         "argv": [
@@ -89176,6 +91363,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fb4c63388637b6f346d945e79be4f8a32c6a7a9527db0d966635b6066fb2a6f0": {
+      "disposition": "Phase 6. locations line 344, column 25, locate. Check whether a relative label supplies a project index before falling back to the bundle. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -89511,6 +91708,16 @@
     },
     "fbfbc4aac1dec756a9fe30c8bb3783bd68a8cc7f03a50d4de32e085d2365aea6": {
       "disposition": "Phase 5. Probes.install line 1160, column 25, diagnose. Require the ordered Claude actions without using local capture or trial settings. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fbfc3813a8058445f92bca54c63f0af4ee5b1a611777f28a43d5102c67ee230f": {
+      "disposition": "Phase 6. locations line 316, column 14, locate. Check for a bundled plugin manifest before considering its equipment. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"
@@ -90344,6 +92551,16 @@
         "stdout": ""
       }
     },
+    "fdae2d20102377cb14382c70e8067b4993c98ca1cb803fb223418591885eb970": {
+      "disposition": "Phase 6. Probes.install line 1239, column 50, out.splitlines. Split the text result into header, verification legend, columns and remaining lines. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "fdafd842e0070bb76c5892f64e9076b271cd4738ed5f933800724aa244562ea9": {
       "base": {
         "argv": [
@@ -90638,6 +92855,16 @@
     },
     "fe95cb7c0955fec62af57a3bb1520414f5a49df27318b71d8cc6b17410e83cde": {
       "disposition": "Probes.install at 886, expected.copy. Start each Codex case from a fresh list of healthy rows so later cases do not inherit a gap. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "febb344d5686f385e49158acb84844a97ab33896f0d43bb0855e8513891fc088": {
+      "disposition": "Phase 6. Probes.install line 1310, column 16, (project / '.codex/hooks.json').write_text. Serialize both submit and stop declarations in the fixture's Codex hooks file. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
         "argv": [
           "--check"

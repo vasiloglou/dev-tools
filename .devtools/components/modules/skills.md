@@ -60,8 +60,8 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `compare(action, *args)` | function | 1072 | (no docstring) |
 | `import_trial(root, phase, path, settings, args)` | function | 1082 | (no docstring) |
 | `trial(root, args, settings)` | function | 1119 | (no docstring) |
-| `trial_report(phases)` | function | 1205 | (no docstring) |
-| `main(argv)` | function | 1231 | (no docstring) |
+| `trial_report(phases)` | function | 1210 | (no docstring) |
+| `main(argv)` | function | 1236 | (no docstring) |
 
 ## skills.coders.scripts.trial_comparison — `skills/coders/scripts/trial_comparison.py`
 Components: coders.attribution
@@ -82,26 +82,28 @@ Read-only comparison of supervised candidates. No provider or test execution.
 | `git(root, *args)` | function | 79 | (no docstring) |
 | `common(root)` | function | 83 | (no docstring) |
 | `commit(root, oid)` | function | 87 | (no docstring) |
-| `blob(root, rev, path, optional)` | function | 93 | (no docstring) |
-| `policy(root)` | function | 102 | (no docstring) |
-| `consent(root, task, coder, primary, request, count)` | function | 113 | (no docstring) |
-| `locked(root, base, name, task, primary)` | function | 120 | (no docstring) |
-| `private_folder(root, folder)` | function | 142 | (no docstring) |
-| `admission(root, args, base, brief, test, folder)` | function | 152 | (no docstring) |
-| `changes(root, base, patch, contract)` | function | 171 | Replay full-index text hunks against Git blobs in memory, including creation and deletion. |
-| `scope(changed, contract)` | function | 223 | (no docstring) |
-| `metrics(item, tests, lines, rows)` | function | 230 | (no docstring) |
-| `match(primary, trial)` | function | 269 | (no docstring) |
-| `exclude(reason, **observed)` | function | 274 | (no docstring) |
-| `summarize(pairs)` | function | 278 | (no docstring) |
-| `reserved(root, phase, task, coder, primary, request, ledger)` | function | 288 | (no docstring) |
-| `receipt(root, phase, task, coder, ledger)` | function | 298 | (no docstring) |
-| `history(ledger, task, run)` | function | 318 | (no docstring) |
-| `roadmap_pair(root, phase, task, coder, ledger)` | function | 322 | (no docstring) |
-| `roadmap(root, phase, ledger)` | function | 369 | (no docstring) |
-| `prepare(root, phase, args, result, ledger)` | function | 381 | Build an optional private observation from an isolated primary before importing the trial. |
-| `track_lines(root, packet, key, assignment)` | function | 423 | (no docstring) |
-| `wave(root, path)` | function | 445 | Join an audited packet to its original committed admission, approval, test lock and local reservation. |
+| `file_blob(root, rev, path, optional)` | function | 93 | (no docstring) |
+| `blob(root, rev, path)` | function | 103 | (no docstring) |
+| `policy(root)` | function | 107 | (no docstring) |
+| `consent(root, task, coder, primary, request, count)` | function | 118 | (no docstring) |
+| `locked(root, base, name, task, primary, *, implicit)` | function | 125 | (no docstring) |
+| `private_folder(root, folder)` | function | 158 | (no docstring) |
+| `admission(root, args, base, brief, test, folder, primary)` | function | 168 | (no docstring) |
+| `metadata_only(meta, mode, old, empty)` | function | 185 | Match the complete metadata Git emits without text hunks for regular files. |
+| `changes(root, base, patch, contract)` | function | 196 | Replay full-index changes against Git blobs in memory. |
+| `scope(changed, contract)` | function | 255 | (no docstring) |
+| `metrics(item, tests, lines, rows)` | function | 262 | (no docstring) |
+| `match(primary, trial)` | function | 301 | (no docstring) |
+| `exclude(reason, **observed)` | function | 306 | (no docstring) |
+| `summarize(pairs)` | function | 310 | (no docstring) |
+| `reserved(root, phase, task, coder, primary, request, ledger)` | function | 320 | (no docstring) |
+| `receipt(root, phase, task, coder, ledger)` | function | 330 | (no docstring) |
+| `history(ledger, task, run)` | function | 350 | (no docstring) |
+| `roadmap_pair(root, phase, task, coder, ledger)` | function | 354 | (no docstring) |
+| `roadmap(root, phase, ledger)` | function | 401 | (no docstring) |
+| `prepare(root, phase, args, result, ledger)` | function | 413 | Build an optional private observation from an isolated primary before importing the trial. |
+| `track_lines(root, packet, key, assignment)` | function | 455 | (no docstring) |
+| `wave(root, path)` | function | 477 | Join an audited packet to its original committed admission, approval, test lock and local reservation. |
 
 ## skills.coders.scripts.usage_accounting — `skills/coders/scripts/usage_accounting.py`
 Components: coders.usage

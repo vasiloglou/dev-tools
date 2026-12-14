@@ -90,13 +90,18 @@ def commit(root, oid):
     return oid
 
 
-def blob(root, rev, path, optional=False):
+def file_blob(root, rev, path, optional=False):
     entry = git(root, "ls-tree", "-z", rev, "--", ":(literal)" + relative(path))
     if optional and not entry:
-        return None
+        return None, None
     require(entry.startswith((b"100644 blob ", b"100755 blob ")) and
             entry.split(b"\t", 1)[1] == os.fsencode(path) + b"\0", "missing_input")
-    return git(root, "cat-file", "blob", entry.split(b"\t")[0].split()[-1].decode())
+    mode, _, oid = entry.split(b"\t", 1)[0].split()
+    return mode, git(root, "cat-file", "blob", oid.decode())
+
+
+def blob(root, rev, path):
+    return file_blob(root, rev, path)[1]
 
 
 def policy(root):
@@ -117,9 +122,20 @@ def consent(root, task, coder, primary, request, count):
     require(count <= rules["max_runs_per_phase"], "capacity")
 
 
-def locked(root, base, name, task, primary):
-    raw = blob(root, commit(root, base), name)
-    contract = decode(raw)
+def locked(root, base, name, task, primary, *, implicit=False):
+    _, raw = file_blob(root, commit(root, base), name, optional=implicit)
+    if implicit and not raw:
+        return None
+    try:
+        contract = decode(raw)
+    except (json.JSONDecodeError, UnicodeError):
+        # Keep malformed apparent locks closed without claiming unrelated application files.
+        if implicit and not (b'"brief_sha256"' in raw and b'"max_rounds"' in raw):
+            return None
+        raise
+    if implicit and (not isinstance(contract, dict) or contract.get("task") != task
+                     or not {"brief_sha256", "max_rounds"} <= contract.keys()):
+        return None
     fields(contract, "version task primary brief brief_sha256 requirements tests paths max_added max_rounds timeout")
     require(number(contract["version"]) and contract["version"] == 1 and contract["task"] == task
             and contract["primary"] == primary, "identity_mismatch")
@@ -149,17 +165,15 @@ def private_folder(root, folder):
         raise Excluded("private_directory_required") from None
 
 
-def admission(root, args, base, brief, test, folder):
+def admission(root, args, base, brief, test, folder, primary):
     name = args.contract or "contract.json"
-    if not args.contract:
-        raw = blob(root, base, name, optional=True)
-        if not raw or not {b'"brief_sha256"', b'"max_rounds"'} <= set(re.findall(rb'"\w+"', raw)):
-            return None
-    contract, key = locked(root, base, name, args.task, args.primary)
+    selected = locked(root, base, name, args.task, args.primary, implicit=args.contract is None)
+    if selected is None:
+        return None
+    contract, key = selected
     private_folder(root, folder.parent)
     consent(root, args.task, args.coder, args.primary, args.request, 1)
-    require(args.coder != args.primary and args.primary == coders["coder_name"](
-        coders["parse_trailer"](args.primary, coders["DEFAULT_SETTINGS"]["tools"])), "identity_mismatch")
+    require(args.coder != args.primary and args.primary == primary, "identity_mismatch")
     require(contract["brief_sha256"] == digest(brief) and contract["brief"] == args.brief, "brief_mismatch")
     require(test == [sys.executable, "-B", contract["tests"][0]["path"]], "test_mismatch")
     require(contract["paths"] == args.allow and contract["timeout"] == args.timeout
@@ -168,8 +182,22 @@ def admission(root, args, base, brief, test, folder):
     return dict(contract=name, contract_sha256=key, request=args.request)
 
 
+def metadata_only(meta, mode, old, empty):
+    """Match the complete metadata Git emits without text hunks for regular files."""
+    modes = (b"100644", b"100755")
+    absent = b"0" * len(empty)
+    if mode is None:
+        return any(meta == b"new file mode %s\nindex %s..%s\n" % (new, absent, empty) for new in modes)
+    if old == b"" and meta == b"deleted file mode %s\nindex %s..%s\n" % (mode, empty, absent):
+        return True
+    return any(new != mode and meta == b"old mode %s\nnew mode %s\n" % (mode, new) for new in modes)
+
+
 def changes(root, base, patch, contract):
-    """Replay full-index text hunks against Git blobs in memory, including creation and deletion."""
+    """Replay full-index changes against Git blobs in memory."""
+    if patch == b"":
+        # Only a present, digest-checked roadmap patch can record an unchanged tree.
+        return 0, 0
     require(patch.startswith(b"diff --git ") and b"\0" not in patch, "missing_patch")
     size = len(base)
 
@@ -184,16 +212,20 @@ def changes(root, base, patch, contract):
         header, _, body = part.partition(b"\n")
         path, = [p for p in contract["paths"] if header == os.fsencode(f"a/{p} b/{p}")]
         require(path not in changed, "scope_mismatch")
-        old = blob(root, base, path, optional=True)
-        lines = (old or b"").splitlines(keepends=True)
+        mode, old = file_blob(root, base, path, optional=True)
         meta, *hunks = re.split(rb"(?m)^@@ -", body)
+        if not hunks:
+            require(metadata_only(meta, mode, old, oid(b"")), "patch_mismatch")
+            changed[path] = (0, 0)
+            continue
+        lines = (old or b"").splitlines(keepends=True)
         index, = re.findall(rb"(?m)^index ([a-f0-9]+)\.\.([a-f0-9]+)(?: 100(?:644|755))?$", meta)
         before, after = index
         old_path = b"a/" + os.fsencode(path) if old is not None else b"/dev/null"
         new_path = b"b/" + os.fsencode(path) if after != b"0" * size else b"/dev/null"
         names = [v.rstrip(b"\t") for v in meta.splitlines() if v.startswith((b"--- ", b"+++ "))]
         require(names == [b"--- " + old_path, b"+++ " + new_path], "patch_mismatch")
-        require(hunks and before == oid(old) and b"mode 120000" not in meta, "patch_mismatch")
+        require(before == oid(old) and b"mode 120000" not in meta, "patch_mismatch")
         result, pos, plus, minus = [], 0, 0, 0
         for hunk in hunks:
             title, _, edits = hunk.partition(b"\n")

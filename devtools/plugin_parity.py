@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "ae1fa60e56ee8fac1db5b81ac9a0af2eeb4e66b819d46d09edde1ab14b20d65f"
+CASE_SHA256 = "9f2e3a7dd1fa14bca62e485dc8667df34f17e83797167254748a656955919036"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -768,6 +768,39 @@ class Probes:
         enabled = self.modes(lambda: settings(self.root)["pool_script"] is not None)
         return [observed(out, "Coded-By: codex/sample; cli=1\n"), enabled], err
 
+    @staticmethod
+    def trial_inputs(project, phase, caller, compare):
+        """Exercise the installed roadmap reader and admission boundary without a provider."""
+        base = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+        args = SimpleNamespace(contract=None, task="T2", primary="codex/a")
+        ignored = compare("admission", project, args, base, b"", [], phase, args.primary)
+        observed(ignored, None)
+        spec, _ = compare("locked", project, base, "contract.json", "T1", args.primary)
+        unchanged = compare("changes", project, base, b"", spec)
+        (project / "deleted").unlink()
+        (project / "created").touch()
+        invoke(project, "git", "add", "-A")
+        invoke(project, "git", "update-index", "--chmod=+x", "script")
+        patch = invoke(project, "git", "diff", "--cached", "--no-renames", "--full-index", base)[0].encode()
+        for marker in (b"new file mode", b"deleted file mode", b"old mode"):
+            require(marker in patch, "missing zero-line fixture")
+        lines = compare("changes", project, base, patch, spec)
+        checks = observed([ignored is None, list(unchanged), list(lines)], [True, [0, 0], [0, 0]])
+        forged = patch.replace(b"new file mode 100644", b"new file mode 120000")
+        invalid = refused("patch_mismatch", compare, "changes", project, base, forged, spec)
+        (project / ".devtools/coders.local.toml").write_text('[trials]\ncoders=["qwen/b"]\nevery=1\n')
+        (project / ".devtools/coders_tool.settings.json").write_text('{"tools":["qwen"]}')
+        before = _snapshot(project)
+        with chdir(project):
+            trial = ["trial", "--phase-dir", phase]
+            preview = [*trial, "--task", "T2", "--primary", args.primary]
+            _, disabled = command(caller, *preview, code=2, reason="unknown tool")
+            _, blank = command(caller, *preview, "--contract", "", code=2, reason="empty --contract path")
+            _, selection = command(caller, *trial, "--import-result", "unused", "--contract", "",
+                                   code=2, reason="empty --contract path")
+        require(before == _snapshot(project), "trial refusal changed project evidence")
+        return checks, [invalid, disabled.strip(), blank.strip(), selection.strip()]
+
     def trial_comparison(self, path):
         caller = path.with_name("coders_tool.py")
         compare = load(caller)["compare"]
@@ -780,6 +813,16 @@ class Probes:
             legacy = dict(version=1, task="T1", run="trial/qwen/b", coder="qwen/b", round=1,
                           scope_exit=0, added=1, seconds=0, kept=False, outcome="failed")
             (phase / "coders-rounds.jsonl").write_text(json.dumps(legacy) + "\n")
+            test = b"from pathlib import Path\nassert Path('script').read_text().strip() == 'print(1)'\n"
+            (project / "verify.py").write_bytes(test)
+            brief = ".devtools/project.md"
+            lock = dict(version=1, task="T1", primary="codex/a", requirements={"R1": "Keep the script intact"},
+                        brief=brief, brief_sha256=digest((project / brief).read_bytes()),
+                        tests=[dict(path="verify.py", sha256=digest(test))], paths=["created", "deleted", "script"],
+                        max_added=0, timeout=10, max_rounds=1)
+            (project / "contract.json").write_text(json.dumps(lock))
+            (project / "script").write_text("print(1)\n")
+            (project / "deleted").touch()
             invoke(project, "git", "add", ".")
             invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
                    "commit", "-qm", "Legacy trial")
@@ -790,6 +833,7 @@ class Probes:
             observed(history["coverage"]["matched"], 0)
             observed(history["pairs"][0]["reason"], "unmeasured")
             require(before == _snapshot(project), "comparison changed project evidence")
+            inputs, denials = self.trial_inputs(project, phase, caller, compare)
         (self.root / CONFIG).unlink()
         buckets = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
         item = dict(coder="codex/a", tests=[dict(path="locked", exit=0)], seconds=7, review=[],
@@ -813,7 +857,7 @@ class Probes:
             refused("scope_mismatch", compare, "scope", {"other": (2, 1)}, contract),
             refused("no_consent", compare, "consent", self.root, "T1", "qwen/b", "codex/a", True, 1),
         ]
-        return observed(out, [True, 2, 2, "test-failed", 1, 1]), failures
+        return observed(out, [True, 2, 2, "test-failed", 1, 1]) + [inputs], failures + denials
 
     def usage_accounting(self, path):
         parse = load(path)["codex_observation"]

@@ -162,7 +162,13 @@ patch. Confirm permission to retain each candidate first.
 ### Roadmap
 
 Commit a contract on the common base. Use `--contract PATH` on an already
-authorized trial. A matching `contract.json` at the root is also recognized.
+authorized trial. Give a nonempty path and omit the option at import, when
+the receipt selects the contract. Without an explicit path, a root
+`contract.json` on the base with the same task ID, `brief_sha256` and
+`max_rounds` triggers full validation. Another task's lock or unrelated
+application data leaves an ordinary trial unpaired. The project must
+enable both tools in addition to the developer's local pool consent.
+Use a full primary tool/model for a matched run.
 Use literal paths, a nonempty requirement map and one locked Python test
 driver covering the requirements. Insert SHA-256 of the exact committed bytes.
 
@@ -196,13 +202,21 @@ reservation and `comparison-run.json`. Losing the evidence leaves only a
 historical result. A changed primary, a different contract, unverified
 scope or an absent test cannot increase matched coverage.
 
+Keep both patch files even if a coder made no edits. A verified zero-byte
+patch records zero additions and deletions. A missing file excludes the
+pair. Git can also record a regular file's executable-bit change or the
+creation or deletion of an empty file without text hunks. These paths
+still need scope approval. The observed test exit decides the outcome.
+
 ### Milestone
 
 Use `coders report --wave PATH/packet.json --json` with the committed,
 project-relative `phase-N-wave-K/packet.json` from `wave-audit`. The approved
 spec is the common brief. Assignments bind requirements, exact paths and
 the line limit. Each candidate is one direct child of the committed
-admission. Retain the original local reservation and test lock. Keep the
+admission with at least one changed path. A mode-only change can qualify.
+Keep the assignment's `dvt-track` line on the private candidate and check
+`Coded-By` on counted history. Retain the original reservation and test lock. Keep the
 developer-local trial policy in force, including the cumulative phase cap.
 An explicit `trial_of` request still needs an eligible primary.
 

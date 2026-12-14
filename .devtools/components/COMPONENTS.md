@@ -73,6 +73,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - check copies: sync.copies
 - check index stale: components.index
 - check installer and capture cli: plugins.parity
+- check metadata only: coders.attribution
 - check plans: phase.state
 - check plans of a phase: components.rules
 - check plugins stale: plugins.build
@@ -80,6 +81,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - check round diff: phase.codex_gate
 - check strict: sync.copies
 - check task commits: coders.attribution
+- check trial inputs: plugins.parity
 - claims to test: review.rounds
 - claude fallback: phase.coder_pool
 - claude reviewer: review.rounds
@@ -361,6 +363,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - qwen coder: phase.coder_pool
 - raise version: plugins.release
 - raw review diff: review.rounds
+- read file blob: coders.attribution
 - read prompt hook context: routing.prompt
 - read the upstream tree: sync.copies
 - readiness setup: routing.setup
@@ -534,8 +537,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The plugins
 
 ### coders.attribution
-- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, record coding rounds, verify their task commits, and run isolated secondary trials. Compare roadmap imports and milestone trial tracks against locked inputs, report observed outcomes and matched coverage, and exclude incompatible or unauthorized evidence (coders_tool.py, trial_comparison.py)
-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model, reserve trial, import trial result, compare trials, matched brief, trial_of, trial coverage, agy version and update, pool discovery
+- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, record coding rounds, verify their task commits, and run isolated secondary trials. Check enabled primary tools and select matching task contracts before reservation. Compare roadmap imports and milestone trial tracks against locked inputs, count verified no-op and metadata-only roadmap edits, and exclude missing or unauthorized evidence from matched coverage (coders_tool.py, trial_comparison.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model, reserve trial, import trial result, compare trials, matched brief, trial_of, trial coverage, read file blob, check metadata only, agy version and update, pool discovery
 - status: canonical
 - modules: skills/coders/scripts/coders_tool.py, skills/coders/scripts/trial_comparison.py
 - uses: (none)
@@ -544,7 +547,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.audit, phase.state, plugins.parity
 - also_runs: coders.usage, components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_coders.py, tests/test_plugins.py, tests/test_trial_comparison.py
-- reread: 2026-12-14. Bind authorized trial runs and imports to committed inputs. Report private observations and retained wave candidates as bounded measurements without launching or adopting work.
+- reread: 2026-12-14. Check committed contract selection, primary tool policy and full-index replay for unchanged trees, empty regular files and executable bits. Keep wave assignment and counted history checks separate.
 
 ### coders.usage
 - does: Import bounded historical Claude Code and Codex token evidence, from versioned writer rows with validated usage fields, merge opted-in phase journals by observation window, reconcile identity and overlap, and emit sanitized rollups from protected snapshots with optional dated API-equivalent pricing. Verify opted-in post-upgrade backfills for closed UTC windows by replaying immutable snapshot versions against retained digest receipts, using window-scoped trace fingerprints and bounded artifact filenames (usage_accounting.py) Shared-journal reports disclose project-local capture coverage.
@@ -580,9 +583,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
 
 ### plugins.parity
-- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Exercise feature reports with and without local consent, including text guidance, implicit Git hooks and missing module pages. Compare the shared and installed checkers in a disposable preview. Check that both deliveries accept out-of-scope completion examples, refuse unverified planning records and require fresh launcher turns on both clients. Exercise installed readiness approval, stale proposals and the SessionStart permission boundary. Identify the provider, workflow and client when a startup probe fails. Verify graph drift and forged ownership refusals and check that effective views preserve duplicate producers and exclude extra startup handlers. Check matched outcomes, partial usage and refusals for missing consent, scope, repeated identities and absent tests.
+- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Exercise feature reports with and without local consent, including text guidance, implicit Git hooks and missing module pages. Compare the shared and installed checkers in a disposable preview. Check that both deliveries accept out-of-scope completion examples, refuse unverified planning records and require fresh launcher turns on both clients. Exercise installed readiness approval, stale proposals and the SessionStart permission boundary. Identify the provider, workflow and client when a startup probe fails. Verify graph drift and forged ownership refusals and check that effective views preserve duplicate producers and exclude extra startup handlers. Check matched outcomes, partial usage, zero-line changes, unrelated contracts and refusals for missing consent, scope, repeated identities, absent tests, forged metadata, disabled primaries and empty contract paths.
 - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.choices, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows, probe governed completion, probe matched trials
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows, probe governed completion, probe matched trials, check trial inputs
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
@@ -590,10 +593,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, components.rules, … +9 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-14. Exercise both delivered comparison readers against independently expected measurements and refusal reasons.
+- reread: 2026-12-14. Replay real Git metadata and check installed contract selection and pre-reservation refusals for both deliveries.
 
 ### plugins.release
-- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before tagging, verify the pinned parity runner and case catalog against the committed candidate and require complete results for both plugins, including the governed planning scope and launcher checks. Require reviewed startup observations for both deliveries and preserve route diagnostics on refusal. Pin the startup checks for reviewed graph status, duplicate inheritance and handler ownership. Require 181 paths and 46 paired executable checks including the trial comparison.
+- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before tagging, verify the pinned parity runner and case catalog against the committed candidate and require complete results for both plugins, including the governed planning scope and launcher checks. Require reviewed startup observations for both deliveries and preserve route diagnostics on refusal. Pin the startup checks for reviewed graph status, duplicate inheritance and handler ownership. Require 181 paths and 46 paired executable checks including trial contract selection and zero-line comparison.
 - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior, verify offline runner, verify committed workflow
 - status: canonical
 - modules: devtools/release_plugins.py
@@ -604,7 +607,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. Pin the comparison runner and case catalog alongside the expanded paired export counts.
+- reread: 2026-12-14. Pin the reviewed trial admission and Git evidence probes and their expected results, preserving the paired export counts.
 
 ## Taking the skills into a project
 
@@ -873,7 +876,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. Both callers pin the same runner and catalog for startup, including stale graph, forged receipt and inherited handler refusals. They retain the failing route and setup error. The 181 paired paths include the trial reader, with executable coverage and refusal checks in both deliveries.
+- reread: 2026-12-14. Both callers pin the same runner and catalog for startup, including stale graph, forged receipt and inherited handler refusals. They retain the failing route and setup error. The paired inventory remains at 181 paths. Both callers now check the same trial measurements, metadata refusals and admission rules in both deliveries.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

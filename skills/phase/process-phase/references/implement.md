@@ -228,8 +228,10 @@ cd <track-worktree> && .devtools/bin/dvt-python scripts/components_index.py brie
 
 If the owner wants matched measurements, follow the coders skill before
 either run. Lock a comparison contract in the common base and keep both
-tested edits isolated. Use `--contract` on the authorized trial and
-`--primary-tree` with `--primary-test-exit` at import. Read `comparison`
+tested edits isolated. Check both tools against the project's enabled
+tools and the local pool. Use `--contract PATH` on the authorized trial.
+Omit it at import and supply `--primary-tree` with `--primary-test-exit`.
+Retain each patch even when it is empty. Read `comparison`
 from `coders report --phase-dir FOLDER --json`. A shared task ID alone
 does not establish a matched brief.
 

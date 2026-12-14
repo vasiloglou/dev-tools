@@ -665,3 +665,29 @@ def test_trial_comparison_mirrored_mutation(repo, original, replacement):
         done = run_probe(repo, "trial_comparison", side)
         assert done.returncode == 1 and "trial_comparison.py:" in done.stderr, done.stderr
         assert any(s in done.stderr for s in ("missing refusal", "wrong refusal", "observed")), done.stderr
+
+
+@pytest.mark.parametrize("module,anchor,fault,diagnostic", [
+    ("trial_comparison", "def changes(root, base, patch, contract):",
+     'if patch == b"": raise Excluded("missing_patch")', "missing_patch"),
+    ("trial_comparison", "def changes(root, base, patch, contract):",
+     'if b"old mode" in patch: return (1, 0)', "observed"),
+    ("trial_comparison", "def changes(root, base, patch, contract):",
+     'if b"new file mode" in patch: return (0, 0)', "missing refusal"),
+    ("trial_comparison", '    name = args.contract or "contract.json"',
+     'if args.contract is None: raise Excluded("identity_mismatch")', "identity_mismatch"),
+    ("coders_tool", "def trial(root, args, settings):",
+     "args.contract = args.contract or None", "expected exit 2"),
+    ("coders_tool", "def trial(root, args, settings):",
+     'settings = dict(settings, tools=DEFAULT_SETTINGS["tools"])', "expected exit 2"),
+], ids=["no-op", "mode", "unverified-empty", "other-task", "blank-path", "disabled-primary"])
+def test_trial_comparison_repair_mutation(repo, module, anchor, fault, diagnostic):
+    path = repo / f"skills/coders/scripts/{module}.py"
+    source = path.read_text()
+    assert source.count(anchor) == 1
+    path.write_text(source.replace(anchor, anchor + "\n    " + fault))
+    rebuild(repo)
+    for side in SIDES:
+        done = run_probe(repo, "trial_comparison", side)
+        assert done.returncode == 1 and "trial_comparison.py:" in done.stderr, done.stderr
+        assert diagnostic in done.stderr, done.stderr

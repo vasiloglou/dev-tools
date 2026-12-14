@@ -1121,7 +1121,9 @@ def trial(root, args, settings):
     if args.primary_tree is not None or args.primary_test_exit is not None:
         if not args.import_result or not args.primary_tree or args.primary_test_exit is None:
             raise ValueError("supply --primary-tree and --primary-test-exit only with --import-result")
-    if args.contract and args.import_result:
+    if args.contract == "":
+        raise ValueError("empty --contract path")
+    if args.contract is not None and args.import_result:
         raise ValueError("the trial receipt selects the contract at import")
     if args.import_result:
         return import_trial(root, phase, args.import_result, settings, args)
@@ -1136,6 +1138,9 @@ def trial(root, args, settings):
     roster = trial_candidates(policy, args.task, args.primary, args.request)
     if not roster or not policy["max_runs_per_phase"]:
         return dict(selected=[])
+    # Ordinary trials also accept a bare tool. A matched contract requires the full identity.
+    name = args.primary if "/" in args.primary else args.primary + "/default"
+    primary = coder_name(parse_trailer(name, settings["tools"]))
     ledger = read_rounds(phase / ROUND_FILE, settings["history_tools"])
     def available(reserve=None):
         return available_trials(root, phase, args.task, roster, policy["max_runs_per_phase"], ledger, reserve)
@@ -1168,8 +1173,8 @@ def trial(root, args, settings):
         brief.decode()
     folder = trial_folder(phase, args.task, args.coder)
     record = None
-    if args.contract or COMPARISON.is_file() and (root / "contract.json").is_file():
-        record = compare("admission", root, args, base, brief, test, folder)
+    if args.contract is not None or COMPARISON.is_file() and (root / "contract.json").is_file():
+        record = compare("admission", root, args, base, brief, test, folder, primary)
     if folder.exists() or args.coder not in available(args.coder):
         return dict(selected=[])
     print("trial evidence: " + str(folder.relative_to(root)), file=sys.stderr, flush=True)
