@@ -1,0 +1,23 @@
+# Dependency exposure
+
+[Milestone plan](notes/dependency-exposure-plan.md) · [First draft spec](notes/phase-1-spec.md) · [What the replay established](notes/replay.md)
+
+**Owner approved with anonymization · auto=true · 2026-12-13.** [Plan gate](001-plan.md) · [Execution permissions](notes/auto-intake.md). No live trial, push or publication.
+
+| Phase | Demonstration | Readiness |
+|---|---|---|
+| 1 | A book import reaches its spending limit. Predict which plans share a helper, then see a reader reject a new field. | Plan approved. Prepare the independent cases and phase ruling. |
+| 2 | Use the optional dependency-exposure skill before a roadmap wave. | Requires phase 1. |
+| 3 | Compare the first integrated code with the repaired candidate. | Requires phase 2. |
+| 4 | Score hidden work partition forecasts against deterministic checks. | Requires phase 3. Offline evidence is mandatory. |
+
+## Independent plan review
+
+The owner approved the revised scope with anonymous publication. The two independent Claude Code reviews through review_tool.py used Fable 5.2 at high effort. The initial review surfaced workflow and evaluation issues. The second verified the repairs and approved the pre-anonymization version. The original briefs, files, responses, patch and ledgers remain outside Git because those materials identify the source. [Review dispositions](notes/plan-review.md) summarize the outcomes.
+
+| Round | Seats | Per-seat counts | Self-inflicted / total | Blocking / total | Severity ceiling | Verdicts |
+|---|---|---|---|---|---|---|
+| 1 | Claude Code | 7 | 0/7 | 2/7 | blocking | CHANGES_REQUESTED |
+| 2 | Claude Code | 5 | 3/5 | 0/5 | hardening | APPROVE |
+
+The first review had two completeness findings out of seven. There is no earlier repair or same-seat trend. Round 2 findings F1, F3 and F5 arose from the changed matching rule, corpus extensions and verification row. F2 and F4 apply to existing text. The repair share exceeds half and the two-round budget is exhausted. The remaining details belong at the named gates.
