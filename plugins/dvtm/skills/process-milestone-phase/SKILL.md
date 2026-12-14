@@ -43,11 +43,17 @@ with `dvt-mvp` alongside `dvt-close`. Cite the preceding core record in
 to the exact focused command. Later phases need the verified terminal
 record directly or through completed dependencies.
 
-For an existing unmarked native plan only the owner can pin the last
+Follow [plan rounds and approval](references/review-convergence.md#plan-rounds-and-approval)
+for `dvt-plan-review`. Verify the retained round and any `dvt-plan-delta`
+before proceeding. Preserve review history through resume and amendments.
+
+For an existing native plan only the owner can pin the last
 pre-upgrade commit once in `.planning/PROJECT.md`. Commit
 one line `dvt-legacy-base {"commit":"<full Git commit ID>"}` alone as the
 project change. Keep the original pin and history. Report `legacy` for
-unchanged plan and ruling pairs at that ancestor. An old receipt permits
+unchanged unmarked plan and ruling pairs at that ancestor. A pair that
+already declared the MVP can still predate plan review. Report
+`legacy_plan_review` for either exception. An old receipt permits
 only the pin addition. New approvals bind the current project exactly.
 Use the current contract for amendments. Replay old records at their own
 revisions. Never strip a declaration or rewrite an approval to qualify.
@@ -376,6 +382,8 @@ payment, setup change or resumption follows automatically.
 
 Resolve the named phase in its canonical milestone plan and check the plan gate.
 If the plan gate is outstanding, report it and stop at that gate.
+Retain each `plan-rK` and the prior classification commit. A review stop
+cannot discharge a blocker or authorize another round.
 On direct entry and resume, follow the [core checkpoint](../process-milestone/SKILL.md#run-the-ready-phases).
 Before detailing an addition, verify the prior proof. Without native progress
 check the ruling, recorded command, successful exit and actual result yourself.

@@ -6093,6 +6093,18 @@ None needed for a Git observation.
         ruling.write_text("Spec ruling.\n\ndvt-decision " + json.dumps(decision) + "\n")
         receipt["ruling_sha256"] = progress_digest(ruling)
 
+    def review_plan(self, plan, driver):
+        """Commit the draft, then retain a real installed brief and an offline answer."""
+        from test_review_tool import fixture_round, plan_selection
+        plan.write_text(plan.read_text() + plan_selection(driver))
+        commit(self.root)
+        fixture_round(self, plan.parent / "reviews/plan-r1", files=[plan], driver=driver, subject="plan")
+
+    def amendment(self, plan, gate):
+        reviewed = json.loads((plan.parent / "reviews/plan-r1/brief.json").read_bytes())["files"][0]["sha256"]
+        delta = dict(reviewed=reviewed, ruled=progress_digest(plan), reason="Retain the first check under revised scope")
+        gate.write_text(gate.read_text() + "dvt-plan-delta " + json.dumps(delta) + "\n")
+
     def prepare(self, name="reader", delegated=False, acceptance=None, execution=None, verification=None, close=None,
                 *, unmarked=False):
         notes = self.planning / "milestones" / name / "notes"
@@ -6107,6 +6119,8 @@ None needed for a Git observation.
                 close = dict(CLOSE, phases=["phase-1", "phase-2"])
         if close is not None:
             plan.write_text(plan.read_text() + "dvt-close " + json.dumps(close) + "\n")
+        if not unmarked:
+            self.review_plan(plan, (verification or {}).get("driver", "codex"))
         command = f"ruling: owner approved {plan.relative_to(self.root)} sha256 {progress_digest(plan)}"
         gate = self.record(name, "plan", 1, command, [plan], '"n/a -- ruling"')
         spec = notes / "phase-1-spec.md"
@@ -6487,6 +6501,7 @@ def test_progress_cross_project_and_plan_gate(native_progress, tmp_path):
     p.unit("setup", error="PLAN_GATE")
     git_in(p.root, "reset", "--soft", "HEAD~")
     gate.write_text(gate.read_text().replace("owner refused", "owner amended"))
+    p.amendment(plan, gate)
     commit(p.root)
     assert p.unit("setup")["plan_record"] == gate.name
     p.unit("status", error="BAD_APPROVAL")
@@ -6681,7 +6696,8 @@ def test_progress_r1_amended_plan(native_progress):
     plan = notes / "reader-plan.md"
     plan.write_text(plan.read_text() + "New obligations for phase 2.\n")
     command = f"ruling: owner amended {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
-    p.record("reader", "plan", 3, command, [plan], '"n/a -- ruling"')
+    gate = p.record("reader", "plan", 3, command, [plan], '"n/a -- ruling"')
+    p.amendment(plan, gate)
     commit(p.root)
     assert p.unit("complete")["plan_record"] == original["plan_record"] == "001-plan.md"
     (p.planning / "PROJECT.md").write_text("Updated project\n")
@@ -6702,6 +6718,8 @@ def test_progress_r1_amended_plan(native_progress):
 def test_progress_r1_merge(native_progress, merge):
     p = native_progress
     notes = p.prepare()
+    # Squash the phase only. Its independent plan review must retain the draft commit.
+    git_in(p.root, "branch", "-f", "main", "HEAD")
     p.legacy_start()
     record = p.finish(notes)
     commit(p.root)
@@ -6739,6 +6757,8 @@ def test_progress_r1_merge(native_progress, merge):
 def test_progress_r1_squash_integrity(native_progress):
     p = native_progress
     notes = p.prepare()
+    # Squash the phase only. Its independent plan review must retain the draft commit.
+    git_in(p.root, "branch", "-f", "main", "HEAD")
     p.legacy_start()
     record = p.finish(notes)
     commit(p.root)
@@ -6865,7 +6885,7 @@ def test_progress_r1_crlf(native_progress):
     git_in(p.root, "config", "core.autocrlf", "false")
     p.unit("setup", error="UNCOMMITTED")
     attributes = p.root / ".gitattributes"
-    attributes.write_text("*.md text eol=crlf\n")
+    attributes.write_text("*.md text eol=crlf\n*.json text eol=crlf\n")
     assert p.unit("setup")["status"] == "plan_approved"
     attributes.write_text("*.md text eol=crlf filter=sentinel\n")
     git_in(p.root, "config", "filter.sentinel.clean", "touch RAN; cat")
@@ -8628,9 +8648,9 @@ def verification_fixture(project, approval, path, commands=(FOCUSED,), **extra):
     path.write_text(json.dumps(doc | extra))
 
 
-def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION):
+def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION, notes=None):
     from test_review_tool import fixture_round
-    notes = p.prepare(verification=selection, close=CLOSE)
+    notes = notes or p.prepare(verification=selection, close=CLOSE)
     base = git_in(p.root, "rev-parse", "HEAD")
     p.move("start")
     (p.root / "src").mkdir(exist_ok=True)
@@ -8721,12 +8741,26 @@ class MvpProject(ProgressProject):
                 record.write("\ndvt-plan-delta " + json.dumps(delta) + "\n")
         commit(self.root)
 
+    def amend(self):
+        from test_review_tool import plan_selection
+        if not (self.notes / "reviews/plan-r1").exists():
+            self.review_plan(self.plan, self.harness)
+            self.rule(3)
+            return
+        if "dvt-plan-review " not in self.plan.read_text():
+            self.plan.write_text(self.plan.read_text() + plan_selection(self.harness))
+        source = json.loads((self.notes / "reviews/plan-r1/brief.json").read_bytes())
+        self.rule(3, delta=dict(reviewed=source["files"][0]["sha256"], ruled=progress_digest(self.plan),
+                                reason="Bind the amended core and its acceptance command"))
+
     def declare(self, declaration=MVP, count=2):
         self.notes.mkdir(parents=True)
         close = dict(CLOSE, phases=[f"phase-{n}" for n in range(1, count + 1)], requirements={"exit": BOTH})
         line = "" if declaration is None else "dvt-mvp " + json.dumps(declaration) + "\n"
         self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line +
                              "dvt-close " + json.dumps(close) + "\n")
+        if declaration is not None:
+            self.review_plan(self.plan, self.harness)
         self.rule()
 
     def approve(self, phase="phase-1", key="LIST", command=LIST, prior=None, *, legacy=False, delegated=False):
@@ -8992,7 +9026,7 @@ def test_mvp_first_resume_amended_command(mvp):
     p = mvp
     prior = p.historical_listing()
     p.plan.write_text(p.plan.read_text().replace(LIST, BOTH))
-    p.rule(3)
+    p.amend()
     assert p.unit("complete")["record_sha256"] == progress_digest(prior)
     p.approve("phase-2", "FILTER", BOTH, prior)
     p.refuse("check", "core|LIST|command", "phase-2")
@@ -9008,7 +9042,7 @@ def test_mvp_first_amendment_keeps_dependencies(mvp):
     core = dict(MVP, core=["phase-2"], requirement="FILTER", command=BOTH)
     close = dict(CLOSE, phases=["phase-2", "phase-3"], requirements={"exit": BOTH})
     p.plan.write_text("dvt-mvp " + json.dumps(core) + "\ndvt-close " + json.dumps(close) + "\n")
-    p.rule(3)
+    p.amend()
     row.update(previous=progress_digest(approval), plan_sha256=progress_digest(p.plan),
                plan_record=p.gate.name, plan_record_sha256=progress_digest(p.gate))
     p.decide(p.notes, row)
@@ -9115,7 +9149,7 @@ def test_mvp_first_compatibility(mvp):
     p.transition("resume", name="active")
     assert p.unit("setup", "pending")["legacy"] is True
     p.plan.write_text("Revised\n" + "dvt-mvp " + json.dumps(MVP) + "\ndvt-close " + json.dumps(CLOSE) + "\n")
-    p.rule(3)
+    p.amend()
     assert p.unit("complete")["record_revision"] == base
 
 
@@ -9208,7 +9242,12 @@ def test_plan_triage_binding(tmp_path, case):
         triage_round(p, 3 if case == "gap" else 2)
     p.rule()
     if case in ("resolved stop", "authorized"):
-        assert p.unit("setup")["status"] == "plan_approved"
+        approved = p.unit("setup")
+        assert approved["status"] == "plan_approved"
+        measure = approved["plan_review"]
+        assert measure["stop"] is (case == "resolved stop")
+        if measure["stop"]:
+            assert measure["seats"] == [{"claude": dict(count=2, highest="completeness")}]
     else:
         p.refuse("setup", "plan review|plan-r|blocking|stop|round")
 

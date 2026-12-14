@@ -255,6 +255,7 @@ class Checkout:
         self.completed = {}
         self.visiting = set()
         self.inventories = {}
+        self.plan_reviews = {}
 
     def history(self, rev, path):
         """Follow the branch that introduced the file through ordinary merges."""
@@ -575,6 +576,8 @@ class Milestone:
         self.prerequisites = {}
         self.contracts = {}
         self.legacy_base = None
+        self.legacy_reviews = set()
+        self.review_report = {}
         self._tests = None
         self._execution = None
 
@@ -623,7 +626,7 @@ class Milestone:
                 and cells[4:] == ["owner approved", ""], code, f"need one human-approved {dec} row for {marker}")
         return rows[0]
 
-    def legacy(self, rev, record):
+    def legacy(self, rev, record, *, optional=False):
         """Verify the first committed pin and the unchanged pair, including during replay."""
         code = "LEGACY"
         if self.legacy_base is None:
@@ -642,6 +645,8 @@ class Milestone:
                     self.ancestor(base, self.git.parent(change, code))
                     original = line
                 require(line == original, code, "the original dvt-legacy-base pin changed")
+            if not original and optional:
+                return False
             require(original, code, "missing dvt-mvp and no committed legacy pin")
             self.legacy_base = base
         base = self.legacy_base
@@ -650,9 +655,26 @@ class Milestone:
             self.ancestor(rev, base)
         else:
             self.ancestor(base, rev)
-        require(all(self.git.tree(rev, p) == self.git.tree(base, p) for p in (self.plan, f"{self.home}/{record}"))
-                and record == self.latest(base, "plan", code),
-                code, "only the unchanged legacy plan and ruling at the pin may omit dvt-mvp")
+        pair = (self.plan, f"{self.home}/{record}")
+        unchanged = (all(self.git.tree(rev, p) == self.git.tree(base, p) for p in pair)
+                     and record == self.latest(base, "plan", code))
+        require(unchanged or optional, code, "only the unchanged legacy plan and ruling at the pin may omit dvt-mvp")
+        return unchanged
+
+    def plan_review(self, revision, path, live):
+        """Verify the ruling at introduction. Later evidence cannot backfill it."""
+        db = self.git
+        key = revision, path
+        if db.plan_reviews.get(key) or not live and key in db.plan_reviews:
+            return
+        script = safe(db.tool.PLUGIN, "skills/process-phase/scripts/review_tool.py")
+        require(script.is_file(), "MISSING_HELPER", "install review_tool.py for plan review")
+        helper = runpy.run_path(str(script))
+        ruling = self.read(revision, path, "BAD_RECORD")
+        problem = helper["plan_approval"](db.root, db.root / self.plan, revision, live, ruling,
+                                          crlf=db.crlf_checkout, report=self.review_report)
+        require(not problem, "PLAN_REVIEW", problem)
+        db.plan_reviews[key] = live
 
     def ancestor(self, before, after):
         message = "the legacy pin must establish pre-upgrade ancestry"
@@ -680,8 +702,10 @@ class Milestone:
                           dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
         self.contracts[rev] = core_contract(plan, None if replay else self.phase)
-        if self.contracts[rev] is None:
-            self.legacy(rev, record)
+        if self.legacy(rev, record, optional=self.contracts[rev] is not None):
+            self.legacy_reviews.add(rev)
+        else:
+            self.plan_review(revision, path, rev == self.git.head)
         return dict(**self.unit, project_sha256=digest(project), plan_sha256=digest(plan),
                     plan_record=record, plan_record_sha256=digest(self.read(rev, path, "BAD_RECORD")))
 
@@ -873,10 +897,11 @@ class Milestone:
         receipt = document(raw, "BAD_APPROVAL")
         spec = self.read(rev, self.spec, "NO_SPEC")
         ruling = self.read(rev, self.ruling, "BAD_APPROVAL")
+        require(receipt.get("project") == self.git.project, "BAD_APPROVAL", "wrong project for this approval")
         binding = self.binding(rev)
         version = "milestone-phase/2" if "verification" in receipt else "milestone-phase/1"
         expected = dict(binding, format=version, spec_sha256=digest(spec), ruling_sha256=digest(ruling))
-        if self.contracts[rev] is None and receipt.get("project_sha256") != binding["project_sha256"]:
+        if rev in self.legacy_reviews and receipt.get("project_sha256") != binding["project_sha256"]:
             # Only an existing receipt can retain the project digest from before the pin.
             base = self.legacy_base
             old = self.read(base, self.project, "LEGACY")
@@ -1063,7 +1088,9 @@ def observe(pl, args, tool):
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
         return dict(result, **milestone.binding(checkout.head), status="plan_approved",
-                    legacy=milestone.contracts[checkout.head] is None)
+                    legacy=milestone.contracts[checkout.head] is None,
+                    legacy_plan_review=checkout.head in milestone.legacy_reviews,
+                    plan_review=milestone.review_report or None)
     recorded = any(r[4:] == args.phase + ".md" for r in records)
     if recorded:
         # The latest ruling must still be valid. Membership belongs to the record's own plan.

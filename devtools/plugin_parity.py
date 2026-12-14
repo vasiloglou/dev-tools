@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "4e54650bc8afa86b638cbedf1ccf8e605563380307c863eb3bc29c1b30d9e3dd"
+CASE_SHA256 = "788252fa6f7442a6c36f286b85d77c4360857fbd59ebe1b130a822d1cdd3628e"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -495,9 +495,28 @@ def milestone_setup(project, plugin, client):
     (home / "notes").mkdir(parents=True)
     (project / ".planning/PROJECT.md").write_text("# Disposable project\n")
     plan = home / "notes/sample-plan.md"
-    plan.write_text(SAMPLE_PLAN)
+    plan.write_text(SAMPLE_PLAN + "dvt-plan-review " + json.dumps(dict(driver=client)) + "\n")
     name = plan.relative_to(project)
     checksum = digest(plan.read_bytes())
+    invoke(project, "git", "add", ".planning", env=env)
+    invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+           "commit", "-qm", "Commit draft", env=env)
+    helper = plugin / "skills/process-milestone-phase/scripts/review_tool.py"
+    folder = plan.parent / "reviews/plan-r1"
+    invoke(project, sys.executable, "-I", "-S", "-B", helper, "brief", folder, "--subject", "plan",
+           "--question", "Can the first listing be demonstrated?", "--file", name, env=env)
+    review = load(helper)
+    reviewer = "claude" if client == "codex" else "codex"
+    settings = review["load_settings"](project / ".devtools/review_tool.settings.json")
+    argv, stdout = review["command"](reviewer, settings)
+    (folder / "review.md").write_text("No findings.\nVERDICT: APPROVE\n")
+    (folder / "FINDINGS.md").write_text("No findings.\n")
+    run = dict(state="done", exit=0, reviewer=reviewer, argv=argv, stdout=stdout,
+               model=settings[reviewer + "_model"] or "codex default",
+               effort=settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"],
+               brief_sha256=digest((folder / "BRIEF.md").read_bytes()),
+               review_sha256=digest((folder / "review.md").read_bytes()))
+    (folder / "run.json").write_text(json.dumps(run))
     (home / "001-plan.md").write_text(f"""---
 milestone: sample
 station: plan
@@ -539,6 +558,12 @@ None
             observed(data["legacy"], False)
             answers.append(observed([data["target"], data["status"], data["plan_sha256"]],
                                     ["sample/phase-01", "plan_approved", checksum]))
+    (folder / "review.md").unlink()
+    before = _snapshot(project.parent)
+    out, _ = invoke(project, sys.executable, "-I", "-S", "-B", tool, "milestone", "setup", "--name", "sample",
+                    "--phase", "phase-1", "--harness", client, "--format", "json", env=env, code=1)
+    require(_snapshot(project.parent) == before, "missing plan review changed project files")
+    answers.append(observed(json.loads(out)["error"]["code"], "PLAN_REVIEW"))
     return {"milestone": answers}
 
 
@@ -1099,7 +1124,16 @@ class Probes:
         observed(check(self.root, "No findings.", True), ([], []))
         ledger = "| Id | Finding | Reproduced | Class | Disposition |\n| F1 | defect | yes | blocking | open |"
         observed(check(self.root, ledger, True)[1], ["F1: still open"])
-        return observed(choices, ["claude", "codex"]), err
+        header = ("| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat | Action |"
+                  " Obligation | Target | Why now | Prior repair |\n")
+        first = "| F1 | Missing case | yes | hardening | deferred | | sample | codex | defer | | phase-2 | | none |\n"
+        replies = {"codex": "F1. Missing case\nF2. Missing flag\nVERDICT: CHANGES_REQUESTED\n"}
+        complete = header + first + first.replace("F1", "F2").replace("case", "flag")
+        rows, problems = check(self.root, complete, True, plan_answers=replies)
+        observed(problems, [])
+        ids = observed([r["Id"] for r in rows], ["F1", "F2"])
+        missing = check(self.root, header + first, True, plan_answers=replies)[1]
+        return [observed(choices, ["claude", "codex"]), ids], [err, observed(missing, ["codex: missing F2"])]
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))
@@ -1193,7 +1227,7 @@ def route_observations(lane, cell, result):
         if isinstance(event, dict):
             if "milestone" in event:
                 positive, *negative = event["milestone"]
-                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == ["NO_PLAN", "BAD_PLAN"],
+                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == ["NO_PLAN", "BAD_PLAN", "PLAN_REVIEW"],
                         "missing native setup controls")
                 actual.append(("milestone", 0))
             else:

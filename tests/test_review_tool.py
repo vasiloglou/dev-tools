@@ -67,7 +67,7 @@ def project(tmp_path):
     (root / "notes/plan.md").write_text("# Plan\n\nPhase 1 adds totals.\n")
     (root / ".devtools.toml").write_text((ROOT / "examples/milestone-project.devtools.toml").read_text())
     subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
-    assert sync.main(["apply", "--project", str(root)]) == 0
+    assert sync.main(["apply", "--as-is", "--project", str(root)]) == 0
     with (root / "docs/components/COMPONENTS.md").open("a") as catalog:
         catalog.write("\n### app.total\n- does: Compute the total\n- verbs: total\n"
                       "- status: canonical\n- modules: src/app.py\n")
@@ -1434,6 +1434,8 @@ def test_panel_freezes_named_document_and_refuses_stale_bytes(panel, tmp_path):
     document.write_text("# Revised\n")
     with pytest.raises(m["PanelRefusal"], match="stale_subject"):
         packet.verify()
+    with pytest.raises(m["PanelRefusal"], match="stale_subject"):
+        packet.verify(superseded={"spec.md": b"# Spec\nPrice: $5 and caf\xc3\xa9\n"})
     assert not seen
 
 
@@ -2465,16 +2467,18 @@ def test_verified_native_review(tmp_path, side):
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
 def test_verified_native_required_panel(panel, tmp_path, side):
     """Read existing synthetic outcomes. Neither a consent record nor a transport gets called."""
-    from test_tools import ProgressProject, verified_candidate, attest, commit, git_in
+    from test_tools import CLOSE, VERIFICATION, ProgressProject, verified_candidate, attest, commit, git_in
     from test_usage_capture import fixture_driver
 
     p = ProgressProject(tmp_path, side, "milestone")
     m, settings, seen, *_ = panel
     coordinator = settings["coordinator"]
+    # Enable the phase policy after the independent plan ruling, before the phase base.
+    notes = p.prepare(verification=VERIFICATION, close=CLOSE)
     configure_panel(p.root, coordinator)
     commit(p.root)
     git_in(p.root, "branch", "-f", "main", "HEAD")
-    _, _, out = verified_candidate(p)
+    _, _, out = verified_candidate(p, notes=notes)
     private = fixture_driver(p)
     attest(p, private, error="BAD_REVIEW")
     brief = json.loads((out / "brief.json").read_bytes())
@@ -2628,6 +2632,56 @@ def test_plan_triage_accounting(panel):
         assert measure([*series[:2], dict(claude=series[2]["claude"], **alternative)])["stop"] is False
 
 
+def test_plan_triage_authorized_requirements(panel):
+    obligations = panel[0]["plan_obligations"]
+    plans = {"01-01-PLAN.md": b"---\nrequirements:\n  - REQ-CORE-001\n---\nrequirements: [REQ-EXTRA-999]\n",
+             "01-02-PLAN.md": b"---\nrequirements: [REQ-CORE-002] # REQ-EXTRA-998\n---\nO1 Example only\n"}
+    assert obligations(plans) == {"REQ-CORE-001", "REQ-CORE-002"}
+
+
+@pytest.mark.parametrize("phase", ["01", "13.5", "02.3.1", "01.2.3.4"])
+def test_plan_triage_nested_roadmap(tmp_path, phase):
+    import runpy
+    root = tmp_path.resolve()
+    subprocess.run(["git", "init", "-qb", "main", str(root)], check=True)
+    path = root / f"{phase}-01-PLAN.md"
+    path.write_text("See the dvt-plan-review instructions before selecting review.\n")
+    commit(root, "unselected phase")
+    for helper in (ROOT / "skills/milestone/process-phase/scripts/review_tool.py",
+                   ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"):
+        m = runpy.run_path(str(helper))
+        assert m["ROADMAP_PLAN"].fullmatch(path.name)
+        assert m["plan_approval"](root, path, "HEAD", True, b"") is None
+        path.write_text(plan_selection("codex", decision="owner selected", rounds=[1]))
+        assert m["plan_approval"](root, path, "HEAD", True, b"")
+        path.write_text("See the dvt-plan-review instructions before selecting review.\n")
+
+
+def test_plan_triage_packet_reviewer(tmp_path):
+    """Exercise the retained packet proof only. No credentials, preconditions or dispatch."""
+    import runpy
+    from test_tools import triage_draft, triage_round
+    p = triage_draft(tmp_path)
+    config = p.root / ".devtools/review_tool.settings.json"
+    config.write_text(json.dumps({"agy_model": AGY_MODEL}))
+    commit(p.root, "configure a packet reviewer")
+    out = triage_round(p)
+    helper = runpy.run_path(str(p.plugin / "skills/process-milestone-phase/scripts/review_tool.py"))
+    argv, stdout = helper["command"]("agy", helper["load_settings"](config))
+    path = out / "run.json"
+    run = dict(json.loads(path.read_bytes()), reviewer="agy", model=AGY_MODEL, observed_model=AGY_MODEL,
+               effort="high", effort_control={"argv": ["--effort", "high"]}, transport="agy",
+               argv=argv, stdout=stdout, packet_brief_sha256=sha(out / "brief.json"))
+    for change in (dict(observed_model=None), dict(effort_control={}), dict(argv=["other"]), dict(transport="kimi")):
+        path.write_text(json.dumps(run | change))
+        p.rule()
+        p.refuse("setup", "plan review")
+        subprocess.run(["git", "reset", "--soft", "HEAD~"], cwd=p.root, check=True)
+    path.write_text(json.dumps(run))
+    p.rule()
+    assert p.unit("setup")["status"] == "plan_approved"
+
+
 def test_plan_triage_roadmap_dispatch(project):
     from test_tools import progress_files
 
@@ -2645,7 +2699,8 @@ def test_plan_triage_roadmap_dispatch(project):
 
 
 @pytest.mark.parametrize("case", ["default", "delegated", "decision", "rounds", "budget", "stop",
-                                  "gap", "omitted", "reset", "missing", "citation", "majority", "watch", "granted"])
+                                  "gap", "omitted", "reset", "missing", "citation", "majority", "watch", "granted",
+                                  "moved", "removed"])
 def test_plan_triage_dispatch(project, case):
     from test_tools import progress_files
 
@@ -2672,6 +2727,11 @@ def test_plan_triage_dispatch(project, case):
     (project / first / "review.log").unlink(missing_ok=True)
     commit(project, "classify")
     target = home / {"gap": "plan-r3", "omitted": "plan", "reset": "plan-r1"}.get(case, "plan-r2")
+    if case in ("moved", "removed"):
+        target = Path("elsewhere/plan-r1")
+        if case == "removed":
+            path.write_text("# Without selection\n")
+            commit(project, "delete selection and relocate")
     if case == "reset":
         import shutil
         shutil.rmtree(project / first)
@@ -2707,7 +2767,7 @@ def test_plan_triage_dispatch(project, case):
         assert "completeness" in diagnostic.lower()
 
 
-@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat"])
+@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat", "repair"])
 def test_plan_triage_full_panel(tmp_path, panel, case):
     from test_tools import triage_draft, triage_round
 
@@ -2739,6 +2799,15 @@ def test_plan_triage_full_panel(tmp_path, panel, case):
     if case != "missing peer":
         rows.append(plan_row("kimi"))
     fixture_answer(out, DEFECT, plan_ledger(*rows))
+    if case == "repair":
+        commit(p.root, "classify before amending")
+        reviewed = sha(p.plan)
+        p.plan.write_text(p.plan.read_text() + "Specify sorted output.\n")
+        p.rule(delta=dict(reviewed=reviewed, ruled=sha(p.plan), reason="Owner clarifies the output order"))
+        seen.clear()
+        assert p.unit("setup")["status"] == "plan_approved"
+        assert not seen
+        return
     p.rule()
     if case == "stale":
         with coordinator.transaction() as state:
@@ -3009,15 +3078,17 @@ def test_verified_native_review_policy_introduction(tmp_path, side):
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
 def test_verified_native_panel_retry(panel, tmp_path, side):
-    from test_tools import ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
+    from test_tools import CLOSE, VERIFICATION, ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
     from test_usage_capture import fixture_driver
     p = ProgressProject(tmp_path, side, "milestone")
     helper, settings, seen, *_ = panel
     coordinator = settings["coordinator"]
+    # Enable the phase policy after the independent plan ruling, before the phase base.
+    notes = p.prepare(verification=VERIFICATION, close=CLOSE)
     configure_panel(p.root, coordinator)
     commit(p.root, "project panel")
     git_in(p.root, "branch", "-f", "main", "HEAD")
-    notes, path, out = verified_candidate(p)
+    notes, path, out = verified_candidate(p, notes=notes)
     private = fixture_driver(p)
 
     def bind(folder):

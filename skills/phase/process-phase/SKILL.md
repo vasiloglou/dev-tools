@@ -223,7 +223,9 @@ outcome. Plan independent tracks where useful. Plans do not add replay, review
 or repeated-full-suite requirements contrary to the validation policy above.
 For phases initialized with `mvp_version: 1`, run `check --plans NN` before
 approval, including gap plans. The first plan's `mvp_case` names one exact
-locked contract test. Approve the whole set, then advance to `plan_approved`.
+locked contract test. Independent plan review defaults to zero rounds.
+If selected, keep `dvt-plan-review` and evidence for the whole set through
+gaps. Approve the whole set, then advance to `plan_approved`.
 
 Details: `references/plan.md`; template: `templates/PLAN.md`.
 

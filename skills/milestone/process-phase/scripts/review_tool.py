@@ -188,6 +188,7 @@ PROMPT = "Read {dir}/BRIEF.md and follow it."
 CLASSES = ("blocking", "hardening", "completeness")
 DISPOSITIONS = ("fixed", "deferred", "rejected", "open")
 LEDGER_COLUMNS = ["Id", "Finding", "Reproduced", "Class", "Disposition", "Repaired at", "Notes"]
+PLAN_COLUMNS = LEDGER_COLUMNS + ["Seat", "Action", "Obligation", "Target", "Why now", "Prior repair"]
 NO_FINDINGS = "No findings."
 # Names that hold keys, tokens or passwords. A sample of one (.env.example) is not one.
 CREDENTIAL = re.compile(
@@ -552,7 +553,7 @@ def cmd_brief(args, settings) -> int:
     }
     (out / "BRIEF.md").write_text(brief_text(root, out, brief), encoding="utf-8")
     write_json(out / "brief.json", brief)
-    (out / "FINDINGS.md").write_text(ledger_text(out), encoding="utf-8")
+    (out / "FINDINGS.md").write_text(ledger_text(out, plan=bool(plan_subject(root, out, brief))), encoding="utf-8")
     for rel in left_out:
         print(f"left out: {rel} (a credential file, or a rename of one)")
     print(f"wrote {args.dir}/BRIEF.md: {len(files):d} files, SHA-256 {sha256(out / 'BRIEF.md')}")
@@ -633,7 +634,8 @@ def brief_text(root: Path, out: Path, brief: dict, *, pr_head_available: bool | 
     return "\n".join(lines)
 
 
-def ledger_text(out: Path) -> str:
+def ledger_text(out: Path, *, plan=False) -> str:
+    columns = PLAN_COLUMNS if plan else LEDGER_COLUMNS
     return "\n".join([
         f"# Findings ledger: {out.name}", "",
         "One row per finding the review returned, under the reviewer's own id. Fill every cell:", "",
@@ -646,8 +648,11 @@ def ledger_text(out: Path) -> str:
         "- Notes: the regression test for a fixed finding, the target for a deferred one, the reason",
         "  for a rejected one.", "",
         f"If the review returned no findings, replace the table with the line: {NO_FINDINGS}", "",
-        "| " + " | ".join(LEDGER_COLUMNS) + " |",
-        "|" + "---|" * len(LEDGER_COLUMNS), ""])
+        *(["Keep every Seat and Id. Classify before repair. Use add, simplify, cut, defer or reject.",
+           "For add cite an Obligation. Name the Target for defer. Explain Why now for immediate completeness.",
+           "Prior repair is none or the previous fixed row, e.g. plan-r1/claude/F1.", ""] if plan else []),
+        "| " + " | ".join(columns) + " |",
+        "|" + "---|" * len(columns), ""])
 
 
 # --- run -------------------------------------------------------------------------------
@@ -752,6 +757,9 @@ def cmd_run(args, settings) -> int:
     if run and not args.dry_run:
         raise Stop("{} was already run ({}): a new round is a new brief".format(args.dir, run.get("state")))
     name = pick_reviewer(args, settings)
+    if not args.dry_run and (problems := plan_dispatch(root, out, brief, name)):
+        print("\n".join(problems))
+        return 1
     argv, stdout = ([], "review.md") if name in API_ROUTES else command(name, settings)
     if args.dry_run:
         if name in API_ROUTES:
@@ -1207,10 +1215,10 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
 
 def watch(root: Path, out: Path, journal=None) -> int:
     run = read_json(out / "run.json")
+    brief = read_json(out / "brief.json")
+    changed = plan_dispatch(root, out, brief, run["reviewer"], run=run) or changed_files(root, out, brief)
     run.update(state="running", pid=os.getpid())
     write_json(out / "run.json", run)
-    brief = read_json(out / "brief.json")
-    changed = changed_files(root, out, brief)
     if changed:  # the bytes moved between run's check and this start
         run.update(state="failed", exit=None, finished=now(), review_sha256=None,
                    note="not started: " + "; ".join(changed))
@@ -1335,6 +1343,10 @@ def panel_answer_instruction(contract: bytes) -> str:
         return "End with exactly one of these lines, with no formatting: " + values
     return "Return exactly one fenced JSON audit object matching the packet's inventory and checksum."
 
+class ReviewedPlan(NamedTuple):
+    revision: str
+
+
 def panel_subject(root: Path, inventory: dict, *, superseded=None) -> None:
     for ref, oid in inventory["refs"].items():
         resolved = git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", check=False)
@@ -1349,6 +1361,14 @@ def panel_subject(root: Path, inventory: dict, *, superseded=None) -> None:
             if label in inventory.get("links", {}):
                 data = current_link(root, label, inventory["links"][label])
                 if data is None or panel_digest(data) != expected:
+                    raise PanelRefusal("stale_subject")
+                continue
+            # Only a plan ruling can refer back to the draft pinned in this packet.
+            if isinstance(superseded, ReviewedPlan):
+                rev = superseded.revision
+                if (inventory["refs"].get(rev) != rev or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", rev)
+                        or not (rel.name.endswith("-plan.md") or ROADMAP_PLAN.fullmatch(rel.name))
+                        or panel_digest(plan_git(root, "cat-file", "blob", f"{rev}:{label}")) != expected):
                     raise PanelRefusal("stale_subject")
                 continue
             if path.resolve() != path or not path.is_file():
@@ -1405,6 +1425,8 @@ def freeze_panel_packet(root: Path, round_dir: Path, brief: dict, *, blobs=None)
         raise PanelRefusal("unsafe_input")
     subject_data = {"review": represented, "subject_inventory": inventory, "profile": profile,
                     "answer_contract": json.loads(contract), "answer_instruction": panel_answer_instruction(contract)}
+    if plan_subject(root, round_dir, brief):
+        subject_data["plan_round"] = shown(root, round_dir)
     if brief.get("pr"):
         subject_data["pull_request"] = {key: brief["pr"][key] for key in ("number", "url", "base", "head")}
     payload = panel_json(subject_data)
@@ -1787,6 +1809,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
             or (grant.purpose == "qualification" and (qualification is None or len(seats) not in (1, 7)))
             or (grant.purpose == "panel_verification" and not packet.fixture_id)):
         raise PanelRefusal("authorization_invalid")
+    if panel_plan_problem(packet, grant):
+        return PreflightResult((), tuple(PanelSeatOutcome(s, "refused", "plan_review") for s in seats))
     admissions, refusals = [], {}
     with coordinator.transaction() as state:
         authorization = state.get("authorizations", {}).get(grant.round_id, {})
@@ -1913,6 +1937,7 @@ def review_frozen_packet(packet: FrozenPacket, *, admission: SeatAdmission,
     coordinator = admission.coordinator
     if not 0 < timeout_seconds <= 3600:
         raise PanelRefusal("authorization_invalid", seat)
+    blocked = panel_plan_problem(packet, grant)
     with coordinator.transaction() as state:
         round_ = state["rounds"].get(grant.round_id)
         if (not round_ or round_["eligibility"] != "pending" or seat in round_["attempts"]
@@ -1924,6 +1949,8 @@ def review_frozen_packet(packet: FrozenPacket, *, admission: SeatAdmission,
                 or admission.pin.digest() != admission.recipient.pin_digest):
             raise PanelRefusal("authorization_invalid", seat)
         try:
+            if blocked:
+                raise PanelRefusal("plan_review", seat)
             packet.verify()
             panel_check(state, admission, packet)
             prepared = admission.transport.project(packet.payload, admission.recipient)
@@ -2644,16 +2671,549 @@ def says_none(text: str) -> bool:
     return any(line.strip() == NO_FINDINGS for line in text.splitlines())
 
 
-def ledger_problems(root: Path, out: Path, finished: bool) -> tuple[list[dict], list[str]]:
+def declarations(answer):
+    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+    labels = []
+    for line in answer.splitlines():
+        item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
+        if label:
+            labels.append(label[1])
+    return labels
+
+
+def plan_convergence(history):
+    """Measure each seat independently. Missing evidence can establish no stop or permission."""
+    reports = sum(len(rows) for seats in history for rows in seats.values())
+    repairs, series, reason = set(), [], ""
+    for number, seats in enumerate(history, 1):
+        if not seats:
+            return dict(reports=reports, stop=None)
+        current, fixed = {}, set()
+        count = completeness = attributed = 0
+        for seat, rows in seats.items():
+            ceiling = 0
+            for row in rows:
+                kind, prior = row.get("Class", "").lower(), row.get("Prior repair")
+                if (kind not in CLASSES or not row.get("Id") or row.get("Seat") != seat
+                        or prior != "none" and prior not in repairs):
+                    return dict(reports=reports, stop=None)
+                count += 1
+                completeness += kind == "completeness"
+                attributed += prior != "none"
+                ceiling = max(ceiling, len(CLASSES) - CLASSES.index(kind))
+                if row.get("Disposition", "").lower() == "fixed" and row.get("Repaired at"):
+                    fixed.add(f"plan-r{number}/{seat}/{row['Id']}")
+            current[seat] = (len(rows), ceiling)
+            if len(series) >= 2 and seat in series[-1] and seat in series[-2]:
+                (a, x), (b, y) = series[-2][seat], series[-1][seat]
+                if a <= b <= len(rows) and x > y > ceiling > 0:
+                    reason = f"{seat} count flat or rising while severity fell twice"
+        if 2 * completeness > count:
+            reason = "majority completeness"
+        elif 2 * attributed > count:
+            reason = "majority attributed to prior repairs"
+        series.append(current)
+        repairs = fixed
+    return dict(reports=reports, stop=bool(reason) if series else None, reason=reason, seats=series)
+
+
+def plan_require(ok, message):
+    if not ok:
+        raise Stop("plan review: " + message)
+
+
+def plan_object(data):
+    def unique(pairs):
+        obj = dict(pairs)
+        plan_require(len(obj) == len(pairs), "duplicate field")
+        return obj
+
+    obj = json.loads(data, object_pairs_hook=unique)
+    plan_require(isinstance(obj, dict), "expected an object")
+    return obj
+
+
+def plan_marker(data, key):
+    lines = [line for line in re.split(rb"\r\n?|\n", data)
+             if re.match(rb"^\s*" + key + rb"(?:\s*[:=]?\s*[\[{]|\s*$)", line)]
+    if not lines:
+        return None
+    plan_require(len(lines) == 1 and lines[0].startswith(key + b" "), "bind one " + key.decode() + " line")
+    return plan_object(lines[0][len(key) + 1:])
+
+
+def plan_grant(data, number, roadmap):
+    selection = plan_marker(data, b"dvt-plan-review") or {}
+    driver = selection.get("driver")
+    plan_require(driver in ("claude", "codex"), "name the draft driver in dvt-plan-review")
+    if roadmap or number > 1:
+        rounds = selection.get("rounds")
+        plan_require(selection.get("decision") == "owner selected" and isinstance(rounds, list)
+                     and all(type(i) is int for i in rounds) and number in rounds
+                     and rounds == list(range(1, len(rounds) + 1)), "owner must select this round in order")
+    if number > 1 or "budget" in selection:
+        budget = selection.get("budget")
+        plan_require(type(budget) is int and budget >= number, "missing or spent round budget")
+    if number > 1:
+        stop = selection.get("stop")
+        plan_require(isinstance(stop, str) and stop.strip(), "name a stop criterion before another round")
+    return "claude" if driver == "codex" else "codex"
+
+
+def plan_obligations(blobs):
+    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
+    ids = set()
+    for path, data in blobs.items():
+        text = data.decode()
+        if not ROADMAP_PLAN.fullmatch(Path(path).name):
+            ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
+            continue
+        front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+        if len(front) != 3 or front[0].strip():
+            continue
+        for field in re.findall(r"(?m)^requirements:([^\n]*(?:\n[ \t]*- [^\n]*)*)", front[1]):
+            for line in field.splitlines():
+                ids.update(re.findall(r"REQ-[A-Z]+-\d+", line.partition("#")[0]))
+    return ids
+
+
+def plan_git(root, *args):
+    proc = subprocess.run(["git", "--no-replace-objects", *args], cwd=root, capture_output=True, timeout=30)
+    plan_require(not proc.returncode, "cannot verify retained Git history")
+    return proc.stdout
+
+
+ROADMAP_PLAN = re.compile(r"(\d+(?:\.\d+){0,3})-\d+-PLAN\.md")
+PLAN_FILES = {"brief.json", "BRIEF.md", "review.md", "FINDINGS.md", "run.json", "panel-round.json"}
+
+
+def selected_in_history(root, rev, pathspec):
+    return git(root, "--no-replace-objects", "log", "-1", "--format=%H", "--no-ext-diff", "--no-textconv",
+               "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+
+
+def plan_subject(root, out, brief):
+    """Recognize the input independently of round location or a removable selection line."""
+    if brief.get("subject") != "plan":
+        return None
+    for item in brief["files"]:
+        path = root / item["path"]
+        if ROADMAP_PLAN.fullmatch(path.name) or (path.parent.name == "notes"
+                and (path.name.endswith("-plan.md") or out.resolve().parent == path.parent / "reviews"
+                     or any((path.parent / "reviews").glob("plan-r*")))):
+            return path
+        if (path.is_relative_to(root) and ".." not in path.parts and path.resolve() == path
+                and not looks_secret(item["path"]) and path.is_file()):
+            if (plan_marker(path.read_bytes(), b"dvt-plan-review") is not None
+                    or selected_in_history(root, "HEAD", ":(literal)" + item["path"])):
+                return path
+    return None
+
+
+def plan_run(run, reviewer, settings):
+    name = run.get("reviewer")
+    plan_require(name in (reviewer, *MODELS) and settings["reviewer"] in ("auto", name),
+                 "require an independent reviewer under the project policy")
+    model = settings[name + "_model"] or ("codex default" if name == "codex" else "")
+    effort = settings["codex_effort"] if name == "codex" else settings["max_review_effort"]
+    if name in MODELS:
+        effort = "high"
+        transport, _, controls = API_ROUTES.get(name, (name, None, {"argv": ["--effort", "high"]}
+                                                       if name == "agy" else {"thinkingEffort": "high"}))
+        plan_require(run.get("transport") == transport and run.get("packet_brief_sha256")
+                     and (run.get("state") == "starting" or
+                          run.get("observed_model") == model and run.get("effort_control") == controls),
+                     "retain the packet transport, observed model and high effort proof")
+    expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
+    plan_require(model and run.get("model") == model and run.get("effort") == effort
+                 and (run.get("argv"), run.get("stdout")) == expected,
+                 "require the independent configured read-only command, model and effort")
+
+
+def plan_answers(root, out, files, brief, blobs, reviewer, settings):
+    answer = files["review.md"].decode()
+    if settings["panel_policy"] == "required":
+        plan_require("run.json" not in files, "unexpected single run beside panel")
+        binding = plan_object(files["panel-round.json"])
+        packet = freeze_panel_packet(root, out, panel_brief(brief, "full", {}), blobs=blobs)
+        driver = "codex" if reviewer == "claude" else "claude"
+        gate = read_panel_gate(settings, packet, binding["round_id"], driver, binding["packet_sha256"],
+                               superseded=ReviewedPlan(brief["head"]))
+        report = current_panel_report(configured_panel_coordinator(settings), binding["round_id"])
+        plan_require(report["eligibility"] == "eligible" and report["profile"] == "full"
+                     and set(report["seats"]) == set(PANEL_SEATS) and gate["answer"] == answer,
+                     "retain the Full panel and gate seat answer")
+        return {seat: report["attempts"][seat]["answer"] for seat in gate["completed"]}
+    plan_require("panel-round.json" not in files, "unexpected panel beside single run")
+    run = plan_object(files["run.json"])
+    plan_run(run, reviewer, settings)
+    plan_require(run.get("state") == "done" and type(run.get("exit")) is int and run["exit"] == 0
+                 and run["brief_sha256"] == panel_digest(files["BRIEF.md"])
+                 and ("packet_brief_sha256" not in run or run["packet_brief_sha256"] == panel_digest(files["brief.json"]))
+                 and panel_digest(files["review.md"]) in (run.get("review_sha256"), run.get("sanitized_sha256")),
+                 "retain the completed run bound to the rendered brief and answer")
+    return {run["reviewer"]: answer}
+
+
+def plan_ledger(root, data, answers, obligations, finished):
+    rows, problems = check_ledger(root, data.decode(), finished, plan_answers=answers, obligations=obligations)
+    plan_require(not problems, ", ".join(problems))
+    return {(row["Seat"], row["Id"]): row for row in rows}
+
+
+class PlanHistory:
+    """One draft or ordered roadmap set and its append-only evidence, at a Git revision."""
+
+    def __init__(self, root, path, rev, live, crlf=None):
+        self.crlf = crlf
+        self.root, self.rev, self.live = root, rev, live
+        self.path = path.relative_to(root)
+        plan_require(".." not in self.path.parts and not looks_secret(str(self.path)), "unsafe plan path")
+        self.folder = self.path.parent
+        match = ROADMAP_PLAN.fullmatch(path.name)
+        self.number = match[1] if match else None
+        self.home = self.folder / (self.number + "-EVIDENCE" if self.number else "") / "reviews"
+        self.pattern = f"{self.number}-*-PLAN.md" if self.number else self.path.name
+        self.settings = Path(".devtools/review_tool.settings.json")
+        self.cache = {}
+
+    def git(self, *args):
+        return plan_git(self.root, *args)
+
+    def ancestor(self, before, after):
+        plan_require(re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", before)
+                     and self.git("merge-base", before, after).decode().strip() == before,
+                     "retain reviewed drafts, classifications and repairs in order")
+
+    def tree(self, rev, *paths):
+        rows = self.git("ls-tree", "-rz", rev, "--", *[":(literal)" + str(p) for p in paths])
+        for row in rows.rstrip(b"\0").split(b"\0") if rows else ():
+            meta, path = row.split(b"\t", 1)
+            mode, _, digest = meta.split()
+            yield Path(path.decode()), mode, digest
+
+    def blobs(self, entries):
+        missing = []
+        for mode, oid in entries.values():
+            plan_require(mode in (b"100644", b"100755"), "use regular files")
+            if oid not in self.cache:
+                missing.append(oid)
+        if missing:
+            data = subprocess.run(["git", "--no-replace-objects", "cat-file", "--batch"], cwd=self.root,
+                                  input=b"\n".join(missing) + b"\n", capture_output=True, timeout=30, check=True)
+            stream = io.BytesIO(data.stdout)
+            for oid in missing:
+                found, kind, size = stream.readline().split()
+                plan_require(found == oid and kind == b"blob", "missing Git blob")
+                self.cache[oid] = stream.read(int(size))
+                stream.read(1)
+        return {str(path): self.cache[oid] for path, (_, oid) in entries.items()}
+
+    def draft(self, rev):
+        entries = {path: (mode, oid) for path, mode, oid in self.tree(rev, self.folder if self.number else self.path,
+                                                                     self.settings)
+                   if path == self.settings or path.parent == self.folder and path.match(self.pattern)}
+        blobs = self.blobs(entries)
+        config = blobs.pop(str(self.settings), b"{}")
+        settings = load_settings(raw=config) if PLUGIN else load_runtime_settings(self.root)
+        plan_require(blobs, "missing draft")
+        return blobs, settings
+
+    def check_live(self, files):
+        if not files:
+            return
+        for name, data in files.items():
+            path = self.root / name
+            plan_require(path.resolve() == path and path.is_file(), f"missing {name}")
+            work = path.read_bytes()
+            plan_require(work == data or self.crlf and self.crlf(name, data, work), f"changed {name}")
+        plan_require(not self.git("diff", "--cached", "--name-only", self.rev, "--",
+                                  *[":(literal)" + name for name in files]), "staged changes to retained evidence")
+
+    def rounds(self):
+        """Track original evidence even after deletion, replacement or renumbering."""
+        changes = self.git("log", "--full-history", "--simplify-merges", "--reverse", "--topo-order",
+                           "--format=%H", self.rev, "--", f":(glob){self.home}/plan*/**")
+        rounds, prior = {}, {}
+        for rev in changes.decode().splitlines():
+            current = {}
+            for path, mode, oid in self.tree(rev, self.home):
+                parts = path.relative_to(self.home).parts
+                if not parts[0].startswith("plan"):
+                    continue
+                plan_require(len(parts) == 2 and re.fullmatch(r"plan-r[1-9]\d{0,3}", parts[0])
+                             and parts[1] != "review.log", "use numbered plan rounds and exclude private logs")
+                if parts[1] in PLAN_FILES:
+                    current.setdefault(parts[0], {})[parts[1]] = (mode, oid)
+            for name, old in prior.items():
+                plan_require(name in current and old.keys() <= current[name].keys()
+                             and all(current[name][k] == v for k, v in old.items() if k != "FINDINGS.md"),
+                             f"{name} history reset or replaced")
+            for name, entries in current.items():
+                if prior.get(name) != entries:
+                    rounds.setdefault(name, []).append((rev, self.blobs(entries)))
+            prior = current
+        return rounds
+
+    def brief(self, out, files, number, prior):
+        brief = plan_object(files["brief.json"])
+        head = brief["head"]
+        self.ancestor(head, self.rev)
+        if prior:
+            self.ancestor(prior, head)
+        blobs, settings = self.draft(head)
+        inventory = [dict(path=p, sha256=panel_digest(data)) for p, data in sorted(blobs.items())]
+        plan_require(brief["subject"] == "plan" and brief["version"] == 1 and brief["dirty"] is False
+                     and brief["pr"] is brief["base"] is brief["base_commit"] is None
+                     and brief["notes"] == brief["deleted"] == brief["left_out"] == []
+                     and brief["files"] == inventory and brief["question"].strip() and brief["created"].strip()
+                     and brief_text(self.root, out, brief).encode() == files["BRIEF.md"],
+                     "use the exact rendered brief and complete committed plan set")
+        data = b"\n".join(blobs.values())
+        if (number == 1 and self.path.name == "plan.md" and plan_marker(data, b"dvt-plan-review") is None
+                and not selected_in_history(self.root, head, ":(literal)" + str(self.path))):
+            # An informal first round under notes/ has no native milestone ruling.
+            reviewer = "codex" if os.environ.get("CLAUDECODE") else "claude"
+        else:
+            reviewer = plan_grant(data, number, self.number)
+        return brief, blobs, reviewer, settings
+
+    def verify_rows(self, out, versions, answers, blobs, head):
+        obligations = plan_obligations(blobs)
+        original, classified = None, None
+        for rev, files in versions:
+            if "review.md" not in files or files.get("FINDINGS.md") == ledger_text(out, plan=True).encode():
+                continue
+            rows = plan_ledger(self.root, files["FINDINGS.md"], answers, obligations, False)
+            if original is None:
+                self.ancestor(head, rev)
+                plan_require(files.keys() == versions[-1][1].keys()
+                             and not any(row["Disposition"].lower() == "fixed" for row in rows.values())
+                             and not self.git("log", "-1", "--format=%H", head + ".." + rev, "--",
+                                              f":(glob){self.folder}/{self.pattern}"),
+                             "commit the completed review and classification on the draft before repair")
+                original, classified = rows, rev
+            for key in rows.keys() | original.keys():
+                plan_require(key in rows and key in original and
+                             all(rows[key][k] == original[key][k] for k in PLAN_COLUMNS
+                                 if k not in ("Disposition", "Repaired at", "Notes")),
+                             "classification changed after review")
+        plan_require(classified, "retain a classification on the draft")
+        final = plan_ledger(self.root, versions[-1][1]["FINDINGS.md"], answers, obligations, True)
+        for row in final.values():
+            if row["Disposition"].lower() == "fixed":
+                where = row["Repaired at"].strip("\x60 ")
+                repair = self.git("rev-parse", "--verify", "--end-of-options", where + "^{commit}").decode().strip()
+                self.ancestor(classified, repair)
+                self.ancestor(repair, versions[-1][0])
+                plan_require(self.draft(repair)[0] != blobs and
+                             self.git("diff-tree", "--no-commit-id", "--name-only", "-r", repair, "--",
+                                      f":(glob){self.folder}/{self.pattern}"), "cite a later plan repair")
+        return {seat: [row for (owner, _), row in final.items() if owner == seat] for seat in answers}
+
+    def history(self, rounds, settings):
+        history, prior, last = [], None, None
+        for i in range(1, len(rounds) + 1):
+            if history:
+                previous_measure = plan_convergence(history)
+                plan_require(previous_measure["stop"] is False, "stop or insufficient history before another round")
+            name = f"plan-r{i}"
+            plan_require(name in rounds, f"missing {name}")
+            versions = rounds[name]
+            out = self.root / self.home / name
+            files = versions[-1][1]
+            brief, last, reviewer, policy = self.brief(out, files, i, prior)
+            prior = versions[-1][0]
+            if i == len(rounds):
+                plan_require(policy == settings, "review settings changed before approval")
+            answers = plan_answers(self.root, out, files, brief, last, reviewer, policy)
+            history.append(self.verify_rows(out, versions, answers, last, brief["head"]))
+        return history, prior, last
+
+    def retained(self, rounds, out):
+        allowed = set(rounds)
+        if out is not None:
+            expected = self.root / self.home / f"plan-r{len(rounds) + 1}"
+            plan_require(out.resolve() == expected, f"next round must be {expected.name} in {self.home}")
+            allowed.add(expected.name)
+        if self.live:
+            home = self.root / self.home
+            plan_require(home.resolve() == home and {p.name for p in home.glob("plan*")} == allowed,
+                         "unaccounted or missing plan round")
+            self.check_live({str(self.home / name / key): data for name, versions in rounds.items()
+                             for key, data in versions[-1][1].items()})
+        return len(allowed)
+
+    def launch(self, out, number, prior, draft, settings, reviewer, run, panel):
+        plan_require(settings == load_runtime_settings(self.root), "use the committed review settings")
+        files = {name: (out / name).read_bytes() for name in ("brief.json", "BRIEF.md")}
+        brief, blobs, independent, policy = self.brief(out, files, number, prior)
+        plan_require(draft == blobs and policy == settings and reviewer in (independent, *MODELS)
+                     and (panel or settings["reviewer"] in ("auto", reviewer)),
+                     "use the current draft and independent reviewer")
+        if panel:
+            plan_require(reviewer == independent and settings["panel_policy"] == "required" and panel.profile == "full"
+                         and panel.sha256 == freeze_panel_packet(self.root, out, panel_brief(brief, "full", {})).sha256,
+                         "use the configured Full panel")
+        elif run is not None:
+            plan_run(run, independent, settings)
+            plan_require(run["state"] == "starting" and run["brief_sha256"] == panel_digest(files["BRIEF.md"]),
+                         "use the current, unspent run")
+
+    def check_delta(self, last, draft, ruling):
+        delta = plan_marker(ruling, b"dvt-plan-delta")
+        if last != draft or delta is not None:
+            plan_require(delta and delta.get("reviewed") == self.digest(last) and delta.get("ruled") == self.digest(draft)
+                         and isinstance(delta.get("reason"), str) and delta["reason"].strip(),
+                         "account for reviewed and ruled digests with dvt-plan-delta")
+
+    def validate(self, *, out=None, reviewer=None, ruling=b"", run=None, panel=None):
+        rounds = self.rounds()
+        number = self.retained(rounds, out)
+        draft, settings = self.draft(self.rev)
+        data = b"\n".join(draft.values())
+        plan_require(number, "missing plan-r1")
+        if self.live:
+            self.check_live(draft)
+            if self.number:
+                paths = (self.root / self.folder).glob(self.pattern)
+                plan_require({str(p.relative_to(self.root)) for p in paths} == draft.keys(), "changed plan set")
+        if out is None:
+            plan_grant(data, number, self.number)
+            if self.live and (self.rev == "HEAD" or self.rev == self.git("rev-parse", "HEAD").decode().strip()):
+                plan_require(settings == load_runtime_settings(self.root), "use committed review settings")
+        history, prior, last = self.history(rounds, settings)
+        measured = plan_convergence(history)
+        if history:
+            plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
+        if out is None:
+            self.check_delta(last, draft, ruling)
+        else:
+            plan_require(not measured["stop"], "stop: " + measured.get("reason", ""))
+            self.launch(out, number, prior, draft, settings, reviewer, run, panel)
+        return measured
+
+    def digest(self, blobs):
+        if self.number:
+            files = {Path(p).name: panel_digest(data) for p, data in blobs.items()}
+            return panel_digest(json.dumps(files, sort_keys=True).encode())
+        return panel_digest(blobs[str(self.path)])
+
+
+PLAN_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, RecursionError,
+               subprocess.SubprocessError)
+
+
+def plan_approval(root, path, rev, live, ruling, *, crlf=None, report=None):
+    """Return an approval diagnostic without changing the project or coordinator."""
+    try:
+        history = PlanHistory(root, path, rev, live, crlf)
+        if history.number:
+            plans = sorted(path.parent.glob(history.pattern))
+            if (not any(plan_marker(p.read_bytes(), b"dvt-plan-review") is not None for p in plans)
+                    and not any((root / history.home).glob("plan*"))
+                    and not selected_in_history(root, rev, f":(glob){history.folder}/{history.pattern}")):
+                return None
+        measured = history.validate(ruling=ruling)
+        if report is not None:
+            report.update(measured)
+            report["seats"] = [{seat: dict(count=n, highest=CLASSES[-level] if level else None)
+                                for seat, (n, level) in row.items()} for row in measured["seats"]]
+    except Stop as error:
+        return "plan review: " + str(error).removeprefix("plan review: ")
+    except PLAN_ERRORS:
+        return "plan review: check retained brief, replies, ledger, settings and history"
+    return None
+
+
+def plan_dispatch(root, out, brief, reviewer, *, run=None, panel=None):
+    """Refuse before preconditions, and again at the actual launch boundary."""
+    try:
+        path = plan_subject(root, out, brief)
+        if not path:
+            plan_require(not (out.name.startswith("plan-r") and out.parent.name == "reviews"
+                              and (out.parent.parent.name == "notes" or out.parent.parent.name.endswith("-EVIDENCE"))),
+                         "retain the plan subject and inputs")
+            return []
+        history = PlanHistory(root, path, "HEAD", True)
+        history.validate(out=out, reviewer=reviewer, run=run, panel=panel)
+        return []
+    except Stop as error:
+        return [str(error)]
+    except PLAN_ERRORS:
+        return ["plan review: check the draft, grant and prior evidence"]
+
+
+def panel_plan_problem(packet, grant):
+    if packet.root is None:
+        return False
+    try:
+        body = json.loads(packet.payload)
+        if "plan_round" not in body:
+            return bool(plan_subject(packet.root, packet.root, body["review"]))
+        out = packet.root / body["plan_round"]
+        brief = read_json(out / "brief.json")
+        return (grant.purpose != "project_panel" or not plan_subject(packet.root, out, brief)
+                or bool(plan_dispatch(packet.root, out, brief, grant.gate_bearing, panel=packet)))
+    except (Stop, *PLAN_ERRORS):
+        return True
+
+
+def plan_rows(text, rows, answers, obligations):
+    """Compare each seat separately, even when a synthesis groups duplicate reports."""
+    expected, problems = set(), []
+    for seat, answer in answers.items():
+        labels = declarations(answer)
+        verdict = terminal_verdict(answer)
+        if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
+                                           for line in answer.splitlines()) != 1
+                or not labels and verdict != "VERDICT: APPROVE" or len(set(labels)) != len(labels)):
+            problems.append(f"{seat}: require unique finding IDs and one terminal verdict")
+        expected.update((seat, label) for label in labels)
+    if not answers or bool(rows) == says_none(text):
+        problems.append("retain the plan answers and one row per finding or No findings.")
+    for row in rows:
+        key = row.get("Seat"), row.get("Id")
+        name = f"{key[0]}/{key[1]}"
+        if key not in expected:
+            problems.append(f"{name}: unexpected or repeated finding")
+        expected.discard(key)
+        if not set(PLAN_COLUMNS) <= row.keys() or not re.fullmatch(
+                r"none|plan-r[1-9]\d*/[a-z]+/F\d+[a-z]?", row.get("Prior repair", "")):
+            problems.append(f"{name}: complete the plan columns including Prior repair")
+            continue
+        action = row["Action"]
+        disposition = row["Disposition"].lower()
+        if action in ("add", "simplify", "cut"):
+            if disposition not in ("open", "fixed"):
+                problems.append(f"{name}: classify the repair before fixing it")
+            if action == "add" and row["Obligation"] not in obligations:
+                problems.append(f"{name}: cite an authorized obligation")
+            if row["Class"].lower() == "completeness" and not row["Why now"]:
+                problems.append(f"{name}: explain why the change cannot wait")
+        elif action == "defer":
+            if disposition != "deferred" or not row["Target"] or row["Class"].lower() == "blocking":
+                problems.append(f"{name}: name a target and resolve blockers")
+        elif action != "reject" or disposition != "rejected" or row["Reproduced"].lower() != "no":
+            problems.append(f"{name}: give a valid action and matching disposition")
+        if action != "reject" and (row["Reproduced"].lower() != "yes" or not row["Notes"]):
+            problems.append(f"{name}: give reproduction evidence before accepting")
+    return problems + [f"{seat}: missing {fid}" for seat, fid in sorted(expected)]
+
+
+def ledger_problems(root: Path, out: Path, finished: bool, **options) -> tuple[list[dict], list[str]]:
     path = out / "FINDINGS.md"
     if not path.is_file():
         return [], ["no FINDINGS.md"] if finished else []
-    return check_ledger(root, path.read_text(encoding="utf-8"), finished)
+    return check_ledger(root, path.read_text(encoding="utf-8"), finished, **options)
 
 
-def check_ledger(root: Path, text: str, finished: bool) -> tuple[list[dict], list[str]]:
+def check_ledger(root: Path, text: str, finished: bool, *, plan_answers=None, obligations=()) -> tuple[list[dict], list[str]]:
     """Use the same ledger checks on a live file and its retained Git blob."""
     rows, problems = ledger_rows(text), []
+    if plan_answers is not None:
+        problems += plan_rows(text, rows, plan_answers, obligations)
     if finished and not rows and not says_none(text):
         problems.append(f"the ledger has no rows: fill it, or write the line '{NO_FINDINGS}'")
     for row in rows:
@@ -2670,7 +3230,7 @@ def check_ledger(root: Path, text: str, finished: bool) -> tuple[list[dict], lis
             problems.append("{}: Class is one of {}, not {!r}".format(fid, ", ".join(CLASSES), row["Class"]))
         if disposition not in DISPOSITIONS:
             problems.append("{}: Disposition is one of {}, not {!r}".format(fid, ", ".join(DISPOSITIONS), row["Disposition"]))
-        elif disposition == "open":
+        elif disposition == "open" and (finished or plan_answers is None):
             problems.append(f"{fid}: still open")
         elif disposition == "fixed":
             if reproduced == "no":
@@ -2703,7 +3263,14 @@ def cmd_status(args, settings) -> int:
     for out in found:
         brief, run = read_json(out / "brief.json"), read_json(out / "run.json")
         state = run_state(run)
-        rows, problems = ledger_problems(root, out, state == "done")
+        options = {}
+        if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
+            paths = [root / f["path"] for f in brief["files"]]
+            options["obligations"] = plan_obligations({
+                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
+                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
+            options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
+        rows, problems = ledger_problems(root, out, state == "done", **options)
         if state == "not run":
             problems.insert(0, f"not run yet: review_tool.py run {shown(root, out)}")
         elif state in ("starting", "running"):

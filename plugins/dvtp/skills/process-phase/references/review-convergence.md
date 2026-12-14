@@ -6,6 +6,73 @@ records the repair-round hazard among its failure classes; this file is the
 *quantified* version, and the stop rule it buys. A **seat** below is one
 reviewer in the review instrument; a single reviewer is one seat.
 
+## Plan rounds and approval
+
+A new milestone plan needs one independent review. Roadmap plans need none
+unless the owner selects one. Keep the existing permissions for the tool,
+packet and cost. A selection records scope. It cannot authorize a launch.
+
+Commit the draft first. Include exactly one line for the actual driver.
+For example, a Codex driver using the default milestone allowance writes
+
+```text
+dvt-plan-review {"driver":"codex"}
+```
+
+For an optional roadmap review put the line in the first plan only, with
+`"decision":"owner selected","rounds":[1]` alongside the driver. Before a
+second round the owner must explicitly select it, give a total round budget
+and state when to stop. Replace the line in the draft before that review.
+For example, with a Claude Code driver and two authorized rounds, write
+
+```text
+dvt-plan-review {"driver":"claude","decision":"owner selected","rounds":[1,2],"budget":2,"stop":"Stop on majority completeness or a repeated blocker"}
+```
+
+Keep all rounds in order through amendments, gaps and resumes. Use
+`notes/reviews/plan-r1` beside the milestone plan or
+`NN-EVIDENCE/reviews/plan-r1` in the roadmap phase. Increment the number
+only within the grant, even under `auto=true`. A Full panel counts once.
+The owner judges any additional stop criterion and changes in scope.
+
+1. Use the [review helper](review-tool.md) with `--subject plan`. Name
+   exactly the plan, or every roadmap plan in filename order, with one
+   `--file` each. Keep the rendered brief and JSON, completed run and
+   answer. For Full keep the panel binding and gate answer. Exclude logs.
+2. Before changing the draft commit the classification in `FINDINGS.md`.
+   Keep one row per original `Seat` and `Id`, even for duplicates. A
+   reviewer reports each ID once and ends with one verdict. Only approval
+   without findings permits the line `No findings.` instead of the table.
+3. Reproduce each accepted report. Record `Action` separately from
+   `Disposition`. Use `add` only with an existing `Obligation` such as
+   `O1` or a declared roadmap requirement. For `add`, `simplify` or `cut`,
+   start `open`, explain immediate completeness work under `Why now`,
+   then record `fixed`, the later repair commit under `Repaired at` and
+   the regression in Notes. For `defer` use `deferred` and name the
+   `Target`. For `reject` use `rejected`, `Reproduced` = `no` and a reason.
+   Leave no open rows or deferred blockers at approval.
+4. Set `Prior repair` to `none` or cite a fixed row in the immediately
+   preceding round, for example `plan-r1/claude/F1`. Stop above half
+   completeness or above half attributed to repairs. Also stop when the
+   same seat's count holds or rises across two successive transitions while
+   its highest class falls both times. That needs three observations.
+   Counts alone cannot supply classes or attribution. Missing evidence
+   blocks further review. A stop leaves every blocker to be resolved.
+5. Commit the dispositions. If the ruled bytes differ from the latest
+   reviewed draft, the owner must account for the change. Put one line in
+   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Replace
+   both placeholders with full SHA-256 values. For a roadmap use the
+   existing plan-set digest over the sorted filename-to-digest mapping.
+
+```text
+dvt-plan-delta {"reviewed":"<draft SHA-256>","ruled":"<approved SHA-256>","reason":"F1 clarifies listing order under O1"}
+```
+
+A ruling can accept a repair within scope. Only the original bytes have
+that reviewer's opinion. Native milestone setup reports the measured stop
+separately from approval. Sync-only milestone users inspect the same Git
+history and ruling manually.
+
 ## The stop rule
 
 Track two numbers across repeated review rounds over one artifact, and compute
@@ -147,7 +214,8 @@ could not do before, and it loses that competition by default.
 
 ## The convergence ledger
 
-When a second round over one artifact is contemplated, add this table to the
+For plan review derive these values from the retained seat rows. For other
+artifacts, when contemplating a second round add this table to the
 artifact's review disposition and keep it current — the stop rule is computed
 from it, and a round that cannot fill its row has not measured convergence and
 does not get to claim it:

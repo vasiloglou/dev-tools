@@ -123,6 +123,9 @@ If a required instrument is missing after auto intake, report the affected gate
 as blocked and continue independent preparation. In manual mode request the missing choice. Follow the
 [review convergence rules](../process-phase/references/review-convergence.md)
 and never relabel one reviewer as a multi-reviewer review.
+On resume preserve every `plan-rK` and check the ruling against its review.
+Even with `auto=true`, an additional round requires explicit owner selection,
+a remaining budget, a stop criterion and evidence that no stop has fired.
 
 ## Ontology admission
 

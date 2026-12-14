@@ -183,6 +183,13 @@ instrument, the reviewed digest, the findings and their dispositions -- or,
 where no review ran, that it did not and why. A plan amended and gated again
 takes a new record with the next number.
 
+Native progress requires a completed independent plan review at the ruling
+revision unless the owner pinned the unchanged pre-upgrade pair. Follow
+[plan rounds and approval](review-convergence.md#plan-rounds-and-approval).
+Name the reviewed and ruled digests separately with `dvt-plan-delta` and the
+owner's reason whenever they differ. Keep the classification commit and all
+earlier rounds. Later evidence cannot fill an earlier ruling.
+
 For new plans review and rule on the first useful example before detailing
 the first spec. In the existing phase record retain the representative input,
 public action, expected and observed output, exact command, exit and evidence.

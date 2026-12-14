@@ -108,6 +108,22 @@ Every touched legacy module (see **Reuses**) needs a MIGRATION row and a strateg
 
 Plan only tasks that serve the MVP direction.
 
+Independent plan review defaults to zero rounds. If the owner selects one,
+put this line in NN-01 with the actual driver and commit all plans first.
+
+```text
+dvt-plan-review {"driver":"codex","decision":"owner selected","rounds":[1]}
+```
+
+Use `review_tool.py brief` with `--subject plan` and one `--file` per plan in
+filename order. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
+reply and each seat's classifications before editing. Use the shared plan
+round rules in `review-convergence.md`. Retain history through gaps. For a
+repair, record `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
+plan-set digests and the owner's reason. A Full panel counts once. Even in
+auto mode another round requires explicit owner selection, remaining budget,
+a stop criterion and sufficient evidence that no stop has fired.
+
 1. Run `phase_tool.py check --plan <file>` for every plan (deterministic).
 2. Check coverage and scope in the current session. Confirm that every contract test has a claimant, that plans sharing a wave keep their work separate and that tasks respect LOCKED CX decisions. List every affected test file in `files`. If the project keeps plan rules (`"about": "plans"` in `rules.json`) and the owner requested the trial check, run `.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --phase NN`. It needs GND and prints `skip:` without it. A separate reviewer or review round is optional. Use focused TDD and one final full regression without repeated evidence reviews.
 3. **Gap closure** (`gap_closure: true`): the plan lists every open G-id from NN-VERIFICATION.md with a disposition `fix | DEC | logged`. No code changes while `phase_status` is `gaps_found` until this plan is approved.

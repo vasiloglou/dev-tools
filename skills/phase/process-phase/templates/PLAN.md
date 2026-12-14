@@ -26,6 +26,9 @@ autonomous: true
 
 # Plan {{PHASE}}-01: <title> (Phase {{PHASE}}: {{TITLE}})
 
+<!-- Independent review defaults to zero rounds. If selected, put the owner's
+     dvt-plan-review line in NN-01 only. See references/plan.md §5. -->
+
 ## Objective
 <!-- What this plan delivers, in one paragraph, and which acceptance tests it turns green. -->
 

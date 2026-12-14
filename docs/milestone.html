@@ -141,7 +141,18 @@
     and command. Direct entry and resume require verified proof through the chain
     before an addition can start. The test judges the output. In a sync-only
     workflow the driver checks the ruling, command, exit and actual output manually.</p>
-  <p>To keep an unmarked native approval, the owner can commit one
+  <p id="plan-review">New native plans include <code>dvt-plan-review {"driver":"codex"}</code>
+    or the equivalent for Claude Code. Commit the draft for one independent
+    review. Retain <code>notes/reviews/plan-r1</code> with the brief, completed
+    review and findings ledger. One Full panel counts as one round. Keep each
+    seat’s original finding IDs, including duplicates across seats.</p>
+  <p>Before editing, reproduce and classify the findings. Record whether to
+    add, simplify, cut, defer or reject each proposal. Cite an existing obligation
+    for additions and a destination for deferrals. Commit the classification,
+    then the repair. If you approve different bytes, record both SHA-256 values
+    and why in <code>dvt-plan-delta</code>. The opinion covers the original draft.</p>
+  <p>To keep a native approval from before these checks, even one that already
+    declared an MVP, the owner can commit one
     <code>dvt-legacy-base {"commit":"&lt;full pre-upgrade Git ID&gt;"}</code>
     line in the planning folder’s <code>PROJECT.md</code>. Keep that change
     separate and preserve the original pin. Only the unchanged plan and ruling
@@ -400,8 +411,8 @@ review_tool.py status notes/reviews</pre>
         <li>the share of findings that attack text the <em>previous repair</em> wrote;</li>
         <li>one reviewer's count of findings from round to round.</li>
       </ul>
-      <p>When more than half of the findings are about the previous repair, or when the count stays flat for two rounds while the findings get less serious, review stops. The next step is to build it: an implementation answers in seconds the questions that reading argues about for days.</p>
-      <p>The number of rounds allowed is written down before round two, so the stopping point is not chosen after seeing the results.</p>
+      <p>Stop if more than half the findings concern completeness or more than half cite the previous round’s repairs. Also stop when the same reviewer’s count holds or rises while the highest class falls twice in succession. That takes three rounds of evidence. Resolve blockers before approval even after a stop.</p>
+      <p>Before any additional plan round, the owner must select it and specify the total budget and stop criterion. Keep prior rounds through amendments. Missing history prevents another round.</p>
     </div>
     <div>
       <div class="callout">

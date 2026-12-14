@@ -166,10 +166,11 @@ unresolved rather than inventing executable gates. Distinguish proposed,
 owner-approved and explicitly delegated rulings, with dates/scope/hashes for
 actual approval. Planning authorship is not approval or publication authority.
 
-For new plans put one JSON object on one physical line. For example,
+For new plans put each declaration on its own physical line. For example,
 
 ```text
 dvt-mvp {"version":1,"outcome":"Read a project file","core":["phase-1"],"requirement":"REQ-1","command":"pytest tests/test_reader.py","expected":"Return both lines in order","checkpoint":"first focused run"}
+dvt-plan-review {"driver":"codex"}
 ```
 
 For native progress, `core` is a nonempty prefix of the unique required
@@ -177,6 +178,11 @@ For native progress, `core` is a nonempty prefix of the unique required
 its predecessor. The last core phase must select this exact requirement
 and command. Every addition depends directly or transitively on its proof.
 The executable check must judge the output described by `expected`.
+
+Name the actual plan driver. Commit the draft before the independent review.
+Follow [plan rounds and approval](../process-phase/references/review-convergence.md#plan-rounds-and-approval).
+Classify the original seat IDs before repair. One round is the default,
+including when the project requires a Full panel.
 
 Complete plan review and obtain the plan ruling before detailing the first
 spec. Preserve existing drafts. When phase work is authorized, process-phase

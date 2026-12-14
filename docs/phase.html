@@ -631,6 +631,15 @@ checks: [&quot;plans&quot;]
 warnings: []</pre></div>
   <p class="caption">Two plans written for this capture, in a scratch project built the way the tests build one. Both name <code>cli.py</code> and neither waits for the other. Once the second plan depends on the first, the check is clean.</p>
   <p>The capture shows a legacy phase where this check was advisory. For new phases <code>advance --to plan_approved</code> requires a clean result, including after gaps. Repeating <code>init</code> identifies older phases and preserves their rules. A generated file, such as the component index, may be named by both plans.</p>
+  <h3>Optional plan review</h3>
+  <p>Roadmaps start with zero independent plan reviews. If you select one, put
+    <code>dvt-plan-review</code> in the first plan and review the committed set in
+    filename order. Retain the brief, replies and classifications in
+    <code>NN-EVIDENCE/reviews/plan-r1</code> before editing. The approval check
+    covers the entire set again after gaps. Record any repair and both set
+    digests in <code>NN-EVIDENCE/plan-ruling.md</code>.</p>
+  <p>One Full panel counts once. The <a href="milestone.html#plan-review">same
+    review limits</a> apply to additional rounds, including in delegated work.</p>
   <h2>Your project's own rules</h2>
   <p>The shared skill knows nothing about your product. Rules that only make sense in your project (an invariant that must never break, an extra check before release, the command that runs your tests) go in one file your project owns, <code>references/project.md</code>, beside the skill. The agent reads it in Orient, and it wins over the shared text on anything project-specific. Updating the shared skill never touches it.</p>
   <h2>Who wrote the change?</h2>

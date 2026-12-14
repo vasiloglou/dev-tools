@@ -1094,13 +1094,14 @@ def test_paired_invocation(installed, side):
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
         if origin == "dvtm":
-            # The migrated suffix changed only for the canonical call, MVP checkpoint and delayed spec.
+            # Retain the canonical call and the plan review boundary in the migrated suffix.
             boundary = b"\n# Process Phase\n\n"
             assert body.count(boundary) == 1
             suffix = body[body.index(boundary):]
             assert b"process-milestone-phase PHASE MILESTONE" in suffix
+            assert b"plan-rK" in suffix and b"cannot discharge a blocker" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "4b3146232eef2abbd7f4f7c3df7a960ee99a427aeec4dbc011eec82637f2aeab"
+                "649eb02e5610d4c2126365502ef970f6ecc4e019fabfca487fc0e7d791aec7be"
             )
         else:
             # Keep the historical first transition above intact. Only Plan, Implement and
@@ -1110,8 +1111,9 @@ def test_paired_invocation(installed, side):
             suffix = body[body.index(boundary):]
             assert b"mvp_case" in suffix and b"wave-accept NN 1 --candidate FULL_SHA --run-pytest" in suffix
             assert b"only with permission to execute project tests" in suffix
+            assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "524158217b4c34a4f08890957b2e433b2086d0e346b9b699625cae1459260b3a"
+                "b7a489905098461fe13779b91b08389cb0bf6aa818e3c2521f7b40d3ab158593"
             )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
