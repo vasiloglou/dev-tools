@@ -1,0 +1,86 @@
+{
+  "query": "ownership policy admission",
+  "time": "2026-12-14T01:36:46.299963+00:00",
+  "head": "c52dcb83b9ce4000513d03e722baccb187370c3c",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "components.ontology"
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/ontology_admission.py",
+      "symbols": [
+        "skills.components.scripts.ontology_admission.OwnershipFailure",
+        "skills.components.scripts.ontology_admission.verify_ownership",
+        "skills.components.scripts.ontology_admission.policy_path",
+        "skills.components.scripts.ontology_admission.validate_policy",
+        "skills.components.scripts.ontology_admission.selected_scope"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/build_plugins.py",
+      "symbols": [
+        "devtools.build_plugins.source_errors"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.agy_home",
+        "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator",
+        "skills.milestone.process-phase.scripts.review_tool.panel_check",
+        "skills.milestone.process-phase.scripts.review_tool.panel_response",
+        "skills.milestone.process-phase.scripts.review_tool.review_frozen_packet"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "45f7f9fe18ce44409e844f80c3365ea5"
+}

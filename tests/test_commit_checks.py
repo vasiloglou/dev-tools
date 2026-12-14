@@ -582,3 +582,122 @@ def test_paired_mode_bound_bundle_beats_old_label(repo):
     (unit / "plugin/skills/workflow-routing/scripts/setup.py").unlink()
     with pytest.raises(ValueError, match="missing bundled workflow resolver"):
         checker["locations"](repo)
+
+
+def test_feature_effective_checks(repo):
+    command = [sys.executable, "-I", "-B", INSTALL, "--root", repo]
+    flags = ["--doctor", "--features", "--harness", "codex", "--target", "main", "--json"]
+    initial = json.loads(run(repo, *command, *flags, code=1))
+    assert initial["head"] is initial["target"] is None
+    assert initial["action"] == "select_workflow" and initial["provider"] is None
+    assert initial["features"][3]["setup"] == "missing"
+    assert json.loads(run(repo, *command, "--doctor", "--passive")) == []
+
+    line = run(repo, *command, "--prepare-manual")
+    hook = put(repo, ".git/hooks/pre-commit", "#!/bin/sh\n" + line + "\n")
+    hook.chmod(0o755)
+    commit(repo, "manual dispatch", bypass=True)
+    put(repo, ".devtools/reachability.json", {"version": 1})
+    put(repo, ".devtools/ontology-policy.json", {"format": "devtools-ontology-policy/2", "mode": "disabled"})
+    readiness = json.loads(run(repo, *command, "--phase-readiness", "--target", "main"))
+    report = json.loads(run(repo, *command, *flags, "--passive", code=1))
+    rows = {row["feature"]: row for row in report["features"]}
+    assert rows["hook"]["evidence"] == readiness["hook"]["state"] == "manual"
+    assert rows["ownership"]["setup"] == "missing"  # An untracked file cannot supply a decline.
+    assert rows["reachability"]["evidence"] == "checkout"
+    assert readiness["reachability"]["state"] == "enabled"
+    (repo / ".devtools/commit-checks/hooks/dvt-python").chmod(0o644)
+    broken = json.loads(run(repo, *command, *flags, code=1))
+    assert broken["features"][3]["setup"] == "broken"
+    git(repo, "config", "core.hooksPath", str(repo.parent / "external-hooks"))
+    external = json.loads(run(repo, *command, *flags, code=1))
+    assert external["features"][3]["setup"] == "unknown"
+
+
+def test_feature_isolation(repo):
+    flags = ["--doctor", "--features", "--target", "HEAD", "--harness", "claude"]
+
+    def refuse(*args):
+        result = subprocess.run([sys.executable, "-I", "-B", INSTALL, *args],
+                                cwd=repo, text=True, capture_output=True)
+        assert result.returncode == 2 and not result.stdout
+        assert result.stderr.startswith("commit checks:") and "private-marker" not in result.stderr
+        assert "Traceback" not in result.stderr
+        assert not (repo / ".devtools/commit-checks").exists()
+
+    for option in ("--json", "--inspect-local", "--effective-hooks-stdin"):
+        refuse(option)
+    refuse(*flags, "--harness", "codex")
+    refuse(*flags, "--phase-readiness")
+    refuse(*flags, "--effective-hooks-stdin")
+    refuse(*flags, "--delivery-root", str(repo))
+    refuse(*flags, "--inspect-local", "--delivery-root", "private-marker")
+    refuse(*flags[:-1], "private-marker")
+    refuse(*flags, "--root", str(repo / "private-marker"))
+    alias = repo / "private-marker"
+    alias.symlink_to(ROOT / "plugins/dvtp", target_is_directory=True)
+    refuse(*flags, "--inspect-local", "--delivery-root", str(alias))
+    put(repo, ".devtools/workflow-routing.json", {
+        "version": 1, "workflow": "phase", "delivery": {"claude": "plugin", "codex": "disabled"}})
+    put(repo, ".claude/settings.json", {"enabledPlugins": {"dvtp@dvt": "private-marker"}})
+    refuse(*flags, "--inspect-local")
+    put(repo, ".devtools.toml", "[private-marker")
+    refuse(*flags)
+
+
+def test_feature_capture_home_literals(repo, tmp_path_factory):
+    from test_commit_install import FEATURE_BOOTSTRAP, feature_snapshot
+
+    home = tmp_path_factory.mktemp("private home").resolve()
+    cache = home / ".codex/plugins/cache/dvt/dvtm"
+    manifest = ".claude-plugin/plugin.json"
+    info = json.loads((ROOT / "plugins/dvtm" / manifest).read_bytes())
+    delivery = cache / info["version"]
+    put(delivery, manifest, info)
+    put(delivery, "skills/coders/scripts/usage_capture.py", "raise AssertionError\n")
+    put(repo, ".devtools/workflow-routing.json", {
+        "version": 1, "workflow": "milestone", "providers": {"codex": "dvtm"},
+        "delivery": {"codex": "plugin", "claude": "disabled"}})
+    put(repo, ".codex/config.toml", '[plugins."dvtm@dvt"]\nenabled=true\n')
+    denied = [cache / "0.1.87", home / ".local", home / ".codex/sessions"]
+    env = dict(os.environ, HOME=str(home), FIXTURE_GIT=shutil.which("git"),
+               FIXTURE_DENIED=json.dumps(list(map(str, denied))), GIT_OPTIONAL_LOCKS="0")
+    old = ('/opt/homebrew/bin/python3.12 -B '
+           '"$HOME/.codex/plugins/cache/dvt/dvtm/0.1.87/skills/coders/scripts/usage_capture.py" hook '
+           '--journal "$HOME/.local/state/dev-tools-usage/journal.json" --harness codex '
+           '--trace-root "$HOME/.codex/sessions"')
+    repaired = old.replace("0.1.87", info["version"])
+    args = [sys.executable, "-I", "-B", "-c", FEATURE_BOOTSTRAP, INSTALL, "--doctor", "--features",
+            "--target", "main", "--harness", "codex", "--inspect-local", "--delivery-root", delivery]
+
+    def observe(start, stop, evidence, setup="broken", enabled=True):
+        hooks = {event: [{"hooks": [{"type": "command", "command": command, "enabled": enabled}]}]
+                 for event, command in (("UserPromptSubmit", start), ("Stop", stop))}
+        put(repo, ".codex/hooks.json", {"hooks": hooks})
+        before = feature_snapshot(repo), feature_snapshot(home)
+        for options in ([], ["--json"]):
+            done = subprocess.run([*args, *options], cwd=repo, env=env, text=True, capture_output=True)
+            assert done.returncode == 1 and not done.stderr
+            assert str(home) not in done.stdout and "0.1.87" not in done.stdout and "$HOME" not in done.stdout
+            action = None if setup == "configured" else "review_capture"
+            if options:
+                assert json.loads(done.stdout)["features"][6] == dict(
+                    feature="capture", intent="selected", setup=setup, verification="unverified",
+                    evidence=evidence, action=action)
+            else:
+                row, = [line.split() for line in done.stdout.splitlines() if line.startswith("capture ")]
+                assert row == ["capture", "selected", setup, "unverified", evidence, action or "-"]
+            assert before == (feature_snapshot(repo), feature_snapshot(home))
+
+    observe(old, old, "stale_reference", "unknown")
+    observe(old, old, "handlers_disabled", enabled=False)
+    observe(repaired, old, "partial")
+    observe(repaired, repaired, "handlers", "configured")
+    for invalid in (old.replace('"', "'"), old.replace('"', ''), old.replace('$HOME', r'\$HOME'),
+                    old.replace("$HOME", "$OTHER"), old.replace("/.local", "/../.local"),
+                    old.replace("/opt/homebrew/bin/python3.12", '"$HOME/bin/python3.12"'),
+                    old.replace('"$HOME/.codex/sessions"', "'$HOME/.codex/sessions'"),
+                    old.replace("/.codex/sessions", "/$OTHER")):
+        observe(invalid, invalid, "partial")
+    env["HOME"] = str(repo)
+    observe(old, old, "partial")

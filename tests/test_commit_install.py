@@ -407,7 +407,9 @@ def file_hash(path):
 
 def feature_commit(root):
     git(root, "add", ".")
-    git(root, "-c", "core.hooksPath=/dev/null", "-c", "user.name=Fixture",
+    # A detached repack after the commit would race the full Git directory snapshots.
+    git(root, "-c", "gc.auto=0", "-c", "maintenance.auto=false",
+        "-c", "core.hooksPath=/dev/null", "-c", "user.name=Fixture",
         "-c", "user.email=test@invalid", "commit", "-qm", "synthetic checkout")
     return git(root, "rev-parse", "HEAD")
 
@@ -759,7 +761,7 @@ def check_feature_result(result, case, expected, as_json, sensitive):
 
 
 @pytest.mark.parametrize("i,workflow,harness,product", list(feature_variants()))
-def test_feature_corpus(tmp_path, monkeypatch, feature_releases, feature_key, i, workflow, harness, product):
+def test_feature_corpus(tmp_path, monkeypatch, request, feature_releases, feature_key, i, workflow, harness, product):
     case = feature_key["cases"][i - 1]
     sandbox = tmp_path.resolve()
     private = sandbox / "fixture-secret-private"
@@ -798,6 +800,7 @@ def test_feature_corpus(tmp_path, monkeypatch, feature_releases, feature_key, i,
         if i in (34, 38):
             previous = delivery.with_name("0.1.87")
             previous.mkdir(mode=0)
+            request.addfinalizer(lambda: previous.chmod(0o700))
             denied.append(previous)
     else:
         # Run a separate trusted copy of the relocated sync. Never import

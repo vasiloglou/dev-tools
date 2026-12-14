@@ -52,6 +52,58 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(script), *args], cwd=project, capture_output=True, text=True)
 
 
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_feature_instructions(installed, plugin):
+    release, project = installed(plugin)
+    manifest = json.loads((release / MANIFEST).read_bytes())
+    assert manifest["name"] == plugin
+    assert manifest["version"] == (ROOT / "devtools/PLUGIN_VERSION").read_text().strip()
+    skill = Path("skills/commit-checks/SKILL.md")
+    body = (release / skill).read_text()
+    assert f"Installed from the `{plugin}` plugin" in body
+    section = body.split("## Diagnose one checkout\n")[1].split("## Check the GND pin")[0]
+    assert section in (ROOT / skill).read_text()
+    assert "resolved absolute installation directory" in section and "SYNC=.devtools" in section
+    assert "--inspect-local" in section and "--delivery-root DIR" in section and "unverified" in section
+    commands = [line for line in section.splitlines() if " --doctor --features " in line]
+    guide = (ROOT / "docs/adopt.html").read_text()
+    coders = (ROOT / "docs/coders.html").read_text()
+    assert 'href="adopt.html#feature-doctor"' in coders and 'id="feature-doctor"' in guide
+    assert 'href="coders.html#capture-usage-by-phase"' in guide and 'id="capture-usage-by-phase"' in coders
+    examples = re.findall(r'<pre class="code">([^<]+)</pre>', guide.split('id="feature-doctor"')[1].split("</section>")[0])
+    assert len(commands) == 3 and len(examples) == 2
+
+    # Render the two example sync destinations without running an adoption or configuring a client.
+    mapping = {"sync": [dict(source="devtools/dvt-python", dest=".devtools/bin/dvt-python"),
+                        dict(source="skills/commit-checks", dest=".devtools/commit-checks")]}
+    render = runpy.run_path(str(ROOT / "devtools/sync.py"))["desired_files"]
+    for dest, item in render(ROOT, mapping, project).items():
+        path = project / dest
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(item["data"])
+        path.chmod(item["mode"])
+    env = dict(os.environ, DVT_PYTHON=sys.executable, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    expected = [("${CLAUDE_PLUGIN_ROOT}", "claude"), ("RELEASE", "codex"), ("$SYNC", "codex"),
+                ("$RELEASE", "codex"), (".devtools", "claude")]
+    for line, (prefix, harness) in zip(commands + examples, expected, strict=True):
+        synced = prefix in ("$SYNC", ".devtools")
+        unit = "commit-checks" if synced else "skills/commit-checks"
+        args = shlex.split(line)
+        assert args == [f"{prefix}/bin/dvt-python", "-I", "-B", f"{prefix}/{unit}/scripts/install.py",
+                        "--doctor", "--features", "--root", ".", "--target", "HEAD", "--harness", harness,
+                        *(["--json"] if prefix == "RELEASE" else [])]
+        argv = [word.replace(prefix, ".devtools" if synced else str(release)) for word in args]
+        result = subprocess.run(argv, cwd=project, env=env, capture_output=True, text=True)
+        assert result.returncode == 1 and not result.stderr, result.stderr
+        if "--json" in args:
+            report = json.loads(result.stdout)
+            assert report["harness"] == harness and report["inspector_version"] == manifest["version"]
+            assert len(report["features"]) == 9 and report["features"][6]["setup"] == "unknown"
+        else:
+            assert f"harness={harness}" in result.stdout
+            assert re.search(r"^capture\s+undecided\s+unknown\s+unverified\s+unread", result.stdout, re.M)
+
+
 def test_the_plugins_are_what_a_build_writes():
     assert build_plugins.main(["--check"]) == 0, "plugins/ is stale: run python3 devtools/build_plugins.py"
 

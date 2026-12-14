@@ -1,0 +1,16 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the installed preview and build checks for reach evidence. Isolate repository maintenance and restore permissions in the synthetic installer fixtures.",
+  "files": [
+    "tests/test_commit_install.py",
+    ".devtools/reach-evidence.json"
+  ],
+  "receipts": [
+    "5e7274e08532440f8d7fc28a550f52c3",
+    "37ee5f1b3835450b88060b70f105d498",
+    "ac6c19a350f8436889193d9331acd7f5",
+    "24cbffdd846440d7a3ee353b11e33cca"
+  ],
+  "version": 1,
+  "id": "d5b84689f7f34a2e94fd22fadfabfab6"
+}

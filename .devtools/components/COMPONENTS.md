@@ -57,6 +57,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - canonical component has a test: components.rules
 - canonical phase entries: plugins.build
 - capabilities stale: phase.state
+- capture handlers: commits.install
 - capture live token usage: coders.capture
 - capture model responses: coders.capture
 - capture reviewer usage: coders.capture
@@ -80,6 +81,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - claude fallback: phase.coder_pool
 - claude reviewer: review.rounds
 - claude_plugin_root: plugins.build
+- client delivery: commits.check
 - close review: review.rounds
 - coder accounts: phase.coder_pool
 - coder effort: phase.coder_pool
@@ -145,6 +147,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - external libraries: components.index
 - facts for rules: components.index
 - fail on a reread line: components.index
+- feature context: commits.check
+- feature doctor: commits.install
 - fetch latest dev-tools: sync.copies
 - field under a later heading: components.index
 - file dependency: components.reach
@@ -228,6 +232,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - list handoffs: handoff.notes
 - liveness: cleanup.scan
 - loads the script cannot read: components.index
+- local trials: commits.install
 - major version: plugins.release
 - map requirement ids: migrate.from_gsd
 - mark an entry reread: components.index
@@ -277,6 +282,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - parity base: plugins.build
 - parked phases: migrate.from_gsd
 - parse cache: components.index
+- passive feature report: commits.install
+- passive routing: commits.check
 - patch version: plugins.release
 - path spelling: components.index
 - pause milestone phase: phase.state
@@ -310,6 +317,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - preflight behavior: plugins.release
 - preserve agent instructions: routing.setup
 - preserve callback ownership: routing.setup
+- preview installed checks: plugins.parity
 - preview installed routing: plugins.parity
 - previous release bundle: commits.install
 - private module rule: components.rules
@@ -319,6 +327,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - project folder not utf-8: components.index
 - project folder with a line break: components.index
 - provider reach upgrade: commits.install
+- provider settings: commits.check
 - pull ignored files: handoff.notes
 - pull request range: commits.check
 - push release tag: plugins.release
@@ -327,6 +336,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - pytest plugin: phase.test_selection
 - python reachability: components.reach
 - python safety contracts: commits.check
+- quoted home paths: commits.install
 - qwen coder: phase.coder_pool
 - raise version: plugins.release
 - raw review diff: review.rounds
@@ -417,6 +427,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - split index: cleanup.scan
 - staged commit gate: commits.check
 - stale local main: components.index
+- stale observer reference: commits.install
 - stale worktrees: cleanup.scan
 - stamp coder: coders.attribution
 - standing check for code fitted to its examples: review.rounds
@@ -462,6 +473,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - validate catalog: components.index
 - verify committed phase approval: routing.prompt
 - verify committed workflow: plugins.release
+- verify feature doctor rows: plugins.parity
 - verify isolated plugin: plugins.parity
 - verify locked acceptance evidence: phase.state
 - verify milestone approvals: phase.state
@@ -534,9 +546,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
 
 ### plugins.parity
-- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
+- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Exercise the feature doctor and compare the shared and installed checkers in a disposable preview.
 - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
@@ -544,7 +556,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites.
+- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites. Preserve legacy diagnosis alongside nine feature rows, capture gaps and an invalid target.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -558,7 +570,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Verify the reviewed runner hash, including its PR workflow assertion, on the committed preflight input.
+- reread: 2026-12-13. Verify the reviewed runner and catalog hashes, including the feature doctor cases, on the committed preflight input. Preserve the PR workflow assertion.
 
 ## Taking the skills into a project
 
@@ -613,8 +625,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The component index
 
 ### commits.check
-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND. Observe exact function entries under a pinned console command with an explicit trace window and independent process stdout and outcome reporting (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history. Pass the selected Git view and tip to configured repository commands so an extension can verify the same staged or committed inputs.
-- verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge, Python safety contracts, nearest pytest config, pytest 8.0 locator, watched module origin, select workflow checks, milestone override path
+- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND. Observe exact function entries under a pinned console command with an explicit trace window and independent process stdout and outcome reporting (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history. Pass the selected Git view and tip to configured repository commands so an extension can verify the same staged or committed inputs. Resolve passive feature context using the selected client, trusted routing, sync destinations and authorized plugin files.
+- verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge, Python safety contracts, nearest pytest config, pytest 8.0 locator, watched module origin, select workflow checks, milestone override path, feature context, passive routing, client delivery, provider settings
 - status: canonical
 - modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py, skills/commit-checks/scripts/python_contracts.py
 - uses: (none)
@@ -626,8 +638,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-12. Keep the selected planning directory for milestone override decisions even when the roadmap helper is disabled.
 
 ### commits.install
-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies.
-- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Report nine passive feature observations for one checkout and client, separating intent, setup, evidence, verification limits and safe next actions.
+- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
 - uses: (none)
@@ -635,7 +647,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: commits.check, components.index
 - run_by: handoff.notes, plugins.parity
 - also_runs: components.index
-- tests: tests/test_commit_install.py, tests/test_reach_upgrade.py
+- tests: tests/test_commit_install.py, tests/test_commit_checks.py, tests/test_reach_upgrade.py
 - reread: 2026-12-13. Map the original long plugin names to the selected provider for prior-bundle checks. Keep explicit external provenance for provider changes and pinned historical hashes for same-provider upgrades.
 
 ### components.index
@@ -798,7 +810,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Run the independent workflow check at both local and release boundaries after a policy change.
+- reread: 2026-12-13. Both local and release checks pin the runner and catalog for the feature doctor. The independent workflow check still applies at both boundaries.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

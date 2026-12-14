@@ -268,8 +268,8 @@
     },
     "commits": {
       "mode": "both",
-      "positive": "Exercise the standalone hook, passive installer diagnosis, GND requirements and safety comparison",
-      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check sync excludes plugin companions",
+      "positive": "Exercise the standalone hook, passive installer diagnosis, nine configured feature rows, GND requirements and safety comparison",
+      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check capture gaps, missing milestone trials and sync exclusion of plugin companions",
       "owners": {
         "skills/commit-checks/SKILL.md": "--staged",
         "skills/commit-checks/scripts/check.py": "@check",
@@ -345,8 +345,8 @@
       "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
-      "dvtm": "271b654833d289097db3084f42c2a7eee4cffc78aef5a3e13a8ae1e20942115d"
+      "dvtp": "a879809492799bb35995435db5ef0b5d3a8ecabf500165d335fd7b19d087567a",
+      "dvtm": "e071306c4235474955aeee44c9d7523b07bfcafaf48d3111e88bac5e6fa9b13f"
     },
     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
@@ -736,11 +736,35 @@
     ],
     "install": [
       [
-        "commit hook",
-        false,
-        "not installed in this clone"
+        [
+          "commit hook",
+          false,
+          "not installed in this clone"
+        ],
+        [
+          "index pages",
+          "graph graph",
+          "ownership required",
+          "hook managed",
+          "project_rules rules",
+          "reachability base",
+          "capture handlers",
+          "attribution tooling",
+          "comparison trials"
+        ]
       ],
-      "commit checks: the commit-checks unit must be a directory inside the project without symbolic links"
+      [
+        "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
+        [
+          "capture unknown stale_reference",
+          "capture broken partial",
+          "capture broken handlers_disabled",
+          "capture unknown unsupported",
+          "comparison unknown unsupported",
+          "capture broken observer_missing"
+        ],
+        "commit checks: invalid target or checkout revision"
+      ]
     ],
     "pre_commit": [
       "fixture exited 0",

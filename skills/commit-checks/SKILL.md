@@ -21,6 +21,93 @@ With an installed plugin, run its `skills/commit-checks/scripts/install.py --roo
 
 The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.
 
+## Diagnose one checkout
+
+An empty list from `install.py --doctor` can mean the project never selected
+the hook. Even a successful `--phase-readiness` can leave rules and reachability
+unconfigured. For a setup inventory, use a trusted release with Python 3.11+
+and a local target ref. The report always inspects one worktree and one client.
+Use the command for the actual delivery. In Codex replace `RELEASE` with the
+resolved absolute installation directory two levels above this skill's file.
+
+```sh
+# Claude Code
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --doctor --features --root . --target HEAD --harness claude
+# Codex
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/install.py --doctor --features --root . --target HEAD --harness codex --json
+# Trusted sync with the example destinations
+SYNC=.devtools
+"$SYNC/bin/dvt-python" -I -B "$SYNC/commit-checks/scripts/install.py" --doctor --features --root . --target HEAD --harness codex
+```
+
+The default reads public selections and local Git evidence. Expect exit 1
+when local choices are unread. Only with the owner's permission for this
+checkout add `--inspect-local` to inspect the selected client's project
+settings, lifecycle handlers and local trial declarations. For a plugin also
+pass `--delivery-root DIR` with the selected provider's absolute installation
+directory. The inspector alone establishes no project selection. A sync uses
+its receipt and mapping. If the inspector lacks the resolver, rerun from a
+complete release. Use `--target origin/main` to inspect protected merge-base
+policy when that ref exists locally. A matching unborn branch has no commit IDs.
+
+### Reading the feature report
+
+Text and `--json` use the same ordered observations. JSON version 1 gives
+`version`, UTC date `as_of`, `harness`, `workflow`, `delivery`, `provider`,
+`inspector_version`, `delivery_version`, local commit IDs `head` and `target`,
+`action` and `features`. Keep IDs local. Versions and unknown IDs can be null.
+A report action of `select_workflow` calls for resolving delivery or workflow
+selection first. Other reports have a null top-level action.
+
+| feature | Observed setup | Action for a gap |
+|---|---|---|
+| index | Tool, catalog and module pages | `inspect_index` checks scope and generation |
+| graph | Graph page in the same docs directory | `inspect_graph` checks graph generation |
+| ownership | Policy tracked at HEAD, including UTC grace expiry | `review_policy` checks mode and renewal |
+| hook | Executable managed dispatch or exact manual invocation | `install_hook` installs a missing hook or reviews existing wiring |
+| project_rules | Explicit setting and installed reader | `review_rules` checks the project choice |
+| reachability | Protected base, then checkout, then applicable decline | `inspect_reach` runs the inspection described below |
+| capture | Matching submit and stop declarations and observer | `review_capture` checks effective sources and trust |
+| attribution | Coder command and counted scope | `inspect_coders` checks the selected delivery and settings |
+| comparison | Local phase trials with a pool, or a matching trial in the active milestone phase | `review_trials` checks selection, limits and consent |
+
+Each row separates `feature`, `intent` (selected, declined or undecided),
+`setup`, `verification`, one `evidence` reason and one `action` or null.
+Exit 0 means configured setup or applicable choices. Disabled ownership and
+applicable reach declines count as declined. A disabled client has nine
+inapplicable rows for that client alone. Exit 1 identifies missing, broken or
+unknown setup or a route conflict. A unit exclusion or false rules setting
+does not waive a gap. Exit 2 means invalid arguments, malformed input or an
+unsafe path. It emits a diagnostic on stderr and no report.
+
+### Capture limits
+
+Every verification is `unverified`. This passive command never installs,
+reads private journals or transcripts, arms capture, runs a hook or starts a
+trial. Verify actual turns with the coders skill. Check freshness, attribution
+history and PR enforcement separately. No result grants authority to proceed.
+
+In linked Codex worktrees, inherited handlers may be invisible. A trusted
+caller with local inspection permission can pass `--effective-hooks-stdin`
+after checking freshness and binding the active session. Supply a private
+JSON object with `version` 1, canonical `checkout`, `harness`, nonempty `session`
+and `hooks`. Under `hooks`, give flat `UserPromptSubmit` and `Stop` lists of
+command handlers with literal `command` and boolean `enabled`. A caller can
+instead supply absolute `observer`, `journal` and `trace_root` values with
+`enabled` for each resolved handler. Include every effective producer.
+Missing evidence leaves inherited setup unknown.
+
+For a selected plugin under the inspector's home, the doctor recognizes a
+double-quoted `"$HOME/..."` path for the observer, journal or trace root.
+It compares path components without running the command or opening the old
+location. Single quotes, escapes and other variables supply no such evidence.
+
+For `stale_reference`, replace both old version paths with the selected
+observer and review trust. For `observer_missing`, inspect or repair that
+delivery. For `handlers_disabled`, preserve the user's choice to keep capture
+off. Reconcile partial or duplicate declarations before changing any producer.
+Never add a second producer as a remedy.
+
 ## Check the GND pin in copied CI workflows
 
 Doctor compares the installed local GND with the revision tested by the selected dev-tools release.

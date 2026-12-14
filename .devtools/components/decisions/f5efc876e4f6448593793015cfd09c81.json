@@ -1,0 +1,24 @@
+{
+  "action": "adapt",
+  "reason": "Extend commits.install and commits.check with a passive feature report. Reuse the trusted route, sync locations, hook and reachability readers. Observe component, ownership, capture, coder and trial declarations without running project code. Keep paired probes independent.",
+  "files": [
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "01bf33f79c4d41a68d9aac0b9794d64a",
+    "25f6eba31d68410f86adf05ecd8fed7a",
+    "f802788a78d84e659de9170870e54932",
+    "851e9cc611e14502b49a78be5ffc70af",
+    "8b9924af298341eda6b0dfaa184d6749",
+    "45f7f9fe18ce44409e844f80c3365ea5",
+    "00ace78668cd41fea9ad6adc87d4483d",
+    "39019cb0f6644d849a184ae4bd7fe4c6",
+    "710fb900ca7045cd9ae8bb5bbc2df29e",
+    "7470162066bb499490d8e3639e93e3ca",
+    "6cbe4f8e48614c0ea14d3f21398f9a4e",
+    "5379bd397f7d441c8d0e8cbab73b9312"
+  ],
+  "version": 1,
+  "id": "f5efc876e4f6448593793015cfd09c81"
+}

@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the installer and checker probes in a disposable single-provider preview, keeping the isolated gate independent.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "tests/test_plugin_parity.py"
+  ],
+  "receipts": [
+    "5844b607eccf424cb874ea355415e732",
+    "035253ca00c443d380c29d0f6c8d1797"
+  ],
+  "version": 1,
+  "id": "ae58a172fc274fcc8d8b286b11491977"
+}

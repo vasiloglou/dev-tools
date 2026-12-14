@@ -213,17 +213,68 @@ def test_parity_dead_cli(repo, name):
     assert output_state(repo) == before
 
 
-def run_probe(repo, name):
+def run_probe(repo, name, provider="dvtp"):
     script = """
 import json, runpy, sys
 gate = runpy.run_path(sys.argv[1])
 probes = gate['probe_requests'](gate['catalog']()[0])
 requests = {p: request for p, request in probes.items() if request[0] == sys.argv[2]}
 assert requests
-print(json.dumps(gate['installed_probes']('dvtp', requests)))
+print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
-    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, name],
+    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, name, provider],
                           cwd=repo, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_feature_install(repo, provider):
+    done = run_probe(repo, "install", provider)
+    assert done.returncode == 0, done.stderr
+    pair = json.loads(done.stdout)["skills/commit-checks/scripts/install.py"]
+    assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["install"]
+    positive, negative = pair
+    assert isinstance(positive[1], list) and len(positive[1]) == 9
+    assert "capture handlers" in positive[1]
+    assert "capture unknown stale_reference" in negative[1]
+    assert "capture broken handlers_disabled" in negative[1]
+    assert negative[2] == "commit checks: invalid target or checkout revision"
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_feature_install_preview(repo, provider, monkeypatch):
+    # Like the routing preview, this also works in a source snapshot without the case catalog.
+    cases = json.loads((repo / CELLS).read_bytes())["observations"]
+    (repo / CELLS).unlink()
+    preview = runpy.run_path(str(repo / RUNNER))["preview_install"]
+    monkeypatch.setenv("GIT_DIR", str(repo / "outside"))
+    before = Path.cwd(), sys.path.copy(), dict(os.environ), output_state(repo)
+    assert preview(provider) == {name: cases[name] for name in ("check", "install")}
+    assert before == (Path.cwd(), sys.path, dict(os.environ), output_state(repo))
+
+
+@pytest.mark.parametrize("old,new,reason", [
+    ("print(json.dumps(report))", 'print(json.dumps(dict(report, features=report["features"][:-1])))',
+     "feature rows"),
+    ("except FeatureError as exc:\n        error = str(exc)",
+     "except FeatureError:\n        return 0", "expected exit 2"),
+    ('"stale_reference" if stale_observer(target, context)', '"unsupported" if stale_observer(target, context)',
+     "feature rows"),
+])
+def test_feature_mutations(repo, old, new, reason):
+    # The two renderings agree, so each must also be judged against independent evidence.
+    relative = Path("skills/commit-checks/scripts/install.py")
+    source = repo / relative
+    body = source.read_text()
+    assert body.count(old) == 1
+    source.write_text(body.replace(old, new))
+    rebuild(repo)
+    for provider in SIDES:
+        assert (repo / "plugins" / provider / relative).read_bytes() == source.read_bytes()
+    before = output_state(repo)
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout, done.stderr
+    assert "install.py:" in done.stderr and reason in done.stderr, done.stderr
+    assert output_state(repo) == before
 
 
 def test_parity_git_warning(repo):

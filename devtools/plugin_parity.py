@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
+CASE_SHA256 = "fa92592981e8baa820dc073152e1e61a99c1b6b660aec82def6aab5cd2d3a11c"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -556,6 +556,40 @@ def command(path, *args, **kwargs):
     return invoke(Path.cwd(), sys.executable, "-E", "-s", "-S", "-B", path, *args, **kwargs)
 
 
+def feature_project(home, plugin, installer):
+    """Prepare a second, disposable checkout with all nine features selected."""
+    project = project_at(home)
+    version = json.loads((plugin / ".claude-plugin/plugin.json").read_bytes())["version"]
+    delivery = shutil.copytree(plugin, home / "cache" / plugin.name / version)
+    settings = project / ".devtools"
+    policy = dict(format="devtools-ontology-policy/2", mode="required", repository="fixture",
+                  owner="fixture", reason="parity")
+    for name, data in {
+        "ontology-policy": policy, "reachability": {"version": 1},
+        "commit-checks.settings": {"project_rules": True},
+        "components_index.settings": {"package_dir": "src", "docs_dir": "docs/components"},
+        "coders_tool.settings": {"exclude": [".planning/"]},
+    }.items():
+        (settings / f"{name}.json").write_text(json.dumps(data))
+    (project / "src").mkdir()
+    (project / "src/reader.py").write_text("value = 1\n")
+    docs = project / "docs/components"
+    (docs / "modules").mkdir(parents=True)
+    (docs / "modules/_root.md").write_text("# Reader\n")
+    (docs / "COMPONENTS.md").write_text("[Reader](modules/_root.md)\n")
+    (docs / "graph.md").write_text("# Graph\n")
+    (settings / "coders.toml").write_text('[roles]\ncoders=["codex/a","qwen/b"]\n')
+    invoke(project, "git", "add", ".")
+    invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+           "commit", "-qm", "Select checks")
+    (settings / "coders.local.toml").write_text('[trials]\ncoders=["qwen/b"]\n')
+    (project / ".codex").mkdir()
+    (project / ".codex/config.toml").write_text(f'[plugins."{plugin.name}@dvt"]\nenabled=true\n')
+    command(installer, "--root", project, "--prepare-manual")
+    invoke(project, "git", "config", "core.hooksPath", ".devtools/commit-checks/hooks")
+    return project, delivery
+
+
 class Probes:
     """One isolated interpreter and Git fixture per installed provider.
 
@@ -725,7 +759,76 @@ class Probes:
         config.write_text(entry.format(".."))
         _, err = command(path, *args, code=2, reason="inside the project")
         config.unlink()
-        return [row["name"], row["ok"], row["detail"]], err.strip()
+        legacy = [row["name"], row["ok"], row["detail"]]
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder).resolve()
+            project, delivery = feature_project(home, self.plugin, path)
+            head = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+            provider, version = self.plugin.name, delivery.name
+            args = ["--doctor", "--features", "--json", "--root", project, "--harness", "codex",
+                    "--inspect-local", "--delivery-root", delivery, "--target"]
+
+            def diagnose(target, code):
+                before = _snapshot(home)
+                out, diagnostic = command(path, *args, target, code=code, env=environment(home))
+                require(_snapshot(home) == before, "feature doctor changed checkout or delivery")
+                require(str(home) not in out + diagnostic and "$HOME" not in out + diagnostic, "private path")
+                if code == 2:
+                    require(not out and diagnostic.strip() == "commit checks: invalid target or checkout revision",
+                            "wrong feature refusal")
+                    return diagnostic.strip()
+                require(not diagnostic, "unexpected feature diagnostic")
+                return json.loads(out)
+
+            expected = [dict(feature=name, setup="configured", intent="selected", verification="unverified",
+                             evidence=evidence, action=None) for name, evidence in (
+                ("index", "pages"), ("graph", "graph"), ("ownership", "required"), ("hook", "managed"),
+                ("project_rules", "rules"), ("reachability", "base"), ("capture", "handlers"),
+                ("attribution", "tooling"), ("comparison", "trials"))]
+            positive, gaps = [], []
+            old = "0.1.87"
+            for workflow, submit, stop, enabled, setup, evidence in (
+                ("phase", version, version, True, "configured", "handlers"),
+                ("phase", old, old, True, "unknown", "stale_reference"),
+                ("phase", version, old, True, "broken", "partial"),
+                ("phase", version, version, False, "broken", "handlers_disabled"),
+                ("phase", "other", "other", True, "unknown", "unsupported"),
+                ("milestone", version, version, True, "unknown", "unsupported"),
+                ("phase", version, version, True, "broken", "observer_missing"),
+            ):
+                route = dict(version=1, workflow=workflow, providers={"codex": provider},
+                             delivery={"codex": "plugin", "claude": "disabled"})
+                (project / CONFIG).write_text(json.dumps(route))
+                hooks = {}
+                for event, revision in (("UserPromptSubmit", submit), ("Stop", stop)):
+                    observer = f'$HOME/cache/{provider}/{revision}/skills/coders/scripts/usage_capture.py'
+                    line = (f'/usr/bin/python3 -B "{observer}" hook --journal "$HOME/private/journal" '
+                            '--harness codex --trace-root "$HOME/private/sessions"')
+                    handler = dict(type="command", command=line, enabled=enabled)
+                    hooks[event] = [{"hooks": [handler]}]
+                (project / ".codex/hooks.json").write_text(json.dumps(dict(hooks=hooks)))
+                if evidence == "observer_missing":
+                    (delivery / "skills/coders/scripts/usage_capture.py").unlink()
+                report = diagnose("HEAD", int(setup != "configured"))
+                require(all(report[key] == value for key, value in dict(
+                    version=1, workflow=workflow, provider=provider, harness="codex", delivery="plugin",
+                    head=head, target=head, action=None, inspector_version=version, delivery_version=version).items()),
+                    "wrong feature checkout or delivery")
+                rows = expected.copy()
+                milestone = workflow == "milestone"
+                index = 8 if milestone else 6
+                if setup != "configured":
+                    rows[index] = dict(rows[index], setup=setup, evidence=evidence,
+                                       intent="undecided" if milestone else "selected",
+                                       action="review_trials" if milestone else "review_capture")
+                require(report["features"] == rows, f"wrong feature rows for {workflow}/{evidence}")
+                if setup == "configured":
+                    positive = [f"{r['feature']} {r['evidence']}" for r in report["features"]]
+                else:
+                    gap = report["features"][index]
+                    gaps.append(f"{gap['feature']} {gap['setup']} {gap['evidence']}")
+            invalid = diagnose("absent-revision", 2)
+        return [legacy, positive], [err.strip(), gaps, invalid]
 
     def python_contracts(self, path):
         parse = load(path)["policy"]
@@ -1043,6 +1146,26 @@ class Probes:
         sweep = tool["question_sweep"]
         answered = observed(sweep({"Q"}, {"Q": {"answer": "See record 001"}}), None)
         return [valid, answered], [refusal, refused("OPEN_QUESTIONS", sweep, {"Q"}, {})]
+
+
+def preview_install(provider):
+    """Check one installed doctor and compare the shared and installed checkers without a catalog."""
+    if provider not in PROVIDERS:
+        raise ValueError("unknown provider")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        package = install(root, provider)
+        project = project_at(root)
+        scripts = Path("skills/commit-checks/scripts")
+        with (patch.dict(os.environ, environment(root), clear=True),
+              patch.object(sys, "path", sys.path.copy()), chdir(project)):
+            probes = Probes(package)
+            before = _snapshot(root)
+            shared = probes.check(ROOT / scripts / "check.py")
+            observed(probes.check(package / scripts / "check.py"), shared)
+            doctor = probes.install(package / scripts / "install.py")
+            require(_snapshot(root) == before, "installer preview changed the disposable tree")
+            return {"check": list(shared), "install": list(doctor)}
 
 
 def probe_requests(cases):

@@ -53,6 +53,37 @@
   </div>
 </div></section>
 
+<section id="feature-doctor"><div class="wrap">
+  <div class="prose">
+    <h2>Check one checkout before changing it</h2>
+    <p>A fresh clone can contain every script and still lack a working hook.
+    The hand-off doctor checks whether a takeover can continue. The installer’s
+    ordinary <code>--doctor</code> can return an empty list when nothing was
+    selected. Use <code>--doctor --features</code> for a row for each capability.</p>
+    <p>Set <code>RELEASE</code> to a trusted plugin directory. Choose
+    <code>codex</code> or <code>claude</code> and a local target such as
+    <code>HEAD</code> or the PR target branch. Add <code>--json</code> for
+    version 1 output. Keep the reported checkout IDs local.</p>
+    <pre class="code">"$RELEASE/bin/dvt-python" -I -B "$RELEASE/skills/commit-checks/scripts/install.py" --doctor --features --root . --target HEAD --harness codex</pre>
+    <p>With the example sync destinations, use the trusted synced copy.</p>
+    <pre class="code">.devtools/bin/dvt-python -I -B .devtools/commit-checks/scripts/install.py --doctor --features --root . --target HEAD --harness claude</pre>
+    <p>The report separates the index, graph, ownership policy, hook, project
+    rules, reachability, capture, attribution and trial comparison. Read
+    <code>intent</code> alongside <code>setup</code>. Each gap has one action.
+    Resolve <code>select_workflow</code> first if it appears.</p>
+    <p>Without permission to read local settings, expect unknown rows and exit 1.
+    With the owner’s permission, add <code>--inspect-local</code>. For a plugin
+    also add <code>--delivery-root "$DELIVERY"</code>, using the absolute path
+    of the installation enabled for that client. It may differ from the inspector.
+    Exit 0 means setup is complete or an existing choice applies, including a
+    disabled client. Exit 2 means invalid input and produces no report.</p>
+    <p>All rows remain unverified. Check index freshness, PR enforcement and
+    <a href="coders.html#capture-usage-by-phase">actual capture</a> separately.
+    After a plugin upgrade, review both handler paths and trust before changing
+    a producer. Preserve disabled handlers. No inspection starts a trial.</p>
+  </div>
+</div></section>
+
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Three steps</h2></div>
   <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>

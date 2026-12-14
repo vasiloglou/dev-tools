@@ -2182,6 +2182,16 @@
         "stdout": ""
       }
     },
+    "077be3b9ee382ef6e7d4f85fff621e0f874889c8d111221fe8147dfc55add5d0": {
+      "disposition": "locations line 255, other_client. Filter sync declarations by client before using a destination or its settings. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0780fcb5cd97fed45c2a6ec587658274c9bf04aadc6c5cb49242b92ab4e58507": {
       "base": {
         "argv": [
@@ -2310,6 +2320,16 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "07e023547a203c07726de3e042d4f7c22979f346912f5920609d7a4416efeef5": {
+      "disposition": "locations line 302, Path.is_file. Allow existing component pages to select bundled tooling only when a bundle is present. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
       "head": {
         "argv": [
           "--check"
@@ -2947,6 +2967,16 @@
         "stdout": ""
       }
     },
+    "0a0fdbabe35b71a4dd9f7064e7cb9f11e9ee867b0328de5cb1a4b4ba4b4b1f8c": {
+      "disposition": "Probes.install line 801, Path.write_text. Serialize the synthetic workflow and provider selection to the project route. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0a230e7b89444d3220dfe2608ff7b73f25f132b78aa82d8df8d0f0d6aa6e1bd6": {
       "disposition": "Phase 8. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -3124,6 +3154,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0b0523f0766b3278b068dbc6ff2c2b7331b0bfc3e007f64128c53d67b382c07c": {
+      "disposition": "Probes.install line 801, json.dumps. Serialize the synthetic workflow and provider selection to the project route. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -3412,6 +3452,16 @@
         "stdout": ""
       }
     },
+    "0bf2971d6ad031b14f383d4c04108a68567e2c7e280d26519ae2f40e08307872": {
+      "disposition": "locations line 271, locate. Locate the receipt under the checkout and read its files mapping with an empty default. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0bfd3de7a63ea66fb5b762dc8417db2db8cddbce37fca077d7aca7b9770c5af2": {
       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -3560,6 +3610,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0ca97440d2f9b516ed5b780c15fbc4d0cffbc8938b82c88eeaa5bd22f8c1412d": {
+      "disposition": "Probes.install line 799, dict. Bind the selected provider to Codex and vary workflow while leaving the other client disabled. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
         "argv": [
           "--check"
@@ -3959,6 +4019,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0ec2ccd4c684cd1c4595f9dd6b42d45be83fc5de1a5cf6bde514fc8a720ce181": {
+      "disposition": "Probes.install line 821, dict. Replace only the expected capture or comparison row with the gap and its prescribed action. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -4614,6 +4684,16 @@
         "stdout": ""
       }
     },
+    "11fbbdd77cabbc2eb444b07e973f094ecad5ef235ba467116433ec351b6b24cc": {
+      "disposition": "locations line 271, dict.get. Locate the receipt under the checkout and read its files mapping with an empty default. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1203198ad8aa4e8821975e8ca69cce90fd0c70b6a1c07bc6fc8c9f40f871b4ee": {
       "base": {
         "argv": [
@@ -5115,6 +5195,23 @@
         "stdout": ""
       }
     },
+    "1479c9f8ef3e6c018e769df6d47e2a6658151dcb8febc258ee291d60f10991ca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 140. An absent native phase tool still permits the bundle fallback. Workflow selection precedes the provider default. Paired source cases distinguish roadmap and milestone behavior. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "14855933cbcf02ace6795862a7ae047692d362be0d0b96c27390bc687fe143fb": {
       "base": {
         "argv": [
@@ -5350,6 +5447,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "159538e793583b55340b934d6ae993758f3e0a07e09245b96f9d5d428f3f26a0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "project_route at base line 66. The bundle remains the second trusted resolver location in routing_reader. test_paired_mode_bound_bundle_beats_old_label also checks refusal after its removal. Both build replays check packaging without invoking this branch.",
       "head": {
         "argv": [
           "--check"
@@ -6800,6 +6914,16 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, installer, handoff and workflow fixtures cover these operations separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1abf5b4697944054eb44d8877a4aa47f57fa29c003b4145c4765c33919fb3cac": {
+      "disposition": "Probes.install line 813, dict.items. Check schema version, route, provider, checkout, target and both versions against fixture values. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
         "argv": [
           "--check"
@@ -8796,6 +8920,16 @@
         "stdout": ""
       }
     },
+    "22f45f8e51cb4e7a91df24d780b044e032395d532a3c5fbb82e4faa0d7f4876c": {
+      "disposition": "locations line 238, sources.update. Use the project's own index, rules and phase scripts for source delivery. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2316f285243c9b837742b0c79b4cdff1acf7ec133d2ea72260a5397154b2bf21": {
       "base": {
         "argv": [
@@ -9781,6 +9915,16 @@
         "stdout": ""
       }
     },
+    "273265157e87f38e39d8f1b2cbfac86b5fd306aa6ce40c5cfbf36f78eaf2535a": {
+      "disposition": "Probes.install line 817, expected.copy. Copy baseline rows for each case to avoid leaking an override into the next observation. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "273439dae9e8c7fe091780dc84da18ddd8231926120010f9f0924c536d5542e8": {
       "base": {
         "argv": [
@@ -9805,6 +9949,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "273fbac568814c66e54e827117d0f1286b52a1fdb9c0ab3ae450d5e1e4864fa8": {
+      "disposition": "Probes.install line 813, dict. Check schema version, route, provider, checkout, target and both versions against fixture values. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -11038,6 +11192,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "2b7acab0b2d826ee3613758498dbdaadeaceb5237cd0cf1117a995a57e88123d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 146. The conventional component script remains a last resort after explicit and existing index locations. Both file checks now use the selected locator. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -13428,6 +13599,16 @@
         "stdout": ""
       }
     },
+    "3403572ff67f1e586d4d83dd4a868c4f61e22dbd6e8708cc4a253da746ad6d7c": {
+      "disposition": "locations line 274, other_client. Apply the same client boundary to receipt destinations as to sync declarations. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "340604246d53510b0b31e21c9d23c45dbd5ec0d02f82b331ff0b83cce185c7fd": {
       "base": {
         "argv": [
@@ -14276,6 +14457,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "372d7749a1c4d7be9f371d7087a07cb039a84589f98055c75a50583bc8560b63": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "project_route at base line 64. The trusted sibling resolver moved into routing_reader. project_route still calls its project reader. The checker preview selects phase and milestone workflows in turn. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -16310,6 +16508,16 @@
         "stdout": ""
       }
     },
+    "3fd59847e0cee2b3a26a99dd75410dd33fa6bca2b015a001c0e82d09ccccaa3b": {
+      "disposition": "Probes.install line 773, environment. Give the CLI the disposable home, isolated Git settings and selected interpreter. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3fd7c9bdc7a00702b40ed69cdb86c3fb4b657122796097f83587beedff3e15a5": {
       "base": {
         "argv": [
@@ -16455,6 +16663,16 @@
         "stdout": ""
       },
       "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "40444543fbe9ea2455f9fc14c9280b36e499949dea8a62b5c1f7f067187ff4ad": {
+      "disposition": "locations line 312, plugin_at. Recognize an index supplied by plugin equipment through plugin_at, keeping the legacy path for normal checks. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
       "head": {
         "argv": [
           "--check"
@@ -16863,6 +17081,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "41f84cc79e7b93225cc8344e6f7292eebeeac91aa9a840145b9e9ec970805075": {
+      "disposition": "locations line 315, locate. Read the selected equipment manifest from a validated project path before comparing providers. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
       "head": {
         "argv": [
           "--check"
@@ -17420,6 +17648,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "44315c4cb6929f3863e9b8bbff4b646dfebae8b38a67e11f9cc6d7ef2e39205a": {
+      "disposition": "locations line 336, locate. Validate the conventional component path and use it only when its script exists. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
       "head": {
         "argv": [
           "--check"
@@ -18919,6 +19157,16 @@
         "stdout": ""
       }
     },
+    "48c73d416fde7eed6686d27806d2fe3c64e1b05d9a4f9abd9216bab5ccae47e0": {
+      "disposition": "Probes.install line 809, dict. Write both synthetic event groups in the project hook document without enabling a client. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "48e12fcc05c363dd16da0744d5d402ab1c3554053bad855cb853dc53b8f61d3f": {
       "base": {
         "argv": [
@@ -19724,6 +19972,16 @@
         "stdout": ""
       }
     },
+    "4c35ed5112b95cdeabb4ab24a8060accef6adae1fa37bc54a67e03918c010764": {
+      "disposition": "locations line 330, locate. Check for native phase tooling before using a workflow-specific bundled tool. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4c73bf9e8bb08dbbf22e5ec85ed635014e68e94d20143143f152063dfe4a0bba": {
       "base": {
         "argv": [
@@ -20101,6 +20359,16 @@
         "stdout": ""
       },
       "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4e0863d90a1f66035aab2b35b83e59b23d47a8ad354f7866a41bbf623c1f4018": {
+      "disposition": "Probes.install line 811, Path.unlink. Remove only the observer in the copied delivery to distinguish a missing file from an old reference. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
         "argv": [
           "--check"
@@ -20935,6 +21203,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "511165ee61403f839e81a703414d21ec111413365860f4c0ad4fa5f9e1ddbf24": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 124. The index can still identify plugin equipment. The plugin_at helper also bounds manifest discovery for passive reports. The paired bound-bundle case checks provider precedence. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -23705,6 +23990,23 @@
         "stdout": ""
       }
     },
+    "5b7b231ab2c74c3759d46b07efe5e2939f346908d0bc595cee324d9af51c6355": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 142. The phase workflow still selects the packaged phase tool and records that choice when a native copy is absent. test_paired_mode_bound_bundle_beats_old_label checks the resulting path. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5b7c0295bd08e47c715992df6b4b851a7297c8e12b6c4cab93a1d41faae101d3": {
       "base": {
         "argv": [
@@ -24169,6 +24471,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5d2fa1ff7936cc07b8a25d424cb321fb875898df6b4b433e5bdc6fa9e4def0a3": {
+      "disposition": "Probes.install line 813, all. Check schema version, route, provider, checkout, target and both versions against fixture values. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -24661,6 +24973,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5ea7a18e6333f669ea29251127491a6daad2f6fed147376d2e683088cc4534f6": {
+      "disposition": "locations line 336, locate. Check that the current index candidate is absent before attempting the conventional fallback. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -26815,6 +27137,16 @@
         "stdout": ""
       }
     },
+    "65e014cef64c0c5cb9da3f9cb2b72d617853d1208c553b8101296a758e9dddb6": {
+      "disposition": "locations line 302, locate. Allow existing component pages to select bundled tooling only when a bundle is present. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "65e0a308af307525c499581d67643c8fbbc190e8deda6dbf6d37a7edd9424fa4": {
       "base": {
         "argv": [
@@ -28373,6 +28705,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6b80eb65a0973506a641e6c92445887b4c86667d2ef9d2281b47ca5f4a3b38f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "reachability_status at base line 298. The shared revision reader keeps protected policy precedence. Passive inspection validates regular blobs before reading them. The readiness and C13 cases cover a removed working policy. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -30043,6 +30392,16 @@
         "stdout": ""
       }
     },
+    "72966204db4a0bf888063dbb19bc682c8b9c750fcc57f6a86681f70452eef366": {
+      "disposition": "locations line 299, Path.is_file. Validate a project-relative manifest path and require the file before accepting plugin equipment. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "729d85967d8c997728a59eba30be057b802a9080e1edd0d272f8fd4943c54be4": {
       "base": {
         "argv": [
@@ -30430,6 +30789,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "73c91490c58580632f2dd4363b25a26e145254ba2ee1b4049c8796cc80fbf183": {
+      "disposition": "Probes.install line 812, diagnose. Run the report on HEAD and require exit zero for complete setup or one for the selected gap. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -32676,6 +33045,16 @@
         "stdout": ""
       }
     },
+    "7b340ae196a149d8b265ec5d71c8c24063286e47743cca24ad31e43a545c4b9c": {
+      "disposition": "locations line 251, locate. Locate the sync map with the legacy reader or the restricted feature reader. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7b44f4f5b4e2ec810ae38a84eabde08db0eaebaf38d0725dca7191a9c2c6494c": {
       "base": {
         "argv": [
@@ -33164,6 +33543,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7d26985ab7b74364e5e93e6fa613ab0c916e6469207e64829f68fc87b691f54d": {
+      "disposition": "Probes.install line 812, int. Run the report on HEAD and require exit zero for complete setup or one for the selected gap. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
         "argv": [
           "--check"
@@ -34041,6 +34430,16 @@
         "stdout": ""
       }
     },
+    "80b5fa4191074685907bfc32f1da1e0240ce25fc3359f960ab001811723e6571": {
+      "disposition": "Probes.install line 829, gaps.append. Collect the observed gap name, setup and evidence for comparison with the install catalog. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "80bd51dcf4911cd76e23d12b51e5c7d0a42f279fd053bb44600e44644728829b": {
       "base": {
         "argv": [
@@ -34881,6 +35280,16 @@
         "stdout": ""
       }
     },
+    "8353f4b3a48bf8b62b1744661d14be6703a4e8993dfadfa9fec834e79ec4959e": {
+      "disposition": "locations line 336, Path.is_file. Validate the conventional component path and use it only when its script exists. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "835b09af18b36a55a524713970e596c5392468f1534c35f3ca356083d739fcaa": {
       "base": {
         "argv": [
@@ -34905,6 +35314,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8375dc3977eeb06ab75ff60344b4ade83eee78322d0a8a086832a62a68883ef3": {
+      "disposition": "Probes.install line 809, Path.write_text. Write both synthetic event groups in the project hook document without enabling a client. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -35648,6 +36067,16 @@
         "stdout": ""
       }
     },
+    "8583426399627ab8a6d868ab6854f56dd11a6c208e82a7ce407fd85b01f19fa4": {
+      "disposition": "locations line 248, Path.is_relative_to. Match destination components against the other client's discovery directories to prevent cross-client selection. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "85954536c4344c041c2ca2e43d739ced2caba5a7b800e5087d03ad6fdad6b6ac": {
       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 251). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -36028,6 +36457,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "86fb67f64b926de0e741839caf32143173eb1f2a6d1dee52fce5d6f83cf7b8d2": {
+      "disposition": "Probes.install line 766, invoke. Read the synthetic commit as the independent expected checkout and target. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -36724,6 +37163,23 @@
         "stdout": ""
       }
     },
+    "89e4016d315796cae9c5441e01b100832eb76edffca74a2a8d934e63106eb5dd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 121. The fallback still stores the index path relative to the checkout. The paired bound-bundle case checks the selected plugin path. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "89edbf706f2bfbfcafff872cfdf6eaaad2c4363cd791a3e5e9d07688ec5da127": {
       "base": {
         "argv": [
@@ -37094,6 +37550,16 @@
         "stdout": ""
       }
     },
+    "8b5a096b88b9d5b0e2ca6c022f43de5dd27e9efb56db3ffc3f0657fe64870f3c": {
+      "disposition": "Probes.install line 766, str.strip. Read the synthetic commit as the independent expected checkout and target. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8b5d041c5e671666ae50966c2928fe5db2c540d3bd1260c993609f41c4de2a63": {
       "base": {
         "argv": [
@@ -37332,6 +37798,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8bff460730477e8c6b30470d577cf9986994edfe9e519e69418f7ccbfee4be32": {
+      "disposition": "locations line 283, locate. Check for a manifest in the selected commit-checks bundle before using plugin companions. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -37774,6 +38250,16 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:prepare directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8db860e9bde6e0a40bf2e8e060ed84685d0e1d57afe780f75d9ad48346352ea3": {
+      "disposition": "Probes.install line 777, str.strip. Require the invalid-target diagnostic and empty stdout, excluding parser failures. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
         "argv": [
           "--check"
@@ -38336,6 +38822,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8f8e9edacb2fcc704e055ed89d8690b3fcba7aac69117deb64e5962e6b8dcb2a": {
+      "disposition": "locations line 307, Path.is_file. Check a relative script label before giving it precedence over available bundled equipment. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -39691,6 +40187,23 @@
         "stdout": ""
       }
     },
+    "940757ed639e3f83b810c12bbeb3f3ea0218a56001f05a33bc07a7ed4cf511a6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "readiness_report at base line 128. readiness_target still resolves a commit and every merge base. The protected-policy readiness case checks a target whose policy was removed at HEAD. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9412a283ce02986644fd2fba13e9aec4de296321e3b165470738d783d49ee1e7": {
       "base": {
         "argv": [
@@ -39878,6 +40391,16 @@
         "stdout": ""
       }
     },
+    "948be766a79406ff62cc64b039d4c72ef78345231fb7348a239a7c4153f3c60e": {
+      "disposition": "locations line 327, Path.is_file. Preserve explicit rules and existing scripts before falling back to bundled rules. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "94a77146cbab3f6144dc430111ddb3ce984e2f8451775726d2a775424416028d": {
       "base": {
         "argv": [
@@ -40040,6 +40563,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the historian without opening transcripts. Historical and phase capture fixtures exercise the existing import and the new turn identity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "95038136300dc50e4fcc36f58e0c10e74a15ad853c52191e346c822875d6df24": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 135. Legacy callers still reject mismatched providers, as checked by test_paired_custom_override. Feature inspection reports a workflow-selection gap instead of raising that legacy error. Both build replays check packaging without invoking this branch.",
       "head": {
         "argv": [
           "--check"
@@ -41521,6 +42061,16 @@
         "stdout": ""
       }
     },
+    "9a5f66d7519ffc113a807025b46c6893195a26541ec931e2f419605a40dbd33a": {
+      "disposition": "locations line 311, locate. Validate the selected index path before examining its containing installation. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9a77aa2d463e772403f4e4d1efb75b201f53c2d66377e88da8c7153c524ac87e": {
       "base": {
         "argv": [
@@ -41739,6 +42289,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9b3862e7e589667bdb23c7358f8849f5381253caea098b3c2d787c23e1a7f07d": {
+      "disposition": "locations line 248, any. Match destination components against the other client's discovery directories to prevent cross-client selection. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -42792,6 +43352,23 @@
         "stdout": ""
       }
     },
+    "9ec543f4b11d917595e2b2e486829e1744077ee7fc55fb830b2f21dc7cf8d2b1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 119. Relative index labels still select a project file when it exists or when the project has no bundle. The new locator validates the candidate. The paired bound-bundle case checks an old label. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9edb75f5440776d62d5db1ce5f53dfb1931932c3392604789a71639b5e40bdf6": {
       "base": {
         "argv": [
@@ -43322,6 +43899,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a103426f3bcdc86d0f6956cf181052a14494bb6e6b359372730e81771cb1e7b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "reachability_status at base line 300. The revision reader still rejects a non-object policy or a version other than one. Legacy callers retain the revision-specific error and the feature CLI guards private diagnostics. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -45926,6 +46520,74 @@
         "stdout": ""
       }
     },
+    "a97a69211134063cb7cfbf496ef151a46674a7d1263509eeeb1bf0ebdb321f9b": {
+      "disposition": "locations in dvtm. The build checks the packaged checker without exercising its location choices. preview_install compares shared and installed checkers in both workflows and exercises the installed feature doctor. C1 and C33 cover complete and omitted sync tools.",
+      "focus": {
+        "entry": {
+          "name": "preview_install",
+          "path": "devtools/plugin_parity.py"
+        },
+        "head": {
+          "args": [
+            "dvtm"
+          ],
+          "expect": {
+            "check": [
+              [
+                [
+                  true,
+                  false
+                ],
+                {
+                  "required": false
+                }
+              ],
+              "commit checks could not run: project_rules must be true or false"
+            ],
+            "install": [
+              [
+                [
+                  "commit hook",
+                  false,
+                  "not installed in this clone"
+                ],
+                [
+                  "index pages",
+                  "graph graph",
+                  "ownership required",
+                  "hook managed",
+                  "project_rules rules",
+                  "reachability base",
+                  "capture handlers",
+                  "attribution tooling",
+                  "comparison trials"
+                ]
+              ],
+              [
+                "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
+                [
+                  "capture unknown stale_reference",
+                  "capture broken partial",
+                  "capture broken handlers_disabled",
+                  "capture unknown unsupported",
+                  "comparison unknown unsupported",
+                  "capture broken observer_missing"
+                ],
+                "commit checks: invalid target or checkout revision"
+              ]
+            ]
+          },
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a9b9b923eecf831eceb137e0d093e352be66ec6fdb13c974ff08f5a7aac8b506": {
       "base": {
         "argv": [
@@ -46796,6 +47458,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ad5b351e0de330e03d68c508fd91a6ba80604bcae86590b818f23e011176d69b": {
+      "disposition": "Probes.install line 830, diagnose. Use a nonexistent revision to require exit two and the specific invalid-target refusal. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -48168,6 +48840,16 @@
         "stdout": ""
       }
     },
+    "b29bf1916700b0939754cfbc89e6228fe7403ae17bcca709947e096b3ca57563": {
+      "disposition": "Probes.install line 809, json.dumps. Write both synthetic event groups in the project hook document without enabling a client. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b2ab0fd21d61f610ac4dd82668d45330ce3df8f9d8349c164f433013bb586cb9": {
       "base": {
         "argv": [
@@ -48522,6 +49204,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b48f9d597c430e6f3db6ba68ac23ebc92af78d344c59c10948c024cf9d6accaf": {
+      "disposition": "locations line 281, locate. Locate project index settings through the selected reader before considering script labels. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -48942,6 +49634,16 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1822. Retire the pilot-only option validation, selection and error path. Old flags are now unknown arguments. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b5fcd484b10550fd610c2eef977e2fba2c6acc3ba31bc583cd33ba3c077c3728": {
+      "disposition": "locations line 336, Path.is_file. Check that the current index candidate is absent before attempting the conventional fallback. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
       "head": {
         "argv": [
           "--check"
@@ -49868,6 +50570,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b943f7cf86c18c5b70ade77d76b7bf3955b41d90db446f92fa39b8af99d8beca": {
+      "disposition": "locations line 343, locate. Materialize script paths through the appropriate locator after the selection and fallback decisions. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -52611,6 +53323,16 @@
         "stdout": ""
       }
     },
+    "c41ae504b48752bbd104913b9c8467d33c5b3f743d76d7d5b9f6c55cb4e5c3f1": {
+      "disposition": "Probes.install line 772, _snapshot. Snapshot the project and delivery before each feature invocation. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c4435c3ef12dc18ab8ffdf802c5324534f68ff281fca3efd6be29ea06e071782": {
       "base": {
         "argv": [
@@ -53459,6 +54181,16 @@
         "stdout": ""
       }
     },
+    "c779ca761e599e9f257eec9ea10a0c93f7a0a8ce4544a9ad5ee885550db1f3e9": {
+      "disposition": "Probes.install line 765, feature_project. Prepare the disposable Git checkout, selected tools, tracked policy and local trial choices. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c77f1c8c1816440880493948ef1350631a0e35eff78bdf30f3468302f63bb986": {
       "base": {
         "argv": [
@@ -54152,6 +54884,16 @@
         "stdout": ""
       }
     },
+    "ca1b34a20faf654aa02badf10471744a15b86356f611938fadd4701e5abc6d15": {
+      "disposition": "Probes.install line 763, tempfile.TemporaryDirectory. Allocate a separate temporary home so feature installation cannot alter the legacy probe project. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ca1c5effc0d8b9e432dd6f583cae2c1d6a7a4c70be07633956547ee675a5d5b2": {
       "base": {
         "argv": [
@@ -54689,6 +55431,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "cbbafe6be2b6f22b73bc1cbe44c6ce779ce6159943c6cbb4d58b8244d76bb31f": {
+      "disposition": "locations line 299, locate. Validate a project-relative manifest path and require the file before accepting plugin equipment. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -55307,6 +56059,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ce3be42abc41f1695324ce34a44ce23fd6d9be22945001cf35a75b59492aa34c": {
+      "disposition": "Probes.install line 807, dict. Construct literal command handlers with an explicit enabled state for both events. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -57862,6 +58624,23 @@
         "stdout": ""
       }
     },
+    "d7afb3139e790d368606e33a04738e29cf76f3bda508b7477ba628c630e0e18f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 114. Index settings and bundled component pages still enable label lookup. The selected reader now checks the page path before the fallback. Paired commit-source cases exercise tool selection. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d7b2ebe306baeab10fcde183278eaefd1ad9b695a36b7ee078531e34170d5625": {
       "base": {
         "argv": [
@@ -58449,6 +59228,33 @@
         "stdout": ""
       }
     },
+    "d9d243fead58259a4002fc7c3941e148b425863c467efd3a3a97249fc072e9ac": {
+      "disposition": "Probes.install line 774, _snapshot. Compare checkout and delivery bytes and modes after each invocation, including refusal. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d9efe8874501fcaa924faa74b1e7de339e29b684985ddc993383d0914ba9ca9b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "readiness_report at base line 123. readiness_target now resolves symbolic HEAD and returns an empty base list for matching unborn branches. test_feature_effective_checks exercises the unborn checkout. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d9ff72a735ea535697f3aac3e2efc035057e51df81766061fa627b7ce9b4d16c": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -58636,6 +59442,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "dad638040b13175ca8f3ed98d96cb75d57390a0c08c49a840513386d5f76ad9c": {
+      "disposition": "locations line 283, Path.is_file. Check for a manifest in the selected commit-checks bundle before using plugin companions. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -59122,6 +59938,16 @@
         "stdout": ""
       }
     },
+    "dc91df6547ad0d5682a1d6f488689cf836c93749774b851269feeecc47d7914c": {
+      "disposition": "locations line 307, locate. Check a relative script label before giving it precedence over available bundled equipment. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dc95ee04d5de2a65b47e5bd329e113cfce66420157059beb2e5ced82d9178e3b": {
       "disposition": "Phase 5. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 234). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -59594,6 +60420,16 @@
         "stdout": ""
       }
     },
+    "de7ac6e5975bdbee4e0603666292412dee1be8576f00c1694ac0fb7ea5e1d879": {
+      "disposition": "Probes.install line 764, Path.resolve. Canonicalize the fixture home before authorizing its versioned delivery. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "de8db5dd496942e62a7d77ecc684952a5859c90f6a81ce898fb728f062e41d06": {
       "base": {
         "argv": [
@@ -59776,6 +60612,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "df61dba02ed279a0e0ca9aaba148eb45b4f79675280a471d204d7ea8322f1625": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "readiness_report at base line 125. readiness_target retains rejection of an unrelated ref on an unborn branch. The legacy readiness test checks the invalid target exit on an existing commit. The build replay does not execute this unborn-branch guard. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -60698,6 +61551,74 @@
         "stdout": ""
       }
     },
+    "e2f15521c020c0c26ee852c8f85aa7d9658e9ff07eb617620278618814bb3174": {
+      "disposition": "Probes.install in dvtp. The build checks package bytes separately from offline diagnosis. preview_install runs the installed CLI in disposable projects, checking legacy behavior, nine configured rows, capture and milestone gaps and the invalid-target refusal.",
+      "focus": {
+        "entry": {
+          "name": "preview_install",
+          "path": "devtools/plugin_parity.py"
+        },
+        "head": {
+          "args": [
+            "dvtp"
+          ],
+          "expect": {
+            "check": [
+              [
+                [
+                  true,
+                  false
+                ],
+                {
+                  "required": false
+                }
+              ],
+              "commit checks could not run: project_rules must be true or false"
+            ],
+            "install": [
+              [
+                [
+                  "commit hook",
+                  false,
+                  "not installed in this clone"
+                ],
+                [
+                  "index pages",
+                  "graph graph",
+                  "ownership required",
+                  "hook managed",
+                  "project_rules rules",
+                  "reachability base",
+                  "capture handlers",
+                  "attribution tooling",
+                  "comparison trials"
+                ]
+              ],
+              [
+                "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
+                [
+                  "capture unknown stale_reference",
+                  "capture broken partial",
+                  "capture broken handlers_disabled",
+                  "capture unknown unsupported",
+                  "comparison unknown unsupported",
+                  "capture broken observer_missing"
+                ],
+                "commit checks: invalid target or checkout revision"
+              ]
+            ]
+          },
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e307d5dfc4efc59ab3534f301046389d345914f1c6aa9190a932134496937095": {
       "base": {
         "argv": [
@@ -60868,6 +61789,16 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e3917dd755888dee6cb9128923c04f7e9875300f8cac719eadc1bdfe62e9e92c": {
+      "disposition": "Probes.install line 783, dict. Build nine independent configured rows in the required order with unverified status. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
         "argv": [
           "--check"
@@ -61599,6 +62530,23 @@
         "stdout": ""
       }
     },
+    "e667059e1e7128b03128ba7d67ea207337f624b379f47457d0cbcb94f28f744d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 137. Bundled rules remain a fallback after native selection and the scoped file check. test_paired_mode_commit_sources checks that explicit rules win. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e67f64b3f4e79d9392113e800e34ba6c79c945a95c1ef435a001394e97a4c697": {
       "base": {
         "argv": [
@@ -61915,6 +62863,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e73d73b1cf658d587c3e73dc2d533de658a63efb4cdbaf2f63b617062471d25f": {
+      "disposition": "locations line 240, sources.update. Include coder, observer and trial-pool paths when resolving source or sync delivery. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -63209,6 +64167,16 @@
         "stdout": ""
       }
     },
+    "ec9f9b0620b6805a069a9c19ba89b9e6412bcd37183e69397f6647b8eadd5557": {
+      "disposition": "locations line 330, Path.is_file. Check for native phase tooling before using a workflow-specific bundled tool. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ecabc5f78107bddbf8c976574063c2f58af62c9968e99b062e9442384c10637a": {
       "base": {
         "argv": [
@@ -63997,6 +64965,16 @@
         "stdout": ""
       }
     },
+    "efaa38dab4a2fd2f7f13f15cb23aa275ce4bbeb770b62d3af60a8ce5a5d79f70": {
+      "disposition": "locations line 299, manifest.relative_to. Validate a project-relative manifest path and require the file before accepting plugin equipment. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "efc463f51d2961d53b028affb88c04fdb37169e32be38c430f18d765bde6a530": {
       "base": {
         "argv": [
@@ -64564,6 +65542,16 @@
         "stdout": ""
       }
     },
+    "f230b1dc22b0e09ac6cbd488e9d4dead36f3aac23280927adf67f2d3c61576e1": {
+      "disposition": "locations line 342, sources.pop. Remove unselected sync coder, observer and pool defaults so omitted tools remain gaps. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f24c53c7ede9a8d6bf350d37c9a22f5f863a76be0b6166e12d263358e855b784": {
       "base": {
         "argv": [
@@ -64907,6 +65895,16 @@
         "stdout": ""
       }
     },
+    "f3ba03fd6b160c159f7f785573c8f07135d5e0b68ccae11fe196186a2cdd8d84": {
+      "disposition": "locations line 327, locate. Preserve explicit rules and existing scripts before falling back to bundled rules. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f3c2e3c4c75e0403b1b0092d131425d23e2bc0edb8bdd2dabac5e707b197880e": {
       "base": {
         "argv": [
@@ -65077,6 +66075,23 @@
         "stdout": ""
       }
     },
+    "f44fba85c5d64e293ae019397612d54a45c8d478caea2e2641f5d1847cfbd8a6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "locations at base line 120. A missing relative script can still fall back to the bundled index. The new branch is under the scoped file check. The plugin doctor fixture uses bundled tools. Both build replays check packaging without invoking this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f4515777938e2001c0bebf514f89079cf6f5227fe7f8463417c69a9a9c0cc55c": {
       "base": {
         "argv": [
@@ -65239,6 +66254,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f4f61170e6443afc5ad7ff3ceb9adc4233ddbb0a441c95571edfbc1c4112c6f7": {
+      "disposition": "Probes.install line 779, str.strip. Return the checked diagnostic for comparison with the reviewed refusal. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
         "argv": [
           "--check"
@@ -65424,6 +66449,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f57501b7db861d2e4b8df8fa9025492693bed0d95b00fa6fd4d9822c5edcfaac": {
+      "disposition": "locations line 295, Path.is_relative_to. Confine passive plugin discovery to the project and exclude client discovery roots as installations. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
