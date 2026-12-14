@@ -33,6 +33,9 @@
     "4b42c2a6172229723884c0febdbab15985a07fb938882ba971b186b79dddedd6",
     "40a827e26a035fc528a86727e99813e603f3660e814e1d3ec2c3d77f11540e3d"
   ],
+  "skills/commit-checks/hooks/dvt-python": [
+    "5f78f5b565a0fc6f6cdf845b7cf99503c1a39d61f4928d4b16bf56dc94efaa87"
+  ],
   "skills/commit-checks/hooks/pre-commit": [
     "1c2310bf4d5c43c9afde6e976269c9fe00a4f8ae53b845b20add413aa8023049",
     "9ea75bb0c75cc454c18c73feaf0a0373baffbe661c1cd27f6f1e3fe456e6d956"
@@ -164,6 +167,9 @@
     "11937f7b001b21bcd32893a896d2f5142a792a7f92891df643eb0befba524574",
     "293ed557e707a096164726e268bab0f017474f092673e8c81d8fab430b1b6482"
   ],
+  "skills/process-phase/references/milestone-record-format.md": [
+    "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc"
+  ],
   "skills/process-phase/references/orient.md": [
     "fd9cbc5f3ad9dd509255173ae4789ebf2c64435c34f5e9b0e2b897cf91164cf8",
     "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b"
@@ -171,12 +177,22 @@
   "skills/process-phase/references/plan.md": [
     "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584",
     "9ad4b981ff7f5c82b9c58b0238b73cc9b35f459eba45a72e2233aee1c6792e41",
-    "7d9ea2530888d00df938b7b456f3546e705e89d7f5eb2c0fc3350a5d6643931c"
+    "7d9ea2530888d00df938b7b456f3546e705e89d7f5eb2c0fc3350a5d6643931c",
+    "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b"
+  ],
+  "skills/process-phase/references/review-and-record.md": [
+    "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d"
+  ],
+  "skills/process-phase/references/review-convergence.md": [
+    "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e"
   ],
   "skills/process-phase/references/review-tool.md": [
     "8043cad7dc687c3b1baade0a061f8b56c303a5fa7fa46c8ada47ca0e83e31072",
     "7038f0145950a04c3b4dd236b8c62844c4f9bdf78d9af835bebad9d10ea04b33",
     "82104f5c8ac722e2323a453ff9f4139ffca82db3c9fd5023c6edafb5c462d198"
+  ],
+  "skills/process-phase/references/spec-note-contract.md": [
+    "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156"
   ],
   "skills/process-phase/references/specify.md": [
     "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66",
@@ -220,6 +236,21 @@
     "50c179d592013bc66bbe7c553b6d6f74ab7a64853567e85af5ebe67c8775b8cf",
     "550c627fe495c09d27c30c7671ad3df93e2abc54346ded2943e2ed263e6f625d",
     "8993c70bed7f8d22848d07d28326dde4f3433de801d85b54433905be49580a0a"
+  ],
+  "skills/process-phase/templates/CONTEXT.md": [
+    "b160128f6f74fd47b2cc904e0daf0a4eaa3cdec264f52f69398da52daed064ab"
+  ],
+  "skills/process-phase/templates/PLAN.md": [
+    "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0"
+  ],
+  "skills/process-phase/templates/PROVE.md": [
+    "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7"
+  ],
+  "skills/process-phase/templates/SUMMARY.md": [
+    "b4b3b0c63b1014d0a1b4787cb9120277a5bb71abe3c785d3f5be2dc18badb6d3"
+  ],
+  "skills/process-phase/templates/TESTS.md": [
+    "f13d5a436a3ba3f1bfcd508426d5ad12c4e07b819e5fb77b55ea58de20c472c5"
   ],
   "skills/process-phase/templates/continue-here.md": [
     "8fadb677c20a882cfa134f697797d8d8ad6be7bca76201aaf54827405b83942c",

@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "b10e819c50b2d5e5753657730f32cc7433477c43c0db6f7e98029dbe15a9f987"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "862e980d8764316f77b9e8c6c7b0ec54ec6901b273c74cdd70e3fb35cf4ea19c"
+CASE_SHA256 = "3cf53d2864107873e17894ccf1532bab01aea342e41afcae32228c8d93f42340"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
