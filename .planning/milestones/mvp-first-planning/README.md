@@ -2,7 +2,7 @@
 
 [Issue #146](https://github.com/vasiloglou/dev-tools/issues/146) · [Milestone plan](notes/mvp-first-planning-plan.md) · [Phase 1 spec](notes/phase-1-spec.md)
 
-**[Plan approved](001-plan.md) on December 13, 2026.** Phase 1 has [delegated approval](notes/phase-1-gate.md) and awaits [usage capture](notes/auto-intake.md). One [independent review](notes/reviews/plan-r1/review.md) requested changes. The [ledger](notes/reviews/plan-r1/FINDINGS.md) explains what changed. No implementation has started.
+**[Plan approved](001-plan.md) on December 13, 2026.** Phase 1 has [delegated approval](notes/phase-1-gate.md) under the [recorded delegation](notes/auto-intake.md). One [independent review](notes/reviews/plan-r1/review.md) requested changes. The [ledger](notes/reviews/plan-r1/FINDINGS.md) explains what changed. See the [first result](notes/phase-1/first-result.md) and [phase 1 record](002-phase-1.md) for the listing and filter demonstration.
 
 **The first question is “What could the owner try today?”** Pick the smallest real example that answers it. Work backward to find the few things that must come first. Set a checkpoint for showing the result. Keep everything else in a short list with a reason and a destination.
 
