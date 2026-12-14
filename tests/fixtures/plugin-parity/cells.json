@@ -376,8 +376,8 @@
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dependency-exposure/SKILL.md": {
-      "dvtp": "6c5fd49a89779460c2bb6a023fd6dc93c8e267bcaa380d8b51d5c029dcd000fe",
-      "dvtm": "3ad005a969648447e7748c1c7b6ef842f8a59279751782c8c4efcbe013c9fc41"
+      "dvtp": "50ba7de7189aaedf2fdb35002f3b4181f9446dbdaa73e4186c2d72c540f3e37e",
+      "dvtm": "f91e7aefe7326e84489e5646ecca419be6f2970312460430e3a627115f900d05"
     },
     "skills/dependency-exposure/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/dev-handoff/SKILL.md": {

@@ -772,3 +772,170 @@ def test_preview_rejects_redirected_provider_settings(tmp_path):
     before = snapshot(root)
     preview(root, base, harness="claude", error=True)
     assert snapshot(root) == before
+
+
+@pytest.mark.parametrize("symbol", ["title", "auto", "verify", "run"])
+def test_preview_ignores_scaffolding(tmp_path, symbol):
+    root = project(tmp_path)
+    if symbol == "run":
+        template = (TOOL.parent.parent / "templates/PLAN.md").read_text().replace("{{PHASE}}", "01")
+        for number in ("01", "02"):
+            plan = template.replace("01-01", "01-" + number).replace("src/<package>/<pkg>/<module>.py",
+                                                                     f"src/books/stops/book{number}.py")
+            (root / PLANS / f"01-{number}-PLAN.md").write_text(plan)
+    elif symbol == "verify":
+        edit_plan(root, "01-03", "</tasks>", "- **verify:** `pytest`\n</tasks>")
+    addition = json.dumps([dict(target="src/books/stops/book.py", symbol=symbol)])
+    edit_plan(root, "01-01", "**adds:** []", "**adds:** " + addition)
+    data = preview(root, freeze(root))
+    assert [w for row in data["pairs"] for w in row["witnesses"] if w["kind"] == "symbol"] == []
+
+
+@pytest.mark.parametrize("field", ["action", "acceptance", "verify"])
+def test_preview_qualified_reference(tmp_path, field):
+    root = project(tmp_path)
+    edit_plan(root, "01-01", "**adds:** []", '**adds:** [{"target":"src/books/stops/book.py","symbol":"Ledger.close"}]')
+    edit_plan(root, "01-02", "**action:** Ask", f"**{field}:** Check\n  - `Ledger.close()` then ask")
+    edit_plan(root, "01-03", "**action:** Use", "**action:** Check close, OtherLedger.close, LedgerXclose and Ledger.closed. Use")
+    data = preview(root, freeze(root))
+    assert data["coverage"] == "complete"
+    assert [(row["consumer"], w["line"], w["symbol"]) for row in data["pairs"]
+            for w in row["witnesses"] if w["kind"] == "symbol"] == [("01-02", 25, "Ledger.close")]
+
+
+@pytest.mark.parametrize("scope", ["src/books/stops/", "src/books/stops", "src/books/stops/*.py"])
+def test_preview_directory_read(tmp_path, scope):
+    root = project(tmp_path)
+    edit_plan(root, "01-01", "src/books/stops/", scope)
+    edit_plan(root, "01-02", "src/books/stops/policy.py", "src/books/stops")
+    (root / "src/books/translate.py").write_text("pass\n")
+    data = preview(root, freeze(root))
+    assert data["unowned"] == [] and data["coverage"] == "complete"
+    pair, = data["pairs"]
+    assert (pair["producer"], pair["consumer"]) == ("01-01", "01-02")
+    assert pair["witnesses"] == [dict(kind="read", path="src/books/stops", scope=scope, shared=False)]
+
+
+@pytest.mark.parametrize("name,old,new", [
+    ("01-04", "auto\n- **files:** `src/books/save_run.py`", "checkpoint:human-verify"),
+    ("01-03", "auto\n- **files:** `src/books/covers.py`", "checkpoint:decision"),
+    ("01-03", 'plan: "01-03"', 'plan: "01-03"   # covers'),
+    ("01-04", 'phase: "01"', "phase: 1"),
+    ("01-03", "wave: 1", 'wave: "1"  # draft'),
+    ("01-02", "## Objective", "## Objective\nSee `<tasks>` for the work."),
+    ("01-02", "**action:** Ask", "**action:** See </tasks> for the end. Ask"),
+], ids=["checkpoint", "decision", "comment", "numeric", "wave-comment", "prose", "inline-end"])
+def test_preview_valid_drafts(tmp_path, name, old, new):
+    root = project(tmp_path)
+    edit_plan(root, name, old, new)
+    data = preview(root, freeze(root))
+    assert data["coverage"] == "complete" and len(data["pairs"]) == 1
+
+
+@pytest.mark.parametrize("change", [
+    'phase: "01', "phase: 3", "phase: 1x", "phase: 1\nphase : 1", 'phase: 1\nplan: "01-04"',
+    'phase: "01" PRIVATE_TEXT', "phase: 1\nwave : 2",
+])
+def test_preview_identity_diagnostic(tmp_path, change):
+    root = project(tmp_path)
+    edit_plan(root, "01-04", 'phase: "01"', change)
+    error = preview(root, freeze(root), error=True)
+    assert error["code"] == "WAVE_INPUT" and "01-04" in error["message"] and "identity" in error["message"]
+
+
+@pytest.mark.parametrize("path", ["src/data/latest", "src/__init__.py", "src/books/stops/extra", "src/data",
+                                 "src/other.py", "src/other"])
+def test_preview_required_links(tmp_path, path):
+    root = project(tmp_path)
+    link = root / path
+    link.parent.mkdir(exist_ok=True)
+    link.symlink_to("PRIVATE_TEXT")
+    if path == "src/data":
+        edit_plan(root, "01-02", "src/books/stops/policy.py", "src/data/ledger")
+    if path in ("src/other", "src/other.py"):
+        (root / "src/books/translate.py").write_text("from other.book import number\n")
+    if path in ("src/data/latest", "src/__init__.py"):
+        assert preview(root, freeze(root))["coverage"] == "complete"
+    else:
+        assert "redirect" in preview(root, freeze(root), error=True)["message"].lower()
+
+
+def test_preview_stdlib_and_local_shadow(tmp_path):
+    root = project(tmp_path)
+    source = root / "src/books/translate.py"
+    source.write_text("from __future__ import annotations\nimport json\nfrom dataclasses import dataclass\n"
+                      + source.read_text())
+    data = preview(root, freeze(root))
+    assert data["coverage"] == "complete" and data["pairs"][0]["witnesses"][0]["line"] == 4
+    edit_plan(root, "01-03", "src/books/covers.py", "src/dataclasses.py`, `src/json.py")
+    (root / "src/dataclasses.py").write_text("dataclass = 42\n")
+    (root / "src/json.py").touch()
+    data = preview(root, freeze(root))
+    assert data["coverage"] == "partial"
+    assert data["pairs"][1]["witnesses"][0]["target"] == "src/dataclasses.py"
+
+
+def test_preview_import_limits(tmp_path):
+    root = project(tmp_path)
+    (root / "src/books/stops/__init__.py").touch()
+    (root / "src/books/translate.py").write_text("from books.stops import policy\n")
+    (root / "src/books/covers.py").write_text("import unknown\n" * 68)
+    data = preview(root, freeze(root))
+    sites = [w for w in data["pairs"][0]["witnesses"] if w["kind"] == "import"]
+    assert data["coverage"] == "partial" and len(sites) == 2 and all(w["shared"] for w in sites)
+    assert len(data["limitations"]) < 10
+    assert any("68" in limit and "covers.py" in limit for limit in data["limitations"])
+
+
+def test_preview_flat_layout(tmp_path):
+    root = project(tmp_path)
+    (root / "src/books").rename(root / "books")
+    for plan in (root / PLANS).glob("*-PLAN.md"):
+        plan.write_text(plan.read_text().replace("src/", ""))
+    base = freeze(root)
+    data = preview(root, base, source=".")
+    check_binding(root, data, base, 1, ".")
+    assert data["pairs"][0]["witnesses"][0]["target"] == "books/stops/policy.py"
+    for bad in ("", "./books", "./..", ".git", "../books"):
+        preview(root, base, source=bad, error=True)
+
+
+def test_preview_git_path(tmp_path):
+    root = project(tmp_path)
+    base = freeze(root)
+    for folder in (root, root / "bin"):
+        folder.mkdir(exist_ok=True)
+        command = folder / "git"
+        command.write_text("#!/bin/sh\nexit 99\n")
+        command.chmod(0o755)
+    command = tmp_path / "trusted/git"
+    command.parent.mkdir()
+    command.write_text(f'#!/bin/sh\n[ "$PATH" = "{os.defpath}" ] && [ -z "$GIT_TRACE" ] || exit 98\n'
+                       f'echo git >> "{tmp_path}/used"\nexec "{shutil.which("git")}" "$@"\n')
+    command.chmod(0o755)
+    preview(root, base, PATH=f":bin:./:{tmp_path}/missing:{command.parent}", GIT_TRACE="1")
+    assert (tmp_path / "used").is_file()
+    error = preview(root, base, PATH=":bin:.", error=True)
+    assert "Git" in error["message"] and error["code"] != "WORKFLOW"
+
+
+@pytest.mark.parametrize("first,coverage", [
+    ("pass", "complete"), ("# coding: utf-8", "complete"), ("# coding: utf_8_sig", "complete"),
+    ("#!/usr/bin/python", "partial"), ("", "partial"),
+])
+def test_preview_cookie_position(tmp_path, first, coverage):
+    root = project(tmp_path)
+    (root / "src/books/covers.py").write_text(first + "\n# coding: invalid_PRIVATE_TEXT\n")
+    data = preview(root, freeze(root))
+    assert data["coverage"] == coverage
+
+
+@pytest.mark.parametrize("change", [
+    "checkpoint:unknown", "auto", "auto\n</tasks>\n<tasks>",
+    'auto\n- **files:** `src/ok.py`\n- **adds:** [{"target":"src/ok.py","symbol":"Ledger..close"}]',
+])
+def test_preview_invalid_task_diagnostic(tmp_path, change):
+    root = project(tmp_path)
+    edit_plan(root, "01-04", "auto\n- **files:** `src/books/save_run.py`\n- **adds:** []", change)
+    error = preview(root, freeze(root), error=True)
+    assert "01-04" in error["message"] and "task" in error["message"]

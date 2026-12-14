@@ -69,8 +69,9 @@ why an empty list can miss a reader.
 In a real roadmap project, explicitly invoke `dependency-exposure` in
 the selected plugin or [sync the skill and routing files](../phase-project.devtools.toml).
 Use `--harness codex` or `--harness claude` for that client and
-`--source-root lib` if Python packages live in `lib/`. Inspect the
-limitations and verify the base, roster and plan digests at admission.
+`--source-root lib` if Python packages live in `lib/`. Use `--source-root .`
+for a flat layout. Inspect the limitations and verify the base, roster
+and plan digests at admission.
 The repository ID hashes the local Git common directory. Moving the
 repository or using another clone changes that ID. Keep the admission's
 integration branch with each attempt, even when the preview input ID repeats.

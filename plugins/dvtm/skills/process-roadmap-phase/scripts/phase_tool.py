@@ -1602,6 +1602,7 @@ def listed(value: str, pattern=r"`([^`]+)`") -> list:
 
 # The one-value frontmatter keys of a plan that `facts` passes on as they are written.
 PLAN_KEYS = ("golden_impact", "llm_dependency", "gap_closure", "autonomous", "prove_method")
+TASK_FIELD = re.compile(r"^- \*\*([a-z_]+):\*\*[ \t]*(.*(?:\n[ \t]+\S.*)*)", re.M)
 
 
 def parse_plan(text: str, *, unique=None) -> dict:
@@ -1609,14 +1610,25 @@ def parse_plan(text: str, *, unique=None) -> dict:
     its frontmatter lists, and for each task the files it changes, the locked tests it turns
     green and its verify command. A task is a ``### <id>`` block between <tasks> and </tasks>;
     a field is ``- **name:** value`` and may run on over indented lines. A draft reader can
-    supply a duplicate-key check before the fields are collapsed into a mapping."""
+    supply a duplicate-key check to require standalone markers and keep reference lines."""
     _, body = split_frontmatter(text)
     front = parse_frontmatter(text)
     wave = scalar(front.get("wave", ""))
-    section = re.search(r"<tasks>(.*?)</tasks>", body, re.S)
+    if unique:
+        # A draft can discuss the tags in prose. Only standalone delimiters bind it.
+        markers = list(re.finditer(r"^[ \t]*(</?tasks>)[ \t]*$", body, re.M))
+        dedup_require([m[1] for m in markers] == ["<tasks>", "</tasks>"], "invalid task markers")
+        section = body[markers[0].end():markers[1].start()]
+        line = text.count("\n", 0, len(text) - len(body) + markers[0].end()) + 1
+    else:
+        match = re.search(r"<tasks>(.*?)</tasks>", body, re.S)
+        section = match[1] if match else ""
     tasks = []
-    for block in re.split(r"^### ", section.group(1) if section else "", flags=re.M)[1:]:
-        rows = re.findall(r"^- \*\*([a-z_]+):\*\*[ \t]*(.*(?:\n[ \t]+\S.*)*)", block, re.M)
+    intro, *blocks = re.split(r"^### ", section, flags=re.M)
+    if unique:
+        line += intro.count("\n")
+    for block in blocks:
+        rows = TASK_FIELD.findall(block)
         fields = unique(rows) if unique else dict(rows)
         if unique:
             for key in ("files", "unit_tests", "read_first"):
@@ -1629,6 +1641,14 @@ def parse_plan(text: str, *, unique=None) -> dict:
                       "read_first": listed(fields.get("read_first", "")),
                       "type": fields.get("type", "").strip(),
                       "verify": fields.get("verify", "").strip()})
+        if unique:
+            references = []
+            for field in TASK_FIELD.finditer(block):
+                if field[1] in ("action", "acceptance", "verify"):
+                    start = line + block.count("\n", 0, field.start(2))
+                    references.extend(enumerate(field[2].split("\n"), start))
+            tasks[-1]["references"] = references
+            line += block.count("\n")
     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
     new = re.findall(r"^[ \t]*(?:- )?new_component:[ \t]*([^\n]+)$", reuse.group(1) if reuse else "", re.M | re.I)
     old = re.findall(r"^[ \t]*(?:- )?reuse:[ \t]*([^\n<]+)$", reuse.group(1) if reuse else "", re.M | re.I)
@@ -2906,9 +2926,14 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
 # live. In particular, wave_layout, check_plan_order and Checkout inspect or
 # change live state and are not suitable readers for committed drafts.
 def _exposure_git(root, *args):
+    search = os.pathsep.join(p for p in os.environ.get("PATH", "").split(os.pathsep) if os.path.isabs(p))
+    executable = shutil.which("git", path=search)
+    if not executable or not os.path.isabs(executable):
+        raise ToolError("GIT", "Cannot find Git on the absolute entries of PATH.",
+                        "Include the trusted Git installation directory in PATH.")
     env = dict(PATH=os.defpath, LC_ALL="C", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                GIT_OPTIONAL_LOCKS="0", GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
-    return subprocess.run(["git", "--no-replace-objects", "--no-pager", "-c", "core.fsmonitor=false",
+    return subprocess.run([executable, "--no-replace-objects", "--no-pager", "-c", "core.fsmonitor=false",
                            "-c", "core.hooksPath=" + os.devnull, *args], cwd=root, env=env, timeout=30,
                           stdin=subprocess.DEVNULL, capture_output=True, check=True).stdout
 
@@ -2975,23 +3000,49 @@ def _exposure_tree(root, base, source):
             meta, name = record.split(b"\t", 1)
             mode, _, oid = meta.decode().split()
             tree[os.fsdecode(name)] = mode, oid
-    for directory in (source, PLANNING + "/phases"):
-        dedup_require(tree[_exposure_path(directory)][0] == "040000", "missing or redirected directory")
+    for directory in (PLANNING + "/phases", source):
+        if directory != "." and tree.get(_exposure_path(directory), (None,))[0] != "040000":
+            raise ToolError("WAVE_INPUT", "Missing or redirected planning or source directory.",
+                            "Check the committed planning directory and --source-root.")
     return tree
 
 
+def _exposure_identity(front, nn, name):
+    """Check the raw scalars before the ordinary reader strips quotes or collapses keys."""
+    fields = {}
+    keys = ("phase", "plan", "wave", "depends_on")
+    for line in front or []:
+        key, sep, value = line.partition(":")
+        if key.strip().strip("\"'") not in keys:
+            continue
+        dedup_require(sep and key in keys and key not in fields, "invalid or repeated key")
+        if key == "depends_on":
+            fields[key] = value
+            continue
+        match = re.fullmatch(r"""(['"]?)([0-9.-]+)\1(?:[ \t]+#.*)?""", value.strip())
+        dedup_require(match, "malformed scalar")
+        fields[key] = match[2]
+    phase = fields.get("phase", "")
+    wave = fields.get("wave", "")
+    dedup_require(re.fullmatch(PHASE_ID, phase) and norm_phase(phase) == nn and fields.get("plan") == name
+                  and wave.isdigit() and int(wave) > 0, "invalid plan identity")
+    return int(wave)
+
+
 def _exposure_plan(text, nn, name, unique):
-    front, body = split_frontmatter(text)
-    fields = parse_frontmatter(text)
-    dedup_require(front and fields.get("phase") == nn and fields.get("plan") == name
-                  and all(sum(line.startswith(k + ":") for line in front) <= 1
-                          for k in ("phase", "plan", "wave", "depends_on")), "invalid plan identity")
-    plan = dict(parse_plan(text, unique=unique), id=name)
+    front, _ = split_frontmatter(text)
+    try:
+        wave = _exposure_identity(front, nn, name)
+    except ValueError as exc:
+        raise ToolError("WAVE_INPUT", f"Invalid plan identity in {name}.",
+                        "Check phase, plan, wave and duplicate frontmatter keys.") from exc
+    plan = dict(parse_plan(text, unique=unique), id=name, wave=wave)
     tasks = plan["tasks"]
-    dedup_require(plan["wave"] and tasks and body.count("<tasks>") == body.count("</tasks>") == 1
-                  and len({t["id"] for t in tasks}) == len(tasks), "invalid plan structure")
+    dedup_require(tasks and len({t["id"] for t in tasks}) == len(tasks), "invalid plan structure")
     for task in tasks:
-        dedup_require(re.fullmatch(r"[\w.-]+", task["id"]) and task["files"], "missing task or write scope")
+        checkpoint = task["type"] in ("checkpoint:human-verify", "checkpoint:decision")
+        dedup_require(re.fullmatch(r"[\w.-]+", task["id"]) and (task["files"] or checkpoint),
+                      "missing task or write scope")
         for path in task["files"] + task["read_first"]:
             _exposure_path(path, scope=True)
     plan["scopes"] = sorted({path for t in tasks for path in t["files"]})
@@ -2999,8 +3050,8 @@ def _exposure_plan(text, nn, name, unique):
     plan["additions"] = sorted(dedup_declarations(plan, unique=unique))
     for _, target, symbol in plan["additions"]:
         _exposure_path(target)
-        dedup_require(not symbol or symbol.isidentifier(), "expected an identifier")
-    plan["text"] = text
+        dedup_require(not symbol or all(part.isidentifier() for part in symbol.split(".")),
+                      "expected an identifier or qualified name")
     return plan
 
 
@@ -3016,9 +3067,15 @@ def _exposure_plans(tree, blob, nn, wave, unique):
             continue
         name = path[len(folder)+1:-len("-PLAN.md")]
         dedup_require(re.fullmatch(re.escape(nn) + r"-[0-9]+", name), "invalid numbered plan")
+        if tree[path][0] not in ("100644", "100755"):
+            raise ToolError("WAVE_INPUT", f"Missing or redirected plan {name}.", "Use a regular plan file.")
         raw = blob(path)
-        plans[name] = dict(_exposure_plan(raw.decode("utf-8").replace("\r\n", "\n"), nn, name, unique),
-                           path=path, sha256=dedup_digest(raw))
+        try:
+            plan = _exposure_plan(raw.decode("utf-8").replace("\r\n", "\n"), nn, name, unique)
+        except ValueError as exc:
+            raise ToolError("WAVE_INPUT", f"Invalid task or declaration in plan {name}.",
+                            "Check the task markers, fields, paths and additions.") from exc
+        plans[name] = dict(plan, path=path, sha256=dedup_digest(raw))
     dedup_require(len({int(name.split("-")[-1]) for name in plans}) == len(plans), "ambiguous plan number")
     after, earlier, unknown = plan_order(nn, plans)
     dedup_require(not unknown and all(p not in earlier[p] and all(plans[q]["wave"] <= plans[p]["wave"]
@@ -3029,38 +3086,66 @@ def _exposure_plans(tree, blob, nn, wave, unique):
     return selected, prerequisites
 
 
-def _exposure_imports(path, data, source, tree, gaps):
+def _exposure_targets(prefix, module, tree):
+    """Consider a module and a package without following a redirected component."""
+    for part in module.split("."):
+        stem = prefix + part
+        candidates = (stem + ".py", stem + "/__init__.py")
+        if any(p in tree and tree[p][0] in ("120000", "160000") for p in (stem, *candidates)):
+            raise ToolError("WAVE_INPUT", "Redirected Python import path.",
+                            "Check imported modules and their package directories at the base.")
+        prefix = stem + "/"
+    return [p for p in candidates if p in tree and tree[p][0] in ("100644", "100755")]
+
+
+def _exposure_imports(path, data, source, tree, gaps, owners, problems):
     """Yield exact, static from-import sites. Never resolve through sys.path."""
     try:
         # Decode as text before parsing so source bytes cannot select a codec.
         text = data.decode("utf-8-sig")
         for header in text.split("\n", 2)[:2]:
-            cookie = re.match(r"^[ \t\f]*#.*?coding[:=]\s*([-\w.]+)", header)
-            if cookie and cookie[1].lower().replace("_", "-") not in ("utf8", "utf-8"):
-                gaps.add(f"Unsupported Python encoding in {path}")
-                return
+            cookie = re.match(r"^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)", header, re.ASCII)
+            if cookie:
+                encoding = cookie[1].lower().replace("_", "-")
+                if encoding not in ("utf8", "utf-8") and not encoding.startswith("utf-8-"):
+                    gaps.add(f"Unsupported Python encoding in {path}")
+                    return
+                break
+            if not re.match(r"^[ \t\f]*(?:[#\r]|$)", header):
+                break
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             syntax = ast.parse(text)
     except (SyntaxError, ValueError, RecursionError):
         gaps.add(f"Cannot parse Python in {path}")
         return
+    prefix = "" if source == "." else source + "/"
+
+    def external(name):
+        top = name.split(".", 1)[0]
+        stem = prefix + top
+        return (top in sys.stdlib_module_names and stem not in tree and stem + ".py" not in tree
+                and not owners(stem + ".py") and not owners(stem + "/__init__.py"))
+
     for node in ast.walk(syntax):
         if isinstance(node, ast.Call) and (getattr(node.func, "id", "") in {"__import__", "import_module"}
                                            or getattr(node.func, "attr", "") == "import_module"):
-            gaps.add(f"Dynamic import in {path} at line {node.lineno}")
+            problems.setdefault("Dynamic import", set()).add((path, node.lineno))
         if not isinstance(node, (ast.Import, ast.ImportFrom)):
             continue
-        if isinstance(node, ast.Import) or node.level or not node.module or node.names[0].name == "*":
-            gaps.add(f"Unsupported import in {path} at line {node.lineno}")
+        if isinstance(node, ast.Import) and all(external(alias.name) for alias in node.names):
             continue
-        stem = source + "/" + node.module.replace(".", "/")
+        if isinstance(node, ast.Import) or node.level or not node.module or node.names[0].name == "*":
+            problems.setdefault("Unsupported import", set()).add((path, node.lineno))
+            continue
+        if external(node.module):
+            continue
+        modules = _exposure_targets(prefix, node.module, tree)
+        package = prefix + node.module.replace(".", "/") + "/"
         for alias in node.names:
-            targets = [base + suffix for base in (stem, stem + "/" + alias.name)
-                       for suffix in (".py", "/__init__.py")
-                       if base + suffix in tree and tree[base + suffix][0] in ("100644", "100755")]
+            targets = modules + _exposure_targets(package, alias.name, tree)
             if len(targets) != 1:
-                gaps.add(f"Unresolved or ambiguous import in {path} at line {node.lineno}")
+                problems.setdefault("Unresolved or ambiguous import", set()).add((path, node.lineno))
             for target in targets:
                 yield dict(kind="import", path=path, line=node.lineno, module=node.module,
                            name=alias.name, target=target), len(targets) > 1
@@ -3068,7 +3153,11 @@ def _exposure_imports(path, data, source, tree, gaps):
 
 def _exposure_evidence(plans, tree, blob, source):
     gaps, pairs, unowned, overlaps = set(), {}, [], []
+    problems = {}
     scopes = [(p, scope) for p in plans for scope in plans[p]["scopes"]]
+
+    def read_scope(path):
+        return path + "/" if path in tree and tree[path][0] == "040000" else path
 
     def owners(path):
         return [(p, scope) for p, scope in scopes if overlap(path, scope)]
@@ -3089,6 +3178,8 @@ def _exposure_evidence(plans, tree, blob, source):
     for consumer, plan in plans.items():
         for path in plan["reads"]:
             matches = owners(path)
+            if read_scope(path) != path:
+                matches = sorted(set(matches).union(owners(read_scope(path))))
             if not matches:
                 unowned.append(dict(consumer=consumer, path=path))
             if not any(overlap(path, p) for p in tree):
@@ -3108,31 +3199,34 @@ def _exposure_evidence(plans, tree, blob, source):
             declared = [scope for key, scope in matches if key == p]
             if not declared:
                 gaps.add(f"Addition outside the declared files of {p}")
+            pattern = re.compile(r"\b" + re.escape(symbol) + r"\b")
             for q, other in plans.items():
                 if p == q:
                     continue
-                match = re.search(r"\b" + re.escape(symbol) + r"\b", other["text"])
-                if match:
-                    line = other["text"].count("\n", 0, match.start()) + 1
+                line = next((n for item in other["tasks"] for n, value in item["references"]
+                             if pattern.search(value)), None)
+                if line:
                     site = dict(kind="symbol", symbol=symbol, target=target, path=other["path"], line=line,
                                 declaration=task)
                     for scope in declared or [target]:
                         shared = len(symbols[symbol]) > 1 or any(k != p for k, _ in matches)
                         add(p, q, site, scope, shared)
 
-    required = [path for plan in plans.values() for path in plan["reads"] + plan["scopes"]]
+    required = [read_scope(path) for plan in plans.values() for path in plan["reads"] + plan["scopes"]]
     required.extend(target for plan in plans.values() for _, target, _ in plan["additions"])
     for path, (mode, _) in sorted(tree.items()):
         if mode in ("120000", "160000"):
-            dedup_require(not path.startswith(source + "/") and not any(
-                overlap(path, item) or overlap(path + "/", item) for item in required), "redirected input")
+            if any(overlap(path, item) or overlap(path + "/", item) for item in required):
+                raise ToolError("WAVE_INPUT", "Redirected input in the selected wave.",
+                                "Check reads, write scopes and addition targets for links or submodules.")
+            continue
         if not path.endswith(".py") or mode == "040000":
             continue
         consumers = owners(path)
         if not consumers:
             continue
         _exposure_path(path)
-        for site, ambiguous in _exposure_imports(path, blob(path), source, tree, gaps):
+        for site, ambiguous in _exposure_imports(path, blob(path), source, tree, gaps, owners, problems):
             producers = owners(site["target"])
             shared = ambiguous or len({k for k, _ in producers}) > 1 or len({k for k, _ in consumers}) > 1
             for p, scope in producers:
@@ -3142,7 +3236,11 @@ def _exposure_evidence(plans, tree, blob, source):
     rows = [dict(producer=p, consumer=q, witnesses=sorted(sites, key=lambda s: (
         s["kind"], s["path"], s.get("line", 0), s.get("name", ""), s["scope"])))
             for (p, q), sites in sorted(pairs.items())]
-    limits = ["Only declared scopes, exact identifier mentions and absolute Python from imports are checked.",
+    for reason, sites in problems.items():
+        path, line = min(sites)
+        gaps.add(f"{reason} in {path} at line {line}" + (f" ({len(sites)} sites total)" if len(sites) > 1 else ""))
+    limits = ["Only declared scopes, exact names in task action, acceptance and verify values, "
+              "and absolute Python from imports are checked.",
               "A missing pair does not prove independence."]
     return dict(pairs=rows, overlap=overlaps, unowned=unowned, coverage="partial" if gaps else "complete",
                 limitations=limits + sorted(gaps))
@@ -3158,7 +3256,7 @@ def cmd_wave_exposure(pl, args):
                         "Check the planning root, provider and --harness. Keep milestone plans in their own workflow.") from exc
     try:
         nn = norm_phase(args.phase)
-        source = _exposure_path(args.source_root if args.source_root is not None else "src")
+        source = args.source_root if args.source_root is not None else "src"
         tree = _exposure_tree(pl.root, args.base, source)
 
         def blob(path):
@@ -3174,6 +3272,8 @@ def cmd_wave_exposure(pl, args):
         return dict(binding, input_id=dedup_digest(dedup_bytes(binding)), prerequisites=prerequisites,
                     **_exposure_evidence(plans, tree, blob, source))
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError, ToolError) as exc:
+        if isinstance(exc, ToolError) and exc.code in ("WAVE_INPUT", "GIT"):
+            raise
         raise ToolError("WAVE_INPUT", "Cannot bind the requested wave to safe committed inputs.",
                         "Check the full commit ID, phase, wave, source root and numbered plans.") from exc
 
