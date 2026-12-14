@@ -372,6 +372,12 @@ GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
     existing private journal and its separate authorized trace directory.
     A denial of capture or setup blocks repair. The separate edit signature
     grants no standing setup right. Never create a milestone marker just for repair.</p>
+  <p>Check the journal file (0600) and its immediate directory (0700). A grant
+    can match a 0600 file in a 0755 home, but the usage writer will refuse it.
+    In that case preview returns <code>journal-directory-not-private</code> with
+    <code>review-journal-permissions</code> and no proposal. Have the owner review
+    the directory separately. Repair cannot change permissions or move the journal.
+    A different journal needs a new decision on the affected terms.</p>
   <h3>Supply the full view from the client</h3>
   <p>Prepare <code>view.json</code> privately using this shape. Replace every
     placeholder. List each loaded settings file once by its absolute physical path.
@@ -389,7 +395,11 @@ GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
 }</pre>
   <p>Use the actual lowercase milestone identifier. For Codex cover main and every
     registered linked checkout, including all present <code>.codex/hooks.json</code>
-    files. Each linked tree must be enrolled. For <code>claude</code> list the
+    files. Each linked tree must be enrolled. A linked checkout loads its own
+    local hooks and can inherit hooks from main. A sibling's local pair belongs
+    only to that sibling. A local edit affects one checkout. An edit to main
+    requires conflict checks and approval across every inheritor.
+    For <code>claude</code> list the
     active worktree's present <code>.claude/settings.json</code> and
     <code>.claude/settings.local.json</code>. Only the local Claude file is editable.
     External sources must be protected JSON settings objects with the same hook
@@ -401,8 +411,14 @@ GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
     block editing. For each independently checked unrelated synchronous command
     group enter the SHA-256 of the whole group object encoded as compact sorted
     UTF-8 JSON. For example, use <code>hashlib.sha256(encode(group)).hexdigest()</code>
-    with the encoder above. Omit the recognized routing handlers. Never mark a
-    capture candidate or an unexplained command unrelated.</p>
+    with the encoder above. Omit the recognized routing handlers.</p>
+  <p>An unrelated group may have a string <code>matcher</code>. Each handler
+    must be a synchronous <code>command</code> with an optional positive integer
+    <code>timeout</code>. Inspect every command and verify what a name such as
+    <code>git</code> selects on the client's <code>PATH</code>. The helper reads
+    literal arguments without resolving or running those programs. A fingerprint
+    cannot excuse a capture candidate, shell substitution or unknown field.
+    Leave unexplained groups for manual inspection.</p>
   <p>Install the reviewed inventory in the account store, mode 0600. This example
     creates a new file. If one exists, have the owner retire the old inventory
     through the same private provisioning channel before preparing another.</p>
@@ -422,9 +438,13 @@ PY
     <code>review-exact-edit</code> offers a proposal. Check its reason, stale path,
     source identity, both old and new commands, every source digest and affected
     checkout, controller inventory, host and ledger digests, denials, trust change
-    and deadline. The expected commands use POSIX <code>shlex.join</code> with
-    literal arguments. The new command includes <code>-E -s -S -B</code> and keeps
-    the same private data boundaries. Reject any unexpected difference.</p>
+    and deadline. Preview keeps each event's exact old spelling. The two commands
+    must have identical literal arguments, including interpreter flags. Existing
+    commands can use single quotes, literal double quotes, Unicode paths and
+    repeated spaces. Expansions, redirections and ambiguous escapes block repair.
+    The replacement uses POSIX <code>shlex.join</code>, includes
+    <code>-E -s -S -B</code> and keeps the same private data boundaries.
+    Reject any unexpected difference.</p>
   <pre class="code">"$PY" -I -S -B - "$GRANT" &lt;&lt;'PY'
 import runpy, sys
 from pathlib import Path

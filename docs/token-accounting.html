@@ -133,6 +133,11 @@ python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgra
   </div>
 </div></section>
 <section class="wrap"><h2>Required milestone phase capture</h2>
+<p>Keep the journal (0600) in an owner-only directory (0700) outside Git.
+The writer checks the immediate directory even when the file is private. If a
+repair preview reports <code>journal-directory-not-private</code>, have the
+owner review permissions before retrying. Keep the same journal for both
+events, arming and verification.</p>
 <p>After an installation move, <a href="coders.html#inspect-capture">inspect both
 loaded commands and their origin</a>. Check inherited Codex hooks, Claude Code
 project and local settings, other client sources and stream controllers. Keep one

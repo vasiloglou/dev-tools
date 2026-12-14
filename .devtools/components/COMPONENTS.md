@@ -127,8 +127,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - devtools token: plugins.build
 - devtools-receipt: sync.copies
 - devtools.toml: sync.copies
+- diagnose journal directory permissions: milestone.grants
 - disable bytecode writes: commits.install
 - disk cleanup: cleanup.scan
+- distinguish inherited and local capture hooks: milestone.grants
 - doctor: commits.install, handoff.notes
 - does the project already have: components.index
 - draft entries: components.index
@@ -289,6 +291,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - parity base: plugins.build
 - parked phases: migrate.from_gsd
 - parse cache: components.index
+- parse literal shell arguments: milestone.grants
 - patch version: plugins.release
 - path spelling: components.index
 - pause milestone phase: phase.state
@@ -497,6 +500,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - verify phase capture: coders.capture
 - verify phase evidence: phase.state
 - verify plugin provider: routing.setup
+- verify unrelated hook groups: milestone.grants
 - verify workflow digest: plugins.parity
 - version cadence: coders.attribution
 - watched module origin: commits.check
@@ -571,7 +575,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +9 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Both installed paths verify the grant message, principal and namespace at apply and inspection with disposable signers. Each probes a stale capture preview, unsigned refusal and separately signed repair after a move.
+- reread: 2026-12-14. The catalog pins the updated capture guidance for both providers. Each installed grant path still probes a stale preview, unsigned refusal and separately signed repair after a move.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -585,7 +589,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Release preflight and local CI pin the runner and catalog for signed capture repair. Coverage remains 180 paths and 46 executable pairs.
+- reread: 2026-12-14. Release preflight and local CI pin the runner and catalog with the revised capture guidance. Coverage remains 180 paths and 46 executable pairs.
 
 ## Taking the skills into a project
 
@@ -750,7 +754,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### milestone.grants
 - does: Prepare, verify, inspect and revoke signed owner grants. Check installed code, checkout identity, routing, restrictions and balances under one lock with a rollback witness, a required readiness record and an independent emergency hold. Preview and apply a separately signed capture path repair across inventoried sources after an identical installation move.
-- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable
+- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable, distinguish inherited and local capture hooks, parse literal shell arguments, verify unrelated hook groups, diagnose journal directory permissions
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/milestone_grants.py
 - uses: (none)
@@ -849,7 +853,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Both packages ship the same launcher and grant helper. Release preflight pins the launcher checks and signature controls for both installed names.
+- reread: 2026-12-14. Both packages ship the same launcher and grant helper. The updated guidance pins preserve the release preflight and both installed names.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

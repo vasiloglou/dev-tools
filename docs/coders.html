@@ -100,12 +100,17 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
   <h3 id="inspect-capture">Inspect a stale capture source</h3>
   <ol>
     <li>Confirm the event worktree, active session and private journal against the
-      arm and check commands. In the client's hook browser find the effective
+      arm and check commands. Check the journal file (0600) and its immediate
+      directory (0700). A 0600 file in a 0755 home still blocks capture. Ask
+      the owner to review permissions separately before retrying.
+      In the client's hook browser find the effective
       <code>UserPromptSubmit</code> and <code>Stop</code> handlers. Record the
       exact commands and files privately. Read them as text. Leave the separate
       routing prompt and <code>PreToolUse</code> guard intact.</li>
     <li>For Codex inspect main and each linked checkout's <code>.codex/hooks.json</code>.
-      An inherited pair belongs at its source. For Claude Code inspect the active
+      Count the current checkout's local pair and any pair inherited from main.
+      A sibling's local pair affects only that sibling. Before editing main,
+      check for conflicts in every inheriting checkout. For Claude Code inspect the active
       worktree's <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code>.
       Check user, managed, plugin, parent and other sources and any stream
       controller. If visibility is incomplete or producers overlap, resolve that
@@ -113,7 +118,9 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
     <li>Authenticate the selected installation independently. Use the root containing
       the invoking Codex skill or Claude Code's <code>${CLAUDE_PLUGIN_ROOT}</code>.
       Compare the interpreter, installed script, harness, journal and trace root
-      at both events. Never launch the old command or infer trust from a cache date.</li>
+      at both events. Compare literal arguments and check each command's original
+      spelling, including quoting and spacing. Never launch the old command or
+      infer trust from a cache date.</li>
     <li>For a verified move of identical code in <code>dvtp</code> or <code>dvtm</code>,
       an enrolled owner can <a href="milestone.html#capture-repair">preview and sign
       a single repair</a>. Otherwise, including on synced projects, review an exact

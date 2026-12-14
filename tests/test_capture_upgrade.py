@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shlex
 import shutil
 import subprocess
@@ -20,7 +21,7 @@ import sys
 import pytest
 
 from test_milestone_grants import (
-    CANARY, ENTRIES, GIT, HARNESS, KEYGEN, Lab, NOW, PROVIDERS, REFUSAL, ROUTE,
+    CANARY, ENTRIES, GIT, HARNESS, KEYGEN, Lab, NOW, PROVIDERS, REFUSAL, ROOT, ROUTE, SOURCE,
     canonical, digest, executable, identity, prior_debit, private, sandbox, snapshot,
 )
 from test_usage_capture import event_time
@@ -234,6 +235,159 @@ def test_u1_inherited_or_local_quoted_source(sandbox, client):
     inactive = lab.b / ".claude/settings.local.json"
     private(inactive, canonical(add_pair({}, lab.old)))
     lab.repair()
+
+
+@pytest.mark.parametrize("local", [True, False])
+def test_f1_codex_sibling_pair_is_local_to_its_own_checkout(sandbox, local):
+    lab = Upgrade(sandbox, "codex")
+    main, sibling = lab.source, lab.b / ".codex/hooks.json"
+    private(main, canonical(lab.without))
+    private(sibling, canonical(add_pair(json.loads(sibling.read_bytes()), lab.old)))
+    lab.view["sources"]["project"].reverse()  # inventory order cannot select a producer
+    lab.save_view()
+    if not local:
+        lab.diagnostic("missing", "inspect-client")
+        return
+    lab.source = lab.secondary
+    lab.affected = [lab.a]
+    lab.without = json.loads(lab.source.read_bytes())
+    private(lab.source, canonical(add_pair(deepcopy(lab.without), lab.old)))
+    lab.repair()
+    lab.diagnostic("current", "verify-client-trust")
+
+
+def test_f1_codex_main_pair_still_covers_sibling_conflicts(sandbox):
+    lab = Upgrade(sandbox, "codex")
+    sibling = lab.b / ".codex/hooks.json"
+    lab.view["sources"]["project"].reverse()
+    lab.save_view()
+    proof = lab.approve(lab.preview())
+    private(sibling, canonical(add_pair(json.loads(sibling.read_bytes()), lab.old)))
+    lab.diagnostic("duplicate", "choose-one-producer")
+    lab.invoke("capture-apply", proof, refuse=True)
+    lab.view["sources"]["project"].remove(str(sibling))
+    lab.save_view()
+    lab.diagnostic("incomplete", "inspect-client")
+
+
+@pytest.mark.parametrize("style", ["double", "single", "unicode", "spaces", "per-event"])
+def test_f2_literal_arguments_keep_exact_old_spelling(sandbox, style):
+    directory = {"double": "previous install", "unicode": "東京"}.get(style, "previous")
+    lab = Upgrade(sandbox / directory, "codex")
+    args = shlex.split(lab.old)
+    if style == "double":
+        lab.old = " ".join(f'"{arg}"' if arg.startswith("/") else arg for arg in args)
+    elif style == "single":
+        lab.old = " ".join(f"'{arg}'" for arg in args)
+    elif style == "unicode":
+        lab.old = " ".join(args)
+    else:
+        lab.old = "   ".join(map(shlex.quote, args))
+    assert shlex.split(lab.old) == args
+    settings = add_pair(deepcopy(lab.without), lab.old)
+    stop = shlex.join(args) if style == "per-event" else lab.old
+    settings["hooks"][STOP][-1] = group(stop)
+    private(lab.source, canonical(settings))
+    proposal = lab.expected_proposal()
+    proposal["old"][STOP] = stop
+    preview = lab.invoke("capture-preview", lab.request)
+    assert preview == dict(status="stale", next="review-exact-edit", proposal=proposal)
+    lab.invoke("capture-apply", lab.approve(proposal), fault="publish")
+
+
+def test_f2_shell_tokens_and_mismatched_flags_remain_ineligible(lab):
+    for bad in ('"$(id)"', '"$HOME"', '"`id`"', '"bad\\escape"', "'unfinished",
+                "hook\n", "hook|cat", "hook&&true", "hook*", "hook#"):
+        command = lab.old.replace(" hook ", f" {bad} ")
+        private(lab.source, canonical(add_pair(deepcopy(lab.without), command)))
+        lab.diagnostic("unknown", "inspect-client")
+    settings = deepcopy(lab.original)
+    settings["hooks"][STOP][-1] = group(lab.command(lab.original_root))
+    private(lab.source, canonical(settings))
+    lab.diagnostic("mixed-pair", "inspect-client")
+
+
+@pytest.mark.parametrize("style", ["matcher", "timeout", "path", "double"])
+def test_f3_attested_synchronous_groups_keep_exact_bytes(sandbox, style):
+    lab = Upgrade(sandbox, "claude", provider="dvtp")
+    other = group("/usr/local/bin/notify")
+    if style == "matcher":
+        other["matcher"] = "Bash"
+    elif style == "timeout":
+        other["hooks"][0]["timeout"] = 10
+    elif style == "path":
+        other = group("git status")
+    else:
+        other = group('"/opt/my tools/notify" "build complete"')
+    event = "PostToolUse" if style == "matcher" else STOP
+    lab.without["hooks"].setdefault(event, []).append(other)
+    raw = json.dumps(add_pair(deepcopy(lab.without), lab.old), indent=3, ensure_ascii=False).encode()
+    private(lab.source, raw)
+    private(lab.external, canonical(dict(hooks={event: [other]})))
+    lab.diagnostic("unsupported" if style in ("matcher", "timeout") else "unknown", "inspect-client")
+    lab.view["unrelated"].append(digest(canonical(other)))
+    lab.save_view()
+    lab.repair()
+    assert lab.source.read_bytes() == raw.replace(canonical(lab.old), canonical(lab.new))
+
+
+def test_f3_attestation_cannot_hide_capture_or_expansions(lab):
+    private(lab.inventory, canonical(dict(lab.view, unrelated=[
+        *lab.view["unrelated"], digest(canonical(group(lab.old)))])))
+    lab.diagnostic("unknown", "inspect-client")
+    for command in (lab.old, lab.old.replace("usage_capture", 'usage_"cap"ture'),
+                    "python -m usage_''capture hook", 'git "$(id)"', 'git "`id`"',
+                    "git ${HOME}", "git <(id)", "git status; id", "git stat\\us",
+                    "sh -c 'git $(id)'"):
+        other = group("git status")
+        other["hooks"].append(dict(type="command", command=command, timeout=10))
+        settings = deepcopy(lab.original)
+        settings["hooks"][STOP].append(other)
+        private(lab.source, canonical(settings))
+        private(lab.inventory, canonical(dict(lab.view, unrelated=[
+            *lab.view["unrelated"], digest(canonical(other))])))
+        lab.diagnostic("unknown", "inspect-client")
+
+
+@pytest.mark.parametrize("command", [
+    "sh -c 'cat <(id)'",
+    """sh -c 'python usage_""capture.py hook'""",
+    "python /copy.py hook --harness codex --journal /x --trace-root /y",
+])
+def test_attested_nested_capture_candidates(command):
+    helper = runpy.run_path(str(ROOT / SOURCE))
+    other = group(command)
+    with pytest.raises(helper["CaptureIssue"]) as error:
+        list(helper["capture_handlers"](dict(hooks={STOP: [other]}), {}, [digest(canonical(other))], None))
+    assert error.value.result == dict(status="unknown", next="inspect-client", proposal=None)
+
+
+def test_f3_attestation_never_overrides_group_shape(lab):
+    for other in (dict(group("git status"), matcher=False),
+                  *(dict(hooks=[dict(type="command", command="git status", **extra)])
+                    for extra in ({"async": True}, {"timeout": True}, {"timeout": 0},
+                                  {"timeout": "10"}, {"unexpected": True}))):
+        settings = deepcopy(lab.original)
+        settings["hooks"][STOP].append(other)
+        private(lab.source, canonical(settings))
+        private(lab.inventory, canonical(dict(lab.view, unrelated=[
+            *lab.view["unrelated"], digest(canonical(other))])))
+        lab.diagnostic("unsupported", "inspect-client")
+
+
+def test_f4_nonprivate_journal_parent_has_a_separate_diagnostic(lab):
+    proof = lab.approve(lab.preview())
+    assert lab.journal.parent == lab.home and lab.journal.stat().st_mode & 0o777 == 0o600
+    lab.home.chmod(0o755)
+    lab.check()  # Signed comparison still succeeds. The writer requires more.
+    done = subprocess.run([PYTHON, *FLAGS, lab.plugin / CAPTURE, "check", "--repo", lab.a,
+                           "--journal", lab.journal, "--milestone", "first", "--phase", "phase-3",
+                           "--harness", lab.client, "--session", "fixture-session"],
+                          cwd=lab.a, env=lab.env, capture_output=True, timeout=15)
+    assert (done.returncode, done.stdout, done.stderr) == (
+        1, b"", b"usage capture: usage journal directory must be private\n")
+    lab.invoke("capture-apply", proof, refuse=True)
+    lab.diagnostic("journal-directory-not-private", "review-journal-permissions")
 
 
 def test_u2_missing_partial_mixed_and_duplicate(lab):

@@ -345,8 +345,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "3a01ddce6db2b89431b8c77b4419313a8c00471dec68a80f35fb3ca68c2365f9",
-      "dvtm": "451e170f717323c8b061792140487d9d9227573070ba80719c6ee5d44ea72b58"
+      "dvtp": "fe00af1b8a820b9ec04df274a9bbec6dcb7af027291bcfa64d81363c7246bfb5",
+      "dvtm": "5846ea5f019a65d5327e0b57c0a1c0729a6f549680c101553cc28f59251f1820"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
