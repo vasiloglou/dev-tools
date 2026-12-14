@@ -1091,6 +1091,10 @@ class Probes:
         return [good, first.contracts[db.head]["requirement"], ready], [duplicate, missing, refusal]
 
     def premise_approval(self, tool, project, client, receipt, spec):
+        # Background packing after a fixture commit can change .git/objects
+        # during the read. Keep the full snapshot stable in this disposable repo.
+        invoke(project, "git", "config", "--local", "maintenance.auto", "false")
+        invoke(project, "git", "config", "--local", "gc.auto", "0")
         folder, plan = milestone_plan(project, self.plugin, client)
         notes = folder.parent.parent
         record = notes.parent / "001-plan.md"
@@ -1120,7 +1124,10 @@ class Probes:
             before = _snapshot(project)
             reply = json.loads(command(tool, "milestone", "check", "--name", "sample", "--phase", "phase-1",
                                        "--harness", client, "--format", "json", code=code)[0])
-            require(before == _snapshot(project), "reading the spec changed the project")
+            after = _snapshot(project)
+            if before != after:
+                changed = sorted(str(p) for p in before.keys() | after.keys() if before.get(p) != after.get(p))
+                raise ValueError(f"reading the spec changed the project: {changed}")
             results.append(observed(reply["error"]["code"], "BAD_PREMISE") if code
                            else observed(reply["data"]["status"], "ready"))
         return results[1], results[0]

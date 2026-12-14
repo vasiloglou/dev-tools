@@ -4422,6 +4422,36 @@ def roadmap_plan_review(pl, paths):
     return helper["plan_approval"](pl.root, paths[0], "HEAD", True)
 
 
+def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> list:
+    """Check plan coverage, gap constraints, review and reuse before approval."""
+    problems = []
+    try:
+        if current:
+            issues, _ = check_plans(pl, nn)
+            problems.extend("plans: " + i["message"] for i in issues)
+        marker, evidence = dedup_locations(pl, nn)
+        contract = dedup_read(pl.root, marker)
+        if current and not problems and pl.state()["phase_status"] == "gaps_found":
+            gap_prototype(pl, nn, phase_plans(pl, nn), evidence)
+        if (contract or pl.state()["phase_status"] == "tests_approved"
+                or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn))):
+            dedup_require(contract, f"run dedup-init {nn} before plan approval")
+            paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
+            dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+            if current and paths and (problem := roadmap_plan_review(pl, paths)):
+                problems.append(problem)
+            for path in paths:
+                dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
+                              f"invalid plan ID in {path.name}")
+                if dedup_legacy(pl.root, contract, path):
+                    continue
+                problems.extend("dedup: " + i["message"] for i in
+                                check_plan_reuse(pl.root, path.read_text(), rel(pl.root, path), accepted))
+    except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
+        problems.append("dedup: " + str(exc))
+    return problems
+
+
 def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=None) -> list:
     """Blocking prerequisites of a transition (empty list = the gate is satisfied)."""
     problems = []
@@ -4437,29 +4467,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
     except (OSError, ValueError) as exc:
         return [f"MVP initialization: {exc}"]
     if target == "plan_approved":
-        try:
-            if current:
-                issues, _ = check_plans(pl, nn)
-                problems.extend("plans: " + i["message"] for i in issues)
-            marker, evidence = dedup_locations(pl, nn)
-            contract = dedup_read(pl.root, marker)
-            if current and not problems and pl.state()["phase_status"] == "gaps_found":
-                gap_prototype(pl, nn, phase_plans(pl, nn), evidence)
-            if contract or pl.state()["phase_status"] == "tests_approved" or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn)):
-                dedup_require(contract, f"run dedup-init {nn} before plan approval")
-                paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
-                dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
-                if current and paths and (problem := roadmap_plan_review(pl, paths)):
-                    problems.append(problem)
-                for path in paths:
-                    dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
-                                  f"invalid plan ID in {path.name}")
-                    if dedup_legacy(pl.root, contract, path):
-                        continue
-                    problems.extend("dedup: " + i["message"] for i in
-                                    check_plan_reuse(pl.root, path.read_text(), rel(pl.root, path), accepted))
-        except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
-            problems.append("dedup: " + str(exc))
+        problems.extend(_plan_approval_problems(pl, nn, current, accepted))
     if (STATUSES.index(target) >= STATUSES.index("tests_approved")
             and context and context.is_file()
             and parse_frontmatter(context.read_text(encoding="utf-8")).get("evidence_gate") == "required"
