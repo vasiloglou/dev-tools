@@ -767,6 +767,23 @@
         "stdout": ""
       }
     },
+    "02b3081335ed1385ccefc671777db8e12cc01e4864d463b7bd0ef10342c27a5f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py cmd_wave_exposure at base line 3276. The handler still returns the same preview when comparison options are absent. G1 and G6 exercise opt-out, guarded comparison and explicit refusal. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "02b4a3a13b54555686a3ef5995c77890527de89ea7edd4374e8048c53562e2c9": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -4543,6 +4560,23 @@
         "stdout": ""
       }
     },
+    "117940ddfb5f3fab1045cee1d345e27c8af7f916a4f02257095cb30882de69fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3191. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1179e44f8800bc736111d15eae8bbc5f4345021e27f2d6f02bebe390fde1c973": {
       "base": {
         "argv": [
@@ -7781,6 +7815,23 @@
         "stdout": ""
       }
     },
+    "1e1efb186418dee9084336b99c5bdeca633e8365dddea707f4a35717b8250a1b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. devtools/release_plugins.py check_behavior at base line 222. Require the larger reviewed export count while retaining the executable checks and rejection of incomplete summaries. G6 exercises the summary and G7 tests release refusals. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1e2089beb1fc8f0f21078d0706d8b82342919788ab4d1635b722b9de0f1397c1": {
       "base": {
         "argv": [
@@ -10233,6 +10284,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "28bd7d7ac0be425e1c8cc11991bbec6379b53582f7538ab7d6a702800ac79919": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. devtools/plugin_parity.py guidance at base line 260. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -16317,6 +16385,23 @@
         "stdout": ""
       }
     },
+    "3f93df479b08ae89972aa9b88ba39a5b7a76a96aecfebfd6a04b421d82e0c633": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py cmd_wave_exposure at base line 3258. The handler still returns the same preview when comparison options are absent. G1 and G6 exercise opt-out, guarded comparison and explicit refusal. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3fb52f1df6c82136dbe883b6bb0c364e0a4e80c76e8429d52f5f3adf41b507dc": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -17250,6 +17335,23 @@
         "stdout": ""
       },
       "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "431ae342fa13e37af870152e8be3d1a1951c0018b67edc05d8a5f34f2333f4f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3105. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -20972,6 +21074,23 @@
         "stdout": ""
       }
     },
+    "512fa31593642425312b2c6b402d565f5642999c0d62daed41e932bdf17d4da6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. devtools/plugin_parity.py guidance at base line 251. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5139e36270e2f9c4ef8d994a446feca6443b0bc4bc9ac83ceaeed2fe6b829b02": {
       "base": {
         "argv": [
@@ -23821,6 +23940,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5bd5e80b7504316f7aa79410d07e8686fa6e07c244fd53cd2a3f8e2dd94087da": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3196. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -32214,6 +32350,23 @@
         "stdout": ""
       }
     },
+    "7925c560d4e7b76227de56c4e3b55e23382ed681e6a3f88b2e58118f40a65ae2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3230. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "792dea8fa8334fe4ce745df5a065a9f4344a8c7eaed7df2ce5406045b489ca4e": {
       "base": {
         "argv": [
@@ -33471,6 +33624,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7e135b6b534eb93ab41375d0ba7602fd384ccd744f8a1156dc8374ddeabf6800": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3195. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -40849,6 +41019,23 @@
         "stdout": ""
       }
     },
+    "97bf15dc88837b35d86613b6f86d82657e9ca8800d616900b7621e249f09cfa4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py parse_plan at base line 1612. Factor the field parsing for strict preview validation while preserving defaults for existing callers. G1 checks malformed and valid input. G8 exercises the existing admission path. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "97c5287fe3c1203c124d8987fe94bfda98944b52480801e6fa009a92e4bb8ed3": {
       "base": {
         "argv": [
@@ -41080,6 +41267,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "98bbffd134b85e978280185e0d85c0a511abedc6ece7f4c5858bfb8ea7fe1425": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3107. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -44581,6 +44785,23 @@
         "stdout": ""
       }
     },
+    "a4f94f89da9aa82d647768417df5631c401a5db3ec33aa4f98813df5031d78fa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3234. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a5134d796f563cbd605745aab9a6c63283d2213c1ab5af69a9d560060494b623": {
       "base": {
         "argv": [
@@ -47182,6 +47403,23 @@
         "stdout": ""
       }
     },
+    "af2a53b7d890ef84072d12bd8bf0439b86d825cc77e74429f0714ad1f0bd6f46": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3233. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "af3b746923d715a1322775cdf20e9a32c3bc77de87454b6bbfc3f8e216f38606": {
       "base": {
         "argv": [
@@ -48098,6 +48336,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b258b0258ae46d86d9f97f525c9b968783cd0694ca039a0452a77794b43918af": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py cmd_wave_exposure at base line 3252. The handler still returns the same preview when comparison options are absent. G1 and G6 exercise opt-out, guarded comparison and explicit refusal. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -50513,6 +50768,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "bbebd0e10ca132ef72a4748f96d34e83c56653fb75d59d5fef1478610c5001c9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3192. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -53595,6 +53867,23 @@
         "stdout": ""
       }
     },
+    "c7e38ae3cacd9d3534f80e0bbff2f5a0a24f2ac58ad27a445bb233d9e38f6450": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3109. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c7ec04e072b471ca2fc522cfdd17471736c6385012f702839d9d2709a7ebb019": {
       "base": {
         "argv": [
@@ -56278,6 +56567,23 @@
         "stdout": ""
       }
     },
+    "d0f5e9f8bcd18104cb533613680cea26df2dcc8f5856557b7125b2884a63d145": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3179. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d104f6f3ca52b16c84a1d6ef161551b8f9179d31cf333d9bffb2a7f861f14583": {
       "base": {
         "argv": [
@@ -58655,6 +58961,23 @@
         "stdout": ""
       },
       "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused receipt validation, installer delivery, and phase safety workflow tests exercise the changed behavior directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "daaaa0020ee77fc3eaef604de7baa9cc49267d371c63a5839035aeb0987f5846": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. devtools/plugin_parity.py guidance at base line 254. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -61246,6 +61569,23 @@
         "stdout": ""
       }
     },
+    "e48d742192a9092814d1881757ca4982f0e43a1601505414076b53c53d2ed088": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3111. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e49878e6008f3aa7c7f0329181d76e1d60d39e8f600d77a8a18e92aee8eb7e51": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 230). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -63833,6 +64173,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ee84c4d82d90a4ce011ffc60ce94e2f814e91798a5d0f820623aff07a4f30287": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3115. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -67053,6 +67410,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fb0ce1b2780d4a307b085f97edb1e87680d26b5369327eaa941893a9592435cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3120. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
