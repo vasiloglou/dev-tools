@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "ccf3e2cafe68708163cee2e781ae333fe7a0ae4ffa7c14e302819aa2db0d483f"
+CASE_SHA256 = "36dbbc66d49bcc6fefbc7fd5e9dc73a7e57b36289ffa2882c860650f99b7c1ed"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -112,7 +112,7 @@ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
 ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
               for entry in ("process-phase", "process-milestone-phase")
-              for name in ("milestone_permissions", "milestone_grants")}
+              for name in ("milestone_permissions", "milestone_grants", "local_review")}
 
 
 def require(condition, message):
@@ -955,6 +955,18 @@ print(sys.argv[1])
         planning.rmdir()
         return entry["id"], denied["error"]["code"]
 
+    def local_review(self, path):
+        """Exercise the strict response contract without any model, client or account."""
+        adapter = load(path)
+        verdict = adapter["verdict"]
+        answer = "No findings.\nVERDICT: APPROVE\n"
+        observed(adapter["PROFILE"], "(version 1)(allow default)(deny network*)")
+        observed(verdict(b"VERDICT: CHANGES_REQUESTED"), "VERDICT: CHANGES_REQUESTED")
+        valid = observed(verdict(answer.encode()), answer)
+        invalid = refused("local review refused", verdict, answer.encode() + b"more")
+        refused("local review refused", verdict, b"VERDICT: CHANGES_REQUESTED\n" + answer.encode())
+        return valid, invalid
+
     def milestone_grants(self, path):
         """Bind a real challenge to its bytes, principal and namespace at apply and use."""
         harness = """
@@ -1013,7 +1025,38 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             self.grant_pair(ledger, witness, state)
             cli[-1] = path
             self.capture_upgrade(home, repo, previous, cli, lambda data: sign(data, owner, "dev-tools-capture-repair"))
+            self.action_limits(home, repo, path)
             return 2, error.strip()
+
+    def action_limits(self, home, repo, path):
+        """Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores."""
+        import pwd
+
+        grants = load(path)
+        account = pwd.struct_passwd(("fixture", "x", os.getuid(), os.getgid(), "", str(home), "/bin/false"))
+        with patch.object(pwd, "getpwuid", return_value=account):
+            store = grants["GrantStore"]()
+            args = dict(repo=repo, client="codex", milestone="first", action="review")
+            terms = store.check(**args)
+            request = dict(id="b" * 64, action="review", milestone="first", approved=terms["actions"]["review"][0])
+            with grants["locked"]() as tx:
+                tx.reserve(request, tx.proof(), 7)
+            left = dict(calls=1, micro_usd=0)
+            observed(store.inspect()["remaining"], dict(cumulative=left, milestones=dict(first=left)))
+            before = _snapshot(home)
+            # A free replay would fit. A new paid launch would not.
+            for identifier, amount in (("b", 0), ("c", 1)):
+                with grants["locked"]() as tx:
+                    refused("milestone grant refused", tx.reserve, dict(request, id=identifier * 64),
+                            tx.proof(), amount)
+            refused("milestone grant refused", store.dispatch, owner_json(request).encode(), session=bytes(32))
+            observed(_snapshot(home) == before, True)
+            with grants["locked"]() as tx:
+                tx.reserve(dict(request, id="c" * 64), tx.proof(), 0)
+            zero = dict(calls=0, micro_usd=0)
+            observed(store.inspect()["remaining"], dict(cumulative=zero, milestones=dict(first=zero)))
+            with grants["locked"]() as tx:
+                refused("milestone grant refused", tx.reserve, dict(request, id="d" * 64), tx.proof(), 0)
 
     def capture_upgrade(self, home, repo, previous, cli, sign):
         """Require the actual reviewed edit and an unsigned refusal at each installed entry."""
@@ -1124,7 +1167,13 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         traces.mkdir(mode=0o700)
         capture = dict(source=dict(kind="native", executable=pin(Path(sys.executable).resolve())),
                        data=dict(read=["usage"], send=[], private_paths=[str(journal), str(traces)], retention_days=7))
-        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800, actions=dict(commit=[commit], capture=[capture]))
+        limit = dict(calls=2, micro_usd=7)
+        review = dict(reviewer=dict(route="fixture", recipient="fixture", model="fixture",
+                                    effort="fixed", subjects=["plan"]),
+                      data=dict(read=["packet"], send=[], private_paths=[], retention_days=0),
+                      budget=dict(milestone=limit, cumulative=limit))
+        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800,
+                     actions=dict(commit=[commit], capture=[capture], review=[review]))
         return owner_json(terms), signer, owner, other
 
     def milestone_permissions(self, path):
@@ -1251,6 +1300,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 
     def review_tool(self, path):
         tool = load(path)
+        refused("unknown reviewer", tool["command"], "mlx-local", tool["DEFAULT_SETTINGS"], error=tool["Stop"])
         choices = [json.loads(command(path, "reviewer", "--driver", driver)[0])["tool"] for driver in CLIENTS]
         _, err = command(path, "reviewer", code=2, reason="pass --reviewer")
         packet = SimpleNamespace(answer_contract=json.dumps(dict(form="text_final_verdict", allowed_verdicts=["accept"])))
@@ -1366,7 +1416,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 46, "coverage: expected 46 executable probes")
+    require(len(requests) == 48, "coverage: expected 48 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

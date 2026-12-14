@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ import subprocess
 import sys
 import time
 import tomllib
+from types import SimpleNamespace
 
 
 LIMIT = 1 << 20
@@ -355,12 +357,15 @@ def installation(pin, provider, forbidden):
     return root
 
 
-def run(argv, data=b"", *, reject=False):
+def run(argv, data=b"", *, reject=False, cwd="/", git=None):
     # No Git discovery in the caller's cwd, agent socket, forwarded configuration,
     # executable overrides, Python paths or shell. Children never receive a tty.
     env = dict(PATH="/usr/bin:/bin", LC_ALL="C", HOME="/dev/null", GIT_CONFIG_NOSYSTEM="1",
                GIT_CONFIG_GLOBAL="/dev/null", GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
-    done = subprocess.run(argv, cwd="/", env=env, input=data, capture_output=True, timeout=10)
+    if git is not None:
+        require(Path(git).name == "git")
+        env.update(PATH=f"{Path(git).parent}:/usr/bin:/bin", GIT_NO_REPLACE_OBJECTS="1", GIT_ALLOW_PROTOCOL="")
+    done = subprocess.run(argv, cwd=cwd, env=env, input=data, capture_output=True, timeout=30)
     require(done.returncode > 0 if reject else done.returncode == 0)
     return done.stdout
 
@@ -649,6 +654,10 @@ def marker(row):
 def validate_ledger(state, host):
     """Check structure even for inspection, negative transitions and recovery."""
     keys = "version lineage revision generation grant revoked pending restrictions opt_out spent"
+    for optional in ("entries", "reservations"):
+        if optional in state:
+            require(state["revision"] and state["grant"])
+            keys += " " + optional
     number(state["revision"])
     fields(state, keys + (" clone uncertain" if state["revision"] else ""))
     version(state)
@@ -674,6 +683,28 @@ def validate_ledger(state, host):
         counts(balance)
     for key in COUNTERS:
         require(sum(row[key] for row in spent["milestones"].values()) == spent["cumulative"][key])
+    entries = state.get("entries", [])
+    require(type(entries) is list and len(entries) == len(set(entries)))
+    for entry in entries:
+        hex_id(entry)
+    reservations = state.get("reservations", {})
+    require(type(reservations) is dict)
+    totals = {}
+    for identifier, reservation in reservations.items():
+        hex_id(identifier)
+        fields(reservation, "action milestone request_sha256 micro_usd")
+        hex_id(reservation["request_sha256"])
+        number(reservation["micro_usd"])
+        milestone = reservation["milestone"]
+        require(milestone in restrictions)
+        if reservation["action"] == "commit":
+            require(reservation["micro_usd"] == 0)
+        else:
+            require(reservation["action"] == "review")
+            total = totals.setdefault(milestone, dict.fromkeys(COUNTERS, 0))
+            total["calls"] += 1
+            total["micro_usd"] += reservation["micro_usd"]
+            require(all(total[k] <= spent["milestones"][milestone][k] for k in COUNTERS))
     pending = state["pending"]
     if pending is not None:
         fields(pending, "sha256 challenge operation expires prior_revision")
@@ -835,7 +866,7 @@ class Transaction:
         self.host.verify(grant["document"].encode(), grant["signature"])
         return self.signed["terms"]
 
-    def eligible(self, repo, client, milestone, action, *, repairing=False):
+    def eligible(self, repo, client, milestone, action, *, repairing=False, dispatch=False):
         """Always apply both the signed terms and the live restrictions under the same lock."""
         scope(milestone)
         row = self.state["restrictions"][milestone]
@@ -847,11 +878,36 @@ class Transaction:
         denied.update(row["denied"])
         if repairing:
             require("setup" not in denied)
-        if action in ("controller", "review"):
+        if action in ("controller", "review") and not dispatch:
             balances = remaining(self.state, terms)
             require(all(balances["cumulative"].values()) and all(balances["milestones"][milestone].values()))
         require(time.time() < terms["expires"])
         return terms, router, denied
+
+    def reserve(self, request, terms, maximum):
+        """Irrevocably spend before a launch. Never hand out a dispatch credential."""
+        state = self.state
+        require(not state["uncertain"] and state["pending"] is None)
+        number(maximum)
+        key, milestone, action = request["id"], request["milestone"], request["action"]
+        hex_id(key)
+        receipts = state.setdefault("reservations", {})
+        require(key not in receipts)
+        if action == "review":
+            budget = validate_terms(terms)
+            spent = state["spent"]
+            local = spent["milestones"].setdefault(milestone, dict.fromkeys(COUNTERS, 0))
+            for level, row in (("milestone", local), ("cumulative", spent["cumulative"])):
+                require(row["calls"] < budget[level]["calls"]
+                        and row["micro_usd"] + maximum <= budget[level]["micro_usd"])
+            for row in (local, spent["cumulative"]):
+                row["calls"] += 1
+                row["micro_usd"] += maximum
+        else:
+            require(action == "commit" and maximum == 0)
+        receipts[key] = dict(action=action, milestone=milestone, micro_usd=maximum,
+                             request_sha256=digest(canonical(request)))
+        self.save()
 
 
 @contextlib.contextmanager
@@ -905,7 +961,7 @@ def pending_for(document, signed):
 
 
 class GrantStore:
-    """Owner administration and internal read-only eligibility. No effect is dispatched."""
+    """Owner administration, comparison and separately authenticated synchronous actions."""
 
     def prepare(self, terms: dict, *, recovery: bool = False, restore: str | None = None) -> bytes:
         with locked("recover" if recovery else "read") as tx:
@@ -1014,6 +1070,32 @@ class GrantStore:
         with locked() as tx:
             return tx.eligible(repo, client, milestone, action)[0]
 
+    def observe_entry(self, request: bytes, *, session: bytes) -> dict:
+        """Corroborate the open turn before work. A completed observation cannot backfill entry."""
+        with locked() as tx:
+            value = decode(request)
+            require(value["action"] == "capture" and value["inputs"] == {})
+            _, fingerprint = action_context(tx, value, session, entering=True)
+            entries = tx.state.setdefault("entries", [])
+            require(fingerprint not in entries)
+            entries.append(fingerprint)
+            tx.save()
+            return dict(action="capture", decision="observed")
+
+    def dispatch(self, request: bytes, *, session: bytes, expected=None, response=None) -> dict:
+        """Only a trusted parent may submit a currently bound private request."""
+        with locked() as tx:
+            value = decode(request)
+            action = value["action"]
+            require(action in ("review", "commit") and expected in (None, action))
+            terms, _ = action_context(tx, value, session)
+            if action == "review":
+                require(type(response) is io.BytesIO and not response.closed
+                        and not response.tell() and not response.getvalue())
+                return dispatch_review(tx, value, terms, session, response)
+            require(response is None)
+            return dispatch_commit(tx, value, terms, session)
+
 
 class CaptureIssue(Exception):
     """A non-editable preview. Only fixed labels may cross the CLI boundary."""
@@ -1061,8 +1143,8 @@ def provider_keys(provider, plugins):
     return {current} if current in plugins else {legacy}.intersection(plugins)
 
 
-def capture_inventory(host, request):
-    path = host.state / "capture-inventory.json"
+def capture_inventory(host, request, *, at_use=False):
+    path = host.state / (f"capture-{digest(canonical(request))}.json" if at_use else "capture-inventory.json")
     if not exists(path):
         raise CaptureIssue("incomplete")
     view = decode(read(path, private=True))
@@ -1276,7 +1358,7 @@ def inspect_sources(host, router, client, projects, view):
     return sources, source, info, raw, settings, handlers, args
 
 
-def replacement_command(host, terms, args):
+def capture_binding(host, terms, args):
     python, script, client, journal, traces, _flagged = args
     payload = host.pins["installation"]["payload"]
     require({CAPTURE, "skills/coders/scripts/usage_accounting.py"} <= payload.keys())
@@ -1294,6 +1376,12 @@ def replacement_command(host, terms, args):
     except ValueError:
         raise CaptureIssue("journal-directory-not-private", "review-journal-permissions") from None
     separate(journal, (traces,))
+    return matches[0]
+
+
+def replacement_command(host, terms, args):
+    capture_binding(host, terms, args)
+    python, script, client, journal, traces, _flagged = args
     current = host.plugin / CAPTURE
     if script == current:
         raise CaptureIssue("current", "verify-client-trust")
@@ -1379,7 +1467,7 @@ def capture_preview(request: dict) -> dict:
         return dict(status="stale", next="review-exact-edit", proposal=plan)
 
 
-def refresh_capture(tx):
+def refresh_capture(tx, *, published=False):
     """Reopen the complete authenticated state without dropping or recursively taking its lock."""
     host = tx.host
     require(os.path.samestat(tx.lock_info, directory(host.state, private=True)))
@@ -1389,7 +1477,9 @@ def refresh_capture(tx):
     fresh = Host(host.state, host.witness)
     require(fresh.pins == host.pins and not exists(fresh.hold))
     current = Transaction(fresh, False, None, read(fresh.ready, private=True))
-    require(current.prior == tx.prior)
+    expected = head(canonical(tx.state), tx.state["revision"]) if published else tx.prior
+    require(current.prior == expected)
+    current.lock_info = tx.lock_info
     return current
 
 
@@ -1437,6 +1527,220 @@ def capture_apply(request: dict, approval: dict) -> dict:
         else:
             raise ValueError(REFUSAL)
         return dict(status="repaired", next="reload-and-review")
+
+
+# This is an in-process interface for the trusted launcher, never a grant CLI
+# accepting a proof, account path, executable or pending command from a project.
+def invocation(tx, request, session):
+    outside_git(Path.cwd())
+    fields(request, "version action repo client milestone id authority approved inputs driver")
+    version(request)
+    hex_id(request["id"])
+    require(type(session) is bytes and len(session) == 32 and request["authority"] == digest(session))
+    proof = decode(read(tx.host.state / "active-actions.json", private=True))
+    fields(proof, "version uid parent session_sha256 client milestone generation lineage issued_at expires requests")
+    version(proof)
+    for key in ("uid", "parent", "generation", "issued_at", "expires"):
+        number(proof[key])
+    require(proof["uid"] == os.getuid() and proof["parent"] == os.getppid() and proof["parent"] > 1
+            and proof["session_sha256"] == request["authority"]
+            and all(proof[k] == request[k] for k in ("client", "milestone"))
+            and all(proof[k] == tx.state[k] for k in ("generation", "lineage"))
+            and proof["issued_at"] <= time.time() < proof["expires"] <= proof["issued_at"] + 300)
+    for fingerprint in items(proof["requests"]):
+        hex_id(fingerprint)
+    require(digest(canonical(request)) in proof["requests"])
+    require(not tx.state["uncertain"] and tx.state["pending"] is None)
+    return proof
+
+
+ENTRY_CHECK = """
+import json, runpy, sys
+from pathlib import Path
+script = Path(sys.argv[1])
+sys.path.insert(0, str(script.parent))
+check = runpy.run_path(str(script))["check_phase"]
+private = json.load(sys.stdin)
+if check(Path(private["journal"]), Path.cwd(), *sys.argv[2:], private["session"], None, False) != private["completed"]:
+    raise ValueError("wrong driver entry")
+"""
+
+
+def driver_observation(tx, request, terms, router, entering):
+    """Inspect the single producer and use the installed live journal checks, never a receipt alone."""
+    host = tx.host
+    repo = path_value(request["repo"])
+    context = {key: request[key] for key in ("client", "repo", "milestone")}
+    driver = request["driver"]
+    fields(driver, "phase session entry")
+    require(re.fullmatch(r"phase-[0-9]+[a-z]?", driver["phase"]))
+    text(driver["session"])
+    hex_id(driver["entry"])
+    view = capture_inventory(host, context, at_use=True)
+    _, projects = project_sources(host, terms, repo)
+    sources, *_, args = inspect_sources(host, router, request["client"], projects, view)
+    binding = capture_binding(host, terms, args)
+    python, script, client, journal, traces, flagged = args
+    require(script == host.plugin / CAPTURE and flagged)
+    fingerprint = digest(canonical(dict(scope=context, driver=driver, source=binding, sources=sources,
+                                        inventory=view, lineage=tx.state["lineage"])))
+    if entering:
+        require(canonical(binding) == canonical(request["approved"]))
+        check = ENTRY_CHECK
+    else:
+        require(fingerprint in tx.state.get("entries", []))
+        verification = host.plugin / "skills/process-phase/scripts/phase_verification.py"
+        check = runpy.run_path(str(verification))["PRIVATE_CHECK"]
+    data = canonical(dict(journal=str(journal), session=driver["session"], completed=driver["entry"]))
+    run([str(python), "-I", "-S", "-B", "-c", check, str(script), request["milestone"], driver["phase"],
+         client], data, cwd=repo, git=host.pins["git"]["path"])
+    return fingerprint
+
+
+def action_context(tx, request, session, *, entering=False, reserved=False):
+    """Require one exact alternative and a current, independent delegation and driver."""
+    invocation(tx, request, session)
+    repo = path_value(request["repo"])
+    client, milestone, action = (request[key] for key in ("client", "milestone", "action"))
+    terms, router, denied = tx.eligible(repo, client, milestone, action, dispatch=True)
+    require("capture" not in denied and "capture" in terms["actions"])
+    require(any(canonical(request["approved"]) == canonical(row) for row in terms["actions"][action]))
+    receipts = tx.state.get("reservations", {})
+    if reserved:
+        require(receipts[request["id"]]["request_sha256"] == digest(canonical(request)))
+    else:
+        require(request["id"] not in receipts)
+    fingerprint = driver_observation(tx, request, terms, router, entering)
+    require(time.time() < terms["expires"])
+    invocation(tx, request, session)
+    return terms, fingerprint
+
+
+def verified_action(tx, request, session):
+    fresh = refresh_capture(tx, published=True)
+    action_context(fresh, request, session, reserved=True)
+    return fresh
+
+
+def dispatch_review(tx, request, terms, session, response):
+    # Import siblings only after the complete installation and current grant
+    # have been verified. Neither module consults PATH or a checkout for code.
+    checks = SimpleNamespace(directory=directory, fields=fields, path_value=path_value, require=require,
+                             canonical=canonical, digest=digest, version=version, decode=decode, read=read,
+                             exists=exists, items=items, number=number, executable=executable, reader=reader,
+                             safe_mode=safe_mode, pinned_binary=pinned_binary, separate=separate, outside_git=outside_git)
+    tool = runpy.run_path(str(Path(__file__).with_name("review_tool.py")))
+    adapter = runpy.run_path(str(Path(__file__).with_name("local_review.py")))
+    packet = tool["local_packet"](tx.host, request, checks)
+    require(len(packet) <= adapter["INPUT_LIMIT"])
+    adapter["verify_runtime"](tx.host, request["approved"], checks)
+    tx.reserve(request, terms, 0)
+
+    def recheck():
+        fresh = verified_action(tx, request, session)
+        require(tool["local_packet"](fresh.host, request, checks) == packet)
+        invocation(fresh, request, session)
+        require(time.time() < terms["expires"])
+
+    answer = tool["dispatch_local"](adapter, tx.host, request, checks, packet, recheck)
+    require(tool["local_packet"](tx.host, request, checks) == packet)
+    response.write(answer)
+    return dict(action="review", decision="completed")
+
+
+def commit_hooks(host, repo, git, inputs):
+    """The private request pins the effective hooks and local Git configuration, never a bypass."""
+    raw = read(host.common / "config")
+    require(digest(raw) == inputs["config_sha256"])
+    config = run([git, "config", "--no-includes", "--null", "--file", "-", "--list"], raw)
+    # The action supports ordinary files repositories. Do not execute checkout
+    # filters, fsmonitors, credential helpers or other configured commands.
+    supported = {b"core.repositoryformatversion", b"core.filemode", b"core.bare", b"core.logallrefupdates",
+                 b"core.ignorecase", b"core.precomposeunicode", b"core.hookspath", b"user.name", b"user.email"}
+    seen = set()
+    for field in config.removesuffix(b"\0").split(b"\0"):
+        key = field.partition(b"\n")[0].lower()
+        require(key in supported or re.fullmatch(rb"(?:remote\.[^.]+\.(?:url|fetch)|branch\..+\.(?:remote|merge))", key))
+        require(key not in seen)
+        seen.add(key)
+    hooks = path_value(run([git, "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-path",
+                            "hooks"]).decode().removesuffix("\n"))
+    directory(hooks)
+    require(hooks == host.common / "hooks" or hooks.is_relative_to(repo))
+    approved = inputs["hooks"]
+    require(type(approved) is dict and "pre-commit" in approved
+            and approved.keys() <= {"pre-commit", "prepare-commit-msg", "commit-msg", "dvt-python"})
+    active = {}
+    for path in hooks.iterdir():
+        require(not path.is_symlink())
+        if path.is_file() and os.access(path, os.X_OK) and not path.name.endswith(".sample"):
+            require(path.name in approved and path == executable(approved[path.name]))
+            active[path.name] = dict(path=str(path), sha256=digest(read(path)))
+    require(active == approved)
+
+
+def commit_scope(host, request, *, after=False):
+    repo, inputs, row = path_value(request["repo"]), request["inputs"], request["approved"]
+    fields(inputs, "parent tree message hooks config_sha256")
+    git = pinned_binary(host.pins["git"], host.forbidden)
+    admin = membership(host.trees[repo], live_identity(host.pins["clone"]))
+    attached(git, host.common, admin, [row["branch"]])
+    safe_mode((admin / "index").lstat())
+    for name in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-apply", "rebase-merge",
+                 "sequencer", "index.lock", "HEAD.lock"):
+        require(not exists(admin / name))
+    for key in ("parent", "tree"):
+        require(re.fullmatch("[a-f0-9]{40}", inputs[key]))
+    message = inputs["message"].encode()
+    require(0 < len(message) <= 65536 and b"\0" not in message and message.endswith(b"\n"))
+    commit_hooks(host, repo, git, inputs)
+    command = [git, "--no-replace-objects", "-C", str(repo)]
+    require(run([*command, "symbolic-ref", "HEAD"]) == row["branch"].encode() + b"\n")
+    parent = inputs["parent"]
+    if after:
+        commit = run([*command, "cat-file", "commit", "HEAD"])
+        headers, _, body = commit.partition(b"\n\n")
+        require(headers.splitlines()[:2] == [b"tree " + inputs["tree"].encode(), b"parent " + parent.encode()]
+                and headers.count(b"\nparent ") == 1 and body == message)
+    else:
+        require(run([*command, "rev-parse", "--verify", "HEAD^{commit}"]) == parent.encode() + b"\n")
+    require(run([*command, "write-tree"]) == inputs["tree"].encode() + b"\n")
+    paths = run([*command, "diff-tree", "--no-commit-id", "--no-renames", "-r", "--name-only", "-z",
+                 parent, inputs["tree"], "--"])
+    require(paths and paths.endswith(b"\0") and
+            sorted(paths[:-1].split(b"\0")) == sorted(p.encode() for p in row["commit_scope"]["paths"]))
+    return command, message
+
+
+def dispatch_commit(tx, request, terms, session):
+    """Use ordinary Git commit, including the configured checks. Never try to roll back a moved ref."""
+    repo, inputs = path_value(request["repo"]), request["inputs"]
+    command, message = commit_scope(tx.host, request)
+    coder = tx.host.plugin / "skills/coders/scripts/coders_tool.py"
+    check = [str(Path(sys.executable).resolve()), "-I", "-S", "-B", str(coder), "check", "--base", inputs["parent"]]
+    with temporary(tx.host.state, message) as file:
+        run([*check, "--pending", str(file)], cwd=repo, git=command[0])
+    tx.reserve(request, terms, 0)
+    fresh = verified_action(tx, request, session)
+    require(commit_scope(fresh.host, request) == (command, message))
+    invocation(fresh, request, session)
+    require(time.time() < terms["expires"])
+    try:
+        run([*command, "commit", "--cleanup=verbatim", "--file=-"], message, git=command[0])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        # A hook refusal with the original tip and index is distinct from an
+        # ambiguous publication. Even a clean refusal consumes this request.
+        try:
+            commit_scope(fresh.host, request)
+        except Exception:
+            return dict(action="commit", decision="uncertain")
+        raise
+    try:
+        commit_scope(fresh.host, request, after=True)
+        run(check, cwd=repo, git=command[0])
+    except Exception:
+        return dict(action="commit", decision="uncertain")
+    return dict(action="commit", decision="completed")
 
 
 def main(argv=None) -> int:

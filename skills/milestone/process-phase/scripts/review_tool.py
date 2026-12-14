@@ -68,6 +68,7 @@ import io
 import json
 import os
 import re
+import runpy
 import secrets
 import shlex
 import shutil
@@ -727,6 +728,8 @@ def command(name: str, settings: dict) -> tuple[list[str], str]:
                 "--print-timeout", "8m"], "review.md"
     if name == "gemini":
         raise Stop(AGY_MIGRATION)
+    if name != "claude":
+        raise Stop("unknown reviewer")
     argv = ["claude", "-p", "--model", settings["claude_model"], "--permission-mode", "plan"]
     if settings["max_review_effort"]:
         argv += ["--effort", "high", "--settings", '{"maxEffortLevel":"high"}']
@@ -744,6 +747,76 @@ def preconditions(name: str) -> list[str]:
     return []
 
 
+def run_automatic(request: bytes, *, session: bytes, response: io.BytesIO) -> dict:
+    """Private synchronous call from the independently verified launcher. No CLI fallback."""
+    if not PLUGIN or Path(__file__).parents[1].name not in ("process-milestone-phase", "process-phase"):
+        raise ValueError("milestone grant refused")
+    grants = runpy.run_path(str(Path(__file__).with_name("milestone_grants.py")))
+    return grants["GrantStore"]().dispatch(request, session=session, expected="review", response=response)
+
+
+def local_packet(host, request, checks):
+    """Rebuild the packet in memory from bounded regular files. Never consult run commands."""
+    inputs = request["inputs"]
+    checks.fields(inputs, "folder subject brief_sha256 inventory_sha256 packet_sha256 settings_sha256")
+    root = Path(request["repo"])
+    out = root / checks.path_value(inputs["folder"], relative=True)
+    checks.directory(out)
+    checks.require(not any(checks.exists(out / name) for name in ("run.json", "review.md")))
+    for project in host.projects:
+        path = project / ".devtools/review_tool.settings.json"
+        raw = checks.read(path) if checks.exists(path) else b"{}"
+        checks.decode(raw, exact=False)
+        settings = load_settings(path, raw=raw)
+        require_legacy_review(settings)
+        if project == root:
+            checks.require(settings["reviewer"] == "auto"
+                           and checks.digest(checks.canonical(settings)) == inputs["settings_sha256"])
+    inventory = checks.read(out / "brief.json")
+    represented = checks.read(out / "BRIEF.md")
+    checks.require(checks.digest(inventory) == inputs["inventory_sha256"]
+                   and checks.digest(represented) == inputs["brief_sha256"])
+    brief = checks.decode(inventory, exact=False)
+    checks.version(brief)
+    subject = inputs["subject"]
+    checks.require(subject == brief["subject"] and subject in ("phase", "plan", "spec", "close")
+                   and subject in request["approved"]["reviewer"]["subjects"] and brief["pr"] is None
+                   and represented == brief_text(root, out, brief).encode())
+    blobs = {}
+    left = 128 * 1024
+    for entry in checks.items(brief["files"]):
+        checks.fields(entry, "path sha256")
+        label = entry["path"]
+        path = root / checks.path_value(label, relative=True)
+        checks.require(label not in blobs and not looks_secret(label))
+        blobs[label] = checks.read(path, left)
+        left -= len(blobs[label])
+    packet = review_packet(root, brief, blobs=blobs).encode()
+    checks.require(checks.digest(packet) == inputs["packet_sha256"])
+    return PACKET_RULES.encode() + b"\n\n" + packet
+
+
+def dispatch_local(adapter, host, request, checks, packet, recheck):
+    """No journal, watcher, legacy reviewer, panel or project output for this transport."""
+    return adapter["_generate"](host, request["approved"], checks, packet, recheck).encode()
+
+
+def _launch_digest(root, out, run, journal, settings):
+    """Compare the legacy parent and watcher inputs. This checksum supplies no authority."""
+    values = [str(root.resolve()), str(out.resolve()), run, str(journal.resolve()) if journal else None,
+              settings, sha256(out / "brief.json")]
+    return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).digest()
+
+
+# Only the one-time runner starts this child. The public _watch command
+# cannot take launch authority from stdin, an environment variable or a file.
+_BACKGROUND = """
+import runpy, sys
+main = runpy.run_path(sys.argv[1])["main"]
+raise SystemExit(main(sys.argv[2:], pending=sys.stdin.buffer.read(33)))
+"""
+
+
 def cmd_run(args, settings) -> int:
     require_legacy_review(settings)
     root = repo_root()
@@ -752,6 +825,8 @@ def cmd_run(args, settings) -> int:
     if run and not args.dry_run:
         raise Stop("{} was already run ({}): a new round is a new brief".format(args.dir, run.get("state")))
     name = pick_reviewer(args, settings)
+    if name not in REVIEWERS or hasattr(args, "automatic"):
+        raise Stop("unsupported review launch")
     argv, stdout = ([], "review.md") if name in API_ROUTES else command(name, settings)
     if args.dry_run:
         if name in API_ROUTES:
@@ -795,17 +870,23 @@ def cmd_run(args, settings) -> int:
         run["effort"] = "high"
     write_json(out / "run.json", run)
     journal = getattr(args, "usage_journal", None)
+    pending = _launch_digest(root, out, run, journal, settings)
     if args.wait:
-        return watch(root, out, journal)
+        return watch(root, out, journal, pending=pending)
     capture_args = ["--usage-journal", str(journal.resolve())] if journal else []
-    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "_watch", str(out.resolve()), *capture_args],
-                     cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     start_new_session=True)
+    child = subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", _BACKGROUND,
+                              str(Path(__file__).resolve()), "_watch", str(out.resolve()), *capture_args],
+                             cwd=root, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+    with child.stdin:
+        child.stdin.write(pending)
     print(f"started {name} on {args.dir} in the background; review_tool.py status {args.dir}")
     return 0
 
 
 def reviewer_command(argv, root, journal, run, sink, log):
+    if not argv or run["reviewer"] not in ("claude", "codex"):
+        raise Stop("no pending reviewer command")
     timeout = run["timeout_minutes"] * 60
     if journal is not None and sys.version_info >= (3, 11):
         for parent in Path(__file__).resolve().parents:
@@ -1131,6 +1212,8 @@ def kimi_result(run: dict, home: Path, output: str) -> str:
 
 def packet_cli_review(run: dict, packet: str) -> str:
     name = run["reviewer"]
+    if name not in ("agy", "kimi"):
+        raise Stop("unsupported packet client")
     timeout = run["timeout_minutes"] * 60
     with tempfile.TemporaryDirectory(prefix="devtools-review-") as folder:
         scratch = Path(folder)
@@ -1205,10 +1288,11 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
     (out / "review.md").write_text(text, encoding="utf-8")
 
 
-def watch(root: Path, out: Path, journal=None) -> int:
+def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
     run = read_json(out / "run.json")
-    run.update(state="running", pid=os.getpid())
-    write_json(out / "run.json", run)
+    name = run.get("reviewer")
+    if name not in REVIEWERS or "automatic" in run or "reservation" in run:
+        raise Stop("unsupported review launch")
     brief = read_json(out / "brief.json")
     changed = changed_files(root, out, brief)
     if changed:  # the bytes moved between run's check and this start
@@ -1216,7 +1300,21 @@ def watch(root: Path, out: Path, journal=None) -> int:
                    note="not started: " + "; ".join(changed))
         write_json(out / "run.json", run)
         return 1
-    argv = [part.replace("{dir}", str(out.resolve())) for part in run["argv"]]
+    settings = load_runtime_settings(root)
+    require_legacy_review(settings)
+    argv = None
+    if pending is not None:
+        expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
+        if (run.get("state") != "starting" or pending != _launch_digest(root, out, run, journal, settings)
+                or (run.get("argv"), run.get("stdout")) != expected
+                or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
+            raise Stop("no matching pending review")
+        argv = [part.replace("{dir}", str(out.resolve())) for part in expected[0]]
+    elif (name in MODELS or run.get("state") != "done"
+          or (run.get("argv"), run.get("stdout")) != command(name, settings)):
+        raise Stop("no pending review")
+    run.update(state="running", pid=os.getpid())
+    write_json(out / "run.json", run)
     note, code = "", None
     with contextlib.ExitStack() as files:
         log = files.enter_context(review_log(out, brief).open("ab"))
@@ -2860,7 +2958,7 @@ def cmd_sanitize(args, settings) -> int:
     return 0
 
 
-def main(argv=None) -> int:
+def main(argv=None, *, pending=b"") -> int:
     def reviewer_choice(value):
         if value == "gemini":
             raise argparse.ArgumentTypeError(AGY_MIGRATION)
@@ -2918,7 +3016,7 @@ def main(argv=None) -> int:
         settings = load_runtime_settings(historical=args.command == "status")
         if args.command == "_watch":
             require_legacy_review(settings)
-            return watch(repo_root(), Path(args.dir), args.usage_journal)
+            return watch(repo_root(), Path(args.dir), args.usage_journal, pending=pending)
         if args.command in ("panel-prepare", "panel-gate"):
             return cmd_panel_caller(args, settings)
         if args.command == "panel-synthesis":

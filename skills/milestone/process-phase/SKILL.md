@@ -396,6 +396,16 @@ Inside each implementation turn and before editing, run `usage_capture.py check 
 
 A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`. Use the same check arguments with `--runs` to recover lost run IDs and inspect run status and coverage. The listing is diagnostic. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source, obtaining revised approval if setup changes, and re-verify the affected work in a fresh measured driver turn. Repeating `Stop` for an already completed run cannot supply missing usage. Keep the original gap in the record and require the new run's `check --completed RUN_ID` to exit 0 with observed implementation usage before advancing. The completion report includes observed counters, unknown rows and trace-level issues that can cover other turns in the same trace. Verify before changing the milestone or phase binding.
 
+### Driver evidence for a private action
+
+The [installed action helper](https://vasiloglou.github.io/dev-tools/milestone.html#actions)
+requires the verified launcher to observe the open implementation run before
+work. It checks the same producer and latest completed observation again at
+dispatch. An approved grant or a repaired command cannot supply missing usage.
+Keep the session, request and result private. No automatic controller qualifies.
+Continue ordinary one-time capture independently. The local MLX packet route
+does not replace a required independent or panel review.
+
 ## Reachability evidence for enabled projects
 
 Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.

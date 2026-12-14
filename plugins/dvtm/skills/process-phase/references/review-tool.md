@@ -160,6 +160,36 @@ Migrate `--reviewer gemini` to `--reviewer agy` and replace
 remain readable through `status`. In panels, both profiles request high effort
 and the new Antigravity route requires fresh qualification.
 
+## Optional offline packet review
+
+A subscription, token forecast or CLI spending estimate cannot establish the
+maximum charge of an entire launch. Automatic use currently supports only the
+explicitly approved local MLX route on macOS. No paid reviewer or controller
+qualifies. An unavailable route leaves the action pending. Keep ordinary
+one-time consent separate. Never translate refusal into a call to `run`.
+
+Only an independently verified launcher outside Git can use the installed
+`review_tool.py` function `run_automatic(request, session=secret, response=buffer)`.
+Use the absolute installation containing the selected skill under Codex or the
+invoking plugin root under Claude Code. Follow the
+[private action contract](https://vasiloglou.github.io/dev-tools/milestone.html#actions).
+The call is synchronous. Supply canonical private request bytes and an empty
+`io.BytesIO`. Inspect the verified text privately and close the buffer immediately.
+Keep every private input out of the round folder and public history.
+
+The adapter accepts a plan, spec, phase or close packet of ordinary text files.
+It rechecks the subject, represented brief, inventory, exact packet, effective
+settings and separate panel policy. No local answer supplies panel evidence,
+qualifies an independent reviewer or approves a gate. Required panels still
+need their own authorization and coordinator evidence.
+
+Never start `_watch` directly. The ordinary one-time runner binds the watcher to
+its original launch in memory or through a private pipe. No automatic request,
+command or permission can be recovered from `run.json`. Check the private
+balances after interruption. A reserved launch remains charged even when the
+result is unavailable. A fresh request for another launch needs its own scope
+check and available capacity.
+
 ## The findings ledger
 
 `FINDINGS.md`, written empty with the brief, is filled by whoever dispositions

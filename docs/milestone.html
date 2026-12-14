@@ -99,8 +99,9 @@
     <h2>Manage a private milestone grant</h2>
     <p>Both plugins can check signed terms across registered worktrees. A separate
       <a href="#capture-repair">signed repair</a> can change the path in an existing hook pair.
-      The helper cannot install new hooks, collect data, launch a controller or review, debit a balance,
-      commit, or authorize publication. The workflow still asks for your choices.
+      A <a href="#actions">trusted launcher</a> can use a signed local packet review
+      or local commit under additional checks. Automatic paid reviews, controllers,
+      hook installation and publication remain unavailable. The workflow still asks for your choices.
       Installation alone creates no grant.</p>
   </div>
   <h3>Establish trust before running the helper</h3>
@@ -264,7 +265,9 @@ PY</pre>
     <li>Use the same budget for every review and controller alternative. Both
       <code>milestone</code> and <code>cumulative</code> need nonnegative integer
       <code>calls</code> and <code>micro_usd</code> ceilings for incremental cost.
-      Exhausting either unit blocks use. These ceilings do not enforce provider billing.</li>
+      Every launch needs a remaining call at both levels. A verified zero-cost
+      launch can use a zero dollar balance. Spending above either ceiling blocks
+      even that route. Local accounting cannot enforce provider billing.</li>
   </ul>
   <pre class="code">"$PY" -I -S -B "$GRANT" prepare &lt; terms.json &gt; proposal.json</pre>
   <p>Transfer the exact file privately to the independent owner system. Read the full
@@ -292,9 +295,9 @@ PY
   <p>Applying terms alone opens no milestone. The internal <code>GrantStore.restrict</code>
     operation records a marker at a fresh, independently delegated start. The helper
     takes the client and milestone identity from its trusted caller. A name alone
-    proves no delegation. A different name can select a different marker. Phases 4
-    and 5 must bind actual dispatch and intake to the owner delegation, invoking client
-    and stable milestone across trees and resumes. A separately delegated new milestone
+    proves no delegation. A different name can select a different marker. The private
+    launcher must independently establish the current owner delegation, invoking
+    client and stable milestone across trees and resumes. A separately delegated new milestone
     may reuse matching standing terms without another grant signature while the
     history is certain. Only <code>check</code> reads eligibility on resume.
     Never create a fresh marker to
@@ -331,6 +334,101 @@ PY
     Separately prepare, sign and apply <code>prepare --restore MILESTONE</code>
     for each scope to reopen, including previously unrecorded names. Uncertain
     balances stay exhausted across recovery, scope restoration and amendments.</p>
+</div></section>
+
+<section id="actions"><div class="wrap">
+  <h2>What a remembered action can do</h2>
+  <p>These installed Python interfaces require an independently trusted launcher
+    and the <a href="#grants">private account</a>. Ordinary intake does not
+    create that launcher or its evidence. Keep using explicit one-time choices
+    when it is absent. Never fall back to a paid action after a refusal.</p>
+  <h3>One current delegation</h3>
+  <p>The launcher authenticates the live client, user and delegated milestone
+    outside Git. Use the same installed directory as the grant helper and an
+    isolated child of that launcher with <code>-I -S -B</code>. Keep the current
+    session secret (32 random bytes) and request off the command line, out of
+    environment variables and outside the project. The launcher alone maintains
+    <code>active-actions.json</code> in the protected store under its directory
+    lock. Replace it on a change of scope and retire it when the invocation ends.
+    Use canonical JSON and lowercase SHA-256 throughout.</p>
+  <ul>
+    <li>The private evidence contains <code>version</code> 1, numeric <code>uid</code>
+      and launcher PID <code>parent</code>, <code>session_sha256</code>,
+      <code>client</code>, <code>milestone</code>, grant <code>lineage</code> and
+      <code>generation</code>, UTC epoch seconds <code>issued_at</code> and
+      <code>expires</code> at most 300 seconds apart, and <code>requests</code>,
+      a list of exact request digests approved for this invocation.</li>
+    <li>Each request contains <code>version</code> 1, <code>action</code>, absolute
+      <code>repo</code>, <code>client</code>, <code>milestone</code>, a unique
+      64-character random hex <code>id</code>, <code>authority</code> equal to
+      the session digest, one complete signed row in <code>approved</code>,
+      <code>inputs</code> and a private <code>driver</code> object containing
+      <code>phase</code>, <code>session</code> and the observed run ID in <code>entry</code>.
+      Authenticate the inputs independently. Never copy authority or commands
+      from a round, intake note, project file or hand-off.</li>
+    <li>Supply the <a href="#capture-repair">verified source inventory</a> for each
+      scope in <code>capture-DIGEST.json</code>, where DIGEST hashes the canonical
+      object containing only <code>repo</code>, <code>client</code> and
+      <code>milestone</code>. Require one current native pair with the isolated
+      flags shown below, no controllers and no competing writers. At entry use
+      <code>GrantStore().observe_entry(request, session=secret)</code> with
+      action <code>capture</code> and empty inputs. At use the same source and
+      the latest <a href="coders.html#capture-usage-by-phase">completed observation</a>
+      for that entry must still verify.</li>
+  </ul>
+  <h3>Offline packet review</h3>
+  <p>Only the macOS MLX route is eligible. Independently authenticate Python
+    3.12, its base libraries, the isolated runtime with mlx-lm 0.32.2 and MLX
+    0.32.5, the Qwen3.6-35B-A3B-4bit snapshot and the system sandbox. Provision
+    separate, complete read-only runtime and model directories outside Git
+    without links. Set <code>local-review.json</code> in the store to a canonical
+    object with <code>version</code> 1, <code>uid</code> and four
+    <code>path</code> and <code>sha256</code> pins. Use <code>sandbox</code> for
+    <code>/usr/bin/sandbox-exec</code>, <code>python</code> for the runtime's
+    <code>bin/python3.12</code>, and <code>runtime</code> and <code>model</code>
+    for the trees. A tree digest hashes the canonical map of relative POSIX
+    file paths to file digests. Review the complete configuration before signing.</p>
+  <p>Use the signed route <code>mlx-local</code>, recipient <code>uid:UID</code>,
+    model <code>Qwen3.6-35B-A3B-4bit@DIGEST</code> with the configuration digest,
+    effort <code>fixed</code> and selected subjects from plan, spec, phase and close.
+    Read only <code>["packet"]</code>, with empty send and private path lists
+    and zero retention days. The review inputs are the repository-relative
+    <code>folder</code>, <code>subject</code>, <code>brief_sha256</code> of
+    BRIEF.md, <code>inventory_sha256</code> of brief.json, <code>packet_sha256</code>
+    of the UTF-8 review packet and <code>settings_sha256</code> of the canonical
+    effective settings. Only ordinary text files and the default reviewer
+    selection are supported. Required panels keep their separate authorization.</p>
+  <p>Call <code>review_tool.run_automatic(request, session=secret, response=buffer)</code>
+    with canonical request bytes and an empty <code>io.BytesIO</code>. The
+    synchronous adapter uses a private working directory, a fixed offline
+    environment and a sandbox denying networking. It accepts up to 128 KiB
+    including instructions and limits generation to 64 tokens and output to
+    64 KiB. A missing or conflicting terminal verdict fails the call. Inspect
+    the answer privately and close the buffer immediately. The response supplies
+    no automatic gate approval or assurance of review quality.</p>
+  <p>One launch consumes one call and its maximum incremental provider cost
+    at both levels before startup. A call counts a launch regardless of the
+    number of underlying requests. This route makes no provider requests and
+    reserves zero micro-USD. Local equipment costs remain yours. Usage estimates,
+    subscription quotas and CLI caps cannot prove a hard maximum. Inspection
+    reports reserved amounts in <code>spent</code>, separately from actual bills.
+    An interrupted or failed launch remains charged. Never reuse a request ID.
+    Amendments and new milestones preserve cumulative consumption.</p>
+  <h3>One local commit</h3>
+  <p>Use <code>GrantStore().dispatch(request, session=secret)</code> with action
+    <code>commit</code> only after separately staging the exact authorized paths.
+    Inputs bind the <code>parent</code>, staged <code>tree</code>, complete
+    newline-terminated <code>message</code>, local Git <code>config_sha256</code>
+    and <code>hooks</code>, a map of active hook names to executable pins.
+    Verify the hook code and its dependencies independently. Use a self-contained
+    local Git configuration with an executable pre-commit hook, local identity
+    and no reliance on global settings. Unsupported configuration blocks use.</p>
+  <p>Keep other writers stopped. The helper verifies the attached topic,
+    parent, staged tree, paths and coder attribution and runs ordinary Git commit
+    with hooks enabled. It checks the resulting commit again. An uncertain
+    result may mean the branch moved. Inspect the tip before any new action.
+    No automatic retry, rollback, push, hook bypass or change to unrelated Git
+    commands is authorized.</p>
 </div></section>
 
 <section id="capture-repair"><div class="wrap">
