@@ -88,7 +88,7 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "b10e819c50b2d5e5753657730f32cc7433477c43c0db6f7e98029dbe15a9f987"
+WORKFLOW_SHA256 = "135cfe5a3b0b2f51327009e18cbbbcfebfd26101fee8dcba37aaf4aacecff3de"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
 CASE_SHA256 = "12b4b6bf4e696bf2613feee499531caede8aca6cf9ec3652d3120926266b63f1"
@@ -1997,7 +1997,7 @@ def installed_probes(provider, requests):
         proc = subprocess.run([python, "-I", "-S", "-B", "-c",
                                'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
                               cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
-                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=90)
+                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=240)
         require(not proc.returncode, f"{provider}: {proc.stderr.strip().splitlines()[-1:]}")
         require(_snapshot(plugin) == before, f"{provider}: changed the installed tools")
         report = json.loads(proc.stdout)

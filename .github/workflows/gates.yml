@@ -112,14 +112,23 @@ jobs:
 
   gates:
     if: github.event_name == 'push'
-    name: gates (${{ matrix.os }}, Python ${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
-    # The serial suite exceeded one hour on both Linux and macOS.
+    name: gates (${{ matrix.platform.os }}, Python ${{ matrix.platform.python }}, ${{ matrix.suite.name }})
+    runs-on: ${{ matrix.platform.os }}
+    # The serial macOS suite reached only 66% in three hours. Keep all four groups independent.
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        include:
+        suite:
+          - name: plugins
+            select: "not test_tools and (test_plugin_parity or test_release_plugins or test_ci_local)"
+          - name: core
+            select: "not test_tools and not (test_plugin_parity or test_release_plugins or test_ci_local)"
+          - name: tools-phase
+            select: "test_tools and dvtp"
+          - name: tools-other
+            select: "test_tools and not dvtp"
+        platform:
           - os: ubuntu-latest
             python: "3.11"  # the oldest Python the scripts support
           - os: ubuntu-latest
@@ -135,12 +144,12 @@ jobs:
 
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.python }}
+          python-version: ${{ matrix.platform.python }}
 
       - uses: astral-sh/setup-uv@v6
 
       - name: Install GND, with the synth extra the generated-case tests need
-        run: uv tool install --python "${{ matrix.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+        run: uv tool install --python "${{ matrix.platform.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
 
       - name: Git identity for the tests that commit
         run: |
@@ -179,5 +188,7 @@ jobs:
           command -v rg
           command -v shasum
 
-      - name: All tests
-        run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -v --tb=short -rs
+      - name: All tests in this group
+        env:
+          SELECTION: ${{ matrix.suite.select }}
+        run: uv run --no-project --python "${{ matrix.platform.python }}" --with pytest python -m pytest tests -v --tb=short -rs --durations=10 -k "$SELECTION"
