@@ -4397,6 +4397,23 @@
         "stdout": ""
       }
     },
+    "10bfaf5fe32a8c3f9c1c709990e8449e5bbecc286e7dde2de64133534c7c7805": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for plugin_parity:check at [1180, 1190]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "10cb4f56d2081fe38dee5792f63f715b5750d25ac97068bb74c4cadcd7808c5d": {
       "base": {
         "argv": [
@@ -20082,6 +20099,23 @@
         "stdout": ""
       }
     },
+    "4df47c562896d8aaf1235d2e5345aaa2eecd5c010d1c4acdfa4804412480532f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for coders.scripts.usage_capture:check_phase at [119, 119]. Phase 1 split the old refusal into three specific diagnostics while retaining exit 1. V1 and V3 exercise the behavior under the new build scope. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4df6e95023c13fb5ceb506defad6bcac92dfaf2962d51742e4e38ebbfdc6b864": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 234). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -21229,6 +21263,23 @@
         "stdout": ""
       },
       "disposition": "Current advisory tool snapshot changes the cumulative binding. The build root verifies packaged artifacts at both revisions. Focused Phase 1 tests exercise the mark in sync.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "522fb045095f058ecc8baba203563eefd067541b41de71f732d07c8173ba5324": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for plugin_parity:check at [1193, 1193]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
       "head": {
         "argv": [
           "--check"
@@ -27456,6 +27507,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "67fdf33310fffae514fea86f44719e2dad4424b8c2f7cca1eb32d5c1b96e25d9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
       "head": {
         "argv": [
           "--check"
@@ -46887,6 +46955,23 @@
         "stdout": ""
       }
     },
+    "adf30a90fbc08e7ebe0149489658bd74222e8fa54a0487409982fe5800596f52": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "adfd51a811bf17bbab4fe8577cab4e46bb02d6ac19148647c8d80627614a2584": {
       "base": {
         "argv": [
@@ -59166,6 +59251,23 @@
         "stdout": ""
       }
     },
+    "dcb62895c68205e4c854be550e675ec0bc9fcdbba259809f11de13dc42e2f3bd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for plugin_parity:check at [1170, 1170]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dd0b0f0fb6a11796af98615539024ec85b3bb16c6bdfe931e4e13a708258a201": {
       "base": {
         "argv": [
@@ -65069,6 +65171,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f4272590f877dd85f69c3a5f722b7d0cab7a8ff2857a37ddc72cadd13ab78d6c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for plugin_parity:check at [1157, 1167]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
       "head": {
         "argv": [
           "--check"

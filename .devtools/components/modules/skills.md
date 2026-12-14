@@ -138,6 +138,36 @@ Bind and retain opt-in local usage for interactive turns and reviews.
 | `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 371 | Run the opted-in reviewer without passing its free-form stream into the journal. |
 | `main(argv)` | function | 410 | (no docstring) |
 
+## skills.coders.scripts.usage_controller — `skills/coders/scripts/usage_controller.py`
+Components: coders.controller
+Drive one authorized, measured Codex App Server turn from a trusted supervisor.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Blocked` | class(Exception) | 43 | A public, redacted pending condition. |
+| `require(ok, correction)` | function | 47 | (no docstring) |
+| `at_checkout(repo, branch)` | function | 52 | (no docstring) |
+| `safe_name(name)` | function | 58 | (no docstring) |
+| `validate(route, work)` | function | 63 | (no docstring) |
+| `replace_file(root, relative, data, authorize_edit)` | function | 92 | Replace at an anchored parent descriptor, including across authority rechecks. |
+| `save(state, book)` | function | 140 | (no docstring) |
+| `ledger(state, limit)` | function | 145 | (no docstring) |
+| `Peer` | class | 205 | Nonblocking newline framing with one deadline across all reads and writes. |
+| `Peer.ready(self, write)` | method | 216 | (no docstring) |
+| `Peer.send(self, message)` | method | 223 | (no docstring) |
+| `Peer.read(self)` | method | 233 | (no docstring) |
+| `Peer.call(self, method, **params)` | method | 247 | (no docstring) |
+| `connect(cli, repo, env, deadline)` | function | 263 | (no docstring) |
+| `catalog(peer, method, **params)` | function | 285 | (no docstring) |
+| `feature_list(peer, session)` | function | 299 | (no docstring) |
+| `server_list(peer, session, discovered)` | function | 311 | (no docstring) |
+| `trace_ready(trace, route, session)` | function | 326 | Return false only for an absent rollout or an unfinished first line. |
+| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 349 | (no docstring) |
+| `write_request(peer, message, event, work, authorize_now)` | function | 398 | (no docstring) |
+| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 411 | (no docstring) |
+| `drive(route, work, authorize)` | function | 482 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `main(argv)` | function | 549 | (no docstring) |
+
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check
 Check the Git index before a commit or replay every commit in BASE..TIP.

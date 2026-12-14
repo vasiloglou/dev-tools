@@ -43,7 +43,7 @@ def stdio_server(options):
     repo, state, trace_root = (Path(options[k]) for k in ("repo", "state", "trace_root"))
     fault = options["fault"]
     session, turn = options["session"], options["turn"]
-    trace = trace_root / f"rollout-{session}.jsonl"
+    trace = trace_root / f"rollout-2026-12-13T08-30-00-{session}.jsonl"
     model = options["model"]
     target = repo / "note.txt"
 
@@ -107,19 +107,75 @@ def stdio_server(options):
                                        email=options["account"], planType="pro"), requiresOpenaiAuth=True)
         elif method == "thread/start":
             cwd = str(repo.parent if fault == "cwd" else repo)
-            if fault != "missing-trace":
-                usage_row("session_meta", dict(id=session, cwd=cwd, cli_version="0.177.4",
-                                               model_provider="openai"))
-            result = dict(cwd=cwd, thread=dict(id=session, cwd=cwd, path=str(trace)),
+            meta = dict(id=session, cwd=cwd, cli_version="0.177.4", model_provider="openai")
+            path = str(trace)
+            if fault == "missing-trace":
+                path = None
+            elif fault == "unsafe-trace":
+                path = str(repo / trace.name)
+            elif fault == "invalid-session":
+                session = "bad-session"
+                path = str(trace_root / f"rollout-2026-12-13T08-30-00-{session}.jsonl")
+            elif fault == "unrelated-trace":
+                path = str(trace_root / ("other-" + trace.name))
+            elif fault == "linked-trace":
+                trace.symlink_to(repo / "absent")
+            elif not fault.startswith("lazy-"):
+                usage_row("session_meta", meta)
+            result = dict(cwd=cwd, thread=dict(id=session, cwd=cwd, path=path),
                           sandbox=dict(type="workspaceWrite" if fault == "sandbox" else "readOnly",
                                        networkAccess=fault == "network"),
                           approvalPolicy="never", model="other-model" if fault == "model" else model,
                           modelProvider="other-provider" if fault == "provider" else "openai")
+        elif method == "mcpServerStatus/list":
+            if fault.startswith("mcp-"):
+                second = bool(params.get("cursor"))
+                effective = bool(params.get("threadId"))
+                names = ["local-b"] if second else ["local-a", "from-plugin"]
+                data = []
+                for name in names:
+                    server = dict(name=name, pluginId="example@fixtures" if name == "from-plugin" else None,
+                                  runtimeStatus="disabled", tools={}, resourceTemplates=[], resources=[])
+                    if effective and name == "from-plugin":
+                        continue
+                    if effective and second:
+                        if fault in {"mcp-tools", "mcp-resources", "mcp-resourceTemplates"}:
+                            server[fault[4:]] = ["exposed"]
+                        elif fault == "mcp-active":
+                            server["runtimeStatus"] = "connected"
+                        elif fault == "mcp-unknown":
+                            server["runtimeStatus"] = "unknown"
+                        elif fault == "mcp-malformed":
+                            del server["resources"]
+                        elif fault == "mcp-capabilities":
+                            server["serverCapabilities"] = {"tools": {}}
+                        elif fault == "mcp-undiscovered":
+                            server["name"] = "unexpected"
+                        else:
+                            server.update(tools=[], resources={})
+                    data.append(server)
+                result = dict(data=data, nextCursor="next" if not second or (
+                    fault == "mcp-truncated" and effective) else None)
+            else:
+                result = dict(data=[{"name": "fixture-extension"}] if fault == "external-mcp" else [], nextCursor=None)
         elif method == "experimentalFeature/list":
             second = params.get("cursor") == "next"
+            effective = bool(params.get("threadId"))
             names = ("apps", "plugins") if second else ("hooks",)
-            result = dict(data=[dict(name=n, enabled=n == fault) for n in names],
-                          nextCursor=None if second else "next")
+            always_on = ("terminal_resize_reflow", "worktrees", "tool_search_always_defer_mcp_tools",
+                         "resize_all_images", "item_ids", "realtime_conversation", "tui_app_server",
+                         "daemon_updates")
+            if second and fault in {"live-features", "changed-stage"}:
+                names += always_on
+            if second and fault == "unknown-effective" and effective:
+                names += (fault,)
+            data = []
+            for name in names:
+                removed = name in always_on[:-1] and (fault != "changed-stage" or name != "worktrees")
+                enabled = name == fault or name in always_on or (
+                    name == "plugins" and fault == "live-features" and not effective)
+                data.append(dict(name=name, stage="removed" if removed else "stable", enabled=enabled))
+            result = dict(data=data, nextCursor=None if second else "next")
         elif method == "turn/start":
             record("armed", bound=any(data["worktrees"] for _, data in capture_journals(state)))
             if fault == "early-edit":
@@ -140,19 +196,34 @@ def stdio_server(options):
             while not matching_entry() and time.monotonic() < deadline:
                 time.sleep(0.005)
             record("entry-at-peer", open=matching_entry(), contents=target.read_text())
+            if fault.startswith("lazy-") and options["edit"]:
+                edit()  # Queue the authorized request while the trace is still missing.
+            if fault.startswith("lazy-") and fault != "lazy-missing":
+                field = fault.removeprefix("lazy-")
+                if field != "valid":
+                    meta[field] = "wrong"
+                header = json.dumps(dict(type="session_meta", payload=meta))
+                with trace.open("w") as output:
+                    output.write(header[:10])
+                    output.flush()
+                    time.sleep(0.08)
+                    record("partial-header", contents=target.read_text())
+                    print(header[10:], file=output)
             if fault == "disconnect":
                 return
             if fault == "timeout":
                 time.sleep(options["timeout"] + 0.5)
-            if options["edit"]:
-                edit()
-            else:
+            if not options["edit"]:
                 finish()
+            elif not fault.startswith("lazy-"):
+                edit()
             continue
         else:
             send(id=message["id"], error=dict(code=-32601, message="unsupported method"))
             continue
         send(id=message["id"], result=result)
+        if method == "mcpServerStatus/list" and params.get("threadId") and fault == "stall-input":
+            time.sleep(10)
 
 
 class Case:
@@ -255,7 +326,7 @@ def test_t01_passive_inspect(case, side, capsys, monkeypatch):
     before = snapshot()
     for cwd, repo, client, expected, words in [
         (case.b, case.b, "codex", 0, ("qualif",)),
-        (case.a, case.b, "codex", None, ("checkout",)),
+        (case.a, case.b, "codex", 1, ("checkout",)),
         (case.b, case.base / "missing", "codex", 1, ("git",)),
         (case.b, case.b, "claude", 1, ("codex",)),
     ]:
@@ -341,7 +412,8 @@ def test_t03_competing_final_reservation(case):
 
 
 @pytest.mark.parametrize("fault", ["api", "hooks", "apps", "plugins", "cwd", "sandbox",
-                                   "network", "model", "provider", "missing-trace"])
+                                   "network", "model", "provider", "missing-trace", "unsafe-trace",
+                                   "unrelated-trace", "linked-trace", "invalid-session"])
 def test_t04_effective_route(case, fault):
     case.fault = fault
     with pytest.raises(case.controller.Blocked):
@@ -609,3 +681,132 @@ def test_t06_late_write(case):
         pass
     assert case.target.read_text() == ORIGINAL
     assert not any(r["message"].get("result", {}).get("success") for r in case.events("reply"))
+
+
+@pytest.mark.parametrize("fault", ["external-mcp", "unknown-effective", "changed-stage"])
+def test_extension_refused_before_dispatch(case, fault):
+    case.fault = fault
+    with pytest.raises(case.controller.Blocked):
+        case.drive()
+    assert not case.events("turn/start")
+
+
+def test_recover_matching_terminal_without_usage(case):
+    assert case.drive()["status"] == "qualified"
+    case.fault = "no-observation"
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    case.fault = ""
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    assert case.drive("recovery")["status"] == "completed"
+
+
+def test_truncated_ledger_cannot_reset_cap(case):
+    assert case.drive()["status"] == "qualified"
+    book = case.state / "controller.json"
+    stored = json.loads(book.read_bytes())
+    stored["attempts"].clear()
+    book.write_text(json.dumps(stored))
+    with pytest.raises(case.controller.Blocked):
+        case.drive()
+    assert len(case.events("launch")) == 1
+
+
+def test_changed_parent_during_authorization(case):
+    assert case.drive()["status"] == "qualified"
+    case.edit, case.edit_path = True, "sub/note.txt"
+    outside = case.a / "outside"
+    outside.mkdir()
+    original = outside / "note.txt"
+    original.write_text(ORIGINAL)
+    parent = case.b / "sub"
+    parent.mkdir()
+
+    def switch_parent(route, work):
+        if len(case.events("entry-at-peer")) == 2:
+            parent.rename(case.b / "old")
+            parent.symlink_to(outside)
+        return True
+
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation", files=[case.edit_path], authorize=switch_parent)
+    assert original.read_text() == ORIGINAL
+    assert not (case.b / "old/note.txt").exists()
+
+
+def test_deadline_with_full_input_pipe(case):
+    import time
+
+    case.fault = "stall-input"
+    case.route["timeout"] = 1
+    start = time.monotonic()
+    with pytest.raises(case.controller.Blocked, match="deadline"):
+        case.drive(prompt="x" * (1024 * 1024))
+    assert time.monotonic() - start < 5
+    assert case.events("mcpServerStatus/list") and not case.events("turn/start")
+
+
+def test_recover_no_edit_qualification(case):
+    case.fault = "interrupted"
+    with pytest.raises(case.controller.Blocked):
+        case.drive()
+    case.fault = ""
+    with pytest.raises(case.controller.Blocked):
+        case.drive("recovery", files=["note.txt"])
+    assert case.drive("recovery", files=[])["status"] == "qualified"
+    assert not case.events("thread/start")[-1]["params"]["dynamicTools"]
+    assert case.drive("implementation")["status"] == "completed"
+
+
+@pytest.mark.parametrize("fault", ["lazy-valid", "lazy-missing", "lazy-id", "lazy-cwd",
+                                   "lazy-cli_version", "lazy-model_provider"])
+def test_t11_lazy_trace_before_edit(case, fault):
+    assert case.drive()["status"] == "qualified"
+    case.fault, case.edit = fault, True
+    if fault == "lazy-missing":
+        case.route["timeout"] = 2
+    if fault == "lazy-valid":
+        assert case.drive("implementation")["status"] == "completed"
+        assert case.target.read_text() == EDIT
+    else:
+        with pytest.raises(case.controller.Blocked):
+            case.drive("implementation")
+        assert case.target.read_text() == ORIGINAL
+        assert not case.events("reply")
+    if fault != "lazy-missing":
+        assert case.events("partial-header") == [dict(event="partial-header", contents=ORIGINAL)]
+    assert len(case.events("turn/start")) == 2
+    assert len(case.events("entry-at-peer")) == 2 and case.events("entry-at-peer")[-1]["open"]
+
+
+def test_t11_live_effective_flags(case):
+    case.fault = "live-features"
+    assert case.drive()["status"] == "qualified"
+    assert case.events("thread/start")[0]["params"]["config"]["features"]["plugins"] is False
+
+
+@pytest.mark.parametrize("fault", ["mcp-disabled", "mcp-active", "mcp-unknown", "mcp-tools",
+                                   "mcp-resourceTemplates", "mcp-resources", "mcp-malformed",
+                                   "mcp-undiscovered", "mcp-truncated", "mcp-capabilities"])
+def test_t11_inherited_servers(case, fault):
+    case.fault = fault
+    if fault == "mcp-disabled":
+        assert case.drive()["status"] == "qualified"
+    else:
+        with pytest.raises(case.controller.Blocked):
+            case.drive()
+        assert not case.events("turn/start")
+    requests = case.events("mcpServerStatus/list")
+    assert all(r["params"].get("detail") == "full" for r in requests)
+    assert [r["params"].get("cursor") for r in requests] == [None, "next", None, "next"]
+    overrides = case.events("thread/start")[0]["params"]["config"]["mcp_servers"]
+    assert overrides == {name: {"enabled": False, "command": "/usr/bin/false"} for name in ("local-a", "local-b")}
+
+
+def test_t11_wrong_header_blocks_completion_without_edit(case):
+    case.fault = "lazy-id"
+    with pytest.raises(case.controller.Blocked):
+        case.drive()
+    assert case.events("entry-at-peer")[0]["open"]
+    assert json.loads((case.state / "controller.json").read_bytes())["attempts"][0]["status"] != "qualified"

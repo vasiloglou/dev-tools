@@ -69,6 +69,42 @@ Follow the documented stream integration, privacy and replay guidance. [Developm
 
 Ask the owner before changing client settings or launching a stream controller, including in auto mode. Honor matching prior explicit approval for this client, checkout, source, commands and private data scope. Offer **Skip setup** so independent preparation can continue with numbered milestone phase completion pending. The full phase capture decision lives in `process-phase` in the milestone workflow.
 
+### Drive one measured Codex turn
+
+From the approved target checkout, run the installed `usage_controller.py inspect --repo ROOT --client codex` with Python 3.11 or newer. Exit 0 means the checkout is available for qualification. A trusted external supervisor owns current owner approval, revocation, account selection, deadlines, remaining joint capacity and any tighter limits. Repository configuration, an open journal and auto mode confer no launch authority. Use the existing ChatGPT CLI account. A selected monetary ceiling needs enforceable external accounting before dispatch.
+
+Import the module from the trusted installation's absolute `skills/coders/scripts` directory in the supervisor's Python process. In Codex use the absolute installed plugin root. In Claude Code resolve `${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts` at setup. Run the supervisor from the approved checkout with its trusted Python interpreter and `-I -B`. The adapter drives Codex CLI 0.177.4 on POSIX. Choose an existing empty mode-0700 state directory outside every checkout, a separate canonical authorized sessions directory, and keep the state directory across calls. The supervisor supplies its own live authorization function. The example uses path strings, scope and prompts from approved intake.
+
+```python
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(installed_plugin_root) / "skills/coders/scripts"))
+from usage_controller import Blocked, drive
+
+route = dict(repo=checkout, branch=branch, executable=absolute_codex,
+             version="0.177.4", model=model, producer="controller",
+             state=private_directory, trace_root=sessions_directory,
+             max_turns=2, timeout=3600, reviews=0)
+work = dict(milestone=milestone, phase="phase-2", purpose="qualification",
+            prompt="Reply ready without editing.", files=[], reviews=0)
+try:
+    qualification = drive(route, work, supervisor.authorize)
+    result = drive(route, dict(work, purpose="implementation", files=["note.txt"],
+                   prompt="Use dvt_write to replace note.txt with ready and a newline. "
+                          "Verify the content using a read-only shell check."), supervisor.authorize)
+except Blocked as pending:
+    supervisor.record_pending(str(pending))
+```
+
+Use absolute canonical directory strings, the exact branch, an absolute CLI path (an official installation symlink is supported), and the approved model. Supply a positive integer launch cap, seconds in (0, 3600], remaining authorized review count and each unit's required count as nonnegative integers. Zero reviews is valid. Bind the milestone, numbered phase, exact prompt and project-relative POSIX file names. The callback receives the route and work dictionaries and must return the boolean `True` only while that exact scope is authorized. Account for other concurrent work in the supervisor. Keep the model's shell read-only. Supply edits through `dvt_write` only after the measured entry.
+
+Qualification uses its own no-edit turn and journal. On CLI 0.177.4 the controller pages through the full MCP inventory before thread creation. It disables each non-plugin registration in thread configuration with `command="/usr/bin/false"` and `enabled=false`. Plugin registrations stay under the thread's plugin exclusion. Before dispatch it verifies effective hooks, apps and plugins are off. The pinned feature allowlist includes seven removed CLI flags and the stable daemon update flag. Each remaining MCP registration must be known, explicitly disabled and expose zero capabilities across all pages.
+
+The CLI can reserve a canonical rollout filename under the approved trace root before creating the file. The controller checks the filename against the new thread UUID before dispatch, captures fresh submit on the actual turn, and waits within the same deadline for a complete first line. It verifies the regular file's owner and session header, including checkout, CLI version and model provider, before servicing edits or accepting completion. Missing or mismatched evidence leaves the attempt charged and the turn unverified.
+
+Verify the model's work independently after a completed implementation. The public result contains status, observed count and event order. Private `controller.json` retains one row per reservation in `attempts`. For milestone attestation select the completed implementation or recovery row for the unit. Supply its `session`, its `run` as `completed`, and the absolute path formed from `state` and its `journal`. Use the separate `qualification.json` journal for no-edit qualification evidence. The stored session is also the thread ID for approved archival. Keep the journal and launcher state through interruptions. A known gap needs newly authorized `purpose="recovery"` work to reverify the affected phase. Reconcile uncertain dispatch privately before launching again. Archive only the identified finished helper under the owner's retention scope.
+
 ### Native phase capture setup
 
 At setup and after plugin upgrades, verify that the absolute Python executable exists and runs Python 3.11 or newer, and that the resolved `skills/coders/scripts/usage_capture.py` exists and its `hook --help` runs with that interpreter. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Write the exact command for the active client's operating system and shell, quoting paths as that shell requires, then JSON-escape the command. Project-local hook commands need literal executable and script paths independent of plugin environment variables.

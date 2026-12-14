@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "85d8c8545958c436d9dd8e304203becc5748b9cfd4f109d554ba0a8efe1039c3"
+CASE_SHA256 = "416925c7668c1a3877f857524141e4b9c22040910d3dac76e6ca97d263cd3583"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -109,7 +109,7 @@ RECEIPT = ".devtools/workflow-routing/hooks.json"
 UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
-             for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+             for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")} | {"skills/coders/scripts/usage_controller.py"}
 
 
 def require(condition, message):
@@ -665,6 +665,14 @@ class Probes:
         require(_snapshot(journal.parent) == before, "checkout check changed the synthetic fixture")
         return dict(local=local, foreign=foreign, listing=listing)
 
+    def usage_controller(self, path):
+        args = ["inspect", "--repo", str(self.root), "--client"]
+        before = self.worktree()
+        out, _ = command(path, *args, "codex")
+        _, err = command(path, *args, "claude", code=1, reason="Select the supported Codex client.")
+        require(self.worktree() == before, "controller inspect changed the checkout")
+        return out.strip(), err.strip()
+
     def usage_capture(self, path):
         # Read synthetic journal states. Never arm capture or invoke a hook.
         key = digest(os.fsencode(self.root))
@@ -1162,7 +1170,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 42, "coverage: expected 42 executable probes")
+    require(len(requests) == 43, "coverage: expected 43 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

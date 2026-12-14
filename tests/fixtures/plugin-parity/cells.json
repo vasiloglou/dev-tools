@@ -216,11 +216,12 @@
     },
     "usage": {
       "mode": "both",
-      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window",
-      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count",
+      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Inspect the Codex target with qualification pending",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Refuse controller inspection for an unsupported client",
       "owners": {
         "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
-        "skills/coders/scripts/usage_capture.py": "@usage_capture"
+        "skills/coders/scripts/usage_capture.py": "@usage_capture",
+        "skills/coders/scripts/usage_controller.py": "@usage_controller"
       }
     },
     "review": {
@@ -341,8 +342,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "1f6898cfda9ac4b9617697f65272fc6a5bc682423c3b5797be2efe5e9f7ce9f7",
-      "dvtm": "99ec8de7609d94b01ae37cbbc497e7a9b0da20d91bd4be21cd50821de15d4dfa"
+      "dvtp": "5cf4402aaa861fe8090b6a40486763bdc8b29eb881ded5dfcccfea40fc5fa820",
+      "dvtm": "cde72da8e8180d2dc9458c17ce48266049d0f9bf8d7b1505bba6286fc2c60283"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
@@ -853,6 +854,10 @@
         "fixture"
       ],
       "disk_cleanup.py remove: scan.json: not a version 1 report of scan"
+    ],
+    "usage_controller": [
+      "Codex checkout available. Qualification pending.",
+      "Select the supported Codex client."
     ]
   }
 }
