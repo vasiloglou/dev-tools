@@ -26,3 +26,19 @@ Phase 5 found that an empty set of changes could represent total refusal. Intake
 The plan ledger now identifies the revision for all nine plan findings. The personal plan ruling is distinct from the review of earlier bytes. The owner changed the independent reviewer after the interrupted phase 3 attempt. There were ten phase launches including that interruption. The initial close review uses launch 11 of 12. One follow-up is available only for a blocking repair. The owner authorized local commits only. The coordinator verified 17 measured turns of 20, each with separate successful entry and completion checks and positive observations. The close does not authorize another implementation, installation, review or release.
 
 The superseded test snapshot at 56805eeb finished with the single known diagnostic mismatch and 92 other successes. The same selection on c8336359 exited 0 with all 93 successful. The branch range and reach replays on that test-only correction exited 0. The product scripts did not change.
+
+## Close review corrections and residuals
+
+The original packet remains at 0d72d69a. This appendix supersedes the earlier qualification boundary for the final grant bytes only. See the [verdict and status table](close-evidence.md) and [repeat MLX observation](close-local-result.md). The following rows are explicit residuals for the owner at the delegated close. Independent opinions cover exactly their original inputs. Reproduced faults have test and commit evidence. No independent approval of later repairs is inferred.
+
+| Source | Disposition and evidence |
+|---|---|
+| close-r1 F1 | Resolved. A real network-denied local review on 0.2.26 completed, returned the expected verdict and refused replay. The three observed digests match the final scripts. |
+| close-r1 F2, plan and 002 | The plan revision has personal owner approval. Phase 1 hardening at 5ee6f266 followed the only opinion. Six mutation failures before the repair and focused tests after it support the change. Accept the absence of an additional independent phase opinion. |
+| close-r1 F2, 003 | Phase 2 round 2 requested changes. 38555090 addressed two blocking findings about launcher caches and lost emergency holds plus three hardening findings. The signed recovery, cache, hold and verifier controls are recorded in 003. The follow-up limit and five self-inflicted findings ended review. Accept the residual that no independent phase opinion reviewed this final repair. |
+| close-r1 F2, 004 | Phase 3 round 3 requested changes. fb166136 fixed the blocking inherited-edit membership omission after the failing signed coverage case. The follow-up budget ended there. Accept the lack of a further phase opinion on this fix. |
+| close-r1 F2, 005–006 | Phase 4's approved packet predates the changed grant bytes. Phase 5's approval predates 56805eeb and the c8336359 test correction. The ten exclusion checks, 78 installed journeys, 93 parity cases and final MLX rerun support these revisions. Accept the absence of subsequent independent phase opinions. |
+| close-r1 F3, 006 | One parallel roadmap routing assertion failed. The same 158 routing and capture cases exited 0 in isolation. The cause is unknown. Accept the isolated result and carry any recurrence to the owner during CI investigation. |
+| close-r1 F3, plan §9 | The full suite has not run on 9206455e. The owner retains the CI result at merge. Existing CI runs the full matrix when 007-close.md reaches main. No early matrix or publication is claimed. |
+
+Close round 1 returned CHANGES_REQUESTED with two blocking evidence findings and one completeness finding, none caused by an earlier close repair. The delegated ruling permits the one follow-up for these blocking corrections, launch 12 of 12. Stop after that opinion. No additional credentials, reviewers or external qualification.

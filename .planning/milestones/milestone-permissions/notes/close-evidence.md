@@ -332,3 +332,23 @@ Close must reconcile A1–A4 and the inherited live-client, storage and cloud li
 
 An empty difference set alone cannot establish approval. One-time permission is independent of standing spend. An older expired standing grant did not break a pre-existing verified once resume in the control. The original plan already distinguishes those choices. No plan amendment required.
 
+
+## Close review correction · December 14, 2026
+
+The first close packet is preserved at 0d72d69a. The [new real observation](close-local-result.md) covers the changed grant helper on 0.2.26. The independent review history above reports the released helper's status, which checks the run, ledger, stored digests and current coverage. Exit 0 means no status problem on the named artifacts. It does not mean the reviewer approved the change. Exit 1 here reflects an interrupted run or later edits to reviewed inputs. A frozen diff can remain unchanged while the corresponding source has evolved.
+
+| Round | Verdict | Status at 9206455e | Coverage limit |
+|---|---|---|---|
+| plan-r1 | CHANGES_REQUESTED | 1 | The owner personally approved revised plan bytes in 001. |
+| phase-1-r1 | CHANGES_REQUESTED | 1 | 5ee6f266 hardening followed the sole opinion. |
+| phase-2-r1 | CHANGES_REQUESTED | 1 | bb4b3108 repaired the first findings before the follow-up. |
+| phase-2-r2 | CHANGES_REQUESTED | 1 | 38555090 followed the final opinion. |
+| phase-3-r1 | No opinion | 1 | Claude attempt interrupted. |
+| phase-3-r2 | CHANGES_REQUESTED | 1 | Additional context was truncated. 57c8eda7 addressed that packet's findings. |
+| phase-3-r3 | CHANGES_REQUESTED | 0 | Packet unchanged. fb166136 repaired the blocking finding after review. |
+| phase-4-r1 | CHANGES_REQUESTED | 0 | Packet unchanged. 029ebe9c repaired the blocking findings. |
+| phase-4-r2 | APPROVE | 1 | Approved the repair packet. Grant source changed in phase 5. |
+| phase-5-r1 | CHANGES_REQUESTED | 0 | Packet unchanged. 39d15db2 repaired the three blocking findings. |
+| phase-5-r2 | APPROVE | 1 | Approved the repair packet before 56805eeb and c8336359. |
+
+The [sweep](close-question-sweep.md) explicitly retains residual review limits. The close opinion cannot substitute for a missing independent phase opinion. Full CI remains scheduled by the repository's existing merge trigger. The parallel routing failure was not reproduced in the isolated rerun.
