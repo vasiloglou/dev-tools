@@ -23,6 +23,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
     phase_tool.py branch [--set NAME | --register NAME --phase NN]
     phase_tool.py migration-check | golden-diff [--base REF] | evidence-check [--phase NN]
     phase_tool.py wave-exposure NN W --base FULL_SHA [--source-root src] [--harness codex|claude]
+                    [--missing-first | --candidate FULL_SHA --stage first|repair --manifest FILE --manifest-sha256 HEX]
     phase_tool.py facts --phase NN
 
 Common options: --format json|md, --root DIR.
@@ -2932,6 +2933,7 @@ def _exposure_git(root, *args):
         raise ToolError("GIT", "Cannot find Git on the absolute entries of PATH.",
                         "Include the trusted Git installation directory in PATH.")
     env = dict(PATH=os.defpath, LC_ALL="C", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_GRAFT_FILE=os.devnull,
                GIT_OPTIONAL_LOCKS="0", GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
     return subprocess.run([executable, "--no-replace-objects", "--no-pager", "-c", "core.fsmonitor=false",
                            "-c", "core.hooksPath=" + os.devnull, *args], cwd=root, env=env, timeout=30,
@@ -3098,8 +3100,8 @@ def _exposure_targets(prefix, module, tree):
     return [p for p in candidates if p in tree and tree[p][0] in ("100644", "100755")]
 
 
-def _exposure_imports(path, data, source, tree, gaps, owners, problems):
-    """Yield exact, static from-import sites. Never resolve through sys.path."""
+def _exposure_syntax(path, data, gaps):
+    """Parse committed UTF-8 without letting a coding cookie select a codec."""
     try:
         # Decode as text before parsing so source bytes cannot select a codec.
         text = data.decode("utf-8-sig")
@@ -3115,9 +3117,14 @@ def _exposure_imports(path, data, source, tree, gaps, owners, problems):
                 break
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            syntax = ast.parse(text)
+            return ast.parse(text)
     except (SyntaxError, ValueError, RecursionError):
         gaps.add(f"Cannot parse Python in {path}")
+
+
+def _exposure_imports(path, syntax, source, tree, owners, problems):
+    """Yield exact, static from-import sites. Never resolve through sys.path."""
+    if syntax is None:
         return
     prefix = "" if source == "." else source + "/"
 
@@ -3226,7 +3233,8 @@ def _exposure_evidence(plans, tree, blob, source):
         if not consumers:
             continue
         _exposure_path(path)
-        for site, ambiguous in _exposure_imports(path, blob(path), source, tree, gaps, owners, problems):
+        syntax = _exposure_syntax(path, blob(path), gaps)
+        for site, ambiguous in _exposure_imports(path, syntax, source, tree, owners, problems):
             producers = owners(site["target"])
             shared = ambiguous or len({k for k, _ in producers}) > 1 or len({k for k, _ in consumers}) > 1
             for p, scope in producers:
@@ -3246,8 +3254,231 @@ def _exposure_evidence(plans, tree, blob, source):
                 limitations=limits + sorted(gaps))
 
 
+def _exposure_manifest(root, args, preview, plans, adapter):
+    """The operator's independent digest binds stage, attempt and labeled tips together."""
+    path = adapter["safe"](root, _exposure_path(args.manifest))
+    dedup_require(path.is_file() and not any((root / p).is_symlink() for p in path.relative_to(root).parents),
+                  "expected a regular manifest")
+    raw = path.read_bytes()
+    if dedup_digest(raw) != args.manifest_sha256:
+        raise ToolError("WAVE_INPUT", "The manifest does not match the recorded SHA-256.",
+                        "Check the independently saved digest for this attempt and stage.")
+    record = adapter["document"](raw, "WAVE_INPUT")
+    expected = dict(version=1, candidate=args.candidate, stage=args.stage,
+                    **{k: preview[k] for k in ("input_id", "base", "phase", "wave")})
+    dedup_require(record.keys() == expected.keys() | {"attempt", "tracks"}
+                  and all(type(record[k]) is type(v) and record[k] == v for k, v in expected.items()),
+                  "manifest does not match the preview or candidate")
+    dedup_require(isinstance(record["attempt"], str)
+                  and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", record["attempt"])
+                  and ".." not in record["attempt"] and "" not in record["attempt"].split("/"), "invalid attempt")
+    tracks = record["tracks"]
+    dedup_require(isinstance(tracks, dict) and tracks.keys() == plans.keys()
+                  and all(isinstance(t, str) for t in tracks.values()) and len(set(tracks.values())) == len(plans),
+                  "expected a distinct commit for every original plan")
+    return record
+
+
+def _exposure_changes(before, after, tracks, owners):
+    """Compare tree entries, keeping both sides of moves and changes absent from the assembly."""
+    changes = {}
+    for label, tree in [(None, after), *sorted(tracks.items())]:
+        for path in tree.keys() | before.keys():
+            old, new = before.get(path), tree.get(path)
+            if old == new or all(not item or item[0] == "040000" for item in (old, new)):
+                continue
+            _exposure_path(path)
+            if any(item and item[0] in ("120000", "160000") for item in (old, new)):
+                raise ToolError("WAVE_INPUT", "Redirected path in a comparison change.",
+                                "Check the candidate and each track for links or submodules.")
+            row = changes.setdefault(path, dict(path=path, planned=owners(path), tracked=[], change="unchanged"))
+            if label is None:
+                row["change"] = "removed" if not new else "added" if not old else "modified"
+            else:
+                row["tracked"].append(label)
+    return {p: changes[p] for p in sorted(changes)}
+
+
+def _exposure_bindings(syntax):
+    """Direct definitions and other module bindings that prevent a unique new definition."""
+    definitions, other = {}, set()
+    direct = set(syntax.body)
+    pending = list(syntax.body)
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node in direct and node.name not in definitions:
+                definitions[node.name] = node.lineno
+            else:
+                other.add(node.name)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            other.add(node.id)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            other.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif not isinstance(node, ast.Lambda):
+            if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
+                other.add(node.name)
+            pending.extend(ast.iter_child_nodes(node))
+    return definitions, other
+
+
+def _exposure_sites(root, source, before, after, changes, owners, gaps):
+    """Check both ends of a new use against the base. Keep exact sites even without owners."""
+    parsed, problems, excluded, sites = {}, {}, [], []
+    additions, used = {}, set()
+    prefix = "" if source == "." else source + "/"
+
+    def read(tree, path):
+        if path not in tree:
+            return None, {}, set()
+        mode, oid = tree[path]
+        dedup_require(mode in ("100644", "100755"), "expected a regular Python file")
+        if oid not in parsed:
+            syntax = _exposure_syntax(path, _exposure_git(root, "cat-file", "blob", oid), gaps)
+            if syntax is None:
+                return None, {}, {"*"}
+            parsed[oid] = (syntax, *_exposure_bindings(syntax))
+        return parsed[oid]
+
+    def exclude(path, line, name, reason):
+        excluded.append(dict(path=path, line=line, name=name, reason=reason))
+
+    def ownership(path):
+        return dict(planned=owners(path), tracked=changes.get(path, {}).get("tracked", []))
+
+    def imports(syntax):
+        return {(n.module, a.name) for n in ast.walk(syntax) if isinstance(n, ast.ImportFrom) and not n.level
+                for a in n.names} if syntax else set()
+
+    removed_names, removed_uses = set(), set()
+    for path, change in changes.items():
+        if path.endswith(".py") and change["change"] == "removed":
+            old, definitions, other = read(before, path)
+            removed_names.update(definitions)
+            removed_names.update(other)
+            removed_uses.update(imports(old))
+
+    modified = [p for p, row in changes.items() if p.endswith(".py") and row["change"] in ("added", "modified")]
+    for path in modified:
+        _, prior, bindings = read(before, path)
+        _, definitions, other = read(after, path)
+        for name, line in sorted(definitions.items()):
+            if name in prior or name in bindings:
+                exclude(path, line, name, "existing name")
+            elif name in other or "*" in bindings or "*" in other or name in removed_names or "*" in removed_names:
+                gaps.add(f"Cannot establish a unique new definition in {path} at line {line}")
+                exclude(path, line, name, "uncertain definition or move")
+            else:
+                additions[path, name] = line
+
+    # An unchanged planned caller may already have imported a name that was
+    # missing at the base. Its old use cannot earn a new track pair.
+    consumers = set(modified)
+    if additions:
+        consumers.update(path for path, (mode, _) in after.items()
+                         if path.endswith(".py") and mode in ("100644", "100755") and owners(path))
+    for path in sorted(consumers):
+        syntax, _, _ = read(after, path)
+        old, _, _ = read(before, path)
+        if path in before and old is None:
+            continue
+        previous = imports(old) | removed_uses
+        for site, ambiguous in _exposure_imports(path, syntax, source, after, owners, problems):
+            target, name, module = site["target"], site["name"], site["module"]
+            if ambiguous:
+                continue
+            stem = prefix + module.replace(".", "/")
+            key = target, name
+            parts = module.split(".")
+            if any(prefix + "/".join(parts[:i]) + ".py" in after for i in range(1, len(parts))):
+                problems.setdefault("Ambiguous package path", set()).add((path, site["line"]))
+            elif target not in (stem + ".py", stem + "/__init__.py"):
+                problems.setdefault("Submodule import", set()).add((path, site["line"]))
+            elif key not in additions:
+                _, defined, other = read(after, target)
+                if name in defined or name in other:
+                    exclude(path, site["line"], name, "no unique new definition")
+                else:
+                    problems.setdefault("Unresolved imported name", set()).add((path, site["line"]))
+            elif (module, name) in previous:
+                exclude(path, site["line"], name, "pre-existing import or move")
+            else:
+                used.add(key)
+                sites.append(dict(site, definition_line=additions[key],
+                                  producer=ownership(target), consumer=ownership(path)))
+
+    for (path, name), line in sorted(additions.items()):
+        if (path, name) not in used:
+            exclude(path, line, name, "no verified new import")
+    for reason, locations in problems.items():
+        path, line = min(locations)
+        gaps.add(f"{reason} in {path} at line {line} ({len(locations)} sites)")
+    return sites, excluded
+
+
+def _exposure_compare(root, args, preview, plans, before, adapter):
+    supplied = (args.candidate, args.stage, args.manifest, args.manifest_sha256)
+    if args.missing_first and all(v is None for v in supplied):
+        return dict(stage="first", coverage="unknown", candidate=None, first_matches=None,
+                    attempt=None, manifest_sha256=None, tracks=None, changes=None, excluded=None,
+                    sites=None, planned=None, tracked=None, matches=None, extra_alerts=None, missed_pairs=None,
+                    limitations=["The first candidate was unavailable. A repair cannot supply this observation."])
+    if args.missing_first or not all(supplied):
+        raise ToolError("USAGE", "Incomplete or conflicting comparison arguments.",
+                        "Supply candidate, stage, manifest and digest together or use --missing-first alone.", 2)
+    record = _exposure_manifest(root, args, preview, plans, adapter)
+
+    def descendant(tip):
+        tree = _exposure_tree(root, tip, preview["source_root"])
+        dedup_require(tip != args.base, "expected a descendant of the base")
+        _exposure_git(root, "-c", "core.commitGraph=false", "merge-base", "--is-ancestor", args.base, tip)
+        return tree
+
+    after = descendant(args.candidate)
+    tracks = {label: descendant(tip) for label, tip in record["tracks"].items()}
+
+    def owners(path):
+        return [label for label, plan in plans.items() if any(overlap(path, scope) for scope in plan["scopes"])]
+
+    changes = _exposure_changes(before, after, tracks, owners)
+    gaps = set()
+    if preview["coverage"] != "complete":
+        gaps.add("The preview has incomplete evidence. Check its limitations.")
+    for path, row in changes.items():
+        if len(row["planned"]) != 1 or len(row["tracked"]) != 1:
+            gaps.add("Some changed paths have no unique plan or track. Check changes.")
+        elif row["planned"] != row["tracked"]:
+            gaps.add("Some tracks changed files assigned to another plan. Check changes.")
+        if len(row["tracked"]) == 1 and after.get(path) != tracks[row["tracked"][0]].get(path):
+            gaps.add("Some track changes differ from the candidate. Check changes.")
+            row["differs"] = True
+    sites, excluded = _exposure_sites(root, preview["source_root"], before, after, changes, owners, gaps)
+    pairs = {"planned": set(), "tracked": set()}
+    for site in sites:
+        for kind in pairs:
+            producer, consumer = site["producer"][kind], site["consumer"][kind]
+            if len(producer) != 1 or len(consumer) != 1:
+                gaps.add("Some import sites lack a unique owner. Check both ends of each site.")
+            elif kind == "tracked" and any(changes[p].get("differs") for p in (site["path"], site["target"])):
+                continue
+            elif producer != consumer:
+                pairs[kind].add((producer[0], consumer[0]))
+    alerts = {(row["producer"], row["consumer"]) for row in preview["pairs"]}
+    tracked = pairs["tracked"]
+    matches = sorted(alerts & tracked)
+    return dict(stage=args.stage, candidate=args.candidate, attempt=record["attempt"], tracks=record["tracks"],
+                manifest_sha256=args.manifest_sha256, changes=list(changes.values()), sites=sites, excluded=excluded,
+                planned=sorted(pairs["planned"]), tracked=sorted(tracked), matches=matches,
+                first_matches=matches if args.stage == "first" else None,
+                extra_alerts=None if gaps and alerts - tracked else sorted(alerts - tracked),
+                missed_pairs=None if preview["coverage"] != "complete" and tracked - alerts else sorted(tracked - alerts),
+                coverage="partial" if gaps else "complete",
+                limitations=["Tracks show path changes, never line authorship or acceptance.",
+                             "Matches compare the preview with uniquely tracked pairs at this stage."] + sorted(gaps))
+
+
 def cmd_wave_exposure(pl, args):
-    """Preview directed dependencies in a committed roadmap wave without admitting it."""
+    """Preview or compare a committed roadmap wave without admitting it."""
     try:
         adapter = native_adapter()
         adapter["route"](pl, args, sys.modules[__name__], workflow="phase")
@@ -3269,10 +3500,18 @@ def cmd_wave_exposure(pl, args):
         binding = dict(repository=dedup_digest(repository.rstrip(b"\n")), base=args.base, phase=nn,
                        wave=args.wave, source_root=source,
                        plans=[{k: plan[k] for k in ("id", "path", "sha256")} for plan in plans.values()])
-        return dict(binding, input_id=dedup_digest(dedup_bytes(binding)), prerequisites=prerequisites,
-                    **_exposure_evidence(plans, tree, blob, source))
+        preview = dict(binding, input_id=dedup_digest(dedup_bytes(binding)), prerequisites=prerequisites,
+                       **_exposure_evidence(plans, tree, blob, source))
+        if args.missing_first or any(v is not None for v in
+                                     (args.candidate, args.stage, args.manifest, args.manifest_sha256)):
+            try:
+                preview["comparison"] = _exposure_compare(pl.root, args, preview, plans, tree, adapter)
+            except (ValueError, KeyError, TypeError, OSError, RecursionError, subprocess.SubprocessError) as exc:
+                raise ToolError("WAVE_INPUT", "Cannot bind the comparison to the original preview.",
+                                "Check the manifest, stage, roster and full descendant commit IDs.") from exc
+        return preview
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError, ToolError) as exc:
-        if isinstance(exc, ToolError) and exc.code in ("WAVE_INPUT", "GIT"):
+        if isinstance(exc, ToolError) and exc.code in ("WAVE_INPUT", "GIT", "USAGE"):
             raise
         raise ToolError("WAVE_INPUT", "Cannot bind the requested wave to safe committed inputs.",
                         "Check the full commit ID, phase, wave, source root and numbered plans.") from exc
@@ -5638,6 +5877,11 @@ def build_parser() -> Parser:
     p.add_argument("--base", required=True, action=SingleValue)
     p.add_argument("--source-root", action=SingleValue)
     p.add_argument("--harness", choices=("codex", "claude"), action=SingleValue)
+    p.add_argument("--missing-first", action="store_true", help="record the first candidate as unknown")
+    p.add_argument("--candidate", action=SingleValue, help="full commit ID of the assembled candidate")
+    p.add_argument("--stage", choices=("first", "repair"), action=SingleValue)
+    p.add_argument("--manifest", action=SingleValue, help="project-relative comparison manifest")
+    p.add_argument("--manifest-sha256", action=SingleValue, help="independent SHA-256 of the manifest bytes")
     for name in ("wave-start","wave-accept"):
         p = sub.add_parser(name, parents=[common])
         p.add_argument("phase")

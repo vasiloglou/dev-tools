@@ -8,8 +8,10 @@ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bas
 
 Before a roadmap wave, the owner can explicitly request the optional
 [dependency preview](../dependency-exposure/SKILL.md). A plan may own the
-directory behind a read even when the file names differ. Otherwise continue
-the usual manual checks. No preview runs automatically.
+directory behind a read even when the file names differ. On a separate
+request, compare the first assembled candidate with the preview before
+repairs obscure the result. Neither check runs automatically. Keep the
+usual manual checks and gates.
 
 For a project using native milestone progress, the optional `dvt-execution`
 contract belongs to the installed milestone phase guide. Its `milestone

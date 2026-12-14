@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "9ad9d0b11b274920cec1bf5e073a55ba8b2488339987fa61235d0b6967e099af"
+CASE_SHA256 = "577bc61187701a748403fc2894a4d1820ba7f86c78dd62745292746c3423c25f"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -944,7 +944,7 @@ class Probes:
         return [entry["id"], found], [denied["error"]["code"], refused]
 
     def _exposure(self, path, project):
-        """Exercise the preview in both clients without touching the ordinary phase fixture."""
+        """Exercise preview and comparison in both clients on separate sibling histories."""
         folder = project / ".planning/phases/03-sample"
         folder.mkdir(parents=True)
         (project / ".planning/milestones").mkdir()
@@ -955,36 +955,76 @@ class Probes:
             (folder / f"{name}-PLAN.md").write_text(
                 f"---\nphase: 03\nplan: {name}\nwave: 1\n---\n<tasks>\n### {name}-T1\n"
                 f"- **files:** `src/{file}.py`\n- **adds:** []\n</tasks>\n")
-        invoke(project, "git", "add", ".")
-        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
-               "commit", "-qm", "Draft plans")
-        base = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+        def git(*args):
+            return invoke(project, project.parent / "bin/git", "-c", "core.hooksPath=" + os.devnull,
+                          "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", *args,
+                          env=environment(project.parent))[0].strip()
+
+        git("add", ".")
+        git("commit", "-qm", "Draft plans")
+        base = git("rev-parse", "HEAD")
+        (project / "src/common.py").write_text("STEP = 1\ndef scale(): pass\n")
+        (project / "src/report.py").write_text("from common import STEP as size\nfrom common import scale as factor\n")
+
+        def assemble(*files):
+            git("read-tree", base)
+            git("add", "--", *files)
+            return git("commit-tree", git("write-tree"), "-p", base, "-m", "sample")
+
+        tracks = {"03-01": assemble("src/common.py"), "03-02": assemble("src/report.py")}
+        candidate = assemble("src/common.py", "src/report.py")
         (project / "src/report.py").write_text("pass\n")
         owner = self.plugin.name
         other, = set(PROVIDERS) - {owner}
         found, refused = {}, {}
         for client in CLIENTS:
+            def check(*options, code=0):
+                before = _snapshot(project)
+                out, _ = invoke(project, sys.executable, "-I", "-S", "-B", path, "--format", "json",
+                                "wave-exposure", "03", "1", "--base", base, "--harness", client, *options, code=code)
+                require(_snapshot(project) == before, "wave evidence changed the project")
+                report = json.loads(out)
+                observed(report["ok"], code == 0)
+                return report["error"]["code"] if code else report["data"]
+
             refused[client] = []
             for mode, provider, code in (("phase", owner, 0), ("milestone", owner, 1), ("phase", other, 1)):
                 config = dict(version=1, workflow=mode, providers={client: provider},
                               delivery={c: "plugin" if c == client else "disabled" for c in CLIENTS})
                 (project / CONFIG).write_text(json.dumps(config))
-                before = _snapshot(project)
-                out, _ = invoke(project, sys.executable, "-I", "-S", "-B", path, "--format", "json",
-                                "wave-exposure", "03", "1", "--base", base, "--harness", client, code=code)
-                require(_snapshot(project) == before, "preview changed the project")
-                report = json.loads(out)
-                observed(report["ok"], code == 0)
                 if code:
-                    refused[client].append(observed(report["error"]["code"], "WORKFLOW"))
+                    refused[client].append(observed(check(code=code), "WORKFLOW"))
+                    refused[client].append(observed(check(*options, code=code), "WORKFLOW"))
                     continue
-                data = report["data"]
+                data = check()
                 observed(data["base"], base)
+                require("comparison" not in data, "comparison ran without a request")
                 pair, = data["pairs"]
                 site, = pair["witnesses"]
                 found[client] = observed([data["coverage"], pair["producer"], pair["consumer"], site["kind"],
                                           site["path"], site["line"], site["module"], site["name"]],
                                          ["complete", "03-01", "03-02", "import", "src/report.py", 1, "common", "STEP"])
+                record = dict(version=1, input_id=data["input_id"], attempt="sample-1", stage="first", base=base,
+                              candidate=candidate, phase="03", wave=1, tracks=tracks)
+                raw = json.dumps(record).encode()
+                manifest = project / "sample.json"
+                manifest.write_bytes(raw)
+                options = ["--manifest", manifest.name, "--manifest-sha256", digest(raw),
+                           "--candidate", candidate, "--stage", "first"]
+                result = check(*options)["comparison"]
+                observed([result["manifest_sha256"], result["candidate"], result["tracks"]],
+                         [digest(raw), candidate, tracks])
+                link, = result["sites"]
+                expected = [["03-01", "03-02"]]
+                found[client].extend(observed(
+                    [result["stage"], result["coverage"], result["planned"], result["tracked"], result["first_matches"],
+                     link["target"], link["definition_line"], link["name"], link["path"], link["line"]],
+                    ["first", "complete", expected, expected, expected, "src/common.py", 2, "scale", "src/report.py", 2]))
+                refused[client].append(observed(check(*options[:-1], "repair", code=1), "WAVE_INPUT"))
+                swapped = {"03-01": tracks["03-02"], "03-02": tracks["03-01"]}
+                manifest.write_text(json.dumps(dict(record, tracks=swapped)))
+                refused[client].append(observed(check(*options, code=1), "WAVE_INPUT"))
+                manifest.write_bytes(raw)
         return found, refused
 
     def milestone_state(self, path):

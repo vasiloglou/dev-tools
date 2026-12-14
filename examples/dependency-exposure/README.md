@@ -78,6 +78,40 @@ integration branch with each attempt, even when the preview input ID repeats.
 Skip the preview to continue the usual manual checks. It changes no plans,
 approvals or scheduling. A saved milestone stays in its own workflow.
 
+## Compare the first integration and the repair
+
+From the root of a dev-tools checkout, use Python 3.11 or newer with Git
+on an absolute entry in `PATH`.
+
+```sh
+python3 examples/dependency-exposure/compare.py
+```
+
+[compare.py](compare.py) builds a temporary repository from `before/`.
+For each stage it puts the three plans on separate commits from the same
+base, checks the changed paths and assembles their files. It pins each
+manifest before calling the installed command. The preview flags 01-01 →
+01-02. The first candidate has no new cross-plan import. The repair adds
+`ask_limit` at line 4 of `stops/offers.py` and imports it on line 2 of
+`translate.py`. That match belongs only to the repair.
+
+For your own roadmap wave, follow the [manifest instructions](../../skills/dependency-exposure/SKILL.md#compare-the-first-candidate-or-a-repair).
+Use the same phase tool, base, source root and harness as the preview.
+For example, with the supervisor's first assembled commit in `first` and
+the separately recorded SHA-256 of `first.json` in `pin`, run
+
+```sh
+python3 -I -S -B "$tool" --format json wave-exposure 01 1 --base "$base" \
+  --candidate "$first" --stage first --manifest first.json --manifest-sha256 "$pin"
+```
+
+Inspect `data.comparison.sites` for the two owner lists at each end.
+Compare `planned` with `tracked` pairs. Shared files and missing owners
+limit attribution. Check `coverage` before interpreting an empty list.
+If the first snapshot is missing, append only `--missing-first` to the
+preview command. Use `--stage repair` with a separate file, pin and candidate
+to examine a repair. Neither observation runs a reader test.
+
 ## Will the next import start?
 
 In the second wave only plan 01-04 is assigned. It saves a notice in

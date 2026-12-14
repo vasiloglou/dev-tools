@@ -328,8 +328,8 @@
     },
     "exposure": {
       "mode": "phase",
-      "positive": "Preview a directed import in a committed roadmap wave for each client",
-      "negative": "Refuse saved milestones and the wrong provider without writes or implicit invocation",
+      "positive": "Preview a directed import and compare the exact new definition and use in each client",
+      "negative": "Refuse changed track labels, a mismatched stage, saved milestones and the wrong provider without writes or implicit invocation",
       "owners": {
         "skills/dependency-exposure/SKILL.md": "wave-exposure NN W --base FULL_SHA --harness HARNESS",
         "skills/dependency-exposure/agents/openai.yaml": "allow_implicit_invocation: false"
@@ -376,8 +376,8 @@
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dependency-exposure/SKILL.md": {
-      "dvtp": "50ba7de7189aaedf2fdb35002f3b4181f9446dbdaa73e4186c2d72c540f3e37e",
-      "dvtm": "f91e7aefe7326e84489e5646ecca419be6f2970312460430e3a627115f900d05"
+      "dvtp": "0e8322dea547e4e2a1c2f454147d9b9db8e89c3d07f4896475b8e42868870325",
+      "dvtm": "1178b3fc0e17ef7715e05f2be0ed69aa1eadf9ba15df352997d745c2634ec315"
     },
     "skills/dependency-exposure/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/dev-handoff/SKILL.md": {
@@ -444,8 +444,8 @@
     "skills/process-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-phase/references/implement.md": {
-      "dvtp": "e356225901da3ab24e0033e9509d3eccfcbb241d54127ee992e0eb4ab07bfcc2",
-      "dvtm": "9e4127ed6bab393ed2279f573d06a6a6e174f06f868a9081fae75df916489312"
+      "dvtp": "318de8d397074fcf8b3a442a52de26f4b4c116cf5a0523d5923018f8faeafcff",
+      "dvtm": "b5f71a900650210765e7390802cc13bd1d20fd7b49916a077bfcb26ce697e1a3"
     },
     "skills/process-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
@@ -494,8 +494,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtp": "84b4dabb7264907cdfca345b8813ff26117c153e66b6391e35c11e053757f821",
-      "dvtm": "0d446cb3c4e5a8b843e94c75a35b6771c13c7fae5919ce5352d2164a6170d340"
+      "dvtp": "2e582cd216f1fa2af3012557a20c39051a1cd18e056586770b7adb7b39b4aded",
+      "dvtm": "f642aac95e1c057a8f497ef44a6b1e2686405a8eac393ebae507897968056267"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
@@ -503,8 +503,8 @@
     "skills/process-roadmap-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-roadmap-phase/references/implement.md": {
-      "dvtp": "e356225901da3ab24e0033e9509d3eccfcbb241d54127ee992e0eb4ab07bfcc2",
-      "dvtm": "9e4127ed6bab393ed2279f573d06a6a6e174f06f868a9081fae75df916489312"
+      "dvtp": "318de8d397074fcf8b3a442a52de26f4b4c116cf5a0523d5923018f8faeafcff",
+      "dvtm": "b5f71a900650210765e7390802cc13bd1d20fd7b49916a077bfcb26ce697e1a3"
     },
     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-roadmap-phase/references/plan.md": {
@@ -602,7 +602,32 @@
             "src/report.py",
             1,
             "common",
-            "STEP"
+            "STEP",
+            "first",
+            "complete",
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            "src/common.py",
+            2,
+            "scale",
+            "src/report.py",
+            2
           ],
           "claude": [
             "complete",
@@ -612,7 +637,32 @@
             "src/report.py",
             1,
             "common",
-            "STEP"
+            "STEP",
+            "first",
+            "complete",
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            "src/common.py",
+            2,
+            "scale",
+            "src/report.py",
+            2
           ]
         }
       ],
@@ -620,10 +670,18 @@
         "UNKNOWN_PHASE",
         {
           "codex": [
+            "WAVE_INPUT",
+            "WAVE_INPUT",
+            "WORKFLOW",
+            "WORKFLOW",
             "WORKFLOW",
             "WORKFLOW"
           ],
           "claude": [
+            "WAVE_INPUT",
+            "WAVE_INPUT",
+            "WORKFLOW",
+            "WORKFLOW",
             "WORKFLOW",
             "WORKFLOW"
           ]

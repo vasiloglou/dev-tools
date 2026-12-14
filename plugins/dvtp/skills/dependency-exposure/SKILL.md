@@ -1,7 +1,7 @@
 ---
 name: dependency-exposure
-description: Preview which plans in a committed roadmap wave may share an interface. Use only when the owner explicitly requests this read-only check before dispatch.
-argument-hint: "NN W --base FULL_SHA [--source-root src]"
+description: Preview shared interfaces in a committed roadmap wave or compare a pinned first candidate or repair. Run this read-only check only when the owner explicitly requests it.
+argument-hint: "NN W --base FULL_SHA [--source-root src] [--missing-first | --candidate FULL_SHA --stage first|repair --manifest FILE --manifest-sha256 HEX]"
 disable-model-invocation: true
 ---
 
@@ -20,7 +20,7 @@ or error and stop without writing. Keep all invocation restrictions and owner ga
 
 # Who needs to agree on an interface?
 
-Run only on explicit request. To decline, skip this preview and continue the
+Run only on explicit request. To decline, skip the check and continue the
 usual manual review and admission. A saved milestone uses its own spec and
 assignments. Leave them in that workflow. Never invent a roadmap or change
 a binding to get a report.
@@ -75,3 +75,55 @@ phase, wave, base, plan paths and SHA-256 values with the actual admission
 and its approved inventory. Discard a mismatch. Keep the stable `input_id`
 with the admission's distinct integration branch for each attempt, including
 a restart. The preview never creates an admission or replaces `wave-start`.
+
+## Compare the first candidate or a repair
+
+Only on explicit request, use the same project, base, source root, harness
+and preview. The supervisor supplies a separate manifest for each observation.
+
+1. Check the preview against `admitted.json` for this attempt. Match the
+   phase, wave, base, original plan IDs and digests. Keep the preview's
+   `input_id` and use the admission's `integration_branch` as `attempt`.
+   A restart has its own attempt. Keep later plans outside this roster.
+2. Before any repair, preserve the first assembled commit and each labeled
+   track tip. Use full descendant commit IDs. For a solo plan use the
+   candidate as its track. For parallel work keep distinct track tips.
+   Record `first` or `repair` at observation time. To use `accepted.json`
+   later, check its phase, wave, base, candidate and tracks against the saved
+   observation. Acceptance alone cannot tell you which stage it was.
+3. Ask for the supervisor's regular project-relative JSON file and the SHA-256
+   saved separately when it was frozen (`shasum -a 256 FILE`). The digest
+   binds the exact bytes, including the labels. It cannot verify that the
+   original assignment was truthful. Never replace a missing pin with a fresh
+   hash. This two-plan template shows all the required fields.
+
+```json
+{
+  "version": 1, "phase": "03", "wave": 1, "input_id": "PREVIEW_ID",
+  "attempt": "INTEGRATION_BRANCH", "stage": "first", "base": "BASE_ID",
+  "candidate": "CANDIDATE_ID", "tracks": {"03-01": "TIP_A", "03-02": "TIP_B"}
+}
+```
+
+4. Replace the placeholders with the saved values. Repeat the preview's
+   `--source-root` if set. For a repair, use `--stage repair` with its
+   own candidate, file and pin. If the first observation is missing, append
+   only `--missing-first` to the preview command. Keep that unknown result.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -S -B "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" --format json wave-exposure NN W --base BASE_ID --harness HARNESS --candidate CANDIDATE_ID --stage first --manifest FILE --manifest-sha256 HEX
+```
+
+Read `data.comparison.coverage` and `limitations` first. Inspect `sites`
+for new absolute imports of new top-level functions, async functions and
+classes. Check `excluded` for prior names and helpers without a verified use.
+In `changes`, compare `planned` scopes with the tracks that changed each path.
+A path may have zero or several owners. A track change cannot prove who
+wrote a line. A move can leave a removal and an addition.
+
+`matches`, `extra_alerts` and `missed_pairs` compare the preview with distinct
+directed `tracked` pairs at this stage. Both endpoints need a unique track
+and matching candidate content. Count repeated imports once per pair.
+Keep `planned` pairs separate. A null result is unknown. Only a first
+observation can earn `first_matches`. Run the project's own reader or schema
+test separately. Neither comparison changes wave admission or acceptance.

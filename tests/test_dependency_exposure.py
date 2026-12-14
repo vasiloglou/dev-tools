@@ -1,4 +1,4 @@
-"""Check the bookshop snapshots as data and run only the standalone demonstration."""
+"""Read the bookshop snapshots as data and exercise the demonstrations and installed command."""
 import ast
 import hashlib
 from html.parser import HTMLParser
@@ -452,7 +452,7 @@ def git(root, *args, stdin=None):
 
 def freeze(root):
     git(root, "add", ".")
-    git(root, "-c", "user.name=Example", "-c", "user.email=example@example.invalid", "commit", "-qm", "snapshot")
+    git(root, "commit", "-qm", "snapshot")
     return git(root, "rev-parse", "HEAD")
 
 
@@ -1091,6 +1091,9 @@ def test_comparison_binding_controls(tmp_path):
         preview(root, base, options=options[:5] + [name] + options[6:], error=True)
     tree = git(root, "rev-parse", "HEAD^{tree}")
     unrelated = git(root, "commit-tree", tree, "-m", "unrelated")
+    # Even a local graft must not turn unrelated history into real ancestry.
+    (root / ".git/info").mkdir(exist_ok=True)
+    (root / ".git/info/grafts").write_text(f"{unrelated} {base}\n")
     for change in (dict(version=True), dict(wave=True), dict(phase="02"), dict(input_id="0" * 64),
                    dict(base=b), dict(attempt=" "), dict(extra=1), dict(tracks=swapped | {"01-03": b}),
                    dict(tracks={"01-01": a}), dict(tracks=swapped | {"01-05": unrelated}),
@@ -1105,7 +1108,7 @@ def test_comparison_binding_controls(tmp_path):
     preview(root, base, source=".", options=pin(root, first), error=True)
 
 
-@pytest.mark.parametrize("problem", ["syntax", "base-syntax", "unknown", "module", "binding", "existing",
+@pytest.mark.parametrize("problem", ["syntax", "base-syntax", "unknown", "module", "shadow", "binding", "existing",
                                      "preexisting-use", "shared", "renamed", "async"])
 def test_comparison_exact_targets(tmp_path, problem):
     root = project(tmp_path)
@@ -1122,6 +1125,8 @@ def test_comparison_exact_targets(tmp_path, problem):
         package = OFFERS[:-3] + "/__init__.py"
         files[package] = files[OFFERS]
         assignment["01-01"].append(package)
+    if problem == "shadow":
+        (root / "src/books/stops.py").write_text("pass\n")
     if problem == "binding":
         files[OFFERS] += "Permit = 0\n"
     if problem == "existing":
@@ -1152,6 +1157,71 @@ def test_comparison_exact_targets(tmp_path, problem):
             assert result["sites"] == []
         if problem != "existing":
             assert result["coverage"] == "partial" and result["extra_alerts"] is None
+
+
+def test_comparison_track_content_and_self_edge(tmp_path):
+    root = project(tmp_path)
+    base = freeze(root)
+    data = preview(root, base)
+    record = assembly(root, data, "repair")
+    record["tracks"]["01-01"] = branch(root, base, {OFFERS: "def other(): pass\n"}, "other")
+    result = preview(root, base, options=pin(root, record))["comparison"]
+    assert result["planned"] == COMPARISONS["repair"]["planned"]
+    assert result["coverage"] == "partial" and result["tracked"] == result["matches"] == []
+    assert next(r for r in result["changes"] if r["path"] == OFFERS)["differs"]
+    record = assembly(root, data, "repair", assignment={
+        "01-01": [OFFERS, TRANSLATE], "01-02": ["src/books/stops/policy.py"], "01-03": ["src/books/covers.py"]})
+    result = preview(root, base, options=pin(root, record))["comparison"]
+    assert result["sites"] and result["tracked"] == [] and result["matches"] == []
+
+
+def test_comparison_alternate_root_and_existing_use(tmp_path):
+    case = next(c for c in CASES["cases"] if c["name"] == "alternate")
+    root = project(tmp_path, case)
+    target, consumer = "lib/map/ledger/limit.py", "lib/map/check.py"
+    initial = (root / consumer).read_text()
+    (root / consumer).write_text(initial + "from map.ledger.limit import prior\n")
+    base = freeze(root)
+    data = preview(root, base, source="lib")
+    files = {target: "CAP = 2\ndef prior(): pass\nclass Budget: pass\n",
+             consumer: initial + "from map.ledger.limit import prior, Budget as Limit\n",
+             "lib/map/color.py": "LABEL = 1\n"}
+    record = assembly(root, data, "first", changes=files, assignment=dict(zip(
+        EXPECTED["wave_1"]["roster"], ([p] for p in files))))
+    options = pin(root, record)
+    result = preview(root, base, source="lib", options=options)["comparison"]
+    assert result["planned"] == result["tracked"] == ANSWERS["alternate"]["pairs"]
+    site, = result["sites"]
+    assert (site["target"], site["name"], site["definition_line"], site["path"], site["line"]) == (
+        target, "Budget", 3, consumer, 3)
+    assert any(e["name"] == "prior" and "pre-existing" in e["reason"] for e in result["excluded"])
+    text = subprocess.check_output([*PYTHON, TOOL, "wave-exposure", "01", "1", "--base", base,
+                                    "--source-root", "lib", *options], cwd=root, text=True)
+    assert "comparison" in text and "Budget" in text and "first" in text
+
+
+def test_comparison_unchanged_import_and_redirected_track(tmp_path):
+    root = project(tmp_path)
+    (root / OFFERS).write_text("pass\n")
+    (root / TRANSLATE).write_text("from books.stops.offers import Permit\n")
+    base = freeze(root)
+    data = preview(root, base)
+    paths = {"01-01": [OFFERS], "01-02": [], "01-03": ["src/books/covers.py"]}
+    files = {p: CROSS[p] for names in paths.values() for p in names}
+    record = assembly(root, data, "first", changes=files, assignment=paths)
+    result = preview(root, base, options=pin(root, record))["comparison"]
+    assert result["tracked"] == [] and result["sites"] == []
+    assert any(e["path"] == TRANSLATE and e["name"] == "Permit" and "pre-existing" in e["reason"]
+               for e in result["excluded"])
+    git(root, "read-tree", base)
+    link = git(root, "hash-object", "-w", "--stdin", stdin="../PRIVATE_TEXT")
+    git(root, "update-index", "--add", "--cacheinfo", "120000", link, OFFERS)
+    unsafe = git(root, "commit-tree", git(root, "write-tree"), "-p", base, "-m", "redirect")
+    for bad in (dict(record, candidate=unsafe), dict(record, tracks=record["tracks"] | {"01-01": unsafe})):
+        opts = pin(root, bad)
+        before = snapshot(root)
+        assert preview(root, base, options=opts, error=True)["code"] == "WAVE_INPUT"
+        assert snapshot(root) == before
 
 
 def test_comparison_example():
