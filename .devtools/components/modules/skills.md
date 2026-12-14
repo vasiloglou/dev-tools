@@ -941,9 +941,9 @@ Private milestone intake for an independently authenticated installed host.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `decide(request, *, session) -> dict` | function | 289 | Read a private fresh, nested, resumed or authenticated hand-off request. |
-| `record(request, *, session) -> dict` | function | 294 | Persist a scope marker, then reopen and reverify. Sign amendments separately. |
-| `append_history(history, receipt, *, terminal) -> tuple[bytes, str]` | function | 355 | Return append-only bytes and their new digest. Never derive a ruling from history. |
+| `decide(request, *, session) -> dict` | function | 294 | Read a private fresh, nested, resumed or authenticated hand-off request. |
+| `record(request, *, session) -> dict` | function | 299 | Persist a scope marker, then reopen and reverify. Sign amendments separately. |
+| `append_history(history, receipt, *, terminal) -> tuple[bytes, str]` | function | 359 | Return append-only bytes and their new digest. Never derive a ruling from history. |
 
 ## skills.milestone.process-phase.scripts.milestone_permissions — `skills/milestone/process-phase/scripts/milestone_permissions.py`
 Components: milestone.permissions

@@ -614,7 +614,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +10 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py
-- reread: 2026-12-14. Both intake paths check signed matches, total refusal and excluded actions. The probe checks independent one-time proof before and after standing revocation and refuses fallback.
+- reread: 2026-12-14. Both intake paths check signed matches, total refusal and one-time proof across revocation. The probes compare choices with and without an excluded action in the proposed terms.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -628,7 +628,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. The release preflight and ci_local.sh pin the revised intake probes and guidance. The 184 paths and 50 executable pairs are unchanged.
+- reread: 2026-12-14. The release preflight and ci_local.sh pin the revised intake probes for narrowed standing scopes. The catalog, 184 paths and 50 executable pairs are unchanged.
 
 ## Taking the skills into a project
 
@@ -818,7 +818,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.milestone_intake
 - tests: tests/test_milestone_permissions_journey.py
 - notes: A verified external host binds each request. A decision or public receipt cannot trigger an effect.
-- reread: 2026-12-14. A new standing scope requires positive matches for all remaining actions. A total decline keeps it local-only. Verified one-time consent checks its own terms independently of standing expiry, revocation and spend.
+- reread: 2026-12-14. A new standing scope requires positive matches for all remaining actions. On resume, both the offer and recording of one-time consent respect every exclusion in the standing selection.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.

@@ -226,6 +226,11 @@ def _compare(tx, request, router, denied, prior, diagnostics, *, once=False):
     return matched, [key for key in ORDER if key in changes]
 
 
+def _can_switch_to_once(marker, terms):
+    """A one-time answer must respect the standing selection across all proposed actions."""
+    return marker["choice"] == "standing" and set(marker["denied"]).isdisjoint(terms["actions"])
+
+
 def _decision(tx, request, marker, router, denied):
     state = tx.state
     name, answer = request["milestone"], request["answer"]
@@ -268,7 +273,7 @@ def _decision(tx, request, marker, router, denied):
         choices = ["local-only", "never"]
         if not inactive:
             choices.insert(0, "standing")
-        if choice != "declined":
+        if marker is None or _can_switch_to_once(marker, request["terms"]):
             choices.insert(0, "once")
     remaining, expires = _balances(state, prior, name)
     waiting = pending or changes or "scope" in diagnostics
@@ -303,8 +308,7 @@ def record(request: bytes, *, session: bytes) -> dict:
             if marker and marker["choice"] != "once":
                 # Do not turn an existing refusal or a lapsed standing run
                 # into a fresh one-time scope by writing over its marker.
-                g.require(marker["choice"] == "standing"
-                          and not set(marker["denied"]).intersection(value["terms"]["actions"]))
+                g.require(_can_switch_to_once(marker, value["terms"]))
                 prior, _ = _standing(tx, value, denied)
                 g.require(prior)
         if choice == "standing" or (choice == "declined" and not marker):

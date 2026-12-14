@@ -1242,11 +1242,12 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 refusal = refused("milestone grant refused", decide, altered, session=session)
                 require(_snapshot(home.parent) == before, "intake changed files")
 
-                def intake(name, answer=None, mode="fresh"):
+                def intake(name, answer=None, mode="fresh", *, proposal=None):
                     scope = dict(context, milestone=name)
-                    capture = dict(terms, actions={"capture": terms["actions"]["capture"]})
+                    if proposal is None:
+                        proposal = dict(terms, actions={"capture": terms["actions"]["capture"]})
                     value = dict(request, **scope, id=os.urandom(32).hex(), mode=mode,
-                                 terms=capture, required=["capture"], answer=answer)
+                                 terms=proposal, required=["capture"], answer=answer)
                     raw = owner_json(value).encode()
                     inventory_path = state / ("capture-" + digest(owner_json(scope).encode()) + ".json")
                     inventory_path.write_text(owner_json(dict(inventory, request=scope)))
@@ -1265,6 +1266,16 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 observed(store.check(repo=repo, client="codex", milestone="subset", action="capture"),
                          json.loads(exact)["terms"])
                 refused(refusal, store.check, milestone="subset", **check)
+                proposal = json.loads(exact)["terms"]
+                proposal["actions"]["capture"][0]["data"]["retention_days"] += 1
+                mixed = intake("subset", mode="resume", proposal=proposal)
+                observed(mixed["questions"], [["data"]])
+                observed(mixed["diagnostics"], {"commit": "denied"})
+                observed(mixed["choices"], ["standing", "local-only", "never"])
+                del proposal["actions"]["commit"]
+                trimmed = intake("subset", mode="resume", proposal=proposal)
+                observed(trimmed["questions"], [["data"]])
+                observed(trimmed["choices"], ["once", "standing", "local-only", "never"])
                 once = dict(choice="once", denied=[])
                 observed(intake("independent", once)["receipt"]["source"], "once")
                 refused(refusal, store.check, repo=repo, client="codex", milestone="independent", action="capture")

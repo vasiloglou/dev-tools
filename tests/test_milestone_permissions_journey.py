@@ -760,6 +760,57 @@ def test_r1_once_does_not_override_a_private_decline(sandbox):
     assert not lab.log.exists()
 
 
+@pytest.fixture
+def narrowed(installed):
+    lab = Journey(*installed)
+    Lab.enroll(lab)
+    lab.prepare_scope(lab.a, "second")
+    subset = deepcopy(lab.terms)
+    del subset["actions"]["review"]
+    saved = intake(lab, "second", "fresh", terms=subset, write=True, answer=selection("standing"))
+    assert saved["receipt"]["actions"] == ["capture", "commit"]
+    return lab
+
+
+def test_r2_once_requires_terms_within_standing_selection(narrowed):
+    lab = narrowed
+    terms = deepcopy(lab.terms)
+    terms["actions"]["commit"][0]["commit_scope"]["paths"] = ["src/other.py"]
+    preview = intake(lab, "second", terms=terms)
+    assert preview["questions"] == [["commit_scope"]]
+    assert preview["diagnostics"] == {"review": "denied"}
+    once = selection("once")
+    before = lab.ledger.read_bytes()
+    intake(lab, "second", terms=terms, write=True, answer=once, refuse=True)
+    assert lab.ledger.read_bytes() == before
+    assert preview["choices"] == ["standing", "local-only", "never"]
+
+    del terms["actions"]["review"]
+    allowed = ["capture", "commit"]
+    trimmed = intake(lab, "second", terms=terms, required=allowed)
+    assert trimmed["questions"] == [["commit_scope"]] and trimmed["choices"] == CHOICES
+    verified = intake(lab, "second", terms=terms, required=allowed, write=True, answer=once)
+    assert verified["receipt"]["source"] == "once" and verified["receipt"]["actions"] == allowed
+    assert intake(lab, "second", terms=terms, required=allowed)["diagnostics"] == {"scope": "owner-proof-required"}
+    lab.check("commit", milestone="second", refuse=True)
+    assert not lab.log.exists()
+
+
+def test_r2_decline_preserves_standing_exclusions(narrowed):
+    lab = narrowed
+    lab.check("review", milestone="second", refuse=True)
+    lab.check("commit", milestone="second")
+    declined = intake(lab, "second", write=True, answer=selection("declined", "commit"))
+    assert declined["receipt"]["actions"] == ["capture"]
+    assert declined["diagnostics"] == {"review": "denied", "commit": "denied"}
+    assert lab.inspect()["restrictions"]["second"] == selection("declined", "commit", "controller", "review", "setup")
+    for action in ("review", "commit"):
+        lab.check(action, repo=lab.b)
+        lab.check(action, repo=lab.b, milestone="second", refuse=True)
+    lab.check("capture", repo=lab.b, milestone="second")
+    assert not lab.log.exists()
+
+
 def second_install(base, provider):
     """Render another version into the fixture, leaving the checkout installations intact."""
     builder = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))
