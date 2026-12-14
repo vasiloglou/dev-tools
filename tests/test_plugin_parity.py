@@ -152,6 +152,58 @@ def test_parity_one_sided(repo):
     assert done.returncode == 1 and "shared payload differs" in done.stderr, done.stderr
 
 
+PERMISSION_PATHS = ("skills/process-milestone-phase/scripts/milestone_permissions.py",
+                    "skills/process-phase/scripts/milestone_permissions.py")
+
+
+def test_parity_milestone_permissions_probes():
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases = json.loads((ROOT / CELLS).read_bytes())
+    owners = cases["features"]["milestone"]["owners"]
+    expected = [["matched", []], ["changed", ["branch"]]]
+    for path in PERMISSION_PATHS:
+        assert owners.get(path) == "@milestone_permissions", f"missing milestone probe for {path}"
+    assert cases["observations"]["milestone_permissions"] == expected
+    assert hashlib.sha256((ROOT / CELLS).read_bytes()).hexdigest() == runner["CASE_SHA256"]
+    probes = runner["probe_requests"](cases)
+    selected = {path: probes[path] for path in PERMISSION_PATHS}
+    assert set(selected.values()) == {("milestone_permissions", "milestone")}
+    for side in SIDES:
+        assert runner["installed_probes"](side, selected) == dict.fromkeys(PERMISSION_PATHS, expected)
+
+
+@pytest.mark.parametrize("path", PERMISSION_PATHS)
+@pytest.mark.parametrize("affected", [("dvtp",), ("dvtm",), SIDES], ids=["dvtp", "dvtm", "both"])
+def test_parity_milestone_permissions_rejects_permissive_branch(request, path, affected):
+    for side in affected:
+        assert (ROOT / "plugins" / side / path).is_file(), f"missing export {side}/{path}"
+    repo = request.getfixturevalue("repo")
+    source = repo / "skills/milestone/process-phase/scripts/milestone_permissions.py"
+    # Keep the two packages byte-identical so the mutation reaches the behavioral check.
+    targets = tuple(f"/{side}/{path}" for side in affected)
+    source.write_text(source.read_text() + f"""
+
+if __file__.endswith({targets!r}):
+    original = compare_scope
+
+    def compare_scope(**kwargs):
+        answer = original(**kwargs)
+        if answer == ("changed", ("branch",)):
+            return ("matched", ())
+        return answer
+""")
+    rebuild(repo)
+    before = output_state(repo)
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout, done.stderr
+    assert path in done.stderr, done.stderr
+    reason = "unexpected milestone observation" if affected == SIDES else "divergent probe"
+    # A probe may also reject the observed answer before the two results reach check().
+    assert reason in done.stderr or ("observed" in done.stderr and "changed" in done.stderr
+                                     and "matched" in done.stderr), done.stderr
+    assert output_state(repo) == before
+
+
 def test_parity_single_route(repo):
     break_route(repo)
     done = gate(repo)
