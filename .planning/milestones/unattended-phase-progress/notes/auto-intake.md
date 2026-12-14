@@ -60,3 +60,7 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 Existing delegation confirmed for the named unit. No expansion of the bounded authorization.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-4","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"6e9ea76afc6942620afe6eaca7f17cc2a65a5b1be1bf805688d88fc9a1c8d0d4","decision":"owner delegated (auto=true)"}
+
+### December 14, 2026 · Recovery ceiling
+
+The owner [approved up to 36 driver attempts](recovery-authorization.md) for the same scope, including 26 already charged. All 14 review slots remain shared across the milestone and demonstrations. Keep the original dvtp refusal separate from the requalified trial.
