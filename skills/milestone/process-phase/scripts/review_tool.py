@@ -1347,9 +1347,15 @@ def panel_answer_instruction(contract: bytes) -> str:
 
 class ReviewedPlan(NamedTuple):
     revision: str
+    files: dict[str, str]
 
 
 def panel_subject(root: Path, inventory: dict, *, superseded=None) -> None:
+    if isinstance(superseded, ReviewedPlan):
+        rev = superseded.revision
+        if (not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", rev) or not superseded.files
+                or inventory != {"refs": {rev: rev}, "files": superseded.files}):
+            raise PanelRefusal("stale_subject")
     for ref, oid in inventory["refs"].items():
         resolved = git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", check=False)
         if resolved.returncode or resolved.stdout.strip() != oid:
@@ -1365,12 +1371,9 @@ def panel_subject(root: Path, inventory: dict, *, superseded=None) -> None:
                 if data is None or panel_digest(data) != expected:
                     raise PanelRefusal("stale_subject")
                 continue
-            # Only a plan ruling can refer back to the draft pinned in this packet.
+            # Replay only the complete draft bound by PlanHistory.brief at this commit.
             if isinstance(superseded, ReviewedPlan):
-                rev = superseded.revision
-                if (inventory["refs"].get(rev) != rev or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", rev)
-                        or not (rel.name.endswith("-plan.md") or ROADMAP_PLAN.fullmatch(rel.name))
-                        or panel_digest(plan_git(root, "cat-file", "blob", f"{rev}:{label}")) != expected):
+                if panel_digest(plan_git(root, "cat-file", "blob", f"{rev}:{label}")) != expected:
                     raise PanelRefusal("stale_subject")
                 continue
             if path.resolve() != path or not path.is_file():
@@ -2675,24 +2678,25 @@ def says_none(text: str) -> bool:
 
 def declarations(answer):
     """Read finding labels at the start of Markdown items, never arbitrary prose references."""
-    labels, declared = [], set()
+    labels, summaries = [], []
     for line in answer.splitlines():
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
         if not label:
             continue
         fid = label[1]
-        # A class summary and an inline code reference can follow a finding.
-        # Keep substantive table rows and repeated declarations for the duplicate check.
+        # A code span in prose needs a label delimiter to introduce a finding.
+        code = f"`{fid}`"
+        if line.lstrip().startswith(code) and not re.match(r"[.):|–—-]|$", item[len(code):].lstrip()):
+            continue
         cells = split_row(line) if "|" in line else []
-        summary = len(cells) == 2 and cells[0] == fid and cells[1].lower() in CLASSES
-        if summary or re.match(rf"^\s*`{fid}`\s+\w", line):
-            if fid in declared:
-                continue
+        if len(cells) == 2 and cells[0].strip("*_`") == fid and cells[1].lower() in CLASSES:
+            summaries.append(fid)
         else:
-            declared.add(fid)
-        labels.append(fid)
-    return labels
+            labels.append(fid)
+    # A class table can stand alone or summarize declarations anywhere in the report.
+    declared = set(labels)
+    return labels + [fid for fid in summaries if fid not in declared]
 
 
 def plan_convergence(history):
@@ -2774,6 +2778,25 @@ def plan_grant(data, number, roadmap):
     return "claude" if driver == "codex" else "codex"
 
 
+def _requirement_items(value, *, inline):
+    """Split a flat list or block item, keeping quoted commas and hashes inside the scalar."""
+    value = value.strip()
+    if inline and value.startswith("["):
+        flow = re.fullmatch(r"\[(.*?)\](?:\s+#.*)?", value)
+        if not flow:
+            return
+        value = flow[1]
+    start = 0
+    for part in re.finditer(r"""'[^']*'|"[^"]*"|(?:^|\s)#|,""", value):
+        if part[0].endswith("#"):
+            value = value[:part.start()]
+            break
+        if inline and part[0] == ",":
+            yield value[start:part.start()].strip()
+            start = part.end()
+    yield value[start:].strip()
+
+
 def plan_obligations(blobs):
     """Scope additions to numbered milestone obligations or roadmap frontmatter."""
     ids = set()
@@ -2792,14 +2815,17 @@ def plan_obligations(blobs):
             if not line.strip():
                 continue
             if line.startswith("requirements:"):
-                value = line.partition(":")[2]
+                items = _requirement_items(line.partition(":")[2], inline=True)
                 inside = True
             elif inside and line.lstrip().startswith("- "):
-                value = line.lstrip()[2:]
+                items = _requirement_items(line.lstrip()[2:], inline=False)
             else:
                 inside = False
                 continue
-            ids.update(re.findall(r"REQ-[A-Z]+-\d+", value.partition("#")[0]))
+            for item in items:
+                match = re.fullmatch(r"""(['"]?)(REQ-[A-Z]+-\d+)\1""", item)
+                if match:
+                    ids.add(match[2])
     return ids
 
 
@@ -2856,17 +2882,15 @@ def plan_run(run, reviewer, settings):
                  "require the independent configured read-only command, model and effort")
 
 
-def plan_answers(root, out, files, brief, blobs, reviewer, settings):
+def plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded=None):
     answer = files["review.md"].decode()
     if settings["panel_policy"] == "required":
         plan_require("run.json" not in files, "unexpected single run beside panel")
         binding = plan_object(files["panel-round.json"])
         packet = freeze_panel_packet(root, out, panel_brief(brief, "full", {}), blobs=blobs)
         driver = "codex" if reviewer == "claude" else "claude"
-        # Informal notes have no native ruling to supersede the live subject.
-        informal = len(blobs) == 1 and Path(next(iter(blobs))).parts[-2:] == ("notes", "plan.md")
         gate = read_panel_gate(settings, packet, binding["round_id"], driver, binding["packet_sha256"],
-                               superseded=None if informal else ReviewedPlan(brief["head"]))
+                               superseded=superseded)
         report = current_panel_report(configured_panel_coordinator(settings), binding["round_id"])
         plan_require(report["eligibility"] == "eligible" and report["profile"] == "full"
                      and set(report["seats"]) == set(PANEL_SEATS) and gate["answer"] == answer,
@@ -3041,7 +3065,7 @@ class PlanHistory:
                                       f":(glob){self.folder}/{self.pattern}"), "cite a later plan repair")
         return {seat: [row for (owner, _), row in final.items() if owner == seat] for seat in answers}
 
-    def history(self, rounds, settings):
+    def history(self, rounds, settings, *, replay=False):
         history, prior, last = [], None, None
         for i in range(1, len(rounds) + 1):
             if history:
@@ -3056,7 +3080,12 @@ class PlanHistory:
             prior = versions[-1][0]
             if i == len(rounds):
                 plan_require(policy == settings, "review settings changed before approval")
-            answers = plan_answers(self.root, out, files, brief, last, reviewer, policy)
+            # A standalone read still checks the latest live subject. Only validate()
+            # has independently bound the current draft for a ruling or new dispatch.
+            retained = None
+            if policy["panel_policy"] == "required" and (replay or i < len(rounds)):
+                retained = ReviewedPlan(brief["head"], {path: panel_digest(data) for path, data in last.items()})
+            answers = plan_answers(self.root, out, files, brief, last, reviewer, policy, superseded=retained)
             history.append(self.verify_rows(out, versions, answers, last, brief["head"]))
         return history, prior, last
 
@@ -3124,7 +3153,7 @@ class PlanHistory:
             plan_grant(data, number, self.number)
             if self.live and (self.rev == "HEAD" or self.rev == self.git("rev-parse", "HEAD").decode().strip()):
                 plan_require(settings == load_runtime_settings(self.root), "use committed review settings")
-        history, prior, last = self.history(rounds, settings)
+        history, prior, last = self.history(rounds, settings, replay=True)
         measured = plan_convergence(history)
         if history:
             plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")

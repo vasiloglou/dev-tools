@@ -736,7 +736,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, phase.state, plugins.parity
 - tests: tests/test_review_tool.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-12-13. Read the bound patch as bytes, preserve product link metadata, keep phase diagnostics private and validate historical panels.
+- reread: 2026-12-14. Verified that Full panel replay binds the complete draft inventory to its Git revision and standalone reads check live files. Plan ledgers distinguish declarations from summaries and authorize additions only for whole requirement IDs.
 
 ## The phase workflow
 
