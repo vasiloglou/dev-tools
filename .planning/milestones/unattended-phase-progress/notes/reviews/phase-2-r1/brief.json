@@ -1,0 +1,209 @@
+{
+  "base": "fd8a6fca2d442a065f90543ef384337f6e5dad07",
+  "base_commit": "fd8a6fca2d442a065f90543ef384337f6e5dad07",
+  "claims": [
+    "The current owner grant, checkout, scope, CLI identification and capacity are enforced before any authorized effect. No unsupported spend or overlap authorizes an attempt.",
+    "Fresh, exact entry precedes any write in the measured Codex controller. It checks a matching observed terminal and disallows stale or unmeasured continuation.",
+    "Both installers, probes, consumers and documentation preserve scope and privacy. The trusted external coordinator owns actual consent, cross-unit arithmetic and time bounds."
+  ],
+  "created": "2026-12-14T05:17:54.520557+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/unattended-phase-progress/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "3e8a1740be6a757f53939b5090215837ed00286143179d2d389d2be7892fdf5a"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "d8adeead757a8d56849253b4f55a54f9a294d9f5bfce16af654127b18a7e3e00"
+    },
+    {
+      "path": ".devtools/components/decisions/6f23ee24377a4ac888fde8211d143e37.json",
+      "sha256": "efaf0ea57051e559072545108b6d53cb51aae17319b73fae691a3f9989f8a11c"
+    },
+    {
+      "path": ".devtools/components/decisions/ad88d2ad45b748969a64331fab9bc386.json",
+      "sha256": "fe90eca955d30becff7e3054768e0f0c8931e91cd1cdaf8a5cdd7372eab51003"
+    },
+    {
+      "path": ".devtools/components/decisions/bae140ca40184bfaa2b77b9069710d46.json",
+      "sha256": "1baf790ed06252841963fea393d8f8c4abeddd9f052bd08c85828af98ab3a26a"
+    },
+    {
+      "path": ".devtools/components/decisions/cd2ef8e1e2d4427b857b596f6f378365.json",
+      "sha256": "05a7e6610c95142b9931244f669c0fb2dee10da058b17f03f696ce2940e8e385"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "f4e92643c2a8a04aabbe4692cfaae6fc761facb10a2611f8a0a1af3e122d2876"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "a622295eb87fdff36e1247cdbeeee9b1efa3b91d3d81db50bcb435a753929b21"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "677dedc28759a678f5441ec5a7a335157ae370b250a8278ad95b83780de51993"
+    },
+    {
+      "path": ".devtools/components/receipts/477295cf2f5a48beb3429d95de7524b3.json",
+      "sha256": "0a7dc5f9efda08ced5feb6477cbb24464b1d22807da1fa37aee24d250078c069"
+    },
+    {
+      "path": ".devtools/components/receipts/4b93fa50664b4959a002896b31e85c1e.json",
+      "sha256": "68d62c6c54cf56418a33c1e7974ac9c7b95cb0a0b0910b089337e190eacc2f6d"
+    },
+    {
+      "path": ".devtools/components/receipts/6269c03cb4104229b0c07fa7a9f352dc.json",
+      "sha256": "7ac125a2f64e70bba4c4138bf4969365b0d6875b42002b7f78fda25db8221cd3"
+    },
+    {
+      "path": ".devtools/components/receipts/80adaa24553f449086e3657d730bd386.json",
+      "sha256": "66454824f81b78883e46f0cd32fffbde1992508a32926ed097ffd5d8c3630500"
+    },
+    {
+      "path": ".devtools/components/receipts/b3420c56c784465492c1cd279d273f99.json",
+      "sha256": "49d233805e5cbc3c792ad1cc80b231b806ef33e4890e7f909d327feaa19d98b1"
+    },
+    {
+      "path": ".devtools/components/receipts/d5060a67fa4b46298cf94f03a2391a54.json",
+      "sha256": "ec2a1e91c4238afde123aff8b73605870640f20e0f5d14c5c51fc1449cf38a73"
+    },
+    {
+      "path": ".devtools/components/receipts/ea2b0576feef43c094651ff460c8bd0a.json",
+      "sha256": "3a0d005ae8f7d42bb6cf92f6f00610ba8b94b44074af3829638d43a1bec5eb2d"
+    },
+    {
+      "path": ".devtools/components/receipts/f2057af75e0044f2b9b044535abe6201.json",
+      "sha256": "1a4e646c9604adfd4527445e2b0f96276e48181a65a52c58249dd8187e2749ef"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "2373ff63c4f5435e8ca2cbe095db768a1a3460b264ba8c046626d39aee682eee"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/evidence/phase-2/admission.json",
+      "sha256": "dedb31b8ee85c87ee064c42ab5df172b88342e4fde03889b11db2bddfccf5b26"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/evidence/phase-2/pilot.md",
+      "sha256": "052f7e1bc4edbf11a7f1ffe43b66c015be713adce5039c25a9cb7f5c30e2d861"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/evidence/phase-2/readiness.json",
+      "sha256": "e01f66d1b0f66dca7ffc4a23ac7e65d9c80b3fb040d5b9cf282ecefc3af68b37"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/evidence/phase-2/reuse.json",
+      "sha256": "7f1049d8c4fcc40950594bb29a4a2f3ac02fc3dcc2ac9cdce68efdcdc2cfdb57"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/notes/auto-intake.md",
+      "sha256": "01d77bb1dd14b3fd98266bb928a3b208655fbf9cb75dfa661e8440161b523a39"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/notes/phase-2-REACH-START.json",
+      "sha256": "135bcc6436cb2596bc592d51d2125260e90746accede071d768aa84fd0a46510"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/notes/phase-2-corpus/README.md",
+      "sha256": "ac0f476da27bfacdca17850e7089db38b45f69956a2a59c16b9a561811e485f2"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/notes/phase-2-ruling.md",
+      "sha256": "7a318807f3a9d7af453be9d99b236ddaa79e98201f0ef1ebee46565fb114e53b"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/notes/phase-2-spec.md",
+      "sha256": "8b3b9695f972bed193dc6f5ee9050ba23a479221996fc36f287b76546918a9ca"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "bb3db68c7005dee2ba048079b9eb034320aaeef59a16196d7b5b3b22f559d2c6"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "eb565f80d405aafc325ce13b92f08b66dabbfdf56df0479f02cbe43078cf9042"
+    },
+    {
+      "path": "devtools/plugin_inventory.json",
+      "sha256": "2ea18861bd11623639bc8eb1b49770af421b5c4f4407b4733760b82e00227d6c"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "fa80b9e0293b5825caafb1c5fca1ee7e36e45c15044c151934afede85be45858"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "6cc4411ff901ab124bf3a30bb52fe95e81052c22e988353d6ae8627ed5cc0c53"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "3fa292fb170fa87c6a1a719521ec47c6018f93d792eb97200e09284731ff520a"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "979b19421529dafe405d6369ec6a3d15e14ac9c0ce0fbac271921a8f161095e7"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "78a5d78529940e4f71e8cd1276bc81c1ac89c9fc227ee8ebf22eff21a1aaeb5b"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "cde72da8e8180d2dc9458c17ce48266049d0f9bf8d7b1505bba6286fc2c60283"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_controller.py",
+      "sha256": "b215f1cb8d8d3ade3770079139dba97fe400f0e03c00ffc6f1148e01b7c2c3c0"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "0438d53e2bccad6bc28e90120f18d33b99a8bca5d08197060a75cfcaa67a16b7"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "5cf4402aaa861fe8090b6a40486763bdc8b29eb881ded5dfcccfea40fc5fa820"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_controller.py",
+      "sha256": "b215f1cb8d8d3ade3770079139dba97fe400f0e03c00ffc6f1148e01b7c2c3c0"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "4d326ab02557f123d81677d9db9bfbe429b85b6b4908ecdc1d36764e1b5e0c72"
+    },
+    {
+      "path": "skills/coders/scripts/usage_controller.py",
+      "sha256": "b215f1cb8d8d3ade3770079139dba97fe400f0e03c00ffc6f1148e01b7c2c3c0"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "416925c7668c1a3877f857524141e4b9c22040910d3dac76e6ca97d263cd3583"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "fce00b20198b5f4979e30a8e2a437ab3db20be595423b9c53e63e44b83e40e72"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "23f6d06cd68e9ca6cc62d9b073951bbed01329e594ab79f37e9925be795012ad"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "9a16f6d3bf2add40b5bb67ecbfdb3954ec9edce40a8fa2af37a121d40658bd90"
+    },
+    {
+      "path": "tests/test_usage_controller.py",
+      "sha256": "ff3e4fc6f6e1be8d34a44b7718c219576f85c9b6af3b1c39e448c33f5a57e379"
+    }
+  ],
+  "head": "d3aa93262701d98e3f731145b914320d4a5428ac",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does phase 2 meet its approved criteria, including wrong inputs, both installed copies and all selected controls? Review the diff against its base and the spec, including changes to the observations and their callers. Stay read-only, no live launches. Report findings as F1. etc. on separate lines and give a final verdict.",
+  "subject": "phase",
+  "version": 1
+}

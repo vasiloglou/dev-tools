@@ -216,11 +216,12 @@
     },
     "usage": {
       "mode": "both",
-      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window",
-      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count",
+      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness.",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness.",
       "owners": {
         "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
-        "skills/coders/scripts/usage_capture.py": "@usage_capture"
+        "skills/coders/scripts/usage_capture.py": "@usage_capture",
+        "skills/coders/scripts/usage_controller.py": "@usage_controller"
       }
     },
     "review": {
@@ -341,8 +342,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "cf1ed47b33e333fee4fcc559600a2c86371202c28e6fd7e4ab91a7922c3c3b4b",
-      "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
+      "dvtp": "aee534e46f8e33c148d8d033ac8375a75d5af616a603833e255758a167051bef",
+      "dvtm": "1b57b75c98f7fbaba3120e1ec4d7138f3125bbf7443f952127b906d0a289d1f1"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
@@ -370,7 +371,7 @@
       "dvtp": "c30b0a12cf2a5dd1de94d20dc25912b11bab4de958ddda31e4a9e48e24374d8f",
       "dvtm": "f90f836ffbe6180d3bdbc3f83662844b9edadb62feaf6c1e52b19505385a6ae2"
     },
-    "skills/dev-handoff/references/handoff.md": "cb617247bde6520cc80833af5a5d5e0c5fb38266ce873119a77fa9b08235f5d5",
+    "skills/dev-handoff/references/handoff.md": "be43601e4a1b8c29bb01e6489fcb402aa8e04a981687af6f7db706addeb4ae26",
     "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
     "skills/dev-takeover/SKILL.md": {
       "dvtp": "a869efd020902a28211a32a287f7bac51a71d8eecb2a4fcede72a14707597ab7",
@@ -398,8 +399,8 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtp": "d1478453e2838bd9af8cc37a0d59547feeea94e9b056105b959e06f738708e95",
-      "dvtm": "773da1e16f2294deb2dfaadb903c41b713e3891ed3143e82e0d73532a983dc7f"
+      "dvtp": "8b7f756c07e181b673c6d2c60322f43bbd2a151b4ecd9d65a97e7df52e530cd8",
+      "dvtm": "1266750462ed07ab382c2bb46aa0d779353f13c351708cd59ee01f17b0cd2691"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -410,10 +411,10 @@
     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-milestone-phase/references/spec-note-contract.md": "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
-    "skills/process-milestone-phase/references/verification-selection.md": "4ac032dbc85759e4c2392f506bd482e476f7d74b91887664bae3e10abc37a043",
+    "skills/process-milestone-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
     "skills/process-milestone/SKILL.md": {
-      "dvtp": "148fb9833702822a26b31300bb55234b0f156fc555ab29211155cb7725dc5c0d",
-      "dvtm": "5d5bcf4bc9c2e31edad0d8b256b3d374d3f19b722c29818e5b7bdf5e4f5bd681"
+      "dvtp": "737dfdd4fc183621af7836cdbe948bbf4bc0ea3fcf895571ff6ddb24df5821ec",
+      "dvtm": "625bc2e01fb2b32bf9dea8d7571c69c788dc33f49868fcc3c83c78a975473921"
     },
     "skills/process-phase/SKILL.md": {
       "dvtp": "2fe93fdfcd6674eac54fee69b5ab8c7126067557c70891df259ff2ac5596e046",
@@ -450,10 +451,10 @@
     },
     "skills/process-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
     "skills/process-phase/references/trials.md": "c1493eb9b92b75e059243dbce7d61108ccfea9daea39cf85aefafd35d027ce87",
-    "skills/process-phase/references/verification-selection.md": "4ac032dbc85759e4c2392f506bd482e476f7d74b91887664bae3e10abc37a043",
+    "skills/process-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
     "skills/process-phase/references/verify.md": {
-      "dvtp": "6b713e885793efb6cc362de54c29f9947fa97594d62d943cac30bd660c2cd558",
-      "dvtm": "73c326f3ef2bb2b47078c683c06b9e31926c7110111832fd49fa098f779104e2"
+      "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
+      "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
     },
     "skills/process-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
     "skills/process-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
@@ -480,8 +481,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtp": "ce39f74a23586f6c12aee554f9b81a1dfde9418671193152cc638dcd5e1f0b8e",
-      "dvtm": "4d937b7ce811d98ccf01a0a21eee6b6062fed1b30df5b44d83bbd54b5d4100d8"
+      "dvtp": "bb58a9748fe0670a02469deea8054faddbd1b70a29f452d3c5736af8d5e278f9",
+      "dvtm": "c779b09d981d138bb7bc5c79b1e3a7ba7645e6c91dcb5feaec1d469df8973a92"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
@@ -503,8 +504,8 @@
     },
     "skills/process-roadmap-phase/references/trials.md": "c1493eb9b92b75e059243dbce7d61108ccfea9daea39cf85aefafd35d027ce87",
     "skills/process-roadmap-phase/references/verify.md": {
-      "dvtp": "6b713e885793efb6cc362de54c29f9947fa97594d62d943cac30bd660c2cd558",
-      "dvtm": "73c326f3ef2bb2b47078c683c06b9e31926c7110111832fd49fa098f779104e2"
+      "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
+      "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
     },
     "skills/process-roadmap-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
     "skills/process-roadmap-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
@@ -544,8 +545,8 @@
     },
     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
     "skills/start-milestone/SKILL.md": {
-      "dvtp": "a5e0270a6a48280d73b4f2aa8cc96b71ae485b756f567b41c166cd1cdaef16a5",
-      "dvtm": "c59a2b457035d050396b1f54f8d06ea16cc0851d00366c10a9864a42e0706050"
+      "dvtp": "dbd5729858ab0f810c193ef893c9749208c6e404d9fe6e780e34ae130a0e61c6",
+      "dvtm": "6a4b8e20ddf68d63684e421cd7b97599c5a903a233378472c17302e2ac114a36"
     },
     "skills/workflow-routing/SKILL.md": {
       "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
@@ -691,8 +692,40 @@
     ],
     "usage_capture": [
       [
-        1,
-        12
+        [
+          1,
+          12
+        ],
+        {
+          "claude": {
+            "local": [
+              "claude-local\n",
+              ""
+            ],
+            "foreign": [
+              "",
+              "usage capture: This driver has an open run in another worktree. Reopen the requested worktree as the driver's checkout.\n"
+            ],
+            "listing": [
+              "[]\n",
+              ""
+            ]
+          },
+          "codex": {
+            "local": [
+              "codex-local\n",
+              ""
+            ],
+            "foreign": [
+              "",
+              "usage capture: This driver has an open run in another worktree. Reopen the requested worktree as the driver's checkout.\n"
+            ],
+            "listing": [
+              "[]\n",
+              ""
+            ]
+          }
+        }
       ],
       "usage capture: arm the implementation worktree for this milestone and phase before its next prompt"
     ],
@@ -857,6 +890,56 @@
         "fixture"
       ],
       "disk_cleanup.py remove: scan.json: not a version 1 report of scan"
+    ],
+    "usage_controller": [
+      [
+        "Codex checkout available. Qualification pending.",
+        {
+          "codex": [
+            [
+              "prepare",
+              "ready",
+              "ordinary",
+              "gates",
+              "regression",
+              "local-close"
+            ],
+            [
+              "prepare",
+              "ready",
+              "ordinary",
+              "gates",
+              "regression"
+            ],
+            [
+              [],
+              []
+            ]
+          ],
+          "claude": [
+            [
+              "prepare",
+              "ready",
+              "ordinary",
+              "gates",
+              "regression",
+              "local-close"
+            ],
+            [
+              "prepare",
+              "ready",
+              "ordinary",
+              "gates",
+              "regression"
+            ],
+            [
+              [],
+              []
+            ]
+          ]
+        }
+      ],
+      "Select the supported Codex client."
     ]
   }
 }

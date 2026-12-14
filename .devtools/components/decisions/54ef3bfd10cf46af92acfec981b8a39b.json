@@ -1,0 +1,13 @@
+{
+  "action": "reuse",
+  "reason": "Keep routing.setup and review.rounds as the provider and review instruments. The loop observes their decisions before effects.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py"
+  ],
+  "receipts": [
+    "617779e509944fd4b10bd51f1313c4b9",
+    "28f2f6440b744acb8e4c27968fd750a7"
+  ],
+  "version": 1,
+  "id": "54ef3bfd10cf46af92acfec981b8a39b"
+}

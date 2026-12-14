@@ -54,6 +54,8 @@ The earlier native checkpoint alone could not establish the final review.
 
 Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
 
+For an unattended walk, bind the external supervisor, installed provider, approved ordered phases, separate review capacity and checkpoint protocol at intake. When the owner also authorized execution, after the plan gate the ongoing supervisor calls the coders skill’s `advance(route, selection, supervisor)` in the approved checkout. Return a pending prerequisite if that integration is unavailable.
+
 ## Resolve the milestone and scope
 
 Accept `start-milestone <milestone>` or “plan the next milestone.” This is

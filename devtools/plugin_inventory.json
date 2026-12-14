@@ -11,6 +11,7 @@
     "skills/coders/scripts/coders_tool.py",
     "skills/coders/scripts/usage_accounting.py",
     "skills/coders/scripts/usage_capture.py",
+    "skills/coders/scripts/usage_controller.py",
     "skills/commit-checks/SKILL.md",
     "skills/commit-checks/hooks/dvt-python",
     "skills/commit-checks/hooks/pre-commit",

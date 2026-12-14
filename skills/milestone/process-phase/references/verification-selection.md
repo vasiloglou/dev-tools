@@ -76,6 +76,8 @@ completed observed implementation turn for the active binding. Retain
 interruption gaps and re-verify affected work before retrying. An
 attestation reports only the observation result for the unit.
 
+For an unattended walk, the trusted supervisor supplies the latest verified proof to the attest operation. Recheck the native selection, exact reviewed revision and current gate results there. For ordinary milestone verification retain the measured completion and review evidence with the ordinary record.
+
 ### Live checks and public replay
 
 Use `milestone attest` for a phase, `milestone attest-close` for close or

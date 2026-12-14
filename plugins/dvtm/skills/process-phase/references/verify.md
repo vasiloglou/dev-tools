@@ -64,6 +64,8 @@ attributed), leave the status at `implemented`, write `human_needed` and the
 open question in `NN-VERIFICATION.md`, and ask the user. A delegated verifier (the `dvtm:phase-verifier` agent) reports the result to the supervisor and
 does not change status or fix code.
 
+For an unattended roadmap, the trusted supervisor runs these checks as the installed coders loop’s gates, selected review and refactoring, regression, selected attestation and local close. Return the verified receipt for this full phase identifier. On refusal, reconcile the durable checkpoint before resuming this same phase.
+
 ## Installed selection
 
 An explicit owner decision can require stronger completion evidence.

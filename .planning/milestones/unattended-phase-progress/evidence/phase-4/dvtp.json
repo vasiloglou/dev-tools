@@ -1,0 +1,192 @@
+{
+  "attestation": "ac509d6e3a4746c30e725a1536e94881c579b1ee58f96cd4e7bb2a021bf3ee80",
+  "candidate": "58dd6ecb2fd53b333aa300f32dd161e6ca052921",
+  "checks": {
+    "exit": 0,
+    "phase-1": [
+      1,
+      0
+    ],
+    "phase-2": [
+      1,
+      0
+    ],
+    "regression": 0,
+    "roadmap.01": [
+      1,
+      0
+    ]
+  },
+  "corrections": 1,
+  "denials": {
+    "exhausted": [
+      1,
+      0
+    ],
+    "provider": [
+      1,
+      0
+    ],
+    "route": [
+      1,
+      0
+    ],
+    "unresolved": [
+      1,
+      0
+    ]
+  },
+  "driver": "codex",
+  "foreign_credits": 0,
+  "milestone": "closed",
+  "model": "gpt-6.2-astra",
+  "next": "02",
+  "origin": "A",
+  "owner_messages": 0,
+  "owner_requests": 0,
+  "package": "40b076b80f88992a9ff3b34f56e014db59bee1b6c1649a7c8e36f542df2d79e5",
+  "producer": "controller",
+  "provider": "dvtp",
+  "records": [
+    {
+      "commit": "f0125c07109c292aaa91f79ada56877693448e8a",
+      "sha256": "b5db08e8726540a34d6dc30de676262a55274301d998ccc1de77c2faf54f3f99",
+      "unit": "plan"
+    },
+    {
+      "commit": "42e64091f166232c10c6864fdad80cae254d2ba4",
+      "sha256": "6d3e9637f40dbced78a8c5af94a92966812447050d1da1ae008136659fc5e456",
+      "unit": "phase-1"
+    },
+    {
+      "commit": "64e627f8a16e08f0248478e58399adb26a0ca1ff",
+      "sha256": "5d075822384830e71e7971d370de48d3844fc3504cc2ede350dbbbf29ebeb122",
+      "unit": "phase-2"
+    },
+    {
+      "commit": "e536595f2f68cf182cc1c4d182c527c130f44a51",
+      "sha256": "f18ae139d50610d32b8ecc479a3fd59a3de3927a378a6602ae447e4a8d0e667e",
+      "unit": "close"
+    }
+  ],
+  "reviewer": "gemini-4-neon-high",
+  "reviews": [
+    {
+      "exit": 0,
+      "open": 0,
+      "sha256": "8b1d58411e4e365b404a109ac5ade000b51a0b86f9d76e84dba20ba5945ab4ab",
+      "unit": "plan",
+      "verdict": "APPROVE"
+    },
+    {
+      "exit": 0,
+      "open": 0,
+      "sha256": "fb5006489cc4cc5bc172f9bdba17d7f25b76c64c3e00ed77afb8949aa4ac8ae4",
+      "unit": "phase-1",
+      "verdict": "APPROVE"
+    },
+    {
+      "exit": 0,
+      "open": 0,
+      "sha256": "99889a2276b8682eaf86c451ba561819908740aa6bda2b84c6080bf4b561338b",
+      "unit": "phase-2",
+      "verdict": "APPROVE"
+    },
+    {
+      "exit": 0,
+      "open": 0,
+      "sha256": "b961c5303929cbec198ce9e2c9ecde967bfcd16bb67348197b34eadddcb39bbf",
+      "unit": "close",
+      "verdict": "APPROVE"
+    }
+  ],
+  "roadmap": "complete",
+  "roadmap_commit": "308cbf715ba51b27390ad806986b2f15367e3268",
+  "successor_launches": 0,
+  "target": "B",
+  "transitions": [
+    [
+      "phase-1",
+      "phase-2"
+    ]
+  ],
+  "turns": [
+    {
+      "events": [
+        "reserved",
+        "entry",
+        "stop",
+        "completed"
+      ],
+      "observed": 1,
+      "root": "B",
+      "shell": null,
+      "unit": "qualification"
+    },
+    {
+      "events": [
+        "reserved",
+        "entry",
+        "disconnected",
+        "gap"
+      ],
+      "observed": null,
+      "root": "B",
+      "shell": null,
+      "unit": "interruption"
+    },
+    {
+      "events": [
+        "reserved",
+        "entry",
+        "stop",
+        "completed"
+      ],
+      "observed": 2,
+      "root": "B",
+      "shell": 0,
+      "unit": "recovery"
+    },
+    {
+      "events": [
+        "reserved",
+        "entry",
+        "edit",
+        "stop",
+        "completed"
+      ],
+      "observed": 3,
+      "root": "B",
+      "shell": 0,
+      "unit": "phase-1"
+    },
+    {
+      "events": [
+        "reserved",
+        "entry",
+        "edit",
+        "stop",
+        "completed"
+      ],
+      "observed": 3,
+      "root": "B",
+      "shell": 0,
+      "unit": "phase-2"
+    },
+    {
+      "events": [
+        "reserved",
+        "entry",
+        "edit",
+        "stop",
+        "completed"
+      ],
+      "observed": 3,
+      "root": "B",
+      "shell": 0,
+      "unit": "roadmap.01"
+    }
+  ],
+  "unchanged_a": true,
+  "version": "0.177.4"
+}

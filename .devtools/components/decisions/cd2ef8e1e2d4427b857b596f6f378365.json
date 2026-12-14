@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "An installed supervisor must start and restrict a driver turn. The old planning witness only measures replies. No product implementation controller exists.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py"
+  ],
+  "receipts": [
+    "6269c03cb4104229b0c07fa7a9f352dc",
+    "b3420c56c784465492c1cd279d273f99"
+  ],
+  "version": 1,
+  "id": "cd2ef8e1e2d4427b857b596f6f378365"
+}

@@ -1,0 +1,69 @@
+{
+  "probe_sha256": "c7090d0a3731aacd27d15f1029bff711c59105dae009103e0cf179dafb6ca728",
+  "results": [
+    {
+      "provider": "dvtm",
+      "package": "c37312739ad3c5bb6d237d4367a54c1241deb0654572c9085737de9fe002ebc4",
+      "report_sha256": "c2eda15363f92c3e1437a05be4935a51a0cf1438bd5c84eaeae01f00842e3c73",
+      "checkpoint": "792635e306c6cad50d74db8a07196b4011399666",
+      "phase": "02",
+      "capture": true,
+      "stage": "admission",
+      "authorized": false,
+      "reason": "Renew current authority for admission.",
+      "callbacks": 1,
+      "effects": 0,
+      "launches": 0,
+      "charges": 0,
+      "unchanged": true
+    },
+    {
+      "provider": "dvtm",
+      "package": "c37312739ad3c5bb6d237d4367a54c1241deb0654572c9085737de9fe002ebc4",
+      "report_sha256": "c2eda15363f92c3e1437a05be4935a51a0cf1438bd5c84eaeae01f00842e3c73",
+      "checkpoint": "792635e306c6cad50d74db8a07196b4011399666",
+      "phase": "02",
+      "capture": false,
+      "stage": "admission",
+      "authorized": false,
+      "reason": "Renew current authority for admission.",
+      "callbacks": 1,
+      "effects": 0,
+      "launches": 0,
+      "charges": 0,
+      "unchanged": true
+    },
+    {
+      "provider": "dvtp",
+      "package": "40b076b80f88992a9ff3b34f56e014db59bee1b6c1649a7c8e36f542df2d79e5",
+      "report_sha256": "a027d4e6e4ccbc187848258adf0ffa4fc527d5d15ccdf59fdf75f3a4988a9c3e",
+      "checkpoint": "308cbf715ba51b27390ad806986b2f15367e3268",
+      "phase": "02",
+      "capture": true,
+      "stage": "admission",
+      "authorized": false,
+      "reason": "Renew current authority for admission.",
+      "callbacks": 1,
+      "effects": 0,
+      "launches": 0,
+      "charges": 0,
+      "unchanged": true
+    },
+    {
+      "provider": "dvtp",
+      "package": "40b076b80f88992a9ff3b34f56e014db59bee1b6c1649a7c8e36f542df2d79e5",
+      "report_sha256": "a027d4e6e4ccbc187848258adf0ffa4fc527d5d15ccdf59fdf75f3a4988a9c3e",
+      "checkpoint": "308cbf715ba51b27390ad806986b2f15367e3268",
+      "phase": "02",
+      "capture": false,
+      "stage": "admission",
+      "authorized": false,
+      "reason": "Renew current authority for admission.",
+      "callbacks": 1,
+      "effects": 0,
+      "launches": 0,
+      "charges": 0,
+      "unchanged": true
+    }
+  ]
+}

@@ -1045,6 +1045,7 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
+    paths["skills/coders/scripts/usage_controller.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
@@ -1105,8 +1106,10 @@ def test_paired_invocation(installed, side):
             assert b"process-milestone-phase PHASE MILESTONE" in suffix
             assert b"status --planning --milestone NAME --phase phase-N" in suffix
             assert b"plan-rK" in suffix and b"cannot discharge a blocker" in suffix
+            assert b"For manual native capture, begin the fresh turn in the armed checkout." in suffix
+            assert b"For supervised progress, return control to the authorized supervisor." in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "b9cd50f4c12cad21a0799ac5f88e7b7bebd354f83c6d2ba5481fc52172a70d65"
+                "7ac4f9f64fb9265f0641823d8c460d481771ef206935acbd1ff0dfecb1edcf28"
             )
         else:
             # Keep the historical first transition above intact. Specify now binds

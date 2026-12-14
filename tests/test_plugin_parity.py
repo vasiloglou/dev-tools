@@ -27,7 +27,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -50,7 +50,7 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 176
+    assert len(paths) == len(set(paths)) == 177
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -369,6 +369,79 @@ def check_ledger(root, text, finished, **options):
     assert re.search("missing refusal|observed (False|0|\\[\\])|missing.*F2", broken.stderr), broken.stderr
 
 
+@pytest.mark.parametrize("sides", [(SIDES[0],), (SIDES[1],), SIDES], ids=["dvtp", "dvtm", "both"])
+@pytest.mark.parametrize("mutation", ["generic", "foreign-success", "foreign-listing", "wrong-local-id"])
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_capture_checkout_mutations(repo, sides, mutation, harness):
+    """A defect confined to either client or package must change its own probe result."""
+    path = "skills/coders/scripts/usage_capture.py"
+    wrapper = f"""
+original_check = check_phase
+
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs):
+    try:
+        answer = original_check(location, repo, milestone, phase, harness, session, completed, list_runs)
+    except ValueError as exc:
+        if harness == {harness!r} and str(exc).startswith("This driver has an open run in another worktree."):
+            if {mutation!r} == "generic":
+                raise ValueError("start a fresh driver prompt after arming; verify the submit hook and journal path")
+            if {mutation!r} == "foreign-success":
+                return "foreign-id"
+        raise
+    if harness == {harness!r} and completed is None:
+        if {mutation!r} == "wrong-local-id" and not list_runs:
+            return "wrong-local-id"
+        if {mutation!r} == "foreign-listing" and list_runs and json.loads(answer) == []:
+            return json.dumps([{{"id": "foreign-id"}}])
+    return answer
+"""
+    for side in sides:
+        script = repo / "plugins" / side / path
+        body, marker, tail = script.read_text().rpartition('if __name__ == "__main__":')
+        assert marker
+        script.write_text(body + wrapper + marker + tail)
+
+    # catalog() also checks package equality. Select the installed probe directly
+    # so a one-sided change has to be detected by the actual CLI observation.
+    cases = json.loads((repo / CELLS).read_bytes())
+    expected = cases["observations"]["usage_capture"]
+    for side in SIDES:
+        done = run_installed_probe(repo, side, path, "usage_capture", expected)
+        if side in sides:
+            assert done.returncode == 1 and path in done.stderr, (side, done.stdout, done.stderr)
+        else:
+            assert done.returncode == 0, done.stderr
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout and path in done.stderr, done.stderr
+
+
+def test_capture_checkout_observation_control(repo):
+    # Disconnect the checkout observations while keeping the older coverage and
+    # wrong-phase signals intact. Both installed probes now agree on the loss.
+    path = "skills/coders/scripts/usage_capture.py"
+    previous = [[1, 12], "usage capture: arm the implementation worktree for this milestone "
+                         "and phase before its next prompt"]
+    runner = repo / RUNNER
+    body = runner.read_text()
+    line = "            pair = getattr(probes, probe)(path)"
+    assert body.count(line) == 1
+    runner.write_text(body.replace(line, line + f'\n            if probe == "usage_capture": pair = {previous!r}'))
+    done = gate(repo)
+    assert done.returncode == 1 and path in done.stderr and "observation" in done.stderr, done.stderr
+
+
+def run_installed_probe(repo, side, path, probe, expected):
+    script = """
+import json, runpy, sys
+gate = runpy.run_path(sys.argv[1])
+side, path, expected, probe = sys.argv[2:]
+actual = gate["installed_probes"](side, {path: [probe, "both"]})[path]
+gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected observation {actual!r}")
+"""
+    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
+                           json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=120)
+
+
 def test_parity_git_warning(repo):
     # Apple Git can warn on stderr before the snapshot tool reports its own refusal.
     name = "skills/components/scripts/ontology_snapshot.py"
@@ -553,3 +626,103 @@ def test_parity_qualified_skill_is_not_an_agent(repo):
     assert "agent references" not in done.stderr
     review_append(repo, "skills/components/references/review.md", addition)
     check_summary(gate(repo))
+
+
+@pytest.mark.parametrize("sides,broken_status", [
+    ((), None), *((sides, status) for sides in ((SIDES[0],), (SIDES[1],), SIDES) for status in (0, 1)),
+], ids=["healthy", "dvtp-success", "dvtp-refusal", "dvtm-success", "dvtm-refusal",
+        "both-success", "both-refusal"])
+def test_t10_controller_passive_probe(repo, sides, broken_status):
+    path = "skills/coders/scripts/usage_controller.py"
+    cases = json.loads((repo / CELLS).read_bytes())
+    expected = cases["observations"].get("usage_controller")
+    for side in sides:
+        script = repo / "plugins" / side / path
+        assert script.is_file(), f"missing installed {side}/{path}"
+        # Preserve the original diagnostic while flipping just one inspect outcome.
+        original = script.with_suffix(".original")
+        script.rename(original)
+        script.write_text(f"""import runpy, sys
+from pathlib import Path
+try:
+    runpy.run_path(str(Path(__file__).with_suffix(".original")), run_name="__main__")
+    code = 0
+except SystemExit as result:
+    code = result.code or 0
+if sys.argv[1:2] == ["inspect"] and code == {broken_status}:
+    code = {1 if broken_status == 0 else 0}
+raise SystemExit(code)
+""")
+    for side in SIDES:
+        done = run_installed_probe(repo, side, path, "usage_controller", expected)
+        if side in sides:
+            assert done.returncode == 1 and path in done.stderr, (side, done.stdout, done.stderr)
+        else:
+            assert done.returncode == 0, (side, done.stderr)
+    assert isinstance(expected, list) and len(expected) == 2
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+@pytest.mark.parametrize("defect", ["false-success", "no-wake"])
+def test_progress_installed_probe_detects_loss(repo, side, harness, defect):
+    """Exercise the installed observer directly, bypassing package equality and byte pins."""
+    path = "skills/coders/scripts/usage_controller.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
+    healthy = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert healthy.returncode == 0, healthy.stderr
+    # Inject in both trees. Only the mutated harness misbehaves. Leave the CLI
+    # inspect results untouched so passive compatibility cannot kill the mutant.
+    wrapper = f"""
+_original_advance = globals().get("advance")
+def advance(route, selection, supervisor):
+    if selection["harness"] != {harness!r}:
+        return _original_advance(route, selection, supervisor)
+    if {defect!r} == "no-wake":
+        raise Blocked("Progress unavailable.")
+    try:
+        return _original_advance(route, selection, supervisor)
+    except Blocked:
+        return dict(status="completed")
+"""
+    for installed in SIDES:
+        target = repo / "plugins" / installed / path
+        target.write_text(target.read_text() + wrapper)
+    done = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert done.returncode == 1 and path in done.stderr, (
+        f"{side} probe missed {harness} {defect}", done.stdout, done.stderr)
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_progress_installed_invocation_is_reviewed(side):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases, owners, _ = runner["catalog"]()
+    packages = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)
+    files = packages[side]
+    examples = [name for name, entry in files.items() if name.startswith("skills/coders/")
+                and name.endswith(".md") and re.search(rb"\badvance\s*\(", entry.data)]
+    assert examples, f"{side} needs a usable advance(...) invocation for the trusted supervisor"
+    for name in examples:
+        entry = files[name]
+        changed = re.sub(rb"\badvance\s*\(", b"inspect(", entry.data)
+        with pytest.raises(ValueError) as refused:
+            runner["guidance"](files | {name: entry._replace(data=changed)}, side, owners, cases["documents"])
+        assert name in str(refused.value)
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_review3_opposite_provider_mutation(repo, side, harness):
+    path = "skills/coders/scripts/usage_controller.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
+    for installed in SIDES:
+        target = repo / "plugins" / installed / path
+        target.write_text(target.read_text() + f"""
+_bound_advance = advance
+def advance(route, selection, supervisor):
+    if selection["harness"] == {harness!r} and selection["provider"] != {installed!r}:
+        return dict(status="completed")
+    return _bound_advance(route, selection, supervisor)
+""")
+    done = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert done.returncode == 1 and path in done.stderr, (done.stdout, done.stderr)

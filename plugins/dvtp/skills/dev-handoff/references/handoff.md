@@ -142,6 +142,8 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> carry --dest ../app-second --yes    
 
 ## A phase or a milestone in progress
 
+For supervised progress record the pending workflow boundary and any unresolved effect. Keep the private ledger and identifiers outside the note. Before calling the installed coders loop again, the receiving supervisor verifies the checkout, phase receipts, unchanged selection, current authority and remaining capacity. Reconcile any interrupted launch, review, commit or close before dispatch.
+
 The note adds to a workflow's own records; it replaces none of them.
 
 - **Phase workflow.** A phase's status is on its phase branch, not on the base:
