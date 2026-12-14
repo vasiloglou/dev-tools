@@ -516,3 +516,28 @@ def test_claim_controls_synced(project, client, monkeypatch):
     (folder / "inputs.json").unlink()
     refused = run("check", "--prove", "04", plain=True, code=1)
     assert "invalid claim files" in json.dumps(refused)
+
+
+@pytest.mark.parametrize("fragment,where,code", [
+    ("~~~sh\n# replay\n~~~", "before", 0),
+    ("````sh\n```\n# replay\n````", "inside", 0),
+    ("<!-- draft\n### Claim controls\n### Method record\n-->", "before", 0),
+    ("<!--\n{table}\n-->", "replace", 1),
+    ("~~~md\n{table}\n~~~", "replace", 1),
+])
+def test_claim_controls_markdown(project, fragment, where, code):
+    repo, run = project
+    claim_fixture(project, "plain")
+    proof = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
+    start, heading, tail = proof.read_text().partition("### Claim controls\n")
+    table, rest = tail.split("\n## 5.", 1)
+    if where == "replace":
+        table = fragment.format(table=table)
+    elif where == "before":
+        start += fragment + "\n"
+    else:
+        heading += fragment + "\n"
+    proof.write_text(start + heading + table + "\n## 5." + rest)
+    response = run("check", "--prove", "04", plain=True, code=code)
+    if code:
+        assert "Claim controls" in json.dumps(response["data"]["issues"])

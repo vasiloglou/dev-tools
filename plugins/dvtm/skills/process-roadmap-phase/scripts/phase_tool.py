@@ -2544,6 +2544,34 @@ def method_table(text):
     return heading, markdown_tables(section)
 
 
+def _claim_markdown(text):
+    """Keep line positions while excluding fenced examples and HTML comments."""
+    lines, fence, comment = [], None, False
+    for line in text.split("\n"):
+        # Follow plan_reuse_fields for fence length, indentation and info strings.
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = None
+            lines.append("")
+            continue
+        if not comment and marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+            fence = marker[1]
+            lines.append("")
+            continue
+        visible = ""
+        while line:
+            if comment:
+                _, end, line = line.partition("-->")
+                comment = not end
+            else:
+                prefix, start, line = line.partition("<!--")
+                visible += prefix
+                comment = bool(start)
+        lines.append(visible)
+    return "\n".join(lines)
+
+
 def _control_file(folder, name, expected):
     """Read exactly the bytes bound by the parent document."""
     def unique(pairs):
@@ -2669,8 +2697,14 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
     pdir = pl.phase_dir(nn)
     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    heading, tables = method_table(text)
+    context = pdir / (nn + "-CONTEXT.md") if pdir else None
+    context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
+    mode = parse_frontmatter(context_text).get("claim_controls")
     version = parse_frontmatter(text).get("prove_format")
+    if mode == "required":
+        text = _claim_markdown(text)
+        context_text = _claim_markdown(context_text)
+    heading, tables = method_table(text)
     expected = PROVE_HEADER + (["Trial id"] if version == "2" else [])
     issues, goals = [], set()
     if version not in (None, "2") or (version is None and trial_home(pl, nn) is not None):
@@ -2684,11 +2718,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
             if len(cells) != len(expected) or any(not c or "to fill" in c.lower() for c in cells):
                 issues.append(issue(rel(pl.root, path), offset + lineno, "prove",
                                     "method record row has empty, To fill or missing cells"))
-    context = pdir / (nn + "-CONTEXT.md") if pdir else None
-    context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
-    mode = parse_frontmatter(context_text).get("claim_controls")
     selected = {}
     for table in markdown_tables(goal_section):
         if not table or "Verdict" not in table[0][1]:
