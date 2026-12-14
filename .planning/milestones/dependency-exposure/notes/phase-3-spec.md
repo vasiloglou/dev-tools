@@ -167,3 +167,9 @@ Estimate 220–420 command lines, 100–180 example lines, 55–140 documentatio
 ## 11. Approval instrument
 
 Corpus first. Bind all inputs under `tests/fixtures/dependency-exposure-phase-3` by SHA-256 before implementation. Keep the expected answers separate from product logic. The coordinator checks scope and approvals before committing the failing tests. Retain any corrections as dated additions.
+
+## Implementation findings · 2026-12-13
+
+The pre-implementation run produced 24 failing comparison controls. The working example at dce2d477 matched the first and repaired keys. The diff review found that an indirect definition could be mistaken for a verified negative and a move could receive first credit. Separate temporary Git projects confirmed the re-export, conditional definition, move, competing assignments and incomplete missed-pair result. See the [ledger](reviews/phase-3-r1/FINDINGS.md). The first prediction also needs to remain meaningful when a reader can see subsequent sections. Hide the comparison answer until requested.
+
+Repair c139686d keeps confirmed lower bounds distinct from unknown totals. A six-case independent Git replay showed partial coverage and withheld first credit on a re-export, conditional definition, possible move, pattern capture, global assignment and relative import. The originally direct example still shows the repair separately. The sandbox browser launch failed. The coordinator verified all three disclosures in local Chrome at both widths.
