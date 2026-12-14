@@ -549,7 +549,8 @@ def test_parity_divergent_effects(repo, effect):
         change = '    if provider == "dvtm" and diagnostics is None: print("divergent behavior")\n'
     else:
         point = '        if name == receipt and content == transition:'
-        change = ('        if name == "CLAUDE.md" and "dvtm" in config["providers"].values():\n'
+        # Mutate ordinary routing without invalidating the separate readiness preview.
+        change = ('        if not args.readiness and name == "CLAUDE.md" and "dvtm" in config["providers"].values():\n'
                   '            paths[name].chmod(0o400)\n')
     assert point in text
     path.write_text(text.replace(point, change + point))
