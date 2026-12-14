@@ -1,0 +1,17 @@
+{
+  "action": "adapt",
+  "reason": "Use signed owner proof, independent installation checks and worktree registration to gate a separate capture edit. Routing hooks own a different effect.",
+  "files": [
+    "skills/milestone/process-phase/scripts/milestone_grants.py"
+  ],
+  "receipts": [
+    "f1f1131d32d24b149a27a848d4bd3988",
+    "e10db801b21a4cff9bb6e7277fda49f3",
+    "b3086e25c3b040c88a8d4047bb69ea17",
+    "6c6d74ffe3204c37b85fd13a68bd4dc6",
+    "6dc20c9ef3084d20a53392502f431563",
+    "ca358f221f2448d882d6b1649d2f8630"
+  ],
+  "version": 1,
+  "id": "7ba8f0689067470ea709e9095108939a"
+}

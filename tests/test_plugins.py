@@ -1098,6 +1098,14 @@ def test_paired_invocation(installed, side):
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
         if origin == "dvtm":
             protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
+            # Pin the revised capture instructions independently, leaving all
+            # other protocol bytes subject to the original migration control.
+            start = b"## Required phase token recording\n"
+            end = b"## Reachability evidence for enabled projects\n"
+            capture = body[body.index(start):body.index(end)]
+            assert hashlib.sha256(capture).hexdigest() == (
+                "b169479f6eca76c1826838fb34a0810b5a596eceed51d9a3f64a5577c3a99b93")
+            protocol = protocol[:protocol.index(start)] + capture + protocol[protocol.index(end):]
         assert body.endswith(protocol)
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)

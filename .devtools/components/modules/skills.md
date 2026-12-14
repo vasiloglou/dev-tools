@@ -814,78 +814,99 @@ disk_cleanup.py: say what coding agents have left on the disk, and what removing
 
 ## skills.milestone.process-phase.scripts.milestone_grants — `skills/milestone/process-phase/scripts/milestone_grants.py`
 Components: milestone.grants
-Private, installed-only milestone grants. No action, signing or automatic bootstrap.
+Private, installed-only milestone grants and owner-signed capture path repair.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `require(condition)` | function | 45 | (no docstring) |
-| `canonical(value)` | function | 50 | (no docstring) |
-| `digest(raw)` | function | 55 | (no docstring) |
-| `unique(pairs)` | function | 59 | (no docstring) |
-| `decode(raw, limit, *, exact)` | function | 65 | (no docstring) |
-| `fields(value, keys)` | function | 72 | (no docstring) |
-| `number(value, minimum, maximum)` | function | 76 | (no docstring) |
-| `version(value)` | function | 80 | (no docstring) |
-| `hex_id(value)` | function | 84 | (no docstring) |
-| `text(value, limit)` | function | 88 | (no docstring) |
-| `name(value)` | function | 94 | (no docstring) |
-| `scope(value)` | function | 98 | (no docstring) |
-| `items(values, *, empty, distinct)` | function | 102 | (no docstring) |
-| `denials(values)` | function | 109 | (no docstring) |
-| `path_value(value, *, relative)` | function | 114 | (no docstring) |
-| `identity(value)` | function | 123 | (no docstring) |
-| `tree_map(values)` | function | 130 | (no docstring) |
-| `executable(value)` | function | 148 | (no docstring) |
-| `counts(value)` | function | 154 | (no docstring) |
-| `validate_terms(terms)` | function | 160 | Validate every alternative, including those unrelated to the current request. |
-| `safe_mode(info, *, private, directory)` | function | 219 | (no docstring) |
-| `directory(path, *, private)` | function | 227 | (no docstring) |
-| `exists(path)` | function | 239 | (no docstring) |
-| `outside_git(path)` | function | 247 | (no docstring) |
-| `separate(path, roots)` | function | 254 | (no docstring) |
-| `reader(path, *, private, checked_parent)` | function | 260 | (no docstring) |
-| `read(path, limit, *, private)` | function | 275 | (no docstring) |
-| `pinned_binary(pin, forbidden)` | function | 282 | (no docstring) |
-| `cache_marker(path)` | function | 292 | Only plain, non-executable, empty or timestamp files can be transient. |
-| `installation_payload(root, expected)` | function | 301 | Use the same narrow cache exclusions for provisioning and verification. |
-| `installation(pin, provider, forbidden)` | function | 334 | Authenticate the complete installation before loading its resolver. |
-| `run(argv, data, *, reject)` | function | 352 | (no docstring) |
-| `live_identity(pin)` | function | 362 | (no docstring) |
-| `git_config(git, common)` | function | 369 | Feed bytes to Git's parser. Never execute Git in or against the checkout. |
-| `membership(tree, common)` | function | 394 | (no docstring) |
-| `attached(git, common, admin, approved)` | function | 408 | Support the files ref backend. A symbolic but unborn branch is insufficient. |
-| `local_denials(root)` | function | 423 | (no docstring) |
-| `route(router, plugin, provider, root, client)` | function | 434 | Use only the pinned resolver's data reader. Do not invoke its setup CLI. |
-| `temporary(parent, value)` | function | 450 | (no docstring) |
-| `signature_bytes(value)` | function | 463 | (no docstring) |
-| `Host` | class | 469 | Single independently provisioned account and clone, with no discovery fallback. |
-| `Host.emergency(self, hold)` | method | 509 | Keep any earlier intent and invalidate readiness independently of the hold. |
-| `Host.signer(self)` | method | 517 | (no docstring) |
-| `Host.verify(self, document, signature)` | method | 533 | (no docstring) |
-| `Host.producers(self, terms)` | method | 542 | (no docstring) |
-| `Host.live(self, terms, repo, action)` | method | 565 | Check all identities and sources, and the current tree's exact attached pair at use. |
-| `proposal(raw)` | function | 593 | (no docstring) |
-| `marker(row)` | function | 615 | (no docstring) |
-| `validate_ledger(state, host)` | function | 623 | Check structure even for inspection, negative transitions and recovery. |
-| `operation(state)` | function | 672 | (no docstring) |
-| `remaining(state, terms)` | function | 678 | (no docstring) |
-| `sync_dir(path)` | function | 692 | (no docstring) |
-| `publish(path, data)` | function | 700 | (no docstring) |
-| `head(raw, revision)` | function | 706 | (no docstring) |
-| `close_scopes(state)` | function | 710 | A missing decision may have applied to any scope or the entire clone. |
-| `Transaction` | class | 717 | Require a positive publication record as well as matching ledger and witness. |
-| `Transaction.save(self)` | method | 763 | (no docstring) |
-| `Transaction.proof(self)` | method | 802 | (no docstring) |
-| `locked(mode)` | function | 810 | Resolve no host paths at import time. Filter all boundary failures here. |
-| `pending_for(document, signed)` | function | 852 | (no docstring) |
-| `GrantStore` | class | 857 | Owner administration and internal read-only eligibility. No effect is dispatched. |
-| `GrantStore.prepare(self, terms, *, recovery, restore) -> bytes` | method | 860 | (no docstring) |
-| `GrantStore.apply(self, document, signature) -> None` | method | 883 | (no docstring) |
-| `GrantStore.inspect(self) -> dict` | method | 905 | (no docstring) |
-| `GrantStore.revoke(self, *, uncertain) -> None` | method | 925 | (no docstring) |
-| `GrantStore.restrict(self, milestone, choice, denied) -> None` | method | 934 | Trusted intake binds the delegation and stable scope. Resume only calls check. |
-| `GrantStore.check(self, *, repo, client, milestone, action) -> dict` | method | 962 | Return private terms for comparison only. The caller must recheck at each effect. |
-| `main(argv) -> int` | function | 980 | (no docstring) |
+| `require(condition)` | function | 51 | (no docstring) |
+| `canonical(value)` | function | 56 | (no docstring) |
+| `digest(raw)` | function | 61 | (no docstring) |
+| `unique(pairs)` | function | 65 | (no docstring) |
+| `decode(raw, limit, *, exact)` | function | 71 | (no docstring) |
+| `fields(value, keys)` | function | 78 | (no docstring) |
+| `number(value, minimum, maximum)` | function | 82 | (no docstring) |
+| `version(value)` | function | 86 | (no docstring) |
+| `hex_id(value)` | function | 90 | (no docstring) |
+| `text(value, limit)` | function | 94 | (no docstring) |
+| `name(value)` | function | 100 | (no docstring) |
+| `scope(value)` | function | 104 | (no docstring) |
+| `items(values, *, empty, distinct)` | function | 108 | (no docstring) |
+| `denials(values)` | function | 115 | (no docstring) |
+| `path_value(value, *, relative)` | function | 120 | (no docstring) |
+| `identity(value)` | function | 129 | (no docstring) |
+| `tree_map(values)` | function | 136 | (no docstring) |
+| `executable(value)` | function | 154 | (no docstring) |
+| `counts(value)` | function | 160 | (no docstring) |
+| `validate_terms(terms)` | function | 166 | Validate every alternative, including those unrelated to the current request. |
+| `safe_mode(info, *, private, directory)` | function | 225 | (no docstring) |
+| `directory(path, *, private)` | function | 233 | (no docstring) |
+| `exists(path)` | function | 245 | (no docstring) |
+| `outside_git(path)` | function | 253 | (no docstring) |
+| `separate(path, roots)` | function | 260 | (no docstring) |
+| `reader(path, *, private, checked_parent)` | function | 266 | (no docstring) |
+| `read(path, limit, *, private)` | function | 281 | (no docstring) |
+| `pinned_binary(pin, forbidden)` | function | 288 | (no docstring) |
+| `cache_marker(path)` | function | 298 | Only plain, non-executable, empty or timestamp files can be transient. |
+| `installation_payload(root, expected)` | function | 307 | Use the same narrow cache exclusions for provisioning and verification. |
+| `installation(pin, provider, forbidden)` | function | 340 | Authenticate the complete installation before loading its resolver. |
+| `run(argv, data, *, reject)` | function | 358 | (no docstring) |
+| `live_identity(pin)` | function | 368 | (no docstring) |
+| `git_config(git, common)` | function | 375 | Feed bytes to Git's parser. Never execute Git in or against the checkout. |
+| `membership(tree, common)` | function | 400 | (no docstring) |
+| `attached(git, common, admin, approved)` | function | 414 | Support the files ref backend. A symbolic but unborn branch is insufficient. |
+| `local_denials(root)` | function | 429 | (no docstring) |
+| `route(router, plugin, provider, root, client, *, repairing)` | function | 440 | Use only the pinned resolver's data reader. Do not invoke its setup CLI. |
+| `temporary(parent, value)` | function | 459 | (no docstring) |
+| `signature_bytes(value)` | function | 472 | (no docstring) |
+| `Host` | class | 478 | Single independently provisioned account and clone, with no discovery fallback. |
+| `Host.moved_binding(self)` | method | 523 | Reconstruct the old binding using only the fully authenticated current payload. |
+| `Host.emergency(self, hold)` | method | 529 | Keep any earlier intent and invalidate readiness independently of the hold. |
+| `Host.signer(self)` | method | 537 | (no docstring) |
+| `Host.verify(self, document, signature)` | method | 553 | (no docstring) |
+| `Host.verify_signature(self, document, signature, namespace)` | method | 556 | (no docstring) |
+| `Host.producers(self, terms)` | method | 565 | (no docstring) |
+| `Host.live(self, terms, repo, action, *, repairing)` | method | 588 | Check all identities and sources, and the current tree's exact attached pair at use. |
+| `proposal(raw)` | function | 619 | (no docstring) |
+| `marker(row)` | function | 641 | (no docstring) |
+| `validate_ledger(state, host)` | function | 649 | Check structure even for inspection, negative transitions and recovery. |
+| `operation(state)` | function | 698 | (no docstring) |
+| `remaining(state, terms)` | function | 704 | (no docstring) |
+| `sync_dir(path)` | function | 718 | (no docstring) |
+| `publish(path, data)` | function | 726 | (no docstring) |
+| `head(raw, revision)` | function | 732 | (no docstring) |
+| `close_scopes(state)` | function | 736 | A missing decision may have applied to any scope or the entire clone. |
+| `Transaction` | class | 743 | Require a positive publication record as well as matching ledger and witness. |
+| `Transaction.save(self)` | method | 789 | (no docstring) |
+| `Transaction.proof(self)` | method | 828 | (no docstring) |
+| `Transaction.eligible(self, repo, client, milestone, action, *, repairing)` | method | 838 | Always apply both the signed terms and the live restrictions under the same lock. |
+| `locked(mode)` | function | 858 | Resolve no host paths at import time. Filter all boundary failures here. |
+| `pending_for(document, signed)` | function | 902 | (no docstring) |
+| `GrantStore` | class | 907 | Owner administration and internal read-only eligibility. No effect is dispatched. |
+| `GrantStore.prepare(self, terms, *, recovery, restore) -> bytes` | method | 910 | (no docstring) |
+| `GrantStore.apply(self, document, signature) -> None` | method | 933 | (no docstring) |
+| `GrantStore.inspect(self) -> dict` | method | 955 | (no docstring) |
+| `GrantStore.revoke(self, *, uncertain) -> None` | method | 975 | (no docstring) |
+| `GrantStore.restrict(self, milestone, choice, denied) -> None` | method | 984 | Trusted intake binds the delegation and stable scope. Resume only calls check. |
+| `GrantStore.check(self, *, repo, client, milestone, action) -> dict` | method | 1012 | Return private terms for comparison only. The caller must recheck at each effect. |
+| `CaptureIssue` | class(Exception) | 1018 | A non-editable preview. Only fixed labels may cross the CLI boundary. |
+| `client_settings(path, client, provider, *, toml)` | function | 1025 | Read one protected client input. Invalid syntax is distinct from a disabled provider. |
+| `provider_keys(provider, plugins)` | function | 1058 | (no docstring) |
+| `capture_inventory(host, request)` | function | 1064 | (no docstring) |
+| `project_sources(host, terms, repo)` | function | 1095 | Require positive coverage of every registered inheritor, even outside the invoking tree. |
+| `literal_command(command)` | function | 1121 | Only accept the literal POSIX spelling generated by shlex.join, never shell evaluation. |
+| `capture_command(python, args)` | function | 1131 | (no docstring) |
+| `capture_handlers(settings, routing, unrelated, companion)` | function | 1143 | Recognize exact managed groups, independently inspected groups and native producers. |
+| `capture_pair(found, controllers)` | function | 1172 | (no docstring) |
+| `file_identity(path, info)` | function | 1187 | (no docstring) |
+| `inspect_sources(host, router, client, projects, view)` | function | 1191 | (no docstring) |
+| `replacement_command(host, terms, args)` | function | 1226 | (no docstring) |
+| `replace_commands(raw, settings, handlers, command)` | function | 1251 | Patch just the two string tokens, preserving even unrelated numeric spellings and escapes. |
+| `capture_plan(tx, request, issued)` | function | 1281 | Derive the complete private proposal and proposed file from live inputs only. |
+| `capture_preview(request) -> dict` | function | 1314 | Private owner output. No grant update, challenge or project write. |
+| `refresh_capture(tx)` | function | 1324 | Reopen the complete authenticated state without dropping or recursively taking its lock. |
+| `publish_capture(tx, plan, data)` | function | 1338 | Serialize cooperating writers. The owner must also exclude clients and other writers. |
+| `capture_apply(request, approval) -> dict` | function | 1363 | Consume a signed preimage by replacing its inode. Never update or extend a grant. |
+| `main(argv) -> int` | function | 1384 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.milestone_permissions — `skills/milestone/process-phase/scripts/milestone_permissions.py`
 Components: milestone.permissions

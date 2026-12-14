@@ -137,8 +137,8 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant",
-      "negative": "Refuse duplicate record fields, missing spec or ruling instructions and an unsigned grant. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference",
+      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof",
+      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
@@ -345,8 +345,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "cf1ed47b33e333fee4fcc559600a2c86371202c28e6fd7e4ab91a7922c3c3b4b",
-      "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
+      "dvtp": "3a01ddce6db2b89431b8c77b4419313a8c00471dec68a80f35fb3ca68c2365f9",
+      "dvtm": "451e170f717323c8b061792140487d9d9227573070ba80719c6ee5d44ea72b58"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
@@ -402,8 +402,8 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtp": "e28aa8d486410de80fde6c570ff3eca17d702e296ce2abb5085017708825cb82",
-      "dvtm": "ab40f8b824fa62161eaf26a1b22ba9143ac70f8a9dae009dbefb91e7f0e487e1"
+      "dvtp": "fffa5baf31ba0ac775f5ed5ebde721ff53b1f18d7a9e87728750cace4ee07d25",
+      "dvtm": "d164ae866110bf7a2e71d8cc5600f55068338aaae4d99d0bdefd0d428da75333"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",

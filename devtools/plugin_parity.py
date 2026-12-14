@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "3cee89829e16bf00f29ab8b40321e43b0cc6e8783e525b012d803b4c1f4e98f4"
+CASE_SHA256 = "359da239bbad35443ae8c3b31e9e3df4f7a9ac5c6438e938a75c7da0e5f7dd95"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -122,6 +122,10 @@ def require(condition, message):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def owner_json(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
 def matrix(dual):
@@ -962,14 +966,15 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 """
         with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
             home = Path(private) / "account"
-            terms, signer, owner, other = self.grant_fixture(home)
-            cli = [sys.executable, "-I", "-S", "-B", "-c", harness, home, path]
+            previous = shutil.copytree(self.plugin, home.parent / "previous" / self.plugin.name)
+            repo = home.parent / "topic"
+            terms, signer, owner, other = self.grant_fixture(home, repo, previous)
+            cli = [sys.executable, "-I", "-S", "-B", "-c", harness, home, previous / path.relative_to(self.plugin)]
             document, err = invoke(home, *cli, "prepare", stdin=terms)
             require(not err and json.loads(document)["terms"] == json.loads(terms), "missing grant proposal")
 
             def request(signature):
-                return json.dumps(dict(document=document, signature=signature), ensure_ascii=False,
-                                  sort_keys=True, separators=(",", ":"))
+                return owner_json(dict(document=document, signature=signature))
 
             pending = _snapshot(home)
             out, error = invoke(home, *cli, "apply", code=2, stdin=request(""))
@@ -1001,7 +1006,62 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], False)
             except (ValueError, KeyError, TypeError):
                 raise ValueError("grant signature controls failed") from None
+            # Reuse the verified fixture and signer. Model a prior delegated start.
+            state["grant"]["signature"] = valid
+            state["restrictions"]["first"] = dict(choice="standing", denied=[])
+            state["revision"] += 1
+            self.grant_pair(ledger, witness, state)
+            cli[-1] = path
+            self.capture_upgrade(home, repo, previous, cli, lambda data: sign(data, owner, "dev-tools-capture-repair"))
             return 2, error.strip()
+
+    def capture_upgrade(self, home, repo, previous, cli, sign):
+        """Require the actual reviewed edit and an unsigned refusal at each installed entry."""
+        store = home / ".devtools-grants"
+        pins = json.loads((store / "host.json").read_bytes())
+        pins["previous_root"] = pins["installation"]["root"]
+        pins["installation"]["root"] = str(self.plugin)
+        (store / "host.json").write_text(owner_json(pins))
+        shutil.rmtree(previous)
+        request = dict(repo=str(repo), client="codex", milestone="first")
+        source = repo / ".codex/hooks.json"
+        source.parent.mkdir()
+        sources = dict(project=[str(source)], user=[], managed=[], plugin=[], parent=[], other=[])
+        inventory = dict(version=1, complete=True, quiescent=True, request=request,
+                         sources=sources, controllers=[], unrelated=[])
+        (store / "capture-inventory.json").write_text(owner_json(inventory))
+        (store / "capture-inventory.json").chmod(0o600)
+        capture = "skills/coders/scripts/usage_capture.py"
+        args = ["hook", "--harness", "codex", "--journal", str(home / "journal"), "--trace-root", str(home / "traces")]
+        python = str(Path(sys.executable).resolve())
+        old = shlex.join([python, str(previous / capture), *args])
+        new = shlex.join([python, "-E", "-s", "-S", "-B", str(self.plugin / capture), *args])
+
+        def settings(value):
+            return dict(preserve=True, hooks={event: [dict(hooks=[dict(type="command", command=value)])]
+                                              for event in ("UserPromptSubmit", "Stop")})
+
+        source.write_text(owner_json(settings(old)))
+        source.chmod(0o600)
+        before = _snapshot(home.parent)
+        out, err = invoke(home, *cli, "capture-preview", stdin=owner_json(request))
+        view = json.loads(out)
+        plan = view["proposal"]
+        require(not err and view["status"] == "stale" and view["next"] == "review-exact-edit"
+                and plan["source"]["path"] == str(source) and plan["inventory"] == inventory
+                and plan["old"] == dict.fromkeys(settings(old)["hooks"], old)
+                and plan["new"] == dict.fromkeys(settings(new)["hooks"], new), "wrong capture proposal")
+        proof = dict(request=request, document=owner_json(plan), signature="")
+        observed(invoke(home, *cli, "capture-apply", code=2, stdin=owner_json(proof)), ("", "milestone grant refused\n"))
+        require(_snapshot(home.parent) == before, "capture preview or refusal changed files")
+        proof["signature"] = sign(proof["document"])
+        out, err = invoke(home, *cli, "capture-apply", stdin=owner_json(proof))
+        require(not err and json.loads(out) == dict(status="repaired", next="reload-and-review")
+                and json.loads(source.read_bytes()) == settings(new), "missing capture repair")
+        after = _snapshot(home.parent)
+        for snapshot in (before, after):
+            del snapshot[source.relative_to(home.parent)]
+        require(after == before, "capture repair changed unrelated files")
 
     @staticmethod
     def grant_pair(ledger, witness, state):
@@ -1014,7 +1074,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         for path in (ledger, witness, ready):
             path.chmod(0o600)
 
-    def grant_fixture(self, home):
+    def grant_fixture(self, home, repo, previous):
         """Provision independently of the code under test, in the isolated worker only."""
         state, witness = home / ".devtools-grants", home / ".devtools-grant-witness"
         for directory in (home, state, witness):
@@ -1038,13 +1098,19 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             return dict(path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
 
         ref = "refs/heads/topic"
-        clone = identity(self.root / ".git")
-        trees = [dict(root=identity(self.root), admin=clone, refs=[ref])]
-        payload = {p.relative_to(self.plugin).as_posix(): pin(p)["sha256"]
-                   for p in self.plugin.rglob("*") if p.is_file()}
+        repo.mkdir()
+        invoke(repo, git, "init", "-q", "--template=", "-b", "topic")
+        invoke(repo, git, "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "commit", "-qm", "Capture fixture", "--allow-empty")
+        (repo / CONFIG).parent.mkdir()
+        shutil.copyfile(self.root / CONFIG, repo / CONFIG)
+        clone = identity(repo / ".git")
+        trees = [dict(root=identity(repo), admin=clone, refs=[ref])]
+        payload = {p.relative_to(previous).as_posix(): pin(p)["sha256"]
+                   for p in previous.rglob("*") if p.is_file()}
         host = dict(version=1, principal="fixture", signers_sha256=hashlib.sha256(allowed).hexdigest(),
                     git=pin(git), verifier=pin(signer), clone=clone, provider=self.plugin.name,
-                    installation=dict(root=str(self.plugin), payload=payload), worktrees=trees, denied=[])
+                    installation=dict(root=str(previous), payload=payload), worktrees=trees, denied=[])
         (state / "host.json").write_text(json.dumps(host, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
         (state / "host.json").chmod(0o600)
         seed = dict(version=1, lineage=os.urandom(32).hex(), revision=0, generation=0, grant=None,
@@ -1052,8 +1118,14 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     spent=dict(cumulative=dict(calls=0, micro_usd=0), milestones={}))
         self.grant_pair(state / "ledger.json", witness / "head.json", seed)
         commit = dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/sample.py"]))
-        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800, actions=dict(commit=[commit]))
-        return json.dumps(terms, ensure_ascii=False, sort_keys=True, separators=(",", ":")), signer, owner, other
+        journal, traces = home / "journal", home / "traces"
+        journal.write_text(owner_json(dict(version=1, runs=[], worktrees={})))
+        journal.chmod(0o600)
+        traces.mkdir(mode=0o700)
+        capture = dict(source=dict(kind="native", executable=pin(Path(sys.executable).resolve())),
+                       data=dict(read=["usage"], send=[], private_paths=[str(journal), str(traces)], retention_days=7))
+        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800, actions=dict(commit=[commit], capture=[capture]))
+        return owner_json(terms), signer, owner, other
 
     def milestone_permissions(self, path):
         """Check commit and review refusals while returning the published branch pair."""

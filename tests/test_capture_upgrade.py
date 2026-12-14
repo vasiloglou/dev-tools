@@ -619,3 +619,57 @@ def test_u7_private_owner_view_fixed_public_receipt_and_errors(sandbox, provider
         assert CANARY not in str(path)
         if path.is_file():
             assert b"private-canary-" not in path.read_bytes()
+
+
+def test_u3_setup_denial_is_independent_of_capture(lab):
+    proof = lab.approve(lab.preview())
+    for root in (lab.main, lab.b):
+        policy = root / ".devtools/milestone-grants.json"
+        private(policy, canonical(dict(version=1, denied=["setup"])))
+        lab.invoke("capture-preview", lab.request, refuse=True)
+        lab.invoke("capture-apply", proof, refuse=True)
+        policy.unlink()
+    lab.run("restrict", "first", "declined", "setup")
+    lab.check()
+    lab.invoke("capture-preview", lab.request, refuse=True)
+    lab.invoke("capture-apply", proof, refuse=True)
+
+
+def test_u3_codex_main_and_other_inheritors_must_be_active(sandbox):
+    lab = Upgrade(sandbox, "codex")
+    proof = lab.approve(lab.preview())
+    for root in (lab.main, lab.b):
+        config = root / ".codex/config.toml"
+        for disabled in (b'[plugins."dvtm@dvt"]\nenabled = false\n', b"[features]\nhooks = false\n"):
+            private(config, disabled)
+            lab.invoke("capture-preview", lab.request, refuse=True)
+            lab.invoke("capture-apply", proof, refuse=True)
+        private(config, b"[[hooks.Stop]]\n")
+        lab.diagnostic("unsupported", "inspect-client")
+        config.unlink()
+    file = lab.b / ".codex/hooks.json"
+    private(file, canonical(add_pair(json.loads(file.read_bytes()), lab.old)))
+    lab.diagnostic("duplicate", "choose-one-producer")
+    lab.invoke("capture-apply", proof, refuse=True)
+
+
+def test_u4_exact_strings_only_and_simultaneous_approval(lab):
+    from concurrent.futures import ThreadPoolExecutor
+
+    # A second copy of the string in a non-handler field is not an edit target.
+    data = dict(lab.original, copy=lab.old, value=1.25)
+    old = json.dumps(data, indent=3).encode().replace(b"1.25", b"1.25000000000000000001")
+    private(lab.source, old)
+    proof = canonical(lab.approve(lab.preview()))
+    before = files(lab.base)
+    env = dict(lab.env, TEST_SOURCE=str(lab.source), TEST_GIT=str(GIT), TEST_KEYGEN=str(KEYGEN))
+    argv = [PYTHON, "-I", "-S", "-B", "-c", CLI, lab.home, str(NOW), "-", lab.script, "capture-apply"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = [pool.submit(subprocess.run, argv, input=proof, env=env, cwd=lab.a,
+                            capture_output=True, timeout=15) for _ in range(2)]
+    assert sorted((p.returncode, p.stdout, p.stderr) for p in (job.result() for job in jobs)) == [
+        (0, canonical(REPAIRED), b""), (2, b"", REFUSAL)]
+    after = files(lab.base)
+    target = lab.source.relative_to(lab.base)
+    assert before.pop(target)[1] != after.pop(target)[1] and before == after
+    assert lab.source.read_bytes() == old.replace(canonical(lab.old), canonical(lab.new), 2)

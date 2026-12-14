@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Prove installed repair preview and refusal by exercising the signed helper in the existing paired cases.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "f91f0d0c1f9e49a79dde5820399145de",
+    "9d597b3e23b2447da04074a6448eea6b"
+  ],
+  "version": 1,
+  "id": "8fdce3b6305141cda2c6b9f48063e9c6"
+}

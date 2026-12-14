@@ -1,8 +1,8 @@
-"""Private, installed-only milestone grants. No action, signing or automatic bootstrap.
+"""Private, installed-only milestone grants and owner-signed capture path repair.
 
 Start this helper with a trusted absolute Python 3.11+ and -I -S -B. The account,
 runtime, installation and initial pins must be authenticated independently. Only
-prepare and inspect produce private output. See the milestone guide for setup.
+prepare, inspect and capture-preview produce private output. See the milestone guide for setup.
 """
 
 from __future__ import annotations
@@ -15,10 +15,12 @@ from pathlib import Path
 import re
 import runpy
 import secrets
+import shlex
 import stat
 import subprocess
 import sys
 import time
+import tomllib
 
 
 LIMIT = 1 << 20
@@ -26,6 +28,10 @@ STATE_LIMIT = 4 * LIMIT
 MAX_INT = (1 << 63) - 1
 REFUSAL = "milestone grant refused"
 NAMESPACE = "dev-tools-milestone-grant"
+REPAIR_NAMESPACE = "dev-tools-capture-repair"
+CAPTURE = "skills/coders/scripts/usage_capture.py"
+EVENTS = ("UserPromptSubmit", "Stop")
+FLAGS = ("-E", "-s", "-S", "-B")
 ACTIONS = {
     "capture": "source data",
     "setup": "source data commands",
@@ -431,7 +437,7 @@ def local_denials(root):
     return denials(local["denied"])
 
 
-def route(router, plugin, provider, root, client):
+def route(router, plugin, provider, root, client, *, repairing=False):
     """Use only the pinned resolver's data reader. Do not invoke its setup CLI."""
     config = ".devtools/workflow-routing.json"
     for relative in (config, ".devtools/workflow-routing/hooks.json", ".devtools-receipt.json",
@@ -439,7 +445,10 @@ def route(router, plugin, provider, root, client):
         path = root / relative
         require(path.resolve() == path)
         if exists(path):
-            read(path)  # Require bounded regular inputs even for optional settings.
+            if repairing and relative.startswith(f".{client}/"):
+                client_settings(path, client, provider, toml=relative == ".codex/config.toml")
+            else:
+                read(path)  # Require bounded regular inputs even for optional settings.
     saved = decode(read(root / config), exact=False)
     require(saved["workflow"] == "milestone" and saved["delivery"][client] == "plugin"
             and saved["providers"][client] == provider)
@@ -476,7 +485,8 @@ class Host:
         # Owner-protected and backed up independently of *both* store directories.
         self.hold = state.parent / ".devtools-grant-hold"
         pins = decode(read(state / "host.json", private=True))
-        fields(pins, "version principal signers_sha256 git verifier clone provider installation worktrees denied")
+        fields(pins, "version principal signers_sha256 git verifier clone provider installation worktrees denied"
+               + (" previous_root" if "previous_root" in pins else ""))
         version(pins)
         require(pins["provider"] in ("dvtm", "dvtp"))
         require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.@+-]{0,127}", pins["principal"]))
@@ -505,6 +515,16 @@ class Host:
                             installation_sha256=digest(canonical(pins["installation"])),
                             authority_sha256=digest(canonical({k: pins[k] for k in
                                 ("principal", "signers_sha256", "git", "verifier")})))
+        self.previous = None
+        if "previous_root" in pins:
+            self.previous = path_value(pins["previous_root"])
+            separate(self.previous, self.forbidden)
+
+    def moved_binding(self):
+        """Reconstruct the old binding using only the fully authenticated current payload."""
+        require(self.previous is not None)
+        original = dict(self.pins["installation"], root=str(self.previous))
+        return dict(self.binding, installation_sha256=digest(canonical(original)))
 
     def emergency(self, hold=None):
         """Keep any earlier intent and invalidate readiness independently of the hold."""
@@ -531,10 +551,13 @@ class Host:
         return pinned_binary(self.pins["verifier"], self.forbidden), signers
 
     def verify(self, document, signature):
+        self.verify_signature(document, signature, NAMESPACE)
+
+    def verify_signature(self, document, signature, namespace):
         verifier, signers = self.signer()
         with temporary(self.state, signature_bytes(signature)) as path:
             command = [verifier, "-Y", "verify", "-I", self.pins["principal"], "-f", str(signers),
-                       "-n", NAMESPACE, "-s", str(path)]
+                       "-n", namespace, "-s", str(path)]
             run(command, document)
             # A pinned program that silently succeeds on all input is unusable.
             run(command, document + b"\n", reject=True)
@@ -562,7 +585,7 @@ class Host:
             safe_mode(info, directory=is_dir, private=True)
             outside_git(path if is_dir else path.parent)
 
-    def live(self, terms, repo=None, action=None):
+    def live(self, terms, repo=None, action=None, *, repairing=False):
         """Check all identities and sources, and the current tree's exact attached pair at use."""
         require(time.time() < terms["expires"] and action not in self.denied)
         trees = tree_map(terms["worktrees"])
@@ -581,13 +604,16 @@ class Host:
             require(tree["root"] == allowed["root"] and tree["admin"] == allowed["admin"]
                     and set(tree["refs"]) <= set(allowed["refs"]))
             admin = membership(tree, common)
-            route(router, self.plugin, self.pins["provider"], root, terms["client"])
+            route(router, self.plugin, self.pins["provider"], root, terms["client"], repairing=repairing)
             denied.update(local_denials(root))
-            if repo == root:
+            if repo == root or (repairing and terms["client"] == "codex"):
                 ref = attached(git, common, admin, tree["refs"])
                 if action == "commit":
                     require(any(row["branch"] == ref for row in terms["actions"][action]))
         require(not denied.intersection(terms["actions"] if repo is None else {action}))
+        if repairing and terms["client"] == "codex" and common.parent not in trees:
+            route(router, self.plugin, self.pins["provider"], common.parent, "codex", repairing=True)
+        return router, denied
 
 
 def proposal(raw):
@@ -800,10 +826,32 @@ class Transaction:
             raise
 
     def proof(self):
-        require(self.signed and all(self.signed[key] == value for key, value in self.host.binding.items()))
+        require(self.signed)
+        binding = self.host.binding
+        if self.signed["installation_sha256"] != binding["installation_sha256"]:
+            binding = self.host.moved_binding()
+        require(all(self.signed[key] == value for key, value in binding.items()))
         grant = self.state["grant"]
         self.host.verify(grant["document"].encode(), grant["signature"])
         return self.signed["terms"]
+
+    def eligible(self, repo, client, milestone, action, *, repairing=False):
+        """Always apply both the signed terms and the live restrictions under the same lock."""
+        scope(milestone)
+        row = self.state["restrictions"][milestone]
+        require(not self.state["revoked"] and not self.state["opt_out"] and row["choice"] not in CLOSED
+                and action in ACTIONS and action not in row["denied"])
+        terms = self.proof()
+        require(terms["client"] == client and action in terms["actions"] and isinstance(repo, Path))
+        router, denied = self.host.live(terms, repo, action, repairing=repairing)
+        denied.update(row["denied"])
+        if repairing:
+            require("setup" not in denied)
+        if action in ("controller", "review"):
+            balances = remaining(self.state, terms)
+            require(all(balances["cumulative"].values()) and all(balances["milestones"][milestone].values()))
+        require(time.time() < terms["expires"])
+        return terms, router, denied
 
 
 @contextlib.contextmanager
@@ -842,6 +890,8 @@ def locked(mode="read"):
                 if mode != "revoke":
                     raise
                 tx = None
+            if tx is not None:
+                tx.lock_info = info
             yield tx
         finally:
             os.close(fd)
@@ -962,19 +1012,373 @@ class GrantStore:
     def check(self, *, repo: Path, client: str, milestone: str, action: str) -> dict:
         """Return private terms for comparison only. The caller must recheck at each effect."""
         with locked() as tx:
-            scope(milestone)
-            state = tx.state
-            row = state["restrictions"][milestone]
-            require(not state["revoked"] and not state["opt_out"] and row["choice"] not in CLOSED
-                    and action in ACTIONS and action not in row["denied"])
-            terms = tx.proof()
-            require(terms["client"] == client and action in terms["actions"] and isinstance(repo, Path))
-            tx.host.live(terms, repo, action)
-            if action in ("controller", "review"):
-                balances = remaining(state, terms)
-                require(all(balances["cumulative"].values()) and all(balances["milestones"][milestone].values()))
-            require(time.time() < terms["expires"])
-            return terms
+            return tx.eligible(repo, client, milestone, action)[0]
+
+
+class CaptureIssue(Exception):
+    """A non-editable preview. Only fixed labels may cross the CLI boundary."""
+
+    def __init__(self, status, action="inspect-client"):
+        self.result = dict(status=status, next=action, proposal=None)
+
+
+def client_settings(path, client, provider, *, toml=False):
+    """Read one protected client input. Invalid syntax is distinct from a disabled provider."""
+    with reader(path) as stream:
+        info = os.fstat(stream.fileno())
+        require(info.st_nlink == 1 and not info.st_mode & 0o7111)
+        raw = stream.read(LIMIT + 1)
+    try:
+        require(len(raw) <= LIMIT)
+        if toml:
+            settings = tomllib.loads(raw.decode("utf-8"))
+        else:
+            settings = decode(raw, exact=False)
+            canonical(settings)  # Also reject non-finite numbers and unpaired surrogates.
+    except (ValueError, RecursionError):
+        raise CaptureIssue("unsupported") from None
+    if any(event in settings for event in EVENTS):
+        raise CaptureIssue("unsupported")  # Bare event maps are not settings objects.
+    if client == "codex":
+        features = settings.get("features", {})
+        require(type(features) is dict and all(features.get(k, True) is True for k in ("hooks", "codex_hooks")))
+        if toml and "hooks" in settings:
+            raise CaptureIssue("unsupported")
+        plugins = settings.get("plugins", {})
+        require(type(plugins) is dict)
+        for key in provider_keys(provider, plugins):
+            require(type(plugins[key]) is dict and plugins[key].get("enabled") is True)
+    else:
+        plugins = settings.get("enabledPlugins", {})
+        require(type(plugins) is dict and all(plugins[key] is True for key in provider_keys(provider, plugins)))
+        require(settings.get("disableAllHooks", False) is False and settings.get("allowManagedHooksOnly", False) is False)
+    return info, raw, settings
+
+
+def provider_keys(provider, plugins):
+    current = provider + "@dvt"
+    legacy = "dvt-" + ("milestone" if provider == "dvtm" else "phase") + "@dvt"
+    return {current} if current in plugins else {legacy}.intersection(plugins)
+
+
+def capture_inventory(host, request):
+    path = host.state / "capture-inventory.json"
+    if not exists(path):
+        raise CaptureIssue("incomplete")
+    view = decode(read(path, private=True))
+    if view.keys() != {"version", "request", "complete", "quiescent", "sources", "controllers", "unrelated"}:
+        raise CaptureIssue("incomplete")
+    version(view)
+    if (view["request"] != request or view["complete"] is not True or view["quiescent"] is not True
+            or type(view["sources"]) is not dict
+            or view["sources"].keys() != {"project", "user", "managed", "plugin", "parent", "other"}):
+        raise CaptureIssue("incomplete")
+    seen = set()
+    for paths in view["sources"].values():
+        for value in items(paths, empty=True):
+            source = path_value(value)
+            require(source not in seen)
+            separate(source, host.private)
+            seen.add(source)
+    require(len(seen) <= 128)
+    for fingerprint in items(view["unrelated"], empty=True):
+        hex_id(fingerprint)
+    for controller in items(view["controllers"], empty=True):
+        fields(controller, "kind client authorized id")
+        text(controller["id"])
+        if (controller["kind"] != "stream" or controller["client"] != request["client"]
+                or controller["authorized"] is not True):
+            raise CaptureIssue("unknown")
+    return view
+
+
+def project_sources(host, terms, repo):
+    """Require positive coverage of every registered inheritor, even outside the invoking tree."""
+    if terms["client"] == "claude":
+        roots = {repo}
+        relative = (".claude/settings.json", ".claude/settings.local.json")
+    else:
+        trees = tree_map(terms["worktrees"])
+        roots = {host.common.parent, *trees}
+        admins = {Path(tree["admin"]["path"]) for tree in trees.values()} - {host.common}
+        registry = host.common / "worktrees"
+        registered = set()
+        if exists(registry):
+            directory(registry)
+            for entry in registry.iterdir():
+                if entry not in admins:
+                    raise CaptureIssue("incomplete")
+                registered.add(entry)
+        if registered != admins or roots != host.projects:
+            raise CaptureIssue("incomplete")
+        relative = (".codex/hooks.json",)
+    paths = {root / name for root in roots for name in relative}
+    for path in paths:
+        require(path.resolve() == path)
+    return roots, {path for path in paths if exists(path)}
+
+
+def literal_command(command):
+    """Only accept the literal POSIX spelling generated by shlex.join, never shell evaluation."""
+    try:
+        argv = shlex.split(command)
+        require(argv and command.isprintable() and command == shlex.join(argv))
+        return path_value(argv[0]), argv[1:]
+    except ValueError:
+        raise CaptureIssue("unknown") from None
+
+
+def capture_command(python, args):
+    try:
+        if tuple(args[:len(FLAGS)]) == FLAGS:
+            args = args[len(FLAGS):]
+        script, verb, harness, client, journal_flag, journal, trace_flag, trace = args
+        require((verb, harness, journal_flag, trace_flag) == ("hook", "--harness", "--journal", "--trace-root"))
+        require(client in ("codex", "claude") and path_value(script).name == "usage_capture.py")
+        return python, Path(script), client, path_value(journal), path_value(trace)
+    except ValueError:
+        raise CaptureIssue("unknown") from None
+
+
+def capture_handlers(settings, routing, unrelated, companion):
+    """Recognize exact managed groups, independently inspected groups and native producers."""
+    hooks = settings.get("hooks", {})
+    if type(hooks) is not dict:
+        raise CaptureIssue("unsupported")
+    for event, groups in hooks.items():
+        if type(groups) is not list:
+            raise CaptureIssue("unsupported")
+        for group in groups:
+            if event in routing and canonical(group) == canonical(routing[event]):
+                # A checkout can copy the command. Check the actual companion too.
+                path, expected = companion
+                require(digest(read(path)) == expected)
+                continue
+            if (type(group) is not dict or type(group.get("hooks")) is not list or not group["hooks"]
+                    or any(type(h) is not dict or h.get("type") != "command" or type(h.get("command")) is not str
+                           for h in group["hooks"])):
+                raise CaptureIssue("unsupported")
+            if group.keys() != {"hooks"} or any(h.keys() != {"type", "command"} for h in group["hooks"]):
+                raise CaptureIssue("unsupported")
+            commands = [literal_command(handler["command"]) for handler in group["hooks"]]
+            if digest(canonical(group)) in unrelated and all(
+                    "usage_capture" not in h["command"].casefold() for h in group["hooks"]):
+                continue
+            if event not in EVENTS or len(commands) != 1:
+                raise CaptureIssue("unsupported")
+            yield event, group["hooks"][0], capture_command(*commands[0])
+
+
+def capture_pair(found, controllers):
+    if len(controllers) > 1 or (controllers and found) or len({event for event, *_ in found}) != len(found):
+        raise CaptureIssue("duplicate", "choose-one-producer")
+    if controllers:
+        raise CaptureIssue("controller", "verify-controller")
+    if not found:
+        raise CaptureIssue("missing")
+    if len(found) != 2:
+        raise CaptureIssue("incomplete-pair")
+    (_, source, first, args), (_, other, second, _) = found
+    if source != other or first != second:
+        raise CaptureIssue("mixed-pair")
+    return source, (first, second), args
+
+
+def file_identity(path, info):
+    return dict(path=str(path), device=info.st_dev, inode=info.st_ino)
+
+
+def inspect_sources(host, router, client, projects, view):
+    if set(map(Path, view["sources"]["project"])) != projects:
+        raise CaptureIssue("incomplete")
+    hooks = router["routing_hooks"]()
+    payload = host.pins["installation"]["payload"]
+    companion = payload["skills/workflow-routing/scripts/prompt.py"]
+    routing = {hooks["EVENT"]: hooks["group"](client), hooks["GUARD"]: hooks["group"](client, companion)}
+    sources, loaded, found = {}, {}, []
+    identities = set()
+    for origin, paths in view["sources"].items():
+        for value in paths:
+            path = Path(value)
+            if origin != "project":
+                separate(path, host.projects)
+            if not exists(path):
+                raise CaptureIssue("incomplete")
+            info, raw, settings = client_settings(path, client, host.pins["provider"])
+            key = info.st_dev, info.st_ino
+            require(key not in identities)
+            identities.add(key)
+            sources[value] = dict(file_identity(path, info), sha256=digest(raw))
+            managed = {}
+            script = None
+            if path in projects and path == path.parents[1] / hooks["DESTINATIONS"][client]:
+                managed = routing
+                require(info.st_uid == os.getuid())
+                script = (path.parents[1] / hooks["COMPANION"], companion)
+            for event, handler, args in capture_handlers(settings, managed, view["unrelated"], script):
+                loaded[path] = (info, raw, settings)
+                found.append((event, path, handler, args))
+    source, handlers, args = capture_pair(found, view["controllers"])
+    info, raw, settings = loaded[source]
+    return sources, source, info, raw, settings, handlers, args
+
+
+def replacement_command(host, terms, args):
+    python, script, client, journal, traces = args
+    payload = host.pins["installation"]["payload"]
+    require({CAPTURE, "skills/coders/scripts/usage_accounting.py"} <= payload.keys())
+    # The running, independently authenticated isolated Python supplies the version
+    # check. Never launch an executable merely because it was found in settings.
+    matches = [row for row in terms["actions"]["capture"]
+               if row["source"]["kind"] == "native" and row["source"]["executable"]["path"] == str(python)
+               and row["data"]["private_paths"] == [str(journal), str(traces)]
+               and row["data"]["read"] == ["usage"] and not row["data"]["send"]]
+    if (len(matches) != 1 or python != Path(sys.executable).resolve(strict=True) or client != terms["client"]
+            or not journal.is_file() or not traces.is_dir()):
+        raise CaptureIssue("changed", "review-scope")
+    directory(journal.parent, private=True)
+    separate(journal, (traces,))
+    current = host.plugin / CAPTURE
+    if script == current:
+        raise CaptureIssue("current", "verify-client-trust")
+    if (host.previous is None or script != host.previous / CAPTURE or host.previous.resolve() != host.previous
+            or exists(host.previous)):
+        raise CaptureIssue("changed", "review-scope")
+    return shlex.join([str(python), *FLAGS, str(current), "hook", "--harness", client,
+                       "--journal", str(journal), "--trace-root", str(traces)])
+
+
+def replace_commands(raw, settings, handlers, command):
+    """Patch just the two string tokens, preserving even unrelated numeric spellings and escapes."""
+    strings = iter(re.finditer(rb'"(?:[^"\\]|\\.)*"', raw))
+    spans = []
+
+    def visit(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                next(strings)  # key, in the insertion order retained by the JSON decoder
+                if key == "command" and any(value is handler for handler in handlers):
+                    token = next(strings)
+                    require(json.loads(token.group()) == child)
+                    spans.append(token.span())
+                    value[key] = command
+                else:
+                    visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+        elif isinstance(value, str):
+            next(strings)
+
+    visit(settings)
+    require(len(spans) == 2 and next(strings, None) is None)
+    for start, end in reversed(spans):
+        raw = raw[:start] + canonical(command) + raw[end:]
+    require(canonical(decode(raw, exact=False)) == canonical(settings))
+    return raw
+
+
+def capture_plan(tx, request, issued):
+    """Derive the complete private proposal and proposed file from live inputs only."""
+    fields(request, "repo client milestone")
+    repo, client = path_value(request["repo"]), request["client"]
+    host = tx.host
+    terms, router, denied = tx.eligible(repo, client, request["milestone"], "capture", repairing=True)
+    view = capture_inventory(host, request)
+    roots, projects = project_sources(host, terms, repo)
+    sources, source, info, raw, settings, handlers, args = inspect_sources(host, router, client, projects, view)
+    local = repo / (".codex/hooks.json" if client == "codex" else ".claude/settings.local.json")
+    inherited = client == "codex" and source == host.common.parent / ".codex/hooks.json"
+    if not inherited and source != local:
+        raise CaptureIssue("foreign")
+    require(info.st_uid == os.getuid())
+    affected = []
+    for root in sorted(roots if inherited else {repo}):
+        status = directory(root)
+        require(status.st_uid == os.getuid())
+        affected.append(file_identity(root, status))
+    new = replacement_command(host, terms, args)
+    require(tx.signed["installation_sha256"] == host.moved_binding()["installation_sha256"])
+    number(issued, 1)
+    expires = min(issued + 300, terms["expires"])
+    require(issued <= time.time() < expires)
+    plan = dict(version=1, request=request, inventory=view, sources=sources,
+                reason="installation-moved", trust="reload-and-review", stale_path=str(args[1]),
+                source=file_identity(source, info), old=dict.fromkeys(EVENTS, handlers[0]["command"]),
+                new=dict.fromkeys(EVENTS, new), affected=affected, host_sha256=digest(canonical(host.pins)),
+                ledger_sha256=tx.prior["sha256"], denied=sorted(denied), issued_at=issued, expires=expires)
+    require(len(canonical(plan)) <= LIMIT)
+    return plan, replace_commands(raw, settings, handlers, new)
+
+
+def capture_preview(request: dict) -> dict:
+    """Private owner output. No grant update, challenge or project write."""
+    with locked() as tx:
+        try:
+            plan, _ = capture_plan(tx, request, int(time.time()))
+        except CaptureIssue as issue:
+            return issue.result
+        return dict(status="stale", next="review-exact-edit", proposal=plan)
+
+
+def refresh_capture(tx):
+    """Reopen the complete authenticated state without dropping or recursively taking its lock."""
+    host = tx.host
+    require(os.path.samestat(tx.lock_info, directory(host.state, private=True)))
+    directory(host.witness, private=True)
+    outside_git(host.state)
+    outside_git(host.witness)
+    fresh = Host(host.state, host.witness)
+    require(fresh.pins == host.pins and not exists(fresh.hold))
+    current = Transaction(fresh, False, None, read(fresh.ready, private=True))
+    require(current.prior == tx.prior)
+    return current
+
+
+def publish_capture(tx, plan, data):
+    """Serialize cooperating writers. The owner must also exclude clients and other writers."""
+    path = Path(plan["source"]["path"])
+    parent = directory(path.parent)
+    require(parent.st_uid == os.getuid())
+    fd = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+    try:
+        require(os.path.samestat(parent, os.fstat(fd)))
+        with temporary(path.parent, data) as pending:
+            current = refresh_capture(tx)
+            live, expected = capture_plan(current, plan["request"], plan["issued_at"])
+            require(canonical(live) == canonical(plan) and expected == data)
+            require(read(pending, private=True) == data and os.path.samestat(parent, directory(path.parent)))
+            with reader(path) as stream:
+                info = os.fstat(stream.fileno())
+                require(file_identity(path, info) == plan["source"] and info.st_uid == os.getuid()
+                        and info.st_nlink == 1 and digest(stream.read(LIMIT + 1)) == plan["sources"][str(path)]["sha256"])
+            require(plan["issued_at"] <= time.time() < plan["expires"])
+            os.replace(pending.name, path.name, src_dir_fd=fd, dst_dir_fd=fd)
+            os.fsync(fd)
+        require(read(path, private=True) == data and path.lstat().st_ino != info.st_ino)
+    finally:
+        os.close(fd)
+
+
+def capture_apply(request: dict, approval: dict) -> dict:
+    """Consume a signed preimage by replacing its inode. Never update or extend a grant."""
+    with locked() as tx:
+        fields(approval, "document signature")
+        document = approval["document"].encode()
+        signed = decode(document)
+        number(signed["issued_at"], 1)
+        require(signed["issued_at"] <= time.time() < signed["issued_at"] + 300)
+        tx.host.verify_signature(document, approval["signature"], REPAIR_NAMESPACE)
+        plan, data = capture_plan(tx, request, signed["issued_at"])
+        require(canonical(plan) == document)
+        publish_capture(tx, plan, data)
+        try:
+            capture_plan(refresh_capture(tx), request, plan["issued_at"])
+        except CaptureIssue as issue:
+            require(issue.result["status"] == "current")
+        else:
+            raise ValueError(REFUSAL)
+        return dict(status="repaired", next="reload-and-review")
 
 
 def main(argv=None) -> int:
@@ -983,7 +1387,15 @@ def main(argv=None) -> int:
         store = GrantStore()
         if args == ["--help"]:
             print("usage: milestone_grants.py prepare [--recovery] [--restore SCOPE] | apply | inspect | revoke [--uncertain]")
+            print("       milestone_grants.py capture-preview | capture-apply")
             print("Private owner commands. Read canonical terms or a document/signature object on stdin.")
+        elif args == ["capture-preview"]:
+            sys.stdout.buffer.write(canonical(capture_preview(decode(sys.stdin.buffer.read(LIMIT + 1)))))
+        elif args == ["capture-apply"]:
+            proof = decode(sys.stdin.buffer.read(STATE_LIMIT + 1), STATE_LIMIT)
+            fields(proof, "request document signature")
+            request = proof.pop("request")
+            sys.stdout.buffer.write(canonical(capture_apply(request, proof)))
         elif args == ["inspect"]:
             sys.stdout.buffer.write(canonical(store.inspect()))
         elif args in (["revoke"], ["revoke", "--uncertain"]):

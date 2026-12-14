@@ -97,8 +97,9 @@
 <section id="grants"><div class="wrap">
   <div class="section-head">
     <h2>Manage a private milestone grant</h2>
-    <p>Both plugins can check signed terms across registered worktrees. This optional helper
-      does not install hooks, collect data, launch a controller or review, debit a balance,
+    <p>Both plugins can check signed terms across registered worktrees. A separate
+      <a href="#capture-repair">signed repair</a> can change the path in an existing hook pair.
+      The helper cannot install new hooks, collect data, launch a controller or review, debit a balance,
       commit, or authorize publication. The workflow still asks for your choices.
       Installation alone creates no grant.</p>
   </div>
@@ -330,6 +331,133 @@ PY
     Separately prepare, sign and apply <code>prepare --restore MILESTONE</code>
     for each scope to reopen, including previously unrecorded names. Uncertain
     balances stay exhausted across recovery, scope restoration and amendments.</p>
+</div></section>
+
+<section id="capture-repair"><div class="wrap">
+  <h2>Repair capture after an installation move</h2>
+  <p>First <a href="coders.html#inspect-capture">inspect the loaded commands</a>. Ordinary
+    one-time setup and synced workflows need no grant or inventory. Use this optional
+    procedure only for a missing installation with an independently authenticated,
+    identical replacement. A different release, interpreter, journal, trace root, client
+    or provider needs fresh trust and a decision on the affected terms. Keep prior
+    denials, spending and expiry in force. Never run a stale command to identify it.</p>
+  <h3>Check the move and stop other writers</h3>
+  <p>Use the <a href="#grants">private account and trust checks above</a>. Verify
+    <code>P</code> independently for the invoking Codex skill or Claude Code's
+    <code>${CLAUDE_PLUGIN_ROOT}</code>. Use the selected <code>dvtp</code> or
+    <code>dvtm</code> installation. Resolve <code>milestone</code> first in each
+    affected tree. Inventory the client and its controllers with the owner, then
+    keep clients, updaters, other writers and worktree changes stopped through
+    approval and publication. The account lock only serializes helper calls.
+    If that interval cannot be guaranteed, stop and use manual inspection.</p>
+  <p>In the existing private <code>host.json</code>, set <code>previous_root</code>
+    to the absolute installation root bound by the original grant. Change
+    <code>installation.root</code> to the verified new directory. Verify every
+    path and byte against the existing <code>installation.payload</code> and
+    compare modes with the trusted release. Use the protected provisioning
+    channel to replace only those host fields. Keep the original payload map,
+    ledger and witness. The helper recomputes the signed digest using the old
+    root and the entire verified new payload. A supplied old digest cannot prove the move.</p>
+  <p>From a fresh private directory outside Git, set <code>PY</code> to the signed
+    physical Python 3.11+ executable. Use either installed helper path described above.
+    Stop on any command error. Keep every input, preview, signature and diagnostic private.</p>
+  <pre class="code">umask 077
+GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
+"$PY" -I -S -B "$GRANT" inspect</pre>
+  <p>Check for an active signed grant with a previously authorized milestone,
+    the intended client, attached topic and registered worktrees. The supported
+    <code>capture</code> alternative has source kind <code>native</code>, a pin
+    for that Python, <code>read</code> equal to <code>["usage"]</code>, empty
+    <code>send</code> and exactly two <code>private_paths</code> in order, the
+    existing private journal and its separate authorized trace directory.
+    A denial of capture or setup blocks repair. The separate edit signature
+    grants no standing setup right. Never create a milestone marker just for repair.</p>
+  <h3>Supply the full view from the client</h3>
+  <p>Prepare <code>view.json</code> privately using this shape. Replace every
+    placeholder. List each loaded settings file once by its absolute physical path.
+    Use an empty list only after checking that scope. Set both flags true only
+    when you have verified completeness and excluded concurrent changes.</p>
+  <pre class="code">{
+  "version": 1,
+  "request": {"repo": "/ABSOLUTE/TREE", "client": "codex", "milestone": "NAME"},
+  "complete": false, "quiescent": false,
+  "sources": {
+    "project": ["/ABSOLUTE/MAIN/.codex/hooks.json", "/ABSOLUTE/TREE/.codex/hooks.json"],
+    "user": [], "managed": [], "plugin": [], "parent": [], "other": []
+  },
+  "controllers": [], "unrelated": []
+}</pre>
+  <p>Use the actual lowercase milestone identifier. For Codex cover main and every
+    registered linked checkout, including all present <code>.codex/hooks.json</code>
+    files. Each linked tree must be enrolled. For <code>claude</code> list the
+    active worktree's present <code>.claude/settings.json</code> and
+    <code>.claude/settings.local.json</code>. Only the local Claude file is editable.
+    External sources must be protected JSON settings objects with the same hook
+    structure. Unknown formats, inaccessible scopes, a new inheritor or a difference
+    between the client and files require manual inspection.</p>
+  <p>List each stream controller as
+    <code>{"kind":"stream","client":"codex","authorized":true,"id":"PRIVATE_ID"}</code>
+    with its actual client and authorization. A controller and native pair together
+    block editing. For each independently checked unrelated synchronous command
+    group enter the SHA-256 of the whole group object encoded as compact sorted
+    UTF-8 JSON. For example, use <code>hashlib.sha256(encode(group)).hexdigest()</code>
+    with the encoder above. Omit the recognized routing handlers. Never mark a
+    capture candidate or an unexplained command unrelated.</p>
+  <p>Install the reviewed inventory in the account store, mode 0600. This example
+    creates a new file. If one exists, have the owner retire the old inventory
+    through the same private provisioning channel before preparing another.</p>
+  <pre class="code">"$PY" -I -S -B - "$GRANT" &lt;&lt;'PY'
+import os, pwd, runpy, sys
+from pathlib import Path
+helper = runpy.run_path(sys.argv[1])
+view = helper["decode"](Path("view.json").read_bytes(), exact=False)
+store = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".devtools-grants"
+with (store / "capture-inventory.json").open("xb") as file:
+    file.write(helper["canonical"](view))
+Path("request.json").write_bytes(helper["canonical"](view["request"]))
+PY
+"$PY" -I -S -B "$GRANT" capture-preview &lt; request.json &gt; preview.json</pre>
+  <h3>Review and sign the exact edit once</h3>
+  <p>Read <code>preview.json</code> privately. Only <code>stale</code> with
+    <code>review-exact-edit</code> offers a proposal. Check its reason, stale path,
+    source identity, both old and new commands, every source digest and affected
+    checkout, controller inventory, host and ledger digests, denials, trust change
+    and deadline. The expected commands use POSIX <code>shlex.join</code> with
+    literal arguments. The new command includes <code>-E -s -S -B</code> and keeps
+    the same private data boundaries. Reject any unexpected difference.</p>
+  <pre class="code">"$PY" -I -S -B - "$GRANT" &lt;&lt;'PY'
+import runpy, sys
+from pathlib import Path
+helper = runpy.run_path(sys.argv[1])
+view = helper["decode"](Path("preview.json").read_bytes(), 2 ** 21)
+if view["status"] != "stale" or view["next"] != "review-exact-edit" or not view["proposal"]:
+    raise SystemExit("No repair proposal")
+Path("edit.json").write_bytes(helper["canonical"](view["proposal"]))
+PY</pre>
+  <p>On the independent owner system compare the exact <code>edit.json</code>
+    bytes with the reviewed proposal and sign only that file. Send the signature
+    back privately. Keep the signing key off the helper host.</p>
+  <pre class="code">"$SIGNER" -Y sign -n dev-tools-capture-repair -f "$OWNER_KEY" edit.json</pre>
+  <p>In the private helper directory, recheck client visibility. Apply before the
+    earlier of five minutes from preview and grant expiry.</p>
+  <pre class="code">"$PY" -I -S -B - &lt;&lt;'PY' | "$PY" -I -S -B "$GRANT" capture-apply
+import json, sys
+from pathlib import Path
+proof = dict(request=json.loads(Path("request.json").read_bytes()),
+             document=Path("edit.json").read_bytes().decode(),
+             signature=Path("edit.json.sig").read_bytes().decode())
+sys.stdout.buffer.write(json.dumps(proof, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode())
+PY</pre>
+  <p>The helper rechecks the proposal, replaces the source once and inspects it again.
+    On refusal, interruption or uncertain publication, inspect the actual file and
+    rerun preview before deciding what remains. Never restore an old file to reuse
+    a signature. A changed input needs fresh review. Follow the diagnostic's next
+    action. Reconcile missing, mixed, duplicate or unknown sources in the client.
+    Verify a sole authorized controller separately. For <code>current</code> or
+    <code>repaired</code>, reload and review the exact commands in every affected
+    client before a new prompt. Verify one producer and
+    <a href="coders.html#verification">both driver checks</a>. Neither the edit
+    nor the grant supplies usage evidence or erases an earlier gap.</p>
 </div></section>
 
 <section><div class="wrap">

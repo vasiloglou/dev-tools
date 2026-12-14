@@ -571,7 +571,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +9 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Both installed paths verify the message, principal and namespace at apply and inspection with disposable signers. Both launchers exercise isolated Python and a child without a caller-supplied bytecode setting.
+- reread: 2026-12-13. Both installed paths verify the grant message, principal and namespace at apply and inspection with disposable signers. Each probes a stale capture preview, unsigned refusal and separately signed repair after a move.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -585,7 +585,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Release preflight and local CI pin the revised launcher and grant controls in the runner and catalog. Coverage remains 180 paths and 46 executable pairs.
+- reread: 2026-12-13. Release preflight and local CI pin the runner and catalog for signed capture repair. Coverage remains 180 paths and 46 executable pairs.
 
 ## Taking the skills into a project
 
@@ -749,7 +749,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### milestone.grants
-- does: Prepare, verify, inspect and revoke signed owner grants. Check installed code, checkout identity, routing, restrictions and balances under one lock with a rollback witness, a required readiness record and an independent emergency hold.
+- does: Prepare, verify, inspect and revoke signed owner grants. Check installed code, checkout identity, routing, restrictions and balances under one lock with a rollback witness, a required readiness record and an independent emergency hold. Preview and apply a separately signed capture path repair across inventoried sources after an identical installation move.
 - verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/milestone_grants.py
@@ -758,8 +758,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: routing.setup
 - run_by: plugins.parity
 - also_runs: routing.setup
-- tests: tests/test_milestone_grants.py, tests/test_plugin_parity.py
-- notes: Loads only the pinned installation's workflow reader. The owner signs externally. Both installed paths require pre-provisioned account state. No action is dispatched.
+- tests: tests/test_milestone_grants.py, tests/test_capture_upgrade.py, tests/test_plugin_parity.py
+- notes: Loads only the pinned installation's workflow reader. The owner signs externally. Both installed paths require pre-provisioned account state. Repair changes one file and leaves the grant and driver checks intact.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
