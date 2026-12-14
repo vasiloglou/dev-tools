@@ -1,0 +1,103 @@
+{
+  "query": "git candidate changes counts",
+  "time": "2026-12-14T10:00:39.574108+00:00",
+  "head": "5e0fbe76e9b6b40b1eb08baac87f00a074a0c0e8",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "devtools/build_plugins.py",
+      "symbols": [
+        "devtools.build_plugins.rewrite",
+        "devtools.build_plugins.Export.git_mode",
+        "devtools.build_plugins.check_description",
+        "devtools.build_plugins.peer_payload",
+        "devtools.build_plugins.git_bytes"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/coders_tool.py",
+      "symbols": [
+        "skills.coders.scripts.coders_tool.text_sizes",
+        "skills.coders.scripts.coders_tool.git",
+        "skills.coders.scripts.coders_tool.file_changes",
+        "skills.coders.scripts.coders_tool.trial_candidates",
+        "skills.coders.scripts.coders_tool.trial_git"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.checkout_root",
+        "skills.phase.process-phase.scripts.phase_tool.git",
+        "skills.phase.process-phase.scripts.phase_tool.synced_commit_inspector",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_entry"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/release_plugins.py",
+      "symbols": [
+        "devtools.release_plugins.git",
+        "devtools.release_plugins.changed_since",
+        "devtools.release_plugins.check_exports",
+        "devtools.release_plugins.notes"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.resolve_source",
+        "devtools.sync.source_identity",
+        "devtools.sync.ignored_by_git",
+        "devtools.sync.warn_if_ignored",
+        "devtools.sync.git_line"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "8f9826b1de3e48489211b60390962dc7"
+}
