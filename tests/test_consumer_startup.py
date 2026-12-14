@@ -288,6 +288,10 @@ def test_t3_delivered_startup(w, provider, workflow, client):
 
 @pytest.mark.parametrize("mixed", [False, True])
 def test_t1_synced_setup(w, mixed):
+    synced_setup(w, mixed)
+
+
+def synced_setup(w, mixed):
     deliver(w)
     write(w.root, ".devtools/project.md", "# Fixture policy\n")
     w.client = "claude"
@@ -547,6 +551,454 @@ def test_t6_silence_never_arms_a_governed_turn(tmp_path):
         proof = dict(session=SESSION, journal=str(box / "private-marker/absent.json"))
         refused(cli(project, release / FEATURE_COMMAND.with_name("governed.py"),
                     "enter", *args, data=proof, turn="unarmed"), "fresh")
+
+
+@pytest.mark.parametrize("change", ["timeout", "bootstrap", "forged"])
+def test_r1_startup_migration(w, change):
+    args = select(w)
+    native = w.root / FILES[w.client]
+    put_json(native, {"hooks": {"SessionStart": [CUSTOM]}})
+    setup(w, "apply", *proposal(w, args))
+    consent(w)
+    old = read(w.root / RECEIPT)
+    saved = old["current"]["startup"]["groups"][w.client]
+    if change == "forged":
+        saved["hooks"][0]["command"] = "echo unowned"
+        settings = read(native)
+        settings["hooks"]["SessionStart"][1] = saved
+        put_json(native, settings)
+        put_json(w.root / RECEIPT, old)
+        before = feature_snapshot(w.box)
+        assert "startup" in setup(w, "preview", *args, code=1).stderr
+        assert feature_snapshot(w.box) == before
+        return
+
+    # Model the next delivery in a disposable copy. The old receipt and hooks stay intact.
+    new = shutil.copytree(w.package, w.box / "upgrade" / w.package.name)
+    version = next_patch(release_version(new))
+    put_json(new / MANIFEST, dict(read(new / MANIFEST), version=version))
+    module = new / Path(PLUGIN_ENTRY).with_name("hook_setup.py")
+    source = module.read_text()
+    start = source.index("def startup_group(")
+    end = source.index("\n\n", start)
+    body = source[start:end]
+    if change == "timeout":
+        updated = body.replace('"timeout": 3', '"timeout": 4')
+    else:
+        updated = body.replace("shlex.quote(BOOTSTRAP)", 'shlex.quote("# updated\\n" + BOOTSTRAP)')
+    assert body != updated
+    module.write_text(source[:start] + updated + source[end:])
+    w.package = new
+    w.env["DVT_READINESS_ROOT"] = str(new)
+    args = [*plugin_args(new, w.workflow, w.client), "--readiness", "--target", "main"]
+    approved = proposal(w, args)
+    setup(w, "apply", *approved)
+    current = read(w.root / RECEIPT)["current"]["startup"]
+    assert current["releases"][w.client] == version
+    group = current["groups"][w.client]
+    assert group != saved and read(native)["hooks"]["SessionStart"] == [CUSTOM, group]
+    assert "configured" in setup(w, "doctor", "--codex-plugin-root", new).stdout
+    event(w, "permission")
+    assert "permission" in enter(w)
+
+
+def effective(w, view):
+    w.env.update(DVT_EFFECTIVE_HANDLERS=json.dumps(view), DVT_READINESS_SESSION=SESSION)
+
+
+@pytest.mark.parametrize("case", ["lost-stop", "lost-submit", "startup", "root", "path",
+                                  "route", "guard", "old-guard", "unrelated"])
+def test_r1_inherited_handlers(w, case):
+    args = ready(w, "claude", "milestone")
+    setup(w, "apply", *proposal(w, [*args, "--write-guard"]))
+    commit(w.root)
+    view = linked_checkout(w)
+    project, local = view["definitions"]
+    hooks = view["hooks"]
+    hooks["PreToolUse"] = project["PreToolUse"][0]["hooks"].copy()
+    consent(w)
+    effective(w, view)
+    event(w)
+    if case.startswith("lost-"):
+        name = "Stop" if case == "lost-stop" else "UserPromptSubmit"
+        project.setdefault(name, []).extend(local[name])
+        path = w.root / FILES[w.client]
+        put_json(path, dict(read(path), hooks=project))
+        handler, = local[name][0]["hooks"]
+        assert hooks[name].count(handler) == 1
+        hooks[name].append(handler)
+        effective(w, view)
+        event(w, "capture")  # Honest flattening exposes both producers.
+        hooks[name].pop()
+    elif case in ("root", "path", "unrelated"):
+        command = {"root": "echo DVT_READINESS_ROOT old", "unrelated": "echo custom",
+                   "path": "python3 /old/workflow-routing/scripts/hook_setup.py"}[case]
+        hooks["SessionStart"].append(dict(type="command", command=command))
+    elif case == "old-guard":
+        handler, = hooks["PreToolUse"]
+        hooks["PreToolUse"].append(dict(handler, command=handler["command"][:-64] + "0" * 64))
+    else:
+        name = {"route": "UserPromptSubmit", "guard": "PreToolUse", "startup": "SessionStart"}[case]
+        hooks[name].extend(project[name][0]["hooks"])
+    effective(w, view)
+    event(w, "" if case == "unrelated" else "inspect effective")
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_r1_sync_entry_without_route(w, workflow):
+    w.source = shutil.copytree(w.source, w.box / "source")
+    deliver(w, workflow)
+    (w.root / ROUTE).unlink()
+    assert not (w.root / RECEIPT).exists()
+    approve(w, choices(workflow, "claude", comparison="decline"),
+            workflow=workflow, client="claude", release=w.source)
+    commit(w.root)
+    before = feature_snapshot(w.root)
+
+    def resolve(requested):
+        return subprocess.run([sys.executable, "-I", "-B", w.source / PLUGIN_ENTRY, "resolve",
+                               "--project", ".", "--harness", "claude", "--requested", requested],
+                              cwd=w.root, env=w.env, text=True, capture_output=True, timeout=30)
+
+    current = resolve(workflow)
+    refused = resolve("phase" if workflow == "milestone" else "milestone")
+    version = verify_release_change(w, w.source, workflow, "claude")
+    changed = resolve(workflow)
+    assert feature_snapshot(w.root) == before
+    assert (current.returncode, refused.returncode, changed.returncode) == (0, 1, 0), current.stderr
+    assert current.stdout == changed.stdout == workflow + "\n" and not current.stderr
+    assert "conflicts" in refused.stderr and not refused.stdout
+    require_upgrade_action(changed.stderr, version)
+
+
+def test_r1_sync_timing(w):
+    synced_setup(w, False)
+    w.workflow, w.package = "phase", w.source
+    for case in ("healthy", "drift"):
+        if case == "drift":
+            (w.root / "docs/components/modules/_root.md").unlink()
+        path = timed_path(w, case, 1)
+        assert all(row["valid"] for row in [path["cold"], *path["warmups"], *path["samples"]])
+
+
+def test_r1_timing_interpreter(w, monkeypatch):
+    """Exercise the smoke runner with no ambient override and a detectable PATH fallback."""
+    marker = w.box / "fallback"
+    fallback = write(w.box, "bin/python3", '#!/bin/sh\n: > "$HOME/fallback"\nexit 92\n')
+    fallback.chmod(0o755)
+    monkeypatch.delenv("DVT_PYTHON", raising=False)
+    monkeypatch.setattr(os, "defpath", str(fallback.parent) + os.pathsep + os.defpath)
+    env = isolated(w.box)
+    parity = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
+    assert parity["environment"](w.box)["DVT_PYTHON"] == env["DVT_PYTHON"] == sys.executable
+    args = select(w)
+    setup(w, "apply", *proposal(w, args))
+    event(w, "permission", env=dict(env, DVT_READINESS_ROOT=str(w.package)))
+    assert not marker.exists()
+    chosen = write(w.box, "chosen python", '#!/bin/sh\nprintf "%s " "$1" "$2" "$3" > "$HOME/flags"\n'
+                   'exec "$REAL" "$@"\n')
+    chosen.chmod(0o755)
+    event(w, "permission", env=dict(env, DVT_READINESS_ROOT=str(w.package),
+                                    REAL=sys.executable, DVT_PYTHON=str(chosen)))
+    assert (w.box / "flags").read_text() == "-I -B -c " and not marker.exists()
+    assert subprocess.run(["/bin/sh", "-c", "exec python3"], env=env, cwd=w.root).returncode == 92
+    assert marker.exists()
+
+    output = w.box / "smoke.json"
+    monkeypatch.setattr(sys, "argv", [__file__, "--smoke", "--output", str(output)])
+    real_run = subprocess.run
+    launches = []
+
+    def observe(*args, **kwargs):
+        cmd = kwargs.get("args", [])
+        if cmd[:2] == ["/bin/sh", "-c"] and "DVT_READINESS_ROOT" in cmd[2]:
+            child = kwargs["env"]
+            assert child["PATH"].split(os.pathsep)[0] == str(fallback.parent)
+            launches.append(child["DVT_PYTHON"])
+        return real_run(*args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", observe)
+    status = timing()
+    report = read(output)
+    assert report["smoke"] and not report["meets_budget"] and report["live"] == "unverified"
+    assert report["python"] == platform.python_version() and report["repetitions"] == 2
+    scenarios = {"healthy", "drift", "local-refusal", "linked-unresolved", "linked-resolved"}
+    assert {(p["provider"], p["workflow"], p["client"], p["scenario"]) for p in report["paths"]} == {
+        (*scope, case) for scope in SCOPES for case in scenarios}
+    assert launches == [sys.executable] * (8 * len(SCOPES) * len(scenarios))
+    for path in report["paths"]:
+        assert len(path["warmups"]) == 5 and len(path["samples"]) == 2
+        assert all(r["valid"] for r in [path["cold"], *path["warmups"], *path["samples"]])
+    # The reference budget is measured separately. A slow developer host can still exercise smoke.
+    assert status == int(any(p["p95_ms"] > report["limit_ms"] for p in report["paths"]))
+
+
+@pytest.mark.parametrize("change", ["create-phase", "edit-phase", "governed-head", "index"])
+def test_r1_setup_inputs(w, change):
+    args = ready(w) + ["--write-guard"]
+    settings = w.root / ".devtools/phase_tool.settings.json"
+    if change == "edit-phase":
+        put_json(settings, dict(phase_branch_check=True))
+    approved = proposal(w, args)
+    if change == "index":
+        assert "index enable current setup configured" in setup(w, "preview", *args).stdout
+        (w.root / "docs/components/modules/demo.md").unlink()
+        assert "index enable current setup broken" in setup(w, "preview", *args).stdout
+    elif change == "governed-head":
+        put_json(w.root / ".devtools/governed-completion.json", dict(version=1))
+        commit(w.root)
+    else:
+        put_json(settings, dict(phase_branch_check=False))
+    before = feature_snapshot(w.box)
+    refused = setup(w, "apply", *approved, code=1)
+    assert "stale" in refused.stderr and feature_snapshot(w.box) == before
+
+
+@pytest.mark.parametrize("case", ["additional", "declined", "opaque", "foreign", "unrelated"])
+def test_r1_capture_evidence(w, case):
+    w.copies = shutil.copytree(w.package, w.home / "installed/dvtm").parent
+    ready(w)
+    path = w.root / FILES[w.client]
+    doc = read(path)
+    producers = {}
+    for name in ("UserPromptSubmit", "Stop"):
+        groups = doc["hooks"][name]
+        capture, = [g for g in groups if "usage_capture.py" in g["hooks"][0]["command"]]
+        producers[name], = capture["hooks"]
+        if case != "additional":
+            groups.remove(capture)
+    if case != "additional":
+        put_json(path, doc)
+        approve(w, choices(graph="decline", reachability="decline", project_rules="decline",
+                           ownership="decline", capture="decline"), release=w.package)
+        commit(w.root)
+    view = linked_checkout(w)
+    consent(w)
+    effective(w, view)
+    event(w)
+    for name, handler in producers.items():
+        command = handler["command"]
+        if case in ("additional", "opaque"):
+            command = 'python3 "$PRIVATE/usage_capture.py" hook --harness codex'
+        elif case == "foreign":
+            command = command.replace(str(w.package), str(w.box / "other"))
+        elif case == "unrelated":
+            command = "echo unrelated"
+        view["hooks"][name].append(dict(handler, command=command))
+    effective(w, view)
+    doctor = subprocess.run([sys.executable, "-I", "-B", w.package / FEATURE_COMMAND, "--doctor",
+                             "--features", "--root", w.root, "--target", "main", "--harness", "codex",
+                             "--inspect-local", "--delivery-root", w.package,
+                             "--effective-hooks-stdin", "--json"], input=json.dumps(view),
+                            cwd=w.root, env=w.env, text=True, capture_output=True, timeout=30)
+    assert doctor.returncode in (0, 1) and not doctor.stderr
+    row, = [item for item in json.loads(doctor.stdout)["features"] if item["feature"] == "capture"]
+    assert row["setup"] == {"additional": "broken", "declined": "configured"}.get(case, "unknown")
+    assert row["intent"] == ("undecided" if case == "unrelated" else "selected")
+    event(w, "" if case == "unrelated" else "capture")
+
+
+@pytest.mark.parametrize("form", ["relative", "symlink"])
+def test_r1_sync_upgrade_source(w, form):
+    w.source = shutil.copytree(w.source, w.box / "source")
+    receipt = deliver(w)
+    approve(w, choices("phase", "claude", comparison="decline"), client="claude", release=w.source)
+    commit(w.root)
+    before = sync_again(w, len(receipt["files"]))
+    version = verify_release_change(w, w.source, "phase", "claude")
+    source = w.box / "alias"
+    source.symlink_to(w.source, target_is_directory=True)
+    supplied = source if form == "symlink" else os.path.relpath(w.source, w.root)
+    result = subprocess.run([sys.executable, "-I", "-B", w.source / "devtools/sync.py",
+                             "apply", "--project", ".", "--source", supplied, "--as-is"],
+                            cwd=w.root, env=w.env, text=True, capture_output=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    after = result.stdout.splitlines() + result.stderr.splitlines()
+    require_upgrade_action("\n".join(line for line in after if line not in before), version)
+
+
+def test_r1_permission_damaged(w):
+    ready(w)
+    grant, = (w.home / ".local/state/dev-tools-readiness").glob("*.json")
+    grant.write_text('{"private-marker":')
+    explicit = enter(w)
+    event(w, "permission")
+    assert "permission" in explicit
+
+
+def test_r1_decline_during_upgrade(w):
+    w.copies = shutil.copytree(w.copies / "dvtm", w.box / "release/dvtm").parent
+    ready(w)
+    version = verify_release_change(w, w.package, w.workflow, w.client)
+    event(w, "release")
+    before = feature_snapshot(w.box)
+    refused = consent(w, "decline", code=1)
+    assert feature_snapshot(w.box) == before
+    consent(w, "revoke")
+    assert not list((w.home / ".local/state/dev-tools-readiness").glob("*.json"))
+    require_upgrade_action(refused.stderr, version)
+    assert "workflow-routing preview" in refused.stderr or version in refused.stderr
+
+
+@pytest.mark.parametrize("client", ["claude", "codex"])
+def test_r1_provider_and_permission(w, client):
+    import shlex
+
+    def settings(enabled):
+        if client == "codex":
+            write(w.root, ".codex/config.toml", '[plugins."dvtm@dvt"]\nenabled='
+                  + str(enabled).lower() + '\n[plugins."dvtp@dvt"]\nenabled=true\n')
+        else:
+            path = w.root / FILES[client]
+            doc = read(path) if path.exists() else {}
+            put_json(path, dict(doc, enabledPlugins={"dvtm@dvt": enabled, "dvtp@dvt": True}))
+
+    select(w, client)
+    selector = ["--harness", client, "--requested", w.workflow]
+    settings(False)
+    assert "provider" in setup(w, "resolve", *selector, code=1).stderr
+    settings(True)
+    assert not enter(w)  # An explicit binding disambiguates two enabled providers.
+    ready(w, client)
+    settings(False)
+    guard = """
+import os, sys, runpy
+from pathlib import Path
+def trap(name, args):
+    if name == "open" and isinstance(args[0], (str, bytes)):
+        path = Path(os.fsdecode(args[0])).absolute()
+        if any(path.is_relative_to(Path.cwd() / name) for name in (".claude", ".codex")):
+            os._exit(91)
+sys.addaudithook(trap)
+"""
+    python = [sys.executable, "-I", "-B", "-c"]
+    bootstrap = shlex.split(invocation(w)["args"][-1])[-2]
+    hook = [*python, guard + bootstrap, client]
+    script = guard + "sys.argv = sys.argv[1:]\nrunpy.run_path(sys.argv[0], run_name='__main__')"
+    explicit = [*python, script, w.package / PLUGIN_ENTRY, "resolve", "--project", ".", *selector]
+    consent(w)
+    blocked = setup(w, "resolve", *selector, code=1)
+    assert "provider" in blocked.stderr and not blocked.stdout
+    for command in (hook, explicit):
+        assert subprocess.run(**(invocation(w) | {"args": command})).returncode == 91
+
+    for state in ("decline", "revoke", "expired", "recreated"):
+        if state in ("decline", "revoke"):
+            consent(w, state)
+        else:
+            consent(w)
+            if state == "expired":
+                grant, = (w.home / ".local/state/dev-tools-readiness").glob("*.json")
+                put_json(grant, dict(read(grant), expires=1))
+            else:
+                old = w.root.rename(w.box / "old")
+                shutil.copytree(old, w.root)
+                assert (w.root / ".git").stat().st_ino != (old / ".git").stat().st_ino
+        event(w, "" if state == "decline" else "permission", args=hook)
+        result = subprocess.run(**(invocation(w) | {"args": explicit}))
+        assert (result.returncode, result.stdout) == (0, w.workflow + "\n")
+        assert ("Monitoring off" if state == "decline" else "permission") in result.stderr
+        wrong = setup(w, "resolve", *selector, release=w.copies / "dvtp", code=1)
+        assert "provider" in wrong.stderr and not wrong.stdout
+
+
+@pytest.mark.parametrize("case", ["project", "local", "override", "invalid", "root", "path"])
+def test_r1_claude_local(w, case):
+    ready(w, "claude", "milestone")
+    project = w.root / FILES[w.client]
+    local = w.root / ".claude/settings.local.json"
+    if case in ("project", "override"):
+        put_json(project, dict(read(project), disableAllHooks=True))
+    if case in ("local", "override", "invalid"):
+        value = {"local": True, "override": False, "invalid": "false"}[case]
+        put_json(local, dict(read(local), disableAllHooks=value))
+    if case in ("root", "path"):
+        settings = read(local)
+        command = ("echo DVT_READINESS_ROOT" if case == "root"
+                   else "python3 /old/workflow-routing/scripts/hook_setup.py")
+        settings["hooks"]["SessionStart"] = [{"hooks": [dict(type="command", command=command)]}]
+        put_json(local, settings)
+    event(w, "" if case == "override" else "review")
+
+
+def test_r1_readiness_doctor(w):
+    args = select(w)
+    path = w.root / FILES[w.client]
+    put_json(path, {"hooks": {"SessionStart": [CUSTOM]}})
+    setup(w, "apply", *proposal(w, args))
+    before = feature_snapshot(w.box)
+    result = setup(w, "doctor", "--codex-plugin-root", w.package)
+    assert "configured" in result.stdout and "unverified" in result.stdout
+    assert feature_snapshot(w.box) == before
+    doc = read(path)
+    doc["hooks"]["SessionStart"] = [CUSTOM]
+    put_json(path, doc)
+    before = feature_snapshot(w.box)
+    refused = setup(w, "doctor", "--codex-plugin-root", w.package, code=1)
+    assert "SessionStart" in refused.stderr and "private-marker" not in refused.stderr
+    assert feature_snapshot(w.box) == before
+
+
+@pytest.mark.parametrize("delivery", ["sync", "plugin"])
+def test_r1_dual_releases(w, delivery):
+    write(w.root, ".devtools/project.md", "# Fixture policy\n")
+    plugin = shutil.copytree(w.package, w.box / "installed/dvtm")
+    args = [*plugin_args(plugin, "phase", "codex"), "--claude", delivery, "--readiness", "--target", "main"]
+    if delivery == "sync":
+        deliver(w)
+        put_json(w.root / ".devtools/phase_tool.settings.json",
+                 dict(package_prefix="myapp", phase_branch_check=True))
+        invoking = w.source
+        args += ["--sync-root", invoking]
+    else:
+        route(w, claude="dvtp")
+        invoking = w.copies / "dvtp"
+        args += ["--claude-plugin-root", invoking]
+    module = (plugin / PLUGIN_ENTRY).with_name("hook_setup.py")
+    data = module.read_bytes()
+    module.write_bytes(data + b"\n# Different release\n")
+    before = feature_snapshot(w.box)
+    assert "update both releases" in setup(w, "preview", *args, release=invoking, code=1).stderr
+    assert feature_snapshot(w.box) == before
+    module.write_bytes(data)
+    setup(w, "apply", *proposal(w, args, release=invoking), release=invoking)
+    for client, release in (("claude", invoking), ("codex", plugin)):
+        w.client = client
+        event(w, "permission", env=dict(w.env, DVT_READINESS_ROOT=str(release)))
+
+
+@pytest.mark.parametrize("stop", ["native", "final"])
+def test_r1_interrupted_update(w, monkeypatch, stop):
+    args = select(w)
+    path = w.root / FILES[w.client]
+    put_json(path, {"hooks": {"SessionStart": [CUSTOM]}})
+    setup(w, "apply", *proposal(w, args))
+    old = read(w.root / RECEIPT)["current"]
+    approved = proposal(w, [*args, "--write-guard"])
+    main = runpy.run_path(str(w.package / PLUGIN_ENTRY))["main"]
+    atomic = main.__globals__["atomic_write"]
+
+    def interrupt(dest, data, mode):
+        if (stop == "native" and dest == path or
+                stop == "final" and dest == w.root / RECEIPT and "previous" not in json.loads(data)):
+            raise OSError("interrupted update")
+        atomic(dest, data, mode)
+
+    monkeypatch.chdir(w.root)
+    monkeypatch.setattr(os, "environ", w.env.copy())
+    monkeypatch.setitem(main.__globals__, "atomic_write", interrupt)
+    assert main(["apply", "--project", ".", *map(str, approved)]) == 2
+    pending = read(w.root / RECEIPT)
+    assert pending["previous"] == old and pending["current"]["config"]["write_guard"]
+    assert "interrupted" in setup(w, "resolve", "--harness", w.client, code=1).stderr
+    setup(w, "apply", *approved)
+    assert read(w.root / RECEIPT) == {"version": 1, "current": pending["current"]}
+    hooks = read(path)["hooks"]
+    assert hooks["SessionStart"] == [CUSTOM, old["startup"]["groups"][w.client]]
+    assert len(hooks["UserPromptSubmit"]) == len(hooks["PreToolUse"]) == 1
+    before = feature_snapshot(w.box)
+    setup(w, "apply", *approved)
+    assert feature_snapshot(w.box) == before
 
 
 def timed_path(w, name, count):
