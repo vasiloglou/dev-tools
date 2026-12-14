@@ -944,7 +944,7 @@ class Probes:
         return entry["id"], denied["error"]["code"]
 
     def milestone_grants(self, path):
-        """An installed owner CLI must refuse missing proof without touching a real account."""
+        """Exercise the installed CLI against a real challenge and a disposable signer."""
         harness = """
 import os, pwd, runpy, sys
 home = sys.argv.pop(1)
@@ -952,13 +952,91 @@ pwd.getpwuid = lambda uid: pwd.struct_passwd(("fixture", "x", uid, os.getgid(), 
 sys.argv.pop(0)
 runpy.run_path(sys.argv[0], run_name="__main__")
 """
-        request = json.dumps({"document": '{"version":1}', "signature": ""}, separators=(",", ":"))
-        with tempfile.TemporaryDirectory(dir=self.plugin.parent) as private:
-            out, error = invoke(self.root, sys.executable, "-I", "-S", "-B", "-c", harness,
-                                private, path, "apply", code=2, stdin=request)
-            require(not out and not list(Path(private).iterdir()), "unsigned apply produced output or state")
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
+            home = Path(private) / "account"
+            terms, signer, key = self.grant_fixture(home)
+            cli = [sys.executable, "-I", "-S", "-B", "-c", harness, home, path]
+            document, err = invoke(home, *cli, "prepare", stdin=terms)
+            require(not err and json.loads(document)["terms"] == json.loads(terms), "missing grant proposal")
+
+            def request(signature):
+                return json.dumps(dict(document=document, signature=signature), ensure_ascii=False,
+                                  sort_keys=True, separators=(",", ":"))
+
+            pending = _snapshot(home)
+            out, error = invoke(home, *cli, "apply", code=2, stdin=request(""))
+            require(not out and pending == _snapshot(home), "unsigned apply produced output or state")
             observed(error, "milestone grant refused\n")
+            sign = [signer, "-Y", "sign", "-n", "dev-tools-milestone-grant", "-f", key]
+            wrong, _ = invoke(home, *sign, stdin=document + "\n")
+            valid, _ = invoke(home, *sign, stdin=document)
+            require(wrong and valid and wrong != valid, "missing signature controls")
+            try:
+                observed(invoke(home, *cli, "apply", code=2, stdin=request(wrong)), ("", error))
+                require(pending == _snapshot(home), "invalid signature changed the pending grant")
+                observed(invoke(home, *cli, "apply", stdin=request(valid)), ("", ""))
+                observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], True)
+
+                # Isolate the use-time proof check. All hashes and the ledger
+                # schema remain valid, but the signature covers different bytes.
+                ledger = home / ".devtools-grants/ledger.json"
+                witness = home / ".devtools-grant-witness/head.json"
+                state = json.loads(ledger.read_bytes())
+                observed(state["grant"], json.loads(request(valid)))
+                state["grant"]["signature"] = wrong
+                self.grant_pair(ledger, witness, state)
+                observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], False)
+            except (ValueError, KeyError, TypeError):
+                raise ValueError("grant signature controls failed") from None
             return 2, error.strip()
+
+    @staticmethod
+    def grant_pair(ledger, witness, state):
+        raw = json.dumps(state, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        head = dict(version=1, revision=state["revision"], sha256=hashlib.sha256(raw).hexdigest())
+        ledger.write_bytes(raw)
+        witness.write_text(json.dumps(head, sort_keys=True, separators=(",", ":")))
+        for path in (ledger, witness):
+            path.chmod(0o600)
+
+    def grant_fixture(self, home):
+        """Provision independently of the code under test, in the isolated worker only."""
+        state, witness = home / ".devtools-grants", home / ".devtools-grant-witness"
+        for directory in (home, state, witness):
+            directory.mkdir(mode=0o700)
+        signer = Path(shutil.which("ssh-keygen", path=os.defpath)).resolve(strict=True)
+        git = Path(invoke(home, "/usr/bin/xcrun", "--find", "git")[0].strip()
+                   if sys.platform == "darwin" else shutil.which("git", path=os.defpath)).resolve(strict=True)
+        key = home.parent / "fixture"
+        invoke(home, signer, "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", key)
+        allowed = b"fixture " + key.with_suffix(".pub").read_bytes()
+        (state / "allowed_signers").write_bytes(allowed)
+        (state / "allowed_signers").chmod(0o600)
+
+        def identity(path):
+            info = path.stat()
+            return dict(path=str(path), device=info.st_dev, inode=info.st_ino)
+
+        def pin(path):
+            return dict(path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+        ref = "refs/heads/topic"
+        clone = identity(self.root / ".git")
+        trees = [dict(root=identity(self.root), admin=clone, refs=[ref])]
+        payload = {p.relative_to(self.plugin).as_posix(): pin(p)["sha256"]
+                   for p in self.plugin.rglob("*") if p.is_file()}
+        host = dict(version=1, principal="fixture", signers_sha256=hashlib.sha256(allowed).hexdigest(),
+                    git=pin(git), verifier=pin(signer), clone=clone, provider=self.plugin.name,
+                    installation=dict(root=str(self.plugin), payload=payload), worktrees=trees, denied=[])
+        (state / "host.json").write_text(json.dumps(host, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+        (state / "host.json").chmod(0o600)
+        seed = dict(version=1, lineage=os.urandom(32).hex(), revision=0, generation=0, grant=None,
+                    revoked=False, pending=None, restrictions={}, opt_out=False,
+                    spent=dict(cumulative=dict(calls=0, micro_usd=0), milestones={}))
+        self.grant_pair(state / "ledger.json", witness / "head.json", seed)
+        commit = dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/sample.py"]))
+        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800, actions=dict(commit=[commit]))
+        return json.dumps(terms, ensure_ascii=False, sort_keys=True, separators=(",", ":")), signer, key
 
     def milestone_permissions(self, path):
         """Check commit and review refusals while returning the published branch pair."""

@@ -173,22 +173,24 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.handoff(self, path)` | method | 895 | (no docstring) |
 | `Probes.disk_cleanup(self, path)` | method | 911 | (no docstring) |
 | `Probes.phase_tool(self, path)` | method | 930 | (no docstring) |
-| `Probes.milestone_grants(self, path)` | method | 946 | An installed owner CLI must refuse missing proof without touching a real account. |
-| `Probes.milestone_permissions(self, path)` | method | 963 | Check commit and review refusals while returning the published branch pair. |
-| `Probes.milestone_state(self, path)` | method | 1003 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 1009 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 1025 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 1038 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 1048 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 1064 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 1085 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 1097 | (no docstring) |
-| `probe_requests(cases)` | function | 1108 | (no docstring) |
-| `worker()` | function | 1113 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 1142 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 1163 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 1199 | (no docstring) |
-| `main()` | function | 1237 | (no docstring) |
+| `Probes.milestone_grants(self, path)` | method | 946 | Exercise the installed CLI against a real challenge and a disposable signer. |
+| `Probes.grant_pair(ledger, witness, state)` | method | 994 | (no docstring) |
+| `Probes.grant_fixture(self, home)` | method | 1002 | Provision independently of the code under test, in the isolated worker only. |
+| `Probes.milestone_permissions(self, path)` | method | 1041 | Check commit and review refusals while returning the published branch pair. |
+| `Probes.milestone_state(self, path)` | method | 1081 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 1087 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 1103 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 1116 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 1126 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 1142 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 1163 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 1175 | (no docstring) |
+| `probe_requests(cases)` | function | 1186 | (no docstring) |
+| `worker()` | function | 1191 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 1220 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 1241 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 1277 | (no docstring) |
+| `main()` | function | 1315 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

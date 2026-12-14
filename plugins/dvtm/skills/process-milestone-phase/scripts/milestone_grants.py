@@ -39,6 +39,7 @@ ENTRIES = {f"skills/{entry}/scripts/milestone_grants.py"
            for entry in ("process-milestone-phase", "process-phase")}
 COUNTERS = ("calls", "micro_usd")
 CLOSED = {"once", "never", "local-only"}
+EMERGENCY = b"revoked\n"
 
 
 def require(condition):
@@ -137,7 +138,7 @@ def tree_map(values):
         admins.add(admin)
         for ref in items(tree["refs"]):
             require(re.fullmatch(r"refs/heads/[A-Za-z0-9][A-Za-z0-9_./-]*", text(ref))
-                    and ref not in ("refs/heads/main", "refs/heads/master", "refs/heads/HEAD")
+                    and ref.casefold() not in ("refs/heads/main", "refs/heads/master", "refs/heads/head")
                     and ".." not in ref and not ref.endswith(".")
                     and all(part and not part.startswith(".") and not part.endswith(".lock")
                             for part in ref.split("/")))
@@ -288,49 +289,69 @@ def pinned_binary(pin, forbidden):
     return str(path)
 
 
+def cache_marker(path):
+    """Only plain, non-executable, empty or timestamp files can be transient."""
+    with reader(path, checked_parent=True) as stream:
+        info = os.fstat(stream.fileno())
+        require(info.st_nlink == 1 and not info.st_mode & 0o7111)
+        require(re.fullmatch(rb"(?:[0-9]{1,16}|[0-9]{4}-[0-9]{2}-[0-9]{2}T"
+                             rb"[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z)?\n?", stream.read(64)))
+
+
+def installation_payload(root, expected=None):
+    """Use the same narrow cache exclusions for provisioning and verification."""
+    directory(root)
+    outside_git(root)
+    payload = {}
+
+    def visit(parent):
+        for path in parent.iterdir():
+            info = path.lstat()
+            if path == root / ".in_use":
+                safe_mode(info, directory=True)
+                for marker in path.iterdir():
+                    require(re.fullmatch("[1-9][0-9]{0,9}", marker.name))
+                    cache_marker(marker)
+            elif path == root / ".orphaned_at":
+                cache_marker(path)
+            elif stat.S_ISDIR(info.st_mode):
+                safe_mode(info, directory=True)
+                visit(path)
+            else:
+                key = path.relative_to(root).as_posix()
+                require((expected is None or key in expected) and info.st_nlink == 1)
+                with reader(path, checked_parent=True) as stream:
+                    payload[key] = hashlib.file_digest(stream, "sha256").hexdigest()
+
+    visit(root)
+    return payload
+
+
 def installation(pin, provider, forbidden):
-    """Authenticate the complete clean installation before loading its resolver."""
+    """Authenticate the complete installation before loading its resolver."""
     fields(pin, "root payload")
     root = path_value(pin["root"])
     separate(root, forbidden)
-    directory(root)
-    outside_git(root)
     script = Path(__file__)
     require(script.is_absolute() and script.relative_to(root).as_posix() in ENTRIES)
     payload = pin["payload"]
     required = ENTRIES | {MANIFEST, ROUTER, "skills/workflow-routing/scripts/hook_setup.py", "bin/dvt-python"}
     require(type(payload) is dict and required <= payload.keys() and len(payload) <= 4096)
     require(len({payload[path] for path in ENTRIES}) == 1)
-    seen = set()
-
-    def visit(parent):
-        for path in parent.iterdir():
-            info = path.lstat()
-            if stat.S_ISDIR(info.st_mode):
-                safe_mode(info, directory=True)
-                visit(path)
-                continue
-            key = path.relative_to(root).as_posix()
-            require(key in payload and info.st_nlink == 1)
-            with reader(path, checked_parent=True) as stream:
-                require(hashlib.file_digest(stream, "sha256").hexdigest() == payload[key])
-            seen.add(key)
-
-    visit(root)
-    require(seen == payload.keys())
+    require(installation_payload(root, payload) == payload)
     manifest = decode(read(root / MANIFEST), exact=False)
     require(manifest["name"] == provider and re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
             and manifest["repository"] == "https://github.com/vasiloglou/dev-tools")
     return root
 
 
-def run(argv, data=b""):
+def run(argv, data=b"", *, reject=False):
     # No Git discovery in the caller's cwd, agent socket, forwarded configuration,
     # executable overrides, Python paths or shell. Children never receive a tty.
     env = dict(PATH="/usr/bin:/bin", LC_ALL="C", HOME="/dev/null", GIT_CONFIG_NOSYSTEM="1",
                GIT_CONFIG_GLOBAL="/dev/null", GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
     done = subprocess.run(argv, cwd="/", env=env, input=data, capture_output=True, timeout=10)
-    require(done.returncode == 0)
+    require(done.returncode > 0 if reject else done.returncode == 0)
     return done.stdout
 
 
@@ -347,16 +368,23 @@ def git_config(git, common):
     directory(common / "objects")
     directory(common / "refs")
     read(common / "HEAD", 4096)
-    raw = run([git, "config", "--no-includes", "--null", "--file", "-", "--list"], read(common / "config"))
+    config = read(common / "config")
+    parse = [git, "config", "--no-includes", "--null", "--file", "-"]
+    raw = run([*parse, "--list"], config)
+    seen = set()
     for entry in raw.split(b"\0"):
         key, _, value = entry.partition(b"\n")
         key = key.lower()
         require(not key.startswith((b"include.", b"includeif.", b"extensions."))
                 and key != b"core.worktree")
-        if key == b"core.bare":
-            require(value.lower() == b"false")
+        if key in (b"core.bare", b"core.repositoryformatversion"):
+            require(key not in seen)
+            seen.add(key)
         if key == b"core.repositoryformatversion":
             require(value == b"0")
+    if b"core.bare" in seen:
+        # Git distinguishes explicit empty (false) from an implicit switch (true).
+        require(run([*parse, "--type=bool", "--get-all", "core.bare"], config) == b"false\0")
 
 
 def membership(tree, common):
@@ -440,6 +468,8 @@ class Host:
     def __init__(self, state: Path, witness: Path):
         self.state = state
         self.witness = witness
+        # Owner-protected and backed up independently of *both* store directories.
+        self.hold = state.parent / ".devtools-grant-hold"
         pins = decode(read(state / "host.json", private=True))
         fields(pins, "version principal signers_sha256 git verifier clone provider installation worktrees denied")
         version(pins)
@@ -459,7 +489,7 @@ class Host:
                 require(admin == self.common)
             else:
                 require(admin.parent == self.common / "worktrees")
-        self.private = (state, witness)
+        self.private = (state, witness, self.hold)
         self.projects = {self.common.parent, *self.trees}
         for root in self.projects:
             separate(root, self.private)
@@ -490,8 +520,11 @@ class Host:
     def verify(self, document, signature):
         verifier, signers = self.signer()
         with temporary(self.state, signature_bytes(signature)) as path:
-            run([verifier, "-Y", "verify", "-I", self.pins["principal"], "-f", str(signers),
-                 "-n", NAMESPACE, "-s", str(path)], document)
+            command = [verifier, "-Y", "verify", "-I", self.pins["principal"], "-f", str(signers),
+                       "-n", NAMESPACE, "-s", str(path)]
+            run(command, document)
+            # A pinned program that silently succeeds on all input is unusable.
+            run(command, document + b"\n", reject=True)
 
     def producers(self, terms):
         binaries = {}
@@ -523,6 +556,9 @@ class Host:
         require(repo is None or (isinstance(repo, Path) and repo in trees))
         router = runpy.run_path(str(self.plugin / ROUTER))
         git = pinned_binary(self.pins["git"], self.forbidden)
+        if sys.platform == "darwin":
+            # The Xcode dispatcher can select a different tool without changing bytes.
+            require(not os.path.samefile(git, "/usr/bin/git"))
         common = live_identity(self.pins["clone"])
         git_config(git, common)
         self.producers(terms)
@@ -658,10 +694,17 @@ def head(raw, revision):
     return dict(version=1, revision=revision, sha256=digest(raw))
 
 
+def close_scopes(state):
+    """A missing decision may have applied to any scope or the entire clone."""
+    state.update(revoked=True, pending=None, uncertain=True, opt_out=True)
+    for row in state["restrictions"].values():
+        row.update(choice="local-only", denied=[])
+
+
 class Transaction:
     """Keep both anchors and any interruption intent under the state directory lock."""
 
-    def __init__(self, host, recovery):
+    def __init__(self, host, recovery, hold):
         self.host = host
         self.ledger = host.state / "ledger.json"
         self.witness = host.witness / "head.json"
@@ -675,20 +718,34 @@ class Transaction:
         version(self.anchor)
         number(self.anchor["revision"])
         hex_id(self.anchor["sha256"])
-        if exists(self.intent):
-            # Only a fully published ledger covered by the independent intent can
-            # establish which restrictions survived. Never roll a ledger forward
-            # merely because it claims a larger revision.
-            require(recovery)
-            intent = decode(read(self.intent, private=True))
+        publishing = exists(self.intent)
+        if hold is None and not publishing:
+            require(self.anchor == self.prior)
+            return
+        require(recovery)
+        emergency = hold is not None and hold.startswith(EMERGENCY)
+        if publishing:
+            raw_intent = read(self.intent, private=True)
+        if publishing and not (emergency and self.anchor == self.prior):
+            require(hold is not None and hold.removeprefix(EMERGENCY) == raw_intent)
+            intent = decode(raw_intent)
             fields(intent, "before after")
             for fingerprint in intent.values():
                 hex_id(fingerprint)
-            require(intent["after"] == digest(canonical(self.prior))
-                    and (self.anchor == self.prior or intent["before"] == digest(canonical(self.anchor))))
-            self.state.update(revoked=True, uncertain=True, pending=None)
-        else:
-            require(self.anchor == self.prior)
+            if intent["after"] == digest(canonical(self.prior)):
+                # Both independent copies cover the new ledger, even if the
+                # witness rename failed. All restrictive changes survived.
+                require(self.anchor == self.prior or intent["before"] == digest(canonical(self.anchor)))
+                if emergency:
+                    close_scopes(self.state)
+                else:
+                    self.state.update(revoked=True, uncertain=True, pending=None)
+                return
+            require(intent["before"] == digest(canonical(self.anchor)))
+        # A matching *old* pair proves no more than a safe starting point for
+        # recovery. Only a fresh signature can lift the resulting restrictions.
+        require(self.anchor == self.prior and hold is not None)
+        close_scopes(self.state)
 
     def save(self):
         state = self.state
@@ -699,19 +756,24 @@ class Transaction:
         raw = canonical(state)
         require(len(raw) <= STATE_LIMIT)
         following = canonical(head(raw, state["revision"]))
-        # Persist intent first. A failed fsync after either rename must not make
-        # an uncertain pair look like a successful grant, even if hashes match.
-        intent = canonical(dict(before=digest(canonical(self.anchor)), after=digest(following)))
+        # Finish a corroborated witness rename under the old hold before
+        # replacing its evidence. Another interruption must still be recoverable.
+        if self.anchor != self.prior:
+            publish(self.witness, canonical(self.prior))
+        intent = canonical(dict(before=digest(canonical(self.prior)), after=digest(following)))
+        publish(self.host.hold, intent)
         publish(self.intent, intent)
         publish(self.ledger, raw)
         publish(self.witness, following)
         try:
             self.intent.unlink()
             sync_dir(self.host.witness)
+            self.host.hold.unlink()
+            sync_dir(self.host.hold.parent)
         except OSError:
             # Reassert the hold if removal succeeded but durability is unknown.
-            if not exists(self.intent):
-                publish(self.intent, intent)
+            if not exists(self.host.hold):
+                publish(self.host.hold, EMERGENCY)
             raise
 
     def proof(self):
@@ -722,7 +784,7 @@ class Transaction:
 
 
 @contextlib.contextmanager
-def locked(*, recovery=False):
+def locked(mode="read"):
     """Resolve no host paths at import time. Filter all boundary failures here."""
     try:
         require(os.name == "posix" and sys.version_info >= (3, 11) and sys.flags.isolated
@@ -731,16 +793,33 @@ def locked(*, recovery=False):
         import pwd
 
         home = path_value(pwd.getpwuid(os.getuid()).pw_dir)
+        require(directory(home).st_uid == os.getuid())
         state, witness = home / ".devtools-grants", home / ".devtools-grant-witness"
         info = directory(state, private=True)
-        require(not os.path.samestat(info, directory(witness, private=True)))
         outside_git(state)
-        outside_git(witness)
         fd = os.open(state, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX)
             require(os.path.samestat(info, os.fstat(fd)) and os.path.samestat(info, state.lstat()))
-            yield Transaction(Host(state, witness), recovery)
+            host = Host(state, witness)
+            hold = read(host.hold, private=True) if exists(host.hold) else None
+            if mode == "inspect" and hold is not None:
+                yield None
+                return
+            try:
+                require(not os.path.samestat(info, directory(witness, private=True)))
+                outside_git(witness)
+                tx = Transaction(host, mode in ("recover", "revoke"), hold)
+            except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError):
+                # Only verified roots and an authenticated installation reach
+                # here. Never copy suspect fields into a response or new ledger.
+                if mode in ("revoke", "restrict"):
+                    # Preserve any independent evidence for a later recovery.
+                    publish(host.hold, EMERGENCY + (hold or b"").removeprefix(EMERGENCY))
+                if mode != "revoke":
+                    raise
+                tx = None
+            yield tx
         finally:
             os.close(fd)
     except Exception:
@@ -756,7 +835,7 @@ class GrantStore:
     """Owner administration and internal read-only eligibility. No effect is dispatched."""
 
     def prepare(self, terms: dict, *, recovery: bool = False, restore: str | None = None) -> bytes:
-        with locked(recovery=recovery) as tx:
+        with locked("recover" if recovery else "read") as tx:
             state, host = tx.state, tx.host
             require(recovery is state["revoked"])
             if restore == "@repository":
@@ -801,7 +880,9 @@ class GrantStore:
             tx.save()
 
     def inspect(self) -> dict:
-        with locked() as tx:
+        with locked("inspect") as tx:
+            if tx is None:
+                return dict(active=False, revoked=True, uncertain=True, held=True)
             state = tx.state
             terms = tx.signed["terms"] if tx.signed else None
             active = False
@@ -819,19 +900,17 @@ class GrantStore:
                                                                "restrictions", "spent", "uncertain")})
 
     def revoke(self, *, uncertain: bool = False) -> None:
-        with locked(recovery=True) as tx:
+        with locked("revoke") as tx:
+            if tx is None:
+                return  # The independent emergency denial is durable.
             tx.state.update(revoked=True, pending=None)
             if uncertain:
-                # After a reported joint restore even the restrictive history may
-                # be stale. Require explicit repository and scope decisions again.
-                tx.state.update(uncertain=True, opt_out=True)
-                for row in tx.state["restrictions"].values():
-                    row.update(choice="local-only", denied=[])
+                close_scopes(tx.state)
             tx.save()
 
     def restrict(self, milestone: str, choice: str, denied: tuple[str, ...] = ()) -> None:
-        """Record a fresh delegated start or tighten its marker. Resume only calls check."""
-        with locked() as tx:
+        """Trusted intake binds the delegation and stable scope. Resume only calls check."""
+        with locked("read" if choice == "standing" else "restrict") as tx:
             scope(milestone)
             require(type(denied) is tuple)
             row = dict(choice=choice, denied=list(denied))

@@ -53,6 +53,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - bump and rebuild plugins: subsystem.release
 - bump version: plugins.release
 - bytes changed since brief: review.rounds
+- cache marker: milestone.grants
 - call graph: components.reach
 - callback target: components.reach
 - canonical component has a test: components.rules
@@ -82,6 +83,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - claude reviewer: review.rounds
 - claude_plugin_root: plugins.build
 - close review: review.rounds
+- close scopes: milestone.grants
 - coder accounts: phase.coder_pool
 - coder effort: phase.coder_pool
 - coder model: phase.coder_pool
@@ -211,6 +213,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - install commit hook: commits.install
 - install native write guard: routing.setup
 - install skills: sync.copies
+- installation payload: milestone.grants
 - installed from plugin note: plugins.build
 - interrupted apply: sync.copies
 - is a release due: plugins.release
@@ -292,6 +295,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - phase diff review: review.rounds
 - phase state: phase.state
 - phase status: phase.state
+- pin git executable: milestone.grants
 - pinned behavior checks: subsystem.release
 - pip cache purge: cleanup.scan
 - plan facts: phase.state
@@ -561,7 +565,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +9 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Both installed entries exercise the owner CLI with a disposable account. An unsigned proposal must exit 2 with the closed refusal and leave the project, account and installation unchanged. The comparison probes still check complete alternatives.
+- reread: 2026-12-13. Both installed grant paths exercise a disposable account and signer. Check an unsigned proposal, valid and changed-message signatures and verification of stored proof. Keep the unsigned observation and comparison controls.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -575,7 +579,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. The release preflight pins the runner and catalog for both installed grant paths and requires 180 paths and 46 executable pairs.
+- reread: 2026-12-13. The release preflight pins the runner with installed signature controls and the unchanged catalog of 180 paths and 46 executable pairs.
 
 ## Taking the skills into a project
 
@@ -739,8 +743,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### milestone.grants
-- does: Prepare, verify, inspect and revoke signed owner grants. Check installed code, checkout identity, milestone routing, restrictions and remaining allowances under one lock with a separate rollback witness.
-- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness
+- does: Prepare, verify, inspect and revoke signed owner grants. Check installed code, checkout identity, routing, restrictions and balances under one lock with a rollback witness and independent emergency hold.
+- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, close scopes, pin Git executable
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/milestone_grants.py
 - uses: (none)
@@ -839,7 +843,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. The build adds the grant helper under both installed names. The tag preflight checks the corresponding runner, catalog and 46 executable pairs against the committed packages.
+- reread: 2026-12-13. Both installed grant names ship through the shared build. Release preflight requires the runner that checks signatures in both packages with disposable credentials.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

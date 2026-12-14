@@ -311,6 +311,36 @@ def test_parity_milestone_grants_rejects_unsigned_apply(request, monkeypatch):
     assert output_state(repo) == before
 
 
+@pytest.mark.parametrize("target", ["noop", "silent-success", "skip-apply", "skip-use", "reject-all"])
+def test_parity_milestone_grants_rejects_verification_mutants(repo, target):
+    """A real pending proposal must distinguish actual OpenSSH verification from a stub."""
+    source = repo / GRANT_SOURCE
+    original = source.read_text()
+    point, replacement = {
+        "noop": ("def verify(self, document, signature):", "def verify(self, document, signature):\n        return"),
+        "silent-success": ("    done = subprocess.run(argv, cwd=", '    if "-Y" in argv: return b""\n'
+                           "    done = subprocess.run(argv, cwd="),
+        "skip-apply": ("host.verify(document, proof)", "pass"),
+        "skip-use": ('self.host.verify(grant["document"].encode(), grant["signature"])', "pass"),
+        "reject-all": ("def verify(self, document, signature):",
+                       "def verify(self, document, signature):\n        raise ValueError(REFUSAL)"),
+    }[target]
+    assert original.count(point) == 1
+    source.write_text(original.replace(point, replacement))
+    rebuild(repo)
+    before = output_state(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in GRANT_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+            with pytest.raises(ValueError) as error:
+                runner["installed_probes"](side, {path: probes[path]})
+            message = str(error.value)
+            assert f"{path}:" in message and "signature" in message, message
+    assert output_state(repo) == before
+
+
 def test_parity_single_route(repo):
     break_route(repo)
     done = gate(repo)

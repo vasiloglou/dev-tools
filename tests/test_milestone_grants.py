@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -18,8 +19,10 @@ SOURCE = "skills/milestone/process-phase/scripts/milestone_grants.py"
 ENTRIES = ("process-milestone-phase", "process-phase")
 PROVIDERS = ("dvtm", "dvtp")
 ROUTE = ".devtools/workflow-routing.json"
-GIT = Path("/usr/bin/git")
-KEYGEN = Path("/usr/bin/ssh-keygen")
+GIT = Path(subprocess.check_output(["/usr/bin/xcrun", "--find", "git"], text=True,
+                                   env={"PATH": os.defpath}).strip() if sys.platform == "darwin"
+           else shutil.which("git", path=os.defpath)).resolve(strict=True)
+KEYGEN = Path(shutil.which("ssh-keygen", path=os.defpath)).resolve(strict=True)
 NAMESPACE = "dev-tools-milestone-grant"
 NOW = 1_900_000_000
 REFS = ("refs/heads/topic-a", "refs/heads/topic-b", "refs/heads/future")
@@ -37,10 +40,10 @@ from pathlib import Path
 _, home, now, fault, script, *args = sys.argv
 pwd.getpwuid = lambda uid: pwd.struct_passwd(("fixture", "x", uid, os.getgid(), "", home, "/bin/false"))
 time.time = lambda: int(now)
-if fault in ("interrupt", "after-rename"):
+if fault in ("before-ledger", "interrupt", "after-rename"):
     replace = os.replace
     def publish(source, target, *args, **kwargs):
-        if Path(target).name == "head.json":
+        if Path(target).name == ("ledger.json" if fault == "before-ledger" else "head.json"):
             if fault == "after-rename":
                 replace(source, target, *args, **kwargs)
             raise OSError("private-canary-interrupted")
@@ -862,3 +865,241 @@ def test_t6_no_repair_from_a_replaced_or_lost_publication_intent(lab):
     intent.unlink()
     lab.run("prepare", "--recovery", data=canonical(lab.terms), refuse=True)
     lab.check(refuse=True)
+
+
+def test_repair_cache_metadata_is_transient_even_at_provisioning(sandbox):
+    lab = Lab(sandbox, client="claude")
+    markers = lab.plugin / ".in_use"
+    markers.mkdir()
+    (markers / "123").touch()
+    orphan = lab.plugin / ".orphaned_at"
+    orphan.write_text("1900000000000")
+    lab.enroll()
+    scan = runpy.run_path(str(lab.script))["installation_payload"]
+    assert scan(lab.plugin) == lab.installation["payload"]
+    (markers / "123").unlink()
+    orphan.unlink()
+    lab.check()
+    (markers / "456").touch()
+    assert lab.inspect()["active"]
+    lab.run("revoke")
+    assert lab.inspect()["revoked"]
+
+
+def test_repair_metadata_never_exempts_code_or_links(lab):
+    lab.enroll()
+    scan = runpy.run_path(str(lab.script))["installation_payload"]
+    markers = lab.plugin / ".in_use"
+    markers.mkdir()
+    for path in (markers / "123", lab.plugin / ".orphaned_at"):
+        for kind in ("executable", "source", "symlink", "hardlink", "directory", "writable"):
+            if kind == "symlink":
+                path.symlink_to(lab.script)
+            elif kind == "hardlink":
+                path.hardlink_to(lab.producer)
+            elif kind == "directory":
+                path.mkdir()
+                (path / "hidden.py").touch()
+            else:
+                path.write_text("print('unexpected')" if kind == "source" else "")
+                path.chmod({"executable": 0o700, "writable": 0o666}.get(kind, 0o600))
+            with pytest.raises(ValueError):
+                scan(lab.plugin)
+            lab.check(refuse=True)
+            if kind == "directory":
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+    for name in ("abc", "1.py", "123.pyc", "١٢٣"):
+        (markers / name).touch()
+        with pytest.raises(ValueError):
+            scan(lab.plugin)
+        lab.check(refuse=True)
+        (markers / name).unlink()
+    markers.rmdir()
+    markers.symlink_to(lab.keys, target_is_directory=True)
+    lab.check(refuse=True)
+    markers.unlink()
+    lab.check()
+
+
+def assert_conservative_recovery(lab):
+    proposal = lab.prepare("recover")
+    assert json.loads(proposal)["uncertain"]
+    lab.apply(proposal, lab.sign(proposal, "other"), refuse=True)
+    lab.check(refuse=True)
+    lab.apply(proposal, lab.sign(proposal))
+    view = lab.inspect()
+    assert view["uncertain"] and view["opt_out"] and not view["active"]
+    assert view["remaining"]["cumulative"] == {"calls": 0, "micro_usd": 0}
+    assert view["restrictions"]["first"]["choice"] == "local-only"
+    lab.check(refuse=True)
+    restore = lab.run("prepare", "--restore", "@repository", data=canonical(lab.terms))
+    lab.apply(restore, lab.sign(restore))
+    lab.check(refuse=True)
+    lab.check("review", refuse=True)
+
+
+@pytest.mark.parametrize("restore", [None, "ledger", "witness"])
+def test_repair_intent_before_ledger_keeps_lost_denial_closed(lab, restore):
+    lab.enroll()
+    prior_debit(lab)
+    pending = lab.prepare("amend")
+    signature = lab.sign(pending)
+    roots = {"ledger": lab.state, "witness": lab.head.parent}
+    if restore:
+        backup = shutil.copytree(roots[restore], lab.base / "backup")
+    old = lab.ledger.read_bytes(), lab.head.read_bytes()
+    lab.run("restrict", "first", "local-only", fault="before-ledger", refuse=True)
+    assert old == (lab.ledger.read_bytes(), lab.head.read_bytes())
+    if restore:
+        shutil.rmtree(roots[restore])
+        shutil.copytree(backup, roots[restore])
+    lab.check(refuse=True)
+    lab.apply(pending, signature, refuse=True)
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    if restore:
+        lab.run("revoke")
+    assert_conservative_recovery(lab)
+
+
+@pytest.mark.parametrize("missing", ["ledger", "witness", "mismatch", "corrupt"])
+def test_repair_emergency_revoke_survives_single_store_restore(lab, missing):
+    lab.enroll()
+    pending = lab.prepare("amend")
+    proof = lab.sign(pending)
+    root = lab.state if missing in ("ledger", "corrupt") else lab.head.parent
+    backup = shutil.copytree(root, lab.base / "backup")
+    if missing == "mismatch":
+        private(lab.head, canonical(dict(json.loads(lab.head.read_bytes()), sha256="0" * 64)))
+    elif missing == "corrupt":
+        private(lab.ledger, CANARY.encode())
+    else:
+        (lab.ledger if missing == "ledger" else lab.head).unlink()
+    lab.check(refuse=True)
+    away = lab.projects.rename(lab.base / "offline")
+    lab.run("revoke")
+    view = lab.inspect()
+    assert view["revoked"] and view["uncertain"] and not view["active"]
+    assert "terms" not in view and CANARY.encode() not in canonical(view)
+    away.rename(lab.projects)
+    shutil.rmtree(root)
+    shutil.copytree(backup, root)
+    lab.check(refuse=True)
+    lab.apply(pending, proof, refuse=True)
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    assert_conservative_recovery(lab)
+
+
+def test_repair_independent_hold_is_private_and_survives_lost_intent(lab):
+    lab.enroll()
+    hold = lab.home / ".devtools-grant-hold"
+    hold.symlink_to(lab.ledger)
+    lab.check(refuse=True)
+    lab.run("revoke", refuse=True)
+    assert hold.is_symlink()
+    hold.unlink()
+    lab.run("revoke", fault="before-ledger", refuse=True)
+    assert not hold.is_symlink() and hold.stat().st_mode & 0o777 == 0o600
+    lab.head.with_name("publishing.json").unlink()
+    lab.check(refuse=True)
+    lab.run("revoke")
+    assert_conservative_recovery(lab)
+
+
+def test_repair_interrupted_recovery_keeps_all_denials(lab):
+    lab.enroll()
+    lab.run("restrict", "first", "local-only", fault="interrupt", refuse=True)
+    lab.run("prepare", "--recovery", data=canonical(lab.terms), fault="before-ledger", refuse=True)
+    lab.check(refuse=True)
+    lab.run("revoke")
+    assert_conservative_recovery(lab)
+
+
+def test_repair_lost_restriction_while_witness_is_missing(lab):
+    lab.enroll()
+    witness = lab.head.read_bytes()
+    lab.head.unlink()
+    lab.run("restrict", "first", "declined", "capture", refuse=True)
+    private(lab.head, witness)
+    lab.check(refuse=True)
+    assert_conservative_recovery(lab)
+
+
+def test_repair_revocation_with_offline_witness_directory(lab):
+    lab.enroll()
+    saved = lab.head.parent.rename(lab.base / "offline-witness")
+    lab.run("revoke")
+    assert lab.inspect() == dict(active=False, revoked=True, uncertain=True, held=True)
+    saved.rename(lab.head.parent)
+    lab.check(refuse=True)
+    assert_conservative_recovery(lab)
+
+
+def test_repair_denial_during_existing_interruption(lab):
+    lab.enroll()
+    lab.run("restrict", "second", "local-only", fault="interrupt", refuse=True)
+    lab.run("restrict", "first", "local-only", refuse=True)
+    lab.check(refuse=True)
+    assert_conservative_recovery(lab)
+
+
+def test_repair_pinned_silent_success_is_not_a_verifier(lab):
+    stub = lab.base / "silent-verifier"
+    stub.write_bytes(b"#!/bin/sh\nexit 0\n")
+    stub.chmod(0o700)
+    private(lab.host, canonical(dict(lab.pins, verifier=executable(stub))))
+    document = lab.prepare()
+    lab.apply(document, lab.sign(document + b"\n"), refuse=True)
+    lab.apply(document, lab.sign(document), refuse=True)
+    assert not lab.inspect()["active"]
+    private(lab.host, canonical(lab.pins))
+    lab.enroll()
+    lab.check()
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Xcode tool dispatcher")
+def test_repair_mac_launcher_is_not_git(lab):
+    launcher = Path("/usr/bin/git")
+    assert not GIT.samefile(launcher)
+    private(lab.host, canonical(dict(lab.pins, git=executable(launcher))))
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    private(lab.host, canonical(lab.pins))
+    lab.enroll()
+    lab.check()
+
+
+def test_repair_protected_branch_aliases(lab):
+    for name in ("Main", "MASTER", "mAsTer", "head"):
+        lab.trees[0]["refs"][-1] = "refs/heads/" + name
+        lab.terms["actions"]["commit"][-1]["branch"] = lab.trees[0]["refs"][-1]
+        private(lab.host, canonical(lab.pins))
+        lab.run("prepare", data=canonical(lab.terms), refuse=True)
+
+
+def test_repair_git_false_values_and_ambiguous_config(lab):
+    lab.enroll()
+    config = lab.main / ".git/config"
+    original = config.read_bytes()
+    for value in ("no", "OFF", "0", "False", "", "00"):
+        lab.git(lab.main, "config", "core.bare", value)
+        lab.check()
+    for value in ("yes", "1", "on", "true", "maybe"):
+        lab.git(lab.main, "config", "core.bare", value)
+        lab.check(refuse=True)
+    for setting in (b"bare", b"bare = no", b"bare = true", b"repositoryformatversion = 0"):
+        config.write_bytes(original + b"\n[core]\n" + setting + b"\n")
+        lab.check(refuse=True)
+    config.write_bytes(original)
+    lab.check()
+
+
+def test_repair_implicit_bare_is_true_explicit_empty_is_false(lab):
+    lab.enroll()
+    lab.git(lab.main, "config", "--unset-all", "core.bare")
+    config = lab.main / ".git/config"
+    base = config.read_bytes() + b"\n[core]\n"
+    config.write_bytes(base + b"bare\n")
+    lab.check(refuse=True)
+    config.write_bytes(base + b"bare =\n")
+    lab.check()
