@@ -11,6 +11,7 @@ The owner approved five phases to let users remember limited permissions across 
 3. [Phase 1 spec](notes/phase-1-spec.md), [16 owner cases](notes/phase-1-corpus/README.md) and [answer key](notes/phase-1-answers.md). See the [delegated ruling](notes/phase-1-ruling.md).
 4. [Phase 1 record](002-phase-1.md) and [phase 2 record](003-phase-2.md) cover scope comparison and signed enrollment.
 5. [Phase 3 record](004-phase-3.md) covers capture repair. The [scope ruling](notes/phase-3-scope-ruling.md) explains why an inherited edit requires main in the signed grant.
+6. [Phase 4 draft](notes/phase-4-spec.md) and [launch ceiling decision](notes/phase-4-launch-ceiling.md). The owner retained the hard limit. Automatic reviewer reuse remains pending.
 
 ## What the owner approved
 
