@@ -175,7 +175,7 @@ setup command: it needs the planning folder with a `PROJECT.md`, which the proje
 scaffold step writes (its `references/project.md` names it).
 
 dev-tools requires Python 3.11 or newer.
-Set `DVT_PYTHON` to the executable name or path of the interpreter to use. The synced launcher is `.devtools/bin/dvt-python`, and each plugin ships it at `bin/dvt-python`. A single-script installation can invoke a supported interpreter directly.
+Set `DVT_PYTHON` to the executable name or path of the interpreter to use. The synced launcher is `.devtools/bin/dvt-python`, and each plugin ships it at `bin/dvt-python`. It starts Python with `-B` and exports `PYTHONDONTWRITEBYTECODE=1` to prevent bytecode writes by ordinary child interpreters. For direct Python calls or children that ignore the environment, use `-B` explicitly.
 
 ## Or install it as a Claude Code plugin
 

@@ -26,7 +26,7 @@
   "features": {
     "identity": {
       "mode": "both",
-      "positive": "Verify the provider, version and launcher argument boundaries",
+      "positive": "Verify the provider, version and launcher argument boundaries. Disable bytecode writes in isolated Python and its ordinary child",
       "negative": "Reject an unavailable interpreter before the script runs",
       "owners": {
         ".claude-plugin/plugin.json": "\"repository\": \"https://github.com/vasiloglou/dev-tools\"",
@@ -137,8 +137,8 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators, read the gate of a native numbered record and match an exact commit scope",
-      "negative": "Refuse duplicate record fields, missing spec or ruling instructions and an unsigned grant. Report a changed branch as a scope difference",
+      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant",
+      "negative": "Refuse duplicate record fields, missing spec or ruling instructions and an unsigned grant. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",

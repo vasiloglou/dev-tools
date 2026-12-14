@@ -40,15 +40,25 @@ from pathlib import Path
 _, home, now, fault, script, *args = sys.argv
 pwd.getpwuid = lambda uid: pwd.struct_passwd(("fixture", "x", uid, os.getgid(), "", home, "/bin/false"))
 time.time = lambda: int(now)
-if fault in ("before-ledger", "interrupt", "after-rename"):
+targets = {"before-ledger": "ledger.json", "interrupt": "head.json", "after-rename": "head.json",
+           "before-intent": "publishing.json", "before-hold": ".devtools-grant-hold",
+           "before-ready": "ready.json"}
+if fault in targets:
     replace = os.replace
     def publish(source, target, *args, **kwargs):
-        if Path(target).name == ("ledger.json" if fault == "before-ledger" else "head.json"):
+        if Path(target).name == targets[fault]:
             if fault == "after-rename":
                 replace(source, target, *args, **kwargs)
             raise OSError("private-canary-interrupted")
         return replace(source, target, *args, **kwargs)
     os.replace = publish
+if fault == "hold-cleanup":
+    unlink = os.unlink
+    def cleanup(path, *args, **kwargs):
+        if Path(path).name == ".devtools-grant-hold":
+            raise OSError("private-canary-cleanup")
+        return unlink(path, *args, **kwargs)
+    os.unlink = cleanup
 if fault == "owner":
     inode = (Path(home) / ".devtools-grants/ledger.json").stat().st_ino
     def foreign_owner(stat):
@@ -117,6 +127,8 @@ class Lab:
         self.home = self.base / "account"
         self.state = self.home / ".devtools-grants"
         self.ledger = self.state / "ledger.json"
+        self.ready = self.state / "ready.json"
+        self.hold = self.home / ".devtools-grant-hold"
         self.head = self.home / ".devtools-grant-witness/head.json"
         self.host = self.state / "host.json"
         self.signers = self.state / "allowed_signers"
@@ -190,6 +202,7 @@ class Lab:
         raw = canonical(ledger)
         private(self.ledger, raw)
         private(self.head, canonical(dict(version=1, revision=ledger["revision"], sha256=digest(raw))))
+        private(self.ready, self.head.read_bytes())
 
     def run(self, *args, data=b"", refuse=False, now=NOW, fault="-", script=None, home=None, cwd=None, env=None):
         assert (ROOT / SOURCE).is_file(), f"missing {SOURCE}"
@@ -596,7 +609,7 @@ def test_t6_matching_digest_cannot_hide_invalid_private_state(lab):
 def test_t7_private_files_and_installed_paths_are_not_redirectable(lab):
     lab.enroll()
     lab.check(fault="owner", refuse=True)
-    for path in (lab.host, lab.signers, lab.ledger, lab.head):
+    for path in (lab.host, lab.signers, lab.ledger, lab.head, lab.ready):
         assert path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1
         assert not path.stat().st_mode & 0o077
         path.chmod(0o644)
@@ -886,6 +899,43 @@ def test_repair_cache_metadata_is_transient_even_at_provisioning(sandbox):
     assert lab.inspect()["revoked"]
 
 
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_followup_installed_launcher_keeps_grant_usable(sandbox, provider):
+    lab = Lab(sandbox, provider)
+    lab.enroll()
+    before = snapshot(lab.plugin)
+    env = dict(lab.env, DVT_PYTHON=sys.executable)
+    done = subprocess.run([lab.plugin / "bin/dvt-python", lab.plugin / "skills/commit-checks/scripts/reach_gate.py",
+                           "--help"], env=env, cwd=lab.base, capture_output=True, timeout=15)
+    assert done.returncode == 0 and b"usage:" in done.stdout and not done.stderr
+    assert snapshot(lab.plugin) == before
+    lab.check()
+    assert lab.inspect()["active"]
+    lab.run("revoke")
+    assert lab.inspect()["revoked"]
+
+
+@pytest.mark.parametrize("name", ["__pycache__", "__PYCACHE__", "check.pyc", "check.pyo", "check.PYC"])
+def test_followup_bytecode_refused_even_if_pinned(lab, name):
+    lab.enroll()
+    path = lab.script.parent / name
+    if name.startswith("__"):
+        path.mkdir()  # An empty directory is invisible to a file-only comparison.
+    else:
+        path.write_bytes(b"compiled")
+    scan = runpy.run_path(str(lab.script))["installation_payload"]
+    with pytest.raises(ValueError):
+        scan(lab.plugin)
+    if path.is_file():
+        lab.installation["payload"][path.relative_to(lab.plugin).as_posix()] = digest(path.read_bytes())
+    with pytest.raises(ValueError):
+        scan(lab.plugin, lab.installation["payload"])
+    private(lab.host, canonical(lab.pins))
+    lab.run("inspect", refuse=True)
+    lab.run("revoke", refuse=True)
+    lab.check(refuse=True)
+
+
 def test_repair_metadata_never_exempts_code_or_links(lab):
     lab.enroll()
     scan = runpy.run_path(str(lab.script))["installation_payload"]
@@ -1034,6 +1084,105 @@ def test_repair_revocation_with_offline_witness_directory(lab):
     saved.rename(lab.head.parent)
     lab.check(refuse=True)
     assert_conservative_recovery(lab)
+
+
+@pytest.mark.parametrize("fault", ["offline-witness", "missing-ledger", "lost-restriction"])
+def test_followup_emergency_denial_survives_lost_hold(lab, fault):
+    lab.enroll()
+    pending = lab.prepare("amend")
+    proof = lab.sign(pending)
+    path = lab.ledger if fault == "missing-ledger" else lab.head.parent
+    offline = path.rename(lab.base / "offline")
+    if fault == "lost-restriction":
+        lab.run("restrict", "second", "once", refuse=True)
+    else:
+        lab.run("revoke")
+    offline.rename(path)
+    lab.check(refuse=True)
+    lab.hold.unlink()
+    lab.check("commit", refuse=True)
+    lab.check("review", repo=lab.b, refuse=True)
+    lab.apply(pending, proof, refuse=True)
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    assert_conservative_recovery(lab)
+
+
+@pytest.mark.parametrize("damage", ["missing", "stale", "same-revision", "damaged"])
+def test_followup_requires_current_positive_witness(lab, damage):
+    seed = lab.ready.read_bytes()
+    lab.enroll()
+    assert lab.ready.read_bytes() == lab.head.read_bytes()
+    if damage == "missing":
+        lab.ready.unlink()
+    elif damage == "stale":
+        private(lab.ready, seed)
+    elif damage == "same-revision":
+        private(lab.ready, canonical(dict(json.loads(lab.head.read_bytes()), sha256="0" * 64)))
+    else:
+        private(lab.ready, CANARY.encode())
+    lab.check(refuse=True)
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    lab.run("revoke")
+    assert_conservative_recovery(lab)
+
+
+def test_followup_missing_bootstrap_witness_cannot_reset(lab):
+    lab.ready.unlink()
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    assert not lab.ready.exists()
+
+
+@pytest.mark.parametrize("fault", ["before-hold", "before-ready"])
+def test_followup_interruption_before_hold_invalidates_healthy_pair(lab, fault):
+    lab.enroll()
+    lab.run("restrict", "second", "once", fault=fault, refuse=True)
+    lab.check(refuse=True)
+    assert_conservative_recovery(lab)
+
+
+def test_followup_failed_cleanup_cannot_leave_a_ready_amendment(lab):
+    lab.enroll()
+    document = lab.prepare("amend")
+    lab.apply(document, lab.sign(document), fault="hold-cleanup", refuse=True)
+    lab.hold.unlink()
+    lab.check(refuse=True)
+    assert_conservative_recovery(lab)
+
+
+def test_followup_second_fault_before_recovery_intent_allows_safe_retry(lab):
+    lab.enroll()
+    lab.run("restrict", "second", "local-only", fault="interrupt", refuse=True)
+    lab.run("prepare", "--recovery", data=canonical(lab.terms), fault="before-intent", refuse=True)
+    lab.check(refuse=True)
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    assert_conservative_recovery(lab)
+    lab.check(milestone="second", refuse=True)
+
+
+@pytest.mark.parametrize("cause", ["lost-once", "joint-restore"])
+def test_followup_repository_restore_cannot_reopen_unknown_scopes(lab, cause):
+    lab.enroll()
+    if cause == "lost-once":
+        lab.run("restrict", "second", "once", fault="before-ledger", refuse=True)
+    else:
+        lab.run("revoke", "--uncertain")
+    repository = lab.run("prepare", "--recovery", "--restore", "@repository", data=canonical(lab.terms))
+    lab.apply(repository, lab.sign(repository))
+    lab.run("restrict", "second", "standing", refuse=True)
+    lab.check("commit", milestone="second", refuse=True)
+    amendment = lab.prepare("amend")
+    lab.apply(amendment, lab.sign(amendment))
+    lab.run("restrict", "third", "declined", "review")
+    lab.check("commit", milestone="third", refuse=True)
+    restore = lab.run("prepare", "--restore", "second", data=canonical(lab.terms))
+    assert json.loads(restore)["restore"] == "second"
+    lab.apply(restore, lab.sign(restore, "other"), refuse=True)
+    lab.check("commit", milestone="second", refuse=True)
+    lab.apply(restore, lab.sign(restore))
+    lab.check("commit", milestone="second", repo=lab.b)
+    lab.check("review", milestone="second", refuse=True)
+    lab.check("commit", milestone="first", refuse=True)
+    lab.run("restrict", "fourth", "standing", refuse=True)
 
 
 def test_repair_denial_during_existing_interruption(lab):

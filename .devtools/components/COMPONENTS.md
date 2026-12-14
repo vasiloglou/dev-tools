@@ -127,6 +127,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - devtools token: plugins.build
 - devtools-receipt: sync.copies
 - devtools.toml: sync.copies
+- disable bytecode writes: commits.install
 - disk cleanup: cleanup.scan
 - doctor: commits.install, handoff.notes
 - does the project already have: components.index
@@ -141,6 +142,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - dvtp: plugins.build
 - edited line that is no field: components.index
 - effective tracks: phase.coder_pool
+- emergency revocation: milestone.grants
 - entries to reread: components.index
 - escape a name in output: components.index
 - evidence check: phase.state
@@ -338,6 +340,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - pytest 8.0 locator: commits.check
 - pytest phase option: phase.test_selection
 - pytest plugin: phase.test_selection
+- python launcher: commits.install
 - python reachability: components.reach
 - python safety contracts: commits.check
 - qwen coder: phase.coder_pool
@@ -360,6 +363,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - refuse unsigned grants: plugins.parity
 - regenerate plugins: plugins.build
 - registry declaration: components.reach
+- reject bytecode: milestone.grants
 - release flow: subsystem.release
 - release notes: plugins.release
 - release plugins: plugins.release
@@ -381,6 +385,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reserve trial: coders.attribution
 - resolve workflow: routing.setup
 - restarted phase numbering: migrate.from_gsd
+- restore named scope: milestone.grants
 - resume native track: phase.state
 - review brief: review.rounds
 - review git links: review.rounds
@@ -414,6 +419,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
 - select installed workflow: routing.setup
+- select interpreter: commits.install
 - select plan rules: components.rules
 - select pool model: coders.attribution
 - select upgrade provider: commits.install
@@ -552,7 +558,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
+- reread: 2026-12-13. The build still ships the same Python launcher in both locations. Both copies suppress bytecode writes in the selected interpreter and export the setting to child processes.
 
 ### plugins.parity
 - does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
@@ -565,7 +571,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +9 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Both installed grant paths exercise a disposable account and signer. Check an unsigned proposal, valid and changed-message signatures and verification of stored proof. Keep the unsigned observation and comparison controls.
+- reread: 2026-12-13. Both installed paths verify the message, principal and namespace at apply and inspection with disposable signers. Both launchers exercise isolated Python and a child without a caller-supplied bytecode setting.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -579,7 +585,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. The release preflight pins the runner with installed signature controls and the unchanged catalog of 180 paths and 46 executable pairs.
+- reread: 2026-12-13. Release preflight and local CI pin the revised launcher and grant controls in the runner and catalog. Coverage remains 180 paths and 46 executable pairs.
 
 ## Taking the skills into a project
 
@@ -648,7 +654,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### commits.install
 - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies.
-- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance
+- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, Python launcher, select interpreter, disable bytecode writes
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
 - uses: (none)
@@ -656,7 +662,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: commits.check, components.index
 - run_by: handoff.notes, plugins.parity
 - also_runs: components.index
-- tests: tests/test_commit_install.py, tests/test_reach_upgrade.py
+- tests: tests/test_commit_install.py, tests/test_reach_upgrade.py, tests/test_toolchain.py
 - reread: 2026-12-13. Map the original long plugin names to the selected provider for prior-bundle checks. Keep explicit external provenance for provider changes and pinned historical hashes for same-provider upgrades.
 
 ### components.index
@@ -743,8 +749,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### milestone.grants
-- does: Prepare, verify, inspect and revoke signed owner grants. Check installed code, checkout identity, routing, restrictions and balances under one lock with a rollback witness and independent emergency hold.
-- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, close scopes, pin Git executable
+- does: Prepare, verify, inspect and revoke signed owner grants. Check installed code, checkout identity, routing, restrictions and balances under one lock with a rollback witness, a required readiness record and an independent emergency hold.
+- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/milestone_grants.py
 - uses: (none)
@@ -843,7 +849,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Both installed grant names ship through the shared build. Release preflight requires the runner that checks signatures in both packages with disposable credentials.
+- reread: 2026-12-13. Both packages ship the same launcher and grant helper. Release preflight pins the launcher checks and signature controls for both installed names.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

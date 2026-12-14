@@ -311,11 +311,24 @@ def test_parity_milestone_grants_rejects_unsigned_apply(request, monkeypatch):
     assert output_state(repo) == before
 
 
-@pytest.mark.parametrize("target", ["noop", "silent-success", "skip-apply", "skip-use", "reject-all"])
+@pytest.mark.parametrize("target", ["noop", "silent-success", "skip-apply", "skip-use", "reject-all",
+                                    "untrusted-key", "alternate-namespace", "untrusted-key-at-use",
+                                    "alternate-namespace-at-use"])
 def test_parity_milestone_grants_rejects_verification_mutants(repo, target):
     """A real pending proposal must distinguish actual OpenSSH verification from a stub."""
     source = repo / GRANT_SOURCE
     original = source.read_text()
+    # Keep verification of the exact message and the good owner signature.
+    # A verifier accepting a second namespace still rejects altered messages.
+    verify = "            run(command, document)"
+    untrusted = 'command = [verifier, "-Y", "check-novalidate", "-n", NAMESPACE, "-s", str(path)]'
+    alternate = '''try:
+    run(command, document)
+except ValueError:
+    command[-3] = "other-namespace"'''
+    mutation = alternate if target.startswith("alternate") else untrusted
+    if target.endswith("-at-use"):
+        mutation = 'if sys.argv[1:] == ["inspect"]:\n' + indent(mutation, "    ")
     point, replacement = {
         "noop": ("def verify(self, document, signature):", "def verify(self, document, signature):\n        return"),
         "silent-success": ("    done = subprocess.run(argv, cwd=", '    if "-Y" in argv: return b""\n'
@@ -324,7 +337,7 @@ def test_parity_milestone_grants_rejects_verification_mutants(repo, target):
         "skip-use": ('self.host.verify(grant["document"].encode(), grant["signature"])', "pass"),
         "reject-all": ("def verify(self, document, signature):",
                        "def verify(self, document, signature):\n        raise ValueError(REFUSAL)"),
-    }[target]
+    }.get(target, (verify, indent(mutation, " " * 12) + "\n" + verify))
     assert original.count(point) == 1
     source.write_text(original.replace(point, replacement))
     rebuild(repo)
@@ -339,6 +352,20 @@ def test_parity_milestone_grants_rejects_verification_mutants(repo, target):
             message = str(error.value)
             assert f"{path}:" in message and "signature" in message, message
     assert output_state(repo) == before
+
+
+def test_parity_milestone_grants_detects_cache_writing_launcher(repo):
+    for name in ("devtools/dvt-python", "skills/commit-checks/hooks/dvt-python"):
+        launcher = repo / name
+        selector, _ = launcher.read_text().rsplit('exec "$python"', 1)
+        launcher.write_text(selector + 'unset PYTHONDONTWRITEBYTECODE\nexec "$python" "$@"\n')
+    rebuild(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in ("bin/dvt-python", "skills/commit-checks/hooks/dvt-python"):
+            with pytest.raises(ValueError, match="bytecode"):
+                runner["installed_probes"](side, {path: probes[path]})
 
 
 def test_parity_single_route(repo):

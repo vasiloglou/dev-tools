@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "671cff21cfe61449ca33d4f02695c1cd4548ece6c5b2a2fc95d358982d813de6"
+CASE_SHA256 = "3cee89829e16bf00f29ab8b40321e43b0cc6e8783e525b012d803b4c1f4e98f4"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -580,9 +580,17 @@ class Probes:
             sys.path.insert(0, str(plugin / "skills" / name / "scripts"))
 
     def dvt_python(self, path):
-        args = ["-I", "-S", "-B", "-c", "import sys; print(sys.argv[1])", "one argument"]
-        out, _ = invoke(self.root, path, *args)
-        _, err = invoke(self.root, path, *args, code=2, env=dict(os.environ, DVT_PYTHON="missing-interpreter"),
+        env = dict(os.environ)
+        env.pop("PYTHONDONTWRITEBYTECODE", None)
+        program = """import subprocess, sys
+child = subprocess.check_output([sys.executable, "-c", "import sys; print(sys.dont_write_bytecode)"])
+if not sys.dont_write_bytecode or child.strip() != b"True":
+    sys.exit("launcher allowed bytecode")
+print(sys.argv[1])
+"""
+        args = ["-I", "-S", "-c", program, "one argument"]
+        out, _ = invoke(self.root, path, *args, env=env)
+        _, err = invoke(self.root, path, *args, code=2, env=dict(env, DVT_PYTHON="missing-interpreter"),
                         reason="Set DVT_PYTHON")
         return observed(out, "one argument\n"), err
 
@@ -944,7 +952,7 @@ class Probes:
         return entry["id"], denied["error"]["code"]
 
     def milestone_grants(self, path):
-        """Exercise the installed CLI against a real challenge and a disposable signer."""
+        """Bind a real challenge to its bytes, principal and namespace at apply and use."""
         harness = """
 import os, pwd, runpy, sys
 home = sys.argv.pop(1)
@@ -954,7 +962,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 """
         with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
             home = Path(private) / "account"
-            terms, signer, key = self.grant_fixture(home)
+            terms, signer, owner, other = self.grant_fixture(home)
             cli = [sys.executable, "-I", "-S", "-B", "-c", harness, home, path]
             document, err = invoke(home, *cli, "prepare", stdin=terms)
             require(not err and json.loads(document)["terms"] == json.loads(terms), "missing grant proposal")
@@ -967,25 +975,30 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             out, error = invoke(home, *cli, "apply", code=2, stdin=request(""))
             require(not out and pending == _snapshot(home), "unsigned apply produced output or state")
             observed(error, "milestone grant refused\n")
-            sign = [signer, "-Y", "sign", "-n", "dev-tools-milestone-grant", "-f", key]
-            wrong, _ = invoke(home, *sign, stdin=document + "\n")
-            valid, _ = invoke(home, *sign, stdin=document)
-            require(wrong and valid and wrong != valid, "missing signature controls")
+
+            def sign(message, key, namespace="dev-tools-milestone-grant"):
+                return invoke(home, signer, "-Y", "sign", "-n", namespace, "-f", key, stdin=message)[0]
+
+            valid = sign(document, owner)
+            invalid = (sign(document + "\n", owner), sign(document, other),
+                       sign(document, owner, "other-namespace"))
+            require(valid and all(invalid) and len({valid, *invalid}) == 4, "missing signature controls")
             try:
-                observed(invoke(home, *cli, "apply", code=2, stdin=request(wrong)), ("", error))
-                require(pending == _snapshot(home), "invalid signature changed the pending grant")
+                for wrong in invalid:
+                    observed(invoke(home, *cli, "apply", code=2, stdin=request(wrong)), ("", error))
+                    require(pending == _snapshot(home), "invalid signature changed the pending grant")
                 observed(invoke(home, *cli, "apply", stdin=request(valid)), ("", ""))
                 observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], True)
 
-                # Isolate the use-time proof check. All hashes and the ledger
-                # schema remain valid, but the signature covers different bytes.
+                # Isolate use-time verification by keeping every state digest valid.
                 ledger = home / ".devtools-grants/ledger.json"
                 witness = home / ".devtools-grant-witness/head.json"
                 state = json.loads(ledger.read_bytes())
                 observed(state["grant"], json.loads(request(valid)))
-                state["grant"]["signature"] = wrong
-                self.grant_pair(ledger, witness, state)
-                observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], False)
+                for wrong in invalid:
+                    state["grant"]["signature"] = wrong
+                    self.grant_pair(ledger, witness, state)
+                    observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], False)
             except (ValueError, KeyError, TypeError):
                 raise ValueError("grant signature controls failed") from None
             return 2, error.strip()
@@ -995,8 +1008,10 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         raw = json.dumps(state, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
         head = dict(version=1, revision=state["revision"], sha256=hashlib.sha256(raw).hexdigest())
         ledger.write_bytes(raw)
+        ready = ledger.with_name("ready.json")
         witness.write_text(json.dumps(head, sort_keys=True, separators=(",", ":")))
-        for path in (ledger, witness):
+        ready.write_bytes(witness.read_bytes())
+        for path in (ledger, witness, ready):
             path.chmod(0o600)
 
     def grant_fixture(self, home):
@@ -1007,9 +1022,11 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         signer = Path(shutil.which("ssh-keygen", path=os.defpath)).resolve(strict=True)
         git = Path(invoke(home, "/usr/bin/xcrun", "--find", "git")[0].strip()
                    if sys.platform == "darwin" else shutil.which("git", path=os.defpath)).resolve(strict=True)
-        key = home.parent / "fixture"
-        invoke(home, signer, "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", key)
-        allowed = b"fixture " + key.with_suffix(".pub").read_bytes()
+        owner, other = home.parent / "fixture", home.parent / "other"
+        allowed = b""
+        for key in (owner, other):
+            invoke(home, signer, "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", key)
+            allowed += key.name.encode() + b" " + key.with_suffix(".pub").read_bytes()
         (state / "allowed_signers").write_bytes(allowed)
         (state / "allowed_signers").chmod(0o600)
 
@@ -1036,7 +1053,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.grant_pair(state / "ledger.json", witness / "head.json", seed)
         commit = dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/sample.py"]))
         terms = dict(client="codex", worktrees=trees, expires=4_102_444_800, actions=dict(commit=[commit]))
-        return json.dumps(terms, ensure_ascii=False, sort_keys=True, separators=(",", ":")), signer, key
+        return json.dumps(terms, ensure_ascii=False, sort_keys=True, separators=(",", ":")), signer, owner, other
 
     def milestone_permissions(self, path):
         """Check commit and review refusals while returning the published branch pair."""

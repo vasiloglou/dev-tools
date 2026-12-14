@@ -306,6 +306,10 @@ def installation_payload(root, expected=None):
 
     def visit(parent):
         for path in parent.iterdir():
+            # Never adopt compiled Python, even under a pre-existing pin or on
+            # a case-insensitive volume. Empty cache directories count too.
+            name = path.name.casefold()
+            require(name != "__pycache__" and not name.endswith((".pyc", ".pyo")))
             info = path.lstat()
             if path == root / ".in_use":
                 safe_mode(info, directory=True)
@@ -468,6 +472,7 @@ class Host:
     def __init__(self, state: Path, witness: Path):
         self.state = state
         self.witness = witness
+        self.ready = state / "ready.json"
         # Owner-protected and backed up independently of *both* store directories.
         self.hold = state.parent / ".devtools-grant-hold"
         pins = decode(read(state / "host.json", private=True))
@@ -500,6 +505,14 @@ class Host:
                             installation_sha256=digest(canonical(pins["installation"])),
                             authority_sha256=digest(canonical({k: pins[k] for k in
                                 ("principal", "signers_sha256", "git", "verifier")})))
+
+    def emergency(self, hold=None):
+        """Keep any earlier intent and invalidate readiness independently of the hold."""
+        try:
+            publish(self.hold, EMERGENCY + (hold or b"").removeprefix(EMERGENCY))
+        finally:
+            self.ready.unlink(missing_ok=True)
+            sync_dir(self.state)
 
     def signer(self):
         signers = self.state / "allowed_signers"
@@ -702,9 +715,9 @@ def close_scopes(state):
 
 
 class Transaction:
-    """Keep both anchors and any interruption intent under the state directory lock."""
+    """Require a positive publication record as well as matching ledger and witness."""
 
-    def __init__(self, host, recovery, hold):
+    def __init__(self, host, recovery, hold, ready):
         self.host = host
         self.ledger = host.state / "ledger.json"
         self.witness = host.witness / "head.json"
@@ -719,7 +732,7 @@ class Transaction:
         number(self.anchor["revision"])
         hex_id(self.anchor["sha256"])
         publishing = exists(self.intent)
-        if hold is None and not publishing:
+        if hold is None and not publishing and ready == canonical(self.prior):
             require(self.anchor == self.prior)
             return
         require(recovery)
@@ -736,7 +749,7 @@ class Transaction:
                 # Both independent copies cover the new ledger, even if the
                 # witness rename failed. All restrictive changes survived.
                 require(self.anchor == self.prior or intent["before"] == digest(canonical(self.anchor)))
-                if emergency:
+                if emergency or ready != raw_intent:
                     close_scopes(self.state)
                 else:
                     self.state.update(revoked=True, uncertain=True, pending=None)
@@ -744,7 +757,7 @@ class Transaction:
             require(intent["before"] == digest(canonical(self.anchor)))
         # A matching *old* pair proves no more than a safe starting point for
         # recovery. Only a fresh signature can lift the resulting restrictions.
-        require(self.anchor == self.prior and hold is not None)
+        require(self.anchor == self.prior)
         close_scopes(self.state)
 
     def save(self):
@@ -756,11 +769,21 @@ class Transaction:
         raw = canonical(state)
         require(len(raw) <= STATE_LIMIT)
         following = canonical(head(raw, state["revision"]))
-        # Finish a corroborated witness rename under the old hold before
-        # replacing its evidence. Another interruption must still be recoverable.
+        # Finish a corroborated rename, then retire the previous intent while
+        # still held. A second fault cannot pair an old intent with a new hold.
         if self.anchor != self.prior:
             publish(self.witness, canonical(self.prior))
+        if exists(self.intent):
+            self.intent.unlink()
+            sync_dir(self.host.witness)
         intent = canonical(dict(before=digest(canonical(self.prior)), after=digest(following)))
+        # Invalidate the positive record before touching the independent hold.
+        # Only a durable new ledger and head can make this revision ready.
+        try:
+            publish(self.host.ready, intent)
+        except OSError:
+            self.host.emergency()
+            raise
         publish(self.host.hold, intent)
         publish(self.intent, intent)
         publish(self.ledger, raw)
@@ -770,10 +793,10 @@ class Transaction:
             sync_dir(self.host.witness)
             self.host.hold.unlink()
             sync_dir(self.host.hold.parent)
+            publish(self.host.ready, following)
         except OSError:
-            # Reassert the hold if removal succeeded but durability is unknown.
-            if not exists(self.host.hold):
-                publish(self.host.hold, EMERGENCY)
+            # Neither failed cleanup nor an ambiguous final rename is success.
+            self.host.emergency()
             raise
 
     def proof(self):
@@ -803,19 +826,19 @@ def locked(mode="read"):
             require(os.path.samestat(info, os.fstat(fd)) and os.path.samestat(info, state.lstat()))
             host = Host(state, witness)
             hold = read(host.hold, private=True) if exists(host.hold) else None
-            if mode == "inspect" and hold is not None:
+            ready = read(host.ready, private=True) if exists(host.ready) else None
+            if mode == "inspect" and (hold is not None or ready is None):
                 yield None
                 return
             try:
                 require(not os.path.samestat(info, directory(witness, private=True)))
                 outside_git(witness)
-                tx = Transaction(host, mode in ("recover", "revoke"), hold)
+                tx = Transaction(host, mode in ("recover", "revoke"), hold, ready)
             except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError):
                 # Only verified roots and an authenticated installation reach
                 # here. Never copy suspect fields into a response or new ledger.
                 if mode in ("revoke", "restrict"):
-                    # Preserve any independent evidence for a later recovery.
-                    publish(host.hold, EMERGENCY + (hold or b"").removeprefix(EMERGENCY))
+                    host.emergency(hold)
                 if mode != "revoke":
                     raise
                 tx = None
@@ -842,7 +865,7 @@ class GrantStore:
                 require(state["opt_out"])
             elif restore is not None:
                 scope(restore)
-                require(restore in state["restrictions"] and not state["opt_out"])
+                require(not state["opt_out"] and (restore in state["restrictions"] or state.get("uncertain")))
             validate_terms(terms)
             host.signer()
             host.live(terms)
@@ -918,12 +941,16 @@ class GrantStore:
             state = tx.state
             old = state["restrictions"].get(milestone)
             if choice == "standing":
-                require(old is None and not state["opt_out"] and not state["revoked"])
+                require(old is None and not state["opt_out"] and not state["revoked"] and not state.get("uncertain"))
                 require(time.time() < tx.proof()["expires"])
             elif choice == "declined":
                 if old:
                     require(old["choice"] not in CLOSED)
                     row["denied"] = sorted(set(denied).union(old["denied"]))
+                elif state.get("uncertain"):
+                    # A partial decline would implicitly open the other actions
+                    # on a scope whose first restrictive marker may be missing.
+                    row = dict(choice="local-only", denied=[])
             elif choice == "never":
                 state["opt_out"] = True
             elif old and old["choice"] in CLOSED:

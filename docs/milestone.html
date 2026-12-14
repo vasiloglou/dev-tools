@@ -109,14 +109,17 @@
     Keep untrusted processes out of the helper account. Arbitrary code running as that
     account, a privileged clock change or rolling both stores back together defeats
     these checks. Use one clone per account. Keep the witness out of ledger backups.
-    The helper also relies on an independent, temporary denial file
-    <code>.devtools-grant-hold</code> directly in the account home directory.
-    That directory must be owner-controlled and outside Git. Exclude this file from
-    both store restores. Never delete, replace or roll it back by hand. Losing the
-    hold together with a store can defeat emergency revocation.</p>
+    A healthy ledger needs a private <code>ready.json</code> matching the revision
+    and digest in the separate witness. The helper also records a temporary denial
+    in <code>.devtools-grant-hold</code> directly in the owner-controlled account
+    home directory outside Git. Exclude the hold from both store restores. Never
+    recreate readiness or clear a hold by hand. Restoring an old ledger and its
+    readiness together with loss of the independent hold can undo an emergency
+    revocation. Treat that as a joint restore.</p>
   <p>Independently authenticate the interpreter, Git, ssh-keygen, the owner public key,
     each checkout and a clean release installation before taking any digests. Compare
-    the entire package to a trusted release. A self-hash cannot establish trust.
+    all installed paths, bytes and executable modes with an independently verified
+    release of that provider and version. A self-hash cannot establish trust.
     Use absolute physical paths with protected ancestors, outside repositories for the
     tools, private data, installation and both stores. Avoid links, extra files, caches
     and group or public write access. Private directories require mode 0700 and files 0600.</p>
@@ -129,6 +132,18 @@
     The helper accepts an optional final newline. Extra code, links and nested marker
     directories block verification. If a marker disappears during inspection, retry
     after the client settles. Never exclude a whole cache directory from verification.</p>
+  <p>The helper rejects <code>__pycache__</code> directories, even empty ones, and
+    <code>.pyc</code> or <code>.pyo</code> files during provisioning and every
+    later check. Use the shipped <code>bin/dvt-python</code> for workflow commands.
+    It starts Python with <code>-B</code> and exports <code>PYTHONDONTWRITEBYTECODE=1</code>
+    to ordinary children. Direct Python calls and children that ignore or clear
+    the environment need their own <code>-B</code>. Some reachability and Python
+    safety checks start isolated children with <code>-I</code> alone. For those
+    routes use a verified installation whose Python source directories are
+    read-only to the workflow account. <code>-B</code> prevents writes but
+    Python can still load existing bytecode. If the tree is contaminated, stop use
+    and restore a clean, independently verified copy of the pinned release at the
+    same path before running the helper again. Never add caches to a pin.</p>
   <p>For Claude Code verify the installation identified by <code>${CLAUDE_PLUGIN_ROOT}</code>.
     For Codex verify the absolute root containing the invoking skill. Both <code>dvtp</code>
     and <code>dvtm</code> ship the paths below. The equivalent stable path is
@@ -210,7 +225,12 @@ seed = dict(version=1, lineage=secrets.token_hex(32), revision=0, generation=0, 
             spent=dict(cumulative=zero, milestones={}))
 create(store / "host.json", encode(host))
 create(store / "ledger.json", encode(seed))
-create(witness / "head.json", encode(dict(version=1, revision=0, sha256=sha(store / "ledger.json"))))
+head = encode(dict(version=1, revision=0, sha256=sha(store / "ledger.json")))
+create(witness / "head.json", head)
+for directory in (store, witness, home):
+    helper["sync_dir"](directory)
+create(store / "ready.json", head)
+helper["sync_dir"](store)
 commit = dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/item.py"]))
 create(Path("terms.json"), encode(dict(client=client, worktrees=trees, expires=int(expires),
                                       actions=dict(commit=[commit]))))
@@ -274,8 +294,9 @@ PY
     proves no delegation. A different name can select a different marker. Phases 4
     and 5 must bind actual dispatch and intake to the owner delegation, invoking client
     and stable milestone across trees and resumes. A separately delegated new milestone
-    may reuse matching standing terms without another grant signature. Only
-    <code>check</code> reads eligibility on resume. Never create a fresh marker to
+    may reuse matching standing terms without another grant signature while the
+    history is certain. Only <code>check</code> reads eligibility on resume.
+    Never create a fresh marker to
     repair missing evidence. In that case stay local-only. A one-time choice carries
     no saved approval. A decline blocks the listed
     actions across trees. Never remember blocks repository reuse while leaving separate
@@ -285,23 +306,30 @@ PY
   <pre class="code">"$PY" -I -S -B "$GRANT" revoke</pre>
   <p>Inspection and revocation work away from the checkout. With the private account,
     host pins and installation intact, <code>revoke</code> can record an emergency
-    hold even if a ledger or witness is missing or inconsistent. During a hold
-    <code>inspect</code> reports only inactive, revoked, uncertain and held status.
-    Restoring one store cannot lift the hold. If the host cannot authenticate the
-    installation or persist the hold, stop all use and restore those prerequisites
-    independently before retrying revocation.</p>
-  <p>After revocation or interruption, first establish a matching ledger and witness
+    hold even if a ledger or witness is missing or inconsistent. Emergency revocation
+    also removes readiness. Restoring one store or losing just the hold cannot
+    reactivate the grant. During a hold or when readiness is missing, <code>inspect</code>
+    reports only inactive, revoked, uncertain and held status. Missing, damaged or
+    stale readiness blocks ordinary use. If revocation fails, stop all use and restore
+    the trusted installation and private storage independently before retrying.</p>
+  <p>After a known joint restore run <code>revoke --uncertain</code> before any use.
+    Use the same procedure for an older store without a readiness record.
+    After revocation or interruption, recovery needs a matching ledger and witness
     or a published ledger corroborated by the independent hold and witness intent.
-    Without that evidence leave reuse disabled. Use <code>prepare --recovery</code>
-    with the terms, then repeat the independent signing and apply commands. If a denial
-    could have been lost, including a failure before ledger replacement, recovery
-    opts out the repository and closes every recorded scope. Reopening the repository
-    and each prior scope requires separate explicit signed choices. Uncertain balances
-    stay exhausted across recovery and amendments.</p>
-  <p>
-    After a known joint restore run <code>revoke --uncertain</code> before any use.
-    Confirm independently and sign <code>prepare --recovery --restore @repository</code>
-    to reopen the repository. Prior scopes remain local-only until explicitly restored.</p>
+    Without that evidence leave reuse disabled. Run <code>prepare --recovery</code>
+    with the complete terms, then repeat independent signing and apply. If publication
+    of the recovery proposal itself is interrupted, retry <code>prepare --recovery</code>
+    after restoring storage. Sign only the new proposal. Never edit the intent files.</p>
+  <p>If a denial may have been lost, recovery opts out the repository and closes
+    every recorded scope. To reopen the repository, explicitly sign and apply
+    <code>prepare --recovery --restore @repository</code> during recovery or
+    <code>prepare --restore @repository</code> afterward. That choice alone opens
+    no lost scope. While history is uncertain, even a name absent from the ledger
+    may have lost a one-time or local-only decision. A new standing marker is
+    refused and a partial decline on an unknown scope keeps it local-only.
+    Separately prepare, sign and apply <code>prepare --restore MILESTONE</code>
+    for each scope to reopen, including previously unrecorded names. Uncertain
+    balances stay exhausted across recovery, scope restoration and amendments.</p>
 </div></section>
 
 <section><div class="wrap">
