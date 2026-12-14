@@ -726,7 +726,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-14. Combine the reviewed feature, permission and trial cases. Supply an independent turn for local capture and retain the foreign checkout diagnostic. Retain the eleven supported upgrade hashes from PR 153 in both packages.
+- reread: 2026-12-14. Combine the reviewed feature, permission and trial cases. Supply an independent turn for local capture and retain the foreign checkout diagnostic. Retain the eleven supported upgrade hashes from PR 153 in both packages. Disable automatic maintenance only inside disposable projects. Continue comparing every file, including Git locks.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks.
@@ -740,7 +740,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. Check the same catalog and runner pins in both callers for 194 paths and 56 executable pairs. Retain the eleven supported upgrade hashes from PR 153 in both packages.
+- reread: 2026-12-14. Check the same catalog and runner pins in both callers for 194 paths and 56 executable pairs. Retain the eleven supported upgrade hashes from PR 153 in both packages. The release check pins the runner with maintenance disabled in temporary projects.
 
 ## Taking the skills into a project
 
@@ -1085,7 +1085,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. Both callers check the merged catalog of 194 paths and 56 executable pairs. Retain the eleven supported upgrade hashes from PR 153 in both packages.
+- reread: 2026-12-14. Both callers check the merged catalog of 194 paths and 56 executable pairs. Retain the eleven supported upgrade hashes from PR 153 in both packages. Both parity callers verify the same runner and retain full snapshot comparisons.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments.

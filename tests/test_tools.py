@@ -3430,8 +3430,16 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
         else:
             code, admitted = phase(root, "advance", "--to", "context_approved")
         advances.append([(code, admitted), phase(root, "advance", "--to", "tests_approved")])
-    assert advances[0] == advances[1]
-    assert [code for code, _ in advances[1]] == [0, 1]
+    # A phase initialized after sync requires a prototype lock even with an override.
+    legacy, upgraded = advances
+    assert legacy[0] == upgraded[0] and upgraded[0][0] == 0
+    assert legacy[1][0] == upgraded[1][0] == 1
+    old, new = legacy[1][1], upgraded[1][1]
+    assert old["error"]["code"] == "GATE_BLOCKED" and old["data"]["hard"] == []
+    lock = "prototype: missing prototype test lock"
+    expected = dict(old["data"], problems=[lock, *old["data"]["problems"]], hard=[lock])
+    message = "context_approved -> tests_approved blocked by 3 unmet prerequisite(s)"
+    assert new == dict(old, data=expected, error=dict(old["error"], message=message))
 
 
 def runners(project, *bodies, write=True):
@@ -7478,9 +7486,12 @@ def test_acceptance_diagnostic_cache(native_progress):
     commit(p.root)
     a.start()
     env = {k: v for k, v in p.env.items() if k != "PYTHONDONTWRITEBYTECODE"}
-    done = subprocess.run([p.plugin / "bin/dvt-python", "-m", "pytest", "--milestone", "reader/phase-1"],
-                          cwd=p.root, env=env, capture_output=True)
+    args = ["-m", "pytest", "--milestone", "reader/phase-1"]
     cache = a.test.parent / "__pycache__"
+    # The launcher disables bytecode. A developer running pytest directly can still leave a cache.
+    launched = subprocess.run([p.plugin / "bin/dvt-python", *args], cwd=p.root, env=env, capture_output=True)
+    assert launched.returncode == 1 and not list(cache.glob("*.pyc"))
+    done = subprocess.run([sys.executable, *args], cwd=p.root, env=env, capture_output=True)
     assert done.returncode == 1 and list(cache.glob("*.pyc"))
     a.fail()
     a.approve()
@@ -7636,7 +7647,7 @@ def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
     a.fail()
     a.approve()
     state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
-    db = state["Checkout"](p.root.resolve(), None)
+    db = state["Checkout"](p.root.resolve(), Mock(PLUGIN=p.plugin))
     unit = state["Milestone"](db, "my plans", "reader", "phase-1")
     approved = unit.state(db.head)
     helper = unit.tests

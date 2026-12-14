@@ -26,7 +26,8 @@ python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --r
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
-uv run --no-project --python "$PY" --with pytest python -m pytest tests -v --tb=short -rs -p no:cacheprovider'
+SELECTION=""  # A local job runs all groups together.
+uv run --no-project --python "$PY" --with pytest python -m pytest tests -v --tb=short -rfs --durations=10 -k "$SELECTION" -p no:cacheprovider'
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -39,7 +40,7 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "5a533779db3a0f19b43468a29264ef0cd6ebcfb6f71636356468a90c6a3685c2",
+    "devtools/plugin_parity.py": "da823aad43d38405739d9badbfb33493632b24202db77ec095236797b3f79cdd",
     "tests/fixtures/plugin-parity/cells.json": "3cf53d2864107873e17894ccf1532bab01aea342e41afcae32228c8d93f42340",
 }.items():
     path = Path(name)

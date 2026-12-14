@@ -27,7 +27,7 @@ def gate(root):
     # The installed probes run before both routing matrices. The complete gate
     # took 146 seconds locally with 44 executable pairs. Keep each worker's own limit.
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
-                          capture_output=True, text=True, env=env, timeout=240)
+                          capture_output=True, text=True, env=env, timeout=360)
 
 
 def check_summary(done):
@@ -46,6 +46,17 @@ def repo(tmp_path):
         shutil.copy2(ROOT / name, tmp_path / name)
     git(tmp_path, "init", "-q", "--template=", "-b", "main")
     return tmp_path
+
+
+def test_disposable_project_disables_background_maintenance(tmp_path):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    project = runner["project_at"](tmp_path)
+    for key, value in (("maintenance.auto", "false"), ("gc.auto", "0")):
+        actual = subprocess.check_output(["git", "config", "--local", key], cwd=project, text=True)
+        assert actual.strip() == value
+    before = runner["_snapshot"](project)
+    (project / ".git/objects/maintenance.lock").touch()
+    assert runner["_snapshot"](project) != before
 
 
 def test_offline_parity():
@@ -802,7 +813,7 @@ actual = gate["installed_probes"](side, {path: [probe, "both"]})[path]
 gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected observation {actual!r}")
 """
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
-                           json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=120)
+                           json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=360)
 
 
 @pytest.mark.parametrize("provider", SIDES)

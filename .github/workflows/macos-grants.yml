@@ -1,0 +1,36 @@
+name: macOS grant fixtures
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/macos-grants.yml"
+      - "devtools/plugin_parity.py"
+      - "skills/milestone/process-phase/scripts/milestone_*.py"
+      - "tests/test_milestone_*.py"
+      - "tests/test_capture_upgrade.py"
+      - "tests/test_plugin_parity.py"
+
+permissions:
+  contents: read
+
+jobs:
+  grants:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+      - name: Check Git selection and grant enrollment on the hosted Mac
+        run: |
+          xcrun --find git
+          uv run --no-project --python 3.14 --with pytest python -m pytest -q --tb=short \
+            tests/test_milestone_grants.py::test_mac_shared_xcode_git \
+            tests/test_milestone_grants.py::test_repair_mac_launcher_is_not_git \
+            tests/test_milestone_grants.py::test_t1_exact_checkout_and_attached_ref_pairs \
+            tests/test_capture_upgrade.py::test_u1_inherited_or_local_quoted_source \
+            tests/test_plugin_parity.py::test_parity_shared_python_cache

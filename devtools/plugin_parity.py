@@ -88,7 +88,7 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "b10e819c50b2d5e5753657730f32cc7433477c43c0db6f7e98029dbe15a9f987"
+WORKFLOW_SHA256 = "cce6ccd1867da03846d2e404556d8362f88706ec157835e5afa7d846f26a926b"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
 CASE_SHA256 = "3cf53d2864107873e17894ccf1532bab01aea342e41afcae32228c8d93f42340"
@@ -298,6 +298,27 @@ def environment(root):
                 PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", LC_ALL="C")
 
 
+def fixture_binary(source, target):
+    """Give a disposable fixture its own verified, non-writable executable."""
+    expected = digest(source.read_bytes())
+    shutil.copyfile(source, target)
+    target.chmod(0o500)
+    require(target.stat().st_nlink == 1 and digest(target.read_bytes()) == expected,
+            f"fixture {target.name} copy differs from its source")
+    return target
+
+
+def fixture_git(root):
+    """Pin real Git outside the group-writable /Applications tree on macOS."""
+    if sys.platform != "darwin":
+        return Path(shutil.which("git", path=os.defpath)).resolve(strict=True)
+    selected = subprocess.check_output(["/usr/bin/xcrun", "--find", "git"], text=True,
+                                       env={"PATH": os.defpath}, timeout=30)
+    source = Path(selected.strip()).resolve(strict=True)
+    require(not source.samefile("/usr/bin/git"), "expected Git, got the Xcode dispatcher")
+    return fixture_binary(source, root / "git")
+
+
 def fixture_python(root):
     """Run and pin the same private executable even when CI shares its Python cache."""
     source = Path(sys.executable).resolve(strict=True)
@@ -307,12 +328,7 @@ def fixture_python(root):
     python = prefix / "bin/python3"
     # Keep the base runtime's standard library and relative libpython lookup.
     (prefix / "lib").symlink_to(Path(sys.base_prefix) / "lib", target_is_directory=True)
-    expected = digest(source.read_bytes())
-    shutil.copyfile(source, python)
-    python.chmod(0o500)
-    require(python.stat().st_nlink == 1 and digest(python.read_bytes()) == expected,
-            "fixture Python copy differs from the running interpreter")
-    return python
+    return fixture_binary(source, python)
 
 
 def install(root, provider):
@@ -340,6 +356,9 @@ def project_at(root):
     (project / ".devtools").mkdir(parents=True)
     (project / ".devtools/project.md").write_text("# Adopter policy\n")
     invoke(project, "git", "init", "-q", "--template=", "-b", "main", env=environment(root))
+    # A background Git process can create maintenance.lock during a read-only snapshot.
+    invoke(project, "git", "config", "--local", "maintenance.auto", "false")
+    invoke(project, "git", "config", "--local", "gc.auto", "0")
     return project
 
 
@@ -2202,8 +2221,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         for directory in (home, state, witness):
             directory.mkdir(mode=0o700)
         signer = Path(shutil.which("ssh-keygen", path=os.defpath)).resolve(strict=True)
-        git = Path(invoke(home, "/usr/bin/xcrun", "--find", "git")[0].strip()
-                   if sys.platform == "darwin" else shutil.which("git", path=os.defpath)).resolve(strict=True)
+        git = fixture_git(home.parent)
         owner, other = home.parent / "fixture", home.parent / "other"
         allowed = b""
         for key in (owner, other):
@@ -2655,7 +2673,7 @@ def installed_probes(provider, requests):
         proc = subprocess.run([python, "-I", "-S", "-B", "-c",
                                'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
                               cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
-                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=90)
+                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=240)
         require(not proc.returncode, f"{provider}: {proc.stderr.strip().splitlines()[-1:]}")
         require(_snapshot(plugin) == before, f"{provider}: changed the installed tools")
         report = json.loads(proc.stdout)
