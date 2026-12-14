@@ -19,6 +19,15 @@ or `codex` for the current client. Keep the original arguments verbatim.
 Continue only on exit 0 with output `phase`. Otherwise report the conflict
 or error and stop without writing. Keep all invocation restrictions and owner gates.
 
+Before a roadmap wave, the owner can explicitly request the optional
+[dependency preview](../dependency-exposure/SKILL.md). A plan may own the
+directory behind a read even when the file names differ. On a separate
+request, compare the first assembled candidate with the preview before
+repairs obscure the result. Neither check runs automatically. Keep the
+usual manual checks and gates. In an explicitly requested
+[shadow experiment](../dependency-exposure/references/forecast.md), leave
+both the preview and forecasts with the independent operator.
+
 For a project using native milestone progress, the optional `dvt-execution`
 contract belongs to the installed milestone phase guide. Its `milestone
 wave-start` reads a committed spec and checkpoint. Keep the following

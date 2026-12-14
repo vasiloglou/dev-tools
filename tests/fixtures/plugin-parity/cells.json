@@ -326,6 +326,17 @@
         "skills/disk-cleanup/SKILL.md": "disk_cleanup.py scan",
         "skills/disk-cleanup/scripts/disk_cleanup.py": "@disk_cleanup"
       }
+    },
+    "exposure": {
+      "mode": "phase",
+      "positive": "Preview a directed import and compare the exact new definition and use in each client. Seal three calls and score a direction separately from a repair reported with and without a pair. Subtract that repair for a matching rule witness",
+      "negative": "Keep a new alias import partial and missed pairs unknown. Refuse changed track labels, a mismatched stage, saved milestones and the wrong provider without writes or implicit invocation. Reject leaked answers, altered calls and duplicate repair triplets. Leave an incomplete vote unknown and a short sample inconclusive",
+      "owners": {
+        "skills/dependency-exposure/SKILL.md": "wave-exposure NN W --base FULL_SHA --harness HARNESS",
+        "skills/dependency-exposure/agents/openai.yaml": "allow_implicit_invocation: false",
+        "skills/dependency-exposure/references/forecast.md": "Register before observing",
+        "skills/dependency-exposure/scripts/partition_forecast.py": "@partition_forecast"
+      }
     }
   },
   "documents": {
@@ -367,6 +378,12 @@
     "skills/components/references/rules.md": "129d69617b6b906256470d28d94ddd2d772e7c6317995e76a2a0fd4782328678",
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+    "skills/dependency-exposure/SKILL.md": {
+      "dvtp": "f83c26121f01a8a017158a2c958b7dd471d90abf63aa69576365c8a52727b26b",
+      "dvtm": "04efd0d7078cb00527c6addc7e19bceb9f138f87473127d4f521f0e44977e4dc"
+    },
+    "skills/dependency-exposure/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+    "skills/dependency-exposure/references/forecast.md": "40a0b87bcd45402a0d3bc73ba9e9b479459a9dd5a1f80f28e47bf6044f3ff92d",
     "skills/dev-handoff/SKILL.md": {
       "dvtp": "c30b0a12cf2a5dd1de94d20dc25912b11bab4de958ddda31e4a9e48e24374d8f",
       "dvtm": "f90f836ffbe6180d3bdbc3f83662844b9edadb62feaf6c1e52b19505385a6ae2"
@@ -431,8 +448,8 @@
     "skills/process-phase/references/discuss.md": "b6ef856bff3ff0f019b149f61311d3dacab947a23424783ad88ddaacf852be33",
     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-phase/references/implement.md": {
-      "dvtp": "057daebe6d06f86fd625a18d9e1da5170bb4bc3d18e71d870a25830d39160de3",
-      "dvtm": "f1405551ca5fc2d31dc712db4acce8d76d69cdb7ade6a604e76c611d756c8ddf"
+      "dvtp": "897e6842cf388625c4f64ac6a7c4decdb523aa31664d49b830616987a247304c",
+      "dvtm": "ce28d8f2249c5d09ae921a8e21e8613fac4c10a126607b4b72d997e7641f30e8"
     },
     "skills/process-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
@@ -481,8 +498,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtp": "bb58a9748fe0670a02469deea8054faddbd1b70a29f452d3c5736af8d5e278f9",
-      "dvtm": "c779b09d981d138bb7bc5c79b1e3a7ba7645e6c91dcb5feaec1d469df8973a92"
+      "dvtp": "147ec86be4c0a4a1bf6399bf7360e8e76f27ec038bd0fdf61a9cc13b9b90e6d8",
+      "dvtm": "a1bef711020f56047ca3529a3e0e61841046bd74008f4a7e364374f33c233c61"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
@@ -490,8 +507,8 @@
     "skills/process-roadmap-phase/references/discuss.md": "b6ef856bff3ff0f019b149f61311d3dacab947a23424783ad88ddaacf852be33",
     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-roadmap-phase/references/implement.md": {
-      "dvtp": "057daebe6d06f86fd625a18d9e1da5170bb4bc3d18e71d870a25830d39160de3",
-      "dvtm": "f1405551ca5fc2d31dc712db4acce8d76d69cdb7ade6a604e76c611d756c8ddf"
+      "dvtp": "897e6842cf388625c4f64ac6a7c4decdb523aa31664d49b830616987a247304c",
+      "dvtm": "ce28d8f2249c5d09ae921a8e21e8613fac4c10a126607b4b72d997e7641f30e8"
     },
     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-roadmap-phase/references/plan.md": {
@@ -577,6 +594,32 @@
       ],
       "dev-tools: write guard could not verify its inputs"
     ],
+    "partition_forecast": [
+      [
+        [
+          [
+            "03-01",
+            "03-02"
+          ]
+        ],
+        1,
+        2,
+        4,
+        2,
+        1,
+        1,
+        1,
+        0,
+        "inconclusive",
+        null,
+        null
+      ],
+      [
+        "partition forecast: digest mismatch",
+        "partition forecast: missing or unexpected fields",
+        "partition forecast: duplicate event"
+      ]
+    ],
     "phase_tool": [
       [
         "01",
@@ -585,7 +628,95 @@
           "initial",
           "previous"
         ],
-        3.0
+        3.0,
+        {
+          "codex": [
+            "complete",
+            "03-01",
+            "03-02",
+            "import",
+            "src/report.py",
+            1,
+            "common",
+            "STEP",
+            "first",
+            "complete",
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            "src/common.py",
+            2,
+            "scale",
+            "src/report.py",
+            2,
+            [
+              "partial",
+              [],
+              null,
+              null,
+              null,
+              []
+            ]
+          ],
+          "claude": [
+            "complete",
+            "03-01",
+            "03-02",
+            "import",
+            "src/report.py",
+            1,
+            "common",
+            "STEP",
+            "first",
+            "complete",
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            [
+              [
+                "03-01",
+                "03-02"
+              ]
+            ],
+            "src/common.py",
+            2,
+            "scale",
+            "src/report.py",
+            2,
+            [
+              "partial",
+              [],
+              null,
+              null,
+              null,
+              []
+            ]
+          ]
+        }
       ],
       [
         "UNKNOWN_PHASE",
@@ -595,6 +726,24 @@
         {
           "owner_required": true,
           "ratio": null
+        },
+        {
+          "codex": [
+            "WAVE_INPUT",
+            "WAVE_INPUT",
+            "WORKFLOW",
+            "WORKFLOW",
+            "WORKFLOW",
+            "WORKFLOW"
+          ],
+          "claude": [
+            "WAVE_INPUT",
+            "WAVE_INPUT",
+            "WORKFLOW",
+            "WORKFLOW",
+            "WORKFLOW",
+            "WORKFLOW"
+          ]
         }
       ]
     ],

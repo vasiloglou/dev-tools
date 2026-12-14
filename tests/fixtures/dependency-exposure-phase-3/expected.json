@@ -1,0 +1,18 @@
+{
+  "first": {"planned": [], "tracked": [], "new_cross_imports": []},
+  "repair": {
+    "planned": [["01-01", "01-02"]],
+    "tracked": [["01-01", "01-02"]],
+    "new_cross_imports": [["src/books/stops/offers.py", "ask_limit", 4, "src/books/translate.py", 2]]
+  },
+  "cross": {
+    "planned": [["01-01", "01-02"]],
+    "tracked": [["01-01", "01-02"], ["01-01", "01-03"]],
+    "sites": [["src/books/translate.py",2], ["src/books/translate.py",3], ["src/books/unlisted.py",1], ["src/books/both.py",1], ["src/books/outside.py",1]],
+    "definition": ["src/books/stops/offers.py", "Permit", 1],
+    "ambiguous_track": ["src/books/both.py"],
+    "no_track": ["src/books/outside.py"],
+    "no_plan": ["src/books/both.py", "src/books/outside.py", "src/books/unlisted.py"],
+    "excluded": ["DAILY_LIMIT", "unused"]
+  }
+}

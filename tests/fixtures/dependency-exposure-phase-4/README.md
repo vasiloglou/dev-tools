@@ -1,0 +1,7 @@
+# Offline checks fixed before the scorer
+
+Synthetic statements in call order. Each statement has producer and consumer or two nulls for a missing role, followed by interface, affected role and mechanism. Each empty call is a successful abstention. Exercise the shipped scorer with independent inputs matching these meanings. Keep synthetic scripts separate from prediction packets. The last three fields match events exactly.
+
+The first candidate leaves the translator with its own check. The repair delegates that decision to the new helper. Two calls flag the same pair, one identifies the actual repair, and the reverse prediction is a separate alert. The old policy import and read name a different file and earn no event credit. Wave 2 has only the writer. Two distinct calls identify the strict reader failure. Neither outcome adds a pair. The public outcome is instrumentation evidence, never a model result.
+
+The separate control has six possible directions. The union and the vote each find one real link, miss one and add one. Combined, both real links appear with one extra. Exercise it independently from the story. Under a complete synthetic ten-wave sample, exactly half flagged and one verified rule event allow retaining the rules. Exactly two extra distinct voted events with four verified statements out of twelve qualify for further study. A fifth verified statement does not compensate for only one extra event. Removing a call is inconclusive. No automatic rollout.

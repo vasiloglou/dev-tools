@@ -1,0 +1,27 @@
+{
+  "browser": "158.0.8127.108",
+  "rows": [
+    {
+      "seen": [
+        "Pick two plans, then reveal what connects them",
+        "Compare the first integration and the repair",
+        "Will the original reader accept this job? Reveal both runs"
+      ],
+      "width": 375,
+      "viewport": 375,
+      "clipped": [],
+      "covers": true
+    },
+    {
+      "seen": [
+        "Pick two plans, then reveal what connects them",
+        "Compare the first integration and the repair",
+        "Will the original reader accept this job? Reveal both runs"
+      ],
+      "width": 1280,
+      "viewport": 1280,
+      "clipped": [],
+      "covers": true
+    }
+  ]
+}

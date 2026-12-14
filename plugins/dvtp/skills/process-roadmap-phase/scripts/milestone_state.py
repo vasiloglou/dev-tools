@@ -279,14 +279,16 @@ def git(root, *args, data=None):
 def route(pl, args, tool, workflow="milestone"):
     """Use the invoking installation's existing provider and workflow checks."""
     root = pl.root
+    preview = workflow == "phase" and getattr(args, "cmd", None) == "wave-exposure"
+    read_git = tool._exposure_git if preview else git
     require(root == tool.PROJECT_ROOT and not any(os.environ.get(k) for k in
             ("GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
              "GIT_LITERAL_PATHSPECS", "GIT_ICASE_PATHSPECS", "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS"))
-            and Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve() == root,
+            and Path(os.fsdecode(read_git(root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve() == root,
             "BAD_PROJECT", "run from the selected Git worktree without Git path overrides")
     safe(root, tool.PLANNING)
     require(not re.search(r"[:*?\[\]]", tool.PLANNING), "UNSAFE_PATH", "expected a literal planning directory")
-    require(tool.PLUGIN is not None, "WORKFLOW", "use the selected command from an installed plugin")
+    require(tool.PLUGIN is not None or preview, "WORKFLOW", "use the selected command from an installed plugin")
     for name in (".devtools/phase_tool.settings.json", ".devtools/workflow-routing.json",
                  ".devtools/workflow-routing/hooks.json", ".devtools-receipt.json", ".devtools.toml"):
         path = safe(root, name)
@@ -294,11 +296,14 @@ def route(pl, args, tool, workflow="milestone"):
     if tool.SETTINGS_FILE.is_file():
         document(tool.SETTINGS_FILE.read_bytes(), "SETTINGS")
     require(tool.load_settings() == tool.SETTINGS, "STALE", "phase settings changed during the check")
-    script = safe(tool.PLUGIN, "skills/workflow-routing/scripts/setup.py")
+    script = (safe(tool.PLUGIN, "skills/workflow-routing/scripts/setup.py") if tool.PLUGIN
+              else tool._exposure_sync_router(root, args.harness, safe))
     require(script.is_file(), "WORKFLOW", "missing workflow routing companion")
     routing = runpy.run_path(str(script))
     try:
-        routing["resolve_workflow"](root, plugin=tool.PLUGIN, harness=args.harness, requested=workflow)
+        clients = tool._exposure_clients(root, args.harness, routing, safe) if preview else [args.harness]
+        for client in clients:
+            routing["resolve_workflow"](root, plugin=tool.PLUGIN, harness=client, requested=workflow)
         _, state = routing["saved_route"](root)
         if state and state["planning_dir"] != tool.PLANNING:
             raise ValueError("planning_dir conflicts with the routing receipt")

@@ -1,0 +1,25 @@
+{
+  "template": "examples/dependency-exposure/before",
+  "wave": 1,
+  "cases": [
+    {
+      "name": "symbol",
+      "replace": {
+        "01-01": [["**adds:** []", "**adds:** [{\"target\":\"src/books/stops/book.py\",\"symbol\":\"reserve_slot\"}]"]],
+        "01-02": [["- **read_first:** `src/books/stops/policy.py`", "- **read_first:** `notes/price.md`"], ["**action:** Ask", "**action:** Call reserve_slot. Ask"]],
+        "01-03": [["**action:** Use", "**action:** Call reserve_slots and rereserve_slot. Use"]]
+      },
+      "write": {"src/books/translate.py": "LABEL = 4\n", "notes/price.md": "Rate card\n"}
+    },
+    {
+      "name": "alternate",
+      "replace": {
+        "01-01": [["src/books/stops/", "lib/map/ledger/*.py"]],
+        "01-02": [["- **read_first:** `src/books/stops/policy.py`", "- **read_first:** `lib/map/ledger/limit.py`"], ["**files:** `src/books/translate.py`", "**files:** `lib/map/render.py`\n- **unit_tests:** `lib/map/check.py`"]],
+        "01-03": [["src/books/covers.py","lib/map/color.py"]]
+      },
+      "write": {"lib/map/ledger/limit.py":"CAP = 1\n", "lib/map/render.py":"pass\n", "lib/map/color.py":"pass\n", "lib/map/check.py":"# check\nfrom map.ledger.limit import CAP as maximum\n"},
+      "source_root": "lib"
+    }
+  ]
+}
