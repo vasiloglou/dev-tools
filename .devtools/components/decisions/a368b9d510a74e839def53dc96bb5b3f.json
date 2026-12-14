@@ -1,0 +1,20 @@
+{
+  "action": "adapt",
+  "reason": "Adapt commits.check and commits.install to validate public skill links against the checkout, anchor hooks at Git metadata and distinguish missing, empty and uninspectable components.index groups.",
+  "files": [
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py"
+  ],
+  "receipts": [
+    "495f8889d46b44718da8c2b7a1120743",
+    "ff57049a3d074a78b6d57411a291b324",
+    "1c6d6eb54cf4491f920cc740ad41dab7",
+    "640d4e74062c4d41980bdbc61d4eebb4",
+    "937f0546350143c18e0c6659a78a48de",
+    "ef4a6ce0bcff4dbf95649ca69b9d5033",
+    "c80810991b784fa2b3b66a282eb63020",
+    "e9121d3f07cd4b4d99943f05ac52b871"
+  ],
+  "version": 1,
+  "id": "a368b9d510a74e839def53dc96bb5b3f"
+}

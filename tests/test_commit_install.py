@@ -1243,6 +1243,14 @@ def test_r2_disable_all_hooks(review_project, feature_key, case):
         review_report(p, "capture", gap=("broken", "handlers_disabled", "selected"))
 
 
+def test_r2_local_hooks_override(review_project):
+    p = review_project()
+    for name, disabled in (("settings.json", True), ("settings.local.json", False)):
+        path = p.root / ".claude" / name
+        put_json(path, dict(json.loads(path.read_bytes()), disableAllHooks=disabled))
+    review_report(p, "capture")
+
+
 @pytest.mark.parametrize("case,tools", [
     ("absent", ["codex"]), ("implementer", ["codex"]), ("local-model", ["codex"]),
     ("different", ["claude"]), ("explicit-empty", []), ("explicit-list", ["codex"]),
@@ -1371,6 +1379,21 @@ def test_r2_module_groups(review_project, case):
         (docs / "modules/tools.md").unlink()
         gap = ("broken", "partial", "selected")
     review_report(p, "index", gap=gap)
+
+
+def test_r2_linked_client_source(review_project):
+    p = review_project()
+    settings = p.root / ".devtools/components_index.settings.json"
+    put_json(settings, dict(json.loads(settings.read_bytes()), extra_source_dirs=[".agents/skills"]))
+    link = p.root / ".agents/skills"
+    link.parent.mkdir(exist_ok=True)
+    target = p.root / ".claude/skills"
+    (target / "private").mkdir(parents=True)
+    link.symlink_to("../.claude/skills", target_is_directory=True)
+    # os.walk will enter a symlink supplied as the top even with followlinks=False.
+    p.env["FIXTURE_NO_WALK"] = str(link)
+    p.denied.append(target / "private")
+    review_report(p, "index", gap=("unknown", "unread", "selected"))
 
 
 @pytest.mark.parametrize("case", ["encoded", "encoded-missing", "inline", "remote", "unrelated",

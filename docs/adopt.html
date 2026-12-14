@@ -78,13 +78,23 @@
     It may differ from the inspector.
     Exit 0 means setup is complete or an existing choice applies, including a
     disabled client. Exit 2 means invalid input and produces no report.</p>
-    <p>The index check expects a page for each source group. A hook in the
-    default Git directory can still show as unknown when the checkout has no
-    explicit binding. The doctor leaves global Git and client settings alone.</p>
+    <p>The index check looks for local module links and a page for each
+    Python source group. An empty set of groups needs no generated pages.
+    The doctor leaves a group unknown when inspection would require scanning
+    a private client directory.</p>
+    <p>A hook in the default Git directory can show as unknown when the
+    checkout has no explicit binding. Check the effective <code>core.hooksPath</code>
+    and confirm the local binding before changing a hook. Custom directories
+    under the checkout’s Git metadata are supported. The doctor leaves global
+    Git and client settings alone.</p>
     <p>With permission, the doctor checks both Claude Code project settings
-    files for capture declarations. Reconcile duplicate producers and inspect
+    files for capture declarations. A local <code>disableAllHooks</code>
+    boolean overrides the project value. Trusted effective evidence takes
+    precedence over both. Reconcile duplicate producers and inspect
     unsupported commands before changing any handler. Never add a second
-    producer to clear an unknown result.</p>
+    producer to clear an unknown result. For phase trials, an omitted
+    <code>roles.coders</code> uses the implementer or defaults to
+    <code>codex</code>.</p>
     <p>All rows remain unverified. Check index freshness, PR enforcement and
     <a href="coders.html#capture-usage-by-phase">actual capture</a> separately.
     After a plugin upgrade, review both handler paths and trust before changing

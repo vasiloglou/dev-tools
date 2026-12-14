@@ -269,7 +269,7 @@
     "commits": {
       "mode": "both",
       "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison",
-      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone",
+      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials",
       "owners": {
         "skills/commit-checks/SKILL.md": "--staged",
         "skills/commit-checks/scripts/check.py": "@check",
@@ -345,8 +345,8 @@
       "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "c60c442bdd4987140eabc5fd6e0020e3832c499f9939d3af14503161ef320daa",
-      "dvtm": "4a9e945073523719bfdd4b5ad33b5d49d06c5398d58a970bf45f939058c1a9dc"
+      "dvtp": "e5f4d670d9f7967e1f763613124ab6dc72db3fc42370e0848d48a542a1d9f073",
+      "dvtm": "7d56a26b6ec3a72d9bc3fe7229ed71a9040a1a058462587adf51fb95d0028e3f"
     },
     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
@@ -760,6 +760,7 @@
       [
         "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
         [
+          "claude text 9 select_workflow inspect_index install_hook review_capture inspect_coders review_trials",
           "claude duplicate partial",
           "capture unknown stale_reference",
           "capture broken partial",

@@ -1,0 +1,83 @@
+{
+  "query": "live capture implementation journal",
+  "time": "2026-12-14T03:45:07.053579+00:00",
+  "head": "926620bf69736a1484a44f92eda0aa7743a4a2aa",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "coders.capture"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.phase_readiness",
+        "skills.phase.process-phase.scripts.phase_tool.require_retained_adoption",
+        "skills.phase.process-phase.scripts.phase_tool.phase_reach_evidence"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "coders.usage"
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.merge_capture",
+        "skills.coders.scripts.usage_accounting.read_capture_state",
+        "skills.coders.scripts.usage_accounting.resolve_capture_bindings"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_capture.py",
+      "symbols": [
+        "skills.coders.scripts.usage_capture.capture_review",
+        "skills.coders.scripts.usage_capture.JournalSetupError"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "d949fec2b56c4e4bb541d4c4196d4ca4"
+}

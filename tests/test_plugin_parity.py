@@ -279,7 +279,7 @@ def test_feature_install_preview(repo, provider, monkeypatch):
                  "def local_trials(root, context, inspect_local):\n    if False:",
                  None, id="r2-trial-consent"),
     pytest.param(" or (configured is None and hook.exists())", "", None, id="r2-implicit-hook"),
-    pytest.param("elif not pages or not all(page.is_file() and page.read_bytes().strip() for page in pages):",
+    pytest.param("elif not all(page.is_file() and page.read_bytes().strip() for page in pages):",
                  "elif False:", None, id="r2-missing-page"),
     pytest.param('row["setup"] in ("missing", "broken", "unknown")',
                  'row["setup"] in ("missing", "broken")', None, id="r2-control-unknown"),

@@ -60,6 +60,22 @@ def git(root, *args, env=None, data=None):
     return proc.stdout
 
 
+def skill_target(root, link):
+    """Resolve a skill directory link without probing a target outside the checkout."""
+    target = link.readlink()
+    if target.is_absolute():
+        return target.relative_to(root)
+    # Only leading parents can be cancelled safely. A preceding directory
+    # inside the target might itself be a link.
+    parent = link.parent.relative_to(root)
+    parts = target.parts
+    while parts and parts[0] == "..":
+        if not parent.parts:
+            raise ValueError("unsafe skill link")
+        parent, parts = parent.parent, parts[1:]
+    return parent.joinpath(*parts)
+
+
 def feature_path(root, name, *, directory=False, local=False, skill_links=False):
     """Validate each component before looking below it, including missing leaves."""
     relative = Path(name)
@@ -69,19 +85,20 @@ def feature_path(root, name, *, directory=False, local=False, skill_links=False)
                       relative.parts[0] in (".codex", ".claude") and relative.parts[1:2] != ("skills",)):
         raise ValueError("private feature path")
     path = root
-    for component in relative.parts:
+    for depth, component in enumerate(relative.parts, 1):
         path /= component
         try:
             mode = path.lstat().st_mode
         except FileNotFoundError:
             break
-        if (skill_links and stat.S_ISLNK(mode) and path in (root / ".claude/skills", root / ".codex/skills")):
-            # Clients can share the checkout's public skill tree. Validate the target
-            # from the root again, without following further links or private paths.
-            target = path.readlink()
-            if target not in (Path("../.agents/skills"), root / ".agents/skills"):
-                raise ValueError("unsafe skill link")
-            feature_path(root, Path(".agents/skills", *relative.parts[2:]), directory=directory)
+        if (skill_links and stat.S_ISLNK(mode) and depth in (2, 3)
+                and relative.parts[0] in (".agents", ".claude", ".codex")
+                and relative.parts[1] == "skills" and (directory or depth < len(relative.parts))):
+            # A single link may share the whole tree or one skill. Revalidate
+            # from the root with private paths and further links forbidden.
+            target = skill_target(root, path)
+            feature_path(root, target, directory=True)
+            feature_path(root, target.joinpath(*relative.parts[depth:]), directory=directory)
             break
         expected = stat.S_ISDIR if directory or path != root / relative else stat.S_ISREG
         if not expected(mode):

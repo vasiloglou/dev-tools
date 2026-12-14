@@ -147,23 +147,24 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | `inside(root, name)` | function | 39 | (no docstring) |
 | `read_object(path)` | function | 46 | (no docstring) |
 | `git(root, *args, env, data)` | function | 55 | (no docstring) |
-| `feature_path(root, name, *, directory, local, skill_links)` | function | 63 | Validate each component before looking below it, including missing leaves. |
-| `project_path(root, name, **options)` | function | 92 | Allow the shared skills convention only inside the inspected checkout. |
-| `feature_sources(root)` | function | 97 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
-| `feature_context(root, *, harness, inspect_local, delivery_root) -> dict` | function | 126 | Resolve public intent first. Only the selected client can supply private evidence. |
-| `routing_reader(*, passive_root)` | function | 212 | Use our own resolver, never Python selected by the snapshot being judged. |
-| `project_route(root)` | function | 232 | (no docstring) |
-| `locations(root, *, route)` | function | 244 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root, *, route)` | function | 389 | (no docstring) |
-| `public_gnd_source(value)` | function | 426 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
-| `gnd_revision(root, command, env, passive)` | function | 436 | Resolve the selected entry point's VCS provenance, when it is observable. |
-| `readiness(root, required, command, env, passive, *, provenance)` | function | 485 | (no docstring) |
-| `reachability_status(root, revisions, *, working, reader)` | function | 510 | Report whether the checked snapshots select reachability and why. |
-| `run_check(root, env, label, argv)` | function | 542 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 556 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 581 | (no docstring) |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 669 | (no docstring) |
-| `main()` | function | 704 | (no docstring) |
+| `skill_target(root, link)` | function | 63 | Resolve a skill directory link without probing a target outside the checkout. |
+| `feature_path(root, name, *, directory, local, skill_links)` | function | 79 | Validate each component before looking below it, including missing leaves. |
+| `project_path(root, name, **options)` | function | 109 | Allow the shared skills convention only inside the inspected checkout. |
+| `feature_sources(root)` | function | 114 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
+| `feature_context(root, *, harness, inspect_local, delivery_root) -> dict` | function | 143 | Resolve public intent first. Only the selected client can supply private evidence. |
+| `routing_reader(*, passive_root)` | function | 229 | Use our own resolver, never Python selected by the snapshot being judged. |
+| `project_route(root)` | function | 249 | (no docstring) |
+| `locations(root, *, route)` | function | 261 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+| `requirements(root, *, route)` | function | 406 | (no docstring) |
+| `public_gnd_source(value)` | function | 443 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
+| `gnd_revision(root, command, env, passive)` | function | 453 | Resolve the selected entry point's VCS provenance, when it is observable. |
+| `readiness(root, required, command, env, passive, *, provenance)` | function | 502 | (no docstring) |
+| `reachability_status(root, revisions, *, working, reader)` | function | 527 | Report whether the checked snapshots select reachability and why. |
+| `run_check(root, env, label, argv)` | function | 559 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 573 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 598 | (no docstring) |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 686 | (no docstring) |
+| `main()` | function | 721 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install
@@ -171,41 +172,42 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `git(root, *args, optional)` | function | 35 | (no docstring) |
-| `unit_location(root)` | function | 44 | The unit location and how the project acquired it. |
-| `gnd_rows(root, passive)` | function | 63 | (no docstring) |
-| `delivery_sources(origin, adoption)` | function | 82 | (no docstring) |
-| `deliver(unit, adoption)` | function | 101 | (no docstring) |
-| `readiness_target(root, target, *, reader)` | function | 120 | Resolve the checkout, a commit target and every merge base without fetching. |
-| `readiness_report(root, target, hook_state, detail, fix)` | function | 134 | Inspect a working clone without running its checks or changing Git configuration. |
-| `managed_hook_readiness(hook, legacy_works)` | function | 155 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
-| `update_hint(root, target, adoption)` | function | 164 | (no docstring) |
-| `report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict, legacy_wo…` | function | 175 | Report the observed hook using the doctor or phase-entry result contract. |
-| `manual_lines(root, top, checker, hooks)` | function | 203 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 212 | (no docstring) |
-| `feature_git(root, *args, optional)` | function | 299 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
-| `git_text(root, *args, optional)` | function | 314 | (no docstring) |
-| `unique_fields(pairs)` | function | 319 | (no docstring) |
-| `tracked_document(root, head, name)` | function | 326 | (no docstring) |
-| `module_pages(root, context, catalog)` | function | 340 | Mirror components_index.module_inventory groups using filenames alone. |
-| `component_pages(root, context)` | function | 365 | (no docstring) |
-| `ownership_setup(root, head, today)` | function | 386 | (no docstring) |
-| `hook_setup(root, context)` | function | 433 | (no docstring) |
-| `reach_setup(root, context)` | function | 478 | (no docstring) |
-| `capture_words(command, delivery_root)` | function | 492 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
-| `capture_command(handler, harness, *, effective, delivery_root)` | function | 523 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
-| `stale_observer(target, context)` | function | 573 | (no docstring) |
-| `capture_setup(root, context, inspect_local)` | function | 585 | (no docstring) |
-| `attribution_setup(context)` | function | 650 | (no docstring) |
-| `local_trials(root, context, inspect_local)` | function | 665 | (no docstring) |
-| `milestone_trials(root, context)` | function | 708 | Only a unique committed active phase can supply a matched trial. |
-| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 761 | (no docstring) |
-| `FeatureError` | class(ValueError) | 788 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
-| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root) -> dict` | function | 792 | (no docstring) |
-| `feature_exit(report) -> int` | function | 833 | (no docstring) |
-| `print_features(report, *, as_json) -> None` | function | 838 | (no docstring) |
-| `feature_cli(args)` | function | 864 | (no docstring) |
-| `main()` | function | 894 | (no docstring) |
+| `git(root, *args, optional)` | function | 36 | (no docstring) |
+| `unit_location(root)` | function | 45 | The unit location and how the project acquired it. |
+| `gnd_rows(root, passive)` | function | 64 | (no docstring) |
+| `delivery_sources(origin, adoption)` | function | 83 | (no docstring) |
+| `deliver(unit, adoption)` | function | 102 | (no docstring) |
+| `readiness_target(root, target, *, reader)` | function | 121 | Resolve the checkout, a commit target and every merge base without fetching. |
+| `readiness_report(root, target, hook_state, detail, fix)` | function | 135 | Inspect a working clone without running its checks or changing Git configuration. |
+| `managed_hook_readiness(hook, legacy_works)` | function | 156 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
+| `update_hint(root, target, adoption)` | function | 165 | (no docstring) |
+| `report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict, legacy_wo…` | function | 176 | Report the observed hook using the doctor or phase-entry result contract. |
+| `manual_lines(root, top, checker, hooks)` | function | 204 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 213 | (no docstring) |
+| `feature_git(root, *args, optional)` | function | 300 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
+| `git_text(root, *args, optional)` | function | 315 | (no docstring) |
+| `unique_fields(pairs)` | function | 320 | (no docstring) |
+| `tracked_document(root, head, name)` | function | 327 | (no docstring) |
+| `referenced_pages(catalog)` | function | 341 | Read local Markdown module links, ignoring examples in code spans. |
+| `module_pages(root, context, catalog)` | function | 355 | Mirror components_index.module_inventory groups using filenames alone. |
+| `component_pages(root, context)` | function | 402 | (no docstring) |
+| `ownership_setup(root, head, today)` | function | 426 | (no docstring) |
+| `hook_setup(root, context)` | function | 473 | (no docstring) |
+| `reach_setup(root, context)` | function | 521 | (no docstring) |
+| `capture_words(command, delivery_root)` | function | 535 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
+| `capture_command(handler, harness, *, effective, delivery_root)` | function | 570 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
+| `stale_observer(target, context)` | function | 622 | (no docstring) |
+| `capture_setup(root, context, inspect_local)` | function | 634 | (no docstring) |
+| `attribution_setup(context)` | function | 706 | (no docstring) |
+| `local_trials(root, context, inspect_local)` | function | 721 | (no docstring) |
+| `milestone_trials(root, context)` | function | 766 | Only a unique committed active phase can supply a matched trial. |
+| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 819 | (no docstring) |
+| `FeatureError` | class(ValueError) | 846 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
+| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root) -> dict` | function | 850 | (no docstring) |
+| `feature_exit(report) -> int` | function | 891 | (no docstring) |
+| `print_features(report, *, as_json) -> None` | function | 896 | (no docstring) |
+| `feature_cli(args)` | function | 922 | (no docstring) |
+| `main()` | function | 952 | (no docstring) |
 
 ## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
 Components: commits.check

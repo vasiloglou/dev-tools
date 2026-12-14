@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
+from urllib.parse import unquote
 
 
 UNIT = Path(__file__).resolve().parents[1]
@@ -277,7 +278,7 @@ ACTIONS = {
     "index": ("inspect_index", "Check component scope and regenerate missing module pages."),
     "graph": ("inspect_graph", "Review graph generation in the components skill."),
     "ownership": ("review_policy", "Review the owner's policy mode and expiry."),
-    "hook": ("install_hook", "Review existing wiring before changing the pre-commit hook."),
+    "hook": ("install_hook", "Check the effective core.hooksPath and confirm the intended local binding before changing the hook."),
     "project_rules": ("review_rules", "Review the project rules setting and its reader."),
     "reachability": ("inspect_reach", "RELEASE/bin/dvt-python RELEASE/skills/commit-checks/scripts/reach_upgrade.py inspect --project PROJECT --target REF"),
     "capture": ("review_capture", "Review effective handlers and trust before changing any producer."),
@@ -337,6 +338,20 @@ def tracked_document(root, head, name):
     return document, hashlib.sha256(raw).hexdigest()
 
 
+def referenced_pages(catalog):
+    """Read local Markdown module links, ignoring examples in code spans."""
+    prose = re.sub(r"(`+).*?\1", "", catalog, flags=re.S)
+    for link in re.finditer(r"\[[^\]\n]*\]\(\s*<?([^\s)>]+)", prose):
+        destination = link[1].split("#", 1)[0].split("?", 1)[0]
+        if not destination.startswith(("modules/", "./modules/")):
+            continue
+        name = unquote(destination, errors="strict")
+        if ".." in Path(name).parts or "\\" in name or "\0" in name:
+            raise ValueError("unsafe module link")
+        if name.endswith(".md"):
+            yield name
+
+
 def module_pages(root, context, catalog):
     """Mirror components_index.module_inventory groups using filenames alone."""
     settings = context["index_settings"]
@@ -344,22 +359,44 @@ def module_pages(root, context, catalog):
     extras = settings.get("extra_source_dirs", [])
     if not isinstance(extras, list):
         raise ValueError("invalid extra source directories")
-    pages = set(re.findall(r"\]\((?:\./)?(modules/[^)\n]+\.md)(?:#[^)\n]*)?\)", catalog))
+    pages = set(referenced_pages(catalog))
+    private = {".claude", ".codex"}
+    complete = True
+
+    def unavailable(error):
+        nonlocal complete
+        complete = False
+
     for directory in [package, *extras]:
-        if not isinstance(directory, str) or not directory:
+        if (not isinstance(directory, str) or not directory or Path(directory).is_absolute()
+                or {"..", ".git"}.intersection(Path(directory).parts)):
             raise ValueError("invalid source directory")
-        source = root if directory == "." else context["path"](root, directory, directory=True)
-        if not source.is_dir():
+        if private.intersection(Path(directory).parts):
+            complete = False
             continue
-        for parent, dirs, files in os.walk(source):
-            dirs[:] = [d for d in dirs if d not in (".git", ".codex", ".claude", "tests", "fixtures", "__pycache__")
+        try:
+            source = root if directory == "." else context["path"](root, directory, directory=True)
+            if not source.is_dir():
+                continue
+            # A validated public skill link may point at a client skill tree.
+            # Authority to locate a script does not extend to walking that tree.
+            if private.intersection(source.resolve().relative_to(root).parts):
+                complete = False
+                continue
+        except OSError:
+            complete = False
+            continue
+        for parent, dirs, files in os.walk(source, onerror=unavailable):
+            if private.intersection(dirs):
+                complete = False
+            dirs[:] = [d for d in dirs if d not in private and d not in (".git", "tests", "fixtures", "__pycache__")
                        and not d.startswith("fake_")]
             if not any(f.endswith(".py") and not f.startswith("fake_") for f in files):
                 continue
             parts = Path(parent).relative_to(source).parts
             group = (parts[0] if parts else "_root") if directory == package else directory
             pages.add(f"modules/{group}.md")
-    return pages
+    return pages, complete
 
 
 def component_pages(root, context):
@@ -371,13 +408,16 @@ def component_pages(root, context):
     graph_result = ("configured", "graph", intent) if graph.is_file() and graph.read_bytes().strip() else (
         "missing", "absent", intent)
     text = catalog.read_text(encoding="utf-8") if catalog.is_file() else ""
-    pages = [path(docs, name) for name in module_pages(root, context, text)]
+    names, complete = module_pages(root, context, text)
+    pages = [path(docs, name) for name in names]
     if not context["index"].is_file():
         index = PARTIAL if intent == "selected" else MISSING
     elif not text.strip():
         index = ("missing", "absent", intent)
-    elif not pages or not all(page.is_file() and page.read_bytes().strip() for page in pages):
+    elif not all(page.is_file() and page.read_bytes().strip() for page in pages):
         index = ("broken", "partial", intent)
+    elif not complete:
+        index = ("unknown", "unread", intent)
     else:
         index = ("configured", "pages", intent)
     return index, graph_result
@@ -442,8 +482,11 @@ def hook_setup(root, context):
     active = Path(git_text(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
     managed = configured is not None and active == unit / "hooks"
     common = Path(git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
-    if configured is None or active == common / "hooks":
-        folder = path(common, "hooks", directory=True)
+    if configured is None or active.is_relative_to(common):
+        # Validate any explicit metadata-relative binding under Git's own
+        # directory. Never make arbitrary .git components legal project paths.
+        relative = "hooks" if configured is None else active.relative_to(common)
+        folder = path(common, relative, directory=True)
         hook = folder / "pre-commit"
         # With global and system configuration deliberately excluded, an implicit
         # default hook cannot prove which directory Git will actually use.
@@ -502,15 +545,19 @@ def capture_words(command, delivery_root):
     raw = shlex.split(command, posix=False)
     if len(raw) != len(words):
         return []
+    opaque_observer = False
     for i, (token, word) in enumerate(zip(raw, words)):
         if "$" not in word:
             continue
         path_argument = i > 0 and (words[i - 1] in ("--journal", "--trace-root")
                                    or words[i + 1:i + 2] == ["hook"])
         if not path_argument or token != f'"{word}"' or not word.startswith("$HOME/"):
-            # Leave an opaque observer expression unresolved. A malformed private
-            # scope on an otherwise identifiable plugin command is still a defect.
+            # Leave opaque expressions for capture_command to classify. Do
+            # not expand shell variables or interpret single-quoted dollars.
             if i > 0 and words[i + 1:i + 2] == ["hook"]:
+                opaque_observer = True
+                continue
+            if path_argument and not opaque_observer and token in (word, f'"{word}"') and word.startswith("$"):
                 continue
             return []
         suffix = word.removeprefix("$HOME/")
@@ -565,6 +612,8 @@ def capture_command(handler, harness, *, effective, delivery_root=None):
         flags[key] = value if equals else next(options, "")
     if flags.get("--harness") != harness:
         return ()
+    if any(v.startswith("~") for k, v in flags.items() if k != "--harness"):
+        return UNSUPPORTED_COMMAND
     if any(not Path(v).is_absolute() or ".." in Path(v).parts for k, v in flags.items() if k != "--harness"):
         return ()
     return (Path(args[0]), flags.get("--journal"), flags.get("--trace-root"), handler.get("enabled", True))
@@ -587,6 +636,7 @@ def capture_setup(root, context, inspect_local):
         return UNREAD
     harness = context["harness"]
     effective = context["effective_hooks"]
+    disabled = False
     linked = harness == "codex" and (root / ".git").is_file()
     if effective is not None:
         if (not isinstance(effective, dict) or type(effective.get("version")) is not int
@@ -600,8 +650,14 @@ def capture_setup(root, context, inspect_local):
     else:
         names = (".codex/hooks.json",) if harness == "codex" else (
             ".claude/settings.json", ".claude/settings.local.json")
-        sources = [context["read_object"](context["path"](root, name, local=True)).get("hooks", {})
-                   for name in names]
+        sources = []
+        for name in names:
+            settings = context["read_object"](context["path"](root, name, local=True))
+            if harness == "claude" and "disableAllHooks" in settings:
+                disabled = settings["disableAllHooks"]
+                if type(disabled) is not bool:
+                    raise ValueError("invalid hook setting")
+            sources.append(settings.get("hooks", {}))
     pair = []
     other = False
     for event in ("UserPromptSubmit", "Stop"):
@@ -632,7 +688,7 @@ def capture_setup(root, context, inspect_local):
     if pair[0] != pair[1] or not pair[0][0]:
         return PARTIAL
     target, _, _, enabled = pair[0][0]
-    if not enabled:
+    if disabled or not enabled:
         return "broken", "handlers_disabled", "selected"
     observer = context["observer"]
     if observer is None:
@@ -680,7 +736,9 @@ def local_trials(root, context, inspect_local):
     if "trials" not in local:
         return MISSING
     trials = local["trials"]
-    choices = local.get("roles", {}).get("coders", team.get("roles", {}).get("coders", []))
+    roles = team.get("roles", {}) | local.get("roles", {})
+    implementer = roles.get("implementer")
+    choices = roles.get("coders", [implementer] if implementer else ["codex"])
     secondary, primary = trials.get("coders", []), trials.get("primaries", ["codex"])
     if (trials.keys() - {"coders", "primaries", "every", "max_runs_per_phase"}
             or any(type(trials.get(k, 0)) is not int or trials.get(k, 0) < 0 for k in ("every", "max_runs_per_phase"))):

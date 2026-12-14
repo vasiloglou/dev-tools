@@ -83,12 +83,23 @@ unknown setup or a route conflict. A unit exclusion or false rules setting
 does not waive a gap. Exit 2 means invalid arguments, malformed input or an
 unsafe path. It emits a diagnostic on stderr and no report.
 
-The doctor checks the module pages named by the generator's source groups
-even when the catalog has no links. It checks filenames and page presence
-without running the generator. A missing local hook binding and an empty
-default location give `missing`. If a hook exists there without an explicit
-local binding, its use is `unknown`. Global and system Git settings are
-outside the inspection. Check the effective hook path before changing it.
+The doctor checks local module links in the catalog and the pages for the
+generator's source groups without running the generator. A catalog with no
+Python groups or module links needs no pages. An unreadable group leaves the
+index `unknown`. The doctor never scans client directories for source files.
+It can follow a public skill tree or individual skill link within the checkout.
+The authorized plugin delivery still requires a path free of symbolic links.
+
+A missing local hook binding and an empty default location give `missing`.
+If a hook exists there without an explicit local binding, its use is
+`unknown`. Check the effective `core.hooksPath` before changing any hook.
+Confirm the intended local binding, including a custom directory under
+this checkout's Git metadata. Global and system Git settings are outside
+the inspection.
+
+For phase trials, explicit `roles.coders` takes precedence, including an
+empty list. Otherwise the doctor uses `roles.implementer` or the pool's
+default of `codex`.
 
 ### Capture limits
 
@@ -99,7 +110,9 @@ history and PR enforcement separately. No result grants authority to proceed.
 
 With permission, the doctor counts Claude Code declarations in both
 `.claude/settings.json` and `.claude/settings.local.json`. A submit and stop
-pair may span the two files. Duplicate producers are broken. Codex uses
+pair may span the two files. Duplicate producers are broken. The last
+visible boolean `disableAllHooks` applies to both files, with local settings
+taking precedence. Preserve a disabled pair. Codex uses
 `.codex/hooks.json`. A trusted effective view takes precedence over the
 project files. Global client settings are never read.
 
@@ -118,8 +131,9 @@ double-quoted `"$HOME/..."` path for the observer, journal or trace root.
 It compares path components without running the command or opening the old
 location. Single quotes, escapes and other variables supply no such evidence.
 Literal Python commands can use `-u` and `--flag=value` arguments. Unsupported
-command structures such as shell wrappers and redirections leave capture
-unknown. Check effective declarations before taking any action.
+command structures such as shell wrappers, redirections and unresolved
+journal or trace expressions leave capture unknown. Check effective
+declarations before taking any action.
 
 For `stale_reference`, replace both old version paths with the selected
 observer and review trust. For `observer_missing`, inspect or repair that

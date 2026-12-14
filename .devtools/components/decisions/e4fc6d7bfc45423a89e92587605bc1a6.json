@@ -1,0 +1,16 @@
+{
+  "action": "adapt",
+  "reason": "Extend plugins.parity installed checks for text gaps, denied local reads, implicit hooks and missing pages in both providers. Keep plugins.release verification and refresh its reviewed pins.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "tests/test_plugin_parity.py"
+  ],
+  "receipts": [
+    "1caf38a92b5d480186f563a6379dd9fe",
+    "2c7ce97992524a1f82f70399b2ac215e",
+    "d4ce04f55f124a668400cd108b6652af"
+  ],
+  "version": 1,
+  "id": "e4fc6d7bfc45423a89e92587605bc1a6"
+}
