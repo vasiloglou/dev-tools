@@ -3256,6 +3256,23 @@
         "stdout": ""
       }
     },
+    "0b33a4f4c1bd70fec4cf7920b606a3df5a2969b04de264d44340ed9f886c0706": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at devtools/plugin_parity.py:Probes.milestone_grants line 988. The verifier still checks bad messages, other signers and namespaces at apply and again on a rehashed invalid ledger. The positive fixture now also exercises a signed capture edit. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0b351c0435c001ca93162ec881733268028cf9536d7670bcf09ca9b25b0ece86": {
       "base": {
         "argv": [
@@ -3560,6 +3577,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0c69d9c9083ff74dbc3280ed3eab7d1608a537059af6eba3526cb8e971660ca8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 990. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -20867,6 +20901,23 @@
         "stdout": ""
       }
     },
+    "4fe966c307357b353da25d2655648d04a4491fb849363b8199b32fe4e0efdfae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 997. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4ff2ea5298ce538a365ee3e845fd83e5671684636b996e9d4c65690a8ac8ccfe": {
       "base": {
         "argv": [
@@ -30977,6 +31028,23 @@
         "stdout": ""
       }
     },
+    "746babe8485293678d6201c1f0ff9e0a727968ace3f22b1a02bf35edacd0cf91": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.check line 974. The call now delegates to Transaction.eligible under the same lock. It still requires both balance dimensions at both levels for review and controller. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "746f73a684ad74000c63e21db9932d4e6e866409245bf7f6d45dd260699e56cf": {
       "base": {
         "argv": [
@@ -31064,6 +31132,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "74a89b47ad40709fc6136de03259a608bcd233b1698410b422f8812016b93aea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 989. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -41413,6 +41498,23 @@
         "stdout": ""
       }
     },
+    "986a434e19b2d176a23b6288b91f0ea5c9ade7d150b6b0e3efdce63ea9d042db": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The failure arm still refuses incomplete evidence and now requires a pinned catalog and runner with 180 paths, 46 probes and no skips. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "986d73ae18b31facb2c75d720bad61744761ed7e31a8e64a6ab9b860d446a6b6": {
       "base": {
         "argv": [
@@ -41960,6 +42062,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9a5bf0d0eec8bc908429f01fc7ba2c82ca47e0f10fa3fcd95633365b4b32bc69": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1170. The same queue runs the routing cases and still counts omitted cases as skipped. The expanded installed probes check capture migration as well as grant behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -44945,6 +45064,23 @@
         "stdout": ""
       }
     },
+    "a4d25abb55683511dd4513cf6ed4146f8711384d71c0de26f3fed5302db915cc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1157. The same queue runs the routing cases and still counts omitted cases as skipped. The expanded installed probes check capture migration as well as grant behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a4e2937aa90283d2d4cd5a2d20cb3b6e5ee546cd6b6937d0511ac08e31f45a78": {
       "base": {
         "argv": [
@@ -45032,6 +45168,23 @@
         "stdout": ""
       },
       "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 257\u2013263.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a553917782c9239859dae5a78676f7bd3c786915f49ff5440a47d9c062e3589d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at devtools/plugin_parity.py:Probes.milestone_grants line 999. The verifier still checks bad messages, other signers and namespaces at apply and again on a rehashed invalid ledger. The positive fixture now also exercises a signed capture edit. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -46521,6 +46674,23 @@
         "stdout": ""
       }
     },
+    "a9fc7ad7e324b4e5cce965aad06c583fc2c5f5192a663dd2168481b82b9dd033": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 988. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "aa07ddb01092a7e0c0a4644e9e4af9dff6c8887be3233814fa1557bcf834e3bf": {
       "base": {
         "argv": [
@@ -47891,6 +48061,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "aff5b1a94ef80da17213df8b7545d97bafa4c6dd0afb670e6c03d8a1c6d19fe6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 589. The original current topic and commit branch checks are intact. During a Codex repair the attachment check also applies to every registered inheritor in the signed terms. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -55980,6 +56167,23 @@
         "stdout": ""
       }
     },
+    "ce1ad15f15b9dae45555903829ed930adb7f0f8681ddef4dc376b6fd62140031": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 991. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ce21c4c5fcae09e62144d9203416e7ca30c867bd12e2df0c52dbfdb7e6a9efe1": {
       "base": {
         "argv": [
@@ -56904,6 +57108,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d0f5467df66fe5462d9704441d261a7c3366ec864b93ff9add6a306a33c791bf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 1003. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -62364,6 +62585,23 @@
         "stdout": ""
       }
     },
+    "e66139f419cab12d9ce00af1d2cd48c945964c57917717f9a49e696dd0229c48": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 992. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e67f64b3f4e79d9392113e800e34ba6c79c945a95c1ef435a001394e97a4c697": {
       "base": {
         "argv": [
@@ -63589,6 +63827,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eab53e42a39d1bdadd3722e079f63aec7489203183664a0ff41666f40d0c16c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 996. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -66603,6 +66858,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f694345fefc40f4d33b88566891b0a4f534d10e9264bc0da962ecf6f73c48d1a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 587. The original current topic and commit branch checks are intact. During a Codex repair the attachment check also applies to every registered inheritor in the signed terms. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
