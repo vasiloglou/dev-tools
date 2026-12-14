@@ -1,0 +1,68 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The final local installed observation and explicit review residuals resolve both blocking evidence findings within the approved offline scope.",
+    "CI at merge, the transient test result and live boundaries are reconciled."
+  ],
+  "created": "2026-12-14T09:13:56.560274+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/close-r1/review.md",
+      "sha256": "f1b33d196aa920e165d69dc71e8239dfd73f6b40bec2545ee46ae0f87e20c999"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "a158e7495a08333125e8b2899fffb30e01ce84e82636cf0485ce86044efb268a"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/close-local-result.md",
+      "sha256": "854c856feafb84a8cc97a5da23cd684edae631b05d0cc3e2e462074e2d1de2e6"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/close-question-sweep.md",
+      "sha256": "ab289ed0ffc7f01a992c20e0f7afe67325d23762f784242958ddac80fce1dc8d"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/close-evidence.md",
+      "sha256": "8331cf91690f040913c66d3c7235966ede9d89043ec84aba1b9446209f873c6a"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-4-local-result.md",
+      "sha256": "e2e6ea15be581283758c186861efa62f70d99441c9037cc5c4f1375141b69b56"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-4-launch-ceiling.md",
+      "sha256": "571277a753d9d906f5828f2c28c7d569a59061bfa4a1ee2c1c4fe0ff6d4f1406"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/milestone-permissions-plan.md",
+      "sha256": "e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-2-r2/FINDINGS.md",
+      "sha256": "9812400b0dcf5d4237c21129002e87473e415163ca2519e75b36f727e88f641e"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-3-r3/FINDINGS.md",
+      "sha256": "6349e216b3aa1ebd349bc3a36d02eb2e479a16c1314439779ad504cfd93e03a9"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-5-r2/FINDINGS.md",
+      "sha256": "2e06623ee82325d7111caebae48bbc579b38a570b2ead0f29b27dc275566a015"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviewer-change.md",
+      "sha256": "c8232185e3cf4cd203803b1999a8997ca8e1b1e3c296681d717de4b8ef925c0f"
+    }
+  ],
+  "head": "60fbe8774ebd8ee318c6c43261e37cfaf8a55933",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Perform the one follow-up on the three evidence findings in close-r1. Evaluate the final local observation, changed-script digest reconciliation, explicit review residuals, verdict versus helper status, transient failure and deferred CI. The original evidence packet is preserved at 0d72d69a, evidence repairs at 60fbe877, product fixed at 9206455e. No independent phase opinions are inferred. Use only these files. No tools, external checks or launch requests. State numbered outstanding findings with exact user impact or no findings, limitations and a supported terminal verdict.",
+  "subject": "close",
+  "version": 1
+}

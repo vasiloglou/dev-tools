@@ -416,17 +416,52 @@ def test_f3_a_changed_file_stops_the_run_before_any_command(project):
     assert code == 1 and calls(project) == []
 
 
-def test_f3_the_watcher_checks_the_bytes_again_before_it_starts_the_reviewer(project):
+def test_f3_the_watcher_checks_the_bytes_again_before_it_starts_the_reviewer(project, monkeypatch):
+    import runpy
     plan_brief(project)
     out_dir = project / "reviews/plan-r1"
-    run = {"state": "starting", "reviewer": "codex", "argv": ["codex", "exec", "-o", "{dir}/review.md", "x"],
-           "stdout": "review.log", "timeout_minutes": 1, "brief_sha256": sha(out_dir / "BRIEF.md")}
+    tool = runpy.run_path(str(project / SCRIPT))
+    settings = tool["load_runtime_settings"](project)
+    argv, stdout = tool["command"]("codex", settings)
+    run = {"state": "starting", "reviewer": "codex", "argv": argv,
+           "stdout": stdout, "timeout_minutes": 1, "brief_sha256": sha(out_dir / "BRIEF.md")}
     (out_dir / "run.json").write_text(json.dumps(run))
+    pending = tool["_launch_digest"](project, out_dir, run, None, settings)
     (project / "notes/plan.md").write_text("changed after run checked it\n")
+    before = (out_dir / "run.json").read_bytes()
     code, out = review(project, "_watch", str(out_dir))
-    assert code == 1 and calls(project) == []
+    assert code == 2 and calls(project) == []
+    monkeypatch.setitem(tool["watch"].__globals__, "reviewer_command", lambda *args: pytest.fail("launched"))
+    with pytest.raises(tool["Stop"], match="no matching pending review"):
+        tool["watch"](project, out_dir, pending=b"wrong")
+    assert (out_dir / "run.json").read_bytes() == before
+    assert tool["watch"](project, out_dir, pending=pending) == 1
+    assert calls(project) == []
     run = json.loads((out_dir / "run.json").read_text())
     assert run["state"] == "failed" and "changed since the brief: notes/plan.md" in run["note"]
+
+
+@pytest.mark.parametrize("drift", [False, True])
+def test_watcher_never_reenters_completed_round(project, monkeypatch, drift):
+    import runpy
+    assert plan_brief(project)[0] == 0
+    out = project / "reviews/plan-r1"
+    assert review(project, "run", str(out), "--reviewer", "claude", "--wait")[0] == 0
+    tool = runpy.run_path(str(project / SCRIPT))
+    run = json.loads((out / "run.json").read_bytes())
+    assert run["state"] == "done"
+    settings = tool["load_runtime_settings"](project)
+    digest = tool["_launch_digest"](project, out, run, None, settings)
+    before = {path: path.read_bytes() for path in out.iterdir()}
+    if drift:
+        (project / "notes/plan.md").write_text("later change\n")
+    assert review(project, "_watch", str(out))[0] == 2
+    monkeypatch.setitem(tool["watch"].__globals__, "reviewer_command", lambda *args: pytest.fail("relaunched"))
+    for pending in (None, digest):
+        with pytest.raises(tool["Stop"], match="pending review"):
+            tool["watch"](project, out, pending=pending)
+    assert {path: path.read_bytes() for path in out.iterdir()} == before
+    assert len(calls(project)) == 1
 
 
 def test_f4_an_unfinished_round_fails_status_even_with_nothing_to_cover(project):
@@ -2791,7 +2826,7 @@ def test_plan_triage_roadmap_dispatch(project):
 @pytest.mark.parametrize("case", ["default", "delegated", "decision", "rounds", "budget", "stop",
                                   "gap", "omitted", "reset", "missing", "citation", "majority", "watch", "granted",
                                   "moved", "removed"])
-def test_plan_triage_dispatch(project, case):
+def test_plan_triage_dispatch(project, case, monkeypatch):
     from test_tools import progress_files
 
     grant = dict(PLAN_GRANT)
@@ -2831,14 +2866,22 @@ def test_plan_triage_dispatch(project, case):
     assert plan_brief(project, target)[0] == 0
     prior = calls(project)
     if case == "watch":
-        # Enter the actual background boundary without cmd_run's earlier check.
+        # A checkout cannot start a watcher. A pending launch still needs a plan grant.
+        import runpy
         out = project / target
         run = json.loads((project / first / "run.json").read_bytes())
         run.update(state="starting", brief_sha256=sha(out / "BRIEF.md"))
         (out / "run.json").write_text(json.dumps(run))
-        assert review(project, "_watch", out)[0] == 1 and calls(project) == prior
+        before = progress_files(project)
+        assert review(project, "_watch", out)[0] == 2 and calls(project) == prior
+        assert progress_files(project) == before
+        tool = runpy.run_path(str(project / SCRIPT))
+        settings = tool["load_runtime_settings"](project)
+        pending = tool["_launch_digest"](project, out, run, None, settings)
+        monkeypatch.setitem(tool["watch"].__globals__, "reviewer_command", lambda *args: pytest.fail("launched"))
+        assert tool["watch"](project, out, pending=pending) == 1 and calls(project) == prior
         failed = json.loads((out / "run.json").read_bytes())
-        assert failed["state"] == "failed" and "plan" in failed["note"].lower()
+        assert failed["state"] == "failed" and "plan review: owner must select this round" in failed["note"]
         assert not (out / "review.md").exists()
         return
     if case == "granted":
@@ -3018,15 +3061,21 @@ def test_verified_native_private_log(tmp_path, side, monkeypatch):
     from test_usage_capture import fixture_driver
     p = ProgressProject(tmp_path, side, "milestone")
     _, path, out = verified_candidate(p)
-    watch = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))["watch"]
+    # Keep the verified brief, but let the ordinary runner produce both results
+    # in place of the completed fixture supplied by verified_candidate.
+    (out / "run.json").unlink()
+    (out / "review.md").unlink()
+    monkeypatch.chdir(p.root)
+    main = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))["main"]
 
     def fixture_command(argv, root, journal, run, sink, log):
         sink.write(b"No findings.\nVERDICT: APPROVE\n")
         log.write(b"fixture diagnostics")
         return 0
 
-    monkeypatch.setitem(watch.__globals__, "reviewer_command", fixture_command)
-    assert watch(p.root, out) == 0
+    monkeypatch.setitem(main.__globals__, "preconditions", lambda name: [])
+    monkeypatch.setitem(main.__globals__, "reviewer_command", fixture_command)
+    assert main(["run", str(out), "--reviewer", "claude", "--wait"]) == 0
     git_in(p.root, "add", "--", str(out / "run.json"))
     git_in(p.root, "commit", "-qm", "fixture command completed")
     private = fixture_driver(p)

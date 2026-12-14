@@ -8,6 +8,16 @@ description: Prepare or resume a development milestone plan, identifying the fir
 Prepare or resume milestone planning under this repository's development protocol.
 [process-phase](../process-phase/SKILL.md) owns numbered phase execution.
 
+Planning or reporting a gate opens no permission scope. A previous milestone's
+terms never supply a new delegation or plan ruling. On explicit whole-milestone
+execution, follow [auto intake](../process-phase/SKILL.md#auto-intake) after
+resolving the active workflow and provider. Only the external host can use
+the selected plugin's `milestone_intake.py` (Claude Code `${CLAUDE_PLUGIN_ROOT}`,
+Codex resolved absolute root). Keep synced planning on ordinary one-time consent.
+An expired or revoked repository grant cannot cover a new milestone. On a
+fresh delegation, offer separate one-time consent only when the host lists
+it. Never infer approval from an earlier receipt.
+
 ## Check the existing plan gate
 
 Resolve the requested milestone and its canonical plan path under

@@ -94,8 +94,669 @@
           <tr><th scope="row">Recovery</th><td>After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn.</td></tr>
         </tbody>
       </table></div>
+      <p>Authorize the supervisor separately. A controller receipt cannot
+        replace the native capture pair required for
+        <a href="#actions">remembered actions</a>.</p>
+      <h3>What a permission comparison tells you</h3>
+      <p>Both plugins include an internal helper that compares a request for one
+        action with complete sets of terms. For example, if only the branch
+        changes, the helper reports <code>branch</code>. It never combines a
+        branch from one alternative with a commit scope from another.</p>
+      <p>Each milestone needs a new delegation. With a
+        <a href="#intake">trusted host</a> you can remember selected terms
+        across milestones in this repository. A second delegated run inside
+        those limits shows the remaining allowance without repeating the
+        permission question. A comparison alone grants no authority.</p>
     </div>
   </div>
+</div></section>
+
+<section id="intake"><div class="wrap">
+  <h2>Choose once or remember selected actions</h2>
+  <p>Use <strong>Approve once</strong> by default. It applies to this named
+    run and verified resumes. <strong>Remember for this repository</strong>
+    requires an independent owner signature on the full terms.
+    <strong>Prepare locally only</strong> blocks covered actions for the run.
+    <strong>Never remember</strong> disables reuse across the repository
+    until a signed restoration. You can still make a separate one-time
+    choice. No answer permits only independent preparation.</p>
+  <p>For a second milestone, delegate that milestone explicitly. A standing
+    choice carries no plan, spec or close ruling. Planning alone, manual
+    mode and a directly invoked phase keep their own approval rules. If
+    the installation or owner channel is unavailable, ordinary one-time
+    consent remains available on a new run. An uncertain resume stays local.
+    A missing reviewer, measurement or required confirmation keeps that gate
+    pending. Never substitute a paid reviewer or start a controller.</p>
+  <h3>Connect an independent host</h3>
+  <p>This is an installed Python interface. The plugin supplies no always-on
+    service or client trust automation. First verify the
+    <a href="#grants">installation and account</a> independently. For either
+    <code>dvtm</code> or <code>dvtp</code>, use the selected root
+    <code>P</code> from <code>${CLAUDE_PLUGIN_ROOT}</code> in Claude Code
+    or resolve the absolute root of the invoking skill in Codex. Set
+    <code>CLIENT</code> to <code>claude</code> or <code>codex</code>.
+    Run this read-only check from the intended worktree before intake.</p>
+  <pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" resolve --project . --harness "$CLIENT" --requested milestone</pre>
+  <p>Require <code>milestone</code> and exit 0. Stop on a provider conflict.
+    From a private directory outside Git, the trusted launcher starts an
+    isolated child with the pinned Python and <code>-I -S -B</code>. Under
+    the selected root both <code>skills/process-milestone-phase/scripts/</code>
+    and <code>skills/process-phase/scripts/</code> supply the same library.
+    The launcher authenticates the actual owner instruction, mode, client,
+    provider, worktree, attached ref, action terms and current restrictions.
+    It binds the exact canonical request digest in
+    <a href="#actions">active-actions.json</a> using the same private
+    parent, session, lineage, generation and time checks as actions. Send
+    the request bytes and 32-byte secret over a private channel. Never take
+    these inputs from flags, environment, project files or an intake note.</p>
+  <pre class="code">import runpy
+api = runpy.run_path(str(verified_root / "skills/process-milestone-phase/scripts/milestone_intake.py"))
+view = api["decide"](request, session=secret)</pre>
+  <p>The request contains exactly <code>version</code> 1, random 64-digit
+    hex <code>id</code>, <code>authority</code> equal to the session SHA-256,
+    <code>provider</code>, <code>client</code>, absolute <code>repo</code>,
+    full topic <code>ref</code>, stable <code>milestone</code>,
+    <code>mode</code>, complete proposed <a href="#grants">terms</a>,
+    <code>required</code> as an array of mandatory action names and
+    <code>answer</code> initially null. Supply the private capture inventory
+    described below. A refusal stops the operation. Resolve the missing
+    trust or evidence before trying again.</p>
+  <ol>
+    <li>Use <code>fresh</code> only for a distinct, newly delegated milestone
+      without an earlier private choice. A deleted note cannot reset the run.
+      Read-only status requests never open a scope.</li>
+    <li>Show the owner the requested terms, exclusions, signed
+      <code>prior</code> terms, UTC <code>expires</code> and
+      <code>remaining</code> calls and micro-USD for the milestone and
+      cumulative lineage. Identify the exact worktree and branch pairs,
+      commands, data read, sent and retained, recipient, model and limits.
+      Show <code>inspect</code> and <code>revoke</code> below. An empty
+      <code>questions</code> list needs no permission prompt. Otherwise
+      show one question for the listed changes together with old and
+      requested values. Use only the returned <code>choices</code>.
+      Explain <code>diagnostics</code> separately. A stale path needs
+      <a href="#capture-repair">repair and client trust review</a>.
+      Never offer an override of a denial.</li>
+    <li>For enrollment or expansion, first prepare, sign and apply the
+      complete replacement below. Rebind the active request to the new
+      generation. Call <code>decide</code> again. To open a matching fresh
+      scope, bind <code>answer</code> to
+      <code>{"choice":"standing","denied":[]}</code> under that delegation.
+      Call <code>api["record"](request, session=secret)</code>. It checks the
+      signed terms, persists the marker and rereads live state. For a current
+      private owner instruction use <code>once</code>, <code>local-only</code>
+      or <code>never</code> with empty <code>denied</code>, or
+      <code>declined</code> with the refused action names. Record restrictions
+      immediately, even during an amendment. The refusal cancels the
+      pending proposal. A fresh standing choice requires at least one
+      match and signed coverage of every remaining allowed action, including
+      the requested worktrees, branches and expiry. Declining everything
+      keeps the run local-only, even for a request that names just one
+      action from a larger grant. A partial decline without full coverage
+      of the remainder also keeps the run local-only. The host records
+      omitted and denied actions as private exclusions for this milestone,
+      even when the project later lifts a restriction or the grant grows.
+      A later signed amendment preserves every restriction unless the
+      owner explicitly restores it.</li>
+    <li>Reauthenticate and call <code>decide</code> with <code>nested</code>
+      in each coordinator phase, <code>resume</code> on return or
+      <code>handoff</code> after verifying the transfer independently.
+      The existing marker is mandatory. Supply the once answer again only
+      after verifying the original message against this exact request.
+      An unverified hand-off or lost one-time instruction permits local
+      preparation alone. A private decline follows the milestone across
+      checkouts. Use the separate <a href="#actions">action checks</a>
+      at each effect, including both driver observations and a fresh request
+      for each launch. Intake never reserves, dispatches or edits settings.</li>
+  </ol>
+  <p>Ordinary revocation or expiry ends standing reuse. An existing
+    standing run stays blocked. For a distinct fresh delegation with
+    current terms, the host can offer <strong>Approve once</strong>,
+    <strong>Prepare locally only</strong> and <strong>Never remember</strong>
+    for eligible actions. An existing one-time run can resume with its
+    original verified instruction until its own terms expire. An owner
+    refusal, host or project denial, emergency hold, uncertain history or
+    missing proof still blocks the affected use. Never relabel a blocked
+    standing run as a one-time approval.</p>
+  <p>One-time consent is independent of standing calls and spend. An
+    exhausted grant never switches routes automatically. The host checks
+    both one-time ceilings and reports <code>budget</code> for a review
+    with no calls allowed. Zero additional spend requires the verified
+    offline route. A one-time view has no standing <code>prior</code>,
+    <code>remaining</code> or <code>expires</code> values. Show the owner
+    the expiry and limits of the separate instruction. A ready receipt
+    reports only consent and current checks. A once marker blocks the
+    standing dispatcher. Any controlled launch still needs independent
+    driver evidence and an enforceable reservation against both call
+    and spend limits before dispatch. Without those controls keep it pending.</p>
+  <p>Only <code>receipt</code> can enter public history. It contains
+    scope, date, source category, action labels and outcome. At a delegated
+    ruling call <code>api["append_history"](old_bytes, view["receipt"], terminal=verified_line)</code>
+    with a separately confirmed, newline-terminated <code>dvt-decision</code>
+    line. Preserve previous bytes and usage evidence. Use the returned
+    bytes and SHA-256 for the new intake and its current ruling and receipt.
+    Never rewrite a prior binding or treat history as owner evidence.
+    Keep the complete view, answer, signature, balances, session and
+    journal private.</p>
+  <p>Disposable tests use signed fixtures, linked Git worktrees, synthetic
+    client events, an offline transport and local commits. They establish
+    neither native hook firing nor client discovery, billing or approval
+    for a live installation.</p>
+</div></section>
+
+<section id="grants"><div class="wrap">
+  <div class="section-head">
+    <h2>Manage a private milestone grant</h2>
+    <p>Both plugins can check signed terms across registered worktrees. A separate
+      <a href="#capture-repair">signed repair</a> can change the path in an existing hook pair.
+      A <a href="#actions">trusted launcher</a> can use a signed local packet review
+      or local commit under additional checks. Automatic paid reviews, controllers,
+      hook installation and publication remain unavailable.
+      Installation alone creates no grant.</p>
+  </div>
+  <h3>Establish trust before running the helper</h3>
+  <p>Use a trusted POSIX account and clock, protected local storage with file locks,
+    atomic rename and directory synchronization, Python 3.11+ and OpenSSH with detached
+    signatures. Keep the signing key and signing agent on a separate owner system.
+    Keep untrusted processes out of the helper account. Arbitrary code running as that
+    account, a privileged clock change or rolling both stores back together defeats
+    these checks. Use one clone per account. Keep the witness out of ledger backups.
+    A healthy ledger needs a private <code>ready.json</code> matching the revision
+    and digest in the separate witness. The helper also records a temporary denial
+    in <code>.devtools-grant-hold</code> directly in the owner-controlled account
+    home directory outside Git. Exclude the hold from both store restores. Never
+    recreate readiness or clear a hold by hand. Restoring an old ledger and its
+    readiness together with loss of the independent hold can undo an emergency
+    revocation. Treat that as a joint restore.</p>
+  <p>Independently authenticate the interpreter, Git, ssh-keygen, the owner public key,
+    each checkout and a clean release installation before taking any digests. Compare
+    all installed paths, bytes and executable modes with an independently verified
+    release of that provider and version. A self-hash cannot establish trust.
+    Use absolute physical paths with protected ancestors, outside repositories for the
+    tools, private data, installation and both stores. Avoid links, extra files, caches
+    and group or public write access. Private directories require mode 0700 and files 0600.</p>
+  <p>Prefer a stable, verified release directory that the client actually uses. Both
+    provisioning and verification exclude only the root Claude Code markers
+    <code>.in_use/PID</code> and <code>.orphaned_at</code>. PID is a positive decimal
+    number of at most ten ASCII digits with no leading zero. The markers must be
+    protected, single-link, non-executable regular files, empty or containing a decimal
+    timestamp of up to 16 digits or an ISO UTC timestamp ending in <code>Z</code>.
+    The helper accepts an optional final newline. Extra code, links and nested marker
+    directories block verification. If a marker disappears during inspection, retry
+    after the client settles. Never exclude a whole cache directory from verification.</p>
+  <p>The helper rejects <code>__pycache__</code> directories, even empty ones, and
+    <code>.pyc</code> or <code>.pyo</code> files during provisioning and every
+    later check. Use the shipped <code>bin/dvt-python</code> for workflow commands.
+    It starts Python with <code>-B</code> and exports <code>PYTHONDONTWRITEBYTECODE=1</code>
+    to ordinary children. Direct Python calls and children that ignore or clear
+    the environment need their own <code>-B</code>. Some reachability and Python
+    safety checks start isolated children with <code>-I</code> alone. For those
+    routes use a verified installation whose Python source directories are
+    read-only to the workflow account. <code>-B</code> prevents writes but
+    Python can still load existing bytecode. If the tree is contaminated, stop use
+    and restore a clean, independently verified copy of the pinned release at the
+    same path before running the helper again. Never add caches to a pin.</p>
+  <p>For Claude Code verify the installation identified by <code>${CLAUDE_PLUGIN_ROOT}</code>.
+    For Codex verify the absolute root containing the invoking skill. Both <code>dvtp</code>
+    and <code>dvtm</code> ship the paths below. The equivalent stable path is
+    <code>skills/process-phase/scripts/milestone_grants.py</code>. Source and sync copies
+    cannot enroll. Set <code>P</code> to the verified installation and <code>CLIENT</code>
+    to <code>codex</code> or <code>claude</code>. Run the installed workflow resolver
+    first as the normal workflow client in each worktree, outside the owner terminal.
+    Require <code>milestone</code>, exit 0, plugin delivery and an explicit saved
+    provider for this client. Resolve receipt or client conflicts before proceeding.</p>
+  <pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" resolve \
+  --project . --harness "$CLIENT" --requested milestone</pre>
+
+  <h3>Provision once, outside every checkout</h3>
+  <p>In a fresh private directory in an owner terminal, set <code>PY</code>, <code>P</code>,
+    <code>GIT</code>, <code>VERIFY</code> and <code>PUBLIC</code> to the verified Python,
+    installation directory, Git, ssh-keygen and single Ed25519 public key file.
+    Pin the physical Git executable. On macOS use <code>/usr/bin/xcrun --find git</code>
+    to locate it, verify its path and bytes independently and pin that binary.
+    The <code>/usr/bin/git</code> launcher and its hard links are refused. On other
+    systems resolve any links to the actual Git executable. Independently trust the
+    operating system, runtime and libraries used by each tool.</p>
+  <p>
+    Set <code>PROVIDER</code> to the installed name, <code>CLIENT</code> to <code>codex</code>
+    or <code>claude</code>, and <code>EXPIRES</code> to a future integer UTC epoch second.
+    Set <code>COMMON</code> to the main checkout's <code>.git</code> directory,
+    <code>TREE</code> to an existing trusted worktree, <code>ADMIN</code> to its registered
+    Git directory and <code>REF</code> to its exact topic ref, such as <code>refs/heads/topic-a</code>.
+    For the main tree use the common directory as its admin. For a linked tree verify both
+    links under <code>worktrees</code>. Use ordinary Git format 0, SHA-1 files refs,
+    absolute worktree links and no config includes or worktree overrides. Git parses
+    false values for <code>core.bare</code>, including <code>no</code>, <code>off</code>
+    and <code>0</code>. Repeated identity settings and case variants of the protected
+    branch names <code>main</code>, <code>master</code> and <code>HEAD</code> are refused.</p>
+  <p>Only on a known first use, run this provisioning example after reviewing the sample
+    commit scope. Never recreate a lost store with it. It refuses existing directories.
+    The public signer list maps the exact principal <code>owner</code> to the verified key.
+    Stop on any error. In subsequent sessions set <code>GRANT</code> again without
+    repeating provisioning.</p>
+  <pre class="code">umask 077
+GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
+"$PY" -I -S -B - "$P" "$GIT" "$VERIFY" "$PUBLIC" "$COMMON" "$TREE" "$ADMIN" \
+  "$PROVIDER" "$CLIENT" "$REF" "$EXPIRES" &lt;&lt;'PY'
+import hashlib, json, os, pwd, runpy, secrets, sys
+from pathlib import Path
+plugin, git, verify, public, common, tree, admin = map(Path, sys.argv[1:8])
+provider, client, ref, expires = sys.argv[8:]
+home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+store, witness = home / ".devtools-grants", home / ".devtools-grant-witness"
+def encode(obj):
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+def binary(path):
+    return dict(path=str(path), sha256=sha(path))
+def identity(path):
+    s = path.stat()
+    return dict(path=str(path), device=s.st_dev, inode=s.st_ino)
+def create(path, data):
+    with path.open("xb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+trees = [dict(root=identity(tree), admin=identity(admin), refs=[ref])]
+if os.path.lexists(home / ".devtools-grant-hold"):
+    raise SystemExit("Account has an outstanding hold")
+if sys.platform == "darwin" and git.samefile("/usr/bin/git"):
+    raise SystemExit("Select the actual Git executable")
+helper = runpy.run_path(str(plugin / "skills/process-milestone-phase/scripts/milestone_grants.py"))
+payload = helper["installation_payload"](plugin)
+store.mkdir(mode=0o700)
+witness.mkdir(mode=0o700)
+create(store / "allowed_signers", b"owner " + public.read_bytes())
+host = dict(version=1, principal="owner", signers_sha256=sha(store / "allowed_signers"),
+            git=binary(git), verifier=binary(verify), clone=identity(common), provider=provider,
+            installation=dict(root=str(plugin), payload=payload), worktrees=trees, denied=[])
+zero = dict(calls=0, micro_usd=0)
+seed = dict(version=1, lineage=secrets.token_hex(32), revision=0, generation=0, grant=None,
+            revoked=False, pending=None, restrictions={}, opt_out=False,
+            spent=dict(cumulative=zero, milestones={}))
+create(store / "host.json", encode(host))
+create(store / "ledger.json", encode(seed))
+head = encode(dict(version=1, revision=0, sha256=sha(store / "ledger.json")))
+create(witness / "head.json", head)
+for directory in (store, witness, home):
+    helper["sync_dir"](directory)
+create(store / "ready.json", head)
+helper["sync_dir"](store)
+commit = dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/item.py"]))
+create(Path("terms.json"), encode(dict(client=client, worktrees=trees, expires=int(expires),
+                                      actions=dict(commit=[commit]))))
+PY</pre>
+  <p>For another tree add a separate identity pair and its own refs. Future topic refs
+    can be listed in advance. Use requires a live attached pair. Authenticate changes
+    to <code>host.json</code> independently, including upgrades. Preserve both stores.
+    Narrow the host list with <code>denied</code>. A checkout may only restrict the
+    grant through <code>.devtools/milestone-grants.json</code>, for example
+    <code>{"version":1,"denied":["review"]}</code>. Denials in any signed tree or
+    the main checkout apply across the grant.</p>
+
+  <h3>Choose complete terms and sign each change</h3>
+  <p>Keep private JSON in sorted compact UTF-8 as produced by <code>encode</code> above,
+    without a trailing newline. Limit a proposal to 1 MiB. Include only selected actions,
+    each with 1–128 complete alternatives. Use exact names and paths without patterns.
+    The commit example covers a literal repository-relative path on one branch.
+    For other actions build each row from these fields.</p>
+  <ul>
+    <li><code>capture</code> requires <code>source</code> with a named <code>kind</code>
+      and <code>executable</code> from <code>binary</code>, plus <code>data</code> with
+      a nonempty <code>read</code> list, a <code>send</code> subset, existing private
+      absolute <code>private_paths</code> and integer <code>retention_days</code> (0–36500).</li>
+    <li><code>setup</code> adds <code>commands</code>, a list of objects with a pinned
+      <code>executable</code> and exact <code>argv</code> argument list.
+      <code>controller</code> requires those same fields plus <code>budget</code>.</li>
+    <li><code>review</code> requires <code>data</code>, <code>budget</code> and a
+      <code>reviewer</code> with exact <code>route</code>, <code>recipient</code>,
+      <code>model</code>, <code>effort</code> and nonempty <code>subjects</code> list.</li>
+    <li>Use the same budget for every review and controller alternative. Both
+      <code>milestone</code> and <code>cumulative</code> need nonnegative integer
+      <code>calls</code> and <code>micro_usd</code> ceilings for incremental cost.
+      Every launch needs a remaining call at both levels. A verified zero-cost
+      launch can use a zero dollar balance. Spending above either ceiling blocks
+      even that route. Local accounting cannot enforce provider billing.</li>
+  </ul>
+  <pre class="code">"$PY" -I -S -B "$GRANT" prepare &lt; terms.json &gt; proposal.json</pre>
+  <p>Transfer the exact file privately to the independent owner system. Read the full
+    proposal there. Check the installation, identities, terms, operation, revision,
+    restrictions being restored and deadline. Sign only those approved bytes with
+    the trusted signer and return the detached signature privately. Keep all files
+    and command output out of transcripts, shared logs and version control.</p>
+  <pre class="code">"$SIGNER" -Y sign -n dev-tools-milestone-grant -f "$OWNER_KEY" proposal.json</pre>
+  <p>Back in the private helper directory, apply once before the earlier of ten minutes
+    and grant expiry. A new proposal, restriction or revocation cancels the challenge.</p>
+  <pre class="code">"$PY" -I -S -B - &lt;&lt;'PY' | "$PY" -I -S -B "$GRANT" apply
+import json, sys
+from pathlib import Path
+request = dict(document=Path("proposal.json").read_bytes().decode(),
+               signature=Path("proposal.json.sig").read_bytes().decode())
+sys.stdout.buffer.write(json.dumps(request, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+PY
+"$PY" -I -S -B "$GRANT" inspect</pre>
+  <p>Inspection reports the private terms, expiry, balances and restrictions. Active
+    status concerns the signed grant alone. Every use must recheck the current installation,
+    signer, policy, client, worktree and branch. A check produces no reusable credential.
+    To amend, repeat preparation and signing for the entire replacement. Existing spending
+    follows the lineage. Include unchanged terms explicitly.</p>
+  <h3>Restrict, revoke or recover</h3>
+  <p>Applying terms alone opens no milestone. The internal <code>GrantStore.restrict</code>
+    operation records a marker at a fresh, independently delegated start. The helper
+    takes the client and milestone identity from its trusted caller. A name alone
+    proves no delegation. A different name can select a different marker. The private
+    launcher must independently establish the current owner delegation, invoking
+    client and stable milestone across trees and resumes. A separately delegated new milestone
+    may reuse matching standing terms without another grant signature while the
+    history is certain. The <a href="#intake">intake host</a> compares
+    complete requested terms on resume. For a single action, <code>check</code>
+    also reads private eligibility.
+    With zero money remaining at either level, it requires a call at both
+    levels and verifies every signed review alternative against the current
+    offline MLX runtime. A mixed set of routes, an overrun or a controller
+    request fails this check. Checking reserves nothing.
+    Never create a fresh marker to repair missing evidence. In that case
+    stay local-only. A one-time choice carries
+    no saved approval. On a fresh selection the ledger's <code>denied</code>
+    list can include exclusions even for a <code>standing</code> marker.
+    The standing answer still takes an empty list. A decline blocks the listed
+    actions across trees. Never remember blocks repository reuse while leaving separate
+    one-time choices available. Only a new signature on <code>prepare --restore @repository</code>
+    can lift that opt-out. A separate <code>prepare --restore MILESTONE</code> can reopen
+    a named scope. An ordinary amendment preserves both.</p>
+  <pre class="code">"$PY" -I -S -B "$GRANT" revoke</pre>
+  <p>Inspection and revocation work away from the checkout. With the private account,
+    host pins and installation intact, <code>revoke</code> can record an emergency
+    hold even if a ledger or witness is missing or inconsistent. Emergency revocation
+    also removes readiness. Restoring one store or losing just the hold cannot
+    reactivate the grant. During a hold or when readiness is missing, <code>inspect</code>
+    reports only inactive, revoked, uncertain and held status. Missing, damaged or
+    stale readiness blocks ordinary use. If revocation fails, stop all use and restore
+    the trusted installation and private storage independently before retrying.</p>
+  <p>After a known joint restore run <code>revoke --uncertain</code> before any use.
+    Use the same procedure for an older store without a readiness record.
+    After revocation or interruption, recovery needs a matching ledger and witness
+    or a published ledger corroborated by the independent hold and witness intent.
+    Without that evidence leave reuse disabled. Run <code>prepare --recovery</code>
+    with the complete terms, then repeat independent signing and apply. If publication
+    of the recovery proposal itself is interrupted, retry <code>prepare --recovery</code>
+    after restoring storage. Sign only the new proposal. Never edit the intent files.</p>
+  <p>If a denial may have been lost, recovery opts out the repository and closes
+    every recorded scope. To reopen the repository, explicitly sign and apply
+    <code>prepare --recovery --restore @repository</code> during recovery or
+    <code>prepare --restore @repository</code> afterward. That choice alone opens
+    no lost scope. While history is uncertain, even a name absent from the ledger
+    may have lost a one-time or local-only decision. A new standing marker is
+    refused and a partial decline on an unknown scope keeps it local-only.
+    Separately prepare, sign and apply <code>prepare --restore MILESTONE</code>
+    for each scope to reopen, including previously unrecorded names. Uncertain
+    balances stay exhausted across recovery, scope restoration and amendments.</p>
+</div></section>
+
+<section id="actions"><div class="wrap">
+  <h2>What a remembered action can do</h2>
+  <p>These installed Python interfaces require an independently trusted launcher
+    and the <a href="#grants">private account</a>. Ordinary intake does not
+    create that launcher or its evidence. Keep using explicit one-time choices
+    when it is absent. Never fall back to a paid action after a refusal.</p>
+  <h3>One current delegation</h3>
+  <p>The launcher authenticates the live client, user and delegated milestone
+    outside Git. Use the same installed directory as the grant helper and an
+    isolated child of that launcher with <code>-I -S -B</code>. Keep the current
+    session secret (32 random bytes) and request off the command line, out of
+    environment variables and outside the project. The launcher alone maintains
+    <code>active-actions.json</code> in the protected store under its directory
+    lock. Replace it on a change of scope and retire it when the invocation ends.
+    Use canonical JSON and lowercase SHA-256 throughout.</p>
+  <ul>
+    <li>The private evidence contains <code>version</code> 1, numeric <code>uid</code>
+      and launcher PID <code>parent</code>, <code>session_sha256</code>,
+      <code>client</code>, <code>milestone</code>, grant <code>lineage</code> and
+      <code>generation</code>, UTC epoch seconds <code>issued_at</code> and
+      <code>expires</code> at most 300 seconds apart, and <code>requests</code>,
+      a list of exact request digests approved for this invocation.</li>
+    <li>Each request contains <code>version</code> 1, <code>action</code>, absolute
+      <code>repo</code>, <code>client</code>, <code>milestone</code>, a unique
+      64-character random hex <code>id</code>, <code>authority</code> equal to
+      the session digest, one complete signed row in <code>approved</code>,
+      <code>inputs</code> and a private <code>driver</code> object containing
+      <code>phase</code>, <code>session</code> and the observed run ID in <code>entry</code>.
+      Authenticate the inputs independently. Never copy authority or commands
+      from a round, intake note, project file or hand-off.</li>
+    <li>Supply the <a href="#capture-repair">verified source inventory</a> for each
+      scope in <code>capture-DIGEST.json</code>, where DIGEST hashes the canonical
+      object containing only <code>repo</code>, <code>client</code> and
+      <code>milestone</code>. Require one current native pair with the isolated
+      flags shown below, no controllers and no competing writers. At entry use
+      <code>GrantStore().observe_entry(request, session=secret)</code> with
+      action <code>capture</code> and empty inputs. At use the same source and
+      the latest <a href="coders.html#capture-usage-by-phase">completed observation</a>
+      for that entry must still verify.</li>
+  </ul>
+  <h3>Offline packet review</h3>
+  <p>Only the macOS MLX route is eligible. Independently authenticate Python
+    3.12, its base libraries, the isolated runtime with mlx-lm 0.32.2 and MLX
+    0.32.5, the Qwen3.6-35B-A3B-4bit snapshot and the system sandbox. Provision
+    separate, complete read-only runtime and model directories outside Git
+    without links. Set <code>local-review.json</code> in the store to a canonical
+    object with <code>version</code> 1, <code>uid</code> and four
+    <code>path</code> and <code>sha256</code> pins. Use <code>sandbox</code> for
+    <code>/usr/bin/sandbox-exec</code>, <code>python</code> for the runtime's
+    <code>bin/python3.12</code>, and <code>runtime</code> and <code>model</code>
+    for the trees. A tree digest hashes the canonical map of relative POSIX
+    file paths to file digests. Review the complete configuration before signing.</p>
+  <p>Use the signed route <code>mlx-local</code>, recipient <code>uid:UID</code>,
+    model <code>Qwen3.6-35B-A3B-4bit@DIGEST</code> with the configuration digest,
+    effort <code>fixed</code> and selected subjects from plan, spec, phase and close.
+    Read only <code>["packet"]</code>, with empty send and private path lists
+    and zero retention days. The review inputs are the repository-relative
+    <code>folder</code>, <code>subject</code>, <code>brief_sha256</code> of
+    BRIEF.md, <code>inventory_sha256</code> of brief.json, <code>packet_sha256</code>
+    of the UTF-8 review packet and <code>settings_sha256</code> of the canonical
+    effective settings. Only ordinary text files and the default reviewer
+    selection are supported. Required panels keep their separate authorization.</p>
+  <p>Call <code>review_tool.run_automatic(request, session=secret, response=buffer)</code>
+    with canonical request bytes and an empty <code>io.BytesIO</code>. The
+    synchronous adapter uses a private working directory, a fixed offline
+    environment and a sandbox denying networking. It accepts up to 128 KiB
+    including instructions and limits generation to 1,024 tokens and output to
+    64 KiB. It preserves UTF-8 text and LF or CRLF endings verbatim. The last
+    line must be exactly <code>VERDICT: APPROVE</code> or
+    <code>VERDICT: CHANGES_REQUESTED</code>, with an optional final line ending.
+    A second <code>VERDICT:</code> anywhere, even in prose, fails the call.
+    Inspect the answer privately and close the buffer immediately. The response supplies
+    no automatic gate approval or assurance of review quality.</p>
+  <p>One launch consumes one call and its maximum incremental provider cost
+    at both levels before startup. A call counts a launch regardless of the
+    number of underlying requests. This route makes no provider requests and
+    reserves zero micro-USD. Local equipment costs remain yours. Usage estimates,
+    subscription quotas and CLI caps cannot prove a hard maximum. Inspection
+    reports reserved amounts in <code>spent</code>, separately from actual bills.
+    An interrupted or failed launch remains charged. Never reuse a request ID.
+    Amendments and new milestones preserve cumulative consumption.</p>
+  <h3>One local commit</h3>
+  <p>Use <code>GrantStore().dispatch(request, session=secret)</code> with action
+    <code>commit</code> only after separately staging the exact authorized paths.
+    Inputs bind the <code>parent</code>, staged <code>tree</code>, complete
+    newline-terminated <code>message</code>, local Git <code>config_sha256</code>
+    and <code>hooks</code>, a map of active hook names to executable pins.
+    Verify the hook code and its dependencies independently. Use a self-contained
+    local Git configuration and local identity. Global settings do not apply.</p>
+  <p>The helper accepts only <code>user.name</code>, <code>user.email</code>,
+    <code>core.repositoryFormatVersion</code> (0), <code>core.fileMode</code>,
+    <code>core.bare</code> (false), <code>core.logAllRefUpdates</code>,
+    <code>core.ignoreCase</code>, <code>core.precomposeUnicode</code>,
+    <code>core.hooksPath</code>, remote URL and fetch keys, and branch remote
+    and merge keys. Remote names cannot contain dots. Each full key must be
+    unique after lowercasing, including its subsection. Multiple fetch refspecs
+    for one remote or matching keys on branches named <code>Main</code> and
+    <code>main</code> block the action.</p>
+  <p>Git resolves the active directory, including a local <code>core.hooksPath</code>.
+    It must be the common Git hooks directory or inside the authorized worktree.
+    No symlink entries are allowed. Pin every executable file there except
+    <code>*.sample</code>. An executable <code>pre-commit</code> is mandatory.
+    The only optional executables are <code>prepare-commit-msg</code>,
+    <code>commit-msg</code> and the shared dev-tools launcher <code>dvt-python</code>.
+    The launcher is a hook dependency. Git runs the applicable hooks. An extra
+    executable such as <code>pre-push</code> blocks this action even though
+    Git would skip it during commit. Leave existing protections in place.</p>
+  <p>Keep other writers stopped. The helper verifies the attached topic,
+    parent, staged tree, paths and coder attribution and runs ordinary Git commit
+    with hooks enabled. It checks the resulting commit again. An uncertain
+    result may mean the branch moved. Inspect the tip before any new action.
+    No automatic retry, rollback, push, hook bypass or change to unrelated Git
+    commands is authorized.</p>
+</div></section>
+
+<section id="capture-repair"><div class="wrap">
+  <h2>Repair capture after an installation move</h2>
+  <p>First <a href="coders.html#inspect-capture">inspect the loaded commands</a>. Ordinary
+    one-time setup and synced workflows need no grant or inventory. Use this optional
+    procedure only for a missing installation with an independently authenticated,
+    identical replacement. A different release, interpreter, journal, trace root, client
+    or provider needs fresh trust and a decision on the affected terms. Keep prior
+    denials, spending and expiry in force. Never run a stale command to identify it.</p>
+  <h3>Check the move and stop other writers</h3>
+  <p>Use the <a href="#grants">private account and trust checks above</a>. Verify
+    <code>P</code> independently for the invoking Codex skill or Claude Code's
+    <code>${CLAUDE_PLUGIN_ROOT}</code>. Use the selected <code>dvtp</code> or
+    <code>dvtm</code> installation. Resolve <code>milestone</code> first in each
+    affected tree. Inventory the client and its controllers with the owner, then
+    keep clients, updaters, other writers and worktree changes stopped through
+    approval and publication. The account lock only serializes helper calls.
+    If that interval cannot be guaranteed, stop and use manual inspection.</p>
+  <p>In the existing private <code>host.json</code>, set <code>previous_root</code>
+    to the absolute installation root bound by the original grant. Change
+    <code>installation.root</code> to the verified new directory. Verify every
+    path and byte against the existing <code>installation.payload</code> and
+    compare modes with the trusted release. Use the protected provisioning
+    channel to replace only those host fields. Keep the original payload map,
+    ledger and witness. The helper recomputes the signed digest using the old
+    root and the entire verified new payload. A supplied old digest cannot prove the move.</p>
+  <p>From a fresh private directory outside Git, set <code>PY</code> to the signed
+    physical Python 3.11+ executable. Use either installed helper path described above.
+    Stop on any command error. Keep every input, preview, signature and diagnostic private.</p>
+  <pre class="code">umask 077
+GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
+"$PY" -I -S -B "$GRANT" inspect</pre>
+  <p>Check for an active signed grant with a previously authorized milestone,
+    the intended client, attached topic and registered worktrees. The supported
+    <code>capture</code> alternative has source kind <code>native</code>, a pin
+    for that Python, <code>read</code> equal to <code>["usage"]</code>, empty
+    <code>send</code> and exactly two <code>private_paths</code> in order, the
+    existing private journal and its separate authorized trace directory.
+    A denial of capture or setup blocks repair. The separate edit signature
+    grants no standing setup right. Never create a milestone marker just for repair.</p>
+  <p>Check the journal file (0600) and its immediate directory (0700). A grant
+    can match a 0600 file in a 0755 home, but the usage writer will refuse it.
+    In that case preview returns <code>journal-directory-not-private</code> with
+    <code>review-journal-permissions</code> and no proposal. Have the owner review
+    the directory separately. Repair cannot change permissions or move the journal.
+    A different journal needs a new decision on the affected terms.</p>
+  <h3>Supply the full view from the client</h3>
+  <p>Prepare <code>view.json</code> privately using this shape. Replace every
+    placeholder. List each loaded settings file once by its absolute physical path.
+    Use an empty list only after checking that scope. Set both flags true only
+    when you have verified completeness and excluded concurrent changes.</p>
+  <pre class="code">{
+  "version": 1,
+  "request": {"repo": "/ABSOLUTE/TREE", "client": "codex", "milestone": "NAME"},
+  "complete": false, "quiescent": false,
+  "sources": {
+    "project": ["/ABSOLUTE/MAIN/.codex/hooks.json", "/ABSOLUTE/TREE/.codex/hooks.json"],
+    "user": [], "managed": [], "plugin": [], "parent": [], "other": []
+  },
+  "controllers": [], "unrelated": []
+}</pre>
+  <p>Use the actual lowercase milestone identifier. For Codex cover main and every
+    registered linked checkout, including all present <code>.codex/hooks.json</code>
+    files. Each linked tree must be enrolled. A linked checkout loads its own
+    local hooks and can inherit hooks from main. A sibling's local pair belongs
+    only to that sibling. A local edit in a linked checkout does not require main
+    in the signed grant. To edit an inherited pair, the grant's <code>worktrees</code>
+    must include the main checkout on an approved topic branch. If main is missing,
+    preview returns <code>incomplete</code> with <code>inspect-client</code> and no
+    proposal. Check for conflicts and obtain approval across every inheritor.
+    For <code>claude</code> list the
+    active worktree's present <code>.claude/settings.json</code> and
+    <code>.claude/settings.local.json</code>. Only the local Claude file is editable.
+    External sources must be protected JSON settings objects with the same hook
+    structure. Unknown formats, inaccessible scopes, a new inheritor or a difference
+    between the client and files require manual inspection.</p>
+  <p>List each stream controller as
+    <code>{"kind":"stream","client":"codex","authorized":true,"id":"PRIVATE_ID"}</code>
+    with its actual client and authorization. A controller and native pair together
+    block editing. For each independently checked unrelated synchronous command
+    group enter the SHA-256 of the whole group object encoded as compact sorted
+    UTF-8 JSON. For example, use <code>hashlib.sha256(encode(group)).hexdigest()</code>
+    with the encoder above. Omit the recognized routing handlers.</p>
+  <p>An unrelated group may have a string <code>matcher</code>. Each handler
+    must be a synchronous <code>command</code> with an optional positive integer
+    <code>timeout</code>. Inspect every command and verify what a name such as
+    <code>git</code> selects on the client's <code>PATH</code>. The helper reads
+    literal arguments without resolving or running those programs. A fingerprint
+    cannot excuse a capture candidate, shell substitution or unknown field.
+    Leave unexplained groups for manual inspection.</p>
+  <p>Install the reviewed inventory in the account store, mode 0600. This example
+    creates a new file. If one exists, have the owner retire the old inventory
+    through the same private provisioning channel before preparing another.</p>
+  <pre class="code">"$PY" -I -S -B - "$GRANT" &lt;&lt;'PY'
+import os, pwd, runpy, sys
+from pathlib import Path
+helper = runpy.run_path(sys.argv[1])
+view = helper["decode"](Path("view.json").read_bytes(), exact=False)
+store = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".devtools-grants"
+with (store / "capture-inventory.json").open("xb") as file:
+    file.write(helper["canonical"](view))
+Path("request.json").write_bytes(helper["canonical"](view["request"]))
+PY
+"$PY" -I -S -B "$GRANT" capture-preview &lt; request.json &gt; preview.json</pre>
+  <h3>Review and sign the exact edit once</h3>
+  <p>Read <code>preview.json</code> privately. Only <code>stale</code> with
+    <code>review-exact-edit</code> offers a proposal. Check its reason, stale path,
+    source identity, both old and new commands, every source digest and affected
+    checkout, controller inventory, host and ledger digests, denials, trust change
+    and deadline. Preview keeps each event's exact old spelling. The two commands
+    must have identical literal arguments, including interpreter flags. Existing
+    commands can use single quotes, literal double quotes, Unicode paths and
+    repeated spaces. Expansions, redirections and ambiguous escapes block repair.
+    The replacement uses POSIX <code>shlex.join</code>, includes
+    <code>-E -s -S -B</code> and keeps the same private data boundaries.
+    Reject any unexpected difference.</p>
+  <pre class="code">"$PY" -I -S -B - "$GRANT" &lt;&lt;'PY'
+import runpy, sys
+from pathlib import Path
+helper = runpy.run_path(sys.argv[1])
+view = helper["decode"](Path("preview.json").read_bytes(), 2 ** 21)
+if view["status"] != "stale" or view["next"] != "review-exact-edit" or not view["proposal"]:
+    raise SystemExit("No repair proposal")
+Path("edit.json").write_bytes(helper["canonical"](view["proposal"]))
+PY</pre>
+  <p>On the independent owner system compare the exact <code>edit.json</code>
+    bytes with the reviewed proposal and sign only that file. Send the signature
+    back privately. Keep the signing key off the helper host.</p>
+  <pre class="code">"$SIGNER" -Y sign -n dev-tools-capture-repair -f "$OWNER_KEY" edit.json</pre>
+  <p>In the private helper directory, recheck client visibility. Apply before the
+    earlier of five minutes from preview and grant expiry.</p>
+  <pre class="code">"$PY" -I -S -B - &lt;&lt;'PY' | "$PY" -I -S -B "$GRANT" capture-apply
+import json, sys
+from pathlib import Path
+proof = dict(request=json.loads(Path("request.json").read_bytes()),
+             document=Path("edit.json").read_bytes().decode(),
+             signature=Path("edit.json.sig").read_bytes().decode())
+sys.stdout.buffer.write(json.dumps(proof, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode())
+PY</pre>
+  <p>The helper rechecks the proposal, replaces the source once and inspects it again.
+    On refusal, interruption or uncertain publication, inspect the actual file and
+    rerun preview before deciding what remains. Never restore an old file to reuse
+    a signature. A changed input needs fresh review. Follow the diagnostic's next
+    action. Reconcile missing, mixed, duplicate or unknown sources in the client.
+    Verify a sole authorized controller separately. For <code>current</code> or
+    <code>repaired</code>, reload and review the exact commands in every affected
+    client before a new prompt. Verify one producer and
+    <a href="coders.html#verification">both driver checks</a>. Neither the edit
+    nor the grant supplies usage evidence or erases an earlier gap.</p>
 </div></section>
 
 <section><div class="wrap">

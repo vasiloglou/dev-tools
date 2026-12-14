@@ -242,21 +242,25 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(report["totals"]["fresh_input"]["known"], 80)
 
     def test_review_usage_on_older_python_preserves_the_plain_review(self):
+        from contextlib import chdir
+
         review = runpy.run_path(str(REVIEW))
         folder = self.repo / "legacy-round"
         folder.mkdir()
         (folder / "brief.json").write_text(json.dumps({"files": []}))
-        (folder / "run.json").write_text(json.dumps({
-            "state": "starting", "argv": [sys.executable, "-c", "print('Plain review')"],
-            "stdout": "review.md", "reviewer": "claude", "model": "synthetic", "timeout_minutes": 1,
-        }))
+        (folder / "BRIEF.md").write_text("Plain review fixture\n")
+        command = [sys.executable, "-c", "print('Plain review')"]
 
         # This module cannot be imported on Python 3.9. Simulate that boundary
         # without requiring a legacy interpreter on the test runner.
-        with mock.patch.object(sys, "version_info", (3, 9, 6)), mock.patch.dict(
-            sys.modules, {"usage_capture": None},
+        with chdir(self.repo), mock.patch.object(sys, "version_info", (3, 9, 6)), mock.patch.dict(
+            sys.modules, {"usage_capture": None}
+        ), mock.patch.dict(
+            review["main"].__globals__, preconditions=lambda name: [],
+            command=lambda name, settings: (command, "review.md"),
         ):
-            self.assertEqual(review["watch"](self.repo, folder, self.journal), 0)
+            self.assertEqual(review["main"](["run", str(folder), "--reviewer", "claude", "--wait",
+                                             "--usage-journal", str(self.journal)]), 0)
         self.assertEqual((folder / "review.md").read_text(), "Plain review\n")
         state = json.loads((folder / "run.json").read_bytes())
         self.assertEqual(state["state"], "done")

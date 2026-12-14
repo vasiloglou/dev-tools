@@ -1,0 +1,39 @@
+{
+  "base": "098cea27008bfb84de51656b64b698986b3c03fb",
+  "base_commit": "098cea27008bfb84de51656b64b698986b3c03fb",
+  "claims": [
+    "A1 and A2 retain explicit delegation and independent measurement while reducing repeat consent and isolating trust changes.",
+    "A3 and A4 group only real differences and never convert missing authority or a refusal into standing use.",
+    "Dual installations resolve the active provider before intake and retain the private accounting lineage."
+  ],
+  "created": "2026-12-14T08:34:11.278157+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-5-r2/diff.patch",
+      "sha256": "75884765c21a29874b7a94f27c896b350256c79ca89150415b18e4b011c2bd2c"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-5-spec.md",
+      "sha256": "00f73e78c883e64581bc9d92f036f570f95e10a1d5ee24ea7f579d1677c61f2b"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/milestone_intake.py",
+      "sha256": "fa4e685b0a061d54785c032375ffa98211457b3bbfd7c41181b654371f2620b8"
+    },
+    {
+      "path": "tests/test_milestone_permissions_journey.py",
+      "sha256": "2c162132dc3d99076b8ec3a843efbf73c3bc483258ebe8e583a68e065f993bd7"
+    }
+  ],
+  "head": "39d15db2b4f08adb74195143727568123086759f",
+  "left_out": [],
+  "notes": [
+    "Canonical phase diff from exact base to head. It includes all changed source, tests, site documentation and release controls under skills, devtools, tests, docs and agents. Additional whole files are context. Generated copies, component metadata, reach dispositions and planning history are checked separately."
+  ],
+  "pr": null,
+  "question": "Review phase-5-r1 repairs F1 total declines and scope, F2 exhausted repository allowance vs independent once, F3 expiry or revocation vs fresh independent once or verified once resume. Check the exact repair diff against the scope. A once decision never dispatches under the standing grant. Evaluate normal behavior, tests, documentation and compatibility. Use only this packet. Report numbered findings with locations, expected, observed and user impact. Identify limitations and end with a supported verdict.",
+  "subject": "phase",
+  "version": 1
+}

@@ -99,7 +99,60 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
   <p>If entry finds one matching open run in this checkout, it prints that run’s ID. If it finds none here and exactly one in another registered worktree for the same driver and current binding there, reopen the requested checkout for the driver. An open row can outlive the client. Verify a fresh submit and matching completion in the requested checkout.</p>
   <p>When the journal gives no reliable location, check where the driver submitted, which hook ran and which journal it used. If several local runs match, inspect <code>--runs</code> privately before resuming.</p>
   <p>A configured source can be reused when a fresh driver prompt after arming yields a successful entry check. If the source is absent, stale or still unusable after checking the event’s Git worktree and the shared journal path, the phase driver asks you to approve the exact local setup. The proposal names the client and version, settings file, event commands, authorized trace directory and trust action. It explains what usage evidence goes in the private journal and how the fresh turn will be verified. You can skip setup and leave phase completion pending while independent preparation continues. This choice is yours even in auto mode.</p>
+  <h3 id="inspect-capture">Inspect a stale capture source</h3>
+  <p>The <a href="milestone.html#actions">private action helper</a> checks one
+    current native submit and stop pair. It observes the open turn at entry and
+    requires the latest completed driver observation for the same activation,
+    session and worktree at use. A missing entry, duplicate producer or gap
+    blocks the action. An eligibility result cannot supply an observation.
+    Ordinary one-time capture and separately authorized controllers retain their
+    existing requirements.</p>
+  <p>Token totals and API-equivalent prices describe observed use. A provider
+    quota or estimated cap cannot establish the cost of an entire future
+    launch. Only the opted-in offline MLX packet route can reserve zero
+    additional provider spend. Even with a zero dollar balance, the verified
+    route needs an unused call at both levels and spending within both ceilings.
+    Its 1,024-token generation limit leaves the 64 KiB output limit in force.
+    No automatic paid reviewer or controller qualifies.
+    Private reservations count launches separately from requests
+    and measured driver turns.</p>
+  <ol>
+    <li>Confirm the event worktree, active session and private journal against the
+      arm and check commands. Check the journal file (0600) and its immediate
+      directory (0700). A 0600 file in a 0755 home still blocks capture. Ask
+      the owner to review permissions separately before retrying.
+      In the client's hook browser find the effective
+      <code>UserPromptSubmit</code> and <code>Stop</code> handlers. Record the
+      exact commands and files privately. Read them as text. Leave the separate
+      routing prompt and <code>PreToolUse</code> guard intact.</li>
+    <li>For Codex inspect main and each linked checkout's <code>.codex/hooks.json</code>.
+      Count the current checkout's local pair and any pair inherited from main.
+      A sibling's local pair affects only that sibling. Before editing main,
+      check for conflicts in every inheriting checkout. A signed repair of the
+      inherited pair requires the main checkout in the grant's <code>worktrees</code>.
+      For Claude Code inspect the active
+      worktree's <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code>.
+      Check user, managed, plugin, parent and other sources and any stream
+      controller. If visibility is incomplete or producers overlap, resolve that
+      in the client before making changes. Never add a local copy to cover a broken pair.</li>
+    <li>Authenticate the selected installation independently. Use the root containing
+      the invoking Codex skill or Claude Code's <code>${CLAUDE_PLUGIN_ROOT}</code>.
+      Compare the interpreter, installed script, harness, journal and trace root
+      at both events. Compare literal arguments and check each command's original
+      spelling, including quoting and spacing. Never launch the old command or
+      infer trust from a cache date.</li>
+    <li>For a verified move of identical code in <code>dvtp</code> or <code>dvtm</code>,
+      an enrolled owner can <a href="milestone.html#capture-repair">preview and sign
+      a single repair</a>. Otherwise, including on synced projects, review an exact
+      one-time change manually with the owner. Show both commands, every affected
+      checkout, data scope and reload steps. Only change the approved pair in the
+      original file. Keep all other settings. Review new code or permissions separately.
+      Reload, verify trust and repeat both driver checks below.</li>
+  </ol>
   <h3>Local command hooks</h3>
+  <p>For a new pair on POSIX, insert <code>-E -s -S -B</code> after the Python
+    path in both commands. Use Python's <code>shlex.join</code> on the argument
+    list before JSON encoding. This keeps paths literal and suppresses bytecode writes.</p>
   <p>In the worktree’s local settings, merge these synchronous handlers into <code>hooks</code>. Replace each angle-bracket placeholder with its actual value and use <code>codex</code> or <code>claude</code> for <code>&lt;HARNESS&gt;</code>. Use verified absolute paths for the Python 3.11+ executable and installed <code>skills/coders/scripts/usage_capture.py</code>. Write the exact command for the active client’s operating system and shell, quoting paths as that shell requires, then escape the command for JSON. Check the resolved paths again after a plugin upgrade.</p>
   <pre class="code">{
   "hooks": {

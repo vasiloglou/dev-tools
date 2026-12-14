@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "b10e819c50b2d5e5753657730f32cc7433477c43c0db6f7e98029dbe15a9f987"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "64917e6c1a9577b52d3e5b01379b377cfad7ab62b9a1184a53ddc54e42aa12be"
+CASE_SHA256 = "c0cf9130f757f370bb9921fc83af79027c33a630973849fa7c97e8096ae1b53d"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -109,7 +109,11 @@ RECEIPT = ".devtools/workflow-routing/hooks.json"
 UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
-             for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")} | {"skills/coders/scripts/usage_controller.py"}
+             for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
+              for entry in ("process-phase", "process-milestone-phase")
+              for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
+ADDITIONS.add("skills/coders/scripts/usage_controller.py")
 ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
                   "skills/dependency-exposure/scripts/partition_forecast.py",
                   "skills/dependency-exposure/references/forecast.md"})
@@ -122,6 +126,10 @@ def require(condition, message):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def owner_json(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
 def matrix(dual):
@@ -285,16 +293,38 @@ def environment(root):
                 PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", LC_ALL="C")
 
 
+def fixture_python(root):
+    """Run and pin the same private executable even when CI shares its Python cache."""
+    source = Path(sys.executable).resolve(strict=True)
+    prefix = root / "fixture-python"
+    prefix.mkdir(mode=0o700)
+    (prefix / "bin").mkdir(mode=0o700)
+    python = prefix / "bin/python3"
+    # Keep the base runtime's standard library and relative libpython lookup.
+    (prefix / "lib").symlink_to(Path(sys.base_prefix) / "lib", target_is_directory=True)
+    expected = digest(source.read_bytes())
+    shutil.copyfile(source, python)
+    python.chmod(0o500)
+    require(python.stat().st_nlink == 1 and digest(python.read_bytes()) == expected,
+            "fixture Python copy differs from the running interpreter")
+    return python
+
+
 def install(root, provider):
+    (root / "installed plugins").mkdir(mode=0o700, exist_ok=True)
     return shutil.copytree(ROOT / "plugins" / provider, root / "installed plugins" / provider,
                            symlinks=True, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
 
 
-def invoke(cwd, *argv, code=0, env=None, stdin="", reason=""):
+def invoke(cwd, *argv, code=0, env=None, stdin="", reason="", private_stage=""):
     result = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=30)
-    require(result.returncode == code and reason in result.stderr,
-            f"{Path(argv[0]).name} expected exit {code} {reason}, got {result.returncode} "
-            f"{result.stderr.strip() or result.stdout[:120]}")
+    if private_stage:
+        # Owner commands can return a private proposal. Report only the stage and status.
+        message = f"{private_stage} expected exit {code}, got {result.returncode}"
+    else:
+        message = (f"{Path(argv[0]).name} expected exit {code} {reason}, got {result.returncode} "
+                   f"{result.stderr.strip() or result.stdout[:120]}")
+    require(result.returncode == code and reason in result.stderr, message)
     return result.stdout, result.stderr
 
 
@@ -679,9 +709,17 @@ class Probes:
             sys.path.insert(0, str(plugin / "skills" / name / "scripts"))
 
     def dvt_python(self, path):
-        args = ["-I", "-S", "-B", "-c", "import sys; print(sys.argv[1])", "one argument"]
-        out, _ = invoke(self.root, path, *args)
-        _, err = invoke(self.root, path, *args, code=2, env=dict(os.environ, DVT_PYTHON="missing-interpreter"),
+        env = dict(os.environ)
+        env.pop("PYTHONDONTWRITEBYTECODE", None)
+        program = """import subprocess, sys
+child = subprocess.check_output([sys.executable, "-c", "import sys; print(sys.dont_write_bytecode)"])
+if not sys.dont_write_bytecode or child.strip() != b"True":
+    sys.exit("launcher allowed bytecode")
+print(sys.argv[1])
+"""
+        args = ["-I", "-S", "-c", program, "one argument"]
+        out, _ = invoke(self.root, path, *args, env=env)
+        _, err = invoke(self.root, path, *args, code=2, env=dict(env, DVT_PYTHON="missing-interpreter"),
                         reason="Set DVT_PYTHON")
         return observed(out, "one argument\n"), err
 
@@ -1353,6 +1391,380 @@ class Probes:
         return positive, [run("score", attempt, "digest mismatch"),
                           run("packet", dict(request, answer=[]), "missing or unexpected fields"), refusal]
 
+    def local_review(self, path):
+        """Exercise the strict response contract without any model, client or account."""
+        adapter = load(path)
+        verdict = adapter["verdict"]
+        answer = "No findings.\nVERDICT: APPROVE\n"
+        observed(adapter["PROFILE"], "(version 1)(allow default)(deny network*)")
+        observed(verdict(b"VERDICT: CHANGES_REQUESTED"), "VERDICT: CHANGES_REQUESTED")
+        valid = observed(verdict(answer.encode()), answer)
+        crlf = answer.replace("\n", "\r\n")
+        observed(verdict(crlf.encode()), crlf)
+        invalid = refused("local review refused", verdict, answer.encode() + b"more")
+        refused("local review refused", verdict, b"VERDICT: CHANGES_REQUESTED\n" + answer.encode())
+        refused("local review refused", verdict, b"Check VERDICT: handling.\r\n" + crlf.encode())
+        return valid, invalid
+
+    def milestone_grants(self, path):
+        """Bind a real challenge to its bytes, principal and namespace at apply and use."""
+        harness = """
+import os, pwd, runpy, sys
+home = sys.argv.pop(1)
+pwd.getpwuid = lambda uid: pwd.struct_passwd(("fixture", "x", uid, os.getgid(), "", home, "/bin/false"))
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
+            home = Path(private) / "account"
+            previous = shutil.copytree(self.plugin, home.parent / "previous" / self.plugin.name)
+            repo = home.parent / "topic"
+            terms, signer, owner, other = self.grant_fixture(home, repo, previous)
+            cli = [sys.executable, "-I", "-S", "-B", "-c", harness, home, previous / path.relative_to(self.plugin)]
+            document, err = invoke(home, *cli, "prepare", stdin=terms, private_stage="grant prepare")
+            require(not err and json.loads(document)["terms"] == json.loads(terms), "missing grant proposal")
+
+            def request(signature):
+                return owner_json(dict(document=document, signature=signature))
+
+            pending = _snapshot(home)
+            out, error = invoke(home, *cli, "apply", code=2, stdin=request(""))
+            require(not out and pending == _snapshot(home), "unsigned apply produced output or state")
+            observed(error, "milestone grant refused\n")
+
+            def sign(message, key, namespace="dev-tools-milestone-grant"):
+                return invoke(home, signer, "-Y", "sign", "-n", namespace, "-f", key, stdin=message)[0]
+
+            valid = sign(document, owner)
+            invalid = (sign(document + "\n", owner), sign(document, other),
+                       sign(document, owner, "other-namespace"))
+            require(valid and all(invalid) and len({valid, *invalid}) == 4, "missing signature controls")
+            try:
+                for wrong in invalid:
+                    observed(invoke(home, *cli, "apply", code=2, stdin=request(wrong)), ("", error))
+                    require(pending == _snapshot(home), "invalid signature changed the pending grant")
+                observed(invoke(home, *cli, "apply", stdin=request(valid)), ("", ""))
+                observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], True)
+
+                # Isolate use-time verification by keeping every state digest valid.
+                ledger = home / ".devtools-grants/ledger.json"
+                witness = home / ".devtools-grant-witness/head.json"
+                state = json.loads(ledger.read_bytes())
+                observed(state["grant"], json.loads(request(valid)))
+                for wrong in invalid:
+                    state["grant"]["signature"] = wrong
+                    self.grant_pair(ledger, witness, state)
+                    observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], False)
+            except (ValueError, KeyError, TypeError):
+                raise ValueError("grant signature controls failed") from None
+            # Reuse the verified fixture and signer. Model a prior delegated start.
+            state["grant"]["signature"] = valid
+            state["restrictions"]["first"] = dict(choice="standing", denied=[])
+            state["revision"] += 1
+            self.grant_pair(ledger, witness, state)
+            cli[-1] = path
+            self.capture_upgrade(home, repo, previous, cli, lambda data: sign(data, owner, "dev-tools-capture-repair"))
+            self.action_limits(home, repo, path)
+            return 2, error.strip()
+
+    def action_limits(self, home, repo, path):
+        """Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores."""
+        import pwd
+
+        grants = load(path)
+        account = pwd.struct_passwd(("fixture", "x", os.getuid(), os.getgid(), "", str(home), "/bin/false"))
+        with patch.object(pwd, "getpwuid", return_value=account):
+            store = grants["GrantStore"]()
+            args = dict(repo=repo, client="codex", milestone="first", action="review")
+            terms = store.check(**args)
+            request = dict(id="b" * 64, action="review", milestone="first", approved=terms["actions"]["review"][0])
+            with grants["locked"]() as tx:
+                tx.reserve(request, tx.proof(), 7)
+            left = dict(calls=1, micro_usd=0)
+            observed(store.inspect()["remaining"], dict(cumulative=left, milestones=dict(first=left)))
+            before = _snapshot(home)
+            # The fixture route has no verified zero-cost runtime.
+            refused("milestone grant refused", store.check, **args)
+            # A free replay would fit. A new paid launch would not.
+            for identifier, amount in (("b", 0), ("c", 1)):
+                with grants["locked"]() as tx:
+                    refused("milestone grant refused", tx.reserve, dict(request, id=identifier * 64),
+                            tx.proof(), amount)
+            refused("milestone grant refused", store.dispatch, owner_json(request).encode(), session=bytes(32))
+            observed(_snapshot(home) == before, True)
+            with grants["locked"]() as tx:
+                tx.reserve(dict(request, id="c" * 64), tx.proof(), 0)
+            zero = dict(calls=0, micro_usd=0)
+            observed(store.inspect()["remaining"], dict(cumulative=zero, milestones=dict(first=zero)))
+            with grants["locked"]() as tx:
+                refused("milestone grant refused", tx.reserve, dict(request, id="d" * 64), tx.proof(), 0)
+
+    def capture_upgrade(self, home, repo, previous, cli, sign):
+        """Require the actual reviewed edit and an unsigned refusal at each installed entry."""
+        store = home / ".devtools-grants"
+        pins = json.loads((store / "host.json").read_bytes())
+        pins["previous_root"] = pins["installation"]["root"]
+        pins["installation"]["root"] = str(self.plugin)
+        (store / "host.json").write_text(owner_json(pins))
+        shutil.rmtree(previous)
+        request = dict(repo=str(repo), client="codex", milestone="first")
+        source = repo / ".codex/hooks.json"
+        source.parent.mkdir()
+        sources = dict(project=[str(source)], user=[], managed=[], plugin=[], parent=[], other=[])
+        inventory = dict(version=1, complete=True, quiescent=True, request=request,
+                         sources=sources, controllers=[], unrelated=[])
+        (store / "capture-inventory.json").write_text(owner_json(inventory))
+        (store / "capture-inventory.json").chmod(0o600)
+        capture = "skills/coders/scripts/usage_capture.py"
+        args = ["hook", "--harness", "codex", "--journal", str(home / "journal"), "--trace-root", str(home / "traces")]
+        python = str(Path(sys.executable).resolve())
+        old = shlex.join([python, str(previous / capture), *args])
+        new = shlex.join([python, "-E", "-s", "-S", "-B", str(self.plugin / capture), *args])
+
+        def settings(value):
+            return dict(preserve=True, hooks={event: [dict(hooks=[dict(type="command", command=value)])]
+                                              for event in ("UserPromptSubmit", "Stop")})
+
+        source.write_text(owner_json(settings(old)))
+        source.chmod(0o600)
+        before = _snapshot(home.parent)
+        out, err = invoke(home, *cli, "capture-preview", stdin=owner_json(request), private_stage="capture preview")
+        view = json.loads(out)
+        plan = view["proposal"]
+        require(not err and view["status"] == "stale" and view["next"] == "review-exact-edit"
+                and plan["source"]["path"] == str(source) and plan["inventory"] == inventory
+                and plan["old"] == dict.fromkeys(settings(old)["hooks"], old)
+                and plan["new"] == dict.fromkeys(settings(new)["hooks"], new), "wrong capture proposal")
+        proof = dict(request=request, document=owner_json(plan), signature="")
+        observed(invoke(home, *cli, "capture-apply", code=2, stdin=owner_json(proof)), ("", "milestone grant refused\n"))
+        require(_snapshot(home.parent) == before, "capture preview or refusal changed files")
+        proof["signature"] = sign(proof["document"])
+        out, err = invoke(home, *cli, "capture-apply", stdin=owner_json(proof), private_stage="signed capture apply")
+        require(not err and json.loads(out) == dict(status="repaired", next="reload-and-review")
+                and json.loads(source.read_bytes()) == settings(new), "missing capture repair")
+        after = _snapshot(home.parent)
+        for snapshot in (before, after):
+            del snapshot[source.relative_to(home.parent)]
+        require(after == before, "capture repair changed unrelated files")
+
+    @staticmethod
+    def grant_pair(ledger, witness, state):
+        raw = json.dumps(state, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        head = dict(version=1, revision=state["revision"], sha256=hashlib.sha256(raw).hexdigest())
+        ledger.write_bytes(raw)
+        ready = ledger.with_name("ready.json")
+        witness.write_text(json.dumps(head, sort_keys=True, separators=(",", ":")))
+        ready.write_bytes(witness.read_bytes())
+        for path in (ledger, witness, ready):
+            path.chmod(0o600)
+
+    def grant_fixture(self, home, repo, previous):
+        """Provision independently of the code under test, in the isolated worker only."""
+        state, witness = home / ".devtools-grants", home / ".devtools-grant-witness"
+        for directory in (home, state, witness):
+            directory.mkdir(mode=0o700)
+        signer = Path(shutil.which("ssh-keygen", path=os.defpath)).resolve(strict=True)
+        git = Path(invoke(home, "/usr/bin/xcrun", "--find", "git")[0].strip()
+                   if sys.platform == "darwin" else shutil.which("git", path=os.defpath)).resolve(strict=True)
+        owner, other = home.parent / "fixture", home.parent / "other"
+        allowed = b""
+        for key in (owner, other):
+            invoke(home, signer, "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", key)
+            allowed += key.name.encode() + b" " + key.with_suffix(".pub").read_bytes()
+        (state / "allowed_signers").write_bytes(allowed)
+        (state / "allowed_signers").chmod(0o600)
+
+        def identity(path):
+            info = path.stat()
+            return dict(path=str(path), device=info.st_dev, inode=info.st_ino)
+
+        def pin(path):
+            return dict(path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+        ref = "refs/heads/topic"
+        repo.mkdir()
+        invoke(repo, git, "init", "-q", "--template=", "-b", "topic")
+        invoke(repo, git, "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "commit", "-qm", "Capture fixture", "--allow-empty")
+        (repo / CONFIG).parent.mkdir()
+        shutil.copyfile(self.root / CONFIG, repo / CONFIG)
+        clone = identity(repo / ".git")
+        trees = [dict(root=identity(repo), admin=clone, refs=[ref])]
+        payload = {p.relative_to(previous).as_posix(): pin(p)["sha256"]
+                   for p in previous.rglob("*") if p.is_file()}
+        host = dict(version=1, principal="fixture", signers_sha256=hashlib.sha256(allowed).hexdigest(),
+                    git=pin(git), verifier=pin(signer), clone=clone, provider=self.plugin.name,
+                    installation=dict(root=str(previous), payload=payload), worktrees=trees, denied=[])
+        (state / "host.json").write_text(json.dumps(host, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+        (state / "host.json").chmod(0o600)
+        seed = dict(version=1, lineage=os.urandom(32).hex(), revision=0, generation=0, grant=None,
+                    revoked=False, pending=None, restrictions={}, opt_out=False,
+                    spent=dict(cumulative=dict(calls=0, micro_usd=0), milestones={}))
+        self.grant_pair(state / "ledger.json", witness / "head.json", seed)
+        commit = dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/sample.py"]))
+        journal, traces = home / "journal", home / "traces"
+        journal.write_text(owner_json(dict(version=1, runs=[], worktrees={})))
+        journal.chmod(0o600)
+        traces.mkdir(mode=0o700)
+        capture = dict(source=dict(kind="native", executable=pin(Path(sys.executable).resolve())),
+                       data=dict(read=["usage"], send=[], private_paths=[str(journal), str(traces)], retention_days=7))
+        limit = dict(calls=2, micro_usd=7)
+        review = dict(reviewer=dict(route="fixture", recipient="fixture", model="fixture",
+                                    effort="fixed", subjects=["plan"]),
+                      data=dict(read=["packet"], send=[], private_paths=[], retention_days=0),
+                      budget=dict(milestone=limit, cumulative=limit))
+        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800,
+                     actions=dict(commit=[commit], capture=[capture], review=[review]))
+        return owner_json(terms), signer, owner, other
+
+    def milestone_intake(self, path):
+        """Check signed comparisons, private exclusions and independent one-time consent."""
+        import pwd
+        import time
+
+        api = load(path)
+        decide = api["decide"]
+        grants = load(path.with_name("milestone_grants.py"))
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
+            home, repo = Path(private) / "account", Path(private) / "topic"
+            raw, signer, owner, _ = self.grant_fixture(home, repo, self.plugin)
+            state = home / ".devtools-grants"
+            account = pwd.struct_passwd(("fixture", "x", os.getuid(), os.getgid(), "", str(home), "/bin/false"))
+            terms = json.loads(raw)
+            del terms["actions"]["review"]
+            with patch.object(pwd, "getpwuid", return_value=account), chdir(home):
+                store = grants["GrantStore"]()
+                document = store.prepare(terms)
+                signature, _ = invoke(home, signer, "-Y", "sign", "-n", "dev-tools-milestone-grant",
+                                      "-f", owner, stdin=document.decode())
+                store.apply(document, signature.encode())
+                store.restrict("first", "standing")
+                context = dict(repo=str(repo), milestone="first", client="codex")
+                source = repo / ".codex/hooks.json"
+                source.parent.mkdir()
+                cmd = shlex.join([str(Path(sys.executable).resolve()), "-E", "-s", "-S", "-B",
+                                  str(self.plugin / "skills/coders/scripts/usage_capture.py"), "hook",
+                                  "--harness", "codex", "--journal", str(home / "journal"),
+                                  "--trace-root", str(home / "traces")])
+                pair = {event: [dict(hooks=[dict(type="command", command=cmd)])]
+                        for event in ("UserPromptSubmit", "Stop")}
+                source.write_text(owner_json(dict(hooks=pair)))
+                sources = dict(project=[str(source)], user=[], managed=[], plugin=[], parent=[], other=[])
+                inventory = dict(version=1, request=context, complete=True, quiescent=True,
+                                 sources=sources, controllers=[], unrelated=[])
+                session = os.urandom(32)
+                request = dict(version=1, **context, provider=self.plugin.name, mode="resume", ref="refs/heads/topic",
+                               id="1"*64, authority=digest(session), required=["capture", "commit"],
+                               terms=terms, answer=None)
+                exact = owner_json(request).encode()
+                terms["actions"]["commit"][0]["commit_scope"]["paths"] = ["src/other.py"]
+                changed = owner_json(request).encode()
+                now = int(time.time())
+                proof = dict(version=1, uid=os.getuid(), parent=os.getppid(), client="codex", milestone="first",
+                             generation=1, lineage=json.loads(document)["lineage"], session_sha256=digest(session),
+                             issued_at=now, expires=now+120, requests=[digest(exact), digest(changed)])
+                for filename, value in (("capture-" + digest(owner_json(context).encode()) + ".json", inventory),
+                                        ("active-actions.json", proof)):
+                    (state / filename).write_text(owner_json(value))
+                    (state / filename).chmod(0o600)
+                before = _snapshot(home.parent)
+                match = decide(exact, session=session)
+                observed(match["questions"], [])
+                observed(match["receipt"]["actions"], ["capture", "commit"])
+                result = decide(changed, session=session)
+                observed(result["questions"], [["commit_scope"]])
+                observed(result["pending"], ["commit"])
+                altered = owner_json(dict(request, mode="handoff")).encode()
+                refusal = refused("milestone grant refused", decide, altered, session=session)
+                require(_snapshot(home.parent) == before, "intake changed files")
+
+                def intake(name, answer=None, mode="fresh", *, proposal=None):
+                    scope = dict(context, milestone=name)
+                    if proposal is None:
+                        proposal = dict(terms, actions={"capture": terms["actions"]["capture"]})
+                    value = dict(request, **scope, id=os.urandom(32).hex(), mode=mode,
+                                 terms=proposal, required=["capture"], answer=answer)
+                    raw = owner_json(value).encode()
+                    inventory_path = state / ("capture-" + digest(owner_json(scope).encode()) + ".json")
+                    inventory_path.write_text(owner_json(dict(inventory, request=scope)))
+                    inventory_path.chmod(0o600)
+                    active = dict(proof, milestone=name, requests=[digest(raw)])
+                    (state / "active-actions.json").write_text(owner_json(active))
+                    call = api["record"] if answer and mode == "fresh" else decide
+                    return call(raw, session=session)
+
+                check = dict(repo=repo, client="codex", action="commit")
+                declined = intake("decline", dict(choice="declined", denied=["capture"]))
+                observed(declined["receipt"]["source"], "local-only")
+                refused(refusal, store.check, milestone="decline", **check)
+                subset = intake("subset", dict(choice="standing", denied=[]))
+                observed(subset["receipt"]["actions"], ["capture"])
+                observed(store.check(repo=repo, client="codex", milestone="subset", action="capture"),
+                         json.loads(exact)["terms"])
+                refused(refusal, store.check, milestone="subset", **check)
+                proposal = json.loads(exact)["terms"]
+                proposal["actions"]["capture"][0]["data"]["retention_days"] += 1
+                mixed = intake("subset", mode="resume", proposal=proposal)
+                observed(mixed["questions"], [["data"]])
+                observed(mixed["diagnostics"], {"commit": "denied"})
+                observed(mixed["choices"], ["standing", "local-only", "never"])
+                del proposal["actions"]["commit"]
+                trimmed = intake("subset", mode="resume", proposal=proposal)
+                observed(trimmed["questions"], [["data"]])
+                observed(trimmed["choices"], ["once", "standing", "local-only", "never"])
+                once = dict(choice="once", denied=[])
+                observed(intake("independent", once)["receipt"]["source"], "once")
+                refused(refusal, store.check, repo=repo, client="codex", milestone="independent", action="capture")
+                store.revoke()
+                observed(intake("subset", mode="resume")["diagnostics"], {"scope": "revoked"})
+                observed(intake("independent", once, "resume")["receipt"]["actions"], ["capture"])
+                observed(intake("separate")["choices"], ["once", "local-only", "never"])
+                observed(intake("separate", once)["receipt"]["source"], "once")
+                observed(intake("separate", once, "resume")["receipt"]["actions"], ["capture"])
+                observed(intake("separate", mode="resume")["diagnostics"], {"scope": "owner-proof-required"})
+                refused(refusal, store.check, milestone="separate", **check)
+                return result["questions"][0], refusal
+
+    def milestone_permissions(self, path):
+        """Check commit and review refusals while returning the published branch pair."""
+        compare = load(path)["compare_scope"]
+        a, b, c, d, e = (letter * 64 for letter in "abcde")
+        commit = dict(branch=a, commit_scope=b)
+        review = dict(reviewer=a, data=b, budget=d)
+
+        def scope(action, requested, *alternatives, blocked=False, exhausted=False):
+            return compare(action=action, requested=requested, alternatives=alternatives,
+                           blocked=blocked, exhausted=exhausted)
+
+        exact = observed(scope("commit", commit.copy(), commit), ("matched", ()))
+        changed = observed(scope("commit", dict(commit, branch=c), commit), ("changed", ("branch",)))
+        observed(scope("commit", dict(commit, commit_scope=c), commit), ("changed", ("commit_scope",)))
+        observed(scope("commit", commit.copy(), commit, blocked=True), ("blocked", ()))
+
+        # C09 has the same answer as a reviewer-only change, but no row covers the request.
+        pair = (review, dict(review, reviewer=c, data=e))
+        for case, request, rows in (
+            ("changed reviewer", dict(review, reviewer=c), (review,)),
+            ("cross-row review", dict(review, data=e), pair),
+            ("cross-row review", dict(review, data=e), pair[::-1]),
+        ):
+            answer = scope("review", request, *rows)
+            try:
+                observed(answer, ("changed", ("reviewer",)))
+            except ValueError as exc:
+                raise ValueError(f"{case}: {exc}") from exc
+        observed(scope("review", review.copy(), review, exhausted=True), ("changed", ("budget",)))
+
+        # C11 requires validation even after an exact alternative. Never echo a rejected row.
+        try:
+            scope("commit", commit.copy(), commit, dict(commit, extra=e))
+        except ValueError as exc:
+            require(type(exc) is ValueError and exc.args == ("invalid scope comparison",),
+                    "unsafe refusal: invalid scope comparison")
+        else:
+            raise ValueError("missing refusal: invalid scope comparison")
+        return exact, changed
+
     def milestone_state(self, path):
         state = load(path)
         read = state["record_header"]
@@ -1503,6 +1915,7 @@ class Probes:
 
     def review_tool(self, path):
         tool = load(path)
+        refused("unknown reviewer", tool["command"], "mlx-local", tool["DEFAULT_SETTINGS"], error=tool["Stop"])
         choices = [json.loads(command(path, "reviewer", "--driver", driver)[0])["tool"] for driver in CLIENTS]
         _, err = command(path, "reviewer", code=2, reason="pass --reviewer")
         packet = SimpleNamespace(answer_contract=json.dumps(dict(form="text_final_verdict", allowed_verdicts=["accept"])))
@@ -1541,6 +1954,8 @@ def probe_requests(cases):
 def worker():
     """Run only from the disposable copy, with no sibling plugin or checkout on sys.path."""
     plugin = Path(sys.argv[1])
+    require(Path(sys.executable).resolve(strict=True) == Path(os.environ["DVT_PYTHON"]),
+            "fixture Python identity changed at startup")
     probes = Probes(plugin)
     outcomes = {}
     # Leave the intentional staged/worktree mismatch until all clean-tree checks finish.
@@ -1576,11 +1991,13 @@ def installed_probes(provider, requests):
         plugin = install(root, provider)
         project = project_at(root)
         runner = shutil.copyfile(__file__, root / "probe.py")
+        python = fixture_python(root)
         before = _snapshot(plugin)
-        proc = subprocess.run([sys.executable, "-I", "-S", "-B", "-c",
+        # Keep new Git files and directories private even on group-sharing hosts.
+        proc = subprocess.run([python, "-I", "-S", "-B", "-c",
                                'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
-                              cwd=project, env=environment(root), text=True, input=json.dumps(requests),
-                              capture_output=True, timeout=90)
+                              cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
+                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=90)
         require(not proc.returncode, f"{provider}: {proc.stderr.strip().splitlines()[-1:]}")
         require(_snapshot(plugin) == before, f"{provider}: changed the installed tools")
         report = json.loads(proc.stdout)
@@ -1630,7 +2047,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 44, "coverage: expected 44 executable probes")
+    require(len(requests) == 52, "coverage: expected 52 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

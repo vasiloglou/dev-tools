@@ -8,6 +8,9 @@ import runpy
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+from textwrap import indent
+import venv
 
 import pytest
 
@@ -27,7 +30,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 189 paths, 52 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -50,9 +53,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 181
+    assert len(paths) == len(set(paths)) == 189
     assert len(cases["features"]) == 19
-    assert len(cases["documents"]) == 136 and len(cases["observations"]) == 35
+    assert len(cases["documents"]) == 136 and len(cases["observations"]) == 39
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -154,6 +157,362 @@ def test_parity_one_sided(repo):
     assert done.returncode == 1 and "shared payload differs" in done.stderr, done.stderr
 
 
+PERMISSION_PATHS = ("skills/process-milestone-phase/scripts/milestone_permissions.py",
+                    "skills/process-phase/scripts/milestone_permissions.py")
+PERMISSION_SOURCE = "skills/milestone/process-phase/scripts/milestone_permissions.py"
+
+
+def test_parity_milestone_permissions_probes():
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases = json.loads((ROOT / CELLS).read_bytes())
+    owners = cases["features"]["milestone"]["owners"]
+    expected = [["matched", []], ["changed", ["branch"]]]
+    for path in PERMISSION_PATHS:
+        assert owners.get(path) == "@milestone_permissions", f"missing milestone probe for {path}"
+    assert cases["observations"]["milestone_permissions"] == expected
+    assert hashlib.sha256((ROOT / CELLS).read_bytes()).hexdigest() == runner["CASE_SHA256"]
+    probes = runner["probe_requests"](cases)
+    selected = {path: probes[path] for path in PERMISSION_PATHS}
+    assert set(selected.values()) == {("milestone_permissions", "milestone")}
+    for side in SIDES:
+        assert runner["installed_probes"](side, selected) == dict.fromkeys(PERMISSION_PATHS, expected)
+
+
+@pytest.mark.parametrize("path", PERMISSION_PATHS)
+@pytest.mark.parametrize("affected", [("dvtp",), ("dvtm",), SIDES], ids=["dvtp", "dvtm", "both"])
+def test_parity_milestone_permissions_rejects_permissive_branch(request, path, affected):
+    for side in affected:
+        assert (ROOT / "plugins" / side / path).is_file(), f"missing export {side}/{path}"
+    repo = request.getfixturevalue("repo")
+    source = repo / PERMISSION_SOURCE
+    # Keep the two packages byte-identical so the mutation reaches the behavioral check.
+    targets = tuple(f"/{side}/{path}" for side in affected)
+    source.write_text(source.read_text() + f"""
+
+if __file__.endswith({targets!r}):
+    original = compare_scope
+
+    def compare_scope(**kwargs):
+        answer = original(**kwargs)
+        if answer == ("changed", ("branch",)):
+            return ("matched", ())
+        return answer
+""")
+    rebuild(repo)
+    before = output_state(repo)
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout, done.stderr
+    assert f"{path}: expected ('changed', ('branch',)), observed ('matched', ())" in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+@pytest.mark.parametrize("mutation, diagnostic", [
+    pytest.param(
+        'answer = original(**kwargs)\n'
+        'return ("matched", ()) if answer == ("changed", ("commit_scope",)) else answer',
+        "expected ('changed', ('commit_scope',)), observed ('matched', ())", id="M1-commit-scope"),
+    pytest.param(
+        'kwargs["blocked"] = False\nreturn original(**kwargs)',
+        "expected ('blocked', ()), observed ('matched', ())", id="M3-blocked"),
+    pytest.param(
+        'rows = kwargs["alternatives"]\n'
+        'if len(rows) > 1 and all(any(row[key] == value for row in rows)\n'
+        '                         for key, value in kwargs["requested"].items()):\n'
+        '    return ("matched", ())\n'
+        'return original(**kwargs)',
+        "cross-row review: expected ('changed', ('reviewer',)), observed ('matched', ())", id="M4-union"),
+    pytest.param(
+        'try:\n    return original(**kwargs)\nexcept ValueError:\n    return ("matched", ())',
+        "missing refusal: invalid scope comparison", id="M5-malformed"),
+    pytest.param(
+        'kwargs["exhausted"] = False\nreturn original(**kwargs)',
+        "expected ('changed', ('budget',)), observed ('matched', ())", id="M6-exhausted"),
+])
+def test_parity_milestone_permissions_rejects_permissive_probe(repo, mutation, diagnostic):
+    source = repo / PERMISSION_SOURCE
+    source.write_text(source.read_text() + "\noriginal = compare_scope\n\ndef compare_scope(**kwargs):\n"
+                      + indent(mutation, "    ") + "\n")
+    rebuild(repo)
+    before = output_state(repo)
+    done = run_probe(repo, "milestone_permissions")
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    assert f"milestone_permissions.py: {diagnostic}" in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+def test_parity_milestone_permissions_rejects_permissive_non_commit(repo):
+    """M2. The full gate catches changed data before the permissions probe checks the reviewer."""
+    source = repo / PERMISSION_SOURCE
+    source.write_text(source.read_text() + """
+original = compare_scope
+
+def compare_scope(**kwargs):
+    return original(**kwargs) if kwargs["action"] == "commit" else ("matched", ())
+""")
+    rebuild(repo)
+    for side in SIDES:
+        for path in PERMISSION_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+    before = output_state(repo)
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    diagnostic = "skills/process-phase/scripts/milestone_intake.py: expected [['data']], observed []"
+    assert done.stderr == f'plugin parity: dvtp: ["ValueError: {diagnostic}"]\n', done.stderr
+    assert output_state(repo) == before
+
+    done = run_probe(repo, "milestone_permissions")
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    diagnostic = "changed reviewer: expected ('changed', ('reviewer',)), observed ('matched', ())"
+    assert f"milestone_permissions.py: {diagnostic}" in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+GRANT_PATHS = ("skills/process-milestone-phase/scripts/milestone_grants.py",
+               "skills/process-phase/scripts/milestone_grants.py")
+GRANT_SOURCE = "skills/milestone/process-phase/scripts/milestone_grants.py"
+
+
+@pytest.mark.parametrize("layout,probe", [
+    ("group-writable", "milestone_grants"),
+    ("hardlinked", "milestone_intake"),
+    ("shared-umask", "milestone_grants"),
+])
+def test_parity_shared_python_cache(tmp_path, layout, probe):
+    """Run the installed probes from a real Python in a disposable shared tool cache."""
+    with TemporaryDirectory(dir=tmp_path) as folder:
+        cache = Path(folder).resolve() / "hostedtoolcache"
+        prefix = cache / "Python" / "x64"
+        venv.EnvBuilder(symlinks=False).create(prefix)
+        python = prefix / "bin/python3"
+        assert not python.is_symlink() and not python.samefile(sys.executable)
+        if layout == "group-writable":
+            cache.chmod(0o775)
+        elif layout == "hardlinked":
+            (prefix / "bin/other").hardlink_to(python)
+        before = (cache.stat().st_ctime_ns, python.stat().st_ctime_ns)
+        done = run_probe(ROOT, probe, python=python, umask=0o002 if layout == "shared-umask" else 0o022)
+        assert done.returncode == 0, done.stderr
+        expected = json.loads((ROOT / CELLS).read_bytes())["observations"][probe]
+        paths = [path.replace("milestone_grants", probe) for path in GRANT_PATHS]
+        assert json.loads(done.stdout) == dict.fromkeys(paths, expected)
+        assert (cache.stat().st_ctime_ns, python.stat().st_ctime_ns) == before
+
+
+def test_parity_grant_prepare_diagnostic(repo):
+    source = repo / GRANT_SOURCE
+    original = source.read_text()
+    entry = "def main(argv=None) -> int:"
+    assert original.count(entry) == 1
+    source.write_text(original.replace(entry, entry + '\n    print("private-canary")\n    return 2'))
+    rebuild(repo)
+    done = run_probe(repo, "milestone_grants")
+    assert done.returncode == 1 and not done.stdout
+    assert "grant prepare expected exit 0, got 2" in done.stderr
+    assert "private-canary" not in done.stderr
+
+
+@pytest.mark.parametrize("path", GRANT_PATHS)
+def test_parity_milestone_grants_missing_proof(path):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases = json.loads((ROOT / CELLS).read_bytes())
+    owners = cases["features"]["milestone"]["owners"]
+    expected = [2, "milestone grant refused"]
+    assert owners.get(path) == "@milestone_grants", f"missing milestone probe for {path}"
+    assert cases["observations"]["milestone_grants"] == expected
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    assert probes[path] == ("milestone_grants", "milestone")
+    for side in SIDES:
+        assert runner["installed_probes"](side, {path: probes[path]}) == {path: expected}
+
+
+# U7. Keep the original grant signals. Observe additional *actual* owner CLI
+# calls inside the isolated parity worker, independently of its reported pair.
+# The mutant is compiled in the disposable child only. Neither installation
+# nor its authenticated payload map is edited or regenerated.
+UNSIGNED_CAPTURE = """
+import runpy
+from pathlib import Path
+original_path = runpy.run_path
+def permissive(path, *args, **kwargs):
+    if Path(path).name != "milestone_grants.py":
+        return original_path(path, *args, **kwargs)
+    source = Path(path).read_text()
+    entry = "def main(argv=None) -> int:"
+    assert source.count(entry) == 1
+    source = source.replace(entry, entry + "\\n    return 0")
+    exec(compile(source, str(path), "exec"), dict(__name__="__main__", __file__=str(path)))
+runpy.run_path = permissive
+"""
+
+CAPTURE_OBSERVER = """
+original_invoke = invoke
+def invoke(cwd, *argv, **options):
+    if argv[-1] not in ("capture-preview", "capture-apply"):
+        return original_invoke(cwd, *argv, **options)
+    script = next(Path(arg) for arg in argv if Path(arg).name == "milestone_grants.py")
+    label = "preview"
+    if argv[-1] == "capture-apply":
+        approval = json.loads(options["stdin"])
+        proposal = json.loads(approval["document"])
+        target = Path(proposal["source"]["path"])
+        require(target.resolve().is_relative_to(Path.cwd().parent), "expected disposable hook source")
+        before = target.read_bytes()
+        label = "signed" if approval.get("signature") else "unsigned"
+        if label == "unsigned" and mutation:
+            argv = list(argv)
+            child = argv.index("-c") + 1
+            argv[child] = mutation + argv[child]
+    out, err = original_invoke(cwd, *argv, **options)
+    if label == "preview":
+        if not out or json.loads(out)["status"] != "stale":
+            return out, err
+    elif label == "unsigned":
+        require((out, err) == ("", "milestone grant refused\\n") and target.read_bytes() == before,
+                "capture refusal had effects")
+    elif not err:
+        require(json.loads(out) == dict(status="repaired", next="reload-and-review"), "missing receipt")
+        expected = json.loads(before)
+        for event in ("UserPromptSubmit", "Stop"):
+            old, new = proposal["old"][event], proposal["new"][event]
+            capture = script.parents[3] / "skills/coders/scripts/usage_capture.py"
+            require(old != new and str(capture) in shlex.split(new), "wrong capture replacement")
+            handler, = [h for group in expected["hooks"][event] for h in group["hooks"]
+                        if h.get("command") == old]
+            handler["command"] = new
+        require(before != target.read_bytes() and json.loads(target.read_bytes()) == expected,
+                "capture did not replace the reviewed pair")
+    else:
+        return out, err
+    with open(observations, "a") as stream:
+        print(script.parents[1].name, label, file=stream)
+    return out, err
+"""
+
+
+def capture_probes(tmp_path, mutation=""):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    requests = runner["probe_requests"](runner["catalog"]()[0])
+    worker = tmp_path / "observed_worker.py"
+    events = tmp_path / "events"
+    events.touch()
+    worker.write_text((ROOT / RUNNER).read_text()
+                      + f"\nobservations = {str(events)!r}\nmutation = {mutation!r}\n" + CAPTURE_OBSERVER)
+    installed = runner["installed_probes"]
+    installed.__globals__["__file__"] = str(worker)  # this runner's disposable worker copy only
+    return installed, {path: requests[path] for path in GRANT_PATHS}, events
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_parity_capture_real_upgrade_and_refusal(tmp_path, side):
+    installed, probes, events = capture_probes(tmp_path)
+    assert installed(side, probes) == dict.fromkeys(GRANT_PATHS, [2, "milestone grant refused"])
+    assert set(events.read_text().splitlines()) == {
+        f"{Path(path).parents[1].name} {label}" for path in GRANT_PATHS
+        for label in ("preview", "signed", "unsigned")}
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("path", GRANT_PATHS)
+def test_parity_capture_permissive_paired_mutation(tmp_path, side, path):
+    installed, probes, _ = capture_probes(tmp_path, UNSIGNED_CAPTURE)
+    with pytest.raises(ValueError) as error:
+        installed(side, {path: probes[path]})
+    message = str(error.value)
+    assert path in message and "expected exit 2" in message and "got 0" in message, message
+
+
+def test_parity_milestone_grants_rejects_unsigned_apply(request, monkeypatch):
+    """T8. A permissive answer in both packages must fail at each installed path."""
+    assert (ROOT / GRANT_SOURCE).is_file(), f"missing {GRANT_SOURCE}"
+    for name in tuple(os.environ):
+        if name.startswith("GIT_"):
+            monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    repo = request.getfixturevalue("repo")
+    source = repo / GRANT_SOURCE
+    mutation = """
+    import json as _json, sys as _sys
+    if _sys.argv[1:] == ["apply"]:
+        request = _json.load(_sys.stdin)
+        if request.get("document") and not request.get("signature"):
+            return 0
+        raise RuntimeError("expected an unsigned proposal")
+"""
+    changed, count = re.subn(r"^(def main\(.*:)$", r"\1" + mutation, source.read_text(), flags=re.M)
+    assert count == 1
+    source.write_text(changed)
+    rebuild(repo)
+    before = output_state(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in GRANT_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+            with pytest.raises(ValueError) as error:
+                runner["installed_probes"](side, {path: probes[path]})
+            message = str(error.value)
+            assert f"{path}:" in message and "expected exit 2" in message and "got 0" in message, message
+    assert output_state(repo) == before
+
+
+@pytest.mark.parametrize("target", ["noop", "silent-success", "skip-apply", "skip-use", "reject-all",
+                                    "untrusted-key", "alternate-namespace", "untrusted-key-at-use",
+                                    "alternate-namespace-at-use"])
+def test_parity_milestone_grants_rejects_verification_mutants(repo, target):
+    """A real pending proposal must distinguish actual OpenSSH verification from a stub."""
+    source = repo / GRANT_SOURCE
+    original = source.read_text()
+    # Keep verification of the exact message and the good owner signature.
+    # A verifier accepting a second namespace still rejects altered messages.
+    verify = "            run(command, document)"
+    untrusted = 'command = [verifier, "-Y", "check-novalidate", "-n", NAMESPACE, "-s", str(path)]'
+    alternate = '''try:
+    run(command, document)
+except ValueError:
+    command[-3] = "other-namespace"'''
+    mutation = alternate if target.startswith("alternate") else untrusted
+    if target.endswith("-at-use"):
+        mutation = 'if sys.argv[1:] == ["inspect"]:\n' + indent(mutation, "    ")
+    point, replacement = {
+        "noop": ("def verify(self, document, signature):", "def verify(self, document, signature):\n        return"),
+        "silent-success": ("    done = subprocess.run(argv, cwd=", '    if "-Y" in argv: return b""\n'
+                           "    done = subprocess.run(argv, cwd="),
+        "skip-apply": ("host.verify(document, proof)", "pass"),
+        "skip-use": ('self.host.verify(grant["document"].encode(), grant["signature"])', "pass"),
+        "reject-all": ("def verify(self, document, signature):",
+                       "def verify(self, document, signature):\n        raise ValueError(REFUSAL)"),
+    }.get(target, (verify, indent(mutation, " " * 12) + "\n" + verify))
+    assert original.count(point) == 1
+    source.write_text(original.replace(point, replacement))
+    rebuild(repo)
+    before = output_state(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in GRANT_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+            with pytest.raises(ValueError) as error:
+                runner["installed_probes"](side, {path: probes[path]})
+            message = str(error.value)
+            assert f"{path}:" in message and "signature" in message, message
+    assert output_state(repo) == before
+
+
+def test_parity_milestone_grants_detects_cache_writing_launcher(repo):
+    for name in ("devtools/dvt-python", "skills/commit-checks/hooks/dvt-python"):
+        launcher = repo / name
+        selector, _ = launcher.read_text().rsplit('exec "$python"', 1)
+        launcher.write_text(selector + 'unset PYTHONDONTWRITEBYTECODE\nexec "$python" "$@"\n')
+    rebuild(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in ("bin/dvt-python", "skills/commit-checks/hooks/dvt-python"):
+            with pytest.raises(ValueError, match="bytecode"):
+                runner["installed_probes"](side, {path: probes[path]})
+
+
 def test_parity_single_route(repo):
     break_route(repo)
     done = gate(repo)
@@ -195,7 +554,7 @@ def test_parity_refusal_cannot_write(repo):
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
     "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check", "partition_forecast",
     "review_tool", "handoff", "coders_tool", "prompt", "setup",
-    "reach_changes", "reach_evidence", "python_reach", "reach_probe",
+    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "milestone_grants",
 ])
 def test_parity_dead_cli(repo, name):
     """Exercise just the installed probe for each dead entry, without twenty route runs."""
@@ -215,7 +574,7 @@ def test_parity_dead_cli(repo, name):
     assert output_state(repo) == before
 
 
-def run_probe(repo, name, provider="dvtp", mutation=""):
+def run_probe(repo, name, provider="dvtp", mutation="", *, python=sys.executable, umask=-1):
     script = """
 import json, runpy, sys
 from pathlib import Path
@@ -229,8 +588,8 @@ if sys.argv[4]:
     path.write_text(path.read_text() + sys.argv[4])
 print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
-    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, name, provider, mutation],
-                          cwd=repo, capture_output=True, text=True)
+    return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name, provider, mutation],
+                          cwd=repo, umask=umask, capture_output=True, text=True)
 
 
 def test_parity_mvp_first_missing_proof(repo):

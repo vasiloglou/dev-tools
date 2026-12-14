@@ -1,0 +1,220 @@
+{
+  "base": "afdf96466811893158f38bb79035b715063a5d5a",
+  "base_commit": "afdf96466811893158f38bb79035b715063a5d5a",
+  "claims": [
+    "A known stale pair can be replaced exactly once after approval over the entire observed impact set. Ambiguity, disabled settings, drift, other scopes and invalid proof refuse.",
+    "Identical authenticated relocation retains the original grant, restrictions and counters. No repair grants client trust or supplies a missing usage observation.",
+    "Both installed providers have symmetric positive and negative evidence. The tests exercise the repaired pair using synthetic driver turns only."
+  ],
+  "created": "2026-12-14T05:16:07.351885+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "6c69b02cf0967023db5bffbc8040e6164445fd9ee46ddc92c337863f583f0885"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "2fc9dfdd149664aef8170701ee86d230232488dc0dc6e099a56123aee3af54fd"
+    },
+    {
+      "path": ".devtools/components/decisions/7ba8f0689067470ea709e9095108939a.json",
+      "sha256": "df50c562217e132d02504c132efca566f738525b786b159c0d8e981628512dbb"
+    },
+    {
+      "path": ".devtools/components/decisions/85ff269b7d4146b4b8e1faad4b355144.json",
+      "sha256": "d07e7c773b7e35f3b11c57e9b2d92ba1197c970f793cc4a52fc32e4dd4d58626"
+    },
+    {
+      "path": ".devtools/components/decisions/8fdce3b6305141cda2c6b9f48063e9c6.json",
+      "sha256": "48b0d80d9c7e3062bc154313853f1511650123270dcb4937ac240de2c64420cd"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "c708ae66f0221d3e302d3d1013c3f5743fbe11a5c891398c15ce1543ed21a71d"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "74889975ac765193a9a641db8fbca86ef82333bdf805aaba7ccea009e36956db"
+    },
+    {
+      "path": ".devtools/components/receipts/54744d180e434ebd84dda31f1de8ebe7.json",
+      "sha256": "8d41c9b0f18b96c91873a00ec4864c4325971f06bf98b1e552eab319f84eb748"
+    },
+    {
+      "path": ".devtools/components/receipts/6c6d74ffe3204c37b85fd13a68bd4dc6.json",
+      "sha256": "52a387658d072fa881d204c4da53cfee2f83f4f493806d0be27e22f469ae9eae"
+    },
+    {
+      "path": ".devtools/components/receipts/6dc20c9ef3084d20a53392502f431563.json",
+      "sha256": "2c5877b2302938529d0d37d074235ddc3572e66458627dcb76a4111a1c5262c6"
+    },
+    {
+      "path": ".devtools/components/receipts/9d597b3e23b2447da04074a6448eea6b.json",
+      "sha256": "90c11b4103447022f476346798e4b45491d369fa5e0292eee6997f4b2e627e1c"
+    },
+    {
+      "path": ".devtools/components/receipts/b3086e25c3b040c88a8d4047bb69ea17.json",
+      "sha256": "e772bd751532997bac4d5e24cd81f47c42e8804d0ff0318d6a2ad9e9c8a422e6"
+    },
+    {
+      "path": ".devtools/components/receipts/ca358f221f2448d882d6b1649d2f8630.json",
+      "sha256": "3e4769a7c021fe8d38c01a0534b1064ff5f229ce41ff076cc6c31ddaf15747fd"
+    },
+    {
+      "path": ".devtools/components/receipts/e10db801b21a4cff9bb6e7277fda49f3.json",
+      "sha256": "88b662bc58cf832e29aea4d9e69c32eaf27c3b966430d307f94316aa41b86891"
+    },
+    {
+      "path": ".devtools/components/receipts/f1f1131d32d24b149a27a848d4bd3988.json",
+      "sha256": "37b7ce76c00965a195b1fed9b1c1b905d21b388f946e65f59ffada7c04b40621"
+    },
+    {
+      "path": ".devtools/components/receipts/f91f0d0c1f9e49a79dde5820399145de.json",
+      "sha256": "754deb7afe503a92322a5d3abb65ae301b028dd2af5bb9d08fdacac253459457"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "991760df12bb50e0a6ddae83b8b4eaad0f06f1d6d8593eb0228282a467f9c3ed"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-answers.md",
+      "sha256": "80a61f96dba6c9420ff1f7c27a21716f4fc04f6d968e89ae6f45144ad1ba4e48"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-corpus.md",
+      "sha256": "512e524930a9d9cd3972b3ac376a8b95efc31d95226240a2b606c677edf57cfa"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-reach-start.json",
+      "sha256": "81cdb223823b28c8dd030946052040a7c59bd57a291e9b065e0f27c8cabc87b4"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-readiness.json",
+      "sha256": "e01f66d1b0f66dca7ffc4a23ac7e65d9c80b3fb040d5b9cf282ecefc3af68b37"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-ruling.md",
+      "sha256": "06feb5749d1d8fb39c9ce5a24af2378bf30d76a6665bb7beee537e0a7af026ef"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-spec.md",
+      "sha256": "b6553c078017139637e23aa2f1614fb9a109fed56262b458873716ecae3ee550"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "d8f3e6b0f7817c4ad634608dc673833c04c255c7ad2ef87ece9a443579553d25"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "b21414ba1578b31f9c67ac3c9b90ed332ad271723f3ca94ed046773216650409"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "804e843141bb4711f693a41539969c6990bad3b3e7a7d71aa011bdf9481c096c"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "1c866fc4f076d93c8b345acee71eace963df417d7b16aac5693f1b7096c4f376"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "efadf79773314408049edc26a26c520201dbb332ce7a73fa9826997a6edb5a28"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "a273e257c2e298d9b09525aba98f56e8011b93b1526f7d254bdab14af96f4b68"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "94e9196e774d6c6e15a7f4df3a0fb624de97ea171bec8d8925ea4face0ba0a93"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "9ea32c80e4e947fd18a1d0e9328d7d8e378a56414ab89d9f10e38a9c8d40c96c"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "451e170f717323c8b061792140487d9d9227573070ba80719c6ee5d44ea72b58"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/SKILL.md",
+      "sha256": "d164ae866110bf7a2e71d8cc5600f55068338aaae4d99d0bdefd0d428da75333"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/scripts/milestone_grants.py",
+      "sha256": "bb96689b7eecd1d25a491fd69de2854090b9fa9517d0aca1071793af42fae483"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_grants.py",
+      "sha256": "bb96689b7eecd1d25a491fd69de2854090b9fa9517d0aca1071793af42fae483"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "8d16aa05e6c92329ad7e27fb8a02938eaa83e338a2e66cba46dacfbae3fd2ccd"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "3a01ddce6db2b89431b8c77b4419313a8c00471dec68a80f35fb3ca68c2365f9"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/SKILL.md",
+      "sha256": "fffa5baf31ba0ac775f5ed5ebde721ff53b1f18d7a9e87728750cace4ee07d25"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/scripts/milestone_grants.py",
+      "sha256": "bb96689b7eecd1d25a491fd69de2854090b9fa9517d0aca1071793af42fae483"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_grants.py",
+      "sha256": "bb96689b7eecd1d25a491fd69de2854090b9fa9517d0aca1071793af42fae483"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "f7d229629f4b2b301eb491eabdc24d33fac21a4edd67376e592799762b80e17c"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "b53ee3a15b48c0482490d5f7d37d254dc9e9e0f971390a162fb3a9dee0672f0a"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/milestone_grants.py",
+      "sha256": "bb96689b7eecd1d25a491fd69de2854090b9fa9517d0aca1071793af42fae483"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "359da239bbad35443ae8c3b31e9e3df4f7a9ac5c6438e938a75c7da0e5f7dd95"
+    },
+    {
+      "path": "tests/test_capture_upgrade.py",
+      "sha256": "392bb73e2b94143821e9ab3ced47c7d639a009ef357ea7c1b6a0947f7156d8ea"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "d21ab57056f01e59eb20e8f27b410faa03c54b4ef33accc3aa6ed9678f2b2e08"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "c90d9598a0045842ef333d7e11358bb777142aeca182618d77fe1ba3d4c8cb3e"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/evidence/phase-3-reach-initial.json",
+      "sha256": "53fc8ddf4723a574915884f4f767819d0374c4853d10f68059c52aa3aaa8cbec"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/evidence/phase-3-reach-replay.json",
+      "sha256": "103c85de177c1fc461bbcdaf78f97e102297ea80541d653a5c1ea4c53b966351"
+    }
+  ],
+  "head": "d17ef2cdc25b161a7259c64ff6f172f3579cdfec",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/milestone-permissions/evidence/phase-3-reach-initial.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/milestone-permissions/evidence/phase-3-reach-replay.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Only read repository files inside this worktree. No host, key, account, environment, plugin cache, home, real settings or outside-worktree inspection, no writes, other agents, network, live client calls or real actions. Do not execute repo code with any live input. Use reading and isolated in-memory reasoning. Refute the U1 to U7 capture claims. Focus on loaded/inherited sources, changed installation identity, denial, signature and replay, exact commands, changes between preview and write, preserving routing and old usage gates, and installed probe reach. Separate a breaking input within the declared quiescent operator and trusted inventory assumptions from a residual outside them. Examine shared sources once when generated copies are equal. Give specific input, path, outcome and claim for every finding.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1100,12 +1100,17 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
+    for entry in ("process-phase", "process-milestone-phase"):
+        paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_grants.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_intake.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
     paths["skills/coders/scripts/usage_controller.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 180 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 188 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1155,19 +1160,48 @@ def test_paired_invocation(installed, side):
         assert b"dvt-obligation" in body and b"dvt-estimate" in body
         assert b"--base BASE --candidate TIP" in body
         if origin == "dvtm":
+            # Check each permission addition independently of the full protocol.
+            start = b"## Required phase token recording\n"
+            driver = b"### Driver evidence for a private action\n"
+            end = b"## Reachability evidence for enabled projects\n"
+            capture = body[body.index(start):body.index(driver)]
+            evidence = body[body.index(driver):body.index(end)]
+            assert hashlib.sha256(capture).hexdigest() == (
+                "b2b72e0d8c023274f245384cfdb58650ac6c07d6eca4d0e9bae145e4cb56934a")
+            assert hashlib.sha256(evidence).hexdigest() == (
+                "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
+            ordinary = b"For a fresh scope, take intake once."
+            intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
+            limits = intake.index(b"**Limits on reuse.**")
+            after_limits = intake.index(b"**Ordinary intake.**")
+            assert hashlib.sha256(intake[limits:after_limits]).hexdigest() == (
+                "d78f58505d5c2c6d2b92dbb94c7b1567d74588fb001f31c82ab2216a48526dbc")
+            assert hashlib.sha256(intake[:limits] + intake[after_limits:]).hexdigest() == (
+                "976191acdb4624483ab1d722ced405cd2f32598bca5b4ca0bbf4e1a52396a2d5")
             # Retain the canonical call and the plan review boundary in the migrated suffix.
             boundary = b"\n# Process Phase\n\n"
             assert body.count(boundary) == 1
             suffix = body[body.index(boundary):]
+            assert suffix.count(capture + evidence) == 1
+            assert suffix.count(intake + ordinary) == 1
             assert b"process-milestone-phase PHASE MILESTONE" in suffix
             assert b"status --planning --milestone NAME --phase phase-N" in suffix
             assert b"plan-rK" in suffix and b"cannot discharge a blocker" in suffix
+            assert b"fresh submit after arming for manual native capture" in suffix
+            assert b"use the selected capture path above" in suffix
             assert b"For manual native capture, begin the fresh turn in the armed checkout." in suffix
             assert b"For supervised progress, return control to the authorized supervisor." in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "7ac4f9f64fb9265f0641823d8c460d481771ef206935acbd1ff0dfecb1edcf28"
+                "faa606c3038169ed1c292770b040798f17c71a39ca5d8694b355120aac91ada2"
             )
         else:
+            progress = (
+                b"For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the "
+                b"installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved "
+                b"verification choices and the full padded phase ID. Without capture run ordinary implementation. "
+                b"Complete the final regression and local close, then return to the supervisor.\n\n"
+            )
+            assert body.count(progress + b"# process-phase\n") == 1
             # Keep the historical first transition above intact. Specify now binds
             # measurements before the test lock, alongside the earlier plan checks.
             boundary = b"\n# process-phase\n\n"
@@ -1456,6 +1490,11 @@ def test_verified_native_guidance(installed, side):
         assert "--usage-stdin" in skill(name) and "verification.json" in skill(name)
     assert "attest-close" in skill("process-milestone")
     assert "milestone-phase/2" in skill("process-milestone-phase")
+    for name in ("start-milestone", "process-milestone", "process-milestone-phase", "dev-handoff", "dev-takeover"):
+        text = skill(name).split("\n# ", 1)[1]
+        assert "milestone_intake.py" in text and "${CLAUDE_PLUGIN_ROOT}" in text and "Codex" in text
+    for name in ("process-milestone", "process-milestone-phase"):
+        assert all(f"`{mode}`" in skill(name) for mode in ("fresh", "nested", "resume", "handoff"))
     issue = skill("handle-issue")
     offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
     assert "verification" in offline and "approval" in offline and "gh " not in offline

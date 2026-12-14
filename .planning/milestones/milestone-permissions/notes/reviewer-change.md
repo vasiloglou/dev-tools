@@ -1,0 +1,9 @@
+# Review instrument amendment
+
+December 14, 2026. The owner instructed “use gemini-4-neon from now on instead of claude for reviews, claude has reached limit”. Apply this to phase 3, the remaining phases and close under the [original intake](auto-intake.md). That intake, the phase 3 ruling and completed reviews keep their original bytes. The earlier reviewer is no longer authorized for this milestone. Keep all driver, evidence, effort, subject and local commit limits.
+
+Use the released review helper with `--reviewer agy`. The project selects `gemini-4-neon-high` for Gemini 4 Neon at high effort. Require the expected model in the CLI init event and a terminal verdict. The reviewer receives only the digest-bound text packet. Keep the sandbox, tool denials, stock login checks and private temporary directory. No other account, panel, qualification, settings changes or fallback.
+
+The phase 3 Claude attempt exited 143 without a review after cancellation. Four launches count against the existing ceiling of twelve including that attempt. At most eight remain for the three pending phase reviews, close and one follow-up for blocking repairs on each. Phase 3 round 2 is the first opinion sought from the new instrument. The failed launch supplied no findings or fixes.
+
+Use the released helper's phase diff and packet functions on the exact phase base, current head and canonical product, test and guidance changes. Bind the spec and principal source as context. Name the selection in each brief. As in the agy-review milestone, verify generated copies, repetitive metadata, old rounds and reach ledgers separately. The initial phase 3 inventory was 4,368,614 bytes including a 2,653,196-byte cumulative reach ledger. Keep the change visible without sending historical evidence as context. Credit only the files actually read. No review transfers across byte changes.

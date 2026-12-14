@@ -236,6 +236,24 @@ obligation does not retroactively widen what the phase established.
 
 ### The commit
 
+For a separately authorized [private local commit](https://vasiloglou.github.io/dev-tools/milestone.html#actions),
+verify the attached topic ref, current parent, exact staged tree, literal paths,
+complete message, hooks and coder checks at use. Keep other writers stopped.
+Use only the supported local Git keys listed in the private action contract.
+Repeated keys (including multiple fetch refspecs), keys that collide after
+lowercasing and dotted remote names block the action. Git resolves the active
+hooks directory, including `core.hooksPath`. It must be the common hooks
+directory or inside the authorized worktree, with no symlink entries. Pin
+the mandatory executable `pre-commit` and any executable `prepare-commit-msg`,
+`commit-msg` or shared `dvt-python` launcher there. Except for `*.sample`,
+any other executable file blocks the action, even an unrelated `pre-push`.
+Keep the existing hooks and verify their dependencies independently.
+On refusal do not retry by running Git directly. An uncertain result can mean
+the branch already moved. Inspect its tip, parent, tree and message before
+requesting any new operation. This authority covers no staging, hook bypass,
+branch change, push or publication. The usual one-time commit instructions
+continue to apply independently.
+
 The record contract's grammar with the phase scope token that contract defines
 ([`milestone-record-format.md`](milestone-record-format.md), Scope tokens):
 `feat(phase-N): ...`, and `test(...)`,

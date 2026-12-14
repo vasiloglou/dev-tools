@@ -1,0 +1,13 @@
+{
+  "action": "reuse",
+  "reason": "Retain ordinary capture and entry gates and exercise the actual handlers with fixture events.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py"
+  ],
+  "receipts": [
+    "f91f0d0c1f9e49a79dde5820399145de",
+    "54744d180e434ebd84dda31f1de8ebe7"
+  ],
+  "version": 1,
+  "id": "85ff269b7d4146b4b8e1faad4b355144"
+}

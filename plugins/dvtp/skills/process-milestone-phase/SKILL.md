@@ -429,13 +429,25 @@ Before the implementation driver's first prompt, identify the active client, exa
 
 If entry refuses, diagnose before proposing setup. Confirm that the event cwd and `--repo` resolve to the same Git worktree, including when the main and linked checkouts share Git history. Reopen the requested worktree if they differ. Confirm the canonical private journal, current binding, actual driver session and configured submit and stop handlers. Use the canonical path throughout if a symlinked journal directory is refused. Verify the resolved interpreter and script and the client's reload and trust status. Correct the session or invocation and retry on a fresh prompt where possible.
 
-If the source is absent, stale or still unusable after those diagnostics, ask the owner before changing capture setup. Ask whether to apply the exact worktree-local proposal or **Skip setup**. Name the active client and its version, the checkout, the settings file and what will be added or replaced, both events and their actual commands with quoted executable, script, journal and trace-root paths, the single producer, and the owner action for reload or trust. Explain that the observer reads the driver's transcript under the authorized local trace root and retains observed token counters, run metadata and coverage issues in the named private journal outside the project's Git worktrees. Explain how you will arm that worktree and journal, require an entry `check` exit 0 in a fresh verification turn, and require the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Use the coders skill's native setup instructions. An existing supported stream controller may be offered with its actual launch command and the same worktree, data and verification scope. When neither is supported, ask whether to move to a supported client or skip, and keep entry blocked in the current client.
+After a move, inspect the effective sources with the owner using the coders skill. Distinguish routing from capture. Include inherited Codex hooks across checkouts, both Claude Code settings files, external sources and controllers. Never run a stale command or add a second producer. Resolve incomplete visibility in the client before proposing an edit. One-time setup and synced use need no grant. For an enrolled identical move, the [private owner procedure](https://vasiloglou.github.io/dev-tools/milestone.html#capture-repair) uses the selected verified installation's `milestone_grants.py capture-preview` and a separately signed `capture-apply`. Keep all writers stopped during the edit. Neither a routing receipt nor a grant approves a settings change. Require separate client reload and review, then both measured checks. A repair cannot fill earlier gaps.
+
+If the source is absent, stale or still unusable after those diagnostics, ask the owner before changing capture setup. Ask whether to apply the exact proposal at its source or **Skip setup**. Name the active client and its version, every affected checkout, the settings file and what will be added or replaced, both events and their actual commands with quoted executable, script, journal and trace-root paths, the single producer, and the owner action for reload or trust. Explain that the observer reads the driver's transcript under the authorized local trace root and retains observed token counters, run metadata and coverage issues in the named private journal outside the project's Git worktrees. Explain how you will arm that worktree and journal, require an entry `check` exit 0 in a fresh verification turn, and require the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Use the coders skill's native setup instructions. An existing supported stream controller may be offered with its actual launch command and the same worktree, data and verification scope. When neither is supported, ask whether to move to a supported client or skip, and keep entry blocked in the current client.
 
 Honor prior explicit approval that matches the proposal, including the client, checkout, source, commands and private data scope. Ask for a revised approval when that setup changes. Require explicit owner approval for this scope before using a stream controller, including before launching it. Apply only the approved setup, obtain any required client trust or reload action, arm and require a fresh entry check. If the owner skips or declines setup, or required trust or support is unavailable, report the missing prerequisite. Implementation stays blocked at entry and phase completion stays pending. Continue independent preparation within the authorized scope.
 
 For manual native capture, inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Require exit 0 and retain the returned run ID privately. After each implementation turn ends, repeat the check with `--completed RUN_ID`. Exit 0 with observed implementation usage satisfies the check. On refusal, keep completion pending and diagnose the stop event, worktree, journal, trace root or writer version. Resolve gaps as described below before recording phase completion. Record commands with private identifiers redacted and their exits. For unattended work use the coders skill’s installed `advance(route, selection, supervisor)` from the ongoing trusted supervisor. A direct invocation selects only its named phase. A nested phase retains its approved milestone selection. On return from each worker, the supervisor verifies fresh private completion before gates and independent review. Missing authority or evidence returns a pending boundary. For explicitly manual native capture, arm before starting a fresh implementation prompt in the bound checkout.
 
 A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`. Use the same check arguments with `--runs` to recover lost run IDs and inspect run status and coverage. The listing is diagnostic. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source, obtaining revised approval if setup changes, and re-verify the affected work in a fresh measured driver turn. Repeating `Stop` for an already completed run cannot supply missing usage. Keep the original gap in the record and require the new run's `check --completed RUN_ID` to exit 0 with observed implementation usage before advancing. The completion report includes observed counters, unknown rows and trace-level issues that can cover other turns in the same trace. Verify before changing the milestone or phase binding.
+
+### Driver evidence for a private action
+
+The [installed action helper](https://vasiloglou.github.io/dev-tools/milestone.html#actions)
+requires the verified launcher to observe the open implementation run before
+work. It checks the same producer and latest completed observation again at
+dispatch. An approved grant or a repaired command cannot supply missing usage.
+Keep the session, request and result private. No automatic controller qualifies.
+Continue ordinary one-time capture independently. The local MLX packet route
+does not replace a required independent or panel review.
 
 ## Reachability evidence for enabled projects
 
@@ -494,6 +506,68 @@ names; this table is the contract.
 Resolve the named milestone or standalone phase and read the owner’s current
 instructions. An existing intake for that scope, or evidence the scoped run already
 started, makes this a resume. Use the resume rule below even in a new chat.
+
+**Installed milestone permission.** A wider invocation needs its own delegation.
+A missing capture command needs its own diagnosis even when the owner’s
+choices still apply. After the read-only workflow and provider check, use the
+[trusted host procedure](https://vasiloglou.github.io/dev-tools/milestone.html#intake)
+for an explicitly delegated whole milestone when available. In either plugin
+the host loads `skills/process-milestone-phase/scripts/milestone_intake.py`
+or its stable `skills/process-phase/scripts/` copy from the verified root
+(`${CLAUDE_PLUGIN_ROOT}` in Claude Code, the resolved absolute root in Codex).
+Only the external host may call these installed Python functions. Never
+construct private requests, sign terms or infer authority from this checkout.
+
+1. Ask the host to call `decide` with the current delegation, exact checkout,
+   ref and complete requested terms. Use `fresh` only for a new named run,
+   `nested` for its phases, `resume` on return and `handoff` after an
+   independently authenticated transfer. A missing note never resets a scope.
+   If the installation, delegation, prior marker on resume or hand-off proof
+   is missing, keep covered actions pending and continue local preparation.
+2. Show actions, exclusions, tree/ref pairs, recipient and model, source,
+   data read, sent and retained, UTC expiry, both call and spend balances and
+   inspect/revoke commands privately. Ask only the single group in `questions`,
+   showing old and requested values together. No differences means no repeat
+   question. Explain denied dependencies and technical diagnostics separately.
+   Use the capture repair procedure above for a stale command.
+3. Offer **Approve once** by default, **Remember for this repository** only
+   when available, **Prepare locally only** and **Never remember**. Silence
+   permits preparation alone. Require independent owner signing and apply
+   for enrollment or expansion. Have the host `record` the initial marker
+   or a restriction and reread the decision. Prior signed coverage can open
+   a separately delegated fresh run without another signature. A decline
+   survives a worktree switch. Never remember suppresses future standing
+   reuse. A once marker requires the original verified instruction again on
+   resume and never permits fallback to standing terms.
+4. Append only the host's public `receipt` to the existing intake history.
+   Preserve earlier entries and usage evidence. End a delegated gate with
+   its independently verified `dvt-decision` and renew the whole intake
+   digest for the current ruling and receipt. Keep prior bindings intact.
+   Revalidate each effect with the private action helper. No comparison
+   replaces driver evidence, a required reviewer, a ruling or a reservation.
+
+**Limits on reuse.** A fresh standing choice needs at least one signed
+match and full coverage of every requested action still allowed, including
+the worktree, branch and expiry. A first decline without that coverage keeps
+the run local-only. Omitted and denied actions stay off for that milestone
+across resumes and ordinary grant amendments.
+
+Revoking a repository grant or reaching its expiry blocks standing use.
+For a distinct fresh delegation the host can still offer **Approve once**.
+For a one-time resume, verify the original instruction and its own current
+terms again. Honor every owner refusal, host and project restriction.
+An emergency hold, uncertain ledger or missing proof stops covered use.
+
+One-time consent has separate limits. Never infer it from an exhausted
+balance. A once marker cannot use the standing dispatcher. The receipt
+reports consent only. Keep any controlled launch pending until its own
+enforceable call and spend limits, reservation and driver evidence are
+verified independently.
+
+**Ordinary intake.** Keep one-time choices for sync, standalone phases and
+work without a trusted host. Manual and planning requests gain no automatic
+scope. Never treat a refusal as a reason to switch routes.
+
 For a fresh scope, take intake once. List required external actions and genuinely relevant
 optional ones together (for example the review tool, packet, recipients and budget).
 Use choices the owner already made for this scope. If choices remain, offer one

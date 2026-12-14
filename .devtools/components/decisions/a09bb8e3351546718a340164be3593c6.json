@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "No local model adapter enforces offline MLX inference in a network-denied process. Keep provider-specific validation separate from review orchestration.",
+  "files": [
+    "skills/milestone/process-phase/scripts/local_review.py"
+  ],
+  "receipts": [
+    "a4c7e1c46a984425b016f3893bd79fd2",
+    "feaa0daaf0ee422fbb8070062ca6001e"
+  ],
+  "version": 1,
+  "id": "a09bb8e3351546718a340164be3593c6"
+}

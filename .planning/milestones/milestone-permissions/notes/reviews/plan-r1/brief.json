@@ -1,0 +1,26 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "A second delegated milestone in an enrolled worktree can reuse exactly the approved actions without transferring any owner ruling.",
+    "The proposed trust, revocation, limit and dispatch checks have feasible fail-closed tests and prevent a checkout from authorizing itself.",
+    "Upgrade recovery can preserve valid scope, require changed trust and still prove a single measured producer.",
+    "All four acceptance cases have an owner, prerequisites and an observable result in both plugins and clients."
+  ],
+  "created": "2026-12-14T01:15:14.286716+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/milestone-permissions-plan.md",
+      "sha256": "d2350ce85bb4f5337afe60f06dadcdadd42be35690bcbcd37184391fdcbb3a26"
+    }
+  ],
+  "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which issue 144 acceptance cases, authority boundaries, dependencies or verification gates, if any, cannot be implemented and demonstrated as written? Judge the milestone plan only. The phase spec is a separate draft outside this review. Use local repository evidence only. Do not change project files, run acceptance lanes, call external services or launch other reviewers.",
+  "subject": "plan",
+  "version": 1
+}

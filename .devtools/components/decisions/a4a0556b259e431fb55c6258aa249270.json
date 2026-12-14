@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "The existing shared interpreter selector is the narrow startup boundary to prevent the generated installations from writing untrusted bytecode. Preserve launcher equality and test the installed workflow.",
+  "files": [
+    "skills/commit-checks/hooks/dvt-python"
+  ],
+  "receipts": [
+    "780f7e546ddf4e3bba7548e23e09ffd3",
+    "2e1c1e2ad1b24f839ae9a8d9c41d7a21"
+  ],
+  "version": 1,
+  "id": "a4a0556b259e431fb55c6258aa249270"
+}

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing installed parity runner, loader and reviewed control cells for both paths. Reuse build and release checks.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "8506c78bd8964cecb45e1409aad3c526",
+    "1d6a4ae2fd4a4fe48a529f0482896c51"
+  ],
+  "version": 1,
+  "id": "b0f2c53a747040f99de476ff50759e0a"
+}
