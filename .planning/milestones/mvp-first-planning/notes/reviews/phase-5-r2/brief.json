@@ -1,0 +1,160 @@
+{
+  "base": "302c100a",
+  "base_commit": "302c100a95850d4cb7dced7fed68e1dd85f10faf",
+  "claims": [
+    "Reactivated IDs count as transfers, with the three-ID warning against the initial and previous versions independently.",
+    "Dated rulings reject arbitrary suffixes. Fences, verification tables in different files and subsection headings no longer distort the tested inputs."
+  ],
+  "created": "2026-12-14T10:34:25.568675+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-5-r2/diff.patch",
+      "sha256": "208a5acb95654644df85679ad0adfadfc8d31084fe2fb8af1973d6be02637cc6"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-convergence.md",
+      "sha256": "5c02043a89a9ec0d7ff476454d03efa3ee6b3bf8a764b00c390460618df3d7cc"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/spec-note-contract.md",
+      "sha256": "4d6f36695a95d26be4d310c6f7aeed84140fc727723f0241e1f0827211862036"
+    },
+    {
+      "path": "skills/phase/process-phase/references/plan.md",
+      "sha256": "0c1272ae7f0e78fb15adc9cb4445f7c28dd4200836339cb3037baf61835a7e36"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "9bd79e92465b599bf692edeb723058e9a6a4f68cb63f7d7c6d86d82984980bb7"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "9d7d47b303f565e8aae38d6e0983c24e3581c9953973a4f316d1aef3b568fd91"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "f55d2b8bdcdb5848348817979fe788b4ece838173e3e037cc6a11249b982976e"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "ae57a5b96d749091eee3611f3db80d432659064f77c72423a28d5c1a5d12d793"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "b7e17ccb22bcd4feda462d890330cb68571037640b4d52191b533570255bb3fe"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "14cbf475ab7c019329635377932e445c5c29ee70dc852e1805f36b3ee9f16474"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "5ac3bc862e356b9b2d1daa6cc111dd3f324ed2c13a0914286255d8da562dc6e2"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "7656749a2abb46d766b8bc441cf6a41ae2c1338f3cb0a521a0aa5c139edb3164"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "a0c5fa612fb076f7c1864b0d9f8eff387565467e323611c252de236ec93d3cc2"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md",
+      "sha256": "5c02043a89a9ec0d7ff476454d03efa3ee6b3bf8a764b00c390460618df3d7cc"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/references/spec-note-contract.md",
+      "sha256": "f06e80ced1a09c413490afb4820b16b7b46ecc068d844ac26f651967eb666d32"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/plan.md",
+      "sha256": "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/review-convergence.md",
+      "sha256": "5c02043a89a9ec0d7ff476454d03efa3ee6b3bf8a764b00c390460618df3d7cc"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/spec-note-contract.md",
+      "sha256": "f06e80ced1a09c413490afb4820b16b7b46ecc068d844ac26f651967eb666d32"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "9bd79e92465b599bf692edeb723058e9a6a4f68cb63f7d7c6d86d82984980bb7"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/plan.md",
+      "sha256": "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "9bd79e92465b599bf692edeb723058e9a6a4f68cb63f7d7c6d86d82984980bb7"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "a0c5fa612fb076f7c1864b0d9f8eff387565467e323611c252de236ec93d3cc2"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md",
+      "sha256": "5c02043a89a9ec0d7ff476454d03efa3ee6b3bf8a764b00c390460618df3d7cc"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/references/spec-note-contract.md",
+      "sha256": "f06e80ced1a09c413490afb4820b16b7b46ecc068d844ac26f651967eb666d32"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/plan.md",
+      "sha256": "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/review-convergence.md",
+      "sha256": "5c02043a89a9ec0d7ff476454d03efa3ee6b3bf8a764b00c390460618df3d7cc"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/spec-note-contract.md",
+      "sha256": "f06e80ced1a09c413490afb4820b16b7b46ecc068d844ac26f651967eb666d32"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "9bd79e92465b599bf692edeb723058e9a6a4f68cb63f7d7c6d86d82984980bb7"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/plan.md",
+      "sha256": "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "9bd79e92465b599bf692edeb723058e9a6a4f68cb63f7d7c6d86d82984980bb7"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "dbb988d5211faff673ed6aaef2e1dbb965cced266f8531bbf80f5d02c6f2b648"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "090e56763f504ee18c2a9fc594c36fd21a80166b7a735caf1ad2c0799e745813"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-5/repair-red.patch",
+      "sha256": "85d8e2f75080788a1840bf377ef68f68b366981a043bf699b41e0dc5c47510d4"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-5-spec.md",
+      "sha256": "fabed437d3409c7893150e88a79fcbe67a91cea4953b9a849f9f2d3508021239"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-5-r1/FINDINGS.md",
+      "sha256": "2b902f532be72a808ab4cb957f43e4541a2618dff749459d27a9f389f5f0fb2e"
+    }
+  ],
+  "head": "414cc110b6edca1407038699b4eeec042b558efa",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final focused repair review for phase-5-r1 F3, F4 and F5 only. Check whether repairs resolve the concrete failures and preserve approved measurements. Give priority to the shared planning reader. Distinguish extensions from regressions. Limit 300 words. Read only. Do not invoke external tools or other reviewers. Report each finding with a distinct F-number and concrete counterexample. Do not access .codex, credentials or personal files.",
+  "subject": "phase",
+  "version": 1
+}
