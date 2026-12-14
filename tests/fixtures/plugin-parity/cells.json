@@ -325,6 +325,15 @@
         "skills/disk-cleanup/SKILL.md": "disk_cleanup.py scan",
         "skills/disk-cleanup/scripts/disk_cleanup.py": "@disk_cleanup"
       }
+    },
+    "exposure": {
+      "mode": "phase",
+      "positive": "Preview a directed import in a committed roadmap wave for each client",
+      "negative": "Refuse saved milestones and the wrong provider without writes or implicit invocation",
+      "owners": {
+        "skills/dependency-exposure/SKILL.md": "wave-exposure NN W --base FULL_SHA --harness HARNESS",
+        "skills/dependency-exposure/agents/openai.yaml": "allow_implicit_invocation: false"
+      }
     }
   },
   "documents": {
@@ -366,6 +375,11 @@
     "skills/components/references/rules.md": "129d69617b6b906256470d28d94ddd2d772e7c6317995e76a2a0fd4782328678",
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+    "skills/dependency-exposure/SKILL.md": {
+      "dvtp": "6c5fd49a89779460c2bb6a023fd6dc93c8e267bcaa380d8b51d5c029dcd000fe",
+      "dvtm": "3ad005a969648447e7748c1c7b6ef842f8a59279751782c8c4efcbe013c9fc41"
+    },
+    "skills/dependency-exposure/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/dev-handoff/SKILL.md": {
       "dvtp": "c30b0a12cf2a5dd1de94d20dc25912b11bab4de958ddda31e4a9e48e24374d8f",
       "dvtm": "f90f836ffbe6180d3bdbc3f83662844b9edadb62feaf6c1e52b19505385a6ae2"
@@ -430,8 +444,8 @@
     "skills/process-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-phase/references/implement.md": {
-      "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
-      "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
+      "dvtp": "e356225901da3ab24e0033e9509d3eccfcbb241d54127ee992e0eb4ab07bfcc2",
+      "dvtm": "9e4127ed6bab393ed2279f573d06a6a6e174f06f868a9081fae75df916489312"
     },
     "skills/process-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
@@ -480,8 +494,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtp": "0c6f7c7b9ba3537e6aa4b46f12d83733d7cf6bd82db4697909d539ca762819a5",
-      "dvtm": "96bb6df46f607f55d7940b4336ac1395c435d773615b9b0bccf6982d32d8e7dc"
+      "dvtp": "84b4dabb7264907cdfca345b8813ff26117c153e66b6391e35c11e053757f821",
+      "dvtm": "0d446cb3c4e5a8b843e94c75a35b6771c13c7fae5919ce5352d2164a6170d340"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
@@ -489,8 +503,8 @@
     "skills/process-roadmap-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-roadmap-phase/references/implement.md": {
-      "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
-      "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
+      "dvtp": "e356225901da3ab24e0033e9509d3eccfcbb241d54127ee992e0eb4ab07bfcc2",
+      "dvtm": "9e4127ed6bab393ed2279f573d06a6a6e174f06f868a9081fae75df916489312"
     },
     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-roadmap-phase/references/plan.md": {
@@ -577,8 +591,44 @@
       "dev-tools: write guard could not verify its inputs"
     ],
     "phase_tool": [
-      "01",
-      "UNKNOWN_PHASE"
+      [
+        "01",
+        {
+          "codex": [
+            "complete",
+            "03-01",
+            "03-02",
+            "import",
+            "src/report.py",
+            1,
+            "common",
+            "STEP"
+          ],
+          "claude": [
+            "complete",
+            "03-01",
+            "03-02",
+            "import",
+            "src/report.py",
+            1,
+            "common",
+            "STEP"
+          ]
+        }
+      ],
+      [
+        "UNKNOWN_PHASE",
+        {
+          "codex": [
+            "WORKFLOW",
+            "WORKFLOW"
+          ],
+          "claude": [
+            "WORKFLOW",
+            "WORKFLOW"
+          ]
+        }
+      ]
     ],
     "milestone_state": [
       {

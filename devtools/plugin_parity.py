@@ -91,10 +91,10 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
+CASE_SHA256 = "35f9495ae1a96f54b7c7a8abc37c433a3eb4ccb3ca7c759d85d56ad00e4b2c6f"
 CLIENTS = ("codex", "claude")
 MODES = {
-    "phase": {"planning", "roadmap"},
+    "phase": {"planning", "roadmap", "exposure"},
     "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
              "components", "ownership", "commits", "reach", "upgrade", "handoff", "cleanup"},
@@ -110,6 +110,7 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml"})
 
 
 def require(condition, message):
@@ -247,11 +248,11 @@ def guidance(files, provider, owners, documents):
             name = Path(path).parent.name
             require(f"name: {name}\n" in body and f"Installed from the `{provider}` plugin" in body,
                     f"{path}: missing installed identity")
-            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-phase"):
+            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-phase", "dependency-exposure"):
                 guard = ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python", "${CLAUDE_PLUGIN_ROOT}/" + ROUTER,
                          "resolve", "--project", ".", "--harness", "HARNESS"]
                 if name != "process-phase":
-                    guard.extend(["--requested", "phase" if name == ENTRIES["phase"] else "milestone"])
+                    guard.extend(["--requested", "phase" if name in (ENTRIES["phase"], "dependency-exposure") else "milestone"])
                 commands = [shlex.split(line) for line in body.splitlines()
                             if line.lstrip().lstrip("\"'").startswith(guard[0]) and ROUTER in line]
                 require([args for args in commands if args[1:3] == guard[1:3]] == [guard]
@@ -938,7 +939,53 @@ class Probes:
         require(_snapshot(self.root) == before, "missing phase changed files")
         (planning / "ROADMAP.md").unlink()
         planning.rmdir()
-        return entry["id"], denied["error"]["code"]
+        with tempfile.TemporaryDirectory() as temp:
+            found, refused = self._exposure(path, project_at(Path(temp)))
+        return [entry["id"], found], [denied["error"]["code"], refused]
+
+    def _exposure(self, path, project):
+        """Exercise the preview in both clients without touching the ordinary phase fixture."""
+        folder = project / ".planning/phases/03-sample"
+        folder.mkdir(parents=True)
+        (project / ".planning/milestones").mkdir()
+        (project / "src").mkdir()
+        (project / "src/common.py").write_text("STEP = 1\n")
+        (project / "src/report.py").write_text("from common import STEP as size\n")
+        for name, file in (("03-01", "common"), ("03-02", "report")):
+            (folder / f"{name}-PLAN.md").write_text(
+                f"---\nphase: 03\nplan: {name}\nwave: 1\n---\n<tasks>\n### {name}-T1\n"
+                f"- **files:** `src/{file}.py`\n- **adds:** []\n</tasks>\n")
+        invoke(project, "git", "add", ".")
+        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "commit", "-qm", "Draft plans")
+        base = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+        (project / "src/report.py").write_text("pass\n")
+        owner = self.plugin.name
+        other, = set(PROVIDERS) - {owner}
+        found, refused = {}, {}
+        for client in CLIENTS:
+            refused[client] = []
+            for mode, provider, code in (("phase", owner, 0), ("milestone", owner, 1), ("phase", other, 1)):
+                config = dict(version=1, workflow=mode, providers={client: provider},
+                              delivery={c: "plugin" if c == client else "disabled" for c in CLIENTS})
+                (project / CONFIG).write_text(json.dumps(config))
+                before = _snapshot(project)
+                out, _ = invoke(project, sys.executable, "-I", "-S", "-B", path, "--format", "json",
+                                "wave-exposure", "03", "1", "--base", base, "--harness", client, code=code)
+                require(_snapshot(project) == before, "preview changed the project")
+                report = json.loads(out)
+                observed(report["ok"], code == 0)
+                if code:
+                    refused[client].append(observed(report["error"]["code"], "WORKFLOW"))
+                    continue
+                data = report["data"]
+                observed(data["base"], base)
+                pair, = data["pairs"]
+                site, = pair["witnesses"]
+                found[client] = observed([data["coverage"], pair["producer"], pair["consumer"], site["kind"],
+                                          site["path"], site["line"], site["module"], site["name"]],
+                                         ["complete", "03-01", "03-02", "import", "src/report.py", 1, "common", "STEP"])
+        return found, refused
 
     def milestone_state(self, path):
         read = load(path)["record_header"]

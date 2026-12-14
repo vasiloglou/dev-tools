@@ -6,6 +6,11 @@ disable-model-invocation: true
 allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/codex_gate.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/coder_pool.py *) Bash(.devtools/bin/dvt-python scripts/components_index.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(agy *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
 ---
 
+Before a roadmap wave, the owner can explicitly request the optional
+[dependency preview](../dependency-exposure/SKILL.md). A plan may own the
+directory behind a read even when the file names differ. Otherwise continue
+the usual manual checks. No preview runs automatically.
+
 For a project using native milestone progress, the optional `dvt-execution`
 contract belongs to the installed milestone phase guide. Its `milestone
 wave-start` reads a committed spec and checkpoint. Keep the following

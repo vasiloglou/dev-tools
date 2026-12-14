@@ -36,6 +36,47 @@ limit nor the question. Covers can proceed independently.
 
 </details>
 
+## Preview the first wave
+
+Use Python 3.11 or newer and Git. From the root of a dev-tools checkout,
+copy only the plans and sources from `before/` to a disposable project.
+The subshell keeps your current directory unchanged.
+
+```sh
+(
+  set -e
+  tool="$PWD/plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+  demo=$(mktemp -d)
+  cp -R examples/dependency-exposure/before/. "$demo/"
+  cd "$demo"
+  export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+  git init -q --template=
+  mkdir .devtools
+  echo '{"version":1,"workflow":"phase","delivery":{"codex":"plugin","claude":"disabled"},"providers":{"codex":"dvtp"}}' > .devtools/workflow-routing.json
+  git add .planning src .devtools
+  git -c user.name=Example -c user.email=example@example.invalid commit -qm "Draft plans"
+  base=$(git rev-parse HEAD)
+  python3 -I -S -B "$tool" --format json wave-exposure 01 1 --base "$base"
+)
+```
+
+In `data.pairs` find the single row from 01-01 to 01-02. The two witnesses
+point to the import on line 1 and the planned read of the policy file.
+Ask Catalog what the limit check returns and Translation how it will keep
+completed work. Leave Covers out of that discussion. Try wave `2` to see
+why an empty list can miss a reader.
+
+In a real roadmap project, explicitly invoke `dependency-exposure` in
+the selected plugin or [sync the skill and routing files](../phase-project.devtools.toml).
+Use `--harness codex` or `--harness claude` for that client and
+`--source-root lib` if Python packages live in `lib/`. Inspect the
+limitations and verify the base, roster and plan digests at admission.
+The repository ID hashes the local Git common directory. Moving the
+repository or using another clone changes that ID. Keep the admission's
+integration branch with each attempt, even when the preview input ID repeats.
+Skip the preview to continue the usual manual checks. It changes no plans,
+approvals or scheduling. A saved milestone stays in its own workflow.
+
 ## Will the next import start?
 
 In the second wave only plan 01-04 is assigned. It saves a notice in

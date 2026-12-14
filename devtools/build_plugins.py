@@ -58,6 +58,7 @@ PHASE = "skills/process-phase/SKILL.md"
 POLICY = "skills/process-phase/agents/openai.yaml"
 CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
 WORKFLOWS = {CANONICAL["dvtp"]: "phase", CANONICAL["dvtm"]: "milestone",
+             "dependency-exposure": "phase",
              "start-milestone": "milestone", "process-milestone": "milestone"}
 REPOSITORY_ONLY = {"skills/adopt-devtools/SKILL.md", "skills/move-from-gsd/SKILL.md"}
 
@@ -94,7 +95,7 @@ SKILLS = {
     "process-milestone": "skills/milestone/process-milestone",
     "review-pr": "skills/milestone/review-pr",
     **{name: f"skills/{name}" for name in (
-        "review-panel", "workflow-routing", "components", "commit-checks", "coders",
+        "review-panel", "workflow-routing", "components", "commit-checks", "coders", "dependency-exposure",
         "gnd-application", "handle-issue", "dev-handoff", "dev-takeover", "disk-cleanup",
     )},
 }
@@ -194,7 +195,8 @@ def shipped(folder: Path):
             continue
         invocation_metadata = (
             relative.as_posix() == "agents/openai.yaml"
-            and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase"}
+            and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase",
+                           ROOT / "skills/dependency-exposure"}
         )
         if path.is_file() and not SKIP & set(relative.parts) and (
             relative.parts[0] not in EXCLUDE or invocation_metadata
@@ -589,6 +591,18 @@ def union_controls(side: str, files: dict[str, Export]) -> list[str]:
     """Only the canonical roadmap entry may retain its original tool allowlist."""
     errors = []
     allowed = {"name", "description", "argument-hint", "disable-model-invocation"}
+    # The original paired tree predates this optional entry. When present the
+    # two clients must agree and neither may receive a tool grant.
+    skill = "skills/dependency-exposure/SKILL.md"
+    policy = "skills/dependency-exposure/agents/openai.yaml"
+    if skill in files or policy in files:
+        try:
+            fields, _, body = skill_parts(files[skill].data, side, skill)
+            if (fields.keys() - allowed or fields.get("disable-model-invocation") != "true"
+                    or not body.strip() or implicit_invocation(files[policy].data)):
+                raise ValueError("expected explicit invocation only")
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{side}/{skill}: missing or invalid invocation policy ({exc})")
     for origin, name in CANONICAL.items():
         path = f"skills/{name}/SKILL.md"
         try:

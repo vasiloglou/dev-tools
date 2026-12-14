@@ -22,6 +22,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
     phase_tool.py complete --phase NN [--harness codex|claude] [--usage-stdin]
     phase_tool.py branch [--set NAME | --register NAME --phase NN]
     phase_tool.py migration-check | golden-diff [--base REF] | evidence-check [--phase NN]
+    phase_tool.py wave-exposure NN W --base FULL_SHA [--source-root src] [--harness codex|claude]
     phase_tool.py facts --phase NN
 
 Common options: --format json|md, --root DIR.
@@ -56,6 +57,7 @@ import os
 import shlex
 import tempfile
 import uuid
+import warnings
 from contextlib import contextmanager
 from html import escape
 from html.parser import HTMLParser
@@ -192,8 +194,12 @@ def load_settings(path: Path = SETTINGS_FILE) -> dict:
 # A settings file that cannot be used does not stop the load: the constants below take the defaults,
 # so a caller that only reads this module's tables is not stopped, and main() refuses every command.
 try:
+    # The preview cannot wait for its route check to reject redirected settings.
+    # Module initialization would already have read their target.
+    if "wave-exposure" in sys.argv[1:] and (SETTINGS_FILE.parent.is_symlink() or SETTINGS_FILE.is_symlink()):
+        raise ValueError("redirected phase settings")
     SETTINGS, SETTINGS_ERROR = load_settings(), ""
-except ValueError as exc:
+except (ValueError, RecursionError) as exc:
     SETTINGS, SETTINGS_ERROR = dict(DEFAULT_SETTINGS), str(exc)
 PLANNING = SETTINGS["planning_dir"]
 PACKAGE_PREFIX = SETTINGS["package_prefix"] + "." if SETTINGS["package_prefix"] else ""
@@ -1286,14 +1292,14 @@ def dedup_unit(row):
     return dedup_path(row.get("target")), symbol
 
 
-def dedup_declarations(plan):
+def dedup_declarations(plan, *, unique=None):
     declared = set()
     for task in plan["tasks"]:
         raw = task["adds"].strip()
         if raw.startswith("`") and raw.endswith("`"):
             raw = raw[1:-1]
         try:
-            adds = json.loads(raw)
+            adds = json.loads(raw, object_pairs_hook=unique)
         except ValueError as exc:
             raise ValueError(f"task {task['id']} adds: expected a JSON array ({exc})") from exc
         dedup_require(isinstance(adds, list), "task adds must be a JSON array")
@@ -1598,18 +1604,23 @@ def listed(value: str, pattern=r"`([^`]+)`") -> list:
 PLAN_KEYS = ("golden_impact", "llm_dependency", "gap_closure", "autonomous", "prove_method")
 
 
-def parse_plan(text: str) -> dict:
+def parse_plan(text: str, *, unique=None) -> dict:
     """What a plan declares: its wave, the plans it depends on, its requirements and the tests
     its frontmatter lists, and for each task the files it changes, the locked tests it turns
     green and its verify command. A task is a ``### <id>`` block between <tasks> and </tasks>;
-    a field is ``- **name:** value`` and may run on over indented lines."""
+    a field is ``- **name:** value`` and may run on over indented lines. A draft reader can
+    supply a duplicate-key check before the fields are collapsed into a mapping."""
     _, body = split_frontmatter(text)
     front = parse_frontmatter(text)
     wave = scalar(front.get("wave", ""))
     section = re.search(r"<tasks>(.*?)</tasks>", body, re.S)
     tasks = []
     for block in re.split(r"^### ", section.group(1) if section else "", flags=re.M)[1:]:
-        fields = dict(re.findall(r"^- \*\*([a-z_]+):\*\*[ \t]*(.*(?:\n[ \t]+\S.*)*)", block, re.M))
+        rows = re.findall(r"^- \*\*([a-z_]+):\*\*[ \t]*(.*(?:\n[ \t]+\S.*)*)", block, re.M)
+        fields = unique(rows) if unique else dict(rows)
+        if unique:
+            for key in ("files", "unit_tests", "read_first"):
+                dedup_require(fields.get(key, "").count("`") % 2 == 0, "unterminated path")
         tasks.append({"id": block.split(None, 1)[0] if block.strip() else "",
                       "files": listed(fields.get("files", "")) + listed(fields.get("unit_tests", "")),
                       "turns_green": [name for name in listed(fields.get("turns_green", ""), TEST_ID.pattern)
@@ -2889,6 +2900,282 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
         findings.extend(dict(kind="audit", scope=scope, refusal=refusal, **row) for row in unresolved)
     return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], rows=len(rows),
                 evidence=evidence_metadata, audit=dedup_digest((ident + evidence_sha256).encode()))
+
+
+# A preview has no wave directory. Only routing and trusted delivery settings are
+# live. In particular, wave_layout, check_plan_order and Checkout inspect or
+# change live state and are not suitable readers for committed drafts.
+def _exposure_git(root, *args):
+    env = dict(PATH=os.defpath, LC_ALL="C", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_OPTIONAL_LOCKS="0", GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
+    return subprocess.run(["git", "--no-replace-objects", "--no-pager", "-c", "core.fsmonitor=false",
+                           "-c", "core.hooksPath=" + os.devnull, *args], cwd=root, env=env, timeout=30,
+                          stdin=subprocess.DEVNULL, capture_output=True, check=True).stdout
+
+
+def _exposure_sync_router(root, harness, safe):
+    """Locate a renamed routing skill in this client's trusted sync delivery."""
+    home = SCRIPT_SKILL_HOME.relative_to(root)
+    clients = {".agents": "codex", ".codex": "codex", ".claude": "claude"}
+    dedup_require(home.parts[:2] in [Path(base).parts for base in DISCOVERY_ROOTS]
+                  and harness in (None, clients[home.parts[0]]), "wrong sync client")
+    files = json.loads((root / RECEIPT).read_bytes())["files"]
+
+    def checked(file, origin):
+        name = file.relative_to(root).as_posix()
+        item = files[name]
+        dedup_require(safe(root, name).is_file() and item["origin"] == origin
+                      and item["sha256"] == dedup_digest(file.read_bytes()), "sync differs from receipt")
+
+    checked(SCRIPT_DIR / "phase_tool.py", "skills/phase/process-phase/scripts/phase_tool.py")
+    origin = "skills/workflow-routing/scripts/"
+    script, = [safe(root, name) for name, row in files.items() if row.get("origin") == origin + "setup.py"
+               and Path(name).parent.parent.parent == home]
+    dedup_require(script.parts[-2:] == ("scripts", "setup.py"), "unexpected routing script")
+    for name in ("setup.py", "hook_setup.py"):
+        checked(script.with_name(name), origin + name)
+    return script
+
+
+def _exposure_clients(root, harness, routing, safe):
+    """A missing client argument must not bypass a saved delivery choice."""
+    if not PLUGIN and not harness:
+        harness = "claude" if SCRIPT_SKILL_HOME.is_relative_to(root / ".claude") else "codex"
+    config, _ = routing["saved_route"](root)
+    clients = [harness] if harness else list(routing["DISCOVERY"])
+    if config:
+        delivery = "plugin" if PLUGIN else "sync"
+        clients = [key for key in clients if config["delivery"][key] == delivery]
+        dedup_require(clients, "wrong delivery")
+    settings = {"codex": (".codex/config.toml",), "claude": (".claude/settings.json", ".claude/settings.local.json")}
+    for client in clients:
+        for name in settings[client]:
+            file = safe(root, name)
+            dedup_require(not file.exists() or file.is_file(), "invalid client settings")
+    return clients
+
+
+def _exposure_path(path, *, scope=False):
+    """Allow plan directory and star scopes, never pathspecs or path escapes."""
+    name = path.removesuffix("/") if scope else path
+    dedup_path(name)
+    dedup_require(all(p.casefold() != ".git" for p in name.split("/"))
+                  and name.isprintable() and not re.search(r"[:\\]", name)
+                  and (scope or not re.search(r"[*?\[\]]", name)), "unsafe path")
+    return path
+
+
+def _exposure_tree(root, base, source):
+    dedup_require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", base)
+                  and _exposure_git(root, "rev-parse", "--verify", base + "^{commit}").strip() == base.encode(),
+                  "expected a full commit ID")
+    tree = {}
+    for record in _exposure_git(root, "ls-tree", "-rz", "-t", "--full-tree", base).split(b"\0"):
+        if record:
+            meta, name = record.split(b"\t", 1)
+            mode, _, oid = meta.decode().split()
+            tree[os.fsdecode(name)] = mode, oid
+    for directory in (source, PLANNING + "/phases"):
+        dedup_require(tree[_exposure_path(directory)][0] == "040000", "missing or redirected directory")
+    return tree
+
+
+def _exposure_plan(text, nn, name, unique):
+    front, body = split_frontmatter(text)
+    fields = parse_frontmatter(text)
+    dedup_require(front and fields.get("phase") == nn and fields.get("plan") == name
+                  and all(sum(line.startswith(k + ":") for line in front) <= 1
+                          for k in ("phase", "plan", "wave", "depends_on")), "invalid plan identity")
+    plan = dict(parse_plan(text, unique=unique), id=name)
+    tasks = plan["tasks"]
+    dedup_require(plan["wave"] and tasks and body.count("<tasks>") == body.count("</tasks>") == 1
+                  and len({t["id"] for t in tasks}) == len(tasks), "invalid plan structure")
+    for task in tasks:
+        dedup_require(re.fullmatch(r"[\w.-]+", task["id"]) and task["files"], "missing task or write scope")
+        for path in task["files"] + task["read_first"]:
+            _exposure_path(path, scope=True)
+    plan["scopes"] = sorted({path for t in tasks for path in t["files"]})
+    plan["reads"] = sorted({path for t in tasks for path in t["read_first"]})
+    plan["additions"] = sorted(dedup_declarations(plan, unique=unique))
+    for _, target, symbol in plan["additions"]:
+        _exposure_path(target)
+        dedup_require(not symbol or symbol.isidentifier(), "expected an identifier")
+    plan["text"] = text
+    return plan
+
+
+def _exposure_plans(tree, blob, nn, wave, unique):
+    prefix = PLANNING + "/phases/"
+    folder, = [p for p, (mode, _) in tree.items() if p.startswith(prefix + nn + "-")
+               and "/" not in p[len(prefix):] and mode in ("040000", "120000", "160000")]
+    dedup_require(tree[folder][0] == "040000", "expected one phase directory")
+    _exposure_path(folder)
+    plans = {}
+    for path in sorted(tree):
+        if not path.startswith(folder + "/") or "/" in path[len(folder)+1:] or not path.endswith("-PLAN.md"):
+            continue
+        name = path[len(folder)+1:-len("-PLAN.md")]
+        dedup_require(re.fullmatch(re.escape(nn) + r"-[0-9]+", name), "invalid numbered plan")
+        raw = blob(path)
+        plans[name] = dict(_exposure_plan(raw.decode("utf-8").replace("\r\n", "\n"), nn, name, unique),
+                           path=path, sha256=dedup_digest(raw))
+    dedup_require(len({int(name.split("-")[-1]) for name in plans}) == len(plans), "ambiguous plan number")
+    after, earlier, unknown = plan_order(nn, plans)
+    dedup_require(not unknown and all(p not in earlier[p] and all(plans[q]["wave"] <= plans[p]["wave"]
+                  for q in deps) for p, deps in after.items()), "invalid prerequisites")
+    selected = {k: v for k, v in plans.items() if v["wave"] == wave}
+    dedup_require(selected, "missing wave")
+    prerequisites = [dict(producer=q, consumer=p) for p in selected for q in sorted(set(after[p]))]
+    return selected, prerequisites
+
+
+def _exposure_imports(path, data, source, tree, gaps):
+    """Yield exact, static from-import sites. Never resolve through sys.path."""
+    try:
+        # Decode as text before parsing so source bytes cannot select a codec.
+        text = data.decode("utf-8-sig")
+        for header in text.split("\n", 2)[:2]:
+            cookie = re.match(r"^[ \t\f]*#.*?coding[:=]\s*([-\w.]+)", header)
+            if cookie and cookie[1].lower().replace("_", "-") not in ("utf8", "utf-8"):
+                gaps.add(f"Unsupported Python encoding in {path}")
+                return
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            syntax = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError):
+        gaps.add(f"Cannot parse Python in {path}")
+        return
+    for node in ast.walk(syntax):
+        if isinstance(node, ast.Call) and (getattr(node.func, "id", "") in {"__import__", "import_module"}
+                                           or getattr(node.func, "attr", "") == "import_module"):
+            gaps.add(f"Dynamic import in {path} at line {node.lineno}")
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, ast.Import) or node.level or not node.module or node.names[0].name == "*":
+            gaps.add(f"Unsupported import in {path} at line {node.lineno}")
+            continue
+        stem = source + "/" + node.module.replace(".", "/")
+        for alias in node.names:
+            targets = [base + suffix for base in (stem, stem + "/" + alias.name)
+                       for suffix in (".py", "/__init__.py")
+                       if base + suffix in tree and tree[base + suffix][0] in ("100644", "100755")]
+            if len(targets) != 1:
+                gaps.add(f"Unresolved or ambiguous import in {path} at line {node.lineno}")
+            for target in targets:
+                yield dict(kind="import", path=path, line=node.lineno, module=node.module,
+                           name=alias.name, target=target), len(targets) > 1
+
+
+def _exposure_evidence(plans, tree, blob, source):
+    gaps, pairs, unowned, overlaps = set(), {}, [], []
+    scopes = [(p, scope) for p in plans for scope in plans[p]["scopes"]]
+
+    def owners(path):
+        return [(p, scope) for p, scope in scopes if overlap(path, scope)]
+
+    def add(producer, consumer, site, scope, shared):
+        if shared:
+            gaps.add("Some witnesses have more than one possible owner or import target")
+        if producer != consumer:
+            rows = pairs.setdefault((producer, consumer), [])
+            row = dict(site, scope=scope, shared=shared)
+            if row not in rows:
+                rows.append(row)
+
+    for a, scope in scopes:
+        for b, other in scopes:
+            if a < b and overlap(scope, other):
+                overlaps.append(dict(plans=[a, b], scopes=[scope, other]))
+    for consumer, plan in plans.items():
+        for path in plan["reads"]:
+            matches = owners(path)
+            if not matches:
+                unowned.append(dict(consumer=consumer, path=path))
+            if not any(overlap(path, p) for p in tree):
+                gaps.add(f"Read absent at base for {consumer} at {path}")
+            for p, scope in matches:
+                add(p, consumer, dict(kind="read", path=path), scope, len({k for k, _ in matches}) > 1)
+    symbols = {}
+    for p, plan in plans.items():
+        for _, target, symbol in plan["additions"]:
+            if symbol:
+                symbols.setdefault(symbol, set()).add((p, target))
+    for p, plan in plans.items():
+        for task, target, symbol in plan["additions"]:
+            if not symbol:
+                continue
+            matches = owners(target)
+            declared = [scope for key, scope in matches if key == p]
+            if not declared:
+                gaps.add(f"Addition outside the declared files of {p}")
+            for q, other in plans.items():
+                if p == q:
+                    continue
+                match = re.search(r"\b" + re.escape(symbol) + r"\b", other["text"])
+                if match:
+                    line = other["text"].count("\n", 0, match.start()) + 1
+                    site = dict(kind="symbol", symbol=symbol, target=target, path=other["path"], line=line,
+                                declaration=task)
+                    for scope in declared or [target]:
+                        shared = len(symbols[symbol]) > 1 or any(k != p for k, _ in matches)
+                        add(p, q, site, scope, shared)
+
+    required = [path for plan in plans.values() for path in plan["reads"] + plan["scopes"]]
+    required.extend(target for plan in plans.values() for _, target, _ in plan["additions"])
+    for path, (mode, _) in sorted(tree.items()):
+        if mode in ("120000", "160000"):
+            dedup_require(not path.startswith(source + "/") and not any(
+                overlap(path, item) or overlap(path + "/", item) for item in required), "redirected input")
+        if not path.endswith(".py") or mode == "040000":
+            continue
+        consumers = owners(path)
+        if not consumers:
+            continue
+        _exposure_path(path)
+        for site, ambiguous in _exposure_imports(path, blob(path), source, tree, gaps):
+            producers = owners(site["target"])
+            shared = ambiguous or len({k for k, _ in producers}) > 1 or len({k for k, _ in consumers}) > 1
+            for p, scope in producers:
+                for q, other in consumers:
+                    add(p, q, dict(site, consumer_scope=other), scope, shared)
+
+    rows = [dict(producer=p, consumer=q, witnesses=sorted(sites, key=lambda s: (
+        s["kind"], s["path"], s.get("line", 0), s.get("name", ""), s["scope"])))
+            for (p, q), sites in sorted(pairs.items())]
+    limits = ["Only declared scopes, exact identifier mentions and absolute Python from imports are checked.",
+              "A missing pair does not prove independence."]
+    return dict(pairs=rows, overlap=overlaps, unowned=unowned, coverage="partial" if gaps else "complete",
+                limitations=limits + sorted(gaps))
+
+
+def cmd_wave_exposure(pl, args):
+    """Preview directed dependencies in a committed roadmap wave without admitting it."""
+    try:
+        adapter = native_adapter()
+        adapter["route"](pl, args, sys.modules[__name__], workflow="phase")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError, subprocess.SubprocessError) as exc:
+        raise ToolError("WORKFLOW", "This preview requires a roadmap project and its selected delivery.",
+                        "Check the planning root, provider and --harness. Keep milestone plans in their own workflow.") from exc
+    try:
+        nn = norm_phase(args.phase)
+        source = _exposure_path(args.source_root if args.source_root is not None else "src")
+        tree = _exposure_tree(pl.root, args.base, source)
+
+        def blob(path):
+            mode, oid = tree[path]
+            dedup_require(mode in ("100644", "100755"), "expected a regular input")
+            return _exposure_git(pl.root, "cat-file", "blob", oid)
+
+        plans, prerequisites = _exposure_plans(tree, blob, nn, args.wave, adapter["unique"])
+        repository = _exposure_git(pl.root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        binding = dict(repository=dedup_digest(repository.rstrip(b"\n")), base=args.base, phase=nn,
+                       wave=args.wave, source_root=source,
+                       plans=[{k: plan[k] for k in ("id", "path", "sha256")} for plan in plans.values()])
+        return dict(binding, input_id=dedup_digest(dedup_bytes(binding)), prerequisites=prerequisites,
+                    **_exposure_evidence(plans, tree, blob, source))
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError, ToolError) as exc:
+        raise ToolError("WAVE_INPUT", "Cannot bind the requested wave to safe committed inputs.",
+                        "Check the full commit ID, phase, wave, source root and numbered plans.") from exc
 
 
 def wave_layout(pl, nn):
@@ -5158,6 +5445,7 @@ class SingleValue(argparse.Action):
 
 COMMANDS = {
     "milestone": cmd_milestone,
+    "wave-exposure": cmd_wave_exposure,
     "wave-start": cmd_wave, "wave-accept": cmd_wave, "wave-adopt": cmd_wave_adopt, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
     "complete": cmd_complete, "branch": cmd_branch, "migration-check": cmd_migration_check,
@@ -5243,6 +5531,13 @@ def build_parser() -> Parser:
     p.add_argument("--fixture", action="append", default=[])
     p.add_argument("--relock", action="store_true")
     p.add_argument("--dec")
+    p = sub.add_parser("wave-exposure", parents=[common], allow_abbrev=False,
+                       help="preview a committed roadmap wave without admitting it")
+    p.add_argument("phase")
+    p.add_argument("wave", type=int)
+    p.add_argument("--base", required=True, action=SingleValue)
+    p.add_argument("--source-root", action=SingleValue)
+    p.add_argument("--harness", choices=("codex", "claude"), action=SingleValue)
     for name in ("wave-start","wave-accept"):
         p = sub.add_parser(name, parents=[common])
         p.add_argument("phase")
@@ -5336,8 +5631,10 @@ def main(argv=None) -> int:
             if len(args.private_input) > 65536:
                 raise ToolError("CAPTURE_REQUIRED", "supply only the private driver check fields")
         if SETTINGS_ERROR:  # after parsing, so the format and the command are the parser's; exit 2, status too
+            if cmd == "wave-exposure":
+                raise ToolError("SETTINGS", "Cannot read phase settings.", "Check the delivery settings.", 2)
             raise ToolError("SETTINGS", SETTINGS_ERROR, "fix or remove the settings file", exit_code=2)
-        pl = Planning(find_root(args.root))
+        pl = Planning(PROJECT_ROOT if cmd == "wave-exposure" and not args.root else find_root(args.root))
         with ontology_workflow_lock(pl, cmd):
             env["data"] = COMMANDS[cmd](pl, args)
             if pl.ontology_confirmation:
@@ -5347,10 +5644,13 @@ def main(argv=None) -> int:
                     artifact = pl.phase_dir(nn) / (nn + "-CONTEXT.md")
                 ontology_call(pl, "confirm", *pl.ontology_confirmation, "--artifact", rel(pl.root, artifact))
     except ToolError as exc:
+        if cmd == "wave-exposure" and exc.code == "USAGE":
+            exc = ToolError("USAGE", "Invalid preview arguments.", "Run phase_tool.py wave-exposure --help.", 2)
         env.update(ok=False, data=exc.data, error={"code": exc.code, "message": exc.message, "hint": exc.hint})
         code = exc.exit_code
     except Exception as exc:  # noqa: BLE001 - one envelope even on bugs
-        env.update(ok=False, error={"code": "INTERNAL", "message": "%s: %s" % (type(exc).__name__, exc),
+        message = "Cannot read the preview inputs." if cmd == "wave-exposure" else "%s: %s" % (type(exc).__name__, exc)
+        env.update(ok=False, error={"code": "INTERNAL", "message": message,
                                     "hint": "report this as a phase_tool bug"})
         code = 1
     if cmd == "status" and not SETTINGS_ERROR:

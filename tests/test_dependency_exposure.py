@@ -599,6 +599,7 @@ def test_preview_dirty_and_inert(tmp_path):
 
 
 @pytest.mark.parametrize("source", ["from .stops import policy", "from books.stops.policy import *",
+                                    "# coding: invalid_PRIVATE_TEXT\npass", "from absent import PRIVATE_TEXT",
                                     "import books.stops", "broken 'PRIVATE_TEXT", "__import__('PRIVATE_TEXT')"])
 def test_preview_partial_reports(tmp_path, source):
     root = project(tmp_path)
@@ -619,6 +620,7 @@ def test_preview_refuses_invalid_bindings(tmp_path):
         preview(root, base, source=source, error=True)
     preview(root, base, phase="../01", error=True)
     preview(root, base, wave=3, error=True)
+    preview(root, base, wave="PRIVATE_TEXT", error=True)
     assert snapshot(root) == before
     for settings in ('{"PRIVATE_TEXT":true}', '{"planning_dir":"../PRIVATE_TEXT"}'):
         (root / ".devtools/phase_tool.settings.json").write_text(settings)
@@ -691,16 +693,82 @@ def test_preview_delivery(tmp_path, delivery, harness):
         refused = preview(root, base, tool=tool, harness=harness, error=True)
         assert refused["code"] == "WORKFLOW" and refused["hint"]
         assert snapshot(root) == before
+    if delivery == "sync":
+        (root / ROUTE).write_text(json.dumps(saved))
+        (home / "routing/scripts/setup.py").write_text("open('PRIVATE_TEXT', 'w').close()\n")
+        before = snapshot(root)
+        preview(root, base, tool=tool, harness=harness, error=True)
+        assert snapshot(root) == before
 
 
 def test_preview_documented_projection(tmp_path):
     root = project(tmp_path)
+    route = '{"version":1,"workflow":"phase","delivery":{"codex":"plugin","claude":"disabled"},"providers":{"codex":"dvtp"}}'
+    (root / ROUTE).write_text(route + "\n")
     base = freeze(root)
-    command = 'wave-exposure 01 1 --base "$base"'
-    assert command in README.read_text()
+    readme = README.read_text()
+    assert route in readme and 'python3 -I -S -B "$tool" --format json wave-exposure 01 1 --base "$base"' in readme
     capture = Page(PAGE.read_text()).root.find(".//pre[@data-capture='preview']")
     assert capture is not None
-    data = preview(root, base)
+    raw = subprocess.check_output([*PYTHON, TOOL, "--format", "json", "wave-exposure", "01", "1", "--base", base],
+                                  cwd=root)
+    data = json.loads(raw)["data"]
     lines = [f'{p["producer"]} -> {p["consumer"]}  ' + ", ".join(sorted(w["kind"] for w in p["witnesses"]))
              for p in data["pairs"]]
     assert "".join(capture.itertext()).strip() == "\n".join(lines)
+
+
+def test_preview_common_import_and_ambiguous_module(tmp_path):
+    root = project(tmp_path)
+    edit_plan(root, "01-03", "src/books/covers.py", "tests/test_badges.py")
+    (root / "tests").mkdir()
+    (root / "tests/test_badges.py").write_text(
+        "def test_badges():\n    from books.stops.policy import DAILY_LIMIT as limit\n")
+    base = freeze(root)
+    data = preview(root, base)
+    assert [(p["producer"], p["consumer"]) for p in data["pairs"]] == [("01-01", "01-02"), ("01-01", "01-03")]
+    site, = data["pairs"][1]["witnesses"]
+    assert (site["path"], site["line"], site["name"]) == ("tests/test_badges.py", 2, "DAILY_LIMIT")
+    assert not site["shared"]
+    package = root / "src/books/stops/policy"
+    package.mkdir()
+    (package / "__init__.py").write_text("DAILY_LIMIT = 42\n")
+    partial = preview(root, freeze(root))
+    assert partial["coverage"] == "partial"
+    imports = [w for w in partial["pairs"][0]["witnesses"] if w["kind"] == "import"]
+    assert {w["target"] for w in imports} == {"src/books/stops/policy.py", "src/books/stops/policy/__init__.py"}
+    assert all(w["shared"] for w in imports)
+
+
+def test_preview_multiple_symbol_producers(tmp_path):
+    root = project(tmp_path)
+    for owner, file in (("01-01", "stops/new"), ("01-03", "covers")):
+        addition = json.dumps([dict(target=f"src/books/{file}.py", symbol="get_credit")])
+        edit_plan(root, owner, "**adds:** []", "**adds:** " + addition)
+    edit_plan(root, "01-02", "**action:** Ask", "**action:** Call get_credit. Ask")
+    data = preview(root, freeze(root))
+    mentions = [(p["producer"], w["shared"]) for p in data["pairs"] if p["consumer"] == "01-02"
+                for w in p["witnesses"] if w["kind"] == "symbol"]
+    assert mentions == [("01-01", True), ("01-03", True)] and data["coverage"] == "partial"
+
+
+@pytest.mark.parametrize("change", [
+    '- **files:** `../PRIVATE_TEXT`\n- **files:** `src/item.py`',
+    '- **files:** `src/foo.py`\n- **read_first:** `../PRIVATE_TEXT',
+    '- **files:** `src/foo.py`\n- **adds:** [{"target":"../PRIVATE_TEXT","target":"src/foo.py"}]',
+])
+def test_preview_rejects_ambiguous_task_fields(tmp_path, change):
+    root = project(tmp_path)
+    edit_plan(root, "01-01", '- **files:** `src/books/stops/`\n- **adds:** []', change)
+    preview(root, freeze(root), error=True)
+
+
+def test_preview_rejects_redirected_provider_settings(tmp_path):
+    root = project(tmp_path)
+    base = freeze(root)
+    (root / ".claude").mkdir()
+    (root / "other.json").write_text("{}")
+    (root / ".claude/settings.json").symlink_to("../other.json")
+    before = snapshot(root)
+    preview(root, base, harness="claude", error=True)
+    assert snapshot(root) == before
