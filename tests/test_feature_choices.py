@@ -839,3 +839,408 @@ def test_t6_atomic_restart_scoped_preservation_and_idempotence(w):
     assert invoke(w, 0, apply=True, proposal=proposal, approve=repeat["preview_sha256"],
                   guard=GUARD)["acknowledged"]
     assert w.path.read_bytes() == data and feature_snapshot(w.box) == before
+
+
+# Round 1. Exercise the installed CLI with the same isolated homes, Git histories
+# and read/write snapshots as the original decision and delivery cases.
+PHASE_SETTINGS = ".devtools/phase_tool.settings.json"
+EXCEPTION = ("--phase", "01", "--allow-missing-hook", "DEC-002")
+
+
+def test_r1_f1_reconciled_hook_exception(w):
+    approve(w, choices())
+    original = w.path.read_bytes()
+    hook_row(w)
+    for phase, decision in (("02", "DEC-002"), ("01", "DEC-003")):
+        report = invoke(w, 1, extra=("--phase", phase, "--allow-missing-hook", decision))
+        assert feature(report, "hook")["state"] == "conflicting" and not report["acknowledged"]
+    report = invoke(w, 0, extra=EXCEPTION)
+    row = feature(report, "hook")
+    assert (row["state"], row["source"], row["phase"]) == ("current", "DEC-002", "01")
+    assert report["acknowledged"] and report["eligible"]
+    # The exception must neither replace the normal choice nor leak into the next phase.
+    normal = feature(invoke(w, 0, extra=("--phase", "02")), "hook")
+    assert (normal["state"], normal["source"], normal["decision"]) == ("current", CHOICES, "enable")
+    assert w.path.read_bytes() == original
+
+
+@pytest.mark.parametrize("change", [{"decision": "decline"}, {"requirement": 2}, {"expires": "2025-03-01"}],
+                         ids=["blanket", "wrong-revision", "expired"])
+def test_r1_f1_scoped_exception_cannot_validate_bad_choice(w, change):
+    hook_row(w)
+    rows = choices()
+    next(row for row in rows if row["feature"] == "hook").update(change)
+    save(w, rows, ack(w.package))
+    report = invoke(w, 1, extra=EXCEPTION)
+    assert feature(report, "hook")["state"] in {"conflicting", "incompatible", "expired"}
+    assert not report["acknowledged"]
+
+
+# GUARD covers opens and directory listings. Workflow discovery also uses is_dir()
+# and is_file(), which do not emit Python audit events.
+HISTORY_STAT = """
+import os
+real_stat = os.stat
+def checked_stat(path, *args, **kwargs):
+    if isinstance(path, (str, bytes, os.PathLike)) and kwargs.get("follow_symlinks", True):
+        actual = os.path.realpath(os.fsdecode(path))
+        if actual == forbidden or actual.startswith(forbidden + os.sep):
+            os._exit(96)
+    return real_stat(path, *args, **kwargs)
+forbidden = os.environ["AUDIT_DENIED"]
+os.stat = checked_stat
+"""
+
+
+def test_r1_f2_override_ignores_unused_planning_link(w):
+    put_json(w.root / PHASE_SETTINGS, {"planning_dir": "safe"})
+    safe = w.root / "safe"
+    safe.mkdir()
+    outside = w.box / "elsewhere"
+    (outside / "phases").mkdir(parents=True)
+    (outside / "ROADMAP.md").write_text("## Phase 01: Outside\n")
+    (w.root / ".planning").symlink_to("../elsewhere", target_is_directory=True)
+    w.env["AUDIT_DENIED"] = str(outside)
+    control = HISTORY_STAT + '\nfrom pathlib import Path\nPath(".planning/phases").is_dir()'
+    probe = subprocess.run([sys.executable, "-I", "-B", "-c", control], cwd=w.root,
+                           env=w.env, capture_output=True, timeout=10)
+    assert probe.returncode == 96
+    guard = HISTORY_STAT + GUARD
+    save(w, choices(), ack(w.package))
+    assert invoke(w, 0, guard=guard)["acknowledged"]
+    # Force history discovery. Only the selected directory may establish the workflow.
+    (w.root / ROUTE).unlink()
+    (safe / "milestones").mkdir()
+    assert "workflow" in invoke(w, 1, guard=guard)["action"].lower()
+    (safe / "milestones").rmdir()
+    (safe / "phases").mkdir()
+    assert invoke(w, 0, guard=guard)["acknowledged"]
+
+
+def test_r1_f3_relative_planning_link_uses_selected_history_and_decision(w):
+    (w.root / ROUTE).unlink()
+    put_json(w.root / PHASE_SETTINGS, {"planning_dir": "docs/planning"})
+    (w.root / "docs").mkdir()
+    (w.root / "docs/planning").symlink_to("../plans", target_is_directory=True)
+    hook_row(w)
+    (w.root / ".planning").rename(w.root / "plans")
+    (w.root / "plans/phases").mkdir()
+    save(w, choices(omit=("hook",)), ack(w.package))
+    row = feature(invoke(w, 0, extra=EXCEPTION), "hook")
+    assert (row["state"], row["source"], row["phase"]) == ("current", "DEC-002", "01")
+    (w.root / "plans/phases").rmdir()
+    (w.root / "plans/milestones").mkdir()
+    assert "workflow" in invoke(w, 1, extra=EXCEPTION)["action"].lower()
+
+
+@pytest.mark.parametrize("target", ["../../elsewhere", "../.codex/sessions", "redirect/../plans",
+                                    "../../project/plans", "../absent", "../docs/planning"])
+def test_r1_f3_no_escape_or_unsafe_cancellation(w, target):
+    (w.root / ROUTE).unlink()
+    put_json(w.root / PHASE_SETTINGS, {"planning_dir": "docs/planning"})
+    docs = w.root / "docs"
+    docs.mkdir()
+    outside = w.box / "elsewhere"
+    private = w.root / ".codex/sessions"
+    for directory in (outside, private, w.root / "plans", docs / "plans"):
+        (directory / "phases").mkdir(parents=True)
+    (outside / "nested").mkdir()
+    (docs / "redirect").symlink_to(outside / "nested", target_is_directory=True)
+    (docs / "planning").symlink_to(target, target_is_directory=True)
+    w.env["AUDIT_DENIED"] = os.pathsep.join(map(str, (outside, private)))
+    invoke(w, 2, diagnostic="unsafe path", guard=GUARD)
+
+
+@pytest.mark.parametrize("change", ["deleted", "disabled", "staged", "reason", "malformed", "redirected"])
+def test_r1_f4_working_ownership_cannot_hide_drift(w, change):
+    policy(w, "required")
+    approve(w, choices())
+    path = w.root / OWNERSHIP
+    original = read(path)
+    assert feature(invoke(w, 0), "ownership")["mode"] == "required"
+    if change == "redirected":
+        outside = w.box / "external-policy"
+        path.rename(outside)
+        path.symlink_to(outside)
+        w.env["AUDIT_DENIED"] = str(outside)
+        invoke(w, 2, diagnostic="unsafe path", guard=GUARD)
+    elif change == "malformed":
+        path.write_text("{")
+        invoke(w, 2, diagnostic="invalid input")
+    else:
+        if change == "deleted":
+            path.unlink()
+        elif change in ("disabled", "staged"):
+            put_json(path, dict(original, mode="disabled"))
+            if change == "staged":
+                git(w.root, "add", OWNERSHIP)
+        else:
+            put_json(path, dict(original, reason="Pending owner update"))
+        report = invoke(w, 1)
+        row = feature(report, "ownership")
+        assert (row["state"], row["source"]) == ("conflicting", OWNERSHIP)
+        assert not report["acknowledged"] and "ownership" in report["action"]
+
+
+def test_r1_f4_ownership_bytes_bind_approval(w):
+    policy(w, "required")
+    proposal = propose(w, choices())
+    token = invoke(w, 0, proposal=proposal)["preview_sha256"]
+    path = w.root / OWNERSHIP
+    path.write_bytes(path.read_bytes() + b"\n")
+    invoke(w, 2, proposal=proposal, apply=True, approve=token, diagnostic="stale preview")
+    assert not w.path.exists()
+
+
+@pytest.mark.parametrize("change", ["removed", "restored-untracked", "weakened"])
+def test_r1_f4_protected_ownership_survives_head_change(w, change):
+    policy(w, "required")
+    target = git(w.root, "rev-parse", "HEAD")
+    path = w.root / OWNERSHIP
+    data = path.read_bytes()
+    if change == "weakened":
+        policy(w, "disabled")
+    else:
+        path.unlink()
+        commit(w.root)
+        if change == "restored-untracked":
+            path.write_bytes(data)
+    save(w, choices(ownership="decline" if change == "weakened" else "enable"), ack(w.package))
+    report = invoke(w, 1, target=target)
+    assert feature(report, "ownership")["state"] == "conflicting"
+    assert not report["acknowledged"]
+
+
+def test_r1_f4_missing_policy_is_not_a_decision(w):
+    save(w, choices(omit=("ownership",)), ack(w.package))
+    row = feature(invoke(w, 1), "ownership")
+    assert (row["state"], row["decision"], row["source"]) == ("missing", None, None)
+    save(w, choices(), ack(w.package))
+    assert feature(invoke(w, 0), "ownership")["source"] == CHOICES
+    save(w, choices(omit=("ownership",)), ack(w.package))
+    put_json(w.root / OWNERSHIP, dict(format="devtools-ontology-policy/2", repository="fixture",
+                                      owner="Owner", reason="Uncommitted", mode="disabled"))
+    assert feature(invoke(w, 1), "ownership")["state"] != "current"
+
+
+def test_r1_f4_empty_tracked_policy_is_invalid(w):
+    save(w, choices(), ack(w.package))
+    put_json(w.root / OWNERSHIP, {})
+    commit(w.root)
+    invoke(w, 2, diagnostic="invalid input")
+
+
+@pytest.mark.parametrize("version", ["latest", "0.02.20", "０.２.２０"], ids=["label", "leading-zero", "unicode"])
+def test_r1_g1_first_ack_requires_canonical_version(w, version):
+    release = newer_package(w)
+    put_json(release / MANIFEST, dict(read(release / MANIFEST), version=version))
+    invoke(w, 2, release=release, proposal=propose(w, choices()), diagnostic="invalid input")
+    assert not w.path.exists()
+
+
+@pytest.mark.parametrize("fault", ["features", "workflows", "planning", "receipt", "sync", "reach", "ownership"])
+def test_r1_g2_bad_inputs_refuse_cleanly(w, fault):
+    release = newer_package(w)
+    client = "codex"
+    if fault in ("features", "workflows"):
+        inventory = read(release / INVENTORY)
+        if fault == "features":
+            inventory["features"] = []
+        else:
+            inventory["features"]["hook"]["workflows"] = None
+        put_json(release / INVENTORY, inventory)
+    elif fault == "planning":
+        put_json(w.root / PHASE_SETTINGS, {"planning_dir": 123})
+    elif fault in ("receipt", "sync"):
+        route(w, claude="sync")
+        client, release = "claude", w.source
+        if fault == "receipt":
+            put_json(w.root / RECEIPT, {"files": {"tool": {}}})
+        else:
+            (w.root / ".devtools.toml").write_text('[[sync]]\nsource = "skills/coders"\n')
+    else:
+        put_json(w.root / (REACH if fault == "reach" else OWNERSHIP), {"other": True})
+        commit(w.root)
+    invoke(w, 2, release=release, client=client, diagnostic="invalid input")
+
+
+def test_r1_g3_unknown_inventory_id_cannot_be_acknowledged(w):
+    # This inspector knows the nine v1 IDs. Exercise a newer sync source as data.
+    release = shutil.copytree(w.source, w.box / "next-source")
+    route(w, claude="sync")
+    inventory = read(release / INVENTORY)
+    inventory["version"] += 1
+    inventory["features"]["new_gate"] = dict(inventory["features"]["index"])
+    put_json(release / INVENTORY, inventory)
+    invoke(w, 2, release=release, client="claude", proposal=propose(w, []), diagnostic="invalid input")
+    assert not w.path.exists()
+
+
+@pytest.mark.parametrize("name,source", [("project_rules", RULES), ("reachability", PREFERENCE)])
+def test_r1_g4_legacy_decline_needs_new_requirement_review(w, name, source):
+    legacy_declines(w)
+    approve(w, choices(omit=("project_rules", "reachability")))
+    release = newer_package(w)
+    inventory = read(release / INVENTORY)
+    inventory["version"] += 1
+    spec = inventory["features"][name]
+    assert spec["workflows"]["phase"] == "optional"
+    spec["requirement"] += 1
+    put_json(release / INVENTORY, inventory)
+    proposal = propose(w, [])
+    report = invoke(w, 1, release=release, proposal=proposal)
+    row = feature(report, name)
+    assert (row["decision"], row["source"], row["requirement"]) == ("decline", source, 2)
+    assert row["state"] == "incompatible" and not report["acknowledged"]
+    unchanged = "reachability" if name == "project_rules" else "project_rules"
+    assert feature(report, unchanged)["state"] == "current"
+    invoke(w, 1, release=release, proposal=proposal, apply=True, approve=report["preview_sha256"])
+    reviewed = choices(omit=set(FEATURES) - {name}, **{name: "decline"})
+    reviewed[0]["requirement"] = 2
+    approve(w, reviewed, release=release)
+    assert feature(invoke(w, 0, release=release), name)["state"] == "current"
+
+
+def test_r1_g4_legacy_revision_and_applicability_are_independent(w):
+    legacy_declines(w)
+    approve(w, choices(omit=("project_rules", "reachability")))
+    release = newer_package(w)
+    inventory = read(release / INVENTORY)
+    inventory["version"] += 1
+    put_json(release / INVENTORY, inventory)
+    proposal = propose(w, [])
+    same = invoke(w, 0, release=release, proposal=proposal)
+    assert feature(same, "reachability")["state"] == "current"
+    inventory["features"]["reachability"]["workflows"]["phase"] = "required"
+    put_json(release / INVENTORY, inventory)
+    changed = invoke(w, 1, release=release, proposal=proposal)
+    assert feature(changed, "reachability")["state"] == "conflicting"
+
+
+def test_r1_g6_require_canonical_project_ancestors(w):
+    save(w, choices(), ack(w.package))
+    parent = w.box / "real"
+    parent.mkdir()
+    alias = w.box / "alias"
+    alias.symlink_to(parent, target_is_directory=True)
+    w.root.rename(parent / "project")
+    w.root = alias / "project"
+    invoke(w, 2, diagnostic="unsafe path")
+    w.root = w.root.resolve()
+    assert invoke(w, 0)["acknowledged"]
+
+
+def test_r1_g7_head_only_reach_provenance(w):
+    target = git(w.root, "rev-parse", "HEAD")
+    put_json(w.root / REACH, dict(version=1, runtime=True, source_dirs=["src"],
+                                  roots={"demo": {"path": "src/demo/cli.py", "name": "main"}}))
+    save(w, choices(), ack(w.package))
+    assert feature(invoke(w, 0, target=target), "reachability")["source"] == REACH
+    head = commit(w.root)
+    assert git(w.root, "merge-base", head, target) == target
+    assert not git(w.root, "ls-tree", target, "--", REACH)
+    assert feature(invoke(w, 0), "reachability")["source"] == "target"
+    row = feature(invoke(w, 0, target=target), "reachability")
+    assert (row["source"], row["decision"], row["state"]) == (REACH, "enable", "current")
+    (w.root / REACH).unlink()
+    assert feature(invoke(w, 1, target=target), "reachability")["state"] == "conflicting"
+
+
+def test_r1_g8_disabled_client_is_inapplicable_across_workflows(w):
+    save(w, choices(), ack(w.package))
+    scope = dict(workflow="milestone", client="claude")
+    report = invoke(w, 0, **scope)
+    assert report["delivery"] == "disabled" and not report["eligible"] and not report["acknowledged"]
+    assert not report["units"] and all(row["state"] == "inapplicable" for row in report["features"])
+    proposal = propose(w, choices("milestone", "claude"))
+    blocked = invoke(w, 1, **scope, proposal=proposal)
+    invoke(w, 1, **scope, proposal=proposal, apply=True, approve=blocked["preview_sha256"])
+    assert "workflow" in invoke(w, 1, workflow="milestone")["action"].lower()
+
+
+def choice_sync_check(w, *, source=None, strict=False):
+    args = ["check", "--project", w.root, "--source", source or w.source, "--as-is"]
+    if strict:
+        args.append("--strict")
+    before = feature_snapshot(w.box)
+    result = subprocess.run([sys.executable, "-I", "-B", w.source / "devtools/sync.py", *args],
+                            env=w.env, cwd=w.root, text=True, capture_output=True, timeout=30)
+    preserve(w, before)
+    assert "0 problem(s)" in result.stdout and "not compared" not in result.stderr
+    assert not w.path.exists()
+    return result
+
+
+def sync_without(w, omit, *, custom=False):
+    """Silence optional reminders so no unrelated report can account for strict exit 5."""
+    # Components also ships split scripts. Omit those mappings with their parent.
+    config_data = tomllib.loads((w.source / "examples/phase-project.devtools.toml").read_text())
+    sources = {item["source"] for item in config_data["sync"]
+               if any(Path(item["source"]).is_relative_to(name) for name in omit)}
+    deliver(w, omit=sources)
+    config = w.root / ".devtools.toml"
+    contents = config.read_text()
+    if custom:
+        contents = contents.replace('dest = ".claude/skills/process-phase"', 'dest = "tooling/process-phase"')
+    config.write_text(f"declined = {json.dumps(omit)}\n" + contents)
+    sync(w, "apply", "--source", w.source, "--as-is")
+    receipt = read(w.root / RECEIPT)
+    if custom:
+        assert receipt["files"]["tooling/process-phase/SKILL.md"]["origin"] == "skills/phase/process-phase/SKILL.md"
+    noop(w, receipt)
+    report = invoke(w, 1, client="claude", release=w.source)
+    assert {r["source"]: r["state"] for r in report["units"] if r["state"] != "current"} == {
+        name: "omitted" for name in omit}
+    assert not report["acknowledged"]
+
+
+@pytest.mark.parametrize("omit", [(*UNITS, "skills/components"), ("skills/workflow-routing",)],
+                         ids=["declined", "routing"])
+def test_r1_f5_sync_noop_strict_counts_required_omissions(w, omit):
+    sync_without(w, omit)
+    plain = choice_sync_check(w)
+    strict = choice_sync_check(w, strict=True)
+    assert plain.returncode == 0 and plain.stdout == strict.stdout
+    assert not any(text in strict.stdout for text in ("not current:", "not taken", "new in dev-tools"))
+    assert "Feature choices (claude, phase): omitted " in strict.stdout
+    assert all(name in strict.stdout for name in omit)
+    assert "--claude-root" in strict.stdout and "--workflow phase" in strict.stdout
+    assert strict.returncode == 5
+
+
+def test_r1_f5_sync_noop_complete_strict(w):
+    receipt = deliver(w)
+    noop(w, receipt)
+    strict = choice_sync_check(w, strict=True)
+    assert strict.returncode == 0 and "Feature choices" not in strict.stdout
+
+
+def test_r1_g5_relative_source_keeps_notice(w):
+    (w.root / "source").symlink_to(w.source, target_is_directory=True)
+    deliver(w, omit=UNITS)
+    dry = sync(w, "apply", "--source", "source", "--as-is", "--dry-run")
+    check = choice_sync_check(w, source="source")
+    assert check.returncode == 0
+    for text in (dry, check.stdout):
+        assert "Feature choices (claude, phase): omitted skills/coders, skills/commit-checks" in text
+
+
+@pytest.mark.parametrize("custom", [False, True], ids=["no-process-phase", "custom-destination"])
+def test_r1_g9_explicit_sync_scope(w, custom):
+    # The saved route explicitly binds Claude to phase sync and Codex to a plugin.
+    omitted = "skills/coders" if custom else "skills/phase/process-phase"
+    sync_without(w, (omitted,), custom=custom)
+    plain = choice_sync_check(w)
+    assert plain.returncode == 0 and "Feature choices (codex" not in plain.stdout
+    assert "Feature choices (claude, phase)" in plain.stdout and omitted in plain.stdout
+    assert choice_sync_check(w, strict=True).returncode == 5
+
+
+def test_r1_g9_sync_hint_marks_local_target(w):
+    deliver(w, omit=UNITS)
+    checked = choice_sync_check(w)
+    assert checked.returncode == 0
+    hint, = [line for line in checked.stdout.splitlines() if "Feature choices (claude, phase)" in line]
+    assert "inspect" in hint and "--target " in hint
+    if "--target HEAD" in hint:
+        assert "local" in checked.stdout.lower()
