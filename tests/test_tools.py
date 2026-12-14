@@ -9156,7 +9156,7 @@ START_FILTER = ("wave-start", "01", "2")
 
 
 class RoadmapScan(MvpProject):
-    def prepare_scan(self, *, single=False, mode=None):
+    def lock_scan(self, *, single=False, mode=None):
         self.run("setup", "--base-branch", "main")
         (self.planning / "ROADMAP.md").write_text(ROADMAP)
         git_in(self.root, "switch", "-qc", "phase/01-scan")
@@ -9199,6 +9199,9 @@ class RoadmapScan(MvpProject):
         lock = self.run("testlock", "--phase", "01", "--write", "--fixture", "sample")
         self.lock = self.root / lock["lock"]
         commit(self.root)
+
+    def prepare_scan(self, *, single=False, mode=None):
+        self.lock_scan(single=single, mode=mode)
         self.run("advance", "--to", "tests_approved")
         self.first = self.folder / "01-01-PLAN.md"
         self.second = self.folder / "01-02-PLAN.md"
@@ -9250,6 +9253,63 @@ def roadmap_scan(tmp_path, request):
     return p
 
 
+@pytest.mark.parametrize("direct", [False, True])
+def test_mvp_roadmap_freeze_traceability(roadmap_scan, direct):
+    p = roadmap_scan
+    p.lock_scan(single=True)
+    command = ("advance", "--to", "tests_approved", "--override", "DEC-099")
+    if direct:
+        # Direct initialization resumes at tests_approved before the contract exists.
+        state = p.planning / "STATE.md"
+        state.write_text(state.read_text().replace("phase_status: context_approved", "phase_status: tests_approved"))
+        command = ("dedup-init", "01")
+    marker = p.folder / "01-DEDUP-CONTRACT.json"
+    trace = p.trace.read_text()
+    hidden = "`test_scan.py::test_skips_hidden`"
+    for invalid in (
+        trace.replace("\n## Red run", "| 4 | | | | |\n"),
+        trace.replace("## Red run", "| 4 | | | | |"),
+        trace.split("| 1 |")[0],
+        trace.replace("contract |", "guard |"),
+        trace.replace("test_scan.py::test_skips_hidden", "other.py::test_skips_hidden"),
+        trace.replace(hidden, hidden + ", `broken`"),
+        trace.replace(hidden, hidden + ", test_scan.py::test_other"),
+        trace.replace(hidden, hidden + ", `test_scan.py::`"),
+        trace.replace(hidden, "`test_scan.py::test_skips_hidden, test_scan.py::test_other`"),
+        None,
+    ):
+        if invalid is None:
+            p.trace.unlink()
+        else:
+            p.trace.write_text(invalid)
+        p.blocked("Traceability", *command)
+        assert not marker.exists()
+    # Two IDs on the same row must both survive. The guard needs no claim.
+    paired = "`test_scan.py::test_lists_files`, " + hidden
+    p.trace.write_text("".join(line.replace(hidden, paired) for line in trace.splitlines(True)
+                               if not line.startswith("| 1 |")))
+    p.run(*command)
+    expected = [ROADMAP_NODE, ROADMAP_NODE.replace("lists_files", "skips_hidden")]
+    assert json.loads(marker.read_bytes())["contracts"] == expected
+
+
+def test_mvp_roadmap_version_scalar(roadmap_scan):
+    p = roadmap_scan
+    init = ("init", "--phase", "01")
+    context = p.root / p.run(*init)["phase_dir"] / "01-CONTEXT.md"
+    original = context.read_text()
+    for line in ('mvp_version: "1"', "mvp_version :  '1'  # phase", "mvp_version:1",
+                 "mvp_version:   1  ", "mvp_version: 1  # roadmap protocol"):
+        context.write_text(original.replace("mvp_version: 1", line))
+        before = progress_files(p.root)
+        assert p.run(*init)["mvp_version"] == 1
+        assert progress_files(p.root) == before
+    for line in ('mvp_version: "1', "mvp_version: 1'", 'mvp_version: "1" trailing', 'mvp_version: "1 # note"',
+                 "mvp_version: 1#note", "mvp_version: 1\nmvp_version : '1'", 'mvp_version: 1\n"mvp_version": 0'):
+        context.write_text(original.replace("mvp_version: 1", line))
+        p.blocked("mvp_version", *init)
+
+
 def test_mvp_roadmap_coverage_unclaimed(roadmap_scan):
     p = roadmap_scan
     p.prepare_scan(single=True)
@@ -9299,7 +9359,9 @@ def test_mvp_roadmap_coverage(roadmap_scan):
     p.blocked("lock|mvp_case|prototype", *APPROVE_SCAN)
     p.first.write_text(first)
     p.trace.write_text(trace)
+    contract = p.folder / "01-DEDUP-CONTRACT.json"
     for path, change, reason in [
+        (contract, json.dumps(dict(json.loads(contract.read_bytes()), contracts=[])), "Traceability"),
         (p.trace, trace.split("## Traceability")[0], "Traceability"),
         (p.trace, trace.split("| 1 |")[0], "Traceability|contract"),
         (p.first, first.replace(case, ""), "mvp_case|prototype"),
@@ -9402,6 +9464,7 @@ def test_mvp_roadmap_replay_gap(roadmap_scan):
     p.blocked("test_filters_files", *APPROVE_SCAN, "--override", "DEC-099")
     trace = p.trace.read_text()
     p.trace.write_text("".join(line for line in trace.splitlines(True) if "test_filters_files" not in line))
+    p.blocked("Traceability", *register)
     p.blocked("Traceability|retained|contract", *APPROVE_SCAN, "--override", "DEC-099")
     p.trace.write_text(trace)
     p.second.write_text(plan + "\nAlso check filtering with an empty suffix.\n")

@@ -805,7 +805,8 @@ def roadmap_mvp(pl, nn):
     context = folder / f"{nn}-CONTEXT.md" if folder else None
     text = context.read_text() if context and context.is_file() else ""
     lines, _ = split_frontmatter(text)
-    versions = [line for line in lines or [] if re.match(r"^mvp_version\s*:", line)]
+    # Count malformed and quoted keys too, so neither can hide a duplicate or imply legacy.
+    versions = [line for line in lines or [] if re.match(r"""^\s*["']?mvp_version(?=[:\s"']|$)""", line)]
     receipt = dedup_read(pl.root, dedup_locations(pl, nn)[1] / "mvp.json") if folder else None
     if receipt is None and not versions and nn not in initialized:
         # A slug change moves the receipt outside dedup_read's literal-path history.
@@ -813,8 +814,11 @@ def roadmap_mvp(pl, nn):
         prior = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", pattern)
         dedup_require(not prior, "removed MVP initialization for phase " + nn)
         return False
+    # scalar() alone accepts an unfinished quote or ignores text after a closing quote.
+    field = re.fullmatch(r"""mvp_version\s*:\s*("[^"]*"|'[^']*'|[^\s#'"]+)(?:\s+#.*)?""",
+                         versions[0].rstrip()) if len(versions) == 1 else None
     dedup_require(receipt == dict(version=1, phase=nn, mvp_version=1)
-                  and versions == ["mvp_version: 1"], "missing or changed MVP initialization or mvp_version")
+                  and field and scalar(field[1]) == "1", "missing or changed MVP initialization or mvp_version")
     return True
 
 
@@ -1274,7 +1278,10 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
     if plan or base:
         dedup_require(status == "gaps_found" and plan and base and not approved and
                       re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
-        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
+        contract = dedup_read(pl.root, marker)
+        dedup_require(contract, "initialize the phase contract first")
+        if roadmap_mvp(pl, nn):
+            prototype_inputs(pl, nn, contract)
         path = marker.parent / (plan + "-PLAN.md")
         identity = dedup_digest(path.read_bytes())
         record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
@@ -1285,13 +1292,7 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
     record = dict(version=1, phase=nn, base_commit=rev)
     if roadmap_mvp(pl, nn):
         dedup_require(not approved, "MVP phases cannot register legacy plans")
-        lock = marker.parent / f"{nn}-TESTLOCK.json"
-        dedup_require(lock.is_file(), "missing prototype test lock")
-        record["lock_sha256"] = dedup_digest(lock.read_bytes())
-        tests = marker.parent / f"{nn}-TESTS.md"
-        folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
-        record["contracts"] = sorted(test_path(folder, name) for _, names, guard in rows or []
-                                     if not guard for name in names)
+        record.update(prototype_inputs(pl, nn))
     if approved:
         dedup_require(status in ("gaps_found","plan_approved"), "legacy registration requires prior approval")
         paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
@@ -1842,11 +1843,22 @@ def traceability(text: str, *, strict=False) -> tuple:
         return folder, None
     if strict:
         tables = markdown_tables(table[1])
-        if len(tables) != 1 or len(tables[0][0][1]) != 5:
+        if (len(tables) != 1 or len(tables[0][0][1]) != 5
+                or len(re.findall(r"^## Traceability[ \t]*$", text, re.M)) != 1):
             return folder, None
+        # Don't let a blank line detach and silently discard subsequent rows.
+        header = tables[0][0][0]
+        for number, line in enumerate(table[1].splitlines(), 1):
+            if not header <= number <= header + len(tables[0]) and (line.lstrip().startswith("|") or ".py::" in line):
+                return folder, None
+        # Validate the whole cell before extracting IDs. A class or a comma in a
+        # parameter belongs to one node, each additional node needs its own quotes.
+        node = r"`[^`:]+\.py(?:::\w+)+(?:\[[^`]*\])?`"
+        separator = r"(?:\s*[,;]\s*|\s*<br\s*/?>\s*|\s+)"
         rows = []
         for number, cells in tables[0][1:]:
-            if len(cells) != 5 or cells[-1] not in ("guard", "contract") or not TEST_ID.findall(cells[2]):
+            if (len(cells) != 5 or cells[-1] not in ("guard", "contract")
+                    or not re.fullmatch(rf"{node}(?:{separator}{node})*", cells[2])):
                 return folder, None
             rows.append((number + text[:table.start(1)].count("\n"), TEST_ID.findall(cells[2]), cells[-1] == "guard"))
         return folder, rows
@@ -1859,6 +1871,33 @@ def test_path(folder: str, name: str) -> str:
     """A test id with its folder: one written as a bare file name is in the phase's test_dir."""
     name = name[2:] if name.startswith("./") else name
     return folder + "/" + name if folder and "/" not in name.split("::")[0] else name
+
+
+def locked_contracts(folder, rows, files, approved=None):
+    """Read every declared contract before freezing or comparing the approved set."""
+    dedup_require(rows, "Traceability needs a readable, nonempty table of test IDs")
+    retained = sorted(test_path(folder, name) for _, names, guard in rows if not guard for name in names)
+    dedup_require(retained, "Traceability needs at least one contract test")
+    dedup_require(all(name.partition("::")[0] in files for name in retained),
+                  "Traceability must name locked contract files of this phase")
+    if approved is not None:
+        frozen = approved.get("contracts")
+        dedup_require(isinstance(frozen, list) and frozen and set(frozen) <= set(retained),
+                      "Traceability must retain every approved contract test")
+    return retained
+
+
+def prototype_inputs(pl, nn, approved=None):
+    """Validate the same inputs at the tests gate and immediately before publication."""
+    pdir = pl.phase_dir(nn)
+    lock = pdir / f"{nn}-TESTLOCK.json"
+    dedup_require(lock.is_file(), "missing prototype test lock")
+    binding = dict(lock_sha256=dedup_digest(lock.read_bytes()))
+    files = prototype_lock(pl, nn, binding if approved is None else approved)
+    tests = pdir / f"{nn}-TESTS.md"
+    folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
+    binding["contracts"] = locked_contracts(folder, rows, files, approved)
+    return binding
 
 
 def prototype_lock(pl, nn, contract):
@@ -1887,11 +1926,7 @@ def check_prototype(pl, nn, plans, folder, rows):
     contract = dedup_read(pl.root, marker)
     dedup_require(contract and "legacy" not in contract, "missing MVP phase contract")
     files = prototype_lock(pl, nn, contract)
-    retained = {test_path(folder, name) for _, names, guard in rows or [] if not guard for name in names}
-    dedup_require(retained and set(contract["contracts"]) <= retained,
-                  "Traceability must retain every approved contract test")
-    dedup_require(all(name.partition("::")[0] in files for name in retained),
-                  "Traceability must name locked contract files of this phase")
+    retained = locked_contracts(folder, rows, files, contract)
     first = marker.parent / f"{nn}-01-PLAN.md"
     plan = plans.get(rel(pl.root, first))
     dedup_require(plan and plan["wave"] == 1, f"prototype {nn}-01 must be in wave 1")
@@ -4332,7 +4367,17 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
             require_retained_adoption(pl, nn, pl.state())
         except (OSError, ValueError, KeyError, TypeError) as exc:
             problems.append("dedup: " + str(exc))
-    if STATUSES.index(target) < STATUSES.index(GATED_FROM):
+    before_gate = STATUSES.index(target) < STATUSES.index(GATED_FROM)
+    if current and target == "tests_approved":
+        # prototype_inputs already checks the full test and fixture lock.
+        try:
+            prototype_inputs(pl, nn)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            problems.append("prototype: " + str(exc))
+        problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
+                        if not before_gate or m.endswith("/prove.md"))
+        return problems
+    if before_gate:
         if target == "tests_approved":
             problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
                             if m.endswith("/prove.md"))

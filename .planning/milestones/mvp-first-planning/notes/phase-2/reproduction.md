@@ -37,3 +37,11 @@ dvtm "1" MVP_VERSION
 dvtm  1 MVP_VERSION
 dvtm 1  # format MVP_VERSION
 ```
+
+## Executable red controls
+
+On be216bc7, apply [the control patch](repair-red.patch). SHA-256 5af7b74aa04b137ea18f7edbfb690f271dd820e9b7609b432d531a49105ed0ff. It changes only tests. Run the following in Python 3.11.
+
+    uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k 'mvp_roadmap_freeze_traceability or mvp_roadmap_version_scalar'
+
+Exit 1, six failures. Both installations accepted the malformed table on advance and direct dedup-init. Both rejected the quoted version. The first control places a malformed row inside the table. A separate row after a blank line was ignored on the same revision but did not erase the first two valid claims. Keep both cases separate.
