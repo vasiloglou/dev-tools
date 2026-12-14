@@ -198,3 +198,12 @@ Estimate 90–140 lines of comparison code, 20–40 lines of probe logic, 20–5
 ## 11. Approval instrument
 
 Delegated corpus-first approval. Read the [narrated cases](phase-1-corpus/README.md) before the [separate answer key](phase-1-answers.md). The case digest is `0663f54c33cfafddb19b14ce053484ec6046a41ab7ae0a8346a5155bfb8ed8c3` and the answer digest is `38b2c3ddaf0a6253750f2dadaf9fdc897a9344afbbfb6585e74dcf15884766b3`. The ruling adopts those exact drafts. Preserve the initial failing tests before implementing the helper. Any later change of an expected answer returns to the owner. Optional independent spec review, local commits and the implementation workflow each retain their own authority.
+
+## Implementation findings · December 13, 2026
+
+The preceding spec is the exact input at 4719d205. The [ruling](phase-1-ruling.md) binds that revision. I accept these impact findings by delegation under auto=true. No criterion, API, expected answer or review authority changed.
+
+- At ede50ca1 all 52 selected cases failed for absent files or probes. At f0416feb the installed gate exercised the intended mutations. Changing just one provider's bytes stops at the shared payload guard. To also prove the behavioral control, the disposable mutation uses the installed path to change the answer while keeping shared bytes equal.
+- Adding two paths also affects the migration inventory in tests/test_plugins.py. Registering the parity call changes the graph and count in tests/test_own_index.py. G6 already includes the inventory. Add the graph consumer with `uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_own_index.py -q`. The original 168-path union and two empty transitional maps remain binding.
+- The component check suggested three possible overlaps. Reject reusing check_rule_decs, which checks declarations, for an installed behavior probe. ignored_inventory selects hand-off files and cannot replace a release preflight. bind_names tracks Python names and cannot compare permission alternatives. Keep the two recorded decisions.
+- The release diagnostic returned exit 0 with untracked exports. On the committed candidate it exited 1 and reported 0.2.15 ready after merge. Use the latter for this phase. No tag was created.
