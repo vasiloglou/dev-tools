@@ -1,0 +1,2016 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 599028f5..109a20f1 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.21
++0.2.22
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 49ebde50..c7ce0b98 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -41,4 +41,4 @@ import sys
+ for name, expected in {
+-    "devtools/plugin_parity.py": "11e56b54a38b0ea4f9c2d8914c8b21b1ae30147bc978d867f5e89da4be9c2e28",
+-    "tests/fixtures/plugin-parity/cells.json": "f456c390b36c52e6365019ec8239ef311e058c212eb950446e98a4101eaab534",
++    "devtools/plugin_parity.py": "b87d552f5f4a14860f0bbcb15164a34a621ad0d9960526d040e9cc821fa42dd7",
++    "tests/fixtures/plugin-parity/cells.json": "7a229fa720f1a2f52fc58dde19bb599f925a538b71262bcb758318682e168a40",
+ }.items():
+@@ -48,3 +48,3 @@ for name, expected in {
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index bbb80cc3..d2c3bd2d 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -24,2 +24,3 @@
+     "skills/commit-checks/scripts/feature_choices.py",
++    "skills/commit-checks/scripts/governed.py",
+     "skills/commit-checks/scripts/install.py",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index fc514967..149f6f20 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -93,3 +93,3 @@ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "f456c390b36c52e6365019ec8239ef311e058c212eb950446e98a4101eaab534"
++CASE_SHA256 = "7a229fa720f1a2f52fc58dde19bb599f925a538b71262bcb758318682e168a40"
+ CLIENTS = ("codex", "claude")
+@@ -99,3 +99,3 @@ MODES = {
+     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
+-             "components", "ownership", "audit", "choices", "commits", "reach", "upgrade", "handoff", "cleanup"},
++             "components", "ownership", "audit", "choices", "governance", "commits", "reach", "upgrade", "handoff", "cleanup"},
+ }
+@@ -112,3 +112,4 @@ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
+              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+-ADDITIONS.update({"skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
++ADDITIONS.update({"skills/commit-checks/scripts/governed.py",
++                  "skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
+                   "skills/commit-checks/references/feature-inventory.json"})
+@@ -295,3 +296,3 @@ def invoke(cwd, *argv, code=0, env=None, stdin="", reason=""):
+             f"{Path(argv[0]).name} expected exit {code} {reason}, got {result.returncode} "
+-            f"{result.stderr.strip() or result.stdout[:120]}")
++            f"{(result.stderr.strip() or result.stdout[:120])!r}")
+     return result.stdout, result.stderr
+@@ -728,2 +729,42 @@ class Probes:
+ 
++    def governed(self, path):
++        """Exercise one protected PR and both clients without client hooks or settings."""
++        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
++            home = Path(tmp).resolve()
++            root = project_at(home)
++            def commit():
++                invoke(root, "git", "add", ".")
++                invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
++                       "commit", "-qm", "phase evidence")
++            (root / ".devtools/governed-completion.json").write_text('{"version": 1}')
++            commit()
++            unit = root / ".planning/milestones/fixture"
++            unit.mkdir(parents=True)
++            (unit / "001-plan.md").write_text("# Plan")
++            commit()
++            pr = [sys.executable, "-I", "-B", path, "pr", "--range", "HEAD^..HEAD"]
++            out, _ = invoke(root, *pr)
++            observed(out.splitlines()[-1], "governed range checked")
++            (unit / "002-phase-1.md").write_text("# Handwritten claim")
++            commit()
++            _, err = invoke(root, *pr, code=1, reason="needs a governed completion attestation")
++            journal = home / "private.json"
++            observer = self.plugin / "skills/coders/scripts/usage_capture.py"
++            ready = []
++            for client in CLIENTS:
++                key = digest(os.fsencode(root))
++                scope = dict(project=digest(os.fsencode(root / ".git")), phase="phase-1",
++                             milestone="fixture", activation="bound", role="implementation")
++                run = dict(scope, id="open", status="open", worktree=key, harness=client,
++                           session=digest((client + ":sample").encode()), turn=digest((client + ":a").encode()))
++                journal.write_text(json.dumps(dict(version=1, worktrees={key: scope}, runs=[run])))
++                journal.chmod(0o600)
++                args = [sys.executable, "-B", observer, "check", "--journal", journal, "--session", "sample",
++                        "--harness", client, "--milestone", "fixture", "--phase", "phase-1"]
++                first, _ = invoke(root, *args, env=dict(os.environ, DVT_CURRENT_TURN="a"))
++                observed(first.strip(), "open")
++                invoke(root, *args, env=dict(os.environ, DVT_CURRENT_TURN="b"), code=1, reason="current turn")
++                ready.append(client)
++            return [*ready, out.splitlines()[-1]], err.strip()
++
+     def check(self, path):
+@@ -1584,3 +1625,3 @@ def check():
+     requests = probe_requests(cases)
+-    require(len(requests) == 44, "coverage: expected 44 executable probes")
++    require(len(requests) == 45, "coverage: expected 45 executable probes")
+     with ThreadPoolExecutor(max_workers=4) as pool:
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 11247262..bd8f7609 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -195,4 +195,4 @@ def check_behavior(head: str) -> None:
+     reviewed = {
+-        runner: "11e56b54a38b0ea4f9c2d8914c8b21b1ae30147bc978d867f5e89da4be9c2e28",
+-        "tests/fixtures/plugin-parity/cells.json": "f456c390b36c52e6365019ec8239ef311e058c212eb950446e98a4101eaab534",
++        runner: "b87d552f5f4a14860f0bbcb15164a34a621ad0d9960526d040e9cc821fa42dd7",
++        "tests/fixtures/plugin-parity/cells.json": "7a229fa720f1a2f52fc58dde19bb599f925a538b71262bcb758318682e168a40",
+     }
+@@ -219,3 +219,3 @@ def check_behavior(head: str) -> None:
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+diff --git a/docs/adopt.html b/docs/adopt.html
+index daf921b8..cc9119b3 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -929,2 +929,7 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+ </section>
++<section id="governed-completion"><div class="wrap">
++<h2>Governed completion</h2>
++<p>Upgrade both clients first. Resolve feature choices, configure the managed hook and install protected pull-request checks. Trial <code>{"version": 1}</code> in <code>.devtools/governed-completion.json</code> on its own commit. Earlier records retain their original protocol.</p>
++<p>Use the trusted release’s <code>skills/commit-checks/scripts/governed.py</code> for entry, attestation and public replay. Follow the commit-checks guide for private input and record paths. Require a real PR rejection before claiming enforcement. Preserve any bad intermediate commit and branch from its last valid parent.</p>
++</div></section>
+ </main>
+diff --git a/docs/coders.html b/docs/coders.html
+index f759cc4f..2eff60a9 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -152,2 +152,3 @@ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HAR
+ <p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If the source needs setup or repair, the driver asks for your approval of the exact local setup, including in auto mode. Matching prior approval can be reused. Skipping setup keeps phase completion pending. A missing transcript, unsupported writer or unobserved turn also blocks completion. See the <a href="#capture-usage-by-phase">capture setup instructions</a>.</p></section>
++<section><div class="wrap"><h2>Governed completion</h2><p>A driver can miss two lifecycle events and inherit a stale run. The trusted launcher supplies DVT_CURRENT_TURN independently at live entry. Keep the private run ID until measured completion and stamp counted commits. See the <a href="adopt.html#governed-completion">adoption procedure</a>.</p></div></section>
+ </main>
+diff --git a/docs/components.html b/docs/components.html
+index aa4d6b96..cdd690b0 100644
+--- a/docs/components.html
++++ b/docs/components.html
+@@ -344,2 +344,3 @@ exit 0</pre></div>
+ <section><div class="wrap"><p>For the policy and first-use commands, see <a href="adopt.html#ontology-admission">ontology admission</a>. <a href="ontology.html">Read the component ontology walkthrough →</a></p></div></section>
++<section><div class="wrap"><h2>Governed completion</h2><p>Keep the approved phase base through hand-off. Strict component comparison runs from that original commit. Replay binds the phase diff and reviewed revision to the completion record. See the <a href="adopt.html#governed-completion">adoption procedure</a>.</p></div></section>
+ </main>
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 43037b2b..79a19f76 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -482,2 +482,3 @@ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HAR
+ <p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If the source is absent, stale or still unusable after worktree and journal checks, the driver asks for approval of a concrete local setup and honors matching prior approval. You can skip setup and leave phase completion pending while independent preparation continues. A missing transcript, unsupported writer or unobserved turn blocks completion. See the <a href="coders.html#capture-usage-by-phase">local hook and stream controller instructions</a>.</p></section>
++<section><div class="wrap"><h2>Governed completion</h2><p>A handwritten phase record used to reach Git without the native proof. After an isolated opt-in commit, include the governed companion beside the phase evidence. Validate the staged claim and every introduced commit with the protected reader. See the <a href="adopt.html#governed-completion">adoption procedure</a>.</p></div></section>
+ </main>
+diff --git a/docs/phase.html b/docs/phase.html
+index 011197f5..ebc0e295 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -648,2 +648,3 @@ warnings: []</pre></div>
+ <section><div class="wrap"><p>For the policy and first-use commands, see <a href="adopt.html#ontology-admission">ontology admission</a>. <a href="ontology.html">Read the component ontology walkthrough →</a></p></div></section>
++<section><div class="wrap"><h2>Governed completion</h2><p>Planning can start before capture. Recheck effective decisions and hook readiness at implementation and after takeover. On governed roadmaps commit the phase companion with the completed STATE.md transition. See the <a href="adopt.html#governed-completion">adoption procedure</a>.</p></div></section>
+ </main>
+diff --git a/docs/token-accounting.html b/docs/token-accounting.html
+index b75562d3..f0485218 100644
+--- a/docs/token-accounting.html
++++ b/docs/token-accounting.html
+@@ -155,2 +155,3 @@ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HAR
+ <p>Keep completion pending when a required check refuses. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source and re-verify affected work in a fresh measured turn. Repeating <code>Stop</code> for the old completed run cannot supply missing usage. Keep the original gap and require the new <code>check --completed RUN_ID</code> to exit 0 with observed implementation usage before advancing.</p></section>
++<section><div class="wrap"><h2>Governed completion</h2><p>If Stop A and submit B are both missed, the session alone cannot identify B. Codex and Claude need independent launcher evidence matching the observed turn. Refuse mandatory entry without it. The public proof retains only measured status and observation count, and replay cannot establish that a measurement happened. See the <a href="adopt.html#governed-completion">adoption procedure</a>.</p></div></section>
+ </main>
+diff --git a/examples/components-check.yml b/examples/components-check.yml
+index 9b13658d..514b14c6 100644
+--- a/examples/components-check.yml
++++ b/examples/components-check.yml
+@@ -41,3 +41,19 @@ jobs:
+           runner=".devtools/commit-checks/scripts/check.py"
+-          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
++          protected=""
++          for ref in "$BASE_SHA" "$merge_base"; do
++            if git cat-file -e "$ref:.devtools/governed-completion.json" 2>/dev/null; then
++              protected="$ref"
++              break
++            fi
++          done
++          if [ -z "$protected" ] && [ -n "$(git log -1 --full-history --format=%H "$BASE_SHA..$HEAD_SHA" -- .devtools/governed-completion.json)" ]; then
++            # Even trial adoption requires the target to supply the release.
++            protected="$BASE_SHA"
++          fi
++          if [ -n "$protected" ]; then
++            # The proposed tree supplies data only for the independent completion judgment.
++            git worktree add --quiet --detach "$RUNNER_TEMP/governed-target" "$protected"
++            runner="$RUNNER_TEMP/governed-target/$runner"
++            python3 -I -B "$(dirname "$runner")/governed.py" verify --range "$BASE_SHA..$HEAD_SHA"
++          elif git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+             git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index 9bd1135a..699a5351 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -5,2 +5,4 @@ description: Record who wrote a change, check commit attribution and show which
+ 
++A missed Stop followed by a missed submit can leave an old run open. Before every live implementation check require the trusted launcher to supply `DVT_CURRENT_TURN` independently for this prompt and to bind submit and stop to the same turn_id. This applies to Codex and Claude. If native events cannot provide that binding, stop mandatory work and arrange an authorized controller. Never infer a turn from session, clock or journal order. Keep `--runs` and `--completed` for historical diagnosis. Governed work also needs `governed.py enter` with the private binding and measured completion for that admitted run.
++
+ # Name the coder
+diff --git a/skills/coders/scripts/usage_capture.py b/skills/coders/scripts/usage_capture.py
+index 9a166bf6..048eeea7 100644
+--- a/skills/coders/scripts/usage_capture.py
++++ b/skills/coders/scripts/usage_capture.py
+@@ -119,2 +119,6 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
+             raise ValueError("start a fresh driver prompt after arming; verify the submit hook and journal path")
++        current = identifier(harness, os.environ.get("DVT_CURRENT_TURN"))
++        if current is None or active[0].get("turn") != current:
++            raise ValueError("missing or different current turn. Start a fresh prompt with a trusted "
++                             "launcher supplying DVT_CURRENT_TURN and matching submit and stop events")
+         return active[0]["id"]
+@@ -223,3 +227,5 @@ def hook(location, harness, event, trace_root):
+             return
+-        candidates = [row for row in open_runs if turn is None or row["turn"] == turn]
++        # A delayed stop without a turn cannot identify a newer numbered run.
++        # Unnumbered events remain usable for historical accounting only.
++        candidates = [row for row in open_runs if row["turn"] == turn]
+         if len(candidates) != 1:
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index b80078f7..f65c5d04 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -383 +383,72 @@ Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --py
+ When the protected base has enabled Python safety policy, the range command runs the same verifier against committed PR bytes. Use `--safety-python` for the project's test interpreter. Preserve the workflow's protected base runner selection. A hostile product can impersonate test output in an unrestricted process, so the project's execution isolation defines that authority boundary.
++
++## Governed completion
++
++A missed stop and submit once let the next prompt borrow the preceding run.
++A handwritten record could also reach Git without the native writer. To opt in,
++first install the same current release for every selected client, reconcile
++and commit the feature choices and ownership decision, restore the hook and
++configure the component index. Keep the PR workflow and verifier under trusted
++target control. Land the reader on the target before proposing adoption. Trial `{"version": 1}` in `.devtools/governed-completion.json`
++on its own commit. Earlier records remain on their original protocol. Keep
++the policy, choices, approval and evidence. A relaxation needs separate
++migration authority. Never enable this on someone else's checkout.
++
++Use an absolute **trusted full release** outside the project. For sync, point
++`DVT_GOVERNANCE_RELEASE` at the matching full dev-tools source release.
++For a plugin, use the installed package. Keep one command scope throughout.
++
++```sh
++gate="$RELEASE/skills/commit-checks/scripts/governed.py"
++python3 -I -B "$gate" enter --target origin/main --milestone NAME --phase phase-N --harness codex --usage-stdin
++python3 -I -B "$gate" attest --target origin/main --milestone NAME --phase phase-N --harness codex --usage-stdin --record .planning/milestones/NAME/002-phase-N.md
++python3 -I -B "$gate" verify --range HEAD^..HEAD
++python3 -I -B "$gate" pr --range origin/main..HEAD
++```
++
++Use the actual target, harness, planning directory and record number. For a
++roadmap omit `--milestone` and `--record`, use `--phase NN` and, only for a
++committed phase-scoped hook exception, `--exception DEC-NNN`. Native milestone
++exceptions come from the approved receipt and ruling. A disabled or missing
++client, unresolved decision, unacknowledged release or broken required hook
++blocks entry. A working global setup alone cannot replace a project decision.
++
++Run enter before implementation and on every resumed turn, including takeover.
++The authorized launcher must independently set `DVT_CURRENT_TURN` to the same
++fresh value supplied as `turn_id` at submit and stop. For either Codex or
++Claude without this binding, stop and arrange an authorized launcher before
++mandatory capture. Never derive this value from the journal. Use private stdin
++JSON with only `journal` (absolute path outside worktrees) and `session` for
++entry. Retain the returned ID privately and add it as `completed` for attest
++after measured stop. Omit private input and its flag for unselected roadmap
++capture. Keep all raw identifiers, prompts, traces and shell output out of the
++companion. Never send private input to a proposed checker.
++
++Keep native approvals, checks and attestations. For a procedural sync, commit
++an owner approval at `milestones/NAME/notes/phase-N-approval.json` or
++`NN-DVT-VERIFICATION.json` under the planning directory. Use exactly these
++fields, substituting the actual values. For roadmaps use a null milestone
++and phase NN. Hash the approved phase spec or NN-CONTEXT.md as raw bytes.
++
++```json
++{"format":"procedural-phase/1","decision":"owner approved","milestone":"NAME","phase":"phase-N","base":"FULL_PHASE_BASE","driver":"codex","spec_sha256":"SPEC_DIGEST","requirements":{"REQ-1":"git status --short"}}
++```
++
++Commit `verification.json` in `milestones/NAME/evidence/phase-N` or the
++phase folder's `NN-EVIDENCE`. Supply the tested commit as `head`, the approval
++bytes' `approval_sha256` and a `gates` array with one `command`, integer
++`exit` 0 and nonempty public `output` per approved check. Review that revision.
++Prepare the numbered record with matching milestone, station and scope in
++its header, or the completed STATE.md transition. Run attest before committing.
++Include its `completion.json` or `NN-DVT-COMPLETION.json` with the record,
++any required native attestation and the ordinary roadmap updates. The
++`governed-completion/1` companion binds the reviewed parent, scope, approval,
++policy, effective choices, phase-base comparison, evidence and measured
++coverage to the record bytes. Its public consistency digest cannot authenticate
++the reporter or establish that an observation happened.
++
++Check the staged bytes, then each introduced commit including counted commit
++trailers. The delivered PR example runs the protected reader first. Require
++an observed required PR job refusing an invalid change before claiming
++repository-wide enforcement. If an invalid intermediate commit landed on a
++topic, preserve it and propose a new branch from the last valid parent.
+diff --git a/skills/commit-checks/references/components-check.yml b/skills/commit-checks/references/components-check.yml
+index 9b13658d..514b14c6 100644
+--- a/skills/commit-checks/references/components-check.yml
++++ b/skills/commit-checks/references/components-check.yml
+@@ -41,3 +41,19 @@ jobs:
+           runner=".devtools/commit-checks/scripts/check.py"
+-          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
++          protected=""
++          for ref in "$BASE_SHA" "$merge_base"; do
++            if git cat-file -e "$ref:.devtools/governed-completion.json" 2>/dev/null; then
++              protected="$ref"
++              break
++            fi
++          done
++          if [ -z "$protected" ] && [ -n "$(git log -1 --full-history --format=%H "$BASE_SHA..$HEAD_SHA" -- .devtools/governed-completion.json)" ]; then
++            # Even trial adoption requires the target to supply the release.
++            protected="$BASE_SHA"
++          fi
++          if [ -n "$protected" ]; then
++            # The proposed tree supplies data only for the independent completion judgment.
++            git worktree add --quiet --detach "$RUNNER_TEMP/governed-target" "$protected"
++            runner="$RUNNER_TEMP/governed-target/$runner"
++            python3 -I -B "$(dirname "$runner")/governed.py" verify --range "$BASE_SHA..$HEAD_SHA"
++          elif git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+             git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
+diff --git a/skills/commit-checks/scripts/check.py b/skills/commit-checks/scripts/check.py
+index 7982982e..a36ce536 100644
+--- a/skills/commit-checks/scripts/check.py
++++ b/skills/commit-checks/scripts/check.py
+@@ -685,2 +685,19 @@ def check_view(root, env, parent, paths, staged, sha, merge):
+ 
++def governed(root, action, *args):
++    """Run the installed verifier before any checkout-provided commands."""
++    helper = Path(__file__).resolve().with_name("governed.py")
++    if not helper.is_file():
++        if any(git(root, "ls-tree", rev, "--", ".devtools/governed-completion.json") for rev in args):
++            print("restore the governed completion reader", file=sys.stderr)
++            return 1
++        return 0
++    reader = runpy.run_path(str(helper))
++    try:
++        reader[action](root, *args, **({"staged": True} if action == "judge" else {}))
++    except reader["ERRORS"] as error:
++        print(reader["diagnostic"](error), file=sys.stderr)
++        return 1
++    return 0
++
++
+ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
+@@ -701,2 +718,4 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
+         tree = git(repo, "write-tree", env=dict(os.environ, GIT_INDEX_FILE=str(private))).decode().strip()
++        if governed(root, "judge", parent, tree):
++            return 1
+         refs = git(repo, "for-each-ref", "--format=update %(refname) %(objectname)", "refs/heads")
+@@ -761,2 +780,4 @@ def main():
+         if args.revisions:
++            if governed(repo, "replay_range", start, stop):
++                return 1
+             gate = Path(__file__).with_name("reach_gate.py")
+diff --git a/skills/commit-checks/scripts/feature_choices.py b/skills/commit-checks/scripts/feature_choices.py
+index 21ace9f4..549be970 100644
+--- a/skills/commit-checks/scripts/feature_choices.py
++++ b/skills/commit-checks/scripts/feature_choices.py
+@@ -36,3 +36,3 @@ UNITS = {
+     "skills/components": ("scripts/components_index.py",),
+-    "skills/commit-checks": ("scripts/check.py", "scripts/install.py", "scripts/feature_choices.py",
++    "skills/commit-checks": ("scripts/check.py", "scripts/install.py", "scripts/feature_choices.py", "scripts/governed.py",
+                              "references/feature-inventory.json"),
+diff --git a/skills/commit-checks/scripts/governed.py b/skills/commit-checks/scripts/governed.py
+new file mode 100644
+index 00000000..b686d61b
+--- /dev/null
++++ b/skills/commit-checks/scripts/governed.py
+@@ -0,0 +1,642 @@
++"""Governed phase entry, public completion and independent Git replay.
++
++Run live commands from the complete trusted release. Git readers need only
++this file. They read objects as data and never import code from the proposal.
++"""
++
++import argparse
++from datetime import date, datetime, timezone
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import subprocess
++import sys
++
++
++HERE = Path(__file__).resolve().parent
++SKILLS = HERE.parents[1]
++POLICY = ".devtools/governed-completion.json"
++SETTINGS = ".devtools/phase_tool.settings.json"
++CHOICES = ".devtools/feature-choices.json"
++OWNERSHIP = ".devtools/ontology-policy.json"
++ROUTE = ".devtools/workflow-routing.json"
++REACH = ".devtools/reachability.json"
++PREFERENCE = ".devtools/reach-upgrade.json"
++RULES = ".devtools/commit-checks.settings.json"
++CODERS = ".devtools/coders_tool.settings.json"
++BOUND = (POLICY, SETTINGS, CHOICES, OWNERSHIP, ROUTE, REACH, RULES, PREFERENCE, CODERS,
++         ".devtools/review_tool.settings.json", ".devtools/components_index.settings.json")
++PHASE = r"phase-[0-9]+[a-z]?"
++NUMBER = r"\d{2,}(?:\.\d+){0,3}"
++SLUG = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}"
++RECORD = rf"(.+)/milestones/({SLUG})/\d{{3,}}-({PHASE})\.md"
++FEATURES = {"index", "graph", "ownership", "hook", "project_rules", "reachability",
++            "capture", "attribution", "comparison"}
++
++
++class Refusal(ValueError):
++    """Only fixed diagnostics and public record names may reach the caller."""
++
++
++def need(ok, reason="invalid governed completion evidence"):
++    if not ok:
++        raise Refusal(reason)
++
++
++def encoded(value):
++    return (json.dumps(value, sort_keys=True, allow_nan=False, indent=2) + "\n").encode()
++
++
++def digest(raw):
++    return sha256(raw).hexdigest()
++
++
++def document(raw):
++    def unique(pairs):
++        need(len(pairs) == len(dict(pairs)), "duplicate proof field")
++        return dict(pairs)
++    value = json.loads(raw, object_pairs_hook=unique)
++    need(isinstance(value, dict))
++    encoded(value)
++    return value
++
++
++def git(root, *args):
++    result = subprocess.run(["git", "--no-replace-objects", "--literal-pathspecs", "-c", "log.showSignature=false",
++                             *args], cwd=root, capture_output=True, stdin=subprocess.DEVNULL,
++                            env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0"))
++    need(not result.returncode, "restore complete local Git history and the protected target")
++    return result.stdout
++
++
++def revision(root, ref):
++    return git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
++
++
++def ancestor(root, base, tip):
++    need(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", base) and
++         git(root, "merge-base", base, tip).decode().strip() == base, "invalid phase base or tested revision")
++
++
++def public(name):
++    path = Path(name)
++    need(path.parts and not path.is_absolute() and path.as_posix() == name and ".." not in path.parts
++         and not {p.lower() for p in path.parts}.intersection(
++             {".git", ".claude", ".codex", ".local", "sessions", "transcripts"})
++         and name.isprintable(), "unsafe public path")
++    return name
++
++
++def local(root, name):
++    path = root / public(name)
++    need(path.resolve() == path and not path.is_symlink(), "refuse linked evidence")
++    return path
++
++
++class Tree:
++    """An immutable commit or staged tree. A writer can overlay only declared output files."""
++
++    def __init__(self, root, rev):
++        self.root, self.rev = root, rev
++        self.files = {}
++        for row in git(root, "ls-tree", "-rz", rev).split(b"\0"):
++            if row:
++                meta, name = row.split(b"\t", 1)
++                self.files[os.fsdecode(name)] = meta.decode()
++        self.overlay = {}
++
++    def read(self, name):
++        public(name)
++        if name in self.overlay:
++            return self.overlay[name]
++        meta = self.files.get(name, "")
++        need(meta.startswith(("100644 blob ", "100755 blob ")), "restore regular tracked evidence")
++        return git(self.root, "cat-file", "blob", meta.split()[2])
++
++    def doc(self, name):
++        return document(self.read(name))
++
++    def seal(self, names):
++        return digest(encoded({n: self.files.get(n) for n in names}))
++
++    def credited(self, start):
++        """Check prior messages even if the current invocation sees only the staged record."""
++        for row in git(self.root, "rev-list", "--parents", start + ".." + self.rev).decode().splitlines():
++            commit, parent, *others = row.split()
++            if not git(self.root, "ls-tree", parent, "--", POLICY):
++                continue
++            delta = git(self.root, "diff-tree", "-r", "-z", "--no-renames", "--name-only", parent, commit)
++            names = {os.fsdecode(p) for p in delta.split(b"\0") if p}
++            for other in others:
++                delta = git(self.root, "diff-tree", "-r", "-z", "--no-renames", "--name-only", other, commit)
++                names.intersection_update(os.fsdecode(p) for p in delta.split(b"\0"))
++            attribution(self, commit, names)
++
++    def folder(self):
++        settings = self.doc(SETTINGS) if SETTINGS in self.files else {}
++        return public(settings.get("planning_dir", ".planning"))
++
++    def enabled(self):
++        if POLICY not in self.files:
++            return False
++        need(encoded(self.doc(POLICY)) == encoded({"version": 1}), "unsupported governed completion policy")
++        return True
++
++
++def completed(tree, folder):
++    path = folder + "/STATE.md"
++    if path not in tree.files and path not in tree.overlay:
++        return set()
++    text = tree.read(path).decode().replace("\r\n", "\n")
++    fields = text.partition("\n---\n")[0]
++    rows = re.findall(r"^completed_phases\s*:(.*)$", fields, re.M)
++    need(len(rows) <= 1, "ambiguous completed phases")
++    phases = {key.zfill(2) for key in re.findall(r"\d+(?:\.\d+)*", rows[0] if rows else "")}
++    if re.search(r"""^phase_status:\s*['"]?complete['"]?\s*$""", fields, re.M):
++        number = re.search(r"""^current_phase:\s*['"]?([\d.]+)""", fields, re.M)
++        need(number and number[1].zfill(2) in phases, "complete roadmap status needs a completed phase")
++    return phases
++
++
++def roadmap_done(tree, folder):
++    path = folder + "/ROADMAP.md"
++    if path not in tree.files:
++        return set()
++    rows = re.split(r"^##\s+Phase\s+([\d.]+)\s*:", tree.read(path).decode(), flags=re.M)
++    return {phase.zfill(2) for phase, body in zip(rows[1::2], rows[2::2])
++            if re.search(r"^\s*-\s*\*\*Status:\*\*\s*complete\s*$", body, re.M)}
++
++
++def decision_map(tree, workflow, client, day, exception):
++    """Reconstruct dispositions from committed decisions, including inherited settings."""
++    choices = tree.doc(CHOICES)
++    need(set(choices) == {"version", "choices", "acknowledgements"} and type(choices["version"]) is int
++         and choices["version"] == 1, "restore feature choices")
++    if ROUTE in tree.files:
++        route = tree.doc(ROUTE)
++        need(route["workflow"] == workflow and route["delivery"][client] != "disabled")
++    selected = {}
++    for row in choices["choices"]:
++        if (row["workflow"], row["client"]) != (workflow, client):
++            continue
++        name = row["feature"]
++        need(name in FEATURES and name not in selected and row["decision"] in ("enable", "decline")
++             and row["owner"].strip() and row["reason"].strip() and type(row["requirement"]) is int
++             and row["requirement"] == 1 and date.fromisoformat(row["date"]) <= day
++             and ("expires" not in row or day <= date.fromisoformat(row["expires"])), "unresolved choices")
++        selected[name] = row["decision"]
++    ack, = [r for r in choices["acknowledgements"] if (r["workflow"], r["client"]) == (workflow, client)]
++    need(ack["inventory"] == 1 and ack["delivery"] in ("plugin", "sync"), "acknowledge the release")
++    if ROUTE in tree.files:
++        need(ack["delivery"] == route["delivery"][client] and
++             route.get("providers", {}).get(client, ack["provider"]) == ack["provider"])
++    fixed = {}
++    if OWNERSHIP in tree.files:
++        policy = tree.doc(OWNERSHIP)
++        mode = policy.get("mode", "required")
++        need(mode in ("required", "grace", "advisory", "disabled") and
++             ("valid_until" not in policy or date.fromisoformat(policy["valid_until"]) >= day))
++        fixed["ownership"] = "decline" if mode == "disabled" else "enable"
++    if REACH in tree.files:
++        fixed["reachability"] = "enable"
++    elif PREFERENCE in tree.files and tree.doc(PREFERENCE).get("declined") is True:
++        fixed["reachability"] = "decline"
++    if RULES in tree.files and "project_rules" in tree.doc(RULES):
++        fixed["project_rules"] = "enable" if tree.doc(RULES)["project_rules"] else "decline"
++    need(all(selected.get(k, v) == v for k, v in fixed.items()), "resolve inherited policy conflicts")
++    selected.update(fixed)
++    if exception:
++        need(selected.get("hook", "enable") == "enable")
++        selected["hook"] = "decline"
++    required = {"index", "attribution"} | ({"capture"} if workflow == "milestone" else set())
++    if not exception:
++        required.add("hook")
++    need(selected.keys() == FEATURES and all(selected[k] == "enable" for k in required),
++         "resolve every applicable decision before implementation")
++    return selected
++
++
++def comparison(tree, base, revision):
++    """Bind the strict component judgment to the actual phase diff, including modes."""
++    raw = git(tree.root, "diff-tree", "--no-commit-id", "--no-renames", "--no-abbrev", "-r", "-z", base, revision)
++    return dict(base=base, changes_sha256=digest(raw), exit=0)
++
++
++def attribution(tree, commit, paths):
++    settings = tree.doc(CODERS) if CODERS in tree.files else {}
++    excludes = settings.get("exclude", [".planning/", ".devtools/components/", "docs/components/"])
++    if not any(not any(p.startswith(x) if x.endswith("/") else p == x for x in excludes) for p in paths):
++        return
++    values = git(tree.root, "log", "-1", "--format=%(trailers:key=Coded-By,valueonly,unfold)", commit).decode()
++    rows = values.strip().splitlines()
++    tools = settings.get("tools", ["claude", "codex", "agy", "qwen", "kimi"])
++    need(rows and all(v == "human" or (v.partition("/")[0] in tools and
++         re.fullmatch(r"[a-z][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._:/-]*(?:; (?:effort=[a-z]+|cli=[0-9][\w.+-]*)){0,2}", v)
++         and v.count("; effort=") <= 1 and v.count("; cli=") <= 1) for v in rows),
++         "counted commit needs valid Coded-By attribution")
++
++
++class Unit:
++    """Derive scope and paths from the protected layout, never from the companion."""
++
++    def __init__(self, tree, milestone, phase):
++        self.tree, self.phase, self.milestone = tree, phase, milestone
++        self.folder = folder = tree.folder()
++        self.workflow = "milestone" if milestone else "phase"
++        if milestone:
++            need(re.fullmatch(SLUG, milestone) and re.fullmatch(PHASE, phase))
++            home = f"{folder}/milestones/{milestone}"
++            self.approval = f"{home}/notes/{phase}-approval.json"
++            self.spec = f"{home}/notes/{phase}-spec.md"
++            self.progress = f"{home}/notes/{phase}-progress.json"
++            self.evidence = f"{home}/evidence/{phase}"
++            self.companion = self.evidence + "/completion.json"
++        else:
++            need(re.fullmatch(NUMBER, phase))
++            self.approval = f"{folder}/{phase}-DVT-VERIFICATION.json"
++            self.companion = f"{folder}/{phase}-DVT-COMPLETION.json"
++            prefix = f"{folder}/phases/{phase}-"
++            dirs = {n.split("/", 1)[0] for p in tree.files if p.startswith(prefix)
++                    for n in [p[len(prefix):]] if "/" in n}
++            need(len(dirs) == 1, "restore the unique approved roadmap phase")
++            directory = prefix + dirs.pop()
++            self.spec = f"{directory}/{phase}-CONTEXT.md"
++            self.evidence = f"{directory}/{phase}-EVIDENCE"
++        self.inputs = [self.approval, self.spec]
++        self.checks = self.evidence + "/verification.json"
++        self.native = self.evidence + "/attestation.json"
++
++    def scope(self, day, exception=None):
++        tree = self.tree
++        data = tree.doc(self.approval)
++        self.procedural = data["format"] == "procedural-phase/1"
++        need(data["phase"] == self.phase and data.get("milestone") == self.milestone and
++             data.get("planning_dir", self.folder) == self.folder, "wrong approval scope")
++        spec = digest(tree.read(self.spec))
++        required = data["requirements"].copy()
++        need(isinstance(required, dict) and required and all(isinstance(v, str) and v.strip() for v in required.values()))
++        if self.procedural:
++            need(set(data) == {"format", "milestone", "phase", "requirements", "spec_sha256", "base",
++                               "driver", "decision"} and data["decision"] == "owner approved"
++                 and data["spec_sha256"] == spec, "restore the approved procedural spec")
++            base, client = data["base"], data["driver"]
++        elif self.milestone:
++            need(data["format"] == "milestone-phase/2" and data["spec_sha256"] == spec)
++            client = data["verification"]["driver"]
++            ruling = self.approval.removesuffix("approval.json") + "ruling.md"
++            self.inputs.append(ruling)
++            decision = tree.read(ruling)
++            need(data["ruling_sha256"] == digest(decision))
++            declared = document(decision.rstrip().split(b"\n")[-1].removeprefix(b"dvt-decision "))
++            need(declared["spec_sha256"] == spec and declared["phase"] == self.phase
++                 and declared["milestone"] == self.milestone and declared["decision"] == data["decision"]
++                 and declared["hook_exception"] == data["hook_exception"], "wrong approval ruling")
++            if data.get("hook_exception") == "owner approved":
++                need(not exception or exception == "owner approved")
++                exception = "owner approved"
++            history = git(tree.root, "log", "--reverse", "--format=%H", tree.rev, "--", self.progress).splitlines()
++            base = revision(tree.root, history[0].decode() + "^") if history else tree.rev
++        else:
++            need(data["format"] == "roadmap-verification/1" and data["context_sha256"] == spec)
++            required["regression"] = data["regression"]
++            base, client = data["base"], data["driver"]
++        if exception:
++            if self.milestone:
++                need(not self.procedural and data.get("hook_exception") == exception == "owner approved")
++            else:
++                decisions = self.folder + "/DECISIONS.md"
++                self.inputs.append(decisions)
++                rows = [row.split("|") for row in tree.read(decisions).decode().splitlines()
++                        if row.startswith("|") and row.split("|")[1].strip() == exception]
++                need(re.fullmatch(r"DEC-\d{3}", exception) and len(rows) == 1 and len(rows[0]) >= 6
++                     and re.findall(r"hook-exception ([\d.]+)", rows[0][3]) == [self.phase]
++                     and not re.search(r"~~|<|>", rows[0][3]) and "owner" in rows[0][-2].lower(),
++                     "unauthorized hook exception")
++        need(client in ("codex", "claude"))
++        ancestor(tree.root, base, tree.rev)
++        self.required = sorted(set(required.values()))
++        choices = decision_map(tree, self.workflow, client, day, exception)
++        self.capture = choices["capture"] == "enable" or data.get("capture") is True
++        return dict(workflow=self.workflow, milestone=self.milestone, phase=self.phase, driver=client,
++                    base=base, approval_sha256=digest(tree.read(self.approval)), exception=exception,
++                    decisions=choices, policy_sha256=tree.seal([*BOUND, *self.inputs]))
++
++    def proof(self, after, record, scope, usage, day):
++        tree = self.tree
++        raw = after.read(record)
++        need(raw.strip(), "empty phase record")
++        if self.milestone:
++            match = re.fullmatch(RECORD, record)
++            need(match and match.groups() == (self.folder, self.milestone, self.phase))
++            header, separator, body = raw.decode().replace("\r\n", "\n").partition("\n---\n")
++            need(header.startswith("---\n") and separator and body.strip())
++            for field, value in (("scope", self.phase), ("station", self.phase), ("milestone", self.milestone)):
++                need(re.findall(rf"^{field}:\s*['\"]?([\w.-]+)['\"]?\s*$", header, re.M) == [value],
++                     "record does not match approved scope")
++        else:
++            need(record == self.folder + "/STATE.md" and
++                 completed(after, self.folder) - completed(tree, self.folder) == {self.phase})
++        checks = tree.doc(self.checks)
++        tested = checks["head"]
++        ancestor(tree.root, scope["base"], tested)
++        ancestor(tree.root, tested, tree.rev)
++        gates = checks["gates"]
++        need(checks["approval_sha256"] == scope["approval_sha256"] and
++             sorted(g["command"] for g in gates) == self.required and
++             all(set(g) == {"command", "exit", "output"} and type(g["exit"]) is int and g["exit"] == 0
++                 and isinstance(g["output"], str) and g["output"].strip() for g in gates),
++             "retain successful outputs for the approved checks")
++        delta = git(tree.root, "diff", "--name-only", "-z", "--no-renames", tested, tree.rev).split(b"\0")
++        need(all(not p or os.fsdecode(p).startswith(self.evidence + "/") or
++                 os.fsdecode(p).startswith(self.folder + "/milestones/" + (self.milestone or "") + "/notes/reviews/")
++                 for p in delta), "product changed after verification")
++        native = None
++        need(Tree(tree.root, tested).files.get(self.approval) == tree.files[self.approval],
++             "approve the scope before the tested revision")
++        if self.procedural:
++            need(set(checks) == {"head", "approval_sha256", "gates"})
++        else:
++            attestation = after.doc(self.native)
++            fields = {"format", "project", "planning_dir", "phase", "scope", "approval_sha256",
++                      "revision", "tested", "base", "policy_base", "evidence", "driver", "reviewer", "panel", "checks"}
++            if self.milestone:
++                fields.add("milestone")
++            if self.capture:
++                fields.add("usage")
++            need(set(attestation) == fields and attestation["planning_dir"] == self.folder
++                 and attestation["scope"] == (self.phase if self.milestone else "phase-" + self.phase))
++            need(attestation["format"] == "phase-verification/1" and attestation["revision"] == tree.rev
++                 and attestation["tested"] == tested and attestation["base"] == scope["base"]
++                 and attestation["driver"] == scope["driver"] and attestation["phase"] == self.phase
++                 and attestation.get("milestone") == self.milestone and
++                 attestation["approval_sha256"] == scope["approval_sha256"]
++                 and attestation["evidence"].get(self.checks) == digest(tree.read(self.checks))
++                 and all(digest(tree.read(p)) == h for p, h in attestation["evidence"].items())
++                 and (not self.capture or attestation.get("usage") == "observed"),
++                 "native attestation does not cover this revision")
++            native = digest(after.read(self.native))
++            if self.milestone:
++                need(native.encode() in raw and digest(tree.read(self.checks)).encode() in raw,
++                     "cite the verification and attestation in the numbered record")
++        if self.capture:
++            need(isinstance(usage, dict) and set(usage) == {"observations", "status"}
++                 and usage["status"] == "observed" and type(usage["observations"]) is int
++                 and usage["observations"] > 0, "require measured implementation usage")
++        else:
++            need(usage is None)
++        tree.credited(scope["base"])
++        proof = dict(format="governed-completion/1", scope=scope, date=day.isoformat(), revision=tree.rev,
++                    record=record, record_sha256=digest(raw), verification_sha256=digest(tree.read(self.checks)),
++                    attestation_sha256=native, tested=tested, usage=usage,
++                    components=comparison(tree, scope["base"], tree.rev))
++        # A consistency digest covers the reported counts and date as well.
++        # It is public and cannot authenticate the reporter.
++        return dict(proof, proof_sha256=digest(encoded(proof)))
++
++    def replay(self, after, record):
++        need(self.companion in after.files, f"{record} needs a governed completion attestation")
++        raw = after.read(self.companion)
++        proof = document(raw)
++        day = date.fromisoformat(proof["date"])
++        need(day <= datetime.now(timezone.utc).date())
++        scope = self.scope(day, proof["scope"]["exception"])
++        expected = self.proof(after, record, scope, proof["usage"], day)
++        need(encoded(expected) == raw, f"{record} has stale or malformed attestation bindings")
++        allowed = {record, self.companion}
++        if not self.procedural:
++            allowed.add(self.native)
++        if not self.milestone:
++            allowed.update(self.folder + "/" + n for n in ("ROADMAP.md", "REQUIREMENTS.md"))
++        need(changes(self.tree, after) <= allowed, "commit the completion separately on the reviewed parent")
++        return self.companion
++
++
++def changes(before, after):
++    return {p for p in before.files.keys() | after.files.keys() if before.files.get(p) != after.files.get(p)}
++
++
++def companion(name):
++    return bool(re.fullmatch(rf".+/(?:milestones/{SLUG}/evidence/{PHASE}/completion|{NUMBER}-DVT-COMPLETION)\.json", name))
++
++
++def judge(root, previous, proposed, protected=(), *, staged=False):
++    """Use the protected target and every parent, even on divergent branches."""
++    refs = list(dict.fromkeys([previous, *protected]))
++    if not any(git(root, "ls-tree", rev, "--", POLICY) for rev in [*refs, proposed]):
++        return
++    after = Tree(root, proposed)
++    parents = [Tree(root, r) for r in refs]
++    enabled = [t for t in parents if t.enabled()]
++    need(after.enabled(), "cannot remove protected governed completion policy")
++    if not enabled:
++        # Trial the policy separately. Existing historical records need no conversion.
++        paths = changes(parents[0], after)
++        need(not any(re.fullmatch(RECORD, p) or companion(p) for p in paths)
++             and completed(parents[0], after.folder()) == completed(after, after.folder()),
++             "trial adoption separately from phase completion")
++        return
++    before = parents[0]
++    paths = changes(before, after)
++    folder = enabled[0].folder()
++    for authority in enabled:
++        need(completed(authority, folder) <= completed(after, folder), "retain protected roadmap history")
++        need(authority.folder() == after.folder() == folder, "preserve the protected planning location")
++        for name in BOUND:
++            if name in authority.files:
++                need(authority.files[name] == after.files.get(name), "preserve protected policy and decisions")
++        for name in authority.files:
++            if (companion(name) or re.fullmatch(RECORD, name) or
++                    (name.startswith(folder + "/") and name.endswith("/attestation.json"))):
++                need(after.files.get(name) == authority.files[name], "retain prior completion evidence")
++            if companion(name):
++                scope = authority.doc(name)["scope"]
++                unit = Unit(authority, scope["milestone"], scope["phase"])
++                for path in [*unit.inputs, unit.checks]:
++                    need(after.files.get(path) == authority.files[path], "retain approved scope and verification")
++    records = set()
++    for path in sorted(paths):
++        match = re.fullmatch(RECORD, path)
++        if match:
++            need(match[1] == folder and path not in before.files, "unexpected or replaced phase record")
++            records.add(Unit(before, match[2], match[3]).replay(after, path))
++    prior, current = completed(before, folder), completed(after, folder)
++    old, new = roadmap_done(before, folder), roadmap_done(after, folder)
++    need(old <= new and new - old <= current - prior, "roadmap completion requires the STATE.md attestation")
++    need(prior <= current, "retain completed roadmap phases")
++    for phase in current - prior:
++        records.add(Unit(before, None, phase).replay(after, folder + "/STATE.md"))
++    need(records == {p for p in paths if companion(p)}, "orphan completion attestation")
++    if not staged:
++        attribution(before, proposed, paths)
++
++
++def replay_range(root, start, stop):
++    target, tip = revision(root, start), revision(root, stop)
++    bases = git(root, "merge-base", "--all", target, tip).decode().split()
++    if not (any(git(root, "ls-tree", ref, "--", POLICY) for ref in (target, *bases))
++            or git(root, "log", "-1", "--full-history", "--format=%H", target + ".." + tip, "--", POLICY)):
++        return
++    for row in git(root, "rev-list", "--reverse", "--topo-order", "--parents", target + ".." + tip).decode().splitlines():
++        commit, parent, *others = row.split()
++        print("checking", commit, flush=True)
++        judge(root, parent, commit, [target, *bases, *others])
++
++
++
++def observed(unit, scope, private, finishing):
++    """Bind the private run to its admitted scope. Never serialize private input in a proof."""
++    if not unit.capture:
++        need(private is None, "omit unselected capture input")
++        return None
++    need(private, "supply the private driver binding on stdin")
++    location = Path(private["journal"])
++    session = private["session"]
++    need(location.is_absolute() and set(private) == ({"journal", "session", "completed"} if finishing
++                                                     else {"journal", "session"}))
++    helper = SKILLS / "coders/scripts/usage_capture.py"
++    sys.path.insert(0, str(helper.parent))
++    capture = runpy.run_path(str(helper))
++    tree = unit.tree
++    harness = scope["driver"]
++    name = unit.milestone or "roadmap." + unit.phase
++    phase = unit.phase if unit.milestone else "phase-" + unit.phase.split(".")[0]
++    args = (location, tree.root, name, phase, harness, session)
++    completed_id = private.get("completed")
++    need(not finishing or re.fullmatch("[0-9a-f]{64}", completed_id))
++    stamp = digest(encoded(scope))
++    try:
++        with capture["transaction"](location, tree.root) as state:
++            checked = capture["check_phase"](*args, completed_id, False)
++            latest = json.loads(capture["check_phase"](*args, None, True))[-1]
++            run = next(r for r in state["runs"] if r["id"] == latest["id"])
++            if not finishing:
++                need(checked == run["id"])
++                run["governed"] = dict(scope=stamp, revision=tree.rev)
++                return checked
++            need(json.loads(checked) == latest and run.get("governed", {}).get("scope") == stamp)
++            ancestor(tree.root, run["governed"]["revision"], tree.rev)
++            need(any(v["known"] > 0 for v in latest["tokens"].values()))
++            return dict(status="observed", observations=latest["observations"])
++    except (ValueError, KeyError, StopIteration, OSError, IndexError, TypeError):
++        raise Refusal("verify the measured driver run and enter a fresh launcher turn after arming") from None
++
++
++def live(unit, scope, args):
++    """Use the release's resolver and installer. Read no client configuration."""
++    root, tree = unit.tree.root, unit.tree
++    for name in (*BOUND, *unit.inputs):
++        path = local(root, name)
++        need((path.read_bytes() if path.exists() else None) ==
++             (tree.read(name) if name in tree.files else None), "commit or restore the effective policy and approval")
++    choices = runpy.run_path(str(HERE / "feature_choices.py"))
++    target = revision(root, args.target)
++    for ref in {target, *git(root, "merge-base", "--all", target, tree.rev).decode().split()}:
++        protected = Tree(root, ref)
++        if protected.enabled():
++            need(all(tree.files.get(n) == protected.files[n] for n in BOUND if n in protected.files),
++                 "reconcile the protected target first")
++    need(scope["driver"] == args.harness, "use the approved implementation harness")
++    report = choices["resolve"](root, unit.workflow, args.harness, target, SKILLS.parent,
++                                phase=None if unit.milestone else unit.phase, exception=args.exception)
++    need(report["eligible"] and report["acknowledged"], "resolve current feature choices and delivery first")
++    resolved = {r["feature"]: r["decision"] for r in report["features"]}
++    if unit.milestone and scope["exception"]:
++        resolved["hook"] = "decline"
++    need(resolved == scope["decisions"], "resolve conflicting decisions")
++    active = Path(git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks").decode().strip())
++    if not active.is_relative_to(root) or active.resolve() != active:
++        need(scope["exception"], "install the managed hook or obtain a scoped owner exception")
++        return
++    ready = subprocess.run([sys.executable, "-I", "-B", HERE / "install.py", "--root", root,
++                            "--phase-readiness", "--target", target], cwd=root,
++                           input=b"", capture_output=True, timeout=30)
++    need(ready.returncode == 0 or (ready.returncode == 1 and scope["exception"]),
++         "install the managed hook or obtain a scoped owner exception")
++    if ready.returncode == 0 and document(ready.stdout)["hook"]["state"] == "managed":
++        scripts = active.parent / "scripts"
++        need(all(local(root, (scripts / name).relative_to(root).as_posix()).read_bytes() == (HERE / name).read_bytes()
++                 for name in ("check.py", "governed.py")), "refresh the installed managed checker")
++
++
++def produce(unit, scope, day, usage, record):
++    tree, root = unit.tree, unit.tree.root
++    record = record if unit.milestone else unit.folder + "/STATE.md"
++    need(record and (not unit.milestone or re.fullmatch(RECORD, record)), "supply the numbered record path")
++    index = SKILLS / "components/scripts/components_index.py"
++    result = subprocess.run([sys.executable, "-I", "-B", index, "--root", root, "--no-cache",
++                             "changed", "--base", scope["base"], "--strict"], cwd=root,
++                            capture_output=True, input=b"")
++    need(result.returncode == 0, "restore strict component comparison against the phase base")
++    after = Tree(root, tree.rev)
++    for path in [record] + ([] if unit.procedural else [unit.native]):
++        after.overlay[path] = local(root, path).read_bytes()
++    proof = unit.proof(after, record, scope, usage, day)
++    path = local(root, unit.companion)
++    need(revision(root, "HEAD") == tree.rev, "reviewed revision moved")
++    with path.open("xb") as stream:
++        stream.write(encoded(proof))
++    print(unit.companion)
++
++
++ERRORS = (ValueError, TypeError, AttributeError, KeyError, OSError, IndexError, OverflowError,
++          RecursionError, subprocess.SubprocessError)
++
++
++def diagnostic(error):
++    return "governed completion: " + (str(error) if isinstance(error, Refusal) else "invalid inputs or evidence")
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
++    parser.error = lambda _: parser.exit(2, "invalid governed completion arguments\n")
++    parser.add_argument("action", choices=["enter", "confirm", "attest", "verify", "pr"])
++    parser.add_argument("--root", type=Path, default=Path.cwd())
++    parser.add_argument("--milestone")
++    parser.add_argument("--phase")
++    parser.add_argument("--harness", choices=["codex", "claude"])
++    parser.add_argument("--target")
++    parser.add_argument("--exception")
++    parser.add_argument("--record")
++    parser.add_argument("--usage-stdin", action="store_true")
++    parser.add_argument("--range", dest="revisions")
++    args = parser.parse_args()
++    try:
++        root = args.root.resolve()
++        need(not git(root, "rev-parse", "--show-prefix").strip(), "run at the checkout root")
++        if args.action in ("verify", "pr"):
++            need(not any((args.target, args.harness, args.phase, args.record, args.exception,
++                          args.usage_stdin, args.milestone)), "range replay takes public revisions only")
++            start, stop = args.revisions.split("..")
++            need(start and stop and "..." not in args.revisions)
++            if args.action == "pr":
++                need(Tree(root, revision(root, start)).enabled(), "install and trial governance on the target first")
++            replay_range(root, start, stop)
++            print("governed range checked")
++            return 0
++        need(not args.revisions and (args.action == "attest" or not args.record))
++        need(args.target and args.phase and args.harness, "supply target, phase and harness")
++        tree = Tree(root, revision(root, "HEAD"))
++        need(tree.enabled(), "commit governed adoption separately first")
++        day = datetime.now(timezone.utc).date()
++        unit = Unit(tree, args.milestone, args.phase)
++        scope = unit.scope(day, args.exception)
++        raw = sys.stdin.buffer.read(65537) if args.usage_stdin else None
++        need(raw is None or len(raw) <= 65536, "private input is too large")
++        private = document(raw) if raw is not None else None
++        live(unit, scope, args)
++        usage = observed(unit, scope, private, args.action != "enter")
++        if args.action == "enter":
++            print(usage or "entry verified")
++        elif args.action == "attest":
++            produce(unit, scope, day, usage, args.record)
++        return 0
++    except ERRORS as error:
++        print(diagnostic(error), file=sys.stderr)
++        return 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/skills/commit-checks/scripts/install.py b/skills/commit-checks/scripts/install.py
+index 9067af82..92de2920 100644
+--- a/skills/commit-checks/scripts/install.py
++++ b/skills/commit-checks/scripts/install.py
+@@ -32,3 +32,3 @@ RUNTIME = ("hooks/pre-commit", "hooks/dvt-python", "scripts/check.py", "scripts/
+            "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py",
+-           "scripts/python_contracts.py")
++           "scripts/python_contracts.py", "scripts/governed.py")
+ 
+diff --git a/skills/components/SKILL.md b/skills/components/SKILL.md
+index 39fa2520..4351d368 100644
+--- a/skills/components/SKILL.md
++++ b/skills/components/SKILL.md
+@@ -5,2 +5,4 @@ description: The project's component index (docs/components/), which says what a
+ 
++For governed completion retain the original phase base. The trusted `governed.py attest` runs strict component comparison against that commit and binds the phase diff to the reviewed revision. A fresh replay checks the binding without reading a private journal.
++
+ # components
+diff --git a/skills/dev-handoff/SKILL.md b/skills/dev-handoff/SKILL.md
+index 653aeb0b..13893074 100644
+--- a/skills/dev-handoff/SKILL.md
++++ b/skills/dev-handoff/SKILL.md
+@@ -6,2 +6,4 @@ argument-hint: "[branch] [--to claude|codex|agy|human|any] [--machine same|new]
+ 
++For governed completion record the public phase base, approval and remaining checks. Omit private session and turn identifiers and journal locations. The receiving driver must run `governed.py enter` under a new binding before implementation.
++
+ # Hand work to another assistant or machine
+diff --git a/skills/dev-handoff/scripts/handoff.py b/skills/dev-handoff/scripts/handoff.py
+index 06d7ef47..82e6fb24 100755
+--- a/skills/dev-handoff/scripts/handoff.py
++++ b/skills/dev-handoff/scripts/handoff.py
+@@ -1331,3 +1331,3 @@ def _handoff_rules(root: Path, entries: list[dict], prose: dict) -> tuple[list[s
+ 
+-def takeover(root: Path, *, home: Path | None = None) -> dict:
++def takeover(root: Path, *, home: Path | None = None, enter=None) -> dict:
+     """Everything the receiving side checks before continuing, in one report.
+@@ -1400,2 +1400,6 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
+         or (r["name"] == "git remote" and not same_machine))]
++    if _git(root, "ls-tree", "HEAD", "--", ".devtools/governed-completion.json"):
++        report["entered"] = bool(enter and report["head"] == "ok" and enter())
++        if not report["entered"]:
++            report["blocking"].append("run governed.py enter for a fresh implementation turn after takeover")
+     report["ready"] = (
+@@ -1557,2 +1561,7 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
++    parser.add_argument("--enter-phase", help="takeover: request fresh governed entry for this phase")
++    parser.add_argument("--milestone")
++    parser.add_argument("--harness", choices=("codex", "claude"))
++    parser.add_argument("--hook-decision")
++    parser.add_argument("--usage-stdin", action="store_true")
+     parser.add_argument("--safety-target", help="takeover: original Python safety target")
+@@ -1581,2 +1590,6 @@ def main(argv: list[str] | None = None) -> int:
+     args = parser.parse_args(argv)
++    if (args.enter_phase or args.usage_stdin or args.milestone or args.harness or args.hook_decision) and not (
++            args.command == "takeover" and args.enter_phase and args.harness and args.base):
++        parser.error("governed takeover needs --enter-phase, --harness and --base")
++    private = sys.stdin.buffer.read(65537) if args.usage_stdin else b""
+     root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
+@@ -1597,3 +1610,20 @@ def main(argv: list[str] | None = None) -> int:
+     if args.command == "takeover":
+-        report = takeover(root)
++        def fresh_entry():
++            release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
++            script = release / "skills/commit-checks/scripts/governed.py"
++            command = [sys.executable, "-I", "-B", script, "enter", "--phase", args.enter_phase,
++                       "--harness", args.harness, "--target", args.base]
++            if args.milestone:
++                command.extend(["--milestone", args.milestone])
++            if args.hook_decision:
++                command.extend(["--exception", args.hook_decision])
++            if args.usage_stdin:
++                command.append("--usage-stdin")
++            return script.is_absolute() and script.is_file() and not subprocess.run(
++                command, input=private, cwd=root, capture_output=True).returncode
++
++        report = takeover(root, enter=fresh_entry if args.enter_phase else None)
++        if args.enter_phase and not report.get("entered"):
++            print("takeover: verify the note and enter a fresh governed turn", file=sys.stderr)
++            return 1
+         if args.safety_state:
+diff --git a/skills/dev-takeover/SKILL.md b/skills/dev-takeover/SKILL.md
+index f0cf8415..a9344517 100644
+--- a/skills/dev-takeover/SKILL.md
++++ b/skills/dev-takeover/SKILL.md
+@@ -6,2 +6,4 @@ argument-hint: "[branch] [--from-checkout path-or-host:path]"
+ 
++For a committed `.devtools/governed-completion.json`, treat the note as orientation only. Reconcile the current delivery, choices, hook and ownership disposition. Arm this checkout and run `governed.py enter` under a fresh launcher turn before editing. To check during takeover use `handoff.py takeover --base TARGET --enter-phase phase-N --milestone NAME --harness HARNESS --usage-stdin` with the private entry input from commit-checks. For a roadmap supply NN and omit the milestone. Check the separate ready result for unresolved hand-off work. Repeat after each interruption. Never reuse the departing driver's identity or journal entry.
++
+ # Take over work started elsewhere
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index d7c25f97..9749af38 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -5,2 +5,4 @@ description: Execute or resume a named development milestone through its phases,
+ 
++When `.devtools/governed-completion.json` is committed, require the phase guide's `governed.py enter` on every implementation turn and after takeover. Planning may precede capture. Require the companion and independent protected range replay for every new phase record. A handwritten claim cannot replace the proof.
++
+ # Process Milestone
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index eacee4b6..7160ef47 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -5,2 +5,4 @@ description: Executes one phase of a milestone plan under that milestone's own p
+ 
++In a project with committed `.devtools/governed-completion.json`, leave planning available. Before editing on each prompt, including hand-off, arm and check the driver as below and run the commit-checks skill's `governed.py enter`. For native start, resume, amend and wave entry also pass `--usage-stdin` with the private journal and session. The trusted launcher must supply `DVT_CURRENT_TURN` independently of the journal. Refuse a missing binding. After measured stop, run native attest with the same binding and completed run. Prepare the numbered record, run `governed.py attest --record PATH` with the full scope, then include completion.json in the record commit. Replay the public proof before reporting completion. Procedural projects follow the same entry and record checks using the approved procedural format in commit-checks.
++
+ ## Native milestone progress
+diff --git a/skills/phase/process-phase/SKILL.md b/skills/phase/process-phase/SKILL.md
+index c0cf9e6e..e9500cbf 100644
+--- a/skills/phase/process-phase/SKILL.md
++++ b/skills/phase/process-phase/SKILL.md
+@@ -8,2 +8,4 @@ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bas
+ 
++When `.devtools/governed-completion.json` is committed, follow the commit-checks governed completion protocol. Require `governed.py enter` before implementation, on resume and after takeover. Supply `--harness HARNESS` to advance to plan_approved, wave-start and complete, plus `--hook-decision DEC-NNN` only for the approved scoped exception. For required capture the launcher supplies `DVT_CURRENT_TURN` and private `--usage-stdin` entry fields, adding the completed ID only after measured stop. Arm with milestone roadmap.NN and phase phase-NN using the first numeric segment. Commit NN-DVT-COMPLETION.json with the verified STATE.md transition. A synced procedural project uses `governed.py attest` before that commit.
++
+ For a project using native milestone progress, the optional `dvt-execution`
+diff --git a/skills/phase/process-phase/scripts/milestone_state.py b/skills/phase/process-phase/scripts/milestone_state.py
+index 98bca395..eb50775e 100644
+--- a/skills/phase/process-phase/scripts/milestone_state.py
++++ b/skills/phase/process-phase/scripts/milestone_state.py
+@@ -939,2 +939,5 @@ def observe(pl, args, tool):
+         result.update(verification=receipt["verification"], review_base=state.activation)
++    if args.action in ("start", "resume", "amend", "wave-start", "wave-resume", "attest"):
++        tool.governed_phase(pl, args, "confirm" if args.action == "attest" else "enter",
++                            args.phase, receipt["base_branch"], args.name)
+     wave = args.action.startswith("wave-")
+@@ -1036,3 +1039,6 @@ def run(pl, args, tool):
+         route(pl, args, tool)
+-        require(not args.usage_stdin or args.action == "attest", "USAGE", "--usage-stdin applies to attest only")
++        require(not args.usage_stdin or args.action == "attest" or
++                (args.action in ("start", "resume", "amend", "wave-start", "wave-resume")
++                 and tool.git(pl.root, "ls-tree", "HEAD", "--", ".devtools/governed-completion.json")),
++                "USAGE", "--usage-stdin applies to governed entry or attest only")
+         require(not args.safety_python or args.action in ATTEST | {"start"},
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index b63a8a52..9cc3039b 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -3787,2 +3787,4 @@ def wave_apply(pl, ref, old, new, integration, pending, result_row):
+ def cmd_wave(pl, args):
++    if args.cmd == "wave-start":
++        governed_phase(pl, args, "enter", norm_phase(args.phase), pl.state().get("base_branch") or "main")
+     try:
+@@ -4157,2 +4159,4 @@ def advance_locked(pl: Planning, args) -> dict:
+     current, target = state.get("phase_status", "not_started"), args.to
++    if target == "plan_approved":
++        governed_phase(pl, args, "enter", nn, state.get("base_branch") or "main")
+     if target not in TRANSITIONS.get(current, []):
+@@ -4611,2 +4615,3 @@ def cmd_complete(pl: Planning, args) -> dict:
+                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
++    governed = governed_phase(pl, args, "confirm", nn, state["base_branch"])
+     verified = roadmap_verification(pl, nn, state, args)
+@@ -4635,2 +4640,4 @@ def cmd_complete(pl: Planning, args) -> dict:
+         data["verification"] = verified
++    if governed:
++        governed_phase(pl, args, "attest", nn, state["base_branch"])
+     if later:
+@@ -5145,2 +5152,40 @@ def native_adapter():
+ 
++def governed_call(root, *command, private=b""):
++    """Only the operator-selected full release handles private driver input."""
++    release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
++    helper = release / "skills/commit-checks/scripts/governed.py"
++    if not helper.is_absolute() or not helper.is_file():
++        raise ToolError("MISSING_HELPER", "select a complete trusted DVT_GOVERNANCE_RELEASE")
++    result = subprocess.run([sys.executable, "-I", "-B", helper, *command, "--root", root],
++                            cwd=root, capture_output=True, input=private)
++    if result.returncode:
++        raise ToolError("BAD_VERIFICATION", "governed attestation or entry refused. "
++                        "Recheck the scope, effective choices, hook and fresh measured driver.")
++
++
++def governed_phase(pl, args, action, phase, branch, milestone=None):
++    target = "origin/" + branch
++    if not git(pl.root, "rev-parse", "--verify", "--quiet", target + "^{commit}"):
++        target = branch
++    policy = ".devtools/governed-completion.json"
++    if not any(git(pl.root, "ls-tree", ref, "--", policy) for ref in ("HEAD", target)):
++        return False
++    command = [action, "--phase", phase, "--target", target, "--harness", args.harness or ""]
++    if milestone:
++        command.extend(["--milestone", milestone])
++    elif getattr(args, "hook_decision", None):
++        command.extend(["--exception", args.hook_decision])
++    if args.usage_stdin:
++        command.append("--usage-stdin")
++    governed_call(pl.root, *command, private=getattr(args, "private_input", b""))
++    return True
++
++
++def governed_replay(root, rev):
++    if git(root, "ls-tree", rev + "^", "--", ".devtools/governed-completion.json"):
++        governed_call(root, "verify", "--range", rev + "^.." + rev)
++        return True
++    return False
++
++
+ def cmd_milestone(pl, args):
+@@ -5168,2 +5213,8 @@ COMMANDS = {
+ 
++def governed_options(parser):
++    parser.add_argument("--usage-stdin", action="store_true")
++    parser.add_argument("--harness", choices=("codex", "claude"), action=SingleValue)
++    parser.add_argument("--hook-decision", action=SingleValue)
++
++
+ def build_parser() -> Parser:
+@@ -5250,2 +5301,3 @@ def build_parser() -> Parser:
+         if name == "wave-start":
++            governed_options(p)
+             p.add_argument("--restart",action="store_true")
+@@ -5276,2 +5328,3 @@ def build_parser() -> Parser:
+     p = sub.add_parser("advance", parents=[common])
++    governed_options(p)
+     p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
+@@ -5282,4 +5335,3 @@ def build_parser() -> Parser:
+     p.add_argument("--phase", required=True, action=SingleValue)
+-    p.add_argument("--harness", choices=("codex", "claude"), action=SingleValue)
+-    p.add_argument("--usage-stdin", action="store_true", help="read private driver check inputs on stdin")
++    governed_options(p)
+     p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
+diff --git a/skills/phase/process-phase/scripts/phase_verification.py b/skills/phase/process-phase/scripts/phase_verification.py
+index f9910835..eafa638a 100644
+--- a/skills/phase/process-phase/scripts/phase_verification.py
++++ b/skills/phase/process-phase/scripts/phase_verification.py
+@@ -510,3 +510,4 @@ def replay(m, state, rev, path, citations):
+     check = phase_check(m, state)
+-    result = check.replay(rev, path, citations)
++    extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if m.git.tool.governed_replay(m.git.root, rev) else []
++    result = check.replay(rev, path, citations, extra)
+     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
+@@ -680,4 +681,5 @@ def roadmap_replay(db, pl, nn, path):
+     metadata = db.tool.parse_frontmatter(db.historical(landing, state, BAD).decode())
++    extra = {f"{db.tool.PLANNING}/{nn}-DVT-COMPLETION.json"} if db.tool.governed_replay(db.root, landing) else set()
+     require(nn in db.tool.phase_list(metadata.get("completed_phases", "")) and db.read(receipt, BAD) == encode(result)
+-            and changes(db, parent, landing) <= {receipt, state, db.tool.PLANNING + "/ROADMAP.md",
++            and changes(db, parent, landing) <= {receipt, state, *extra, db.tool.PLANNING + "/ROADMAP.md",
+                                                   db.tool.PLANNING + "/REQUIREMENTS.md"},
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index c904a571..aa202aca 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -344,2 +344,10 @@
+       }
++    },
++    "governance": {
++      "mode": "both",
++      "positive": "Accept the protected plan and fresh launcher turns on both clients.",
++      "negative": "Reject a handwritten phase record and a missed turn boundary on both clients.",
++      "owners": {
++        "skills/commit-checks/scripts/governed.py": "@governed"
++      }
+     }
+@@ -360,10 +368,10 @@
+     "skills/coders/SKILL.md": {
+-      "dvtp": "cf1ed47b33e333fee4fcc559600a2c86371202c28e6fd7e4ab91a7922c3c3b4b",
+-      "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
++      "dvtm": "e36c1b7b1aea51a30606ef6d6e81f595380218db843e2ed8d1e632d3255ae89a",
++      "dvtp": "9a6abd3c3bc45fb866e715d74e1bb3aed2aa31be2e7e6c3124c33439b635bc4f"
+     },
+     "skills/commit-checks/SKILL.md": {
+-      "dvtp": "a2cef933e68c879a7d4a34c6c928c6757b8ae8bd6d342213d821674b30f56736",
+-      "dvtm": "2fe4c8b63e51d2e278f38459f0a85c5f1e5b0ffdc6df2e7ef3b4e404c84cd88b"
++      "dvtm": "a092a1784a5a831be58ca99caa4234eefde4e1de74e5f0307d5aefa1560e1e0e",
++      "dvtp": "c417e772acdffec94810a6baf0dab0269a9833dd527fd90fcf24118aa435d59a"
+     },
+-    "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
++    "skills/commit-checks/references/components-check.yml": "b0c7fa976482264e4c4d4b692bc0db9614e5e8415ad3fb377a2e724e3c0f6a62",
+     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
+@@ -372,4 +380,4 @@
+     "skills/components/SKILL.md": {
+-      "dvtp": "156039f0e1b2c6b07f05d12a2b3dfbf6cc5b385c600b9d7aa8d3694f2d62b4a8",
+-      "dvtm": "466350a86d91ac1a2d2759973b76cf84f5f851ef4b9769fe0783bb0d3fa90e4b"
++      "dvtm": "e8e9d29aa19de5e340341b796b2875d8284b36e2bdf93961368eb793b133bb84",
++      "dvtp": "1821885d21f222885e5448ed35b6ad03080b3e0f6d563149d9a2e1e503e07a12"
+     },
+@@ -386,4 +394,4 @@
+     "skills/dev-handoff/SKILL.md": {
+-      "dvtp": "c30b0a12cf2a5dd1de94d20dc25912b11bab4de958ddda31e4a9e48e24374d8f",
+-      "dvtm": "f90f836ffbe6180d3bdbc3f83662844b9edadb62feaf6c1e52b19505385a6ae2"
++      "dvtm": "a1655f488e344be90cbefa6e16796de2295d7c39bf2087341f23114a9b000a3b",
++      "dvtp": "be0506ddd0fef001e9072b1e39f3b2bb47884691a47ce7b759bc89e53d66ebea"
+     },
+@@ -392,4 +400,4 @@
+     "skills/dev-takeover/SKILL.md": {
+-      "dvtp": "a869efd020902a28211a32a287f7bac51a71d8eecb2a4fcede72a14707597ab7",
+-      "dvtm": "63ca96ecc1ea8fd8ede1c754b6b8e486eda622ae4d80b9b6cd3aefd25e6f2019"
++      "dvtm": "1cf5ec127edb268bc16aa15f302fe8c210bac64f5fd3f0d9d8c47789083c3402",
++      "dvtp": "63b76eb2cfb0467e3e9e4b426c90d51b2eaf4ffd9cecc8c97f3028acdfe10daa"
+     },
+@@ -417,4 +425,4 @@
+     "skills/process-milestone-phase/SKILL.md": {
+-      "dvtp": "e28aa8d486410de80fde6c570ff3eca17d702e296ce2abb5085017708825cb82",
+-      "dvtm": "ab40f8b824fa62161eaf26a1b22ba9143ac70f8a9dae009dbefb91e7f0e487e1"
++      "dvtm": "06de4f79f817ce62e5ac715b6d42a9886e46268b90c88477bfda63ef128cf882",
++      "dvtp": "0192a52506e0260a9b4877ebb0552cad2c6c00c54792ad1704be96958e801fb3"
+     },
+@@ -431,8 +439,8 @@
+     "skills/process-milestone/SKILL.md": {
+-      "dvtp": "50eeec2c248fcd295eee9360cb4d7be4a7d7d7a9080c778c1407d6df4a99530e",
+-      "dvtm": "cbc6446e383076dd6104ed41290df52f5868bc5bb913855d31ad2ee869043e2e"
++      "dvtm": "593c7f0f21619c97de0cd86cbdb93c2f99e921a05d50b26fabdf9f511bc309e4",
++      "dvtp": "986afcedd65d8354c596eadbda63138792ad2891ee9cbbb25f9006e30c63fa5d"
+     },
+     "skills/process-phase/SKILL.md": {
+-      "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf",
+-      "dvtm": "ea57917daa647cbd5e07dcfb7266d3e24be30a2ebae5da0c461589bfe2361b35"
++      "dvtm": "ea57917daa647cbd5e07dcfb7266d3e24be30a2ebae5da0c461589bfe2361b35",
++      "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf"
+     },
+@@ -499,4 +507,4 @@
+     "skills/process-roadmap-phase/SKILL.md": {
+-      "dvtp": "0c6f7c7b9ba3537e6aa4b46f12d83733d7cf6bd82db4697909d539ca762819a5",
+-      "dvtm": "96bb6df46f607f55d7940b4336ac1395c435d773615b9b0bccf6982d32d8e7dc"
++      "dvtm": "9468dcfe4e792427ecb59d5acf5ccb932b012ae7362a35df51c1a369b2175e42",
++      "dvtp": "0ddfc02e2f82d9a6918df04143d9e9a56ad9548d19ed71736a4ae2673d62dc95"
+     },
+@@ -909,2 +917,10 @@
+       ]
++    ],
++    "governed": [
++      [
++        "codex",
++        "claude",
++        "governed range checked"
++      ],
++      "governed completion: .planning/milestones/fixture/002-phase-1.md needs a governed completion attestation"
+     ]
+diff --git a/tests/test_governed_completion.py b/tests/test_governed_completion.py
+new file mode 100644
+index 00000000..24aac2e6
+--- /dev/null
++++ b/tests/test_governed_completion.py
+@@ -0,0 +1,554 @@
++"""Phase 4 live entry and handwritten completion, in disposable Git projects."""
++
++from hashlib import sha256
++import json
++from pathlib import Path
++import shutil
++import os
++import textwrap
++from types import SimpleNamespace
++import subprocess
++import sys
++from unittest.mock import patch
++from uuid import uuid4
++
++import pytest
++
++from test_commit_checks import CHECK, INSTALL, ROOT, put
++from test_feature_choices import ack, choices, copies, deliver, hook_row, w
++from test_consumer_audit import git, isolated
++from test_tools import ProgressProject, VERIFICATION, git_in
++from test_usage_capture import CAPTURE
++import test_usage_capture as capture_fixture
++
++
++POLICY = ".devtools/governed-completion.json"
++
++
++def test_fresh3_missed_stop_and_submit(tmp_path):
++    home = tmp_path.resolve()
++    repo = home / "work"
++    repo.mkdir()
++    git(repo, "init", "-q", "--template=", "-b", "main")
++    journal = home / "private/journal.json"
++    session, a, b = (str(uuid4()) for _ in range(3))
++    scope = ("--repo", repo, "--milestone", "reader", "--phase", "phase-1")
++    gate = ("check", *scope, "--harness", "codex", "--session", session)
++
++    def capture(*args, event=None, current=None):
++        env = isolated(home)
++        if current is not None:
++            # The launcher knows the prompt independently of the observer.
++            env["DVT_CURRENT_TURN"] = current
++        return subprocess.run(
++            [sys.executable, "-B", CAPTURE, *args, "--journal", journal], cwd=repo,
++            env=env, input=json.dumps(event) if event else "", text=True, capture_output=True)
++
++    assert capture("arm", *scope, "--role", "implementation").returncode == 0
++    submit = dict(hook_event_name="UserPromptSubmit", cwd=str(repo), session_id=session, turn_id=a)
++    assert capture(*gate, current=a).returncode == 1
++    assert capture("hook", "--harness", "codex", event=submit).returncode == 0
++    first = capture(*gate, current=a)
++    repeat = capture(*gate, current=a)
++    assert first.returncode == repeat.returncode == 0
++    run, = json.loads(journal.read_bytes())["runs"]
++    assert run["status"] == "open"
++    run_id = run["id"]
++    assert run_id and first.stdout.strip() == repeat.stdout.strip() == run_id
++
++    assert capture(*gate).returncode == 1
++    assert capture(*gate[:-1], "other", current=a).returncode == 1
++    assert capture(*gate, "--completed", run_id).returncode == 1
++    # Neither Stop A nor UserPromptSubmit B reached the observer.
++    later = capture(*gate, current=b)
++    if later.returncode != 1:
++        pytest.fail(f"FRESH3 expected exit 1, got {later.returncode}, "
++                    f"returned A's run={later.stdout.strip() == run_id}", pytrace=False)
++    assert not later.stdout.strip()
++    assert "turn" in later.stderr.lower()
++    assert all(value not in later.stderr for value in (a, b, session, run_id))
++    retained, = json.loads(journal.read_bytes())["runs"]
++    assert retained["id"] == run_id and retained["measurement"] != "observed"
++    assert not retained["observations"]
++    assert capture("arm", *scope).returncode == 0
++    assert capture(*gate, current=b).returncode == 1
++    c = str(uuid4())
++    assert capture("hook", "--harness", "codex", event=dict(submit, turn_id=c)).returncode == 0
++    fresh = capture(*gate, current=c)
++    assert fresh.returncode == 0 and fresh.stdout.strip() != run_id
++    for missed in (a, None):
++        stop = dict(submit, hook_event_name="Stop", turn_id=missed)
++        assert capture("hook", "--harness", "codex", event=stop).returncode == 0
++        assert capture(*gate, current=c).stdout == fresh.stdout
++    assert capture(*gate, "--completed", run_id).returncode == 1
++    assert [r["status"] for r in json.loads(capture(*gate, "--runs").stdout)] == ["superseded", "open"]
++
++
++class HookedProject(ProgressProject):
++    def decide(self, notes, receipt):
++        # This project has the managed hook and no owner exception.
++        receipt["hook_exception"] = None
++        super().decide(notes, receipt)
++
++
++@pytest.fixture(scope="module", params=[False, True], ids=["legacy", "governed"])
++def handwritten(tmp_path_factory, request):
++    """One record, judged by the staged hook, independent range reader and native verifier."""
++    home = tmp_path_factory.mktemp("handwritten").resolve()
++    env = dict(isolated(home), TMPDIR=str(home))
++    governed = request.param
++    # ProgressProject's Git helpers inherit the process environment.
++    with patch.dict(os.environ, env, clear=True):
++        project = HookedProject(home, "dvtm", "milestone")
++        repo = project.root
++        subprocess.run([sys.executable, "-B", INSTALL, "--root", repo], cwd=repo,
++                       check=True, capture_output=True)
++        notes = project.prepare(verification=VERIFICATION)
++        started = project.move("start")
++        assert started["readiness_exit"] == 0 and started["hook_exception"] is None
++        if governed:
++            # Trial adoption on its own commit. The next completion is governed.
++            put(repo, POLICY, {"version": 1})
++            git_in(repo, "add", POLICY)
++            git_in(repo, "commit", "-qm", "Adopt governed completion")
++
++        # Write a numbered claim with real gate output and citations, skipping attest.
++        record = project.finish(notes)
++        evidence = notes.parent / "evidence/phase-1"
++        assert not (evidence / "attestation.json").exists()
++        git_in(repo, "add", str(evidence / "git.txt"))
++        git_in(repo, "commit", "-qm", "Retain the focused Git observation")
++        base = git_in(repo, "rev-parse", "HEAD")
++        name = record.relative_to(repo).as_posix()
++        assert bool(git_in(repo, "ls-tree", "--name-only", base, "--", POLICY)) == governed
++        git_in(repo, "add", name)
++        assert git_in(repo, "diff", "--cached", "--name-only") == name
++        staged = subprocess.run(["git", "hook", "run", "pre-commit"], cwd=repo,
++                                capture_output=True, text=True)
++        assert "checking staged tree" in staged.stdout + staged.stderr
++        git_in(repo, "commit", "--no-verify", "-qm", "Claim completion without an attestation")
++        tip = git_in(repo, "rev-parse", "HEAD")
++        assert git_in(repo, "diff", "--name-only", base, tip) == name
++        replay = subprocess.run([sys.executable, "-B", CHECK, "--root", repo, "--range", f"{base}..{tip}"],
++                                cwd=repo, capture_output=True, text=True)
++        assert f"checking {tip}" in replay.stdout
++    return project, governed, name, {"staged": staged, "range": replay}
++
++
++@pytest.mark.parametrize("view", ["staged", "range"])
++def test_handwritten_git_views(handwritten, view):
++    _, governed, name, results = handwritten
++    result = results[view]
++    expected = 1 if governed else 0
++    if result.returncode != expected:
++        pytest.fail(f"{view} checked {name} without an attestation, "
++                    f"expected exit {expected}, got {result.returncode}", pytrace=False)
++    if governed:
++        output = result.stdout + result.stderr
++        assert name in output and "attestation" in output.lower()
++
++
++def test_handwritten_native_refusal(handwritten):
++    project, *_ = handwritten
++    project.unit("complete", error="BAD_VERIFICATION", message="attestation")
++
++
++def cli(root, tool, *argv, data=None, turn=None):
++    env = dict(isolated(root.parent), TMPDIR=str(root.parent))
++    if turn is not None:
++        env["DVT_CURRENT_TURN"] = turn
++    return subprocess.run([sys.executable, "-B", tool, *argv], cwd=root, env=env,
++                          input=json.dumps(data) if data else "", text=True, capture_output=True)
++
++
++def ok(result):
++    assert result.returncode == 0, result.stderr
++    return result.stdout.strip()
++
++
++def refused(result, reason):
++    assert result.returncode == 1 and reason in result.stderr, (result.returncode, result.stderr)
++
++
++def test_fresh3_session_only_mutation(tmp_path):
++    copy = tmp_path / "old"
++    shutil.copytree(CAPTURE.parent, copy)
++    old = copy / CAPTURE.name
++    source = old.read_text()
++    predicate = 'current is None or active[0].get("turn") != current'
++    assert source.count(predicate) == 1
++    old.write_text(source.replace(predicate, "False"))
++    # Exercise only the lost boundary. The old predicate also misses FRESH5.
++    repo = tmp_path.resolve() / "work"
++    repo.mkdir()
++    git(repo, "init", "-q", "--template=")
++    args = ["--milestone", "reader", "--phase", "phase-1"]
++    gate = [*args, "--harness", "codex", "--session", "same"]
++    ok(cli(repo, old, "arm", *args))
++    ok(cli(repo, old, "hook", "--harness", "codex", data=dict(
++        hook_event_name="UserPromptSubmit", cwd=str(repo), session_id="same", turn_id="a")))
++    assert ok(cli(repo, old, "check", *gate, turn="a")) == ok(cli(repo, old, "check", *gate, turn="b"))
++
++
++def submit(root, tool, milestone="reader", phase="phase-1", turn="turn-a"):
++    journal = root.parent / "private/driver.json"
++    binding = dict(session="thread-a", journal=str(journal))
++    args = ["--journal", journal, "--milestone", milestone, "--phase", phase]
++    ok(cli(root, tool, "arm", *args))
++    event = dict(cwd=str(root), session_id=binding["session"], turn_id=turn, hook_event_name="UserPromptSubmit")
++    hook = ["hook", "--journal", journal, "--harness", "codex", "--trace-root", root.parent]
++    ok(cli(root, tool, *hook, data=event))
++    gate = ["check", *args, "--session", binding["session"], "--harness", "codex"]
++    return binding, event, hook, gate
++
++
++def stop(root, tool, binding, event, hook, gate):
++    run = ok(cli(root, tool, *gate, turn=event["turn_id"]))
++    trace = capture_fixture.CaptureTest.codex_trace(
++        SimpleNamespace(repo=root, traces=root.parent), event["turn_id"], "observation", 40)
++    ok(cli(root, tool, *hook, data=dict(event, hook_event_name="Stop", transcript_path=str(trace))))
++    report = json.loads(ok(cli(root, tool, *gate, "--completed", run)))
++    assert report["observations"] == 1 and report["status"] == "completed"
++    for change in ("phase-1", "thread-a"):
++        wrong = ["different" if x == change else x for x in gate]
++        assert cli(root, tool, *wrong, "--completed", run).returncode == 1
++    return dict(binding, completed=run)
++
++
++def save(root, message="fixture", credit=True):
++    git(root, "add", ".")
++    git(root, "commit", "-qm", message + ("\n\nCoded-By: human" if credit else ""))
++    return git(root, "rev-parse", "HEAD")
++
++
++def governance(root, package, workflow="milestone", client="codex", omit=()):
++    put(root, ".devtools/feature-choices.json",
++        dict(version=1, choices=choices(workflow, client, omit, graph="decline", ownership="decline",
++                                       project_rules="decline", reachability="decline", comparison="decline",
++                                       capture="enable" if workflow == "milestone" else "decline"),
++             acknowledgements=[ack(package, workflow, client)]))
++    put(root, POLICY, {"version": 1})
++
++
++def procedural(home, phase=False):
++    root = home / "work"
++    root.mkdir()
++    git(root, "init", "-q", "--template=", "-b", "main")
++    workflow, client = ("phase", "claude") if phase else ("milestone", "codex")
++    package = ROOT / "plugins" / ("dvtp" if phase else "dvtm")
++    scripts = package / "skills/commit-checks/scripts"
++    put(root, ".devtools/workflow-routing.json",
++        dict(version=1, workflow=workflow, delivery={client: "plugin", ("codex" if phase else "claude"): "disabled"},
++             providers={client: package.name}))
++    ok(cli(root, scripts / "install.py", "--root", root))
++    put(root, ".devtools/components_index.settings.json",
++        dict(package_dir="src", import_prefix="reader", docs_dir="guide/catalog"))
++    put(root, "src/reader.py", '"""Reader."""\n')
++    put(root, "guide/catalog/COMPONENTS.md", "# Components\n\n### reader.input\n- does: Read input\n"
++        "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
++    ok(cli(root, package / "skills/components/scripts/components_index.py", "--root", root, "write"))
++    if phase:
++        put(root, ".planning/STATE.md", "---\ncurrent_phase: 01\ncompleted_phases: \nphase_status: verified\n---\n")
++    save(root)
++    governance(root, package, workflow, client)
++    base = save(root, "Trial governance")
++    git(root, "branch", "target")
++    prefix = ".planning/milestones/reader"
++    approval = ".planning/01-DVT-VERIFICATION.json" if phase else prefix + "/notes/phase-1-approval.json"
++    spec = ".planning/phases/01-read/01-CONTEXT.md" if phase else prefix + "/notes/phase-1-spec.md"
++    evidence = ".planning/phases/01-read/01-EVIDENCE" if phase else prefix + "/evidence/phase-1"
++    spec_file = put(root, spec, "# Approved scope\nRead Git state\n")
++    contract = dict(format="procedural-phase/1", milestone=None if phase else "reader",
++                    phase="01" if phase else "phase-1", decision="owner approved", base=base, driver=client,
++                    spec_sha256=sha256(spec_file.read_bytes()).hexdigest(),
++                    requirements={"REQ-1": "git rev-parse --is-inside-work-tree"})
++    put(root, approval, contract)
++    save(root)
++    argv = ["--target", "target", "--phase", contract["phase"], "--harness", client]
++    if not phase:
++        argv.extend(["--milestone", "reader", "--usage-stdin"])
++    return root, package, argv, approval, evidence
++
++
++def candidate(home, phase=False):
++    root, package, args, approval, folder = procedural(home, phase)
++    tool = package / "skills/commit-checks/scripts/governed.py"
++    observer = package / "skills/coders/scripts/usage_capture.py"
++    private = None
++    if not phase:
++        binding, *events = submit(root, observer)
++        private = binding
++        refused(cli(root, tool, "enter", *args, data=private, turn="stale"), "fresh")
++    entered = ok(cli(root, tool, "enter", *args, data=private, turn="turn-a"))
++    if not phase:
++        private = stop(root, observer, binding, *events)
++        assert private["completed"] == entered
++    output = git(root, "rev-parse", "--is-inside-work-tree")
++    put(root, folder + "/verification.json", dict(
++        head=git(root, "rev-parse", "HEAD"), approval_sha256=sha256((root / approval).read_bytes()).hexdigest(),
++        gates=[dict(command="git rev-parse --is-inside-work-tree", exit=0, output=output)]))
++    save(root)
++    if phase:
++        name = ".planning/STATE.md"
++        put(root, name, "---\ncurrent_phase: 01\ncompleted_phases: 01\nphase_status: complete\n---\n")
++    else:
++        name = ".planning/milestones/reader/002-phase-1.md"
++        put(root, name, "---\nstation: phase-1\nmilestone: reader\nscope: phase-1\n---\n# Read Git state\n")
++        args.extend(["--record", name])
++    companion = ok(cli(root, tool, "attest", *args, data=private))
++    raw = (root / companion).read_text()
++    for marker in [str(home), "turn-a", "observation-body", "thread-a", entered, *(private or {}).values()]:
++        assert marker not in raw
++    assert json.loads(raw)["usage"] == (None if phase else dict(status="observed", observations=1))
++    return root, tool, name, companion
++
++
++@pytest.mark.parametrize("phase", [False, True], ids=["milestone", "roadmap"])
++def test_fresh_clone_public_replay(tmp_path, phase):
++    home = tmp_path.resolve()
++    root, tool, name, companion = candidate(home, phase)
++    git(root, "add", name, companion)
++    raw = (root / companion).read_bytes()
++    (root / companion).write_bytes(b"{}")
++    ok(cli(root, CHECK, "--staged"))
++    (root / companion).write_bytes(raw)
++    save(root)
++    clone = home / "fresh" / "clone"
++    clone.mkdir(parents=True)
++    subprocess.run(["git", "clone", "--local", "--no-hardlinks", "-q", str(root), "."],
++                   cwd=clone, env=dict(isolated(clone.parent), GIT_ALLOW_PROTOCOL="file"), check=True)
++    argv = ["--range", "origin/target..HEAD"]
++    assert not (clone.parent / "private").exists()
++    assert "governed range checked" in ok(cli(clone, tool, "pr", *argv))
++    ok(cli(clone, CHECK, *argv))
++    evidence = next(clone.rglob("verification.json"))
++    git(clone, "rm", "-q", str(evidence))
++    refused(cli(clone, CHECK, "--staged"), "retain approved")
++    git(clone, "restore", "--staged", "--worktree", str(evidence))
++    (clone / companion).unlink()
++    git(clone, "add", "-u")
++    refused(cli(clone, CHECK, "--staged"), "retain prior")
++
++
++
++def test_entry_scope_and_takeover(tmp_path):
++    root, package, args, approval, _ = procedural(tmp_path.resolve())
++    tool = package / "skills/commit-checks/scripts/governed.py"
++    observer = package / "skills/coders/scripts/usage_capture.py"
++    binding = dict(session="thread-a", journal=str(root.parent / "private/driver.json"))
++
++    def enter(*extra, turn="turn-a"):
++        return cli(root, tool, "enter", *args, *extra, data=binding, turn=turn)
++
++    refused(enter(), "fresh")
++    submit(root, observer)
++    assert ok(enter())
++    refused(enter(turn="takeover"), "fresh")
++    handoff = package / "skills/dev-handoff/scripts/handoff.py"
++    ok(cli(root, handoff, "write", "--base", "target", "--machine", "same", "--to", "codex"))
++    takeover = ["takeover", "--base", "target", "--enter-phase", "phase-1", "--milestone", "reader",
++                "--harness", "codex", "--usage-stdin", "--json"]
++    refused(cli(root, handoff, *takeover, data=binding, turn="stale"), "fresh governed turn")
++    report = ok(cli(root, handoff, *takeover, data=binding, turn="turn-a"))
++    assert json.loads(report)["entered"] and binding["session"] not in report
++    assert enter("--exception", "DEC-001").returncode == 1
++    git(root, "config", "--local", "core.hooksPath", "missing")
++    refused(enter(), "managed hook")
++    git(root, "config", "--local", "core.hooksPath", ".devtools/commit-checks/hooks")
++    path = root / ".devtools/feature-choices.json"
++    original = path.read_bytes()
++    for missing in ("ownership", "capture", "hook", "index"):
++        governance(root, package, omit=(missing,))
++        refused(enter(), "commit or restore")
++        save(root)
++        refused(enter(), "resolve every applicable decision")
++        path.write_bytes(original)
++        save(root)
++    assert ok(enter())
++    # A new worktree with the same project and approved inputs has no open run.
++    other = root.parent / "other"
++    git(root, "worktree", "add", "-q", "--detach", str(other), "HEAD")
++    refused(cli(other, tool, "enter", *args, data=binding, turn="turn-a"), "fresh")
++
++
++def test_reject_staged_proof_mutations_and_later_repair(tmp_path):
++    root, tool, name, companion = candidate(tmp_path.resolve())
++    path = root / companion
++    good = path.read_bytes()
++    git(root, "add", name)
++    refused(cli(root, CHECK, "--staged"), "attestation")
++    for key, value in [
++        ("revision", "0" * 40), ("tested", "0" * 40), ("record", "wrong"), ("record_sha256", "0" * 64),
++        ("verification_sha256", "0" * 64), ("components.base", "0" * 40), ("components.exit", False),
++        ("scope.phase", "phase-2"), ("scope.base", "0" * 40), ("scope.approval_sha256", "0" * 64),
++        ("scope.policy_sha256", "0" * 64), ("scope.decisions", {}), ("usage", None),
++        ("usage.observations", 2), ("usage.observations", True), ("usage.session", "private-canary"), ("unknown", "private-canary")
++    ]:
++        proof = json.loads(good)
++        first, dot, last = key.partition(".")
++        (proof[first] if dot else proof)[last or first] = value
++        path.write_text(json.dumps(proof, sort_keys=True, indent=2) + "\n")
++        git(root, "add", companion)
++        path.write_bytes(good)
++        result = cli(root, CHECK, "--staged")
++        refused(result, "governed completion")
++        assert "private-canary" not in result.stderr + result.stdout
++    git(root, "restore", "--staged", companion)
++    git(root, "commit", "--no-verify", "-qm", "Omit companion")
++    save(root, "Attempt repair")
++    refused(cli(root, tool, "pr", "--range", "target..HEAD"), "attestation")
++
++
++def test_protected_target_and_coded_by(tmp_path):
++    root = tmp_path.resolve() / "work"
++    root.mkdir()
++    git(root, "init", "-q", "--template=", "-b", "main")
++    # Pre-adoption records stay readable.
++    put(root, ".planning/milestones/old/002-phase-1.md", "# Old phase\n")
++    old = save(root)
++    put(root, POLICY, {"version": 1})
++    adoption = save(root)
++    ok(cli(root, CHECK, "--range", f"{old}..{adoption}"))
++    for setting in (None, {"version": True}, {"version": 1, "disabled": True}):
++        if setting:
++            put(root, POLICY, setting)
++        else:
++            (root / POLICY).unlink()
++        git(root, "add", "-u")
++        refused(cli(root, CHECK, "--staged"), "governed completion")
++    git(root, "restore", "--staged", "--worktree", POLICY)
++    put(root, "src/count.py", "value = 1\n")
++    save(root, credit=False)
++    refused(cli(root, CHECK, "--range", f"{adoption}..HEAD"), "Coded-By")
++    git(root, "switch", "-qc", "diverged", old)
++    put(root, "src/other.py", "value = 2\n")
++    save(root)
++    refused(cli(root, CHECK, "--range", f"{adoption}..HEAD"), "cannot remove")
++
++
++def test_governed_native_start_and_resume(tmp_path):
++    home = tmp_path.resolve()
++    with patch.dict(os.environ, dict(isolated(home), TMPDIR=str(home)), clear=True):
++        p = HookedProject(home, "dvtm", "milestone")
++        root = p.root
++        ok(cli(root, INSTALL, "--root", root))
++        governance(root, p.plugin)
++        save(root)
++        p.prepare(verification=VERIFICATION)
++        token = p.unit("status")["token"]
++        p.unit("start", expect=token, error="BAD_VERIFICATION")
++        private, *_ = submit(root, p.plugin / "skills/coders/scripts/usage_capture.py")
++        p.env["DVT_CURRENT_TURN"] = "turn-a"
++        args = ["milestone", "start", "--name", "reader", "--phase", "phase-1",
++                "--harness", "codex", "--expect", token, "--usage-stdin"]
++        assert p.run(*args, private=private)["status"] == "active"
++        save(root)
++        p.move("pause")
++        args[1], args[-2] = "resume", p.unit("status")["token"]
++        p.env["DVT_CURRENT_TURN"] = "missing-after-takeover"
++        p.run(*args, private=private, error="BAD_VERIFICATION")
++
++
++
++@pytest.mark.parametrize("workflow", ["phase", "milestone"])
++def test_native_companion_replay(tmp_path, workflow):
++    from test_review_tool import fixture_round
++    from test_tools import attest, verification_fixture, verified_record, verified_roadmap
++
++    home = tmp_path.resolve()
++    with patch.dict(os.environ, dict(isolated(home), TMPDIR=str(home)), clear=True):
++        p = HookedProject(home, "dvtm", workflow)
++        root = p.root
++        ok(cli(root, p.plugin / "skills/commit-checks/scripts/install.py", "--root", root))
++        governance(root, p.plugin, workflow)
++        put(root, ".devtools/components_index.settings.json",
++            dict(package_dir="src", import_prefix="reader", docs_dir="guide/catalog"))
++        put(root, "src/reader.py", '"""Reader."""\n')
++        put(root, "guide/catalog/COMPONENTS.md", "# Components\n\n### reader.input\n- does: Read input\n"
++            "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
++        ok(cli(root, p.plugin / "skills/components/scripts/components_index.py", "--root", root, "write"))
++        save(root)
++        # The parent already requires governance when the record is introduced.
++        if workflow == "milestone":
++            notes = p.prepare(verification=VERIFICATION)
++            base = git(root, "rev-parse", "HEAD")
++            observer = p.plugin / "skills/coders/scripts/usage_capture.py"
++            binding, *events = submit(root, observer)
++            p.env["DVT_CURRENT_TURN"] = "turn-a"
++            p.run("milestone", "start", "--name", "reader", "--phase", "phase-1",
++                  "--harness", "codex", "--expect", p.unit("status")["token"], "--usage-stdin", private=binding)
++            save(root)
++            (root / "README.md").write_text("Read Git state\n")
++            save(root)
++            private = stop(root, observer, binding, *events)
++            folder = notes / "reviews/phase-1-r1"
++            fixture_round(p, folder, base, [notes / "phase-1-spec.md"])
++            checks = notes.parent / "evidence/phase-1/verification.json"
++            verification_fixture(p, notes / "phase-1-approval.json", checks)
++            save(root)
++            record = verified_record(p, notes, checks, attest(p, private))
++            tool = p.plugin / "skills/commit-checks/scripts/governed.py"
++            ok(cli(root, tool, "attest", "--target", "main", "--milestone", "reader", "--phase", "phase-1",
++                   "--harness", "codex", "--usage-stdin", "--record", record.relative_to(root), data=private))
++        else:
++            with patch("test_tools.commit", save):
++                verified_roadmap(p, review=False, capture=False)
++            p.run("complete", "--phase", "01", "--harness", "codex")
++        save(root)
++        ok(cli(root, CHECK, "--range", "HEAD^..HEAD"))
++        if workflow == "milestone":
++            assert p.unit("complete")["status"] == "complete"
++        else:
++            assert p.run("evidence-check", "--phase", "01")["verification"]["driver"] == "codex"
++
++
++
++def test_synced_procedural_entry_and_hook_exception(w):
++    deliver(w)
++    root = w.root
++    governance(root, w.source, "phase", "claude")
++    base = save(root)
++    context = put(root, ".planning/phases/01-reader/01-CONTEXT.md", "Read the project.")
++    put(root, ".planning/01-DVT-VERIFICATION.json", dict(
++        format="procedural-phase/1", milestone=None, phase="01", driver="claude", base=base,
++        spec_sha256=sha256(context.read_bytes()).hexdigest(), decision="owner approved",
++        requirements={"REQ-1": "git status --short"}))
++    hook_row(w)
++    save(root)
++    gate = w.source / "skills/commit-checks/scripts/governed.py"
++    args = ("enter", "--harness", "claude", "--target", base, "--phase", "01")
++    refused(cli(root, gate, *args), "managed hook")
++    assert ok(cli(root, gate, *args, "--exception", "DEC-002")) == "entry verified"
++    refused(cli(root, gate, *args, "--exception", "DEC-003"), "unauthorized hook exception")
++    put(root, ".planning/STATE.md", "---\ncompleted_phases: 01\n---\n")
++    git(root, "add", ".planning/STATE.md")
++    refused(cli(root, CHECK, "--staged"), "attestation")
++    save(root)
++    refused(cli(root, gate, "pr", "--range", base + "..HEAD"), "attestation")
++
++
++@pytest.mark.parametrize("trial", [False, True])
++def test_delivered_pr_judges_with_target_reader(tmp_path, trial):
++    root = tmp_path.resolve() / "adopter"
++    root.mkdir()
++    git(root, "init", "-q", "--template=", "-b", "main")
++    ok(cli(root, INSTALL, "--root", root))
++    installed = save(root)
++    put(root, POLICY, {"version": 1})
++    adoption = save(root)
++    target = installed if trial else adoption
++    script = (ROOT / "skills/commit-checks/references/components-check.yml").read_text()
++    assert script == (ROOT / "examples/components-check.yml").read_text()
++    job = textwrap.dedent(script.split("      - name: Check each pull-request commit", 1)[1].split("        run: |\n")[1])
++
++    def run(tip):
++        return subprocess.run(["bash", "-e", "-c", job], cwd=root, capture_output=True, text=True,
++                              env=dict(isolated(root.parent), BASE_SHA=target, HEAD_SHA=tip,
++                                       RUNNER_TEMP=str(root.parent), PATH=str(Path(sys.executable).parent) + os.pathsep + os.defpath))
++
++    trap = 'from pathlib import Path\nPath("untrusted-reader-ran").touch()\n'
++    for name in ("check.py", "governed.py"):
++        put(root, ".devtools/commit-checks/scripts/" + name, trap)
++    put(root, ".planning/milestones/demo/002-phase-1.md", "# Unverified\n")
++    refused(run(save(root)), "attestation")
++    assert not (root / "untrusted-reader-ran").exists()
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 01feb7b6..dedcaf6b 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -31,3 +31,3 @@ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+@@ -54,3 +54,3 @@ def test_independent_cases_cover_the_verified_union():
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 179
++    assert len(paths) == len(set(paths)) == 180
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+@@ -197,3 +197,3 @@ def test_parity_refusal_cannot_write(repo):
+     "review_tool", "handoff", "coders_tool", "prompt", "setup",
+-    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices",
++    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices", "governed",
+ ])
+@@ -579 +579,28 @@ def test_choice_mirrored_mutation(repo, old, new, reason):
+     assert output_state(repo) == before
++
++
++@pytest.mark.parametrize("fault", ["governed", "usage_capture"])
++def test_governed_paired_mutation(repo, fault):
++    if fault == "governed":
++        path = "skills/commit-checks/scripts/governed.py"
++        old = "judge(root, parent, commit, [target, *bases, *others])"
++        replacement = "pass"
++    else:
++        path = "skills/coders/scripts/usage_capture.py"
++        old = 'current is None or active[0].get("turn") != current'
++        replacement = "False"
++    source = repo / path
++    assert source.read_text().count(old) == 1
++    source.write_text(source.read_text().replace(old, replacement))
++    rebuild(repo)
++    for provider in SIDES:
++        done = run_probe(repo, "governed", provider)
++        assert done.returncode == 1 and "governed.py:" in done.stderr and "expected exit 1" in done.stderr
++
++
++@pytest.mark.parametrize("provider", SIDES)
++def test_governed_probes(repo, provider):
++    done = run_probe(repo, "governed", provider)
++    assert done.returncode == 0, done.stderr
++    actual = json.loads(done.stdout)["skills/commit-checks/scripts/governed.py"]
++    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["governed"]
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 54bb2bfe..422368d4 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -54,2 +54,19 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
+ 
++@pytest.mark.parametrize("plugin", PLUGINS)
++def test_governed_instructions(installed, plugin):
++    release, project = installed(plugin)
++    unit = release / "skills/commit-checks"
++    section = (unit / "SKILL.md").read_text().split("## Governed completion")[1]
++    for word in ("DVT_CURRENT_TURN", "DVT_GOVERNANCE_RELEASE", "procedural-phase/1",
++                 "governed-completion/1", "--usage-stdin", "NN-DVT-COMPLETION.json"):
++        assert word in section
++    for name in ("process-milestone-phase", "process-roadmap-phase", "dev-takeover", "coders"):
++        assert "governed.py enter" in (release / f"skills/{name}/SKILL.md").read_text()
++    runner = unit / "scripts/governed.py"
++    assert runner.read_bytes() == (ROOT / "skills/commit-checks/scripts/governed.py").read_bytes()
++    done = run(project, runner, "--help")
++    assert done.returncode == 0 and "enter,confirm,attest,verify,pr" in done.stdout
++    assert "governed.py" in (unit / "references/components-check.yml").read_text()
++
++
+ @pytest.mark.parametrize("plugin", PLUGINS)
+@@ -1160,2 +1177,3 @@ def test_paired_catalog(installed, side):
+     paths["skills/commit-checks/scripts/audit.py"] = "100644"
++    paths["skills/commit-checks/scripts/governed.py"] = "100644"
+     paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index ec8d2421..3e09f9b8 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -306,3 +306,3 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+@@ -558,3 +558,3 @@ def corrupt_behavior(repo, fault):
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+diff --git a/tests/test_usage_capture.py b/tests/test_usage_capture.py
+index 3edfde34..6bd0c8be 100644
+--- a/tests/test_usage_capture.py
++++ b/tests/test_usage_capture.py
+@@ -90,3 +90,3 @@ class CaptureTest(unittest.TestCase):
+         home_alias.symlink_to(self.base, target_is_directory=True)
+-        env = {**os.environ, "HOME": str(home_alias)}
++        env = {**os.environ, "HOME": str(home_alias), "DVT_CURRENT_TURN": "turn-a"}
+         def call(*args):
+@@ -122,3 +122,4 @@ class CaptureTest(unittest.TestCase):
+                 "--harness", "codex"]
+-        run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
++        run = subprocess.check_output(gate, cwd=self.repo, text=True,
++                                      env=dict(os.environ, DVT_CURRENT_TURN="turn-a")).strip()
+         self.hook("codex", "Stop", path=self.codex_trace("turn-a", "one", 40, writer="unversioned"))
+@@ -129,3 +130,4 @@ class CaptureTest(unittest.TestCase):
+         self.hook("codex", "UserPromptSubmit", turn="two")
+-        run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
++        run = subprocess.check_output(gate, cwd=self.repo, text=True,
++                                      env=dict(os.environ, DVT_CURRENT_TURN="two")).strip()
+         self.hook("codex", "Interrupt", turn="two", path=self.codex_trace("two", "second", 50))

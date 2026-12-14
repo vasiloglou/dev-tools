@@ -1,0 +1,27 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Check fresh-turn capture, native milestone and roadmap integration, staged and per-commit judgment, public replay, protected policy, scoped decisions and PR delivery. Distinguish actual defects from the inherent inability of public consistency replay to authenticate private observations. No governance was enabled in this checkout."
+  ],
+  "created": "2026-12-14T08:53:36.113599+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-4-spec.md",
+      "sha256": "3b1c3db3b450544f5406e6c2df201aa6b0c56a51e9887a830273be717ad05026"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-4-r1-source.patch",
+      "sha256": "1c27f08113ea40c7ab01d2392e1ad6710f5556c42c9da6ada0c141941f1995a8"
+    }
+  ],
+  "head": "916c1ae86eec8366dcf70c98d9b84d6855ceaf44",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review the complete authored implementation diff in the attached patch against the approved specification. Static review only. Try to refute the claims. Seek code fitted to examples, show legal missing inputs and a minimal reproducible case per finding, separate potential gaps from defects. Exclude generated copies, component pages and reach evidence. Confirm visibility by naming the last changed test file. Provide a verdict.",
+  "subject": "spec",
+  "version": 1
+}
