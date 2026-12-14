@@ -1139,21 +1139,54 @@ def testlock_payload(lock):
     return payload
 
 
+def _declaration_attempt(prefix, value):
+    """Objects and arrays can hide in text. Bare markers and scalars must stand alone."""
+    value = value.strip(" \t*_~`")
+    if value.startswith("{"):
+        return True
+    if not value.startswith("[") and not re.fullmatch(r"[\W_]*(?:\d+[.)]\s+)?", prefix):
+        return False
+    if not value:
+        return True
+    try:
+        json.loads(value)
+    except (ValueError, RecursionError):
+        if value[0] in "\"'":
+            # A quote closed before the end introduces a term in prose.
+            return value[0] not in re.sub(r"\\.", "", value[1:-1])
+        return value.startswith("[") and "]" not in value
+    return True
+
+
+def _declaration_lines(data, label):
+    """Recognize attempted declarations even before loading an optional adapter."""
+    marker = re.compile(r"(?<![\w-])_*" + re.escape(label) + r"""[*_~`"']*(?:[\s:=]+|(?=[{\[])|$)""")
+    return [line for line in re.split(r"\r\n?|\n", data.decode())
+            if any(_declaration_attempt(line[:m.start()], line[m.end():]) for m in marker.finditer(line))]
+
+
+def _premise_notes(pl, folder, nn):
+    """Allow aliases above the project, never a redirect inside it."""
+    root = pl.root.resolve()
+    folder = root / folder.relative_to(pl.root)
+    context = folder / f"{nn}-CONTEXT.md"
+    proof = folder / f"{nn}-EVIDENCE/prove.md"
+    dedup_require(context.resolve() == context and proof.resolve() == proof, "unsafe premise notes")
+    return root, context, proof
+
+
 def roadmap_premises(pl, nn, locked=None):
     """Read the shared declarations only when used, including in partial syncs."""
     folder = pl.phase_dir(nn)
     if not folder:
         return None
-    context = folder / f"{nn}-CONTEXT.md"
-    proof = folder / f"{nn}-EVIDENCE/prove.md"
+    root, context, proof = _premise_notes(pl, folder, nn)
     decision = context.read_bytes() if context.is_file() else b""
     binding = None
-    if b"dvt-premises" in decision:
-        dedup_require(context.resolve() == context and proof.resolve() == proof, "unsafe premise notes")
+    if _declaration_lines(decision, "dvt-premises"):
         helper = native_adapter()
         try:
-            binding = helper["premise_binding"](pl.root, decision, proof.read_bytes() if proof.is_file() else b"",
-                                                history=pl.history)
+            binding = helper["premise_binding"](root, decision, proof, history=pl.history)
         except helper["Refusal"] as exc:
             raise ValueError(exc.args[1]) from exc
     if locked is not None:
@@ -2737,7 +2770,11 @@ def method_table(text):
 
 def check_prove(pl: Planning, nn: str, notes=None) -> list:
     pdir = pl.phase_dir(nn)
-    path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
+    folder = pdir or pl.dir / "phases" / nn
+    try:
+        _, context, path = _premise_notes(pl, folder, nn)
+    except (OSError, ValueError, RuntimeError) as exc:
+        return [issue(rel(pl.root, folder), 0, "premise", f"premise: {exc}")]
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     heading, tables = method_table(text)
     version = parse_frontmatter(text).get("prove_format")
@@ -2754,8 +2791,7 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
             if len(cells) != len(expected) or any(not c or "to fill" in c.lower() for c in cells):
                 issues.append(issue(rel(pl.root, path), offset + lineno, "prove",
                                     "method record row has empty, To fill or missing cells"))
-    context = pdir / (nn + "-CONTEXT.md") if pdir else None
-    context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
+    context_text = context.read_text(encoding="utf-8") if pdir and context.is_file() else ""
     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
     for table in markdown_tables(goal_section):
@@ -4391,6 +4427,11 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
     problems = []
     pdir = pl.phase_dir(nn)
     context = pdir / (nn + "-CONTEXT.md") if pdir else None
+    if target == "tests_approved" and pdir:
+        try:
+            _premise_notes(pl, pdir, nn)
+        except (OSError, ValueError, RuntimeError) as exc:
+            return [f"premise: {exc}"]
     try:
         current = roadmap_mvp(pl, nn)
     except (OSError, ValueError) as exc:
@@ -5491,7 +5532,7 @@ def native_adapter():
     helper = SCRIPT_DIR / "milestone_state.py"
     if helper.is_symlink() or not helper.is_file() or not helper.stat().st_size:
         raise ToolError("MISSING_HELPER", "install milestone_state.py beside phase_tool.py")
-    return runpy.run_path(str(helper))
+    return runpy.run_path(str(helper), init_globals={"_declaration_lines": _declaration_lines})
 
 
 def cmd_milestone(pl, args):

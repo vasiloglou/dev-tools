@@ -89,31 +89,14 @@ def document(data, code):
     return value
 
 
-def _declaration_attempt(prefix, value):
-    """Objects and arrays can hide in text. Bare markers and scalars must stand alone."""
-    value = value.strip(" \t*_~`")
-    if value.startswith("{"):
-        return True
-    if not value.startswith("[") and not re.fullmatch(r"[\W_]*(?:\d+[.)]\s+)?", prefix):
-        return False
-    if not value:
-        return True
-    try:
-        json.loads(value)
-    except (ValueError, RecursionError):
-        if value[0] in "\"'":
-            # A quote closed before the end introduces a term in prose.
-            return value[0] not in re.sub(r"\\.", "", value[1:-1])
-        return value.startswith("[") and "]" not in value
-    return True
-
-
 def declaration(data, label, code, *, optional=False, prose=False):
     """Only physical Markdown line endings delimit JSON, even inside a Unicode document."""
     # Keep the prose keyword for spec callers. The same grammar applies to all documents.
-    marker = re.compile(r"(?<![\w-])_*" + re.escape(label) + r"""[*_~`"']*(?:[\s:=]+|(?=[{\[])|$)""")
-    lines = [line for line in re.split(r"\r\n?|\n", data.decode())
-             if any(_declaration_attempt(line[:m.start()], line[m.end():]) for m in marker.finditer(line))]
+    # The phase tool supplies its scanner. Standalone readers load it once on first use.
+    global _declaration_lines
+    if "_declaration_lines" not in globals():
+        _declaration_lines = Milestone.companion("phase_tool.py")["_declaration_lines"]
+    lines = _declaration_lines(data, label)
     if optional and not lines:
         return None
     require(len(lines) == 1 and lines[0].startswith(label + " "), code, f"bind exactly one {label} line")
@@ -187,6 +170,10 @@ def premise_observation(key, claim, row):
 def premise_binding(root, decision, proof, *, history, read=None):
     """Bind only selected claims and observations. Commands in notes are inert strings."""
     claims = premise_claims(decision)
+    if not claims:
+        return None
+    if isinstance(proof, Path):  # A roadmap can leave unrelated proof work in draft.
+        proof = proof.read_bytes() if proof.is_file() else b""
     observations = declaration(proof, "dvt-observations", PREMISE, optional=True) or {}
     require(all(re.fullmatch(NAME, name) for name in observations), PREMISE, "invalid observation ID")
     selected = {}
@@ -204,7 +191,7 @@ def premise_binding(root, decision, proof, *, history, read=None):
             reason = exc.args[1] if isinstance(exc, Refusal) else str(exc)
             raise Refusal(PREMISE, f"premise {key}: {reason}") from exc
         selected[key] = dict(claim=claim, observation=row)
-    return digest(encode(selected)) if selected else None
+    return digest(encode(selected))
 
 
 def _pin_only(old, project):

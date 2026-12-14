@@ -1,0 +1,102 @@
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 0760934b..8f7fae52 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -9560,6 +9560,97 @@ def gate_premise_roadmap(p, *, revision=False):
+ PREMISE_LOCK = ("testlock", "--phase", "01", "--write", "--fixture", "sample")
+ 
+ 
++@pytest.fixture(params=["dvtp", "dvtm"])
++def gate_premise_project(tmp_path, request):
++    import runpy
++    skill = ROOT / "plugins" / request.param / "skills/process-phase"
++    script = skill / "scripts/phase_tool.py"
++    root = tmp_path / "project"
++    folder = root / ".planning/phases/01-scan"
++    proof = folder / "01-EVIDENCE/prove.md"
++    proof.parent.mkdir(parents=True)
++    context = folder / "01-CONTEXT.md"
++    shutil.copyfile(skill / "templates/CONTEXT.md", context)
++    proof.write_text("dvt-observations {draft\n")
++    return runpy.run_path(str(script)), root, context, proof
++
++
++def test_gate_premise_r1_regression_partial_sync(gate_premise_project, tmp_path):
++    import runpy
++    installed, root, context, _ = gate_premise_project
++    reader = runpy.run_path(str(shutil.copy(installed["__file__"], tmp_path)))
++    pl = reader["Planning"](root)
++    read = reader["roadmap_premises"]
++    template = context.read_text()
++    assert read(pl, "01") is None
++    context.write_text(template + '\nSee `dvt-premises` [above](#claims).\ndvt-premises "hidden" names a claim.\n')
++    assert read(pl, "01") is None
++    with pytest.raises(ValueError, match="locked premise"):
++        read(pl, "01", {"premises_sha256": "a" * 64})
++    for attempt in ("dvt-premises", "- dvt-premises null", "~~dvt-premises~~ {", gate_premise_notes(HIDDEN)[0]):
++        context.write_text(template + "\n" + attempt)
++        with pytest.raises(reader["ToolError"], match="milestone_state.py") as error:
++            read(pl, "01")
++        assert error.value.code == "MISSING_HELPER"
++
++
++@pytest.mark.parametrize("decision", ["", gate_premise_notes(HIDDEN, depends=[])[0]], ids=["template", "independent"])
++def test_gate_premise_r1_regression_draft(gate_premise_project, decision):
++    reader, root, context, _ = gate_premise_project
++    pl = reader["Planning"](root)
++    context.write_text(context.read_text() + "\n" + decision)
++    assert reader["roadmap_premises"](pl, "01") is None
++    for attempt in ('prose dvt-premises {"claims":', "dvt-premises []", "- dvt-premises null"):
++        context.write_text(attempt)
++        with pytest.raises(ValueError, match="dvt-premises"):
++            reader["roadmap_premises"](pl, "01")
++
++
++def test_gate_premise_r1_regression_root(gate_premise_project, tmp_path, monkeypatch):
++    reader, root, context, proof = gate_premise_project
++    listing = root / "listing.txt"
++    listing.write_text("a.txt\n")
++    asset = dict(path=listing.name, sha256=progress_digest(listing))
++    common = dict(statement="The list contains a.txt.", input=asset, command="cat listing.txt")
++    claim = dict(common, kind="measured", observation="visible", expected=listing.read_text())
++    observed = dict(common, claim="hidden", authorized=True, actual=listing.read_text(), artifact=asset)
++    decision, evidence = gate_premise_notes(claim, observed)
++    context.write_text(decision)
++    proof.write_text(evidence)
++    read, planning = reader["roadmap_premises"], reader["Planning"]
++    binding = read(planning(root.resolve()), "01")
++    assert binding
++    parent = tmp_path / "alias"
++    parent.symlink_to(tmp_path, target_is_directory=True)
++    monkeypatch.chdir(root)
++    for path in (parent / root.name, Path(".")):
++        assert read(planning(path), "01", {"premises_sha256": binding}) == binding
++    proof.write_text(gate_premise_notes(claim, dict(observed, authorized=False))[1])
++    with pytest.raises(ValueError, match="authorized observation"):
++        read(planning(parent / root.name), "01")
++
++
++@pytest.mark.parametrize("redirect", ["context", "evidence"])
++def test_gate_premise_r1_regression_redirect(gate_premise_project, tmp_path, monkeypatch, redirect):
++    reader, root, context, proof = gate_premise_project
++    pl = reader["Planning"](root)
++    context.write_text(context.read_text() + "\n" + gate_premise_notes(HIDDEN)[0])
++    path = context if redirect == "context" else proof.parent
++    target = path.rename(tmp_path / path.name)
++    path.symlink_to(target, target_is_directory=target.is_dir())
++    original = Path.open
++
++    def guarded_open(self, *args, **kwargs):
++        assert not self.resolve().is_relative_to(target), "read a redirected note"
++        return original(self, *args, **kwargs)
++
++    monkeypatch.setattr(Path, "open", guarded_open)
++    with pytest.raises(ValueError, match="unsafe premise notes"):
++        reader["roadmap_premises"](pl, "01")
++    assert any("unsafe premise notes" in i["message"] for i in reader["check_prove"](pl, "01"))
++    assert any("unsafe premise notes" in p for p in reader["gate_problems"](pl, "01", "tests_approved"))
++
++
+ def test_gate_premise_roadmap_revision(roadmap_scan):
+     """A materialized candidate has project bytes but no Git directory of its own."""
+     p = roadmap_scan
