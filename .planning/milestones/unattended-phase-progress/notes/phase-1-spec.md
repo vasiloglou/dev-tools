@@ -2,11 +2,11 @@
 
 ## 1. Status
 
-Awaiting owner review. Draft only. Plan review and gate, phase admission, approval instrument, implementation search evidence and spec ruling remain outstanding.
+Owner-decided by delegation (auto=true), December 13, 2026. Corpus-first including the 14 approved cases and answers. All obligations in §3 adopted. The ruling in phase-1-ruling.md binds this spec.
 
 ## 2. Provenance
 
-December 13, 2026. [#145](https://github.com/vasiloglou/dev-tools/issues/145), the owner's direction to include `dvtp`, [the proposed plan](unattended-phase-progress-plan.md) §§0–10 at SHA-256 `c8e9790f93b11fec2ac8adba40190dd4d9b78c3f441678e97eb236c67d4f86a4`, main `f1b498de7c8d80d83f45ecbb13eaf9a70c10c516`, released dvtm 0.2.14. No prior phase, amendment, review opinion or ruling covers this spec.
+December 13, 2026. [#145](https://github.com/vasiloglou/dev-tools/issues/145), the owner's direction to include `dvtp`, [the approved plan](unattended-phase-progress-plan.md) §§0–10 at SHA-256 `bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234`, main `f1b498de7c8d80d83f45ecbb13eaf9a70c10c516`, released dvtm 0.2.14. The planning draft at 5ace863ac438da2e965469c8c4e30e0f244e8f2b3fc37f1af1e8e94b9d511063 cited the original plan. The [plan gate](../001-plan.md) covers the revised design, including the separate pilot and installed journeys. No earlier phase or independent spec review.
 
 The baseline probe used temporary synthetic journal data, two registered Git roots and a real `check` subprocess. For both harnesses, A returned an open run. B listed zero and entry exited 1 with “start a fresh driver prompt after arming”. There was no live assistant launch. That advice is the change under review.
 
@@ -22,7 +22,7 @@ The baseline probe used temporary synthetic journal data, two registered Git roo
 | §§0, 6–8 | Discharge R1–R5 and F1–F6. Keep implementation measurements and review independent. | §§4, 8–9 |
 | §10 D2 and `ask-phase-capture-hooks/003-close.md`, Refuted premises | Settle the evidence threshold and advice at the owner gate. No assumption that desktop trust moves a submit. | §§6–7 and 11 |
 
-Prior milestone paths start under `.planning/milestones/`. There is no earlier record for this phase. The project hook inspector reported an active managed hook and enabled reachability on the baseline. The separate passive GND report returned required but unavailable on PATH. Supply the pinned GND from CONTRIBUTING.md and check its revision before the affected gates. Recheck at phase entry. No Python safety policy was present there.
+Prior milestone paths start under `.planning/milestones/`. There is no earlier record for this phase. The project hook inspector reported an active managed hook and enabled reachability on the baseline. The separate passive GND report returned required but unavailable on PATH. At phase entry the pinned GND 0.7.1 is on PATH. Admission, reuse, resolution and managed-hook inspection exited 0. No Python safety policy was present there.
 
 ## 4. Standing rules
 
@@ -53,7 +53,11 @@ For a valid implementation binding in B with no open local match and one qualify
 | Identify a sibling worktree | `worktree roots` and `coders usage`. `coders.usage` receipts `83daa72027b64394bc8a433422593bae`, `d4906eef0275494093ffeed467cfa769` | Reuse `worktree_roots`, `git_owner`, `project_identity` and `digest`. Decision `5f05210552e34a5f829348fd723fa8a0`. |
 | Test both distributions | `paired behavior` and `capture cli`. `plugins.parity` receipts `641ae11bc4a749dead4d65af1452adca`, `0fd2cde14be541cb804f23b0e73fd572` | Adapt the existing installed probe. Decision `cdf2c0db31fe44279012d8a569a7be82`. |
 
-[Planning searches](phase-1-search/receipts/) and [decisions](phase-1-search/decisions/) describe the baseline. No external entries or unassigned modules. `phase.state` and `plugins.parity` call capture. `plugins.release` runs the parity gate. Refresh the applicable search receipts and decisions under the project's index at implementation and stage with the change. No new product module is proposed.
+[Planning searches](phase-1-search/receipts/) and [decisions](phase-1-search/decisions/) describe the baseline. No external entries or unassigned modules. `phase.state` and `plugins.parity` call capture. `plugins.release` runs the parity gate. The following refreshed pairs under the index will accompany the implementation. No new product module is proposed.
+
+- worktree roots and coders usage · 5e8085202d884086a27621da836f1b73, a226f6a5204a461f954c25a3ab75983a, da832855013545369f3cd63b6e89a74c
+- worktree binding and verify phase capture · 0d87388e30d54e0cb86e13a9aa5b8260, b51b1e9313ec483596e4e2e74f934bfc, baea9786ba8943069813b05f65920669
+- paired behavior and capture cli · 8111ba82e18040f7876f0a5e963366ea, 953b9bb8ea7d42b1bc4d134552fcb807, ddc257da32c349569ae05fe384a5f15a
 
 ### Entry diagnostics
 
@@ -80,10 +84,10 @@ Extend `devtools/plugin_parity.py`, `Probes.usage_capture(self, path)`. Retain t
 
 | ID | Proposed choice | Other reading and cost | Ruling |
 |---|---|---|---|
-| D1 | Use the separate casebook and answer key at the gate. | Prose alone saves case preparation but makes the diagnostic and privacy branches harder to challenge. | Open |
-| D2 · plan D2 | Require one current, registered foreign match. Give N otherwise. | Inferring a mismatch merely from an empty B listing gives the wrong remedy when no submit occurred. Both exit 1. | Open |
-| D3 | Preserve exact local success. Require dispatch freshness separately in phase 2. | Refusing all simultaneous sibling runs changes existing entry 0 to 1 for independent worktrees. | Open |
-| D4 | Omit optional independent spec review. Keep required plan, diff and close reviews. | Another spec round requires its own authorization and budget. It cannot verify live client behavior. | Open |
+| D1 | Use the separate casebook and answer key at the gate. | Prose alone saves case preparation but makes the diagnostic and privacy branches harder to challenge. | Adopted by delegation, 2026-12-13 |
+| D2 · plan D2 | Require one current, registered foreign match. Give N otherwise. | Inferring a mismatch merely from an empty B listing gives the wrong remedy when no submit occurred. Both exit 1. | Adopted by delegation, 2026-12-13 |
+| D3 | Preserve exact local success. Require dispatch freshness separately in phase 2. | Refusing all simultaneous sibling runs changes existing entry 0 to 1 for independent worktrees. | Adopted by delegation, 2026-12-13 |
+| D4 | Omit optional independent spec review. Keep required plan, diff and close reviews. | Another spec round requires its own authorization and budget. It cannot verify live client behavior. | Adopted by delegation, 2026-12-13 |
 
 ## 8. Tests and verification selection
 
@@ -143,4 +147,4 @@ Estimate 35–55 source lines in `usage_capture.py`, 25–45 in `devtools/plugin
 
 ## 11. Approval instrument
 
-Propose corpus-first because the change introduces a diagnostic predicate and exact refusal text. Read the [14 cases](phase-1-corpus/README.md) before the [proposed answers](phase-1-answers.md). Rule on the cases, their answers, D1–D4 and the exact spec bytes at the owner gate. Preserve the approved corpus and show the intended red behavior in the executable harness before product code. A later change to an expected answer returns to the gate. No ruling or permission to commit is implied.
+Use corpus-first because the change introduces a diagnostic predicate and exact refusal text. Read the [14 cases](phase-1-corpus/README.md) before the [proposed answers](phase-1-answers.md). Rule on the cases, their answers, D1–D4 and the exact spec bytes at the owner gate. Preserve the approved corpus and show the intended red behavior in the executable harness before product code. A later change to an expected answer returns to the gate. The original draft labels in the casebook and answer key are superseded by this ruling. No expectation changed. Feasibility confirmed against the journal binding, worktree registry and public probe interfaces. Use the ordinary released phase protocol and its direct reach gate here.

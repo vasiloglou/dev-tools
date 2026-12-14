@@ -32,3 +32,9 @@ The original chat and intended linked checkout differ. A private, no-edit qualif
 Plan-r1 requested changes. [All five findings](reviews/plan-r1/FINDINGS.md) were reproduced and the design amended at fbb07bb4. The delegated plan ruling adopts D1 and the bounded design. D2–D4 are discharged at their phase gates. D5 is limited by the owner's actual selection above. One review and one driver turn used.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","scope":"plan","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","decision":"owner delegated (auto=true)"}
+
+### 2026-12-13 · phase-1
+
+Existing delegation confirmed for the named unit. No expansion of the bounded authorization.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-1","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"78e216abae840c278a3f82496de859b1317ebcc7bbeeb2bf08da46aca0107b54","decision":"owner delegated (auto=true)"}
