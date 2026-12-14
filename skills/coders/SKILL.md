@@ -57,6 +57,7 @@ Git supplies renamed paths, edit ranges and prior line ownership. A merge contri
 
 The milestone workflow requires phase capture. Arm before the implementation prompt, run `usage_capture.py check --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` inside that prompt, then supply its returned ID with `--completed RUN_ID` after the turn finishes. All three commands (arm, hook, check) default to the same private `~/.local/state/dev-tools-usage/journal.json`. An explicit `--journal FILE` selects another location throughout. The trace adapter reads versioned Codex and Claude usage rows by their required fields and validates the counters. It retains each source version in the private observation. Rows missing the required usage shape remain unmeasured.
 
+If entry reports an open run in another worktree, tell the owner which requested checkout to reopen for the driver. The journal can retain an open row after a client exits. Verify a fresh submit and matching completion there. If entry finds no reliable match, check the submit location, hook and selected journal. For multiple local matches, inspect `--runs` privately before resuming. [Phase capture guidance](https://vasiloglou.github.io/dev-tools/coders.html#capture-usage-by-phase)
 
 The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
 

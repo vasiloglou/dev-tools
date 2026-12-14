@@ -50438,6 +50438,23 @@
         "stdout": ""
       }
     },
+    "bbd2a2db3c8fa937fc2354e6d4d9043df06c8ce01f927239563474d0a3ac2b53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 1. The old check_phase refusal at line 119 grouped missing and ambiguous entry. The new branches keep exit 1 and distinguish M, N and L. Replay the configured build root at both endpoints. It packages these bytes and does not exercise the CLI. C01 to C14 exercise the diagnostic and privacy contract separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bbd783cdc514f49eae4cb88c15b403f8611890d2bd1a0f9719a300190f822f1c": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {

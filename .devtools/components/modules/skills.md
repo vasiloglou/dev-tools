@@ -120,23 +120,23 @@ Bind and retain opt-in local usage for interactive turns and reviews.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `JournalSetupError` | class(ValueError) | 26 | A reviewer has not started because its optional journal could not be opened. |
-| `now()` | function | 30 | (no docstring) |
-| `private_path(path, worktree)` | function | 34 | (no docstring) |
-| `transaction(location, worktree)` | function | 44 | (no docstring) |
-| `arm(location, repo, milestone, phase, role)` | function | 68 | (no docstring) |
-| `driver_coverage(run)` | function | 86 | (no docstring) |
-| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs)` | function | 93 | (no docstring) |
-| `identifier(harness, value)` | function | 138 | (no docstring) |
-| `start_run(state, key, harness, session, turn, at, role)` | function | 142 | (no docstring) |
-| `annotate(row, run, role)` | function | 158 | (no docstring) |
-| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child)` | function | 163 | (no docstring) |
-| `hook(location, harness, event, trace_root)` | function | 197 | (no docstring) |
-| `review_argv(argv, harness)` | function | 259 | (no docstring) |
-| `stream_events(stream)` | function | 266 | (no docstring) |
-| `review_result(events, run, declared_model, sink)` | function | 275 | (no docstring) |
-| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 326 | Run the opted-in reviewer without passing its free-form stream into the journal. |
-| `main(argv)` | function | 365 | (no docstring) |
+| `JournalSetupError` | class(ValueError) | 27 | A reviewer has not started because its optional journal could not be opened. |
+| `now()` | function | 31 | (no docstring) |
+| `private_path(path, worktree)` | function | 35 | (no docstring) |
+| `transaction(location, worktree)` | function | 45 | (no docstring) |
+| `arm(location, repo, milestone, phase, role)` | function | 69 | (no docstring) |
+| `driver_coverage(run)` | function | 87 | (no docstring) |
+| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs)` | function | 126 | (no docstring) |
+| `identifier(harness, value)` | function | 177 | (no docstring) |
+| `start_run(state, key, harness, session, turn, at, role)` | function | 181 | (no docstring) |
+| `annotate(row, run, role)` | function | 197 | (no docstring) |
+| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child)` | function | 202 | (no docstring) |
+| `hook(location, harness, event, trace_root)` | function | 236 | (no docstring) |
+| `review_argv(argv, harness)` | function | 298 | (no docstring) |
+| `stream_events(stream)` | function | 305 | (no docstring) |
+| `review_result(events, run, declared_model, sink)` | function | 314 | (no docstring) |
+| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 365 | Run the opted-in reviewer without passing its free-form stream into the journal. |
+| `main(argv)` | function | 404 | (no docstring) |
 
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check

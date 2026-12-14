@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
+CASE_SHA256 = "85d8c8545958c436d9dd8e304203becc5748b9cfd4f109d554ba0a8efe1039c3"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -650,8 +650,23 @@ class Probes:
             require(_snapshot(Path(folder)) == before, "digest refusal changed snapshot")
             return [values, json.loads(out)["coverage"]["observations"]], err.strip()
 
+    def _capture_checkout(self, path, journal, sibling, binding, harness):
+        key = digest(os.fsencode(self.root))
+        worktrees = {key: binding, digest(os.fsencode(sibling)): binding}
+        run = dict(binding, id=f"{harness}-local", status="open", worktree=key, harness=harness,
+                   session=digest(f"{harness}:fixture".encode()), observations=[])
+        journal.write_text(json.dumps(dict(version=1, worktrees=worktrees, runs=[run])))
+        before = _snapshot(journal.parent)
+        args = ["check", "--journal", journal, "--milestone", "fixture", "--phase", "phase-1",
+                "--harness", harness, "--session", "fixture"]
+        local = command(path, *args)
+        foreign = command(path, *args, "--repo", sibling, code=1)
+        listing = command(path, *args, "--repo", sibling, "--runs")
+        require(_snapshot(journal.parent) == before, "checkout check changed the synthetic fixture")
+        return dict(local=local, foreign=foreign, listing=listing)
+
     def usage_capture(self, path):
-        # Read synthetic completed coverage only. Never arm capture or invoke a hook.
+        # Read synthetic journal states. Never arm capture or invoke a hook.
         key = digest(os.fsencode(self.root))
         binding = dict(project=digest(os.fsencode(self.root / ".git")), milestone="fixture",
                        phase="phase-1", role="implementation", activation="fixture")
@@ -669,7 +684,15 @@ class Probes:
             actual, = json.loads(command(path, *args, "phase-1")[0])
             _, err = command(path, *args, "phase-2", code=1, reason="arm the implementation worktree")
             require(_snapshot(Path(folder)) == before, "check changed synthetic journal")
-            return [actual["observations"], actual["tokens"]["fresh_input"]["known"]], err.strip()
+            sibling = Path(folder) / "linked checkout"
+            invoke(self.root, "git", "worktree", "add", "--quiet", "--detach", sibling)
+            try:
+                checks = {h: self._capture_checkout(path, journal, sibling, binding, h)
+                          for h in ("claude", "codex")}
+            finally:
+                invoke(self.root, "git", "worktree", "remove", sibling)
+            coverage = [actual["observations"], actual["tokens"]["fresh_input"]["known"]]
+            return [coverage, checks], err.strip()
 
     def check(self, path):
         tool = load(path)

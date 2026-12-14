@@ -1,0 +1,80 @@
+{
+  "query": "worktree binding",
+  "time": "2026-12-14T03:26:50.865265+00:00",
+  "head": "4ee8bf92d2bc9e1712d6e71b7b56d078f6966c33",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.worktree_roots",
+        "skills.coders.scripts.usage_accounting.project_identity",
+        "skills.coders.scripts.usage_accounting.resolve_capture_bindings",
+        "skills.coders.scripts.usage_accounting.backfill_settings"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/workflow-routing/scripts/setup.py",
+      "symbols": [
+        "skills.workflow-routing.scripts.setup.plugin_owner",
+        "skills.workflow-routing.scripts.setup.provider_replacement",
+        "skills.workflow-routing.scripts.setup.plugin_route"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "cleanup.scan"
+    },
+    {
+      "kind": "component",
+      "id": "coders.capture"
+    },
+    {
+      "kind": "component",
+      "id": "components.reach"
+    }
+  ],
+  "version": 1,
+  "id": "0d87388e30d54e0cb86e13a9aa5b8260"
+}

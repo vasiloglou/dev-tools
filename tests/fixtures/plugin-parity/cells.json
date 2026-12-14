@@ -341,8 +341,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "cf1ed47b33e333fee4fcc559600a2c86371202c28e6fd7e4ab91a7922c3c3b4b",
-      "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
+      "dvtp": "1f6898cfda9ac4b9617697f65272fc6a5bc682423c3b5797be2efe5e9f7ce9f7",
+      "dvtm": "99ec8de7609d94b01ae37cbbc497e7a9b0da20d91bd4be21cd50821de15d4dfa"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
@@ -666,8 +666,40 @@
     ],
     "usage_capture": [
       [
-        1,
-        12
+        [
+          1,
+          12
+        ],
+        {
+          "claude": {
+            "local": [
+              "claude-local\n",
+              ""
+            ],
+            "foreign": [
+              "",
+              "usage capture: This driver has an open run in another worktree. Reopen the requested worktree as the driver's checkout.\n"
+            ],
+            "listing": [
+              "[]\n",
+              ""
+            ]
+          },
+          "codex": {
+            "local": [
+              "codex-local\n",
+              ""
+            ],
+            "foreign": [
+              "",
+              "usage capture: This driver has an open run in another worktree. Reopen the requested worktree as the driver's checkout.\n"
+            ],
+            "listing": [
+              "[]\n",
+              ""
+            ]
+          }
+        }
       ],
       "usage capture: arm the implementation worktree for this milestone and phase before its next prompt"
     ],
