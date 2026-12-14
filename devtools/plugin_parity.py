@@ -293,6 +293,27 @@ def environment(root):
                 PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", LC_ALL="C")
 
 
+def fixture_binary(source, target):
+    """Give a disposable fixture its own verified, non-writable executable."""
+    expected = digest(source.read_bytes())
+    shutil.copyfile(source, target)
+    target.chmod(0o500)
+    require(target.stat().st_nlink == 1 and digest(target.read_bytes()) == expected,
+            f"fixture {target.name} copy differs from its source")
+    return target
+
+
+def fixture_git(root):
+    """Pin real Git outside the group-writable /Applications tree on macOS."""
+    if sys.platform != "darwin":
+        return Path(shutil.which("git", path=os.defpath)).resolve(strict=True)
+    selected = subprocess.check_output(["/usr/bin/xcrun", "--find", "git"], text=True,
+                                       env={"PATH": os.defpath}, timeout=30)
+    source = Path(selected.strip()).resolve(strict=True)
+    require(not source.samefile("/usr/bin/git"), "expected Git, got the Xcode dispatcher")
+    return fixture_binary(source, root / "git")
+
+
 def fixture_python(root):
     """Run and pin the same private executable even when CI shares its Python cache."""
     source = Path(sys.executable).resolve(strict=True)
@@ -302,12 +323,7 @@ def fixture_python(root):
     python = prefix / "bin/python3"
     # Keep the base runtime's standard library and relative libpython lookup.
     (prefix / "lib").symlink_to(Path(sys.base_prefix) / "lib", target_is_directory=True)
-    expected = digest(source.read_bytes())
-    shutil.copyfile(source, python)
-    python.chmod(0o500)
-    require(python.stat().st_nlink == 1 and digest(python.read_bytes()) == expected,
-            "fixture Python copy differs from the running interpreter")
-    return python
+    return fixture_binary(source, python)
 
 
 def install(root, provider):
@@ -1564,8 +1580,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         for directory in (home, state, witness):
             directory.mkdir(mode=0o700)
         signer = Path(shutil.which("ssh-keygen", path=os.defpath)).resolve(strict=True)
-        git = Path(invoke(home, "/usr/bin/xcrun", "--find", "git")[0].strip()
-                   if sys.platform == "darwin" else shutil.which("git", path=os.defpath)).resolve(strict=True)
+        git = fixture_git(home.parent)
         owner, other = home.parent / "fixture", home.parent / "other"
         allowed = b""
         for key in (owner, other):

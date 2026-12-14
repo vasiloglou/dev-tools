@@ -19,7 +19,6 @@ set -uo pipefail
 
 GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52'
 GATES='set -e
-SELECTION=""  # A local job runs all groups together.
 python3 devtools/build_plugins.py --check
 bash devtools/ci_local.sh parity
 python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
@@ -27,6 +26,7 @@ python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --r
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
+SELECTION=""  # A local job runs all groups together.
 uv run --no-project --python "$PY" --with pytest python -m pytest tests -v --tb=short -rs --durations=10 -k "$SELECTION" -p no:cacheprovider'
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -40,7 +40,7 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "cd811c2125863a49913cf0a8005d42f7f72ceddf2bf87fd54020430fe1c22878",
+    "devtools/plugin_parity.py": "4d5a427de20913eb240aa167be3cf34fa957fafc03e06290ccc15f027521f53f",
     "tests/fixtures/plugin-parity/cells.json": "12b4b6bf4e696bf2613feee499531caede8aca6cf9ec3652d3120926266b63f1",
 }.items():
     path = Path(name)
