@@ -1,0 +1,16 @@
+{
+  "action": "adapt",
+  "reason": "Require the supported route and refusals in each isolated guide. Review case and caller pins for the updated support table.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "devtools/ci_local.sh",
+    "devtools/release_plugins.py",
+    "tests/test_usage_journey.py"
+  ],
+  "receipts": [
+    "03313c8282ea40c0819a7ce33620019e",
+    "2abc7f7ac15a4f6b90a27d66f15bdd11"
+  ],
+  "version": 1,
+  "id": "b2968fcc9b514b13a4494c93e517670b"
+}

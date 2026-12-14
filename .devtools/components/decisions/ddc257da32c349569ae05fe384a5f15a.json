@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend Probes.usage_capture with independent refusal and positive controls for both installed copies.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "tests/fixtures/plugin-parity/cells.json"
+  ],
+  "receipts": [
+    "8111ba82e18040f7876f0a5e963366ea",
+    "953b9bb8ea7d42b1bc4d134552fcb807"
+  ],
+  "version": 1,
+  "id": "ddc257da32c349569ae05fe384a5f15a"
+}

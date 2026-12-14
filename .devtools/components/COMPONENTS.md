@@ -25,6 +25,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - adopt existing copies: sync.copies
 - adopt plugin or sync delivery: routing.setup
 - advance phase: phase.state
+- advance verified milestone: coders.controller
 - after_apply: sync.copies
 - agent versions: coders.attribution
 - agy coder: phase.coder_pool
@@ -41,6 +42,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - arm phase journal: coders.capture
 - as-is: sync.copies
 - assume-unchanged: sync.copies
+- attest a controller session: subsystem.measured_turn
 - attest phase checks: phase.state
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
@@ -126,6 +128,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - doctor: commits.install, handoff.notes
 - does the project already have: components.index
 - draft entries: components.index
+- drive measured turn: coders.controller
 - dry run: cleanup.scan
 - dry run conversion: migrate.from_gsd
 - dry run sync: sync.copies
@@ -203,6 +206,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - inferred co-author: coders.attribution
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
+- inspect passive checkout: coders.controller
 - inspect roadmap phase: routing.setup
 - install commit hook: commits.install
 - install native write guard: routing.setup
@@ -234,7 +238,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - marketplace json: plugins.build
 - max added: phase.codex_gate
 - max tracks: phase.coder_pool
+- measure a driver turn: subsystem.measured_turn
 - measure scope refusals: phase.codex_gate
+- mediate file write: coders.controller
 - merge toml settings: phase.coder_pool
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
@@ -313,6 +319,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - preview installed routing: plugins.parity
 - previous release bundle: commits.install
 - private module rule: components.rules
+- probe supervisor progress: plugins.parity
 - process working directory: cleanup.scan
 - project behind dev-tools: sync.copies
 - project commands: commits.check
@@ -327,6 +334,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - pytest plugin: phase.test_selection
 - python reachability: components.reach
 - python safety contracts: commits.check
+- qualify controller route: coders.controller
 - qwen coder: phase.coder_pool
 - raise version: plugins.release
 - raw review diff: review.rounds
@@ -341,6 +349,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - record interrupted turn: coders.capture
 - record rounds: coders.attribution
 - recover development tokens: coders.usage
+- recover interrupted phase: coders.controller
 - recover routing upgrade: routing.setup
 - refuse a baseline: components.index
 - regenerate plugins: plugins.build
@@ -362,10 +371,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - repository discovery: cleanup.scan
 - require reviewed workflow: subsystem.release
 - requirements coverage: phase.state
+- reserve launch: coders.controller
 - reserve trial: coders.attribution
 - resolve workflow: routing.setup
 - restarted phase numbering: migrate.from_gsd
 - resume native track: phase.state
+- resume selected roadmap: coders.controller
 - review brief: review.rounds
 - review git links: review.rounds
 - review round: review.rounds
@@ -403,6 +414,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - session history: cleanup.scan
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
+- settle audited reservation: coders.controller
 - sha256 repository: components.index
 - show component: components.index
 - show note: handoff.notes
@@ -462,6 +474,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - validate catalog: components.index
 - verify committed phase approval: routing.prompt
 - verify committed workflow: plugins.release
+- verify edit ordering: subsystem.measured_turn
 - verify isolated plugin: plugins.parity
 - verify locked acceptance evidence: phase.state
 - verify milestone approvals: phase.state
@@ -508,17 +521,32 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - run_by: commits.check, phase.state, plugins.parity
+- part_of: subsystem.measured_turn
 - tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
 
 ### coders.capture
-- does: Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion (usage_capture.py)
+- does: Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py).
 - verbs: capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn, verify phase capture
 - status: canonical
 - modules: skills/coders/scripts/usage_capture.py
 - uses: (none)
 - used_by: (none)
 - run_by: phase.state, plugins.parity
+- part_of: subsystem.measured_turn
 - tests: tests/test_usage_capture.py
+
+### coders.controller
+- does: Qualify and drive one bounded Codex turn, verify native phase evidence and mediate writes to authorized files. Bind the installed provider and validate the route before admission. Check fresh private completion, receipt consistency and the current repair or recovery stage before advancing the workflow through independent review and close. Settle audited reservations before recovery.
+- verbs: drive measured turn, qualify controller route, inspect passive checkout, reserve launch, mediate file write, recover interrupted phase, settle audited reservation, advance verified milestone, resume selected roadmap
+- status: canonical
+- modules: skills/coders/scripts/usage_controller.py
+- uses: (none)
+- used_by: (none)
+- runs: routing.setup
+- run_by: plugins.parity
+- part_of: subsystem.measured_turn
+- tests: tests/test_usage_controller.py, tests/test_usage_progress.py
+- notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
 
 ### plugins.build
 - does: Render dvtp, dvtm and the marketplace from the skills, agents and plugin version. Check the exported paths, modes, source ownership, invocation settings and shared content against devtools/plugin_inventory.json. Detect stale copies with --check and lost exports against a Git revision with --parity-base.
@@ -534,17 +562,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
 
 ### plugins.parity
-- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
-- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
+- does: Verify both isolated plugin installations against independent export and behavior cases. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Compare client routes, guarded refusals, command outcomes and instruction coverage.
+- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, probe supervisor progress, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
 - used_by: (none)
-- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
+- runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, … +8 more (graph.md)
 - run_by: plugins.release
-- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites.
+- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_usage_journey.py
+- reread: 2026-12-14. The reviewed catalog pins both installed coders guides, including the bounded support table. The journey tests remove its recovery instruction from each installation and require refusal. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites. Compare exact local entry, sibling refusal and empty sibling listing for both capture harnesses.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -558,7 +586,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Verify the reviewed runner hash, including its PR workflow assertion, on the committed preflight input.
+- reread: 2026-12-14. The release preflight pins the runner and 177-path catalog that cover supervisor progress, opposite-provider refusal and the bounded support table in each installation.
 
 ## Taking the skills into a project
 
@@ -595,7 +623,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/workflow-routing/scripts/setup.py, skills/workflow-routing/scripts/hook_setup.py
 - uses: (none)
 - used_by: (none)
-- run_by: coders.attribution, commits.check, components.rules, phase.state, plugins.parity
+- run_by: coders.attribution, coders.controller, commits.check, components.rules, phase.state, plugins.parity
 - tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
 - reread: 2026-12-13. Handle a guarded provider replacement and legacy route upgrades. Compare saved guidance and recheck the client, project and delivery inputs before applying a plan.
 
@@ -790,6 +818,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## Where one script runs another
 
+### subsystem.measured_turn
+- does: Advance the approved workflow by reserving each authorized turn, binding its checkout and session, and verifying entry, writes and measured completion.
+- verbs: measure a driver turn, attest a controller session, verify edit ordering
+- status: canonical
+- components: coders.controller, coders.usage, coders.capture
+- members_uses: (none)
+- flow: coders.controller -> coders.usage -> coders.capture
+- notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
+- reread: 2026-12-14. Settlement checks the exact last reservation and records a real interruption for an open run. Qualification and implementation gaps use separate journals. Workflow recovery requires an audited gap for the pending measured unit. A diff finding opens one repair followed by affected gates.
+
 ### subsystem.release
 - does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
 - verbs: release flow, bump and rebuild plugins, paired release gate, pinned behavior checks, require reviewed workflow
@@ -798,7 +836,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Run the independent workflow check at both local and release boundaries after a policy change.
+- reread: 2026-12-14. Local parity and release preflight pin the same runner and catalog, including progress, opposite-provider refusal before authorization, the bounded support table and the retained capture checks for both harnesses in both installations.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

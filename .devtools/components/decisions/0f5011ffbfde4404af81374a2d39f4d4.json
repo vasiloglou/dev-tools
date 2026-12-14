@@ -1,0 +1,14 @@
+{
+  "action": "new",
+  "reason": "No public paired replay grades the combined #145 journey. Keep the offline consistency oracle in the approved corpus, without importing private state or granting permission.",
+  "files": [
+    ".planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py",
+    "tests/test_usage_journey.py"
+  ],
+  "receipts": [
+    "571c6c10403c4aabba3b24881b21f6f0",
+    "8fcc5aabf0e9401283b94da78c2eca91"
+  ],
+  "version": 1,
+  "id": "0f5011ffbfde4404af81374a2d39f4d4"
+}

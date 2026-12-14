@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CAPTURE = ROOT / "skills/coders/scripts/usage_capture.py"
@@ -516,3 +518,357 @@ class VerifiedDriverTest(unittest.TestCase):
                 for content in progress_files(project.root).values():
                     for marker in private.values():
                         self.assertNotIn(marker.encode(), content)
+
+
+MISMATCH = "This driver has an open run in another worktree. Reopen the requested worktree as the driver's checkout."
+NO_MATCH = "No matching open run in this worktree. Check the driver's submit location, hook and journal."
+MULTIPLE = "Multiple open runs match this driver. Inspect --runs before resuming."
+ARM_FIRST = "arm the implementation worktree for this milestone and phase before its next prompt"
+UNKNOWN_ID = "no matching driver run for this activation; use the ID printed at entry"
+
+
+@pytest.fixture(params=["codex", "claude"])
+def checkout(request, monkeypatch):
+    # Share the capture suite's real arm and synthetic event writers.
+    fixture = CaptureTest()
+    fixture.setUp()
+    request.addfinalizer(fixture.doCleanups)
+    fixture.harness = request.param
+    fixture.session = "private-session-canary"
+    fixture.linked = fixture.base / "B with spaces"
+    git(fixture.repo, "worktree", "add", "-q", "--detach", str(fixture.linked))
+    for root in (fixture.repo, fixture.linked):
+        fixture.arm("phase-1", repository=root)
+    monkeypatch.syspath_prepend(str(CAPTURE.parent))
+    import usage_capture
+    fixture.capture = usage_capture
+    return fixture
+
+
+def submit(f, root, **kwargs):
+    f.hook(kwargs.pop("harness", f.harness), "UserPromptSubmit", repository=root,
+           session=kwargs.pop("session", f.session), **kwargs)
+    return f.state()["runs"][-1]
+
+
+def fixture_snapshot(base):
+    return {p.relative_to(base): (p.lstat().st_mode, p.stat().st_mtime_ns, p.read_bytes() if p.is_file() else None)
+            for p in base.rglob("*")}
+
+
+def check_entry(f, *options, cwd=None, journal=None, session=None, error=None):
+    before = fixture_snapshot(f.base)
+    result = subprocess.run([sys.executable, "-B", str(CAPTURE), "check", "--journal", str(journal or f.journal),
+                             "--milestone", "fixture", "--phase", "phase-1", "--harness", f.harness,
+                             "--session", f.session if session is None else session, *options],
+                            cwd=cwd or f.linked, capture_output=True, text=True)
+    assert fixture_snapshot(f.base) == before
+    if error is not None:
+        assert (result.returncode, result.stdout, result.stderr) == (1, "", f"usage capture: {error}\n")
+    else:
+        assert (result.returncode, result.stderr) == (0, "")
+        return result.stdout
+
+
+@pytest.mark.parametrize("reverse", [False, True], ids=["main-to-linked", "linked-to-main"])
+@pytest.mark.parametrize("location", ["root", "subdirectory", "different-unit"])
+def test_entry_in_linked_checkout(checkout, reverse, location):
+    f = checkout
+    source, target = (f.linked, f.repo) if reverse else (f.repo, f.linked)
+    if location == "different-unit":
+        f.invoke(CAPTURE, ["arm", "--journal", f.journal, "--repo", source, "--milestone", "other",
+                           "--phase", "phase-7", "--role", "implementation"])
+    if location == "subdirectory":
+        target = target / "nested"
+        target.mkdir()
+    submit(f, source)
+    check_entry(f, cwd=target, error=MISMATCH)
+
+
+@pytest.mark.parametrize("case", [
+    "no-submit", "different-journal", "different-session", "different-harness", "clone",
+    "retired", "switched-phase", "third-root", "duplicate", "missing-binding", "missing-activation",
+])
+def test_entry_without_reliable_location(checkout, case):
+    f = checkout
+    source, target = f.repo, f.linked
+    selected = f.journal
+    if case == "clone":
+        source = f.base / "clone"
+        git(f.repo, "clone", "-q", "--local", str(f.repo), str(source))
+        f.arm("phase-1", repository=source)
+    elif case == "retired":
+        source, target = target, source
+    elif case == "different-journal":
+        f.journal = f.base / "elsewhere" / "other.json"
+        f.arm("phase-1", repository=source)
+    if case != "no-submit":
+        other = "claude" if f.harness == "codex" else "codex"
+        submit(f, source, session="session-T" if case == "different-session" else f.session,
+               harness=other if case == "different-harness" else f.harness)
+    if case in {"duplicate", "missing-binding", "missing-activation"}:
+        state = f.state()
+        row = state["runs"][0]
+        if case == "duplicate":
+            state["runs"].append(dict(row))
+        elif case == "missing-binding":
+            del state["worktrees"][row["worktree"]]
+        else:
+            del row["activation"]
+            del state["worktrees"][row["worktree"]]["activation"]
+        f.journal.write_text(json.dumps(state))
+    elif case == "switched-phase":
+        f.arm("phase-2", repository=source)
+    elif case == "retired":
+        git(target, "worktree", "remove", str(source))
+    elif case == "third-root":
+        third = f.base / "C"
+        git(target, "worktree", "add", "-q", "--detach", str(third))
+        f.arm("phase-1", repository=third)
+        submit(f, third)
+    check_entry(f, cwd=target, journal=selected, error=NO_MATCH)
+
+
+@pytest.mark.parametrize("row_edit,binding_edit", [
+    *(pytest.param({"status": status}, {}, id=status)
+      for status in ("completed", "failed", "interrupted", "superseded")),
+    *(pytest.param({field: "wrong"}, {}, id=field) for field in ("project", "milestone", "phase", "activation")),
+    pytest.param({"role": "review"}, {"role": "review"}, id="review"),
+    pytest.param({"role": "subagent", "observations": [{"role": "subagent"}]}, {"role": "subagent"}, id="child-only"),
+    pytest.param({}, {"role": "review"}, id="binding-role"),
+    pytest.param({}, {"project": "wrong"}, id="binding-project"),
+    pytest.param({"project": "wrong"}, {"project": "wrong"}, id="foreign-project"),
+    pytest.param({"activation": ""}, {"activation": ""}, id="empty-activation"),
+])
+def test_entry_without_reliable_location_fields(checkout, row_edit, binding_edit):
+    f = checkout
+    foreign = submit(f, f.repo)
+    state = f.state()
+    state["runs"][0].update(row_edit)
+    state["worktrees"][foreign["worktree"]].update(binding_edit)
+    f.journal.write_text(json.dumps(state))
+    check_entry(f, error=NO_MATCH)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("worktree", []), ("worktree", {}), ("binding", None), ("binding", ["project"]),
+])
+def test_malformed_sibling(checkout, field, value):
+    f = checkout
+    foreign = submit(f, f.repo)
+    state = f.state()
+    if field == "worktree":
+        state["runs"][0]["worktree"] = value
+    else:
+        state["worktrees"][foreign["worktree"]] = value
+    f.journal.write_text(json.dumps(state))
+    check_entry(f, error=NO_MATCH)
+
+
+def test_unencodable_root(checkout, monkeypatch):
+    f = checkout
+    submit(f, f.repo)
+    history = f.capture.history
+    roots = history.worktree_roots(f.linked)
+    invalid = f.base / "caf\udce9"
+    monkeypatch.setattr(history, "worktree_roots", lambda _: [invalid, *roots])
+    with pytest.raises(ValueError) as exc:
+        f.capture.check_phase(f.journal, f.linked, "fixture", "phase-1", f.harness, f.session, None, False)
+    assert str(exc.value) == MISMATCH
+
+
+def test_non_object_foreign_row(checkout):
+    f = checkout
+    state = f.state()
+    state["runs"] = [SECRET]
+    assert not f.capture._other_worktree_open(
+        state, worktree=f.linked, project=f.capture.history.project_identity(f.linked),
+        harness=f.harness, identity=f.capture.identifier(f.harness, f.session))
+
+
+@pytest.mark.parametrize("case,error", [
+    ("local-only", None), ("local-and-foreign", None), ("multiple", MULTIPLE),
+    ("unarmed", ARM_FIRST), ("phase", ARM_FIRST), ("role", ARM_FIRST),
+    ("session", "supply the implementation driver's session ID"),
+])
+def test_entry_precedence(checkout, case, error):
+    f = checkout
+    if case != "local-only":
+        submit(f, f.repo)
+    local = submit(f, f.linked)
+    state = f.state()
+    if case == "multiple":
+        state["runs"].append(dict(local, id="second-local"))
+    elif case == "unarmed":
+        del state["worktrees"][local["worktree"]]
+    elif case in {"role", "phase"}:
+        state["worktrees"][local["worktree"]][case] = "review" if case == "role" else "phase-2"
+    f.journal.write_text(json.dumps(state))
+    out = check_entry(f, error=error, session="" if case == "session" else f.session)
+    if error is None:
+        assert out == local["id"] + "\n"
+
+
+def test_foreign_run_stays_private(checkout):
+    f = checkout
+    foreign = submit(f, f.repo)
+    state = f.state()
+    state["runs"][0]["issues"] = {SECRET: 197531}
+    f.journal.write_text(json.dumps(state))
+    assert json.loads(check_entry(f, "--runs")) == []
+    check_entry(f, "--completed", foreign["id"], error=UNKNOWN_ID)
+    local = submit(f, f.linked)
+    f.hook(f.harness, "Stop", repository=f.linked, session=f.session)
+    state = f.state()
+    # Supply a synthetic observed row in the same shape as a measured stop.
+    tokens = dict.fromkeys(f.capture.history.BUCKETS, 13)
+    state["runs"][-1].update(measurement="observed", observations=[dict(tokens=tokens, role="implementation")],
+                             issues={})
+    f.journal.write_text(json.dumps(state))
+    coverage = dict(id=local["id"], status="completed", observations=1, trace_issues={},
+                    tokens={k: dict(known=13, unknown_rows=0) for k in tokens})
+    assert json.loads(check_entry(f, "--runs")) == [coverage]
+    assert json.loads(check_entry(f, "--completed", local["id"])) == coverage
+    check_entry(f, error=MISMATCH)
+
+
+@pytest.mark.parametrize("case,detail", [
+    ("unobserved", "driver run completed, usage unavailable: missing_transcript. "
+     "Verify the stop hook, trace root and supported writer version."),
+    ("child-only", "driver run completed, usage observed: no completed driver observation. "
+     "Verify the stop hook, trace root and supported writer version."),
+    ("interrupted", "driver run interrupted. Inspect --runs, record the gap and "
+     "re-verify affected work in a new measured implementation turn."),
+    ("later-activation", UNKNOWN_ID),
+])
+def test_completion_stays_local(checkout, case, detail):
+    f = checkout
+    submit(f, f.repo)
+    local = submit(f, f.linked)
+    f.hook(f.harness, "Interrupt" if case == "interrupted" else "Stop", repository=f.linked, session=f.session)
+    if case in {"child-only", "later-activation"}:
+        state = f.state()
+        role = "subagent" if case == "child-only" else "implementation"
+        observation = dict(role=role, tokens=dict.fromkeys(f.capture.history.BUCKETS, 7))
+        state["runs"][-1].update(measurement="observed", observations=[observation], issues={})
+        f.journal.write_text(json.dumps(state))
+    if case == "later-activation":
+        assert json.loads(check_entry(f, "--completed", local["id"]))["id"] == local["id"]
+        f.arm("phase-2", repository=f.linked)
+        f.arm("phase-1", repository=f.linked)
+    check_entry(f, "--completed", local["id"], error=detail)
+
+
+@pytest.mark.parametrize("case,detail", [
+    ("inside", "usage journal must be outside the project's worktrees"),
+    ("symlink", "usage journal path must not use a symbolic link"),
+    ("directory", "usage journal directory must be private"), ("file", "usage journal must be private"),
+])
+def test_entry_read_only(checkout, case, detail):
+    f = checkout
+    submit(f, f.repo)
+    path = f.journal
+    if case == "inside":
+        path = f.repo / "private-marker"
+        path.write_bytes(f.journal.read_bytes())
+    elif case == "symlink":
+        path = f.journal.with_name("symlink-marker")
+        path.symlink_to(f.journal)
+    elif case == "directory":
+        path.parent.chmod(0o755)
+    else:
+        path.chmod(0o644)
+    check_entry(f, journal=path, error=detail)
+
+
+@pytest.mark.parametrize("failure", ["registry", "owner", "other-owner", "project", "other-project"])
+def test_additional_lookup_unavailable(checkout, monkeypatch, capsys, failure):
+    f = checkout
+    submit(f, f.repo)
+    history = f.capture.history
+    original_roots = history.worktree_roots
+    original_owner = history.git_owner
+    original_project = history.project_identity
+    calls = []
+
+    def roots(target):
+        calls.append(target)
+        if failure == "registry" and len(calls) > 1:
+            raise subprocess.CalledProcessError(128, SECRET)
+        return original_roots(target)
+
+    def owner(root):
+        if root == f.repo and failure in {"owner", "other-owner"}:
+            return None if failure == "owner" else f.linked
+        return original_owner(root)
+
+    def project(root):
+        if root == f.repo:
+            if failure == "project":
+                raise OSError(SECRET)
+            if failure == "other-project":
+                return "unrelated identity"
+        return original_project(root)
+
+    monkeypatch.setattr(history, "worktree_roots", roots)
+    monkeypatch.setattr(history, "git_owner", owner)
+    monkeypatch.setattr(history, "project_identity", project)
+    before = fixture_snapshot(f.base)
+    status = f.capture.main(["check", "--repo", str(f.linked), "--journal", str(f.journal),
+                             "--milestone", "fixture", "--phase", "phase-1", "--harness", f.harness,
+                             "--session", f.session])
+    assert fixture_snapshot(f.base) == before
+    assert status == 1
+    assert capsys.readouterr() == ("", f"usage capture: {NO_MATCH}\n")
+
+
+@pytest.mark.parametrize("mode", ["entry", "runs", "completed", "empty-list", "foreign-id", "mismatch"])
+def test_entry_read_only_lookups(checkout, monkeypatch, mode):
+    f = checkout
+    foreign = submit(f, f.repo)
+    local = submit(f, f.linked) if mode in {"entry", "runs", "completed"} else None
+    if mode == "completed":
+        state = f.state()
+        state["runs"][-1].update(status="completed", measurement="observed", observations=[
+            dict(role="implementation", tokens=dict.fromkeys(f.capture.history.BUCKETS, 1))])
+        f.journal.write_text(json.dumps(state))
+
+    # A diagnostic may inspect the registered sibling. Every process started
+    # by check must still be a read-only Git lookup in the fixture.
+    ran = []
+    popen = subprocess.Popen
+
+    def read_git(argv, *args, **kwargs):
+        assert argv[:2] == ["git", "-C"]
+        assert argv[2] == str(f.linked) or (mode == "mismatch" and argv[2] == str(f.repo))
+        assert argv[3:] in (["worktree", "list", "--porcelain", "-z"], ["rev-parse", "--show-toplevel"],
+                            ["rev-parse", "--path-format=absolute", "--git-common-dir"])
+        ran.append(argv[3])
+        return popen(argv, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "Popen", read_git)
+    for entry in ("arm", "hook", "capture_review"):
+        monkeypatch.setattr(f.capture, entry, lambda *a, **kw: pytest.fail("unexpected capture writer"))
+    before = fixture_snapshot(f.base)
+    if mode == "mismatch":
+        with pytest.raises(ValueError) as refused:
+            f.capture.check_phase(f.journal, f.linked, "fixture", "phase-1", f.harness, f.session, None, False)
+        assert fixture_snapshot(f.base) == before
+        assert str(refused.value) == MISMATCH
+        return
+    monkeypatch.setattr(f.capture, "_other_worktree_open",
+                        lambda *a, **kw: pytest.fail("unexpected foreign lookup"), raising=False)
+    args = (f.journal, f.linked, "fixture", "phase-1", f.harness, f.session)
+    if mode == "foreign-id":
+        with pytest.raises(ValueError) as refused:
+            f.capture.check_phase(*args, foreign["id"], False)
+        assert str(refused.value) == UNKNOWN_ID
+    else:
+        result = f.capture.check_phase(*args, local["id"] if mode == "completed" else None,
+                                       mode in {"runs", "empty-list"})
+        if mode == "empty-list":
+            assert json.loads(result) == []
+        else:
+            assert local["id"] in result
+    assert ran.count("worktree") == 1
+    assert fixture_snapshot(f.base) == before

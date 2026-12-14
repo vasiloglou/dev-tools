@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend coders.controller to run selected units. Keep its reservation, entry, mediated write and stop protocol intact.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py",
+    "tests/test_usage_progress.py"
+  ],
+  "receipts": [
+    "3123aac4c13f48cea2c60d79e4a7ae88",
+    "48b57fa72f574c199e6dda03ffd51d9e"
+  ],
+  "version": 1,
+  "id": "90d45b96caf44d1798195c791c8827bc"
+}

@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
+CASE_SHA256 = "f22422a6d62f385feaa57bdaccae2d9d8abf161841bdf5e4da79d880d7bb6e1b"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -109,7 +109,7 @@ RECEIPT = ".devtools/workflow-routing/hooks.json"
 UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
-             for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+             for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")} | {"skills/coders/scripts/usage_controller.py"}
 
 
 def require(condition, message):
@@ -556,6 +556,40 @@ def command(path, *args, **kwargs):
     return invoke(Path.cwd(), sys.executable, "-E", "-s", "-S", "-B", path, *args, **kwargs)
 
 
+class _RoadmapProbe:
+    """A disposable, unmeasured roadmap. Observe the last effect before a revocation."""
+
+    def __init__(self, denied):
+        self.denied = denied
+        self.decisions = []
+        self.stages = []
+
+    def authorize(self, route, selected, unit, stage, work=None):
+        self.decisions.append(stage)
+        return stage != self.denied
+
+    def state(self):
+        done = ["02.1"] if "local-close" in self.stages else []
+        return dict(completed=done, closed=False, repair=False, recovery=False)
+
+    def reconcile(self, unit):
+        return True
+
+    def receipt(self, unit):
+        return unit in self.state()["completed"]
+
+    def stage(self, stage, unit, proof=None):
+        require(unit == "02.1" and proof is None, "unexpected roadmap binding")
+        self.stages.append(stage)
+        return True
+
+    def work(self, unit, stage):
+        raise AssertionError("unselected capture")
+
+    def review(self, stage, unit):
+        raise AssertionError("unselected review")
+
+
 class Probes:
     """One isolated interpreter and Git fixture per installed provider.
 
@@ -650,8 +684,52 @@ class Probes:
             require(_snapshot(Path(folder)) == before, "digest refusal changed snapshot")
             return [values, json.loads(out)["coverage"]["observations"]], err.strip()
 
+    def _capture_checkout(self, path, journal, sibling, binding, harness):
+        key = digest(os.fsencode(self.root))
+        worktrees = {key: binding, digest(os.fsencode(sibling)): binding}
+        run = dict(binding, id=f"{harness}-local", status="open", worktree=key, harness=harness,
+                   session=digest(f"{harness}:fixture".encode()), observations=[])
+        journal.write_text(json.dumps(dict(version=1, worktrees=worktrees, runs=[run])))
+        before = _snapshot(journal.parent)
+        args = ["check", "--journal", journal, "--milestone", "fixture", "--phase", "phase-1",
+                "--harness", harness, "--session", "fixture"]
+        local = command(path, *args)
+        foreign = command(path, *args, "--repo", sibling, code=1)
+        listing = command(path, *args, "--repo", sibling, "--runs")
+        require(_snapshot(journal.parent) == before, "checkout check changed the synthetic fixture")
+        return dict(local=local, foreign=foreign, listing=listing)
+
+    def usage_controller(self, path):
+        args = ["inspect", "--repo", str(self.root), "--client"]
+        before = self.worktree()
+        out, _ = command(path, *args, "codex")
+        _, err = command(path, *args, "claude", code=1, reason="Select the supported Codex client.")
+        require(self.worktree() == before, "controller inspect changed the checkout")
+        tool = load(path)
+        route = dict(repo=str(self.root), branch=invoke(self.root, "git", "branch", "--show-current")[0].strip())
+        walks = {}
+        for harness in CLIENTS:
+            selected = dict(provider=self.plugin.name, scope="roadmap", harness=harness, milestone=None,
+                            phases=["02.1"], phase="02.1", verification=dict.fromkeys(
+                                ("native", "capture", "review", "refactoring"), False))
+            host = _RoadmapProbe(None)
+            observed(tool["advance"](route, selected, host), {"status": "completed"})
+            observed(tool["advance"](route, selected, host), {"status": "completed"})
+            stages = ["prepare", "ready", "ordinary", "gates", "regression", "local-close"]
+            positive = observed(host.stages, stages)
+            host = _RoadmapProbe("local-close")
+            refused("local-close", tool["advance"], route, selected, host, error=tool["Blocked"])
+            revoked = observed(host.stages, stages[:-1])
+            host = _RoadmapProbe(None)
+            opposite = "dvtm" if self.plugin.name == "dvtp" else "dvtp"
+            refused("admission", tool["advance"], route, selected | {"provider": opposite}, host,
+                    error=tool["Blocked"])
+            walks[harness] = [positive, revoked, observed([host.decisions, host.stages], [[], []])]
+        require(self.worktree() == before, "progress probe changed the checkout")
+        return [out.strip(), walks], err.strip()
+
     def usage_capture(self, path):
-        # Read synthetic completed coverage only. Never arm capture or invoke a hook.
+        # Read synthetic journal states. Never arm capture or invoke a hook.
         key = digest(os.fsencode(self.root))
         binding = dict(project=digest(os.fsencode(self.root / ".git")), milestone="fixture",
                        phase="phase-1", role="implementation", activation="fixture")
@@ -669,7 +747,15 @@ class Probes:
             actual, = json.loads(command(path, *args, "phase-1")[0])
             _, err = command(path, *args, "phase-2", code=1, reason="arm the implementation worktree")
             require(_snapshot(Path(folder)) == before, "check changed synthetic journal")
-            return [actual["observations"], actual["tokens"]["fresh_input"]["known"]], err.strip()
+            sibling = Path(folder) / "linked checkout"
+            invoke(self.root, "git", "worktree", "add", "--quiet", "--detach", sibling)
+            try:
+                checks = {h: self._capture_checkout(path, journal, sibling, binding, h)
+                          for h in ("claude", "codex")}
+            finally:
+                invoke(self.root, "git", "worktree", "remove", sibling)
+            coverage = [actual["observations"], actual["tokens"]["fresh_input"]["known"]]
+            return [coverage, checks], err.strip()
 
     def check(self, path):
         tool = load(path)
@@ -1139,7 +1225,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 42, "coverage: expected 42 executable probes")
+    require(len(requests) == 43, "coverage: expected 43 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

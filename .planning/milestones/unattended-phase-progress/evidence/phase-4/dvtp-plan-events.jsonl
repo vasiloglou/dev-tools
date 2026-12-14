@@ -1,0 +1,21 @@
+{"event": "provider-denied", "exit": 1, "launches": 0}
+{"event": "route-denied", "exit": 1, "launches": 0, "correction": "Checkout mismatch. Change directory to the target checkout root."}
+{"event": "authorized-target", "root": "B", "exit": 0}
+{"event": "dispatch", "unit": "qualification", "checkout": "B", "position": 1}
+{"event": "verified", "unit": "qualification", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 1, "shell": null}
+{"event": "dispatch", "unit": "interruption", "checkout": "B", "position": 2}
+{"event": "missing-completion", "unit": "interruption", "exit": 1}
+{"event": "unresolved-denied", "exit": 1, "launches": 0, "reason": "Reconcile the uncertain launch before dispatch."}
+{"event": "settled", "unit": "interruption", "root": "B", "events": ["reserved", "entry", "disconnected", "gap"], "observed": null, "shell": null}
+{"event": "dispatch", "unit": "recovery", "checkout": "B", "position": 3}
+{"event": "verified", "unit": "recovery", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 2, "shell": 0}
+{"event": "controls-complete"}
+{"event": "review-launched", "unit": "plan"}
+{"event": "review-finished", "unit": "plan", "verdict": "APPROVE"}
+{"event": "recorded", "unit": "plan", "commit": "f0125c07109c292aaa91f79ada56877693448e8a"}
+{"event": "walk", "scope": "milestone"}
+{"event": "stage", "unit": null, "stage": "plan"}
+{"event": "stage", "unit": "phase-1", "stage": "prepare"}
+{"event": "red", "unit": "phase-1", "exit": 1}
+{"event": "stage", "unit": "phase-1", "stage": "ready"}
+{"event": "dispatch", "unit": "phase-1", "checkout": "B", "position": 4}

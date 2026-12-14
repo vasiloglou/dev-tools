@@ -120,23 +120,62 @@ Bind and retain opt-in local usage for interactive turns and reviews.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `JournalSetupError` | class(ValueError) | 26 | A reviewer has not started because its optional journal could not be opened. |
-| `now()` | function | 30 | (no docstring) |
-| `private_path(path, worktree)` | function | 34 | (no docstring) |
-| `transaction(location, worktree)` | function | 44 | (no docstring) |
-| `arm(location, repo, milestone, phase, role)` | function | 68 | (no docstring) |
-| `driver_coverage(run)` | function | 86 | (no docstring) |
-| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs)` | function | 93 | (no docstring) |
-| `identifier(harness, value)` | function | 138 | (no docstring) |
-| `start_run(state, key, harness, session, turn, at, role)` | function | 142 | (no docstring) |
-| `annotate(row, run, role)` | function | 158 | (no docstring) |
-| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child)` | function | 163 | (no docstring) |
-| `hook(location, harness, event, trace_root)` | function | 197 | (no docstring) |
-| `review_argv(argv, harness)` | function | 259 | (no docstring) |
-| `stream_events(stream)` | function | 266 | (no docstring) |
-| `review_result(events, run, declared_model, sink)` | function | 275 | (no docstring) |
-| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 326 | Run the opted-in reviewer without passing its free-form stream into the journal. |
-| `main(argv)` | function | 365 | (no docstring) |
+| `JournalSetupError` | class(ValueError) | 27 | A reviewer has not started because its optional journal could not be opened. |
+| `now()` | function | 31 | (no docstring) |
+| `private_path(path, worktree)` | function | 35 | (no docstring) |
+| `transaction(location, worktree)` | function | 45 | (no docstring) |
+| `arm(location, repo, milestone, phase, role)` | function | 69 | (no docstring) |
+| `driver_coverage(run)` | function | 87 | (no docstring) |
+| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs)` | function | 132 | (no docstring) |
+| `identifier(harness, value)` | function | 183 | (no docstring) |
+| `start_run(state, key, harness, session, turn, at, role)` | function | 187 | (no docstring) |
+| `annotate(row, run, role)` | function | 203 | (no docstring) |
+| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child)` | function | 208 | (no docstring) |
+| `hook(location, harness, event, trace_root)` | function | 242 | (no docstring) |
+| `review_argv(argv, harness)` | function | 304 | (no docstring) |
+| `stream_events(stream)` | function | 311 | (no docstring) |
+| `review_result(events, run, declared_model, sink)` | function | 320 | (no docstring) |
+| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 371 | Run the opted-in reviewer without passing its free-form stream into the journal. |
+| `main(argv)` | function | 410 | (no docstring) |
+
+## skills.coders.scripts.usage_controller — `skills/coders/scripts/usage_controller.py`
+Components: coders.controller
+Drive one authorized, measured Codex App Server turn from a trusted supervisor.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Blocked` | class(Exception) | 47 | A public, redacted pending condition. |
+| `require(ok, correction)` | function | 51 | (no docstring) |
+| `at_checkout(repo, branch, project, *, directory)` | function | 61 | (no docstring) |
+| `outside_git(directory)` | function | 79 | (no docstring) |
+| `safe_name(name)` | function | 87 | (no docstring) |
+| `validate(route, work)` | function | 104 | (no docstring) |
+| `check_directories(route, roots)` | function | 122 | (no docstring) |
+| `replace_file(root, relative, data, authorize_edit)` | function | 133 | Replace at an anchored parent descriptor, including across authority rechecks. |
+| `save(state, book)` | function | 200 | (no docstring) |
+| `ledger(state, limit, *, settling)` | function | 205 | (no docstring) |
+| `Peer` | class | 287 | Nonblocking newline framing with one deadline across all reads and writes. |
+| `Peer.ready(self, write)` | method | 298 | (no docstring) |
+| `Peer.send(self, message)` | method | 305 | (no docstring) |
+| `Peer.read(self)` | method | 315 | (no docstring) |
+| `Peer.call(self, method, **params)` | method | 329 | (no docstring) |
+| `connect(cli, repo, env, deadline)` | function | 345 | (no docstring) |
+| `catalog(peer, method, **params)` | function | 367 | (no docstring) |
+| `feature_list(peer, session)` | function | 381 | (no docstring) |
+| `server_list(peer, session, discovered)` | function | 393 | (no docstring) |
+| `trace_ready(trace, route, session)` | function | 408 | Return false only for an absent rollout or an unfinished first line. |
+| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 431 | (no docstring) |
+| `write_request(peer, message, event, work, authorize_now)` | function | 485 | (no docstring) |
+| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 498 | (no docstring) |
+| `route_digest(route, project, cli, inode, mtime_ns)` | function | 573 | (no docstring) |
+| `route_id(route, cli, project)` | function | 578 | (no docstring) |
+| `check_location(route, project)` | function | 583 | (no docstring) |
+| `check_audit(receipt, number, row)` | function | 588 | (no docstring) |
+| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 597 | (no docstring) |
+| `settle(route, work, confirm, *, prior_route)` | function | 613 | Record a trusted private audit of the exact last reservation, without dispatch. |
+| `drive(route, work, authorize, *, prior_route)` | function | 664 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `advance(route, selection, supervisor)` | function | 1023 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 1035 | (no docstring) |
 
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check
