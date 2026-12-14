@@ -10574,3 +10574,333 @@ def test_verified_native_roadmap_historical_findings(tmp_path, side):
     p.run("evidence-check", "--phase", "1", error="FINDINGS")
     git_in(p.root, "reset", "--hard", good)
     assert p.run("evidence-check", "--phase", "1")["verification"]["revision"] == parent
+
+
+def planning_observation(p, *, milestone=False, base=None, candidate=None):
+    """Read the installed status envelope. Even a status usage error exits 0."""
+    selector = ("--milestone", "reader", "--phase", "phase-1") if milestone else ("--phase", "01")
+    bounds = ("--base", base, "--candidate", candidate) if base else ()
+    field = "estimate_actual" if bounds else "planning_growth"
+    before = progress_files(p.root)
+    state = git_in(p.root, "status", "--porcelain=v2", "--branch")
+    result = subprocess.run([p.plugin / "bin/dvt-python", p.plugin / "skills/process-phase/scripts/phase_tool.py",
+                             "--format", "json", "status", "--planning", *selector, *bounds],
+                            cwd=p.root, env=p.env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    reply = json.loads(result.stdout)
+    assert progress_files(p.root) == before
+    assert git_in(p.root, "status", "--porcelain=v2", "--branch") == state
+    error = reply.get("error", {})
+    if not milestone and error.get("code") == "USAGE" and "unrecognized arguments: --planning" in error["message"]:
+        # RED witness only. Ordinary status must succeed, and can never satisfy the opt-in contract.
+        ordinary = p.run("status", *selector)
+        assert field in ordinary, f"successful ordinary status lacks {field} for {ordinary['current_phase']}"
+        pytest.fail("ordinary status exposed planning data without --planning")
+    assert reply["ok"] and reply["tool"] == "phase_tool.status", reply
+    assert field in reply["data"], reply
+    return reply["data"][field]
+
+
+def planning_words(prefix, count):
+    """Count whitespace-separated words, including the heading and table cells."""
+    assert len(prefix.split()) < count
+    return prefix + "detail " * (count - len(prefix.split()) - 1) + "end\n"
+
+
+def plan_set_digest(*plans):
+    files = {path.name: progress_digest(path) for path in plans}
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+VERIFICATION_ROWS = ("## Verification\n| Gate | Command | Exit |\n|---|---|---|\n"
+                     "| G1 | `pytest -q` | 0 |\n")
+SECOND_GATE = "| G2 | `python scan.py` | 0 |\n"
+
+
+@pytest.fixture(params=["phase", "milestone"])
+def planning_draft(tmp_path, side, request):
+    p = ProgressProject(tmp_path, side, request.param)
+    milestone = request.param == "milestone"
+    if milestone:
+        folder = p.planning / "milestones/reader/notes"
+    else:
+        p.run("setup", "--base-branch", "main")
+        (p.planning / "ROADMAP.md").write_text(ROADMAP)
+        folder = p.planning / "phases/01-scan"
+    folder.mkdir(parents=True, exist_ok=True)
+    return p, milestone, folder
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_planning_growth_retained_drafts(planning_draft):
+    p, milestone, folder = planning_draft
+    plan, spec = folder / "reader-plan.md", folder / "phase-1-spec.md"
+    first, later = ("phase-1", "phase-2") if milestone else ("01-01-PLAN.md", "01-02-PLAN.md")
+    header = "# Reader\n## 4. Phases\n" if milestone else ""
+    expected = {}
+    for label, total, local, gates in (("initial", 6600, 330, 1), ("previous", 9600, 840, 1),
+                                       ("current", 12000, 1186, 2)):
+        rows = VERIFICATION_ROWS + SECOND_GATE * (gates - 1)
+        core = planning_words('### Phase 1 · List\ndvt-obligation {"id":"list","producer":"phase-1",'
+                              '"consumer":"phase-1"}\n' + rows, local)
+        rest = planning_words('### Phase 2 · Filter\ndvt-obligation {"id":"filter","producer":"phase-2",'
+                              '"consumer":"phase-2"}\n', total - local - len(header.split()))
+        if milestone:
+            plan.write_text(header + core + rest)
+            spec.write_text(planning_words("# Spec\n" + rows, local // 2))
+            digest = progress_digest(plan)
+            expected[spec.name, label] = (progress_digest(spec), local // 2, gates)
+        else:
+            (folder / first).write_text(core)
+            (folder / later).write_text(rest)
+            digest = plan_set_digest(folder / first, folder / later)
+        expected["plan", label] = (digest, total, gates)
+        expected[first, label] = (hashlib.sha256(core.encode()).hexdigest(), local, gates)
+        expected[later, label] = (hashlib.sha256(rest.encode()).hexdigest(), len(rest.split()), 0)
+        if label != "current":
+            commit(p.root)
+    view = planning_observation(p, milestone=milestone)
+    for (item, label), counts in expected.items():
+        row = view["items"][item][label]
+        assert (row["sha256"], row["words"], row["gates"]) == counts, (item, label, row)
+        assert row["obligations"] == (2 if item == "plan" else 0 if item == spec.name else 1)
+    assert view["owner_required"] is False
+    if not milestone:
+        plain = p.run("status", "--phase", "01")
+        brief = p.run("status", "--brief", "--phase", "01")
+        assert set(brief) == {"current_phase", "phase_status", "active_step", "next_step"}
+        assert brief.items() <= plain.items() and not {"planning_growth", "estimate_actual"} & plain.keys()
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_planning_growth_transfers_and_reversion(planning_draft):
+    p, milestone, folder = planning_draft
+    plan = folder / ("reader-plan.md" if milestone else "01-01-PLAN.md")
+
+    def draft(moved, words, *, outside=False):
+        rows = [dict(id=f"O{i}", producer="phase-1" if i <= moved else "phase-2", consumer="phase-2")
+                for i in range(1, 4)]
+        if moved < 3:
+            rows.extend(dict(id=key, producer="phase-2", consumer="phase-2") for key in ("cut", "wait"))
+        else:
+            rows.extend([dict(id="wait", defer="export"), dict(id="new", producer="phase-1", consumer="phase-1")])
+        if outside:
+            rows.append(dict(id="CSV", producer="phase-1", consumer="phase-2", scope="outside"))
+        markers = "".join("dvt-obligation " + json.dumps(row) + "\n" for row in rows)
+        plan.write_text(planning_words("# Plan\n## 4. Phases\nO99 in prose only.\n" + markers + VERIFICATION_ROWS
+                                       + SECOND_GATE * (moved == 3), words))
+        commit(p.root)
+        return progress_digest(plan) if milestone else plan_set_digest(plan)
+
+    initial = draft(0, 200)
+    draft(1, 225)
+    second = draft(2, 250)
+    view = planning_observation(p, milestone=milestone)
+    assert view["items"]["plan"]["growth_warnings"] == []  # exactly 25%
+    assert not view["transfer_warnings"] and view["owner_required"] is False
+    assert set(view["early"]) == {"O1", "O2"}
+    third = draft(3, 251)
+    view = planning_observation(p, milestone=milestone)
+    item = view["items"]["plan"]
+    assert item["growth_warnings"] == ["initial"] and item["previous"]["sha256"] == second
+    assert item["initial"]["obligations"] == item["current"]["obligations"] == 5
+    assert item["current"]["gates"] == 2
+    changes = view["changes"]["initial"]
+    assert changes["added"] == ["new"] and changes["removed"] == ["cut"]
+    assert changes["deferred"] == {"wait": "export"}
+    assert changes["transfers"] == {f"O{i}": {"producer": "phase-1", "consumer": "phase-2"} for i in range(1, 4)}
+    assert set(view["changes"]["previous"]["transfers"]) == {"O3"}
+    assert view["transfer_warnings"] == ["phase-1"] and view["owner_required"] is False
+    assert draft(0, 200) == initial
+    item = planning_observation(p, milestone=milestone)["items"]["plan"]
+    assert item["current"]["sha256"] == item["initial"]["sha256"] == initial
+    assert item["previous"]["sha256"] == third
+    draft(0, 201, outside=True)
+    if milestone:
+        plan.write_text(plan.read_text() + "### Phase 3 · Export\n")
+    else:
+        (folder / "01-02-PLAN.md").write_text("# Export\n")
+    view = planning_observation(p, milestone=milestone)
+    assert view["owner_required"] is True and "CSV" in view["changes"]["initial"]["added"]
+    new = view["items"]["phase-3" if milestone else "01-02-PLAN.md"]
+    assert new["initial"] is None and new["previous"] is None and not new["growth_warnings"]
+
+
+def test_planning_growth_advisory_dispatch(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    commit(p.root)
+    p.second.write_text(p.second.read_text() + "More detail.\n" * 150)
+    view = planning_observation(p)
+    assert "initial" in view["items"][p.second.name]["growth_warnings"]
+    assert view["owner_required"] is False
+    assert p.run("status", "--brief")["phase_status"] == "tests_approved"
+    p.approve_scan()
+    assert p.run("wave-start", "01", "1")["plans"] == ["01-01"]
+    p.blocked("missing wave accepted|prototype", *START_FILTER)
+
+
+def estimate_line(low, high, source=2):
+    return "dvt-estimate " + json.dumps(dict(fixtures=[low, high], source=[1, source], tests=[0, 0])) + "\n"
+
+
+def cost_commit(p):
+    commit(p.root)
+    return git_in(p.root, "rev-parse", "HEAD")
+
+
+def check_cost_history(p, frozen, edited, *, milestone=False, original=None):
+    """Use actual retained endpoints, including candidates older than the checkout."""
+    source = p.root / "src"
+    source.mkdir(exist_ok=True)
+    old = source / "original.py"
+    old.write_text("unchanged = True\n" * 20)
+    deleted = source / "obsolete.py"
+    deleted.write_text("obsolete = True\n" * 8)
+    base = cost_commit(p)
+    old.rename(source / "renamed.py")
+    deleted.unlink()
+    fixture = p.root / "tests/fixtures/space and\ttab\nδ.txt"
+    fixture.parent.mkdir(parents=True)
+    (source / "reader.py").write_text("x = 1\n" * 4)
+    (p.root / "tests/test_reader.py").write_text("def test_read(): assert True\n")
+    generated = p.root / "generated/reader.py"
+    generated.parent.mkdir()
+    generated.write_text("# generated\n" * 2)
+    candidates = {0: cost_commit(p)}
+    for size in (5400, 8100, 9500):
+        fixture.write_text("entry\n" * size)
+        candidates[size] = cost_commit(p)
+    approved = edited.read_text()
+    edited.write_text(approved.replace("2700" if milestone else "1700", "9999"))
+    stale = cost_commit(p)
+    assert candidates[9500] != stale
+    for size, candidate in candidates.items():
+        cost = planning_observation(p, milestone=milestone, base=base, candidate=candidate)
+        assert (cost["base"], cost["candidate"], cost["estimate_sha256"]) == (base, candidate, frozen)
+        if original:
+            assert cost["original_sha256"] == original
+        rows = cost["categories"]
+        for name, added, estimate, ratio in (("fixtures", size, [2000, 2700], size / 2700),
+                                             ("source", 4, [1 if milestone else 2, 2], 2),
+                                             ("tests", 1, [0, 0], None), ("generated", 2, None, None)):
+            row = rows[name]
+            assert (row["added"], row["estimate"]) == (added, estimate), (name, row)
+            if ratio is None:
+                assert row["ratio"] is None
+            else:
+                assert row["ratio"] == pytest.approx(ratio, abs=0.005)
+        if size:
+            assert fixture.relative_to(p.root).as_posix() in rows["fixtures"]["paths"]
+        if size <= 5400:
+            assert cost["questions"] == []
+        else:
+            question, = cost["questions"]
+            assert question["category"] == "fixtures" and question["id"]
+            assert re.search("next planning|close", question["consumer"], re.I)
+            assert str(size) in question["question"] and "2700" in question["question"]
+    # Even an edit inside the measured range cannot change the denominator.
+    cost = planning_observation(p, milestone=milestone, base=base, candidate=stale)
+    assert cost["estimate_sha256"] == frozen and cost["categories"]["fixtures"]["estimate"] == [2000, 2700]
+    assert [q["category"] for q in cost["questions"]] == ["fixtures"]
+    # With the edit as the base the estimate no longer has a binding.
+    fixture.write_text(fixture.read_text() + "more\n")
+    cost = planning_observation(p, milestone=milestone, base=stale, candidate=cost_commit(p))
+    assert cost["reason"] and cost["categories"]["fixtures"]["added"] == 1
+    assert cost["categories"]["fixtures"]["ratio"] is None and not cost["questions"]
+    # Conversely, matching input bytes alone cannot replace the ruling or plan-set manifest.
+    edited.write_text(approved)
+    binding = edited.parent / ("phase-1-ruling.md" if milestone else f"01-EVIDENCE/dedup/plan-sets/{frozen}.json")
+    binding.unlink()
+    unbound = cost_commit(p)
+    fixture.write_text(fixture.read_text() + "again\n")
+    cost = planning_observation(p, milestone=milestone, base=unbound, candidate=cost_commit(p))
+    assert cost["reason"] and cost["categories"]["fixtures"]["ratio"] is None and not cost["questions"]
+
+
+def test_estimate_actual_roadmap(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    for plan, upper in ((p.first, 1000), (p.second, 1700)):
+        plan.write_text(plan.read_text() + "\n" + estimate_line(1000, upper, source=1))
+    p.approve_scan()
+    frozen = plan_set_digest(p.first, p.second)
+    assert frozen in (p.planning / "STATE.md").read_text()
+    check_cost_history(p, frozen, p.second)
+
+
+def test_estimate_actual_milestone(native_progress):
+    p = native_progress
+    notes = p.prepare(verification=VERIFICATION)
+    spec, approval = notes / "phase-1-spec.md", notes / "phase-1-approval.json"
+    text = spec.read_text() + "\n## 10. Size\n"
+    receipt = json.loads(approval.read_bytes())
+    for upper in (2200, 2700):
+        spec.write_text(text + estimate_line(2000, upper))
+        receipt.update(spec_sha256=progress_digest(spec), previous=progress_digest(approval))
+        p.decide(notes, receipt)
+        approval.write_text(json.dumps(receipt))
+        commit(p.root)
+        if upper == 2200:
+            original = progress_digest(spec)
+    assert p.unit("check")["spec_sha256"] == progress_digest(spec)
+    check_cost_history(p, progress_digest(spec), spec, milestone=True, original=original)
+
+
+def check_unestimated(p, *, milestone):
+    base = git_in(p.root, "rev-parse", "HEAD")
+    (p.root / "reader.py").write_text("x = 1\n")
+    (p.root / "binary.dat").write_bytes(b"\x00\x01")
+    candidate = cost_commit(p)
+    cost = planning_observation(p, milestone=milestone, base=base, candidate=candidate)
+    assert re.search("missing|no estimate|unestimated", cost["reason"], re.I)
+    assert cost["categories"]["source"]["added"] == 1 and not cost["questions"]
+    assert all(row["estimate"] is None and row["ratio"] is None for row in cost["categories"].values())
+    assert "binary.dat" in cost["unknown"]
+    selector = ("--milestone", "reader", "--phase", "phase-1") if milestone else ("--phase", "01")
+    for args, reason in ((("--base", base), "candidate|together"),
+                         (("--candidate", candidate), "base|together"),
+                         (("--base", base, "--candidate", "HEAD"), "full|commit ID"),
+                         (("--base", candidate, "--candidate", base), "ancestor|descend")):
+        p.run("status", "--planning", *selector, *args, error=re.compile(reason, re.I), code=0)
+
+
+def test_estimate_actual_missing_roadmap(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    check_unestimated(p, milestone=False)
+
+
+def test_estimate_actual_missing_milestone(native_progress):
+    p = native_progress
+    p.prepare()
+    check_unestimated(p, milestone=True)
+
+
+def test_estimate_actual_retained_prose(native_progress):
+    p = native_progress
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    plan, spec = notes / "reader-plan.md", notes / "phase-1-spec.md"
+    plan.write_text("# Reader\n### Phase 1 · Read\n")
+    command = f"ruling: owner approved {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    p.record("reader", "plan", 1, command, [plan], '"n/a -- ruling"')
+    spec.write_text("# Read\n## 10. Size\n" + estimate_line(2000, 2700))
+    draft = cost_commit(p)
+    gate = notes / "phase-1-gate.md"
+    gate.write_text("# Phase 1 owner gate\n\nOwner approved the spec and estimates on these bytes.\n\n"
+                    "## Bound inputs (SHA-256)\n\n"
+                    f"    {progress_digest(plan)}  {plan.name}\n    {progress_digest(spec)}  {spec.name}\n")
+    approved = cost_commit(p)
+    (p.root / "reader.py").write_text("x = 1\n" * 6)
+    end = cost_commit(p)
+    for start in (draft, approved):
+        cost = planning_observation(p, milestone=True, base=start, candidate=end)
+        row = cost["categories"]["source"]
+        assert row["added"] == 6
+        if start == draft:
+            assert row["ratio"] is None and cost["reason"] and not cost["questions"]
+        else:
+            assert cost["estimate_sha256"] == progress_digest(spec) and row["ratio"] == 3
+            assert [q["category"] for q in cost["questions"]] == ["source"]

@@ -312,6 +312,38 @@ def gate_problems(pl, nn, target, *args, **kwargs):
     assert re.search("GATE_BLOCKED|no plan task turns|unclaimed", json.dumps(expected[1]))
 
 
+def test_parity_planning_growth_lost_scope_decision(repo):
+    """Drop just the outside-scope signal after checking the installed bytes."""
+    gate = runpy.run_path(str(repo / RUNNER))
+    cases, _, _ = gate["catalog"]()
+    requests = {path: probe for path, probe in gate["probe_requests"](cases).items() if probe[0] == "phase_tool"}
+    name = "skills/process-phase/scripts/phase_tool.py"
+    path = repo / "plugins/dvtp" / name
+    original = path.read_text()
+    mutation = '''
+read_status = COMMANDS["status"]
+def omit_scope_decision(pl, args):
+    data = read_status(pl, args)
+    growth = data.get("planning_growth", {})
+    if growth.get("owner_required"):
+        del growth["owner_required"]
+    return data
+COMMANDS["status"] = omit_scope_decision
+'''
+    point = 'if __name__ == "__main__":'
+    assert original.count(point) == 1 and name in requests
+    try:
+        path.write_text(original.replace(point, mutation + "\n" + point))
+        with pytest.raises(ValueError, match=r"phase_tool\.py:.*(owner_required|outside scope|scope decision)"):
+            gate["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_text(original)
+    expected = cases["observations"]["phase_tool"]
+    for side in SIDES:
+        assert gate["installed_probes"](side, requests) == dict.fromkeys(requests, expected)
+    assert re.search("owner_required|outside scope|scope decision", json.dumps(expected[1]))
+
+
 def test_parity_plan_triage_missing_row(repo):
     path = repo / "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py"
     original = path.read_bytes()
