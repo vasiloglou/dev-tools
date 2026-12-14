@@ -517,3 +517,51 @@ raise SystemExit(code)
         else:
             assert done.returncode == 0, (side, done.stderr)
     assert isinstance(expected, list) and len(expected) == 2
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+@pytest.mark.parametrize("defect", ["false-success", "no-wake"])
+def test_progress_installed_probe_detects_loss(repo, side, harness, defect):
+    """Exercise the installed observer directly, bypassing package equality and byte pins."""
+    path = "skills/coders/scripts/usage_controller.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
+    healthy = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert healthy.returncode == 0, healthy.stderr
+    # Inject in both trees. Only the mutated harness misbehaves. Leave the CLI
+    # inspect results untouched so passive compatibility cannot kill the mutant.
+    wrapper = f"""
+_original_advance = globals().get("advance")
+def advance(route, selection, supervisor):
+    if selection["harness"] != {harness!r}:
+        return _original_advance(route, selection, supervisor)
+    if {defect!r} == "no-wake":
+        raise Blocked("Progress unavailable.")
+    try:
+        return _original_advance(route, selection, supervisor)
+    except Blocked:
+        return dict(status="completed")
+"""
+    for installed in SIDES:
+        target = repo / "plugins" / installed / path
+        target.write_text(target.read_text() + wrapper)
+    done = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert done.returncode == 1 and path in done.stderr, (
+        f"{side} probe missed {harness} {defect}", done.stdout, done.stderr)
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_progress_installed_invocation_is_reviewed(side):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases, owners, _ = runner["catalog"]()
+    packages = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)
+    files = packages[side]
+    examples = [name for name, entry in files.items() if name.startswith("skills/coders/")
+                and name.endswith(".md") and re.search(rb"\badvance\s*\(", entry.data)]
+    assert examples, f"{side} needs a usable advance(...) invocation for the trusted supervisor"
+    for name in examples:
+        entry = files[name]
+        changed = re.sub(rb"\badvance\s*\(", b"inspect(", entry.data)
+        with pytest.raises(ValueError) as refused:
+            runner["guidance"](files | {name: entry._replace(data=changed)}, side, owners, cases["documents"])
+        assert name in str(refused.value)

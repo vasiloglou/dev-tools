@@ -1,0 +1,420 @@
+"""Offline contract for the installed supervisor. All private state belongs to the fixture."""
+import json
+from pathlib import Path
+
+import pytest
+
+from test_usage_controller import EDIT, PRIVATE, case, review_attempts
+
+
+PHASES = ["phase-1", "phase-2"]
+PHASE_STAGES = ["prepare", "ready", "implementation", "gates", "diff", "refactoring",
+                "attest", "record", "commit", "complete"]
+CLOSE_STAGES = ["exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close"]
+
+
+def selection(scope="milestone", phase=None, **choices):
+    roadmap = scope == "roadmap"
+    verification = dict(native=True, capture=True, review=True, refactoring=True)
+    return dict(scope=scope, milestone=None if roadmap else "fixture",
+                phases=[phase] if roadmap else PHASES.copy(), phase=phase,
+                provider="dvtm", harness="codex", verification=verification | choices)
+
+
+class Supervisor:
+    """The application supplies operations and observed state. It never selects a successor."""
+
+    def __init__(self, case, selected):
+        self.case = case
+        self.selected = selected
+        self.effects = []
+        self.decisions = []
+        self.completed = []
+        self.closed = False
+        self.repair = False
+        self.recovery = False
+        self.reconciled = True
+        self.receipts = set()
+        self.denied = None
+        self.fail = {}
+        self.repairs_requested = False
+
+    def authorize(self, route, selected, unit, stage, work=None):
+        assert route == self.case.route and selected == self.selected
+        self.decisions.append((unit, stage))
+        if work is not None:
+            assert work == self.work(unit, stage)
+        return (unit, stage) != self.denied
+
+    def state(self):
+        return dict(completed=self.completed.copy(), closed=self.closed,
+                    repair=self.repair, recovery=self.recovery)
+
+    def receipt(self, unit):
+        return unit in self.receipts
+
+    def reconcile(self, unit):
+        return self.reconciled
+
+    def work(self, unit, stage):
+        roadmap = self.selected["scope"] == "roadmap"
+        return dict(milestone="roadmap." + unit if roadmap else "fixture",
+                    phase="phase-" + unit.split(".")[0] if roadmap else unit,
+                    purpose="recovery" if stage == "recovery" else "implementation",
+                    prompt=f"{PRIVATE} {stage} {unit}", files=[unit + ".txt"], reviews=0)
+
+    def stage(self, stage, unit, proof=None):
+        self.effects.append((unit, stage))
+        if stage in self.fail:
+            return self.fail[stage]
+        if stage == "attest" and self.selected["verification"]["capture"]:
+            row = review_attempts(self.case)[-1]
+            assert proof == dict(journal=str(self.case.state / "implementation.json"),
+                                 session=row["session"], completed=row["run"])
+        if stage == "ordinary":
+            (self.case.b / (unit + ".txt")).write_text(EDIT)
+        if stage in {"gates", "affected-gates", "regression"}:
+            assert (self.case.b / (unit + ".txt")).read_text() == EDIT
+        if stage == "affected-gates":
+            self.repair = False
+        if stage in {"complete", "local-close"}:
+            self.completed.append(unit)
+            self.receipts.add(unit)
+        if stage == "close":
+            self.closed = True
+            self.receipts.add(None)
+        return True
+
+    def review(self, stage, unit):
+        assert stage in {"diff", "close-review"}
+        self.effects.append((unit, stage))
+        if stage == "diff":
+            self.repair = self.repairs_requested
+        return self.fail.get(stage, True)
+
+
+def coordinator(case):
+    advance = getattr(case.controller, "advance", None)
+    assert callable(advance), "implement usage_controller.advance(route, selection, supervisor)"
+    return advance
+
+
+def setup_walk(case, monkeypatch, selected, *, qualified=True):
+    advance = coordinator(case)
+    supervisor = Supervisor(case, selected)
+    case.route["timeout"] = 15
+    case.route["reviews"] = 4
+    if qualified:
+        case.drive()
+    real_drive = case.controller.drive
+
+    def observed(route, work, authorize, **kwargs):
+        unit = work["milestone"].removeprefix("roadmap.") if selected["scope"] == "roadmap" else work["phase"]
+        stage = "repair" if supervisor.repair else work["purpose"]
+        assert work == supervisor.work(unit, stage)
+        supervisor.effects.append((unit, stage))
+        case.edit, case.edit_path = True, work["files"][0]
+        result = real_drive(route, work, authorize, **kwargs)
+        assert (case.b / case.edit_path).read_text() == EDIT
+        return result
+
+    monkeypatch.setattr(case.controller, "drive", observed)
+    return supervisor, lambda: advance(case.route, selected, supervisor)
+
+
+def test_progress_two_phases_and_close_once(case, monkeypatch):
+    # The initiating chat resolves B while in A. Its supervisor enters B before advancing.
+    monkeypatch.chdir(case.a)
+    selected = selection()
+    assert Path(case.route["repo"]) == case.b
+    monkeypatch.chdir(case.b)
+    supervisor, walk = setup_walk(case, monkeypatch, selected)
+    case.route["max_turns"] = 3
+    report = walk()
+    case.verify_private(report)
+    for row in review_attempts(case):
+        assert all(row[field] not in json.dumps(report) for field in ("reservation", "run", "turn", "session"))
+    expected = [(None, "plan")]
+    for unit in PHASES:
+        expected.extend((unit, stage) for stage in PHASE_STAGES)
+    expected.extend((None, stage) for stage in CLOSE_STAGES)
+    assert supervisor.effects == expected
+    assert set(expected) <= set(supervisor.decisions)
+    assert len(case.events("entry-at-peer")) == len(case.events("turn/start")) == 3
+    assert all(event["open"] for event in case.events("entry-at-peer"))
+    assert [r["status"] for r in review_attempts(case)] == ["qualified", "completed", "completed"]
+    assert not list(case.a.glob("phase-*.txt"))
+    case.verify_private(walk())
+    assert supervisor.effects == expected and len(case.events("turn/start")) == 3
+
+
+def test_progress_direct_resume_uses_prior_receipt(case, monkeypatch):
+    supervisor, walk = setup_walk(case, monkeypatch, selection("direct", PHASES[1]))
+    supervisor.completed.append(PHASES[0])
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert len(case.events("turn/start")) == 1 and not supervisor.effects
+    supervisor.receipts.add(PHASES[0])
+    walk()
+    assert supervisor.effects == [(None, "plan")] + [(PHASES[1], s) for s in PHASE_STAGES]
+    before = supervisor.effects.copy()
+    walk()
+    assert supervisor.effects == before and len(case.events("turn/start")) == 2
+
+
+@pytest.mark.parametrize("unit", ["01", "02.1"])
+@pytest.mark.parametrize("native,capture,review,refactor", [
+    (False, False, False, False), (True, False, False, True),
+    (True, False, True, False), (True, True, False, False), (True, True, True, True),
+])
+def test_progress_roadmap_selection(case, monkeypatch, unit, native, capture, review, refactor):
+    selected = selection("roadmap", unit, native=native, capture=capture, review=review, refactoring=refactor)
+    supervisor, walk = setup_walk(case, monkeypatch, selected, qualified=capture)
+    walk()
+    stages = ["prepare", "ready", "implementation" if capture else "ordinary", "gates"]
+    if review:
+        stages.append("diff")
+    if refactor:
+        stages.append("refactoring")
+    stages += ["regression"] + (["attest"] if native else []) + ["local-close"]
+    assert supervisor.effects == [(unit, s) for s in stages]
+    before = supervisor.effects.copy()
+    walk()
+    assert supervisor.effects == before
+    if capture:
+        qual, row = review_attempts(case)
+        assert (qual["status"], row["milestone"], row["phase"]) == (
+            "qualified", "roadmap." + unit, "phase-" + unit.split(".")[0])
+    else:
+        assert not case.events("launch") and not list(case.state.iterdir())
+
+
+@pytest.mark.parametrize("stage", ["prepare", "implementation", "gates", "diff", "refactoring",
+                                   "record", "commit", "complete", *CLOSE_STAGES])
+def test_progress_revocation_at_effect(case, monkeypatch, stage):
+    supervisor, walk = setup_walk(case, monkeypatch, selection())
+    unit = None if stage in CLOSE_STAGES else PHASES[1]
+    supervisor.denied = unit, stage
+    with pytest.raises(case.controller.Blocked) as refused:
+        walk()
+    case.verify_private(str(refused.value))
+    boundary = getattr(refused.value, "stage", None)
+    diagnostic = str(refused.value).lower().replace("-", " ")
+    assert boundary == stage or stage.replace("-", " ") in diagnostic
+    order = [(None, "plan")] + [(u, s) for u in PHASES for s in PHASE_STAGES]
+    order += [(None, s) for s in CLOSE_STAGES]
+    assert supervisor.effects == order[:order.index((unit, stage))]
+    assert (unit, stage) in supervisor.decisions
+
+
+@pytest.mark.parametrize("stage", ["ready", "gates", "diff", "commit", "close-ruling"])
+def test_progress_truthy_effect_failure(case, monkeypatch, stage):
+    supervisor, walk = setup_walk(case, monkeypatch, selection())
+    supervisor.fail[stage] = 1
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert supervisor.effects[-1][1] == stage and not supervisor.closed
+    if stage == "commit":
+        supervisor.reconciled = False  # hand-off cannot establish whether commit took effect
+        before = supervisor.effects.copy()
+        with pytest.raises(case.controller.Blocked):
+            walk()
+        assert supervisor.effects == before and len(case.events("turn/start")) == 2
+
+
+def test_progress_repair_is_new_measured_turn(case, monkeypatch):
+    supervisor, walk = setup_walk(case, monkeypatch, selection("direct", PHASES[0]))
+    supervisor.repairs_requested = True
+    walk()
+    expected = PHASE_STAGES.copy()
+    expected[expected.index("refactoring"):expected.index("refactoring")] = ["repair", "affected-gates"]
+    assert supervisor.effects == [(None, "plan")] + [(PHASES[0], s) for s in expected]
+    rows = review_attempts(case)
+    assert [r["status"] for r in rows] == ["qualified", "completed", "completed"]
+    assert len({r["reservation"] for r in rows}) == 3
+
+
+@pytest.mark.parametrize("damage", ["old-success", "open", "foreign-root", "wrong-unit", "review-role",
+                                    "foreign-session", "superseded", "unobserved", "changed-work",
+                                    "reused-reservation", "stale-activation"])
+def test_progress_private_recheck_after_driver_returns(case, monkeypatch, damage):
+    driver = case.controller.drive
+    supervisor, walk = setup_walk(case, monkeypatch, selection())
+    if damage in {"old-success", "reused-reservation"}:
+        old = driver(case.route, supervisor.work(PHASES[0], "implementation"), lambda *_: True)
+        old_row = review_attempts(case)[-1]
+    real = case.controller.drive
+    returned = []
+
+    def damaged(route, work, authorize, **kwargs):
+        if damage == "old-success":
+            returned.append(old["status"])
+            return old
+        success = real(route, work, authorize, **kwargs)
+        # Destroy only the evidence available to the independent supervisor.
+        # The stopped driver's positive return has already been computed.
+        journal = case.state / "implementation.json"
+        state = json.loads(journal.read_bytes())
+        run = state["runs"][-1]
+        if damage in {"changed-work", "reused-reservation"}:
+            path = case.state / "controller.json"
+            book = json.loads(path.read_bytes())
+            field, value = (("work_sha256", "0" * 64) if damage == "changed-work"
+                            else ("reservation", old_row["reservation"]))
+            book["attempts"][-1][field] = value
+            path.write_text(json.dumps(book))
+        elif damage == "stale-activation":
+            for unit in reversed(PHASES):
+                case.controller.capture.arm(journal, case.b, "fixture", unit, "implementation")
+        else:
+            foreign = case.controller.history.digest(str(case.a))
+            field, value = {"open": ("status", "open"), "foreign-root": ("worktree", foreign),
+                            "wrong-unit": ("phase", PHASES[1]), "review-role": ("role", "review"),
+                            "foreign-session": ("session", "a" * 64), "superseded": ("status", "superseded"),
+                            "unobserved": ("measurement", "unavailable")}[damage]
+            run[field] = value
+            journal.write_text(json.dumps(state))
+        returned.append(success["status"])
+        return success
+
+    monkeypatch.setattr(case.controller, "drive", damaged)
+    with pytest.raises(case.controller.Blocked) as refused:
+        walk()
+    case.verify_private(str(refused.value))
+    assert returned == ["completed"]
+    assert supervisor.effects[:3] == [(None, "plan"), (PHASES[0], "prepare"), (PHASES[0], "ready")]
+    assert all(stage in {"plan", "prepare", "ready", "implementation"} for _, stage in supervisor.effects)
+    assert not supervisor.completed and not supervisor.closed
+
+
+@pytest.mark.parametrize("denial", ["manual", "missing-install", "wrong-provider", "review-unavailable",
+                                    "exhausted", "different-checkout"])
+def test_progress_admission_before_any_effect(case, monkeypatch, denial):
+    supervisor, walk = setup_walk(case, monkeypatch, selection(), qualified=False)
+    checks = []
+
+    def authorize(route, selected, unit, stage, work=None):
+        checks.append(stage)
+        # Each dependency is established by the trusted host in its current intake.
+        if denial == "different-checkout":
+            return True
+        if denial == "wrong-provider":
+            return selected["provider"] == "dvtp"
+        return {"manual": False, "missing-install": None, "exhausted": 0,
+                "review-unavailable": "unknown"}[denial]
+
+    supervisor.authorize = authorize
+    if denial == "different-checkout":
+        monkeypatch.chdir(case.a)
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    if denial != "different-checkout":
+        assert checks
+    assert not supervisor.effects and not case.events("launch")
+
+
+def test_progress_review_gap_requires_reconciliation_and_fresh_recovery(case, monkeypatch):
+    driver = case.controller.drive
+    supervisor, walk = setup_walk(case, monkeypatch, selection("direct", PHASES[0]))
+    case.fault = "interrupted"
+    with pytest.raises(case.controller.Blocked):
+        driver(case.route, supervisor.work(PHASES[0], "implementation"), lambda *_: True)
+    assert review_attempts(case)[-1]["status"] == "gap"
+    case.fault = ""
+    supervisor.recovery = True
+    supervisor.reconciled = False
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert not supervisor.effects and len(case.events("turn/start")) == 2
+    supervisor.reconciled = True
+    walk()
+    assert supervisor.effects == [(None, "plan")] + [
+        (PHASES[0], "recovery" if stage == "implementation" else stage) for stage in PHASE_STAGES]
+    assert [r["status"] for r in review_attempts(case)] == ["qualified", "gap", "completed"]
+
+
+def test_progress_nested_resume_skips_only_receipted_prefix(case, monkeypatch):
+    supervisor, walk = setup_walk(case, monkeypatch, selection())
+    supervisor.completed.append(PHASES[0])
+    supervisor.receipts.add(PHASES[0])
+    walk()
+    assert supervisor.effects == ([(None, "plan")] + [(PHASES[1], s) for s in PHASE_STAGES]
+                                  + [(None, s) for s in CLOSE_STAGES])
+    assert len(case.events("turn/start")) == 2
+
+
+@pytest.mark.parametrize("change", ["no-new-receipt", "eligibility-changed"])
+def test_progress_success_from_operation_cannot_grant_successor(case, monkeypatch, change):
+    supervisor, walk = setup_walk(case, monkeypatch, selection())
+    stage = supervisor.stage
+
+    def changed(name, unit, proof=None):
+        result = stage(name, unit, proof)
+        if name == "complete":
+            if change == "no-new-receipt":
+                supervisor.receipts.clear()
+            else:
+                supervisor.completed.clear()
+        return result
+
+    supervisor.stage = changed
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert len(case.events("turn/start")) == 2
+    assert supervisor.effects[-1] == (PHASES[0], "complete")
+
+
+def test_progress_cannot_delegate_measured_turn_to_claude(case, monkeypatch):
+    selected = selection() | {"harness": "claude"}
+    supervisor, walk = setup_walk(case, monkeypatch, selected, qualified=False)
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert not supervisor.effects and not case.events("launch")
+
+
+@pytest.mark.parametrize("field,value", [("milestone", "other"), ("phase", "phase-2"), ("purpose", "qualification")])
+def test_progress_work_cannot_replace_selected_unit(case, monkeypatch, field, value):
+    supervisor, walk = setup_walk(case, monkeypatch, selection("direct", PHASES[0]))
+    work = supervisor.work
+    supervisor.work = lambda unit, stage: work(unit, stage) | {field: value}
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert len(case.events("launch")) == 1
+    assert (PHASES[0], "implementation") not in supervisor.effects
+    assert not supervisor.receipts
+
+
+def test_progress_authorize_exact_work_again_at_edit(case, monkeypatch):
+    supervisor, walk = setup_walk(case, monkeypatch, selection("direct", PHASES[0]))
+    original = supervisor.authorize
+    checked = []
+
+    def revoke(route, selected, unit, stage, work=None):
+        if stage == "implementation" and work is not None:
+            checked.append(work.copy())
+            if len(case.events("entry-at-peer")) == 2:
+                return False
+        return original(route, selected, unit, stage, work)
+
+    supervisor.authorize = revoke
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert checked and all(work == supervisor.work(PHASES[0], "implementation") for work in checked)
+    assert len(case.events("turn/start")) == 2 and not (case.b / "phase-1.txt").exists()
+    assert not supervisor.receipts and (PHASES[0], "gates") not in supervisor.effects
+
+
+def test_progress_handoff_cannot_widen_saved_roadmap_selection(case, monkeypatch):
+    saved = selection("roadmap", "02.1", native=True, capture=False, review=False, refactoring=False)
+    supervisor, walk = setup_walk(case, monkeypatch, saved, qualified=False)
+    supervisor.fail["ready"] = False
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    before = supervisor.effects.copy()
+    assert before == [("02.1", "prepare"), ("02.1", "ready")]
+    supervisor.fail.clear()
+    requested = saved | {"verification": saved["verification"] | {"capture": True, "review": True}}
+    supervisor.authorize = lambda route, selected, unit, stage, work=None: selected == saved
+    with pytest.raises(case.controller.Blocked):
+        coordinator(case)(case.route, requested, supervisor)
+    assert supervisor.effects == before and not case.events("launch") and not list(case.state.iterdir())
