@@ -1,0 +1,47 @@
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 8f7fae52..91b36053 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -9630,12 +9630,7 @@ def test_gate_premise_r1_regression_root(gate_premise_project, tmp_path, monkeyp
+         read(planning(parent / root.name), "01")
+ 
+ 
+-@pytest.mark.parametrize("redirect", ["context", "evidence"])
+-def test_gate_premise_r1_regression_redirect(gate_premise_project, tmp_path, monkeypatch, redirect):
+-    reader, root, context, proof = gate_premise_project
+-    pl = reader["Planning"](root)
+-    context.write_text(context.read_text() + "\n" + gate_premise_notes(HIDDEN)[0])
+-    path = context if redirect == "context" else proof.parent
++def guard_premise_redirect(path, tmp_path, monkeypatch):
+     target = path.rename(tmp_path / path.name)
+     path.symlink_to(target, target_is_directory=target.is_dir())
+     original = Path.open
+@@ -9645,12 +9640,28 @@ def test_gate_premise_r1_regression_redirect(gate_premise_project, tmp_path, mon
+         return original(self, *args, **kwargs)
+ 
+     monkeypatch.setattr(Path, "open", guarded_open)
++
++
++@pytest.mark.parametrize("redirect", ["context", "evidence"])
++def test_gate_premise_r1_regression_redirect(gate_premise_project, tmp_path, monkeypatch, redirect):
++    reader, root, context, proof = gate_premise_project
++    pl = reader["Planning"](root)
++    context.write_text(context.read_text() + "\n" + gate_premise_notes(HIDDEN)[0])
++    guard_premise_redirect(context if redirect == "context" else proof.parent, tmp_path, monkeypatch)
+     with pytest.raises(ValueError, match="unsafe premise notes"):
+         reader["roadmap_premises"](pl, "01")
+     assert any("unsafe premise notes" in i["message"] for i in reader["check_prove"](pl, "01"))
+     assert any("unsafe premise notes" in p for p in reader["gate_problems"](pl, "01", "tests_approved"))
+ 
+ 
++@pytest.mark.parametrize("target", ["context_approved", "plan_approved", "implemented", "verified", "gaps_found"])
++def test_gate_premise_r2_regression_redirect(gate_premise_project, tmp_path, monkeypatch, target):
++    reader, root, context, _ = gate_premise_project
++    context.write_text("# Scan\n")  # No evidence gate or premise declaration.
++    guard_premise_redirect(context, tmp_path, monkeypatch)
++    assert reader["gate_problems"](reader["Planning"](root), "01", target) == ["premise: unsafe premise notes"]
++
++
+ def test_gate_premise_roadmap_revision(roadmap_scan):
+     """A materialized candidate has project bytes but no Git directory of its own."""
+     p = roadmap_scan

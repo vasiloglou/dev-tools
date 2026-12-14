@@ -4457,7 +4457,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
     problems = []
     pdir = pl.phase_dir(nn)
     context = pdir / (nn + "-CONTEXT.md") if pdir else None
-    if target == "tests_approved" and pdir:
+    if pdir:  # roadmap_mvp reads CONTEXT on every transition.
         try:
             _premise_notes(pl, pdir, nn)
         except (OSError, ValueError, RuntimeError) as exc:
