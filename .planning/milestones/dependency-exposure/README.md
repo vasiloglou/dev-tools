@@ -18,6 +18,6 @@ The owner approved the revised scope with anonymous publication. The two indepen
 | Round | Seats | Per-seat counts | Self-inflicted / total | Blocking / total | Severity ceiling | Verdicts |
 |---|---|---|---|---|---|---|
 | 1 | Claude Code | 7 | 0/7 | 2/7 | blocking | CHANGES_REQUESTED |
-| 2 | Claude Code | [Completed](003-phase-2.md) · [spec](notes/phase-2-spec.md) · [review](notes/reviews/phase-2-r1/FINDINGS.md) · [browser](notes/phase-2/layout.md). |
+| 2 | Claude Code | 5 | 3/5 | 0/5 | hardening | APPROVE |
 
 The first review had two completeness findings out of seven. There is no earlier repair or same-seat trend. Round 2 findings F1, F3 and F5 arose from the changed matching rule, corpus extensions and verification row. F2 and F4 apply to existing text. The repair share exceeds half and the two-round budget is exhausted. The remaining details belong at the named gates.

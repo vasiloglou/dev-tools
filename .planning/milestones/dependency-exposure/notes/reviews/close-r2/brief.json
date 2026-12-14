@@ -1,0 +1,79 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The four phases deliver an advisory roadmap capability and an offline experiment. Live benefit is unproven. No trial, publication or inherited approval of changes is claimed."
+  ],
+  "created": "2026-12-14T06:27:49.691835+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/close/verification.json",
+      "sha256": "980716bd9ca6039629e378718dc8066140ec095ff4c1a71429ed95203209ecd5"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/close/sweep.md",
+      "sha256": "684bb11e41fb1e901823b68c525eea9af071ee18689d112d4862722a56671391"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/close/review-extract.txt",
+      "sha256": "b6aa0b8d53d84a017d754674883dfe15c791e5e32161b28b44a6f65583a381c0"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/phase-4/decision.md",
+      "sha256": "c0d1ab96571d34b0488df6430dafa31b4cbdcd7ac169464b29475d5435fa7251"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/phase-4/reviewer-selection.md",
+      "sha256": "78e48c2f6a2ecffa3c0a96d4236545c6fe04159ecc1d76cdade2cac4d0438194"
+    },
+    {
+      "path": "skills/dependency-exposure/scripts/partition_forecast.py",
+      "sha256": "0b4d682a72d738f022c44b5c6c494b7574efec17b4a4ef8429d909debe69d8c5"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-1-r1/review.md",
+      "sha256": "54417e2289557b840c74a0918958a07ad4c08ecb89213e5ecc6be79e11458d95"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-2-r1/review.md",
+      "sha256": "4d063d2a365701f4c8d378bee47bb87a11ec83522a73a042d485ff5e9d79ee56"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-3-r1/review.md",
+      "sha256": "b006e14daa9ff402a15774339fead4f7b9f8442b7b38656a713252b7b0df8280"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-4-r1/review.md",
+      "sha256": "b33299a911fb6788a240b5d9e5f64eb2a40ac45cabd8b88f14610cad836913c1"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "8b8dd34d0c70f80fab3b0d36cc326ebcec49e131359dbda1a2201f00233e25e5"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "32f37949fad7f836c87801e49ede82c543838b039e4709560babfb9045cfb842"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-3-r1/FINDINGS.md",
+      "sha256": "d4e1443c10eb24540ef911635bb3fdc47ed18cd3a19d70df784cdc8ff66d216f"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-4-r1/FINDINGS.md",
+      "sha256": "df75c12877c6fed2d37c07097f69088e52f523e5adddd348ab131cbb25a1f543"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/close/packet-end.txt",
+      "sha256": "b62a4e5f2e04d4980c0c2d73912ed86c815a1c13af336ca9ab11532ba8d5d8cd"
+    }
+  ],
+  "head": "eff2c082e8f45e878d9d2f1be7a4c1cd164f3b30",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Is this evidence sufficient to close dependency-exposure locally under D6, for an offline qualification only? Inspect the phase gates, scoring repairs, opt-in limits, historical check results and question sweep. The first packet was cut during phase 3. Confirm the final visibility code, phase 4 experiment count and both sweep questions, or report truncation. Judge recorded evidence, distinguish gaps from defects, and identify any material blocker with a reproducer. Do not assume access to Git or independently rerun hashes, gates or earlier reviews. The numbered close and separate ruling follow review. Stay read-only. No tools, network or delegation.",
+  "subject": "close",
+  "version": 1
+}
