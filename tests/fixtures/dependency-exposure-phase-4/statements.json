@@ -1,0 +1,12 @@
+{
+  "1": [
+    [["01-01","01-02","src/books/stops/offers.py","translator","duplicate_check"]],
+    [["01-01","01-02","src/books/stops/policy.py","translator","missing_constant"],["01-02","01-01","src/books/translate.py","catalog","missing_copy"]],
+    []
+  ],
+  "2": [
+    [[null,null,"run.json","reader","unknown_field"]],
+    [[null,null,"run.json","reader","unknown_field"],[null,null,"run.json","writer","unknown_field"]],
+    []
+  ]
+}
