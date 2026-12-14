@@ -8712,10 +8712,13 @@ class MvpProject(ProgressProject):
         self.seed_start(dict(json.loads(approval.read_bytes()), approval_sha256=progress_digest(approval),
                              head=git_in(self.root, "rev-parse", "HEAD"), checkpoint=notes / "phase-1-progress.json"))
 
-    def rule(self, number=1):
+    def rule(self, number=1, *, delta=None):
         verb = "approved" if number == 1 else "amended"
         command = f"ruling: owner {verb} {self.plan.relative_to(self.root)} sha256 {progress_digest(self.plan)}"
         self.gate = self.record("reader", "plan", number, command, [self.plan], '"n/a -- ruling"')
+        if delta is not None:
+            with self.gate.open("a") as record:
+                record.write("\ndvt-plan-delta " + json.dumps(delta) + "\n")
         commit(self.root)
 
     def declare(self, declaration=MVP, count=2):
@@ -9139,6 +9142,138 @@ def test_mvp_first_compatibility_refusal(mvp, defect):
     p.refuse("setup", "legacy|dvt-mvp|pin|ancestor")
 
 
+def triage_draft(tmp_path, side="dvtm", *, marker=True, **grant):
+    from test_review_tool import plan_selection
+
+    p = MvpProject(tmp_path, side, "milestone")
+    p.harness = "codex" if side == "dvtm" else "claude"
+    p.notes = p.planning / "milestones/reader/notes"
+    p.notes.mkdir(parents=True)
+    p.plan = p.notes / "reader-plan.md"
+    selection = plan_selection(p.harness, **grant) if marker else ""
+    p.plan.write_text("# Scan\nO1 List all files.\n" + selection
+                      + "dvt-mvp " + json.dumps(MVP) + "\ndvt-close " + json.dumps(CLOSE) + "\n")
+    commit(p.root)
+    return p
+
+
+def triage_round(p, number=1, *, driver=None):
+    from test_review_tool import fixture_round
+
+    out = p.notes / f"reviews/plan-r{number}"
+    fixture_round(p, out, files=[p.plan], driver=driver or p.harness, subject="plan")
+    return out
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("marker", [False, True])
+def test_plan_triage_milestone_required(tmp_path, side, marker):
+    p = triage_draft(tmp_path, side, marker=marker)
+    p.rule()
+    p.refuse("setup", "plan review|plan-r1")
+    # Evidence produced after the owner ruling cannot backfill that ruling.
+    triage_round(p)
+    commit(p.root)
+    p.refuse("setup", "plan review|plan-r1")
+
+
+@pytest.mark.parametrize("case", ["unfinished", "same driver", "brief", "answer", "open", "deferred",
+                                  "repeat", "gap", "after stop", "resolved stop", "authorized"])
+def test_plan_triage_binding(tmp_path, case):
+    from test_review_tool import DEFECT, PLAN_GRANT, fixture_answer, plan_ledger, plan_row
+
+    grant = PLAN_GRANT if case in ("authorized", "after stop") else {}
+    if case == "gap":
+        grant = dict(PLAN_GRANT, rounds=[1, 2, 3], budget=3)
+    p = triage_draft(tmp_path, **grant)
+    out = triage_round(p, driver="claude" if case == "same driver" else p.harness)
+    run = out / "run.json"
+    if case == "unfinished":
+        run.write_text(json.dumps(dict(json.loads(run.read_bytes()), state="running")))
+    elif case in ("brief", "answer"):
+        path = out / ("BRIEF.md" if case == "brief" else "review.md")
+        path.write_bytes(path.read_bytes() + b"\n")
+    elif case in ("open", "deferred", "after stop", "resolved stop"):
+        # Two completeness rows stop dispatch but cannot resolve the third report.
+        answer = "F2. Spelling.\nF3. Capitalization.\n"
+        rows = [plan_row("claude", fid, Class="completeness") for fid in ("F2", "F3")]
+        if case in ("open", "deferred"):
+            rows.append(plan_row("claude", Class="blocking", Disposition=case))
+            answer += DEFECT
+        else:
+            answer += "VERDICT: CHANGES_REQUESTED\n"
+        fixture_answer(out, answer, plan_ledger(*rows))
+    commit(p.root)
+    if case in ("repeat", "gap", "after stop", "authorized"):
+        triage_round(p, 3 if case == "gap" else 2)
+    p.rule()
+    if case in ("resolved stop", "authorized"):
+        assert p.unit("setup")["status"] == "plan_approved"
+    else:
+        p.refuse("setup", "plan review|plan-r|blocking|stop|round")
+
+
+@pytest.mark.parametrize("damage", ["premature", "reclassified", "unreproduced", "wrong commit",
+                                    "unaccounted", "wrong draft", "wrong ruling", "no reason", "intact"])
+def test_plan_triage_repair(tmp_path, damage):
+    from test_review_tool import DEFECT, fixture_answer, plan_ledger, plan_row
+
+    p = triage_draft(tmp_path)
+    reviewed = progress_digest(p.plan)
+    out = triage_round(p)
+    row = plan_row("claude", Class="blocking", Action="add", Obligation="O1", Target="", Disposition="open")
+    fixture_answer(out, DEFECT, plan_ledger(row))
+    if damage != "premature":
+        commit(p.root)
+    classified = git_in(p.root, "rev-parse", "HEAD")
+    p.plan.write_text(p.plan.read_text() + "List both sample files in sorted order.\n")
+    commit(p.root)
+    repair = git_in(p.root, "rev-parse", "HEAD")
+    if damage == "reclassified":
+        row["Class"] = "hardening"
+    if damage == "unreproduced":
+        row["Reproduced"] = "no"
+    row.update(Disposition="fixed", Notes="test_lists_files")
+    row["Repaired at"] = classified if damage == "wrong commit" else repair
+    (out / "FINDINGS.md").write_text(plan_ledger(row))
+    delta = dict(reviewed=reviewed, ruled=progress_digest(p.plan), reason="F1 specifies the listing order under O1")
+    if damage in ("wrong draft", "wrong ruling"):
+        delta["reviewed" if damage == "wrong draft" else "ruled"] = "0" * 64
+    if damage == "no reason":
+        delta["reason"] = ""
+    p.rule(delta=None if damage == "unaccounted" else delta)
+    if damage != "intact":
+        p.refuse("setup", "plan review|classif|repair|delta|reproduc|plan-r1")
+        return
+    assert p.unit("setup")["plan_sha256"] == delta["ruled"] != reviewed
+    p.approve()
+    for action in ("start", "pause", "resume", "pause"):
+        p.transition(action)
+    token = p.unit("status")["token"]
+    (out / "review.md").write_text("No findings.\nVERDICT: APPROVE\n")
+    p.refuse("resume", "review|plan-r1", expect=token)
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_plan_triage_amendment_and_pin(tmp_path, side):
+    p = triage_draft(tmp_path, side)
+    p.rule()
+    pin_legacy(p, git_in(p.root, "rev-parse", "HEAD"))
+    assert p.unit("setup")["status"] == "plan_approved"  # An MVP declaration can predate plan review.
+    p.plan.write_text(p.plan.read_text() + "Keep the listing as a regression.\n")
+    commit(p.root)
+    out = triage_round(p)
+    p.rule(2)
+    assert p.unit("setup")["status"] == "plan_approved"
+    # A replacement r1 over an amendment would silently refresh the default budget.
+    shutil.rmtree(out)
+    p.plan.write_text(p.plan.read_text() + "Include hidden files.\n")
+    commit(p.root)
+    triage_round(p)
+    p.rule(3)
+    p.refuse("setup", "plan review|history|reset|round|plan-r1")
+
+
 ROADMAP_NODE = "tests/acceptance/p01_scan/test_scan.py::test_lists_files"
 ROADMAP_SCAN = SCAN.replace("if p.is_file()", "if p.is_file() and not p.name.startswith('.')")
 ROADMAP_TESTS = r"""
@@ -9251,6 +9386,35 @@ def roadmap_scan(tmp_path, request):
     p = RoadmapScan(tmp_path, request.param, "phase")
     p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
     return p
+
+
+def test_plan_triage_roadmap(roadmap_scan):
+    from test_review_tool import fixture_round, plan_selection
+
+    p = roadmap_scan
+    p.prepare_scan()
+    p.first.write_text(p.first.read_text() + "\n" + plan_selection("codex", decision="owner selected", rounds=[1]))
+    commit(p.root)
+    reason = "plan review|plan-r1"
+    p.blocked(reason, *APPROVE_SCAN, "--override", "DEC-099", entry="process-roadmap-phase")
+    out = p.evidence / "reviews/plan-r1"
+    fixture_round(p, out, files=[p.first, p.second], subject="plan")
+    commit(p.root)
+    original = p.second.read_bytes()
+    p.second.write_bytes(original + b"\nUse another suffix.\n")
+    p.blocked(reason, *APPROVE_SCAN)
+    p.second.write_bytes(original)
+    p.approve_scan(entry="process-roadmap-phase")
+    p.run("advance", "--to", "gaps_found")
+    (out / "review.md").unlink()
+    p.blocked(reason, *APPROVE_SCAN)
+
+
+def test_plan_triage_roadmap_optional(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    assert not (p.evidence / "reviews").exists()
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])

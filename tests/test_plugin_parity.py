@@ -285,6 +285,31 @@ def gate_problems(pl, nn, target, *args, **kwargs):
     assert re.search("GATE_BLOCKED|no plan task turns|unclaimed", json.dumps(expected[1]))
 
 
+def test_parity_plan_triage_missing_row(repo):
+    path = repo / "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py"
+    original = path.read_bytes()
+    mutation = """
+checked_ledger = check_ledger
+def check_ledger(root, text, finished, **options):
+    rows, problems = checked_ledger(root, text, finished, **options)
+    if options.get("plan_answers") is not None:
+        problems = [message for message in problems if "F2" not in message]
+    return rows, problems
+"""
+    try:
+        broken = run_probe(repo, "review_tool", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["review_tool"]
+    for side in SIDES:
+        restored = run_probe(repo, "review_tool", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "review_tool.py:" in broken.stderr, broken
+    assert re.search("missing refusal|observed (False|0|\\[\\])|missing.*F2", broken.stderr), broken.stderr
+
+
 def test_parity_git_warning(repo):
     # Apple Git can warn on stderr before the snapshot tool reports its own refusal.
     name = "skills/components/scripts/ontology_snapshot.py"
