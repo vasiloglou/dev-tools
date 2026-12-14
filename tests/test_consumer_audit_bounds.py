@@ -258,8 +258,9 @@ def test_r3_f4_root_package(world, inspector, private):
 def test_r3_f4_configured_hook(world, inspector, binding):
     w = world
     unit = "skills/commit-checks"
-    shutil.copytree(w.inspector / unit / "hooks", w.root / unit / "hooks")
-    shutil.copy2(w.inspector / unit / "scripts/check.py", w.root / unit / "scripts/check.py")
+    # Each inspector checks its own release's launcher byte for byte.
+    shutil.copytree(inspector / unit / "hooks", w.root / unit / "hooks")
+    shutil.copy2(inspector / unit / "scripts/check.py", w.root / unit / "scripts/check.py")
     if binding == ".git/hooks":
         hook = w.root / binding / "pre-commit"
         hook.parent.mkdir(exist_ok=True)
@@ -268,6 +269,8 @@ def test_r3_f4_configured_hook(world, inspector, binding):
         (hook.parent / "dvt-python").write_text(SECRET)
     git(w.root, "config", "--local", "core.hooksPath", binding)
     assert frozen_setups(w, inspector)["hook"] == "configured"
+    shutil.copytree(w.inspector / unit / "hooks", w.root / unit / "hooks", dirs_exist_ok=True)
+    shutil.copy2(w.inspector / unit / "scripts/check.py", w.root / unit / "scripts/check.py")
     w.env["AUDIT_DENIED"] = str(w.root / ".git/hooks/dvt-python")
     row = single(w, guard=guarded_worker())
     assert row["doctor_exit"] == 1

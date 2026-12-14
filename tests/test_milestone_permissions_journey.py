@@ -106,6 +106,7 @@ class Journey(Actions):
 
     def measure(self, repo, name):
         session, turn = "PRIVATE-SESSION-" + name, name + "-turn"
+        self.env["DVT_CURRENT_TURN"] = turn
         cli = [PYTHON, *FLAGS, self.plugin / CAPTURE]
         scope = ["--repo", repo, "--journal", self.journal, "--milestone", name, "--phase", "phase-1"]
         check = [*cli, "check", *scope, "--harness", self.client, "--session", session]
@@ -116,7 +117,7 @@ class Journey(Actions):
             assert shlex.split(command) == list(map(str, [*cli, "hook", "--harness", self.client,
                                                           "--journal", self.journal, "--trace-root", self.traces]))
             data = dict(hook_event_name=event, cwd=str(repo), session_id=session, prompt=CANARY,
-                        turn_id=turn if self.client == "codex" else None)
+                        turn_id=turn)
             if event == "Stop":
                 data["transcript_path"] = trace(SimpleNamespace(a=repo, traces=self.traces, client=self.client),
                                                  session, turn)
