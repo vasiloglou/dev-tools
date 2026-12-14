@@ -26,8 +26,9 @@ the verified root (Claude Code `${CLAUDE_PLUGIN_ROOT}`, Codex resolved absolute
 root). Record only the public receipt and pending gates. Exclude private terms,
 balances, grants, proofs, journals, transcripts, session details and keys from
 every section and transfer, including Standing instructions and Outside git.
-The receiver needs an independently verified hand-off. Local commit scope
-never covers a push or file transfer.
+The receiver needs an independently verified hand-off. A receipt cannot
+replace the original one-time instruction or reopen an omitted or denied
+action. Local commit scope never covers a push or file transfer.
 
 The script is `${CLAUDE_PLUGIN_ROOT}/skills/dev-handoff/scripts/handoff.py`, run with `python3`
 from the project root; below, `<tool>` is that script. It needs only Python and

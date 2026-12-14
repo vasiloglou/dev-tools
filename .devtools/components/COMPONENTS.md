@@ -614,7 +614,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +10 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py
-- reread: 2026-12-14. Both paths compare an exact signed grant, isolate a changed commit scope and refuse a substituted intake request without writes.
+- reread: 2026-12-14. Both intake paths check signed matches, total refusal and excluded actions. The probe checks independent one-time proof before and after standing revocation and refuses fallback.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -628,7 +628,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. The tag preflight and ci_local.sh pin the runner and cases for 184 paths and 50 executable pairs, including both installed intake paths.
+- reread: 2026-12-14. The release preflight and ci_local.sh pin the revised intake probes and guidance. The 184 paths and 50 executable pairs are unchanged.
 
 ## Taking the skills into a project
 
@@ -804,7 +804,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: routing.setup, coders.attribution, coders.capture, phase.state, review.rounds
 - tests: tests/test_milestone_grants.py, tests/test_capture_upgrade.py, tests/test_plugin_parity.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py
 - notes: Load helpers only from a verified installation. The private launcher supplies independently bound active scope evidence. A signed comparison alone cannot authorize dispatch.
-- reread: 2026-12-14. Intake and actions share active invocation checks, live checkout restrictions and locked marker publication. A refusal can cancel a pending proposal. Only dispatch reserves a launch.
+- reread: 2026-12-14. Locked publication preserves the exclusions of a fresh selection in the stored marker. Standing answers still require empty denials. The dispatcher checks those exclusions and refuses once markers.
 
 ### milestone.intake
 - does: Compare a delegated milestone request with signed permissions, group differences and preserve private choices and public history.
@@ -818,7 +818,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.milestone_intake
 - tests: tests/test_milestone_permissions_journey.py
 - notes: A verified external host binds each request. A decision or public receipt cannot trigger an effect.
-- reread: 2026-12-14. Checked fresh, nested, resume and hand-off calls against the installed grants, complete comparisons and private owner channel. A first partial decline without coverage leaves the run local-only. Public history rejects malformed inputs without echoing them.
+- reread: 2026-12-14. A new standing scope requires positive matches for all remaining actions. A total decline keeps it local-only. Verified one-time consent checks its own terms independently of standing expiry, revocation and spend.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
@@ -911,7 +911,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: milestone.intake -> milestone.grants -> milestone.permissions
 - notes: Intake runs both helpers. The trusted parent separately supplies measured entry, completion and effect requests to the action dispatcher.
-- reread: 2026-12-14. Checked the private request and ledger boundary in both installed namespaces.
+- reread: 2026-12-14. Both installations bind the selected actions under the grant lock. A one-time receipt conveys no authority to the standing dispatcher.
 
 ### subsystem.release
 - does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
@@ -921,7 +921,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. The release and build flow still applies with the new paired intake exports and updated local and release pins.
+- reread: 2026-12-14. The release and build flow still applies with the revised intake checks and paired guidance pins.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

@@ -78,6 +78,12 @@ Use its installed `milestone_intake.py` from the selected root (Claude Code
 before acting. Repeat `decide` with `nested`, `resume` or verified `handoff`
 as appropriate. Ask only for the returned differences. Keep technical
 diagnostics, each driver's two usage checks and each owner gate separate.
+Carry forward only matched actions. A total decline on a fresh run keeps
+it local-only. A later grant cannot enable omitted actions in that run.
+Standing expiry or revocation blocks reuse. A fresh delegation can still
+ask for separate one-time consent. Recheck its original proof and limits
+on resume. Never switch automatically, spend a standing balance under a
+once marker or treat the receipt as authority to launch.
 If a required action lacks proof, continue local preparation with that gate
 pending. Never repeat a full questionnaire to repair a missing installation.
 Explicit owner delegation covers plan/spec/close approval

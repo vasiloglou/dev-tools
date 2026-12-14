@@ -14,6 +14,9 @@ execution, follow [auto intake](../process-phase/SKILL.md#auto-intake) after
 resolving the active workflow and provider. Only the external host can use
 the selected plugin's `milestone_intake.py` (Claude Code `${CLAUDE_PLUGIN_ROOT}`,
 Codex resolved absolute root). Keep synced planning on ordinary one-time consent.
+An expired or revoked repository grant cannot cover a new milestone. On a
+fresh delegation, offer separate one-time consent only when the host lists
+it. Never infer approval from an earlier receipt.
 
 ## Check the existing plan gate
 

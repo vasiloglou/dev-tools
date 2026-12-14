@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "7606b28e542924187b0268c56a1d0a4bcbf48381823b9c101e8a35c01085803b"
+CASE_SHA256 = "a8971b54cc3ac1c542a32091c738ffd6fdc081fc1a1163a481e7b6adfa6d9279"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -1182,11 +1182,12 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         return owner_json(terms), signer, owner, other
 
     def milestone_intake(self, path):
-        """Check one exact signed alternative, one difference and a substituted request."""
+        """Check signed comparisons, private exclusions and independent one-time consent."""
         import pwd
         import time
 
-        decide = load(path)["decide"]
+        api = load(path)
+        decide = api["decide"]
         grants = load(path.with_name("milestone_grants.py"))
         with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
             home, repo = Path(private) / "account", Path(private) / "topic"
@@ -1240,6 +1241,41 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 altered = owner_json(dict(request, mode="handoff")).encode()
                 refusal = refused("milestone grant refused", decide, altered, session=session)
                 require(_snapshot(home.parent) == before, "intake changed files")
+
+                def intake(name, answer=None, mode="fresh"):
+                    scope = dict(context, milestone=name)
+                    capture = dict(terms, actions={"capture": terms["actions"]["capture"]})
+                    value = dict(request, **scope, id=os.urandom(32).hex(), mode=mode,
+                                 terms=capture, required=["capture"], answer=answer)
+                    raw = owner_json(value).encode()
+                    inventory_path = state / ("capture-" + digest(owner_json(scope).encode()) + ".json")
+                    inventory_path.write_text(owner_json(dict(inventory, request=scope)))
+                    inventory_path.chmod(0o600)
+                    active = dict(proof, milestone=name, requests=[digest(raw)])
+                    (state / "active-actions.json").write_text(owner_json(active))
+                    call = api["record"] if answer and mode == "fresh" else decide
+                    return call(raw, session=session)
+
+                check = dict(repo=repo, client="codex", action="commit")
+                declined = intake("decline", dict(choice="declined", denied=["capture"]))
+                observed(declined["receipt"]["source"], "local-only")
+                refused(refusal, store.check, milestone="decline", **check)
+                subset = intake("subset", dict(choice="standing", denied=[]))
+                observed(subset["receipt"]["actions"], ["capture"])
+                observed(store.check(repo=repo, client="codex", milestone="subset", action="capture"),
+                         json.loads(exact)["terms"])
+                refused(refusal, store.check, milestone="subset", **check)
+                once = dict(choice="once", denied=[])
+                observed(intake("independent", once)["receipt"]["source"], "once")
+                refused(refusal, store.check, repo=repo, client="codex", milestone="independent", action="capture")
+                store.revoke()
+                observed(intake("subset", mode="resume")["diagnostics"], {"scope": "revoked"})
+                observed(intake("independent", once, "resume")["receipt"]["actions"], ["capture"])
+                observed(intake("separate")["choices"], ["once", "local-only", "never"])
+                observed(intake("separate", once)["receipt"]["source"], "once")
+                observed(intake("separate", once, "resume")["receipt"]["actions"], ["capture"])
+                observed(intake("separate", mode="resume")["diagnostics"], {"scope": "owner-proof-required"})
+                refused(refusal, store.check, milestone="separate", **check)
                 return result["questions"][0], refusal
 
     def milestone_permissions(self, path):

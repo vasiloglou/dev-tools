@@ -1116,7 +1116,11 @@ def test_paired_invocation(installed, side):
             # ordinary intake and both earlier capture assertions above.
             ordinary = b"For a fresh scope, take intake once."
             intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
-            assert hashlib.sha256(intake).hexdigest() == (
+            limits = intake.index(b"**Limits on reuse.**")
+            after_limits = intake.index(b"**Ordinary intake.**")
+            assert hashlib.sha256(intake[limits:after_limits]).hexdigest() == (
+                "d78f58505d5c2c6d2b92dbb94c7b1567d74588fb001f31c82ab2216a48526dbc")
+            assert hashlib.sha256(intake[:limits] + intake[after_limits:]).hexdigest() == (
                 "976191acdb4624483ab1d722ced405cd2f32598bca5b4ca0bbf4e1a52396a2d5")
             protocol = protocol.replace(ordinary, intake + ordinary, 1)
         assert body.endswith(protocol)

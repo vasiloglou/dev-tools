@@ -20,6 +20,11 @@ Codex resolved absolute root). Recheck the worktree, ref, source and private
 restrictions. Never copy a grant store, proof or journal. Missing proof,
 including a lost one-time instruction, means local preparation only. Keep
 the affected gate pending and obtain fresh driver evidence before use.
+Keep omitted and denied actions closed. Standing expiry or revocation
+blocks that route. A separate one-time choice can continue only within
+its own current terms and limits after the host verifies the original
+owner instruction. Never use the receipt to launch or draw on standing
+balances for a one-time choice.
 
 Find [handoff.py](../dev-handoff/scripts/handoff.py) in the installed sibling
 `dev-handoff` skill. Below, `<tool>` is that script and `<launcher>` is the

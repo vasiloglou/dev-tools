@@ -173,8 +173,14 @@ view = api["decide"](request, session=secret)</pre>
       or <code>never</code> with empty <code>denied</code>, or
       <code>declined</code> with the refused action names. Record restrictions
       immediately, even during an amendment. The refusal cancels the
-      pending proposal. A first partial decline keeps the whole run
-      local-only if the remaining actions lack signed coverage.
+      pending proposal. A fresh standing choice requires at least one
+      match and signed coverage of every remaining allowed action, including
+      the requested worktrees, branches and expiry. Declining everything
+      keeps the run local-only, even for a request that names just one
+      action from a larger grant. A partial decline without full coverage
+      of the remainder also keeps the run local-only. The host records
+      omitted and denied actions as private exclusions for this milestone,
+      even when the project later lifts a restriction or the grant grows.
       A later signed amendment preserves every restriction unless the
       owner explicitly restores it.</li>
     <li>Reauthenticate and call <code>decide</code> with <code>nested</code>
@@ -188,6 +194,26 @@ view = api["decide"](request, session=secret)</pre>
       at each effect, including both driver observations and a fresh request
       for each launch. Intake never reserves, dispatches or edits settings.</li>
   </ol>
+  <p>Ordinary revocation or expiry ends standing reuse. An existing
+    standing run stays blocked. For a distinct fresh delegation with
+    current terms, the host can offer <strong>Approve once</strong>,
+    <strong>Prepare locally only</strong> and <strong>Never remember</strong>
+    for eligible actions. An existing one-time run can resume with its
+    original verified instruction until its own terms expire. An owner
+    refusal, host or project denial, emergency hold, uncertain history or
+    missing proof still blocks the affected use. Never relabel a blocked
+    standing run as a one-time approval.</p>
+  <p>One-time consent is independent of standing calls and spend. An
+    exhausted grant never switches routes automatically. The host checks
+    both one-time ceilings and reports <code>budget</code> for a review
+    with no calls allowed. Zero additional spend requires the verified
+    offline route. A one-time view has no standing <code>prior</code>,
+    <code>remaining</code> or <code>expires</code> values. Show the owner
+    the expiry and limits of the separate instruction. A ready receipt
+    reports only consent and current checks. A once marker blocks the
+    standing dispatcher. Any controlled launch still needs independent
+    driver evidence and an enforceable reservation against both call
+    and spend limits before dispatch. Without those controls keep it pending.</p>
   <p>Only <code>receipt</code> can enter public history. It contains
     scope, date, source category, action labels and outcome. At a delegated
     ruling call <code>api["append_history"](old_bytes, view["receipt"], terminal=verified_line)</code>
@@ -417,7 +443,9 @@ PY
     request fails this check. Checking reserves nothing.
     Never create a fresh marker to repair missing evidence. In that case
     stay local-only. A one-time choice carries
-    no saved approval. A decline blocks the listed
+    no saved approval. On a fresh selection the ledger's <code>denied</code>
+    list can include exclusions even for a <code>standing</code> marker.
+    The standing answer still takes an empty list. A decline blocks the listed
     actions across trees. Never remember blocks repository reuse while leaving separate
     one-time choices available. Only a new signature on <code>prepare --restore @repository</code>
     can lift that opt-out. A separate <code>prepare --restore MILESTONE</code> can reopen

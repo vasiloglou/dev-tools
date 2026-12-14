@@ -527,6 +527,239 @@ def test_fresh_decline_does_not_open_unselected_rights(sandbox):
     assert not lab.log.exists()
 
 
+def test_r1_total_decline_of_a_subset_closes_the_fresh_scope(installed):
+    lab = Journey(*installed)
+    Lab.enroll(lab)
+    subset = dict(lab.terms, actions={"review": [lab.review]})
+    result = intake(lab, "second", "fresh", terms=subset, required=["review"],
+                    write=True, answer=selection("declined", "review"))
+    for action in ACTIONS:
+        lab.check(action, repo=lab.b, milestone="second", refuse=True)
+    assert lab.inspect()["restrictions"]["second"] == selection("local-only")
+    assert result["receipt"]["source"] == "local-only" and not result["receipt"]["actions"]
+    assert intake(lab, "second", "handoff", repo=lab.b)["pending"] == ACTIONS
+    intake(lab, "second", "fresh", refuse=True)
+    lab.check("capture")
+    assert not lab.log.exists()
+
+
+def test_r1_all_project_denied_cannot_hide_a_changed_ref(installed):
+    lab = Journey(*installed)
+    Lab.enroll(lab)
+    extra = "refs/heads/extra"
+    host = deepcopy(lab.pins)
+    host["worktrees"][0]["refs"].append(extra)
+    private(lab.host, canonical(host))
+    lab.git(lab.a, "switch", "-qc", "extra")
+    terms = dict(lab.terms, worktrees=host["worktrees"], actions={"capture": lab.terms["actions"]["capture"]})
+    lab.prepare_scope(lab.a, "second")
+    policy = lab.b / ".devtools/milestone-grants.json"
+    private(policy, canonical(dict(version=1, denied=["capture"])))
+    preview = intake(lab, "second", "fresh", terms=terms, required=["capture"])
+    assert preview["diagnostics"] == {"capture": "denied"} and not preview["questions"]
+    intake(lab, "second", "fresh", terms=terms, write=True, answer=selection("standing"), refuse=True)
+    assert "second" not in lab.inspect()["restrictions"]
+    policy.unlink()
+    assert intake(lab, "second", "fresh", terms=terms)["questions"] == [["branch"]]
+    intake(lab, "second", "fresh", terms=terms, write=True, answer=selection("standing"), refuse=True)
+    lab.check("review", repo=lab.b, milestone="second", refuse=True)
+
+
+@pytest.mark.parametrize("choice", ["standing", "declined"])
+def test_r1_only_matched_actions_survive_a_larger_grant(installed, choice):
+    lab = Journey(*installed)
+    commits = lab.terms["actions"].pop("commit")
+    Lab.enroll(lab)
+    lab.prepare_scope(lab.a, "second")
+    lab.prepare_scope(lab.b, "second")
+    subset = deepcopy(lab.terms)
+    if choice == "standing":
+        del subset["actions"]["review"]
+        answer = selection("standing")
+    else:
+        answer = selection("declined", "review")
+    accepted = intake(lab, "second", "fresh", terms=subset, answer=answer, write=True)
+    assert accepted["receipt"]["actions"] == ["capture"] and not accepted["questions"]
+    lab.check("capture", milestone="second")
+    lab.check("review", milestone="second", refuse=True)
+    lab.terms["actions"]["commit"] = commits
+    amendment = lab.prepare("amend")
+    lab.apply(amendment, lab.sign(amendment))
+    lab.check("commit", repo=lab.b)  # The larger grant itself is valid.
+    lab.check("commit", repo=lab.b, milestone="second", refuse=True)
+    resumed = intake(lab, "second", "nested", repo=lab.b)
+    assert resumed["receipt"]["actions"] == ["capture"]
+    assert resumed["diagnostics"] == {"commit": "denied", "review": "denied"}
+    assert resumed["pending"] == ["review", "commit"] and not resumed["questions"]
+    intake(lab, "second", write=True, answer=selection("standing"), refuse=True)
+    assert not lab.log.exists()
+
+
+def test_r1_project_denial_stays_closed_after_policy_lifts(sandbox):
+    lab = Journey(sandbox)
+    Lab.enroll(lab)
+    lab.prepare_scope(lab.a, "second")
+    policy = lab.a / ".devtools/milestone-grants.json"
+    private(policy, canonical(dict(version=1, denied=["review"])))
+    saved = intake(lab, "second", "fresh", write=True, answer=selection("standing"))
+    assert saved["receipt"]["actions"] == ["capture", "commit"]
+    policy.unlink()
+    lab.check("review", milestone="second", refuse=True)
+    lab.check("commit", milestone="second")
+    # A new, wholly matched delegation can still use the full signed selection.
+    lab.prepare_scope(lab.a, "third")
+    full = intake(lab, "third", "fresh", write=True, answer=selection("standing"))
+    assert full["receipt"]["source"] == "repository" and full["receipt"]["actions"] == ACTIONS
+    assert lab.inspect()["restrictions"]["third"]["choice"] == "standing"
+    lab.check("review", milestone="third")
+    # A later setup grant also needs an explicit selection in this scope.
+    lab.terms["actions"]["setup"] = [dict(lab.terms["actions"]["capture"][0],
+                                           commands=[dict(executable=executable(PYTHON), argv=["-V"])])]
+    document = lab.prepare("amend")
+    lab.apply(document, lab.sign(document))
+    lab.check("setup", milestone="third", refuse=True)
+    lab.check("review", milestone="third")
+    intake(lab, "fourth", "fresh", write=True, answer=selection("standing", "commit"), refuse=True)
+    lab.run("restrict", "fourth", "standing", "commit", refuse=True)
+
+
+def test_r1_once_consent_is_independent_of_standing_spend(installed):
+    lab = Journey(*installed)
+    lab.review["budget"]["milestone"]["calls"] = lab.review["budget"]["cumulative"]["calls"] = 2
+    Lab.enroll(lab)
+    prior_debit(lab)
+    lab.prepare_scope(lab.a, "second")
+    preview = intake(lab, "second", "fresh")
+    assert preview["questions"] == [["budget"]] and preview["pending"] == ["review"]
+    assert preview["remaining"]["cumulative"]["calls"] == 0
+    intake(lab, "second", "fresh", write=True, answer=selection("standing"), refuse=True)
+    before = lab.inspect()
+    terms = deepcopy(lab.terms)
+    for level in terms["actions"]["review"][0]["budget"].values():
+        level.update(calls=1, micro_usd=0)  # Separately bounded offline review.
+    once = selection("once")
+    recorded = intake(lab, "second", "fresh", terms=terms, write=True, answer=once)
+    verified = intake(lab, "second", "handoff", terms=terms, answer=once)
+    for view in (recorded, verified):
+        assert view["receipt"] == dict(scope="second", date="2030-03-17", source="once",
+                                       actions=ACTIONS, outcome="ready")
+        assert not view["pending"] and not view["questions"] and not view["diagnostics"]
+        assert view["remaining"] is view["prior"] is None
+    lost = intake(lab, "second", terms=terms)
+    assert lost["pending"] == ACTIONS and lost["diagnostics"] == {"scope": "owner-proof-required"}
+    lab.check("capture", milestone="second", refuse=True)
+    lab.check("review", milestone="second", refuse=True)
+    after = lab.inspect()
+    assert after["spent"] == before["spent"] and after["remaining"]["cumulative"] == before["remaining"]["cumulative"]
+    assert not lab.log.exists()
+
+
+def test_r1_once_still_needs_usable_bounds_and_cannot_dispatch(sandbox):
+    lab = Journey(sandbox)
+    Lab.enroll(lab)
+    lab.driver()
+    packet = lab.packet()
+    before = lab.inspect()["spent"]
+    # Even a valid measured standing request cannot spend after an explicit switch.
+    once = selection("once")
+    assert intake(lab, write=True, answer=once)["receipt"]["actions"] == ACTIONS
+    lab.authorize(packet)
+    lab.invoke(packet, code=2)
+    assert lab.inspect()["spent"] == before and not lab.log.exists()
+    lab.prepare_scope(lab.a, "zero")
+    terms = deepcopy(lab.terms)
+    budget = terms["actions"]["review"][0]["budget"]
+    budget["milestone"]["calls"] = 0
+    disabled = intake(lab, "zero", "fresh", terms=terms, write=True, answer=once)
+    assert disabled["pending"] == ["review"] and disabled["diagnostics"] == {"review": "budget"}
+    assert "review" not in disabled["receipt"]["actions"] and not disabled["questions"]
+    budget["milestone"]["calls"], budget["cumulative"]["calls"] = 1, 0
+    intake(lab, "invalid", "fresh", terms=terms, write=True, answer=once, refuse=True)
+
+
+@pytest.mark.parametrize("reason", ["revoked", "expired"])
+def test_r1_fresh_once_after_standing_ends(installed, reason):
+    lab = Journey(*installed)
+    Lab.enroll(lab)
+    lab.prepare_scope(lab.a, "first")
+    lab.prepare_scope(lab.a, "second")
+    if reason == "revoked":
+        lab.run("revoke")
+    now = NOW if reason == "revoked" else lab.terms["expires"]
+    current = dict(lab.terms, expires=NOW+7200)
+    standing = intake(lab, terms=current, now=now)
+    assert standing["diagnostics"] == {"scope": reason} and standing["pending"] == ACTIONS
+    assert not standing["questions"] and not standing["choices"]
+    lab.check(now=now, refuse=True)
+    proposal = intake(lab, "second", "fresh", terms=current, now=now)
+    assert proposal["questions"] == FIRST and proposal["choices"] == ["once", "local-only", "never"]
+    assert proposal["prior"] is proposal["remaining"] is None and not proposal["receipt"]["actions"]
+    intake(lab, "second", "fresh", terms=current, now=now, answer=selection("standing"), write=True, refuse=True)
+    once = selection("once")
+    result = intake(lab, "second", "fresh", terms=current, now=now, answer=once, write=True)
+    assert result["receipt"]["source"] == "once" and result["receipt"]["actions"] == ACTIONS
+    assert not result["questions"] and not result["pending"]
+    lab.check(milestone="second", now=now, refuse=True)
+    assert not lab.log.exists()
+
+
+@pytest.mark.parametrize("reason", ["revoked", "expired"])
+def test_r1_original_once_proof_outlives_only_standing_terms(sandbox, reason):
+    lab = Journey(sandbox)
+    Lab.enroll(lab)
+    lab.prepare_scope(lab.a, "second")
+    current = dict(lab.terms, expires=NOW+7200)
+    once = selection("once")
+    saved = intake(lab, "second", "fresh", terms=current, answer=once, write=True)
+    assert saved["receipt"]["actions"] == ACTIONS
+    if reason == "revoked":
+        lab.run("revoke")
+    now = NOW if reason == "revoked" else lab.terms["expires"]
+    verified = intake(lab, "second", terms=current, now=now, answer=once)
+    assert verified["receipt"]["source"] == "once" and verified["receipt"]["actions"] == ACTIONS
+    assert intake(lab, "second", terms=current, now=now)["diagnostics"] == {"scope": "owner-proof-required"}
+    private(lab.b / ".devtools/milestone-grants.json", canonical(dict(version=1, denied=["review"])))
+    blocked = intake(lab, "second", "nested", terms=current, now=now, answer=once)
+    assert blocked["diagnostics"] == {"review": "denied"} and blocked["pending"] == ["review"]
+    expired = intake(lab, "second", terms=current, now=current["expires"], answer=once)
+    assert expired["pending"] == ACTIONS and expired["diagnostics"] == {"scope": "expired"}
+    assert not expired["questions"] and not expired["choices"]
+    private(lab.hold, b"revoked\n")
+    intake(lab, "second", terms=current, now=now, answer=once, refuse=True)
+    lab.hold.unlink()
+    lab.run("revoke", "--uncertain")
+    intake(lab, "third", "fresh", terms=current, now=now, answer=once, write=True, refuse=True)
+    assert not lab.log.exists()
+
+
+@pytest.mark.parametrize("reason", ["revoked", "expired"])
+def test_r1_inactive_standing_resume_cannot_be_relabelled_once(sandbox, reason):
+    lab = Journey(sandbox)
+    Lab.enroll(lab)
+    lab.prepare_scope(lab.a, "first")
+    if reason == "revoked":
+        lab.run("revoke")
+    now = NOW if reason == "revoked" else lab.terms["expires"]
+    current = dict(lab.terms, expires=NOW+7200)
+    before = lab.ledger.read_bytes()
+    intake(lab, mode="resume", terms=current, now=now, answer=selection("once"), write=True, refuse=True)
+    intake(lab, "second", "fresh", terms=dict(current, expires=now), now=now,
+           answer=selection("once"), write=True, refuse=True)
+    assert lab.ledger.read_bytes() == before
+    assert not lab.log.exists()
+
+
+def test_r1_once_does_not_override_a_private_decline(sandbox):
+    lab = Journey(sandbox)
+    Lab.enroll(lab)
+    lab.prepare_scope(lab.a, "first")
+    intake(lab, write=True, answer=selection("declined", "review"))
+    intake(lab, write=True, answer=selection("once"), refuse=True)
+    assert intake(lab)["diagnostics"] == {"review": "denied"}
+    lab.check("review", refuse=True)
+    assert not lab.log.exists()
+
+
 def second_install(base, provider):
     """Render another version into the fixture, leaving the checkout installations intact."""
     builder = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))
@@ -658,4 +891,30 @@ def load(path, **shared):
 """)
     installed.__globals__["__file__"] = str(worker)
     with pytest.raises(ValueError, match="missing refusal"):
+        installed(provider, selected)
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_r1_paired_probe_rejects_silent_standing_fallback(sandbox, provider):
+    runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
+    catalog = json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes())
+    selected = {path: spec for path, spec in runner["probe_requests"](catalog).items() if path.endswith(INTAKE)}
+    worker = sandbox / "mutant.py"
+    worker.write_text((ROOT / "devtools/plugin_parity.py").read_text() + """
+original = load
+def load(path, **shared):
+    result = original(path, **shared)
+    if path.name == "milestone_intake.py":
+        record = result["record"]
+        def fallback(*args, **kwargs):
+            view = record(*args, **kwargs)
+            if view["receipt"]["source"] == "once":
+                view["receipt"]["source"] = "repository"
+            return view
+        result["record"] = fallback
+    return result
+""")
+    installed = runner["installed_probes"]
+    installed.__globals__["__file__"] = str(worker)
+    with pytest.raises(ValueError, match="expected 'once', observed 'repository'"):
         installed(provider, selected)

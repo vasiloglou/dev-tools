@@ -137,8 +137,8 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path",
-      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation",
+      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation",
+      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
@@ -375,14 +375,14 @@
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dev-handoff/SKILL.md": {
-      "dvtp": "356e6d5d6ff69fa5ca7ebce8b56b7f726d918d5dd1fac62f7607d55ffcdfce61",
-      "dvtm": "bb5d7164d58a980b23e994e687b2311ad7f25d6851d322f49824b14f2d5b79bc"
+      "dvtp": "261b893d08e97a55ba7fc7ab95d9f1d91d167e8c8a5cde9a2e1ba05a17fafc4d",
+      "dvtm": "aed5e1dfa92a791689e5539e3b98104e829029a7b0869c75ee0bb5f5c8c2bb84"
     },
     "skills/dev-handoff/references/handoff.md": "cb617247bde6520cc80833af5a5d5e0c5fb38266ce873119a77fa9b08235f5d5",
     "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
     "skills/dev-takeover/SKILL.md": {
-      "dvtp": "2194a1983b625cb9f511aa23bc4f0b1c9674f687f13ee6ab0a9759cffa544c93",
-      "dvtm": "f4c458a1c1ee1dc4f78dd8eec318eb5289f0d6c1eccf5f2102f70cd3f6e0c997"
+      "dvtp": "cd2c19195e745d3508b9840ee2f270e5dfb3c2f52832f822e9748168fee68318",
+      "dvtm": "b7bbd4723d89f8164d1dde6ca70e1695dd1c9a68a7b5558253a91321af4c59f7"
     },
     "skills/disk-cleanup/SKILL.md": {
       "dvtp": "6ba0d7cc1e4b2d5613df8b5ecdb50e28547d3ce2c37897152454621bde303364",
@@ -406,8 +406,8 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtp": "92d1291ae3d9423f906fe06ef1427ba1a9141788c7d96eb6486a2ec0293b23d0",
-      "dvtm": "013d9aaec8b96d7cce0652468c6983922f7b174d3d030d3a95be8f47794f36bb"
+      "dvtp": "ab584390d82a02851de52b88daf88f0e85f94c29b311c806aad873a4220541fa",
+      "dvtm": "e891c88795b0cab6cfa5cc493ea05f5977eb5658221e417b423805812c8c061e"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -420,8 +420,8 @@
     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
     "skills/process-milestone-phase/references/verification-selection.md": "1a772a1e4d1a5afffd5a2c01938d7fd8ecc2b28a8650cc0d49ede34eb4022977",
     "skills/process-milestone/SKILL.md": {
-      "dvtp": "5a2620d29d94fd3a08a76af887ad6606f71cc5aeec7767be626cecb9a7766b0d",
-      "dvtm": "3970c13aa0bc05a90fdbeab6ead8446c19dc51591e411ec84db09b617906c810"
+      "dvtp": "ab527cd41cc7d573385eefb580c8670e1b141298162c262fcf0ac4422458cc6a",
+      "dvtm": "ea6778a01757e479835d336173838ba10b2bd6562d4ea241f1d3730c6d29ca69"
     },
     "skills/process-phase/SKILL.md": {
       "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf",
@@ -552,8 +552,8 @@
     },
     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
     "skills/start-milestone/SKILL.md": {
-      "dvtp": "ee8456e81e221075b906cec39380ca10ec81298a9df050454ddec7e76db12e20",
-      "dvtm": "f4948b7a0ad24f1a5196e06d3ad120444323c44efe5cbaeb169e3eba1be8678b"
+      "dvtp": "3b7d9cfbf445d33e097c0452bbc94e87e2b0e2352d53caf794c3c1137fd4d0b7",
+      "dvtm": "1f9645688e3928132e23dd2ac3c57dfb5e9b9e56868d24002aae572468fb4d44"
     },
     "skills/workflow-routing/SKILL.md": {
       "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",

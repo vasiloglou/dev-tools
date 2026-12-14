@@ -648,11 +648,16 @@ def proposal(raw):
     return value
 
 
-def marker(row):
+def marker(row, *, stored=False):
     fields(row, "choice denied")
     choice = row["choice"]
     require(choice in CLOSED | {"standing", "declined"})
     denied = denials(row["denied"])
+    if stored and choice == "standing":
+        # Intake can narrow a standing scope. Incoming standing answers
+        # still require an empty denial list.
+        require(denied < ACTIONS.keys())
+        return
     require((choice == "declined") == bool(denied))
 
 
@@ -679,7 +684,7 @@ def validate_ledger(state, host):
     require(type(restrictions) is dict and len(restrictions) <= 4096)
     for milestone, row in restrictions.items():
         scope(milestone)
-        marker(row)
+        marker(row, stored=True)
     spent = state["spent"]
     fields(spent, "cumulative milestones")
     counts(spent["cumulative"])
@@ -1062,7 +1067,7 @@ class GrantStore:
             self._restrict(tx, milestone, choice, denied)
 
     @staticmethod
-    def _restrict(tx, milestone, choice, denied):
+    def _restrict(tx, milestone, choice, denied, *, selected=None):
         """Publish while the caller still holds the lock used to check the decision."""
         scope(milestone)
         require(type(denied) is tuple)
@@ -1070,6 +1075,12 @@ class GrantStore:
         marker(row)
         state = tx.state
         old = state["restrictions"].get(milestone)
+        if selected is not None:
+            # Persist exclusions even for actions absent from today's grant.
+            # An ordinary amendment must never opt this milestone into them.
+            require(old is None and choice in ("standing", "declined")
+                    and selected and selected <= ACTIONS.keys() - set(denied))
+            row["denied"] = sorted(ACTIONS.keys() - selected)
         if choice == "standing":
             require(old is None and not state["opt_out"] and not state["revoked"] and not state.get("uncertain"))
             require(time.time() < tx.proof()["expires"])

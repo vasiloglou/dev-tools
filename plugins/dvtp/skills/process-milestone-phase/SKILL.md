@@ -516,6 +516,24 @@ construct private requests, sign terms or infer authority from this checkout.
    Revalidate each effect with the private action helper. No comparison
    replaces driver evidence, a required reviewer, a ruling or a reservation.
 
+**Limits on reuse.** A fresh standing choice needs at least one signed
+match and full coverage of every requested action still allowed, including
+the worktree, branch and expiry. A first decline without that coverage keeps
+the run local-only. Omitted and denied actions stay off for that milestone
+across resumes and ordinary grant amendments.
+
+Revoking a repository grant or reaching its expiry blocks standing use.
+For a distinct fresh delegation the host can still offer **Approve once**.
+For a one-time resume, verify the original instruction and its own current
+terms again. Honor every owner refusal, host and project restriction.
+An emergency hold, uncertain ledger or missing proof stops covered use.
+
+One-time consent has separate limits. Never infer it from an exhausted
+balance. A once marker cannot use the standing dispatcher. The receipt
+reports consent only. Keep any controlled launch pending until its own
+enforceable call and spend limits, reservation and driver evidence are
+verified independently.
+
 **Ordinary intake.** Keep one-time choices for sync, standalone phases and
 work without a trusted host. Manual and planning requests gain no automatic
 scope. Never treat a refusal as a reason to switch routes.

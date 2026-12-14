@@ -44,7 +44,7 @@ def _request(tx, raw, session, stage):
             g.require(answer["choice"] == "once" and answer == marker)
     if stage == "record":
         g.require(answer is not None)
-    restricting = stage == "record" and answer["choice"] != "standing"
+    restricting = stage == "record" and answer["choice"] in ("declined", "local-only", "never")
     g.require(not tx.state.get("uncertain") and (tx.state["pending"] is None or restricting))
     repo = g.path_value(value["repo"])
     # Inspect the live checkout even for an expired proposal. Report expiry
@@ -155,13 +155,31 @@ def _balances(state, prior, name):
     return dict(milestone=left["milestones"][name], cumulative=left["cumulative"]), expiry
 
 
-def _compare(tx, request, router, denied, prior, diagnostics):
+def _standing(tx, request, denied):
+    """Return usable standing terms or the reason reuse is off for this scope."""
+    if tx.state["opt_out"]:
+        return None, "never"
+    if tx.state["revoked"]:
+        return None, "revoked"
+    if not tx.signed:
+        return None, None
+    prior = tx.proof()
+    g.require(prior["client"] == request["client"])
+    if time.time() >= prior["expires"]:
+        return None, "expired"
+    if prior != request["terms"]:
+        _, existing = tx.host._context(prior)
+        denied.update(existing)
+    return prior, None
+
+
+def _compare(tx, request, router, denied, prior, diagnostics, *, once=False):
     terms = request["terms"]
     actions = terms["actions"]
     missing = set(request["required"]) - actions.keys()
     diagnostics.update(dict.fromkeys(missing, "missing"))
     matched, changes = [], set()
-    location = _location(terms, prior)
+    location = set() if once else _location(terms, prior)
     for action in g.ACTIONS:
         if action not in actions:
             continue
@@ -177,10 +195,19 @@ def _compare(tx, request, router, denied, prior, diagnostics):
                 issue = "capture-required"
             elif action == "review":
                 issue = _review(tx.host, request)
+                # validate_terms checked both finite, consistent ceilings.
+                # The only available route has zero incremental charge.
+                if not issue and not all(level["calls"] for level in actions[action][0]["budget"].values()):
+                    issue = "budget"
             elif not any(row["branch"] == request["ref"] for row in actions[action]):
                 issue = "missing"
         if issue:
             diagnostics[action] = issue
+            continue
+        if once:
+            # The parent verified these exact terms independently. Report
+            # consent only, without consulting or simulating a launch ledger.
+            matched.append(action)
             continue
         alternatives = prior["actions"].get(action, []) if prior else []
         exhausted = False
@@ -207,12 +234,11 @@ def _decision(tx, request, marker, router, denied):
     diagnostics = {}
     matched, changes = [], []
     prior = None
-    if state["revoked"]:
-        diagnostics["scope"] = "revoked"
-    elif time.time() >= request["terms"]["expires"]:
+    inactive = None
+    if time.time() >= request["terms"]["expires"]:
         diagnostics["scope"] = "expired"
-    elif choice in ("never", "local-only") or (state["opt_out"] and marker and choice != "once"):
-        source = choice if choice in g.CLOSED else "never"
+    elif choice in ("never", "local-only"):
+        source = choice
         diagnostics["scope"] = source
     elif choice == "once":
         source = "once"
@@ -221,28 +247,29 @@ def _decision(tx, request, marker, router, denied):
         else:
             # The parent reverified the exact original one-time instruction.
             # This path supplies no affirmative state for the dispatcher.
-            matched, _ = _compare(tx, request, router, denied, request["terms"], diagnostics)
+            matched, changes = _compare(tx, request, router, denied, None, diagnostics, once=True)
     else:
-        if not state["opt_out"] and tx.signed:
-            prior = tx.proof()
-            g.require(prior["client"] == request["client"])
-            if time.time() >= prior["expires"]:
-                diagnostics["scope"] = "expired"
-            elif prior != request["terms"]:
-                _, existing = tx.host._context(prior)
-                denied.update(existing)
+        prior, inactive = _standing(tx, request, denied)
         if marker:
             denied.update(marker["denied"])
-        if not diagnostics:
+        if marker and inactive:
+            diagnostics["scope"] = inactive
+            if inactive == "never":
+                source = "never"
+        else:
+            # A distinct delegation can ask for independent consent. An
+            # inactive standing grant supplies neither terms nor balances.
             matched, changes = _compare(tx, request, router, denied, prior, diagnostics)
             if matched:
                 source = "declined" if choice == "declined" else "repository"
     pending = [a for a in g.ACTIONS if a in request["required"] and a not in matched]
     choices = []
     if changes:
-        choices = ["once", "local-only", "never"]
-        if not state["opt_out"]:
-            choices.insert(1, "standing")
+        choices = ["local-only", "never"]
+        if not inactive:
+            choices.insert(0, "standing")
+        if choice != "declined":
+            choices.insert(0, "once")
     remaining, expires = _balances(state, prior, name)
     waiting = pending or changes or "scope" in diagnostics
     receipt = dict(scope=name, date=datetime.fromtimestamp(time.time(), timezone.utc).date().isoformat(),
@@ -270,22 +297,33 @@ def record(request: bytes, *, session: bytes) -> dict:
         value, marker, router, denied = _request(tx, request, session, "record")
         answer = value["answer"]
         choice, refused = answer["choice"], tuple(answer["denied"])
+        selected = None
+        if choice == "once":
+            g.require(time.time() < value["terms"]["expires"])
+            if marker and marker["choice"] != "once":
+                # Do not turn an existing refusal or a lapsed standing run
+                # into a fresh one-time scope by writing over its marker.
+                g.require(marker["choice"] == "standing"
+                          and not set(marker["denied"]).intersection(value["terms"]["actions"]))
+                prior, _ = _standing(tx, value, denied)
+                g.require(prior)
         if choice == "standing" or (choice == "declined" and not marker):
             # A first partial decline also opens the other actions. It needs
             # the same live signed match for them as a standing start.
+            g.require(marker is None)
             denied.update(refused)
-            result = _decision(tx, value, marker, router, denied)
-            covered = (result["prior"] and not result["questions"] and
-                       set(value["terms"]["actions"]) - denied == set(result["receipt"]["actions"])
-                       and "scope" not in result["diagnostics"])
-            if choice == "standing":
-                g.require(covered)
-            elif not covered:
+            prior, _ = _standing(tx, value, denied)
+            if prior and time.time() < value["terms"]["expires"]:
+                matched, changes = _compare(tx, value, router, denied, prior, {})
+                if matched and not changes and set(matched) == value["terms"]["actions"].keys() - denied:
+                    selected = set(matched)
+            if selected is None:
+                g.require(choice == "declined")
                 # No proven authority for the remainder. A later enrollment
                 # must not silently turn this refusal into a positive scope.
                 choice, refused = "local-only", ()
         g._active_invocation(tx, value, session)
-        g.GrantStore._restrict(tx, value["milestone"], choice, refused)
+        g.GrantStore._restrict(tx, value["milestone"], choice, refused, selected=selected)
     return _read(request, session, "reread")
 
 

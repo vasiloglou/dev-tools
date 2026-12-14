@@ -879,61 +879,61 @@ Private, installed-only milestone grants and owner-signed capture path repair.
 | `Host.producers(self, terms)` | method | 570 | (no docstring) |
 | `Host.live(self, terms, repo, action, *, repairing)` | method | 593 | Check all identities and sources, and the current tree's exact attached pair at use. |
 | `proposal(raw)` | function | 629 | (no docstring) |
-| `marker(row)` | function | 651 | (no docstring) |
-| `validate_ledger(state, host)` | function | 659 | Check structure even for inspection, negative transitions and recovery. |
-| `operation(state)` | function | 734 | (no docstring) |
-| `remaining(state, terms)` | function | 740 | (no docstring) |
-| `launch_capacity(state, terms, milestone)` | function | 754 | Require a call at both levels and distinguish an exact balance from an overrun. |
-| `sync_dir(path)` | function | 767 | (no docstring) |
-| `publish(path, data)` | function | 775 | (no docstring) |
-| `head(raw, revision)` | function | 781 | (no docstring) |
-| `close_scopes(state)` | function | 785 | A missing decision may have applied to any scope or the entire clone. |
-| `Transaction` | class | 792 | Require a positive publication record as well as matching ledger and witness. |
-| `Transaction.save(self)` | method | 838 | (no docstring) |
-| `Transaction.proof(self)` | method | 877 | (no docstring) |
-| `Transaction.eligible(self, repo, client, milestone, action, *, repairing, dispatch)` | method | 887 | Always apply both the signed terms and the live restrictions under the same lock. |
-| `Transaction.reserve(self, request, terms, maximum)` | method | 909 | Irrevocably spend before a launch. Never hand out a dispatch credential. |
-| `locked(mode)` | function | 933 | Resolve no host paths at import time. Filter all boundary failures here. |
-| `pending_for(document, signed)` | function | 977 | (no docstring) |
-| `GrantStore` | class | 982 | Owner administration, comparison and separately authenticated synchronous actions. |
-| `GrantStore.prepare(self, terms, *, recovery, restore) -> bytes` | method | 985 | (no docstring) |
-| `GrantStore.apply(self, document, signature) -> None` | method | 1008 | (no docstring) |
-| `GrantStore.inspect(self) -> dict` | method | 1030 | (no docstring) |
-| `GrantStore.revoke(self, *, uncertain) -> None` | method | 1050 | (no docstring) |
-| `GrantStore.restrict(self, milestone, choice, denied) -> None` | method | 1059 | Trusted intake binds the delegation and stable scope. Resume only calls check. |
-| `GrantStore.check(self, *, repo, client, milestone, action) -> dict` | method | 1092 | Return private terms for comparison only. The caller must recheck at each effect. |
-| `GrantStore.observe_entry(self, request, *, session) -> dict` | method | 1097 | Corroborate the open turn before work. A completed observation cannot backfill entry. |
-| `GrantStore.dispatch(self, request, *, session, expected, response) -> dict` | method | 1109 | Only a trusted parent may submit a currently bound private request. |
-| `CaptureIssue` | class(Exception) | 1124 | A non-editable preview. Only fixed labels may cross the CLI boundary. |
-| `client_settings(path, client, provider, *, toml)` | function | 1131 | Read one protected client input. Invalid syntax is distinct from a disabled provider. |
-| `provider_keys(provider, plugins)` | function | 1164 | (no docstring) |
-| `capture_inventory(host, request, *, at_use)` | function | 1170 | (no docstring) |
-| `project_sources(host, terms, repo)` | function | 1201 | Require positive coverage of every registered inheritor, even outside the invoking tree. |
-| `literal_command(command)` | function | 1232 | Read literal POSIX words only. No escape processing or shell evaluation. |
-| `capture_command(argv)` | function | 1257 | (no docstring) |
-| `check_unrelated(group)` | function | 1271 | An owner fingerprint covers the whole group, including every command. |
-| `capture_handlers(settings, routing, unrelated, companion)` | function | 1295 | Recognize exact managed groups, independently inspected groups and native producers. |
-| `capture_pair(found, controllers)` | function | 1323 | (no docstring) |
-| `file_identity(path, info)` | function | 1338 | (no docstring) |
-| `inspect_sources(host, router, client, projects, view)` | function | 1342 | (no docstring) |
-| `capture_binding(host, terms, args)` | function | 1385 | (no docstring) |
-| `replacement_command(host, terms, args)` | function | 1406 | (no docstring) |
-| `replace_commands(raw, settings, handlers, command)` | function | 1419 | Patch just the two string tokens, preserving even unrelated numeric spellings and escapes. |
-| `capture_plan(tx, request, issued)` | function | 1449 | Derive the complete private proposal and proposed file from live inputs only. |
-| `capture_preview(request) -> dict` | function | 1484 | Private owner output. No grant update, challenge or project write. |
-| `refresh_capture(tx, *, published)` | function | 1494 | Reopen the complete authenticated state without dropping or recursively taking its lock. |
-| `publish_capture(tx, plan, data)` | function | 1510 | Serialize cooperating writers. The owner must also exclude clients and other writers. |
-| `capture_apply(request, approval) -> dict` | function | 1535 | Consume a signed preimage by replacing its inode. Never update or extend a grant. |
-| `invocation(tx, request, session)` | function | 1558 | (no docstring) |
-| `driver_observation(tx, request, terms, router, entering)` | function | 1599 | Inspect the single producer and use the installed live journal checks, never a receipt alone. |
-| `action_context(tx, request, session, *, entering, reserved)` | function | 1630 | Require one exact alternative and a current, independent delegation and driver. |
-| `verified_action(tx, request, session)` | function | 1649 | (no docstring) |
-| `local_adapter()` | function | 1655 | Load the offline adapter only after verifying the installation and current grant. |
-| `dispatch_review(tx, request, terms, session, response)` | function | 1664 | (no docstring) |
-| `commit_hooks(host, repo, git, inputs)` | function | 1684 | The private request pins the effective hooks and local Git configuration, never a bypass. |
-| `commit_scope(host, request, *, after)` | function | 1715 | (no docstring) |
-| `dispatch_commit(tx, request, terms, session)` | function | 1748 | Use ordinary Git commit, including the configured checks. Never try to roll back a moved ref. |
-| `main(argv) -> int` | function | 1779 | (no docstring) |
+| `marker(row, *, stored)` | function | 651 | (no docstring) |
+| `validate_ledger(state, host)` | function | 664 | Check structure even for inspection, negative transitions and recovery. |
+| `operation(state)` | function | 739 | (no docstring) |
+| `remaining(state, terms)` | function | 745 | (no docstring) |
+| `launch_capacity(state, terms, milestone)` | function | 759 | Require a call at both levels and distinguish an exact balance from an overrun. |
+| `sync_dir(path)` | function | 772 | (no docstring) |
+| `publish(path, data)` | function | 780 | (no docstring) |
+| `head(raw, revision)` | function | 786 | (no docstring) |
+| `close_scopes(state)` | function | 790 | A missing decision may have applied to any scope or the entire clone. |
+| `Transaction` | class | 797 | Require a positive publication record as well as matching ledger and witness. |
+| `Transaction.save(self)` | method | 843 | (no docstring) |
+| `Transaction.proof(self)` | method | 882 | (no docstring) |
+| `Transaction.eligible(self, repo, client, milestone, action, *, repairing, dispatch)` | method | 892 | Always apply both the signed terms and the live restrictions under the same lock. |
+| `Transaction.reserve(self, request, terms, maximum)` | method | 914 | Irrevocably spend before a launch. Never hand out a dispatch credential. |
+| `locked(mode)` | function | 938 | Resolve no host paths at import time. Filter all boundary failures here. |
+| `pending_for(document, signed)` | function | 982 | (no docstring) |
+| `GrantStore` | class | 987 | Owner administration, comparison and separately authenticated synchronous actions. |
+| `GrantStore.prepare(self, terms, *, recovery, restore) -> bytes` | method | 990 | (no docstring) |
+| `GrantStore.apply(self, document, signature) -> None` | method | 1013 | (no docstring) |
+| `GrantStore.inspect(self) -> dict` | method | 1035 | (no docstring) |
+| `GrantStore.revoke(self, *, uncertain) -> None` | method | 1055 | (no docstring) |
+| `GrantStore.restrict(self, milestone, choice, denied) -> None` | method | 1064 | Trusted intake binds the delegation and stable scope. Resume only calls check. |
+| `GrantStore.check(self, *, repo, client, milestone, action) -> dict` | method | 1103 | Return private terms for comparison only. The caller must recheck at each effect. |
+| `GrantStore.observe_entry(self, request, *, session) -> dict` | method | 1108 | Corroborate the open turn before work. A completed observation cannot backfill entry. |
+| `GrantStore.dispatch(self, request, *, session, expected, response) -> dict` | method | 1120 | Only a trusted parent may submit a currently bound private request. |
+| `CaptureIssue` | class(Exception) | 1135 | A non-editable preview. Only fixed labels may cross the CLI boundary. |
+| `client_settings(path, client, provider, *, toml)` | function | 1142 | Read one protected client input. Invalid syntax is distinct from a disabled provider. |
+| `provider_keys(provider, plugins)` | function | 1175 | (no docstring) |
+| `capture_inventory(host, request, *, at_use)` | function | 1181 | (no docstring) |
+| `project_sources(host, terms, repo)` | function | 1212 | Require positive coverage of every registered inheritor, even outside the invoking tree. |
+| `literal_command(command)` | function | 1243 | Read literal POSIX words only. No escape processing or shell evaluation. |
+| `capture_command(argv)` | function | 1268 | (no docstring) |
+| `check_unrelated(group)` | function | 1282 | An owner fingerprint covers the whole group, including every command. |
+| `capture_handlers(settings, routing, unrelated, companion)` | function | 1306 | Recognize exact managed groups, independently inspected groups and native producers. |
+| `capture_pair(found, controllers)` | function | 1334 | (no docstring) |
+| `file_identity(path, info)` | function | 1349 | (no docstring) |
+| `inspect_sources(host, router, client, projects, view)` | function | 1353 | (no docstring) |
+| `capture_binding(host, terms, args)` | function | 1396 | (no docstring) |
+| `replacement_command(host, terms, args)` | function | 1417 | (no docstring) |
+| `replace_commands(raw, settings, handlers, command)` | function | 1430 | Patch just the two string tokens, preserving even unrelated numeric spellings and escapes. |
+| `capture_plan(tx, request, issued)` | function | 1460 | Derive the complete private proposal and proposed file from live inputs only. |
+| `capture_preview(request) -> dict` | function | 1495 | Private owner output. No grant update, challenge or project write. |
+| `refresh_capture(tx, *, published)` | function | 1505 | Reopen the complete authenticated state without dropping or recursively taking its lock. |
+| `publish_capture(tx, plan, data)` | function | 1521 | Serialize cooperating writers. The owner must also exclude clients and other writers. |
+| `capture_apply(request, approval) -> dict` | function | 1546 | Consume a signed preimage by replacing its inode. Never update or extend a grant. |
+| `invocation(tx, request, session)` | function | 1569 | (no docstring) |
+| `driver_observation(tx, request, terms, router, entering)` | function | 1610 | Inspect the single producer and use the installed live journal checks, never a receipt alone. |
+| `action_context(tx, request, session, *, entering, reserved)` | function | 1641 | Require one exact alternative and a current, independent delegation and driver. |
+| `verified_action(tx, request, session)` | function | 1660 | (no docstring) |
+| `local_adapter()` | function | 1666 | Load the offline adapter only after verifying the installation and current grant. |
+| `dispatch_review(tx, request, terms, session, response)` | function | 1675 | (no docstring) |
+| `commit_hooks(host, repo, git, inputs)` | function | 1695 | The private request pins the effective hooks and local Git configuration, never a bypass. |
+| `commit_scope(host, request, *, after)` | function | 1726 | (no docstring) |
+| `dispatch_commit(tx, request, terms, session)` | function | 1759 | Use ordinary Git commit, including the configured checks. Never try to roll back a moved ref. |
+| `main(argv) -> int` | function | 1790 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.milestone_intake — `skills/milestone/process-phase/scripts/milestone_intake.py`
 Components: milestone.intake
@@ -941,9 +941,9 @@ Private milestone intake for an independently authenticated installed host.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `decide(request, *, session) -> dict` | function | 262 | Read a private fresh, nested, resumed or authenticated hand-off request. |
-| `record(request, *, session) -> dict` | function | 267 | Persist a scope marker, then reopen and reverify. Sign amendments separately. |
-| `append_history(history, receipt, *, terminal) -> tuple[bytes, str]` | function | 317 | Return append-only bytes and their new digest. Never derive a ruling from history. |
+| `decide(request, *, session) -> dict` | function | 289 | Read a private fresh, nested, resumed or authenticated hand-off request. |
+| `record(request, *, session) -> dict` | function | 294 | Persist a scope marker, then reopen and reverify. Sign amendments separately. |
+| `append_history(history, receipt, *, terminal) -> tuple[bytes, str]` | function | 355 | Return append-only bytes and their new digest. Never derive a ruling from history. |
 
 ## skills.milestone.process-phase.scripts.milestone_permissions — `skills/milestone/process-phase/scripts/milestone_permissions.py`
 Components: milestone.permissions
