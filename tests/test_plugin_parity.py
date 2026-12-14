@@ -263,7 +263,7 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
     cases = json.loads((repo / CELLS).read_bytes())
     expected = cases["observations"]["usage_capture"]
     for side in SIDES:
-        done = run_capture_probe(repo, side, path, expected)
+        done = run_installed_probe(repo, side, path, "usage_capture", expected)
         if side in sides:
             assert done.returncode == 1 and path in done.stderr, (side, done.stdout, done.stderr)
         else:
@@ -287,16 +287,16 @@ def test_capture_checkout_observation_control(repo):
     assert done.returncode == 1 and path in done.stderr and "observation" in done.stderr, done.stderr
 
 
-def run_capture_probe(repo, side, path, expected):
+def run_installed_probe(repo, side, path, probe, expected):
     script = """
 import json, runpy, sys
 gate = runpy.run_path(sys.argv[1])
-side, path, expected = sys.argv[2:]
-actual = gate["installed_probes"](side, {path: ["usage_capture", "both"]})[path]
+side, path, expected, probe = sys.argv[2:]
+actual = gate["installed_probes"](side, {path: [probe, "both"]})[path]
 gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected observation {actual!r}")
 """
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
-                           json.dumps(expected)], cwd=repo, capture_output=True, text=True, timeout=120)
+                           json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=120)
 
 
 def test_parity_git_warning(repo):
@@ -483,3 +483,37 @@ def test_parity_qualified_skill_is_not_an_agent(repo):
     assert "agent references" not in done.stderr
     review_append(repo, "skills/components/references/review.md", addition)
     check_summary(gate(repo))
+
+
+@pytest.mark.parametrize("sides,broken_status", [
+    ((), None), *((sides, status) for sides in ((SIDES[0],), (SIDES[1],), SIDES) for status in (0, 1)),
+], ids=["healthy", "dvtp-success", "dvtp-refusal", "dvtm-success", "dvtm-refusal",
+        "both-success", "both-refusal"])
+def test_t10_controller_passive_probe(repo, sides, broken_status):
+    path = "skills/coders/scripts/usage_controller.py"
+    cases = json.loads((repo / CELLS).read_bytes())
+    expected = cases["observations"].get("usage_controller")
+    for side in sides:
+        script = repo / "plugins" / side / path
+        assert script.is_file(), f"missing installed {side}/{path}"
+        # Preserve the original diagnostic while flipping just one inspect outcome.
+        original = script.with_suffix(".original")
+        script.rename(original)
+        script.write_text(f"""import runpy, sys
+from pathlib import Path
+try:
+    runpy.run_path(str(Path(__file__).with_suffix(".original")), run_name="__main__")
+    code = 0
+except SystemExit as result:
+    code = result.code or 0
+if sys.argv[1:2] == ["inspect"] and code == {broken_status}:
+    code = {1 if broken_status == 0 else 0}
+raise SystemExit(code)
+""")
+    for side in SIDES:
+        done = run_installed_probe(repo, side, path, "usage_controller", expected)
+        if side in sides:
+            assert done.returncode == 1 and path in done.stderr, (side, done.stdout, done.stderr)
+        else:
+            assert done.returncode == 0, (side, done.stderr)
+    assert isinstance(expected, list) and len(expected) == 2
