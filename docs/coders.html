@@ -105,7 +105,8 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
     <a href="adopt.html#readiness-setup">SessionStart check</a> reports setup drift.
     It never arms capture or starts trials. Check the selected release at workflow entry
     and require fresh turn evidence. In linked checkouts inspect the current effective
-    producers before adding handlers. A quiet startup cannot verify firing.</p>
+    producers before adding handlers. Preserve duplicates in the effective list.
+    Investigate unknown capture commands even after a decline. A quiet startup cannot verify firing.</p>
   <h3>Local command hooks</h3>
   <p>In the worktree’s local settings, merge these synchronous handlers into <code>hooks</code>. Replace each angle-bracket placeholder with its actual value and use <code>codex</code> or <code>claude</code> for <code>&lt;HARNESS&gt;</code>. Use verified absolute paths for the Python 3.11+ executable and installed <code>skills/coders/scripts/usage_capture.py</code>. Write the exact command for the active client’s operating system and shell, quoting paths as that shell requires, then escape the command for JSON. Check the resolved paths again after a plugin upgrade.</p>
   <pre class="code">{

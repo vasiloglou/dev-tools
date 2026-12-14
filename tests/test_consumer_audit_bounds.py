@@ -10,7 +10,8 @@ import pytest
 
 from test_consumer_audit import (
     AUDIT, BASE, END, GUARD, INDEX, PROBES, SECRET, START, audit, boundary, commit,
-    doctor, git, inspector, poison, replay, repository, roster, single, template, trusted, world,
+    current_plugin, doctor, git, inspector, poison, replay, repository, roster, single,
+    template, trusted, world,
 )
 from test_commit_install import feature_snapshot, put_json
 
@@ -42,6 +43,7 @@ def test_audit_rejects_redirected_metadata(world, case):
 def test_audit_rejects_inspector_substitution(world, redirect):
     w = world
     package = shutil.copytree(w.inspector, w.box / "substitute")
+    assert single(w, "claude", inspector=package)["probes"] == PROBES
     reader = package / "skills/workflow-routing/scripts/setup.py"
     reader.unlink()
     if redirect:
@@ -194,24 +196,24 @@ def test_r3_f2_worker_boundaries(world, private):
     assert row["probes"] == expected
 
 
-def frozen_setups(w, exit_code=1):
-    result = doctor(w.inspector, w.root, "codex")
+def frozen_setups(w, inspector, exit_code=1):
+    result = doctor(inspector, w.root, "codex")
     assert (result.returncode, result.stderr) == (exit_code, "")
     return {item["feature"]: item["setup"] for item in json.loads(result.stdout)["features"]}
 
 
-def test_r3_f3_graph_and_index_scope(world):
+def test_r3_f3_graph_and_index_scope(world, inspector):
     # Exercise the real inspector. Only disabled delivery makes graph
     # inapplicable, and in that case the index is inapplicable too.
     w = world
-    active = frozen_setups(w)
+    active = frozen_setups(w, inspector)
     assert active["index"] == active["graph"] == "configured"
     (w.root / "guide/catalog/graph.md").unlink()
-    missing = frozen_setups(w)
+    missing = frozen_setups(w, inspector)
     assert (missing["index"], missing["graph"]) == ("configured", "missing")
     put_json(w.root / ".devtools/workflow-routing.json",
              dict(version=1, workflow="phase", delivery=dict(codex="disabled", claude="plugin")))
-    assert frozen_setups(w, 0) == dict.fromkeys(PROBES, "inapplicable")
+    assert frozen_setups(w, inspector, 0) == dict.fromkeys(PROBES, "inapplicable")
     before = feature_snapshot(w.box)
     direct = boundary("audit_checkout")(w.root, "codex", BASE, w.inspector)
     assert feature_snapshot(w.box) == before
@@ -231,14 +233,14 @@ def fresh_catalog(w, fields):
 
 
 @pytest.mark.parametrize("private", [False, True], ids=["clean", "private"])
-def test_r3_f4_root_package(world, private):
+def test_r3_f4_root_package(world, inspector, private):
     w = world
     for folder in (".devtools", "scripts"):
         path = w.root / folder / "components_index.settings.json"
         put_json(path, dict(json.loads(path.read_bytes()), package_dir="."))
     (w.root / "src/reader.py").rename(w.root / "reader.py")
     fresh_catalog(w, "- modules: reader.py, scripts/, skills/")
-    assert frozen_setups(w)["index"] == "configured"
+    assert frozen_setups(w, inspector)["index"] == "configured"
     if private:
         client = w.root / ".codex/sessions"
         client.mkdir(parents=True)
@@ -253,7 +255,7 @@ def test_r3_f4_root_package(world, private):
 
 
 @pytest.mark.parametrize("binding", ["skills/commit-checks/hooks", ".git/hooks"], ids=["managed", "manual"])
-def test_r3_f4_configured_hook(world, binding):
+def test_r3_f4_configured_hook(world, inspector, binding):
     w = world
     unit = "skills/commit-checks"
     shutil.copytree(w.inspector / unit / "hooks", w.root / unit / "hooks")
@@ -265,7 +267,7 @@ def test_r3_f4_configured_hook(world, binding):
         hook.chmod(0o755)
         (hook.parent / "dvt-python").write_text(SECRET)
     git(w.root, "config", "--local", "core.hooksPath", binding)
-    assert frozen_setups(w)["hook"] == "configured"
+    assert frozen_setups(w, inspector)["hook"] == "configured"
     w.env["AUDIT_DENIED"] = str(w.root / ".git/hooks/dvt-python")
     row = single(w, guard=guarded_worker())
     assert row["doctor_exit"] == 1
@@ -381,7 +383,7 @@ def test_public_package_never_authorizes_history(world, change):
 
 
 @pytest.mark.parametrize("layout", ["bare", "relative"])
-def test_r3_f6_linked_layouts(world, layout):
+def test_r3_f6_linked_layouts(world, inspector, layout):
     w = world
     common = w.root / ".git"
     linked = w.box / "linked"
@@ -402,19 +404,19 @@ def test_r3_f6_linked_layouts(world, layout):
     assert git(linked, "rev-parse", "--show-toplevel") == str(linked)
     assert git(linked, "rev-parse", "--path-format=absolute", "--git-common-dir") == str(common)
     w.root = linked
-    assert frozen_setups(w)["index"] == "configured"
+    assert frozen_setups(w, inspector)["index"] == "configured"
     assert single(w)["probes"] == PROBES
 
 
 @pytest.mark.parametrize("modified", [False, True], ids=["tracked", "modified"])
-def test_r3_f6_configured_ownership(world, modified):
+def test_r3_f6_configured_ownership(world, inspector, modified):
     policy = world.root / ".devtools/ontology-policy.json"
     put_json(policy, dict(format="devtools-ontology-policy/2", repository=SECRET,
                           owner=SECRET, reason=SECRET, mode="required"))
     commit(world.root, "human")
     if modified:
         policy.write_text(policy.read_text() + "\n")
-    assert frozen_setups(world)["ownership"] == "configured"
+    assert frozen_setups(world, inspector)["ownership"] == "configured"
     row = single(world)
     assert row["doctor_exit"] == 1
     assert row["probes"]["ownership"] == ("failed" if modified else "working")

@@ -991,6 +991,11 @@ def test_r1_interrupted_update(w, monkeypatch, stop):
     pending = read(w.root / RECEIPT)
     assert pending["previous"] == old and pending["current"]["config"]["write_guard"]
     assert "interrupted" in setup(w, "resolve", "--harness", w.client, code=1).stderr
+    page = write(w.root, "docs/components/graph.md", "# Changed graph\n")
+    before = feature_snapshot(w.box)
+    assert "stale" in setup(w, "apply", *approved, code=1).stderr
+    assert feature_snapshot(w.box) == before
+    page.unlink()
     setup(w, "apply", *approved)
     assert read(w.root / RECEIPT) == {"version": 1, "current": pending["current"]}
     hooks = read(path)["hooks"]
@@ -999,6 +1004,162 @@ def test_r1_interrupted_update(w, monkeypatch, stop):
     before = feature_snapshot(w.box)
     setup(w, "apply", *approved)
     assert feature_snapshot(w.box) == before
+
+
+def test_upgrade_only_vetted_groups(w):
+    args = select(w)
+    setup(w, "apply", *proposal(w, args))
+    module = (w.package / PLUGIN_ENTRY).with_name("hook_setup.py")
+    api = runpy.run_path(str(module))
+    state = read(w.root / RECEIPT)["current"]
+    startup = state["startup"]
+    codex = startup["groups"]["codex"]
+    for client in ("codex", "claude"):
+        assert api["fingerprint"](api["startup_group"](client)) == api["STARTUP_HISTORY"]["0.2.24"][client]
+    # Simulate a changed current declaration, keeping the actual vetted v1 groups.
+    monkey_group = api["startup_group"]
+    api["known_startup"].__globals__["startup_group"] = lambda client: {"hooks": []}
+    startup["releases"]["codex"] = "0.2.24"
+    api["receipt_state"](state)
+    startup["groups"]["codex"] = monkey_group("claude")
+    with pytest.raises(ValueError, match="invalid managed startup"):
+        api["receipt_state"](state)
+    startup["groups"]["codex"] = codex
+    startup["releases"]["codex"] = "0.2.23"
+    with pytest.raises(ValueError, match="invalid managed startup"):
+        api["receipt_state"](state)
+
+
+def test_setup_projection_is_public_only(w):
+    select(w)
+    scripts = (w.package / FEATURE_COMMAND).parent
+    choices_api = runpy.run_path(str(scripts / "feature_choices.py"))
+    install = runpy.run_path(str(scripts / "install.py"))
+    projected = read(w.root / ROUTE)
+    put_json(w.proposal, dict(version=1, choices=choices()))
+    before = feature_snapshot(w.box)
+    with pytest.raises(choices_api["Refusal"]):
+        choices_api["evaluate"](w.root, "phase", "codex", "main", w.package,
+                                proposal=w.proposal, setup_route=projected)
+    with pytest.raises(ValueError, match="public facts"):
+        install["feature_report"](w.root, target="main", harness="codex",
+                                  inspect_local=True, setup_route=projected)
+    assert feature_snapshot(w.box) == before
+
+
+def test_unrouted_sync_requires_matching_delivery(w):
+    (w.root / ROUTE).unlink()
+    args = ["resolve", "--harness", "codex", "--requested", "phase"]
+    assert "select a synced workflow" in setup(w, *args, code=1, release=w.source).stderr
+    deliver(w)
+    (w.root / ROUTE).unlink()
+    before = feature_snapshot(w.box)
+    result = setup(w, *args, code=1, release=w.source)
+    assert "expected one synced phase" in result.stderr and not result.stdout
+    assert feature_snapshot(w.box) == before
+
+
+def test_startup_code_reuse_keeps_settings_fresh(w, monkeypatch):
+    package = shutil.copytree(w.package, w.box / "installed/dvtm")
+    api = runpy.run_path(str(package / PLUGIN_ENTRY))
+    module = (package / PLUGIN_ENTRY).with_name("hook_setup.py")
+    hooks = api["routing_hooks"]()
+    assert api["read_object"](w.root / ROUTE)["workflow"] == "phase"
+    route(w, "milestone")
+    assert api["read_object"](w.root / ROUTE)["workflow"] == "milestone"
+    assert api["routing_hooks"]() is hooks
+    load = runpy.run_path
+
+    def changing_release(script):
+        namespace = load(script)
+        module.write_bytes(module.read_bytes() + b"\n# Concurrent update\n")
+        return namespace
+
+    module.write_bytes(module.read_bytes() + b"\n# Updated delivery\n")
+    with monkeypatch.context() as patch:
+        patch.setattr(runpy, "run_path", changing_release)
+        with pytest.raises(api["Conflict"], match="changed while loading"):
+            api["routing_hooks"]()
+    assert api["routing_hooks"]() is not hooks
+    prior = module.rename(module.with_suffix(".old"))
+    module.symlink_to(prior)
+    with pytest.raises(api["Conflict"], match="redirected"):
+        api["routing_hooks"]()
+
+
+def test_startup_linked_rechecks_git_paths(w, monkeypatch):
+    ready(w, "claude", "milestone")
+    effective(w, linked_checkout(w))
+    consent(w)
+    monkeypatch.setattr(os, "environ", w.env.copy())
+    inspect = runpy.run_path(str((w.package / PLUGIN_ENTRY).with_name("hook_setup.py")))["readiness"]
+    args = w.root, w.package, w.client, SESSION
+    assert inspect(*args, explicit=False) is None
+    git(w.root, "config", "--local", "core.hooksPath", "other hooks")
+    assert "hook" in inspect(*args, explicit=False)
+    git(w.root, "config", "--local", "core.hooksPath", str(DEST / "hooks"))
+    assert inspect(*args, explicit=False) is None
+    consent(w, "revoke")
+    assert "permission" in inspect(*args, explicit=False)
+
+
+def test_startup_combined_policy_tree(w):
+    from test_feature_choices import OWNERSHIP, REACH, feature
+
+    put_json(w.root / OWNERSHIP, dict(format="devtools-ontology-admission/1", repository="fixture"))
+    put_json(w.root / REACH, dict(version=1))
+    commit(w.root)
+    result = invoke(w, 1, target="main")
+    assert feature(result, "ownership")["mode"] == "required"
+    assert feature(result, "reachability")["source"] == "target"
+    (w.root / REACH).unlink()
+    changed = invoke(w, 1, target="main")
+    assert feature(changed, "ownership")["state"] == "current"
+    assert feature(changed, "reachability")["state"] == "conflicting"
+
+
+def test_startup_isolated_preference_read(w, monkeypatch):
+    from test_feature_choices import PREFERENCE
+
+    scripts = (w.package / FEATURE_COMMAND).parent
+    reader = runpy.run_path(str(scripts / "install.py"))["feature_git"]
+    status = runpy.run_path(str(scripts / "check.py"))["reachability_status"]
+    monkeypatch.setitem(status.__globals__, "git", lambda *_: pytest.fail("ambient Git reader"))
+    pref = w.root / PREFERENCE
+    put_json(pref, dict(declined=True))
+    revision = commit(w.root)
+    assert status(w.root, [revision], reader=reader)["state"] == "declined"
+    pref.unlink()
+    pref.symlink_to("untrusted")
+    with pytest.raises(ValueError, match="preference"):
+        status(w.root, [commit(w.root)], reader=reader)
+
+
+def test_startup_target_requires_one_verified_commit(w):
+    head = git(w.root, "rev-parse", "HEAD")
+    git(w.root, "tag", "-a", "release", "-m", "fixture")
+    assert invoke(w, 1, target="release")["target"] == head
+    git(w.root, "tag", "main")
+    invoke(w, 2, target="main", diagnostic="invalid input")
+    assert invoke(w, 1, target="refs/heads/main")["target"] == head
+    git(w.root, "switch", "-q", "-c", "change")
+    write(w.root, "src/demo/new.py", "# new work\n")
+    changed = commit(w.root)
+    report = invoke(w, 1, target="refs/heads/main")
+    assert (report["head"], report["target"]) == (changed, head)
+
+
+def test_startup_unborn_doctor(w):
+    root = w.box / "unborn"
+    root.mkdir()
+    git(root, "init", "-q", "--template=", "-b", "main")
+    command = [FEATURE_COMMAND, "--doctor", "--features", "--root", root, "--harness", "codex", "--json"]
+    result = trusted(w.package, root, *command, "--target", "main")
+    assert result.returncode == 1 and not result.stderr
+    report = json.loads(result.stdout)
+    assert report["head"] is None and report["target"] is None
+    refused = trusted(w.package, root, *command, "--target", "other")
+    assert refused.returncode == 2 and "invalid target" in refused.stderr and not refused.stdout
 
 
 def timed_path(w, name, count):

@@ -621,6 +621,9 @@ def test_startup_paired_controls(repo, provider):
 
 @pytest.mark.parametrize("script,original,mutation", [
     ("setup", "if token != args.approve or len(original_images) != len(names):", "if False:"),
+    ("setup", "return startup, [revisions, observations]", "return startup, [revisions, {}]"),
+    ("hook_setup", "if not declared <= Counter(map(fingerprint, seen)):", "if False:"),
+    ("hook_setup", "if count != (1 if event != GUARD else int(guard)):", "if False:"),
     ("hook_setup", 'if decision != "allow":', 'if False:'),
     ("hook_setup", 'if decision == "decline":', 'if False:'),
 ])
@@ -633,4 +636,6 @@ def test_startup_mirrored_mutation(repo, script, original, mutation):
         done = run_probe(repo, "setup", provider)
         assert done.returncode == 1 and "setup.py:" in done.stderr, done.stderr
         reason = "got 0" if script == "setup" else "observed"
+        if "declared" in original or "count !=" in original:
+            reason = "missing refusal"
         assert reason in done.stderr, done.stderr

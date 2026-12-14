@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Retain the verified unchanged startup group for upgrades from the optimized delivery",
+  "files": [
+    "skills/workflow-routing/scripts/hook_setup.py"
+  ],
+  "receipts": [
+    "e14cd8bff42c4685871595e8c838a9ff"
+  ],
+  "version": 1,
+  "id": "aeee32d6f44a477aba92ae79af31357e"
+}

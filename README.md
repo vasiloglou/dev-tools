@@ -290,7 +290,8 @@ announce it. For one optional [readiness review](https://vasiloglou.github.io/de
 add `--readiness --target main` to preview, using your integration ref. After
 owner approval repeat those options with `apply --approve TOKEN`. This adds
 SessionStart to routing. Each developer still chooses local permission for
-each client and checkout. Always run the workflow entry check. Live activation
+each client and checkout. Always run the workflow entry check. If monitoring
+is off, confirm provider enablement with the developer before work. Live activation
 remains unverified. Keep the mandatory fresh-turn gate.
 
 Apply the same arguments with `apply`. Setup owns the delimited routing block,

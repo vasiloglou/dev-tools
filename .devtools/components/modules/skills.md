@@ -162,33 +162,33 @@ Read-only audit of explicitly admitted worktrees with an independent inspector.
 | `git(root, *args)` | function | 195 | (no docstring) |
 | `check_config(path)` | function | 202 | (no docstring) |
 | `git_pointer(base, value)` | function | 215 | Git writes relative pointers with leading parents from the containing directory. |
-| `metadata(root)` | function | 226 | Accept an ordinary .git or the reciprocal worktree layout made by Git. |
-| `raise_error(error)` | function | 273 | (no docstring) |
-| `validate_target(target)` | function | 277 | (no docstring) |
-| `revision(root, target)` | function | 282 | (no docstring) |
-| `public_modules(root, head)` | function | 293 | Recognize only tracked Python modules and their package directories at name collisions. |
-| `public_path(root, relative, *, directory, inventory)` | function | 311 | (no docstring) |
-| `restrict_reads(root, package, common, inventory)` | function | 337 | Limit trusted Python readers to public inputs in this one-shot process. |
-| `index_scope(root)` | function | 375 | (no docstring) |
-| `index_probes(root, package, docs, inventory)` | function | 386 | Use the generator's strict predicates and compare its graph bytes independently. |
-| `attribution(root, package, target)` | function | 425 | (no docstring) |
-| `workflow_blocks(lines)` | function | 443 | Group sibling lines with their indented bodies in a block-style workflow. |
-| `workflow_fields(lines)` | function | 456 | (no docstring) |
-| `pr_enabled(fields)` | function | 465 | Accept unconditional jobs/steps and explicit pull-request equality alternatives. |
-| `range_command(lines)` | function | 475 | Match one invocation, including the literal runner binding in the shipped workflow. |
-| `pr_workflow(text)` | function | 501 | Look only at top-level events and job steps, never at unrelated YAML strings. |
-| `wiring(root)` | function | 529 | Report a static range-check declaration. No claim about required checks. |
-| `internal_planning(root)` | function | 544 | (no docstring) |
-| `observe(root, client, head, target, package, inventory)` | function | 554 | (no docstring) |
-| `worker()` | function | 614 | (no docstring) |
-| `inspect_pairs(root, common, clients, target, inspector)` | function | 625 | (no docstring) |
-| `audit_checkout(root, harness, target, inspector) -> dict` | function | 638 | (no docstring) |
-| `totals(keys, roots, rows, excluded)` | function | 643 | (no docstring) |
-| `audit(roster, target, inspector)` | function | 647 | (no docstring) |
-| `public_report(report) -> dict` | function | 698 | Rebuild all fields from finite choices, derived aliases and counts. |
-| `Parser` | class(argparse.ArgumentParser) | 739 | (no docstring) |
-| `Parser.error(self, message)` | method | 740 | (no docstring) |
-| `main()` | function | 744 | (no docstring) |
+| `metadata(root, *, with_head)` | function | 226 | Accept an ordinary .git or the reciprocal worktree layout made by Git. |
+| `raise_error(error)` | function | 277 | (no docstring) |
+| `validate_target(target)` | function | 281 | (no docstring) |
+| `revision(root, target, *, verified_head)` | function | 286 | (no docstring) |
+| `public_modules(root, head)` | function | 302 | Recognize only tracked Python modules and their package directories at name collisions. |
+| `public_path(root, relative, *, directory, inventory)` | function | 320 | (no docstring) |
+| `restrict_reads(root, package, common, inventory)` | function | 346 | Limit trusted Python readers to public inputs in this one-shot process. |
+| `index_scope(root)` | function | 384 | (no docstring) |
+| `index_probes(root, package, docs, inventory)` | function | 395 | Use the generator's strict predicates and compare its graph bytes independently. |
+| `attribution(root, package, target)` | function | 434 | (no docstring) |
+| `workflow_blocks(lines)` | function | 452 | Group sibling lines with their indented bodies in a block-style workflow. |
+| `workflow_fields(lines)` | function | 465 | (no docstring) |
+| `pr_enabled(fields)` | function | 474 | Accept unconditional jobs/steps and explicit pull-request equality alternatives. |
+| `range_command(lines)` | function | 484 | Match one invocation, including the literal runner binding in the shipped workflow. |
+| `pr_workflow(text)` | function | 510 | Look only at top-level events and job steps, never at unrelated YAML strings. |
+| `wiring(root)` | function | 538 | Report a static range-check declaration. No claim about required checks. |
+| `internal_planning(root)` | function | 553 | (no docstring) |
+| `observe(root, client, head, target, package, inventory)` | function | 563 | (no docstring) |
+| `worker()` | function | 623 | (no docstring) |
+| `inspect_pairs(root, common, clients, target, inspector)` | function | 634 | (no docstring) |
+| `audit_checkout(root, harness, target, inspector) -> dict` | function | 647 | (no docstring) |
+| `totals(keys, roots, rows, excluded)` | function | 652 | (no docstring) |
+| `audit(roster, target, inspector)` | function | 656 | (no docstring) |
+| `public_report(report) -> dict` | function | 707 | Rebuild all fields from finite choices, derived aliases and counts. |
+| `Parser` | class(argparse.ArgumentParser) | 748 | (no docstring) |
+| `Parser.error(self, message)` | method | 749 | (no docstring) |
+| `main()` | function | 753 | (no docstring) |
 
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check
@@ -203,21 +203,21 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | `feature_path(root, name, *, directory, local, skill_links)` | function | 79 | Validate each component before looking below it, including missing leaves. |
 | `project_path(root, name, **options)` | function | 109 | Allow the shared skills convention only inside the inspected checkout. |
 | `feature_sources(root)` | function | 114 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
-| `feature_context(root, *, harness, inspect_local, delivery_root) -> dict` | function | 143 | Resolve public intent first. Only the selected client can supply private evidence. |
-| `routing_reader(*, passive_root)` | function | 229 | Use our own resolver, never Python selected by the snapshot being judged. |
-| `project_route(root)` | function | 249 | (no docstring) |
-| `locations(root, *, route)` | function | 261 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root, *, route)` | function | 406 | (no docstring) |
-| `public_gnd_source(value)` | function | 443 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
-| `gnd_revision(root, command, env, passive)` | function | 453 | Resolve the selected entry point's VCS provenance, when it is observable. |
-| `readiness(root, required, command, env, passive, *, provenance)` | function | 502 | (no docstring) |
-| `reachability_status(root, revisions, *, working, reader)` | function | 527 | Report whether the checked snapshots select reachability and why. |
-| `run_check(root, env, label, argv)` | function | 559 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 573 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 598 | (no docstring) |
-| `governed(root, action, *args, others)` | function | 686 | Run the installed verifier before any checkout-provided commands. |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 703 | (no docstring) |
-| `main()` | function | 746 | (no docstring) |
+| `feature_context(root, *, harness, inspect_local, delivery_root, setup_route) -> dict` | function | 143 | Resolve public intent first. A setup projection cannot authorize local inspection. |
+| `routing_reader(*, passive_root)` | function | 232 | Use our own resolver, never Python selected by the snapshot being judged. |
+| `project_route(root)` | function | 252 | (no docstring) |
+| `locations(root, *, route)` | function | 264 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+| `requirements(root, *, route)` | function | 409 | (no docstring) |
+| `public_gnd_source(value)` | function | 446 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
+| `gnd_revision(root, command, env, passive)` | function | 456 | Resolve the selected entry point's VCS provenance, when it is observable. |
+| `readiness(root, required, command, env, passive, *, provenance)` | function | 505 | (no docstring) |
+| `reachability_status(root, revisions, *, working, reader)` | function | 530 | Report whether the checked snapshots select reachability and why. |
+| `run_check(root, env, label, argv)` | function | 578 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 592 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 617 | (no docstring) |
+| `governed(root, action, *args, others)` | function | 705 | Run the installed verifier before any checkout-provided commands. |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 722 | (no docstring) |
+| `main()` | function | 765 | (no docstring) |
 
 ## skills.commit-checks.scripts.feature_choices — `skills/commit-checks/scripts/feature_choices.py`
 Components: commits.choices
@@ -243,29 +243,29 @@ Resolve project choices against one explicitly selected release. Only apply writ
 | `release_identity(release)` | function | 177 | (no docstring) |
 | `dependencies(inventory, workflow)` | function | 190 | (no docstring) |
 | `planning_folder(root)` | function | 198 | Permit one relative planning alias to a real public directory in this checkout. |
-| `route(root, workflow, client, delivery, provider)` | function | 222 | Read only project routing evidence. Client settings cannot establish a binding here. |
-| `installed_unit(release, name)` | function | 244 | (no docstring) |
-| `client_for(dest)` | function | 254 | (no docstring) |
-| `desired(origins, entries, client)` | function | 263 | Project sync's directory, split-file and template rules onto just these origins. |
-| `unit_files(release, name)` | function | 294 | (no docstring) |
-| `rendered(release, origin, values, whole_tree)` | function | 306 | (no docstring) |
-| `sync_unit(root, release, client, name, entries, receipt)` | function | 323 | (no docstring) |
-| `inspect_units(root, release, workflow, client, delivery, inventory)` | function | 348 | (no docstring) |
-| `tracked(root, revision, name)` | function | 360 | Return the regular blob identity and policy, distinguishing absence from empty JSON. |
-| `verify_policy(policy, today)` | function | 370 | Use the actual mode validator without importing project settings or starting admission. |
-| `ownership_authority(root, head, revisions, today)` | function | 393 | A working copy must match HEAD exactly. Only commits can supply a mode. |
-| `hook_exception(root, folder, phase, decision)` | function | 422 | Only the native decision reader can recognize a visible phase-scoped exception. |
-| `authorities(root, head, target, workflow, folder, phase, exception, today)` | function | 446 | Project decisions cannot cancel a requirement effective on the integration base. |
-| `decision_row(name, spec, workflow, choice, authority, today)` | function | 485 | (no docstring) |
-| `merge(doc, updates, acknowledgement)` | function | 512 | A proposal replaces only named choices. Empty proposals reconcile a release. |
-| `preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception, folder)` | function | 524 | Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state. |
-| `evaluate(project, workflow, client, target, release, *, proposal, phase, exception)` | function | 540 | (no docstring) |
-| `resolve(project, workflow, client, target, release, **options)` | function | 608 | Return the same read-only observations as preview. No local setup or live claims. |
-| `publish(root, prior, result)` | function | 613 | (no docstring) |
-| `inspect_upgrade(project, workflow, target, releases)` | function | 643 | Inspect each explicitly named delivery independently without minting an acknowledgement. |
-| `Parser` | class(argparse.ArgumentParser) | 650 | (no docstring) |
-| `Parser.error(self, message)` | method | 651 | (no docstring) |
-| `main()` | function | 655 | (no docstring) |
+| `route(root, workflow, client, delivery, provider, setup_route)` | function | 222 | Read only project routing evidence. Client settings cannot establish a binding here. |
+| `installed_unit(release, name)` | function | 245 | (no docstring) |
+| `client_for(dest)` | function | 255 | (no docstring) |
+| `desired(origins, entries, client)` | function | 264 | Project sync's directory, split-file and template rules onto just these origins. |
+| `unit_files(release, name)` | function | 295 | (no docstring) |
+| `rendered(release, origin, values, whole_tree)` | function | 307 | (no docstring) |
+| `sync_unit(root, release, client, name, entries, receipt)` | function | 324 | (no docstring) |
+| `inspect_units(root, release, workflow, client, delivery, inventory)` | function | 349 | (no docstring) |
+| `tracked_policies(root, revision)` | function | 361 | Read the two exact policy names from one tree, retaining each regular blob's identity. |
+| `verify_policy(policy, today)` | function | 376 | Use the actual mode validator without importing project settings or starting admission. |
+| `ownership_authority(root, head, snapshots, today)` | function | 399 | A working copy must match HEAD exactly. Only commits can supply a mode. |
+| `hook_exception(root, folder, phase, decision)` | function | 428 | Only the native decision reader can recognize a visible phase-scoped exception. |
+| `authorities(root, head, target, workflow, folder, phase, exception, today)` | function | 452 | Project decisions cannot cancel a requirement effective on the integration base. |
+| `decision_row(name, spec, workflow, choice, authority, today)` | function | 492 | (no docstring) |
+| `merge(doc, updates, acknowledgement)` | function | 519 | A proposal replaces only named choices. Empty proposals reconcile a release. |
+| `preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception, folder)` | function | 531 | Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state. |
+| `evaluate(project, workflow, client, target, release, *, proposal, phase, exception, setup_route)` | function | 547 | (no docstring) |
+| `resolve(project, workflow, client, target, release, **options)` | function | 617 | Return the same read-only observations as preview. No local setup or live claims. |
+| `publish(root, prior, result)` | function | 622 | (no docstring) |
+| `inspect_upgrade(project, workflow, target, releases)` | function | 652 | Inspect each explicitly named delivery independently without minting an acknowledgement. |
+| `Parser` | class(argparse.ArgumentParser) | 659 | (no docstring) |
+| `Parser.error(self, message)` | method | 660 | (no docstring) |
+| `main()` | function | 664 | (no docstring) |
 
 ## skills.commit-checks.scripts.governed — `skills/commit-checks/scripts/governed.py`
 Components: commits.check
@@ -325,22 +325,22 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | `gnd_rows(root, passive)` | function | 64 | (no docstring) |
 | `delivery_sources(origin, adoption)` | function | 83 | (no docstring) |
 | `deliver(unit, adoption)` | function | 102 | (no docstring) |
-| `readiness_target(root, target, *, reader)` | function | 121 | Resolve the checkout, a commit target and every merge base without fetching. |
-| `readiness_report(root, target, hook_state, detail, fix)` | function | 135 | Inspect a working clone without running its checks or changing Git configuration. |
-| `managed_hook_readiness(hook, legacy_works)` | function | 156 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
-| `update_hint(root, target, adoption)` | function | 165 | (no docstring) |
-| `report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict, legacy_wo…` | function | 176 | Report the observed hook using the doctor or phase-entry result contract. |
-| `manual_lines(root, top, checker, hooks)` | function | 204 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 213 | (no docstring) |
-| `feature_git(root, *args, optional)` | function | 300 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
-| `git_text(root, *args, optional)` | function | 315 | (no docstring) |
-| `unique_fields(pairs)` | function | 320 | (no docstring) |
-| `tracked_document(root, head, name)` | function | 327 | (no docstring) |
-| `referenced_pages(catalog)` | function | 341 | Read local Markdown module links, ignoring examples in code spans. |
-| `module_pages(root, context, catalog)` | function | 355 | Mirror components_index.module_inventory groups using filenames alone. |
-| `component_pages(root, context)` | function | 402 | (no docstring) |
-| `ownership_setup(root, head, today)` | function | 426 | (no docstring) |
-| `hook_setup(root, context)` | function | 473 | (no docstring) |
+| `readiness_target(root, target, *, reader, head)` | function | 121 | Resolve the checkout, a commit target and every merge base without fetching. |
+| `readiness_report(root, target, hook_state, detail, fix)` | function | 136 | Inspect a working clone without running its checks or changing Git configuration. |
+| `managed_hook_readiness(hook, legacy_works)` | function | 157 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
+| `update_hint(root, target, adoption)` | function | 166 | (no docstring) |
+| `report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict, legacy_wo…` | function | 177 | Report the observed hook using the doctor or phase-entry result contract. |
+| `manual_lines(root, top, checker, hooks)` | function | 205 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 214 | (no docstring) |
+| `feature_git(root, *args, optional)` | function | 301 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
+| `git_text(root, *args, optional)` | function | 316 | (no docstring) |
+| `unique_fields(pairs)` | function | 321 | (no docstring) |
+| `tracked_document(root, head, name)` | function | 328 | (no docstring) |
+| `referenced_pages(catalog)` | function | 342 | Read local Markdown module links, ignoring examples in code spans. |
+| `module_pages(root, context, catalog)` | function | 356 | Mirror components_index.module_inventory groups using filenames alone. |
+| `component_pages(root, context)` | function | 403 | (no docstring) |
+| `ownership_setup(root, head, today)` | function | 427 | (no docstring) |
+| `hook_setup(root, context)` | function | 474 | (no docstring) |
 | `reach_setup(root, context)` | function | 521 | (no docstring) |
 | `capture_words(command, delivery_root)` | function | 535 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
 | `capture_command(handler, harness, *, effective, delivery_root)` | function | 570 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
@@ -351,11 +351,11 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | `milestone_trials(root, context)` | function | 766 | Only a unique committed active phase can supply a matched trial. |
 | `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 819 | (no docstring) |
 | `FeatureError` | class(ValueError) | 846 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
-| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root) -> dict` | function | 850 | (no docstring) |
-| `feature_exit(report) -> int` | function | 891 | (no docstring) |
-| `print_features(report, *, as_json) -> None` | function | 896 | (no docstring) |
-| `feature_cli(args)` | function | 922 | (no docstring) |
-| `main()` | function | 952 | (no docstring) |
+| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 850 | (no docstring) |
+| `feature_exit(report) -> int` | function | 905 | (no docstring) |
+| `print_features(report, *, as_json) -> None` | function | 910 | (no docstring) |
+| `feature_cli(args)` | function | 936 | (no docstring) |
+| `main()` | function | 966 | (no docstring) |
 
 ## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
 Components: commits.check
@@ -1769,31 +1769,33 @@ Plan ownership-checked native hook changes for the routing setup writer.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `startup_group(client)` | function | 37 | (no docstring) |
-| `group(harness, guard_digest)` | function | 53 | (no docstring) |
-| `checked_path(root, name)` | function | 66 | (no docstring) |
-| `unique_object(pairs)` | function | 75 | (no docstring) |
-| `invalid_constant(_value)` | function | 84 | (no docstring) |
-| `document(content, name)` | function | 88 | (no docstring) |
-| `encoded(value)` | function | 98 | (no docstring) |
-| `known_group(harness, saved)` | function | 102 | (no docstring) |
-| `receipt_state(value)` | function | 122 | (no docstring) |
-| `read_receipt(content, exists)` | function | 158 | (no docstring) |
-| `hook_arrays(settings, name)` | function | 170 | (no docstring) |
-| `reconcile(content, exists, harness, before, desired, event)` | function | 190 | (no docstring) |
-| `plan(root, config, routes, original, *, doctor, startup)` | function | 227 | Return ordinary writes plus a transition receipt for interrupted apply. |
-| `checked_file(root, name)` | function | 301 | Never follow project links, including through missing or private parents. |
-| `tools(release)` | function | 317 | (no docstring) |
-| `identity(release, config, client, choices)` | function | 326 | (no docstring) |
-| `fingerprint(value)` | function | 335 | (no docstring) |
-| `permission_path(root, client)` | function | 339 | (no docstring) |
-| `binding(root, release, client)` | function | 351 | (no docstring) |
-| `permission(root, release, client, decision, days, write)` | function | 372 | (no docstring) |
-| `allowed(path, scope)` | function | 386 | (no docstring) |
-| `effective_handlers(root, client, definitions, session)` | function | 400 | Only the trusted launcher can supply the actual merged, flattened handler set. |
-| `inspect_handlers(root, client, state, session)` | function | 425 | (no docstring) |
-| `readiness(root, release, client, session, *, explicit)` | function | 451 | Return a single fixed diagnostic or silence. No setup, logging or live claims. |
-| `startup(root, release, client)` | function | 510 | (no docstring) |
+| `startup_group(client)` | function | 38 | (no docstring) |
+| `known_startup(client, release, saved)` | function | 52 | (no docstring) |
+| `group(harness, guard_digest)` | function | 69 | (no docstring) |
+| `checked_path(root, name)` | function | 82 | (no docstring) |
+| `unique_object(pairs)` | function | 91 | (no docstring) |
+| `invalid_constant(_value)` | function | 100 | (no docstring) |
+| `document(content, name)` | function | 104 | (no docstring) |
+| `encoded(value)` | function | 114 | (no docstring) |
+| `known_group(harness, saved)` | function | 118 | (no docstring) |
+| `receipt_state(value)` | function | 138 | (no docstring) |
+| `read_receipt(content, exists)` | function | 176 | (no docstring) |
+| `hook_arrays(settings, name)` | function | 188 | (no docstring) |
+| `reserved_command(harness, event, command)` | function | 208 | Use the same ownership boundaries for project, local and inherited handlers. |
+| `reconcile(content, exists, harness, before, desired, event)` | function | 219 | (no docstring) |
+| `plan(root, config, routes, original, *, doctor, startup)` | function | 248 | Return ordinary writes plus a transition receipt for interrupted apply. |
+| `checked_file(root, name)` | function | 324 | Never follow project links, including through missing or private parents. |
+| `tools(release)` | function | 340 | (no docstring) |
+| `identity(release, config, client, choices)` | function | 349 | (no docstring) |
+| `fingerprint(value)` | function | 358 | (no docstring) |
+| `permission_path(root, client)` | function | 362 | (no docstring) |
+| `binding(root, release, client)` | function | 374 | (no docstring) |
+| `permission(root, release, client, decision, days, write)` | function | 396 | (no docstring) |
+| `allowed(path, scope)` | function | 410 | (no docstring) |
+| `effective_handlers(root, client, definitions, session, *, guard)` | function | 427 | Only the trusted launcher can supply the actual merged, flattened handler set. |
+| `inspect_handlers(root, client, state, session)` | function | 455 | (no docstring) |
+| `readiness(root, release, client, session, *, explicit)` | function | 482 | Return a single fixed diagnostic or silence. No setup, logging or live claims. |
+| `startup(root, release, client)` | function | 542 | (no docstring) |
 
 ## skills.workflow-routing.scripts.prompt — `skills/workflow-routing/scripts/prompt.py`
 Components: routing.prompt
@@ -1828,55 +1830,56 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Conflict` | class(ValueError) | 60 | A selected route needs adopter action. |
-| `InvalidInput` | class(ValueError) | 64 | An unsafe path or invalid settings document was supplied. |
-| `Route` | class(NamedTuple) | 68 | (no docstring) |
-| `repository(path)` | function | 76 | (no docstring) |
-| `inside(root, path)` | function | 89 | (no docstring) |
-| `routing_hooks()` | function | 97 | (no docstring) |
-| `read_object(path)` | function | 104 | (no docstring) |
-| `read_config(root)` | function | 112 | (no docstring) |
-| `validate_config(value)` | function | 119 | (no docstring) |
-| `provider_settings(root, harness)` | function | 135 | Read project enablement only. A downloaded copy says nothing about enablement. |
-| `gsd_archive(directory)` | function | 173 | Recognize only GSD's versioned snapshots and archived phase folders. |
-| `saved_route(root, *, editing, replacing)` | function | 194 | Return the effective config and the state authorized to change it during a retry. |
-| `plugin_owner(config, client)` | function | 227 | Before per-client bindings, only the workflow's original provider could install a route. |
-| `selected_provider(root, client, bound, provider, *, legacy)` | function | 234 | (no docstring) |
-| `project_route(root, *, harness, provider)` | function | 250 | Return the saved or historical workflow and the selected providers, before defaults. |
-| `project_workflow(root, config)` | function | 271 | Honor the native sync sources and saved workflow before looking for unbound history. |
-| `verified_provider(document)` | function | 324 | Check the installation identity independently of the project's workflow. |
-| `resolve_workflow(root, *, plugin, harness, requested)` | function | 335 | Resolve an invocation without installing, converting or writing anything. |
-| `provider_replacement(root, args, active, state, routes)` | function | 359 | A binding change is one explicit transfer, independent of delivery and guard changes. |
-| `chosen_config(root, args, previous, state)` | function | 388 | (no docstring) |
-| `plugin_install(root, harness, workflow, requested, *, bound, legacy, diagnostics, inputs)` | function | 428 | (no docstring) |
-| `check_launcher(root, relative, harness)` | function | 478 | (no docstring) |
-| `header_scalar(value)` | function | 486 | Use the builder's one-line scalar grammar, including comments outside quotes. |
-| `routing_fields(header)` | function | 500 | Read the builder's closed subset for routed entries. None allows list grants. |
-| `valid_invocation(fields, name, provider)` | function | 533 | (no docstring) |
-| `check_plugin_skill(path, provider, harness)` | function | 546 | A renamed manifest cannot turn another installation's entries into this provider's. |
-| `sync_install(root, harness, workflow, *, inputs)` | function | 568 | (no docstring) |
-| `route_files(workflow, harness, *, plugin)` | function | 605 | (no docstring) |
-| `route_origin(workflow, path)` | function | 633 | (no docstring) |
-| `read_runtime_settings(root, script)` | function | 638 | (no docstring) |
-| `runtime_settings(root, skill_root, artifact, workflow)` | function | 654 | (no docstring) |
-| `plugin_route(root, config, previous, harness, requested, action, *, inputs)` | function | 686 | Validate the selected provider before saving a binding supported by its companion. |
-| `active_routes(root, config, args, previous, *, inputs)` | function | 705 | (no docstring) |
-| `check_retirement(root, previous, client, entry)` | function | 754 | A disappearing route has no target locator. Verify its old delivery through the caller. |
-| `check_invoking_plugin(root, previous, config, routes, args, changed, hooks)` | function | 770 | (no docstring) |
-| `original(path)` | function | 801 | (no docstring) |
-| `remember_inputs(inputs, base, names)` | function | 810 | Keep the first bytes, mode and resolved destination of each read-only planner input. |
-| `remember_delivery(inputs, artifact, directory, workflow, harness, *, plugin)` | function | 819 | (no docstring) |
-| `recheck_inputs(root, inputs)` | function | 832 | (no docstring) |
-| `instruction_lines(content, *, imports)` | function | 839 | Yield original offsets, lines and block starts outside Markdown code. |
-| `section_offsets(agents)` | function | 945 | (no docstring) |
-| `claude_imports(content)` | function | 960 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude, *, legacy)` | function | 1021 | (no docstring) |
-| `check_prior_guidance(root, previous, routes, before, proposed, pending)` | function | 1082 | Recognize the original workflow-only instructions and the bound canonical entries. |
-| `atomic_write(path, content, mode)` | function | 1096 | (no docstring) |
-| `readiness_plan(root, args, config, routes, inputs, hooks)` | function | 1132 | (no docstring) |
-| `approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks)` | function | 1198 | Bind exact byte images. A retry permits only the approved old, pending or final image. |
-| `explicit_entry(root, release, client, requested)` | function | 1228 | Preserve the exact workflow selector on stdout. Never arm implementation. |
-| `configure(root, args)` | function | 1277 | (no docstring) |
-| `inspect_route(root, args)` | function | 1373 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 1393 | (no docstring) |
-| `main(argv)` | function | 1408 | (no docstring) |
+| `Conflict` | class(ValueError) | 61 | A selected route needs adopter action. |
+| `InvalidInput` | class(ValueError) | 65 | An unsafe path or invalid settings document was supplied. |
+| `Route` | class(NamedTuple) | 69 | (no docstring) |
+| `repository(path)` | function | 77 | (no docstring) |
+| `inside(root, path)` | function | 90 | (no docstring) |
+| `hook_code(script, source)` | function | 99 | Reuse only the trusted implementation. Source bytes are part of the key. |
+| `routing_hooks()` | function | 107 | (no docstring) |
+| `read_object(path)` | function | 114 | (no docstring) |
+| `read_config(root)` | function | 122 | (no docstring) |
+| `validate_config(value)` | function | 129 | (no docstring) |
+| `provider_settings(root, harness)` | function | 145 | Read project enablement only. A downloaded copy says nothing about enablement. |
+| `gsd_archive(directory)` | function | 183 | Recognize only GSD's versioned snapshots and archived phase folders. |
+| `saved_route(root, *, editing, replacing)` | function | 204 | Return the effective config and the state authorized to change it during a retry. |
+| `plugin_owner(config, client)` | function | 237 | Before per-client bindings, only the workflow's original provider could install a route. |
+| `selected_provider(root, client, bound, provider, *, legacy)` | function | 244 | (no docstring) |
+| `project_route(root, *, harness, provider)` | function | 260 | Return the saved or historical workflow and the selected providers, before defaults. |
+| `project_workflow(root, config)` | function | 281 | Honor the native sync sources and saved workflow before looking for unbound history. |
+| `verified_provider(document)` | function | 334 | Check the installation identity independently of the project's workflow. |
+| `resolve_workflow(root, *, plugin, harness, requested)` | function | 345 | Resolve an invocation without installing, converting or writing anything. |
+| `provider_replacement(root, args, active, state, routes)` | function | 369 | A binding change is one explicit transfer, independent of delivery and guard changes. |
+| `chosen_config(root, args, previous, state)` | function | 398 | (no docstring) |
+| `plugin_install(root, harness, workflow, requested, *, bound, legacy, diagnostics, inputs)` | function | 438 | (no docstring) |
+| `check_launcher(root, relative, harness)` | function | 488 | (no docstring) |
+| `header_scalar(value)` | function | 496 | Use the builder's one-line scalar grammar, including comments outside quotes. |
+| `routing_fields(header)` | function | 510 | Read the builder's closed subset for routed entries. None allows list grants. |
+| `valid_invocation(fields, name, provider)` | function | 543 | (no docstring) |
+| `check_plugin_skill(path, provider, harness)` | function | 556 | A renamed manifest cannot turn another installation's entries into this provider's. |
+| `sync_install(root, harness, workflow, *, inputs)` | function | 578 | (no docstring) |
+| `route_files(workflow, harness, *, plugin)` | function | 615 | (no docstring) |
+| `route_origin(workflow, path)` | function | 643 | (no docstring) |
+| `read_runtime_settings(root, script)` | function | 648 | (no docstring) |
+| `runtime_settings(root, skill_root, artifact, workflow)` | function | 664 | (no docstring) |
+| `plugin_route(root, config, previous, harness, requested, action, *, inputs)` | function | 696 | Validate the selected provider before saving a binding supported by its companion. |
+| `active_routes(root, config, args, previous, *, inputs)` | function | 715 | (no docstring) |
+| `check_retirement(root, previous, client, entry)` | function | 764 | A disappearing route has no target locator. Verify its old delivery through the caller. |
+| `check_invoking_plugin(root, previous, config, routes, args, changed, hooks)` | function | 780 | (no docstring) |
+| `original(path)` | function | 811 | (no docstring) |
+| `remember_inputs(inputs, base, names)` | function | 820 | Keep the first bytes, mode and resolved destination of each read-only planner input. |
+| `remember_delivery(inputs, artifact, directory, workflow, harness, *, plugin)` | function | 829 | (no docstring) |
+| `recheck_inputs(root, inputs)` | function | 842 | (no docstring) |
+| `instruction_lines(content, *, imports)` | function | 849 | Yield original offsets, lines and block starts outside Markdown code. |
+| `section_offsets(agents)` | function | 955 | (no docstring) |
+| `claude_imports(content)` | function | 970 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude, *, legacy)` | function | 1031 | (no docstring) |
+| `check_prior_guidance(root, previous, routes, before, proposed, pending)` | function | 1092 | Recognize the original workflow-only instructions and the bound canonical entries. |
+| `atomic_write(path, content, mode)` | function | 1106 | (no docstring) |
+| `readiness_plan(root, args, config, routes, inputs, hooks)` | function | 1142 | (no docstring) |
+| `approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks)` | function | 1216 | Bind exact byte images. A retry permits only the approved old, pending or final image. |
+| `explicit_entry(root, release, client, requested)` | function | 1246 | Preserve the exact workflow selector on stdout. Never arm implementation. |
+| `configure(root, args)` | function | 1306 | (no docstring) |
+| `inspect_route(root, args)` | function | 1402 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 1422 | (no docstring) |
+| `main(argv)` | function | 1437 | (no docstring) |

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Resolve choices for a proposed route during read-only setup without permitting a choices write",
+  "files": [
+    "skills/commit-checks/scripts/feature_choices.py"
+  ],
+  "receipts": [
+    "f3aa0307dfcf440cabe2b9c99f280461"
+  ],
+  "version": 1,
+  "id": "3e30e274582049ca9a99f685956f3d61"
+}

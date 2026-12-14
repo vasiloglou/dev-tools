@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Validate historical startup ownership, inherited multiplicity and scoped permission diagnostics",
+  "files": [
+    "skills/workflow-routing/scripts/hook_setup.py"
+  ],
+  "receipts": [
+    "af763579c6eb4836aa8ea23222d87720"
+  ],
+  "version": 1,
+  "id": "42b36e7f98df4ca48cb2ca05fe7c452e"
+}

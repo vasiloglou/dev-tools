@@ -1,5 +1,6 @@
 """Plan ownership-checked native hook changes for the routing setup writer."""
 
+from collections import Counter
 import hashlib
 import json
 import os
@@ -37,6 +38,21 @@ except Exception:
 def startup_group(client):
     command = 'exec "${DVT_PYTHON:-python3}" -I -B -c ' + shlex.quote(BOOTSTRAP) + " " + client
     return {"hooks": [{"type": "command", "command": command, "timeout": 3}]}
+
+
+# Vetted whole-group fingerprints, including the client argument and timeout.
+# Before changing startup_group, retain the outgoing release's exact pair here.
+STARTUP_V1 = {
+    "codex": "e1c0c355014559d5bbe677844cbca19a379802802b7c004e31ee6d055512066f",
+    "claude": "8d08b574b0485db9c6e4100960c532b58f895cd5a3d825681ba1addfe40ea239",
+}
+STARTUP_HISTORY = {"0.2.24": STARTUP_V1, "0.2.25": STARTUP_V1, "0.2.26": STARTUP_V1}
+
+
+def known_startup(client, release, saved):
+    actual = fingerprint(saved)
+    return (actual == fingerprint(startup_group(client))
+            or actual == STARTUP_HISTORY.get(release, {}).get(client))
 
 
 COMPANION = ".devtools/workflow-routing/prompt.py"
@@ -145,7 +161,9 @@ def receipt_state(value):
                 or startup["releases"].keys() != value["handlers"].keys()
                 or any(not isinstance(v, str) or not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", v)
                        for v in startup["releases"].values())
-                or startup["groups"] != {k: startup_group(k) for k in value["handlers"]}):
+                or not isinstance(startup["groups"], dict) or startup["groups"].keys() != value["handlers"].keys()
+                or any(not known_startup(k, startup["releases"][k], group)
+                       for k, group in startup["groups"].items())):
             raise ValueError("invalid managed startup definition")
     for harness, saved in value["handlers"].items():
         if not known_group(harness, saved):
@@ -187,6 +205,17 @@ def hook_arrays(settings, name):
     return hooks
 
 
+def reserved_command(harness, event, command):
+    """Use the same ownership boundaries for project, local and inherited handlers."""
+    if not isinstance(command, str):
+        raise ValueError(INHERITED)
+    if event == START:
+        return "DVT_READINESS_ROOT" in command or "workflow-routing/scripts/hook_setup.py" in command
+    if event == EVENT:
+        return known_group(harness, {"hooks": [{"type": "command", "command": command, "timeout": 2}]})
+    return event == GUARD and command.startswith(group(harness, "")["hooks"][0]["command"])
+
+
 def reconcile(content, exists, harness, before, desired, event):
     name = DESTINATIONS[harness]
     settings = document(content, name) if exists else {}
@@ -196,16 +225,8 @@ def reconcile(content, exists, harness, before, desired, event):
     matches = [index for index, item in enumerate(groups) if item in known]
     reserved = [handler["command"] for item in [*known, desired] if item is not None
                 for handler in item["hooks"]]
-    command_prefix = group(harness, "" if event == GUARD else None)["hooks"][0]["command"]
-
-    def is_reserved(handler):
-        command = handler.get("command", "")
-        if event == START:
-            return "DVT_READINESS_ROOT" in command or "workflow-routing/scripts/hook_setup.py" in command
-        return command in reserved or (command == command_prefix if event == EVENT
-                                       else command.startswith(command_prefix))
-
-    definitions = sum(is_reserved(handler) for item in groups for handler in item["hooks"])
+    commands = (handler.get("command", "") for item in groups for handler in item["hooks"])
+    definitions = sum(cmd in reserved or reserved_command(harness, event, cmd) for cmd in commands)
     if len(matches) > 1 or definitions != len(matches) or (not matches and None not in before):
         raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {event} handler; "
                          "restore the exact definition from the routing receipt before retrying")
@@ -262,6 +283,8 @@ def plan(root, config, routes, original, *, doctor, startup=None):
         if not doctor:
             raise ValueError("review the managed startup with preview --readiness before applying")
         desired["startup"] = current["startup"]
+        if any(saved != startup_group(client) for client, saved in current["startup"]["groups"].items()):
+            raise ValueError(UPGRADE)
     if pending and current != desired:
         raise ValueError(f"{RECEIPT}: rerun interrupted apply with the original delivery options and bytes")
 
@@ -362,7 +385,8 @@ def binding(root, release, client):
     choices["ROUTING"]["validate_config"](route)
     expected = identity(release, route, client, choices)
     startup = state["startup"]
-    if startup["releases"][client] != expected["release"]:
+    if (startup["releases"][client] != expected["release"]
+            or startup["groups"][client] != startup_group(client)):
         raise ValueError(UPGRADE)
     scope = fingerprint([permission_path(root, client).name, str(release), expected,
                          startup["target"], startup["groups"][client]])
@@ -390,14 +414,17 @@ def allowed(path, scope):
     if (not stat.S_ISREG(mode.st_mode) or mode.st_uid != os.getuid()
             or stat.S_IMODE(mode.st_mode) != 0o600 or mode.st_nlink != 1):
         return None
-    auth = document(path.read_bytes(), "permission")
+    try:
+        auth = document(path.read_bytes(), "permission")
+    except (ValueError, OSError):
+        return None
     if (auth.keys() == {"scope", "decision", "expires"} and auth["scope"] == scope
             and type(auth["expires"]) is int and auth["expires"] > time.time()):
         return auth["decision"]
     return None
 
 
-def effective_handlers(root, client, definitions, session):
+def effective_handlers(root, client, definitions, session, *, guard):
     """Only the trusted launcher can supply the actual merged, flattened handler set."""
     raw = os.environ.get("DVT_EFFECTIVE_HANDLERS")
     if raw is None and not (root / ".git").is_file():
@@ -412,13 +439,16 @@ def effective_handlers(root, client, definitions, session):
         seen = view["hooks"].get(event, [])
         if not isinstance(seen, list) or any(not isinstance(item, dict) for item in seen):
             raise ValueError(INHERITED)
-        for hooks in definitions:
-            for item in hooks.get(event, []):
-                for handler in item["hooks"]:
-                    if handler not in seen:
-                        raise ValueError(INHERITED)
-        if event == START and seen.count(startup_group(client)["hooks"][0]) != 1:
+        declared = Counter(fingerprint(h) for hooks in definitions for item in hooks.get(event, [])
+                           for h in item["hooks"])
+        if not declared <= Counter(map(fingerprint, seen)):
             raise ValueError(INHERITED)
+        # The project owns one route and startup, and at most one opted-in guard.
+        # Additional capture producers are classified separately by feature doctor.
+        if event != "Stop":
+            count = sum(reserved_command(client, event, h.get("command", "")) for h in seen)
+            if count != (1 if event != GUARD else int(guard)):
+                raise ValueError(INHERITED)
     return view
 
 
@@ -438,14 +468,15 @@ def inspect_handlers(root, client, state, session):
         definitions.append(hook_arrays(settings, name))
     if disabled:
         raise ValueError(REVIEW)
-    if any("DVT_READINESS_ROOT" in handler.get("command", "")
-           for local in definitions[1:] for item in local.get(START, []) for handler in item["hooks"]):
+    if any(reserved_command(client, event, h.get("command", ""))
+           for local in definitions[1:] for event in (START, EVENT, GUARD)
+           for item in local.get(event, []) for h in item["hooks"]):
         raise ValueError(REVIEW)
     for event, expected in ((START, startup_group(client)), (EVENT, group(client)),
                             (GUARD, state.get("guards", {}).get(client))):
         if expected:
             reconcile(encoded({"hooks": definitions[0]}), True, client, [expected], expected, event)
-    return effective_handlers(root, client, definitions, session)
+    return effective_handlers(root, client, definitions, session, guard=client in state.get("guards", {}))
 
 
 def readiness(root, release, client, session, *, explicit):
@@ -493,14 +524,15 @@ def readiness(root, release, client, session, *, explicit):
                 or facts["workflow"] != workflow or facts["provider"] != report["provider"]
                 or report["delivery"] == "plugin" and facts["delivery_version"] != report["release"]):
             return UPGRADE
-        observed = {row["feature"]: row["setup"] for row in facts["features"]}
+        observed = {row["feature"]: row for row in facts["features"]}
         for row in report["features"]:
             name = row["feature"]
             if name == "comparison" or row["state"] == "inapplicable":
                 continue  # A choice suffices outside active work.
-            if row["decision"] == "enable" and observed[name] != "configured":
+            fact = observed[name]
+            if row["decision"] == "enable" and fact["setup"] != "configured":
                 return "Inspect " + name + " setup with feature doctor before starting work."
-            if name == "capture" and row["decision"] == "decline" and observed[name] in ("configured", "broken"):
+            if name == "capture" and row["decision"] == "decline" and fact["intent"] == "selected":
                 return "Reconcile capture handlers with the saved choice."
         return None
     except Exception as error:

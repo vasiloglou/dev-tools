@@ -227,6 +227,17 @@ lines and trailing comments separated by spaces are allowed.
   enabled and allow implicit invocation. Only the canonical milestone entry
   can omit that policy file. The roadmap intake also allows implicit invocation.
 
+### Changing a managed startup declaration
+
+An upgrade must recognize the exact handler that the earlier installer wrote.
+Before changing the bootstrap, timeout or client arguments, use the outgoing
+release to compute `fingerprint(startup_group(client))` for each client.
+Review the whole group in both exports. Keep those digests under their exact
+release in `STARTUP_HISTORY` in `hook_setup.py`. Register the outgoing pair
+for every release that shipped it. Never derive trusted entries from a
+consumer receipt. Rehearse the update and a forged receipt refusal before
+bumping. A changed group or release requires a fresh local permission decision.
+
 ### When ownership affects a start
 
 During the automatic-workflow-routing milestone, the component index exited 0

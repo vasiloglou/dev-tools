@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the validated proposed delivery for public feature context during routing setup",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "56e93d7bf7614d2b8efe8cf29b50a022"
+  ],
+  "version": 1,
+  "id": "57569a7c244a4ec5a40b9a24f6abfda5"
+}

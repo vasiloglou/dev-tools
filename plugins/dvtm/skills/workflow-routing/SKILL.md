@@ -68,7 +68,10 @@ HEAD gives only a local diagnostic. Never infer protected enforcement from it.
 Review the actions and blocked decisions. The owner must approve this exact
 preview before apply. Substitute the printed token and keep it local. Retry
 interrupted writes with identical arguments and token. Re-preview changed
-inputs. Preserve custom hooks. After opt-in, include `--readiness` on updates.
+inputs, including changes to the reported setup facts for the proposed route.
+Preserve custom hooks. After opt-in, include `--readiness` on updates.
+The installer can replace an older reviewed declaration only when the receipt
+and native group agree. Restore any edited definition before retrying.
 The managed SessionStart command adds no capture producer. Follow the separate
 choices, catalog validation, hook and CI instructions before relying on setup.
 
@@ -90,7 +93,11 @@ metadata. Only a scope digest, decision and expiry (1–365 days, default 30)
 are stored privately under `$HOME/.local/state/dev-tools-readiness`.
 `--decision decline` suppresses automatic notices. `--decision revoke`
 removes the choice. Expiry or a changed scope requires a new decision.
-Missing permission never authorizes inspecting client settings.
+Missing permission never authorizes inspecting client settings. A workflow
+selector can still identify the saved route. Verify provider enablement
+before work. When monitoring is off or permission is missing, get confirmation
+from the developer and stop if unresolved. After an upgrade, review the
+release before saving a new local decision. Revoke can remove an old grant.
 
 On linked checkouts require the trusted client to provide `DVT_EFFECTIVE_HANDLERS`
 in memory for the current event. Use version 1 JSON with `checkout` (canonical
@@ -100,6 +107,8 @@ and `hooks` (the complete effective event map of flat handler lists, preserving
 duplicates). For explicit entry supply the same current session through
 `DVT_READINESS_SESSION`. Never reconstruct inheritance from project files.
 If unavailable, stale or ambiguous, inspect before adding any producer.
+Reconcile additional startup, prompt routing and guard handlers. Even when
+capture was declined, investigate an unrecognized capture command before work.
 
 At first workflow entry always run resolve, including when hooks are disabled.
 Keep stdout for the workflow and report the single stderr action. Reconcile

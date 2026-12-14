@@ -21,7 +21,9 @@ SessionStart is disabled. For synced routing run the trusted external source's
 `skills/workflow-routing/scripts/setup.py` with
 `resolve --project . --harness HARNESS --requested milestone`
 with Python 3.11+ at entry. Use the current client and stop on a conflict.
-Silence grants no authority or exemption from fresh evidence.
+Verify the selected provider before work. If monitoring is off or permission
+is missing, ask the developer to confirm enablement without inspecting private
+settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
 
 When `.devtools/governed-completion.json` is committed, require the phase guide's `governed.py enter` on every implementation turn and after takeover. Planning may precede capture. Require the companion and independent protected range replay for every new phase record. A handwritten claim cannot replace the proof.
 

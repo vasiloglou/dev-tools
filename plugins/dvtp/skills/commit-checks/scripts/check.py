@@ -141,8 +141,10 @@ def feature_sources(root):
 
 
 def feature_context(root: Path, *, harness: str, inspect_local: bool = False,
-                    delivery_root: Path | None = None) -> dict:
-    """Resolve public intent first. Only the selected client can supply private evidence."""
+                    delivery_root: Path | None = None, setup_route: dict | None = None) -> dict:
+    """Resolve public intent first. A setup projection cannot authorize local inspection."""
+    if setup_route is not None and inspect_local:
+        raise ValueError("setup requires public facts")
     if harness not in ("codex", "claude"):
         raise ValueError("invalid harness")
     if delivery_root is not None and (not inspect_local or not delivery_root.is_absolute()
@@ -163,7 +165,8 @@ def feature_context(root: Path, *, harness: str, inspect_local: bool = False,
         route["delivery"] = "source"
     if reader:
         try:
-            saved, _ = reader["saved_route"](root)
+            saved = (reader["saved_route"](root)[0] if setup_route is None
+                     else reader["validate_config"](setup_route))
             if saved:
                 route["delivery"] = saved["delivery"][harness]
                 route["mixed"] = set(saved["delivery"].values()) == {"plugin", "sync"}
@@ -526,8 +529,20 @@ def readiness(root, required, command, env, passive=False, *, provenance=False):
 
 def reachability_status(root, revisions, *, working=False, reader=git):
     """Report whether the checked snapshots select reachability and why."""
+    preference = None
     for revision in revisions:
-        entry = reader(root, "ls-tree", revision, "--", REACH_POLICY)
+        if reader is git:
+            entry = reader(root, "ls-tree", revision, "--", REACH_POLICY)
+        else:
+            # Keep passive reads in the caller's isolated environment, even on a policy miss.
+            listing = reader(root, "ls-tree", "-z", revision, "--", REACH_POLICY, REACH_PREFERENCE)
+            entries = {}
+            for row in listing.split(b"\0"):
+                if row:
+                    meta, name = row.split(b"\t", 1)
+                    entries[os.fsdecode(name)] = meta
+            entry = entries.get(REACH_POLICY)
+            preference = entries.get(REACH_PREFERENCE)
         if entry:
             if reader is not git and not entry.startswith((b"100644 blob ", b"100755 blob ")):
                 raise ValueError("invalid reachability policy file")
@@ -545,6 +560,10 @@ def reachability_status(root, revisions, *, working=False, reader=git):
         return {"state": "enabled", "source": REACH_POLICY, "detail": "reachability: enabled in checkout"}
     if working:
         choice = read_object(inside(root, REACH_PREFERENCE))
+    elif reader is not git:
+        if preference and not preference.startswith((b"100644 blob ", b"100755 blob ")):
+            raise ValueError("invalid reachability preference file")
+        choice = json.loads(reader(root, "cat-file", "blob", preference.split()[2])) if preference else {}
     elif revisions and git(root, "ls-tree", revisions[-1], "--", REACH_PREFERENCE):
         choice = json.loads(git(root, "show", f"{revisions[-1]}:./{REACH_PREFERENCE}"))
     else:

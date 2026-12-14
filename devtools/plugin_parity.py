@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "d978f90b951f58d3043cfcfe0cb9d17bdad21b050a342c9d5877eefe7856fb3d"
+CASE_SHA256 = "aeb6adc2df8185410892efbb953c3b9583d1273c7d28701679763694fb76b676"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -668,6 +668,9 @@ class Probes:
 
             scope = ["--workflow", "phase", "--codex", "plugin", "--codex-plugin-root", self.plugin,
                      "--readiness", "--target", "main"]
+            graph = root / "docs/components/graph.md"
+            graph.parent.mkdir(parents=True)
+            graph.write_text("# Generated graph\n")
             before = _snapshot(base)
             preview, _ = setup("preview", *scope)
             token, = re.findall(r"^Approval token (\S+)$", preview, re.M)
@@ -676,6 +679,12 @@ class Probes:
             altered = ("0" if token[0] != "0" else "1") + token[1:]
             _, stale = setup("apply", *scope, "--approve", altered, code=1, reason="stale readiness preview")
             require(_snapshot(base) == before, "preview or refusal wrote files")
+            require(re.search(r"  graph .* setup configured$", preview, re.M), "missing graph observation")
+            graph.unlink()
+            drifted = _snapshot(base)
+            _, drift = setup("apply", *approved, code=1, reason="stale readiness preview")
+            require(_snapshot(base) == drifted, "stale facts allowed writes")
+            graph.write_text("# Generated graph\n")
             setup("apply", *approved)
             saved = _snapshot(base)
             setup("apply", *approved)
@@ -695,7 +704,29 @@ class Probes:
             fire("")
             setup("permission", "--harness", "codex", "--decision", "allow")
             choices = fire("Review release choices and installed units with feature choices preview.\n")
-            return [sorted(hooks), choices], [stale.strip(), missing]
+            api = load(path.with_name("hook_setup.py"))
+            state = json.loads((root / ".devtools/workflow-routing/hooks.json").read_bytes())["current"]
+            api["receipt_state"](state)
+            state["startup"]["groups"]["codex"]["hooks"][0]["timeout"] = 99
+            forged = refused("invalid managed startup", api["receipt_state"], state)
+            producer = {"type": "command", "command": "python3 usage_capture.py hook"}
+            definitions = [dict(hooks, Stop=[{"hooks": [producer, producer]}])]
+            flat = {name: [h for group in groups for h in group["hooks"]]
+                    for name, groups in definitions[0].items()}
+            view = dict(version=1, session="synthetic", checkout=str(root), harness="codex",
+                        definitions=definitions, hooks=flat)
+
+            def inherited():
+                with patch.dict(os.environ, DVT_EFFECTIVE_HANDLERS=json.dumps(view)):
+                    return api["effective_handlers"](root, "codex", definitions, "synthetic", guard=False)
+
+            count = observed(len(inherited()["hooks"]["Stop"]), 2)
+            flat["Stop"].pop()
+            dropped = refused("Inspect effective session handlers", inherited)
+            flat["Stop"].append(producer)
+            flat["SessionStart"].append({"type": "command", "command": "echo DVT_READINESS_ROOT old"})
+            extra = refused("Inspect effective session handlers", inherited)
+            return [sorted(hooks), choices, count], [stale.strip(), missing, drift.strip(), forged, dropped, extra]
 
     def hook_setup(self, path):
         doc = load(path)["document"]

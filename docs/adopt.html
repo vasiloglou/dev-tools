@@ -823,7 +823,9 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     catalog pages and graph before claiming coverage. Review ownership, the commit hook,
     pull-request CI, capture and trials separately. After owner approval replace
     <code>preview</code> with <code>apply</code> and append <code>--approve TOKEN</code>.
-    Retry an interruption with identical arguments. Preview again if inputs changed.
+    Retry an interruption with identical arguments. Preview again if the reported
+    setup changes, for example when a component page disappears. An upgrade can
+    replace a recognized earlier handler only when the saved and installed definitions agree.
     Keep existing custom handlers. HEAD alone is a local diagnostic.</p>
   <p>Set <code>DVT_READINESS_ROOT</code> and <code>DVT_PYTHON</code> only through a trusted
     launcher outside the project. Use the selected release and an absolute Python 3.11+.
@@ -834,6 +836,8 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     even without a hook. Follow the single action on stderr. Review the selected provider
     and release, then <a href="#feature-choices">reconcile choices</a>. In linked checkouts
     require the trusted client's current effective handlers before adding producers.
+    When monitoring is off or permission is missing, confirm provider enablement
+    with the developer before work. Leave private settings unread. Stop if unresolved.
     SessionStart remains unqualified for both clients until trusted firing is observed.
     Neither silence nor synthetic tests replace fresh implementation admission.</p>
 

@@ -223,7 +223,7 @@ def git_pointer(base, value):
     return base.joinpath(*parts)
 
 
-def metadata(root):
+def metadata(root, *, with_head=False):
     """Accept an ordinary .git or the reciprocal worktree layout made by Git."""
     entry = root / ".git"
     if stat.S_ISDIR(entry.lstat().st_mode):
@@ -265,9 +265,13 @@ def metadata(root):
                 checked(Path(parent), name, directory=True)
             for name in files:
                 checked(Path(parent), name)
-    require(git(root, "rev-parse", "--show-toplevel") == str(root))
-    require(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") == str(common))
-    return common, local
+    verify = ("--verify", "--end-of-options", "HEAD^{commit}") if with_head else ()
+    paths = git(root, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", *verify)
+    if with_head:
+        paths, head = paths.rsplit("\n", 1)
+        require(re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head))
+    require(paths == f"{root}\n{common}")
+    return (common, local, head) if with_head else (common, local)
 
 
 def raise_error(error):
@@ -279,14 +283,19 @@ def validate_target(target):
             and ".." not in target and "//" not in target and not target.endswith(("/", ".", ".lock")))
 
 
-def revision(root, target):
+def revision(root, target, *, verified_head=None):
     if target != "HEAD" and not re.fullmatch(r"[a-f0-9]{7,64}", target):
         # Avoid revision syntax and Git's fallback to arbitrary pseudo-refs
         # directly under the metadata directory.
         refs = [target] if target.startswith("refs/") else [
             prefix + target for prefix in ("refs/heads/", "refs/remotes/", "refs/tags/")]
-        matches = git(root, "for-each-ref", "--format=%(refname)", "--", *refs).splitlines()
-        target, = [name for name in matches if name in refs]
+        rows = git(root, "for-each-ref", "--format=%(refname)%00%(objectname)", "--", *refs)
+        matches = (line.split("\0") for line in rows.splitlines())
+        (target, oid), = [(name, oid) for name, oid in matches if name in refs]
+        # Reuse only the commit already verified in this checkout observation.
+        # Distinct objects (including annotated tags) still require peeling.
+        if oid == verified_head:
+            return oid
     return git(root, "rev-parse", "--verify", "--end-of-options", target + "^{commit}")
 
 

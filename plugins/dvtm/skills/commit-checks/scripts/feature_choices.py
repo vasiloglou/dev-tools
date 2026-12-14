@@ -219,13 +219,14 @@ def planning_folder(root):
     return folder
 
 
-def route(root, workflow, client, delivery, provider):
+def route(root, workflow, client, delivery, provider, setup_route=None):
     """Read only project routing evidence. Client settings cannot establish a binding here."""
     for name in (".devtools/workflow-routing.json", ".devtools/workflow-routing/hooks.json",
                  ".devtools.toml", RECEIPT):
         path_at(root, name)
     try:
-        saved, _ = ROUTING["saved_route"](root)
+        saved = (ROUTING["saved_route"](root)[0] if setup_route is None
+                 else ROUTING["validate_config"](setup_route))
         if saved and saved["delivery"][client] == "disabled":
             return "disabled"
         mode = ROUTING["project_workflow"](root, saved)
@@ -357,14 +358,19 @@ def inspect_units(root, release, workflow, client, delivery, inventory):
     return [dict(source=name, state=sync_unit(root, release, client, name, entries, files)) for name in names]
 
 
-def tracked(root, revision, name):
-    """Return the regular blob identity and policy, distinguishing absence from empty JSON."""
-    entry = GIT(root, "ls-tree", revision, "--", name)
-    if not entry:
-        return None, None
-    require(entry.startswith(("100644 blob ", "100755 blob ")))
-    oid = entry.split()[2]
-    return oid, read_json(GIT(root, "cat-file", "blob", oid))
+def tracked_policies(root, revision):
+    """Read the two exact policy names from one tree, retaining each regular blob's identity."""
+    entries = GIT(root, "ls-tree", "-z", revision, "--", OWNERSHIP, REACH)
+    policies = {}
+    for entry in entries.split("\0"):
+        if not entry:
+            continue
+        meta, name = entry.split("\t", 1)
+        require(name in (OWNERSHIP, REACH) and name not in policies)
+        require(meta.startswith(("100644 blob ", "100755 blob ")))
+        oid = meta.split()[2]
+        policies[name] = oid, read_json(GIT(root, "cat-file", "blob", oid))
+    return policies
 
 
 def verify_policy(policy, today):
@@ -390,9 +396,9 @@ def verify_policy(policy, today):
     return "required"
 
 
-def ownership_authority(root, head, revisions, today):
+def ownership_authority(root, head, snapshots, today):
     """A working copy must match HEAD exactly. Only commits can supply a mode."""
-    policies = {rev: tracked(root, rev, OWNERSHIP) for rev in revisions}
+    policies = {rev: files.get(OWNERSHIP, (None, None)) for rev, files in snapshots.items()}
     modes = {}
     for oid, policy in policies.values():
         if oid is not None and oid not in modes:
@@ -446,10 +452,11 @@ except tool["ToolError"]:
 def authorities(root, head, target, workflow, folder, phase, exception, today):
     """Project decisions cannot cancel a requirement effective on the integration base."""
     facts = {}
-    bases = GIT(root, "merge-base", "--all", target, head).splitlines()
+    # Both inputs have already been resolved to commit IDs. A commit is its own sole merge base.
+    bases = [head] if target == head else GIT(root, "merge-base", "--all", target, head).splitlines()
     protected = {target, *bases}
-    revisions = list(dict.fromkeys([target, *bases, head]))
-    ownership = ownership_authority(root, head, revisions, today)
+    snapshots = {rev: tracked_policies(root, rev) for rev in dict.fromkeys([target, *bases, head])}
+    ownership = ownership_authority(root, head, snapshots, today)
     if ownership:
         facts["ownership"] = ownership
     rules = path_at(root, RULES)
@@ -463,7 +470,7 @@ def authorities(root, head, target, workflow, folder, phase, exception, today):
     require(all(type(preferences.get(key, False)) is bool for key in ("declined", "standalone")))
     path = path_at(root, REACH)
     working = read_json(path.read_bytes()) if path else None
-    policies = {rev: tracked(root, rev, REACH)[1] for rev in revisions}
+    policies = {rev: files.get(REACH, (None, None))[1] for rev, files in snapshots.items()}
     for policy in [working, *policies.values()]:
         if policy is not None:
             require(type(policy["version"]) is int and policy["version"] == 1)
@@ -537,7 +544,10 @@ def preview_key(root, release, scope, raw, proposal, inventory, report, phase, e
     return fingerprint(encoded(inputs))
 
 
-def evaluate(project, workflow, client, target, release, *, proposal=None, phase=None, exception=None):
+def evaluate(project, workflow, client, target, release, *, proposal=None, phase=None, exception=None,
+             setup_route=None):
+    # A projected route can inform setup, never authorize a choices proposal.
+    require(setup_route is None or proposal is None)
     scope = workflow, client
     require(workflow in WORKFLOWS and client in CLIENTS)
     require(not phase or re.fullmatch(r"\d{2,}(?:\.\d+){0,3}", phase))
@@ -555,13 +565,12 @@ def evaluate(project, workflow, client, target, release, *, proposal=None, phase
         proposal_bytes = file.read_bytes()
         updates = validate(proposal_bytes, proposal_for=scope)["choices"]
     AUDIT["validate_target"](target)
-    AUDIT["metadata"](root)
-    head = AUDIT["revision"](root, "HEAD")
-    revision = AUDIT["revision"](root, target)
+    _, _, head = AUDIT["metadata"](root, with_head=True)
+    revision = AUDIT["revision"](root, target, verified_head=head)
     folder = planning_folder(root)
     inventory = load_inventory(release)
     delivery, provider, number = release_identity(release)
-    problem = route(root, workflow, client, delivery, provider)
+    problem = route(root, workflow, client, delivery, provider, setup_route)
     ack = dict(workflow=workflow, client=client, provider=provider, delivery=delivery,
                release=number, inventory=inventory["version"])
     report = dict(version=1, **ack, head=head, target=revision, acknowledged=False,

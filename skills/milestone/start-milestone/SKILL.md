@@ -8,7 +8,9 @@ SessionStart is disabled. For synced routing run the trusted external source's
 `skills/workflow-routing/scripts/setup.py` with
 `resolve --project . --harness HARNESS --requested milestone`
 with Python 3.11+ at entry. Use the current client and stop on a conflict.
-Silence grants no authority or exemption from fresh evidence.
+Verify the selected provider before work. If monitoring is off or permission
+is missing, ask the developer to confirm enablement without inspecting private
+settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
 
 # Start Milestone
 

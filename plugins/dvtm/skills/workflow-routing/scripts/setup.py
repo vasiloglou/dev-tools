@@ -2,6 +2,7 @@
 
 import argparse
 import difflib
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -94,11 +95,20 @@ def inside(root, path):
     return resolved
 
 
+@lru_cache(maxsize=1)
+def hook_code(script, source):
+    """Reuse only the trusted implementation. Source bytes are part of the key."""
+    api = runpy.run_path(str(script))
+    if script.is_symlink() or script.read_bytes() != source:
+        raise Conflict("routing installation changed while loading hooks")
+    return api
+
+
 def routing_hooks():
     script = Path(__file__).resolve().with_name("hook_setup.py")
     if script.is_symlink() or not script.is_file():
         raise Conflict("missing or redirected hook_setup.py in the routing installation")
-    return runpy.run_path(str(script))
+    return hook_code(script, script.read_bytes())
 
 
 def read_object(path):
@@ -1159,6 +1169,8 @@ def readiness_plan(root, args, config, routes, inputs, hooks):
     except (ValueError, OSError) as error:
         raise Conflict("verify the checkout and select one existing integration target") from error
     preview = args.action == "preview"
+    observations = {}
+    doctor = runpy.run_path(str(invoking / "skills/commit-checks/scripts/install.py"))
     if preview:
         print(*GUIDE, sep="\n")
         print("Integration target", target if target != "HEAD" else "unset, local-only HEAD diagnosis")
@@ -1180,19 +1192,25 @@ def readiness_plan(root, args, config, routes, inputs, hooks):
             raise Conflict("update both releases before registering SessionStart")
         if preview:
             print(client, scope["workflow"], scope["delivery"], scope["provider"] or "source", scope["release"])
-            try:
-                report = choices["resolve"](root, args.workflow, client, target, release)
-                doctor = runpy.run_path(str(invoking / "skills/commit-checks/scripts/install.py"))
-                facts = doctor["feature_report"](root, target=target, harness=client)
-                status = {row["feature"]: row["setup"] for row in facts["features"]}
-                for row in report["features"]:
-                    print(" ", row["feature"], row["decision"] or "undecided", row["state"],
-                          "setup", status[row["feature"]])
-                if report["action"]:
-                    print("  Blocked until reconciled.", report["action"])
-            except (ValueError, KeyError, TypeError, OSError):
+        # Compare the same public facts before, during and after a recoverable
+        # routing update. An intermediate receipt is not a different proposal.
+        try:
+            report = choices["resolve"](root, args.workflow, client, target, release, setup_route=config)
+            facts = doctor["feature_report"](root, target=target, harness=client, setup_route=config)
+            observations[client] = [report, facts["features"], facts["action"]]
+        except (ValueError, KeyError, TypeError, OSError):
+            observations[client] = None
+            if preview:
                 print("  Blocked. Inspect project choices and feature doctor after routing.")
-    return startup, revisions
+            continue
+        if preview:
+            status = {row["feature"]: row["setup"] for row in facts["features"]}
+            for row in report["features"]:
+                print(" ", row["feature"], row["decision"] or "undecided", row["state"],
+                      "setup", status[row["feature"]])
+            if report["action"]:
+                print("  Blocked until reconciled.", report["action"])
+    return startup, [revisions, observations]
 
 
 def approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks):
@@ -1252,9 +1270,20 @@ def explicit_entry(root, release, client, requested):
         if action:
             print(action, file=sys.stderr)
         return mode
-    if (config and client and config["delivery"][client] == "sync"
-            and (release / "devtools/PLUGIN_VERSION").is_file()):
-        mode = resolve_workflow(root, harness=client, requested=requested)
+    if (client and (not config or config["delivery"][client] == "sync")
+            and (release / "devtools/PLUGIN_VERSION").is_file()
+            and not (release / ".claude-plugin/plugin.json").exists()):
+        if config:
+            mode = resolve_workflow(root, harness=client, requested=requested)
+        else:
+            # A source checkout has no plugin identity. Verify the selected
+            # client's actual synced workflow before using its release notice.
+            mode = project_workflow(root, None)
+            if not mode:
+                raise Conflict("select a synced workflow before entry")
+            sync_install(root, client, mode)
+            if requested and requested != mode:
+                raise Conflict(f"requested {requested} conflicts with the existing {mode} workflow")
     else:
         mode = resolve_workflow(root, plugin=release, harness=client, requested=requested)
     if client:
@@ -1447,8 +1476,9 @@ def main(argv=None):
             hooks = routing_hooks()
             try:
                 hooks["permission"](root, release, args.harness, args.decision, args.days, atomic_write)
-            except (ValueError, TypeError, KeyError, OSError):
-                raise Conflict(hooks["PERMISSION"]) from None
+            except (ValueError, TypeError, KeyError, OSError) as error:
+                action = hooks["UPGRADE"] if str(error) == hooks["UPGRADE"] else hooks["PERMISSION"]
+                raise Conflict(action) from None
             print("Local monitoring permission updated. Activation remains unverified.")
             return 0
         if args.action == "resolve":

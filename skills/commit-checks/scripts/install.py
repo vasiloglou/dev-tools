@@ -118,9 +118,10 @@ def deliver(unit, adoption):
         staged.rename(unit)
 
 
-def readiness_target(root, target, *, reader=git):
+def readiness_target(root, target, *, reader=git, head=None):
     """Resolve the checkout, a commit target and every merge base without fetching."""
-    head = reader(root, "rev-parse", "--verify", "--quiet", "HEAD", optional=True)
+    if head is None:
+        head = reader(root, "rev-parse", "--verify", "--quiet", "HEAD", optional=True)
     if head is None:
         branch = reader(root, "symbolic-ref", "--quiet", "HEAD", optional=True)
         if not branch or target not in {"HEAD", branch, branch.removeprefix("refs/"), branch.removeprefix("refs/heads/")}:
@@ -479,9 +480,8 @@ def hook_setup(root, context):
     checker = path(root, unit.relative_to(root) / "scripts/check.py")
     launcher = path(root, unit.relative_to(root) / "hooks/dvt-python")
     configured = git_text(root, "config", "--get", "core.hooksPath", optional=True)
-    active = Path(git_text(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
+    common, active = context["hook_paths"]
     managed = configured is not None and active == unit / "hooks"
-    common = Path(git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
     if configured is None or active.is_relative_to(common):
         # Validate any explicit metadata-relative binding under Git's own
         # directory. Never make arbitrary .git components legal project paths.
@@ -848,19 +848,33 @@ class FeatureError(ValueError):
 
 
 def feature_report(root: Path, *, target: str, harness: str, effective_hooks: dict | None = None,
-                   inspect_local: bool = False, delivery_root: Path | None = None) -> dict:
+                   inspect_local: bool = False, delivery_root: Path | None = None,
+                   setup_route: dict | None = None) -> dict:
     root = root.resolve()
     if not isinstance(target, str) or not target.strip() or (root / ".git").is_symlink():
         raise FeatureError("invalid project or target")
     if effective_hooks is not None and not inspect_local:
         raise FeatureError("effective hooks require local inspection")
     try:
-        if not root.is_dir() or Path(git_text(root, "rev-parse", "--show-toplevel")).resolve() != root:
+        # Require three unambiguous absolute paths from this invocation of Git.
+        query = ("rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir",
+                 "--git-path", "hooks")
+        paths = git_text(root, *query, "--verify", "--quiet", "HEAD", optional=True)
+        head = None
+        if paths is None:  # Unborn branch. Keep the existing symbolic-ref check.
+            paths = git_text(root, *query)
+        else:
+            paths, head = paths.rsplit("\n", 1)
+            if not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
+                raise ValueError
+        top, common, active = map(Path, paths.split("\n"))
+        if (not root.is_dir() or not top.is_absolute() or top.resolve() != root
+                or not common.is_absolute() or not active.is_absolute()):
             raise ValueError
     except (OSError, ValueError) as exc:
         raise FeatureError("invalid project root") from exc
     try:
-        head, revision, bases = readiness_target(root, target, reader=git_text)
+        head, revision, bases = readiness_target(root, target, reader=git_text, head=head)
     except ValueError as exc:
         raise FeatureError("invalid target or checkout revision") from exc
     script = UNIT / "scripts/check.py"
@@ -868,11 +882,11 @@ def feature_report(root: Path, *, target: str, harness: str, effective_hooks: di
         raise FeatureError("invalid inspector path")
     checker = runpy.run_path(str(script))
     context = checker["feature_context"](root, harness=harness, inspect_local=inspect_local,
-                                         delivery_root=delivery_root)
+                                         delivery_root=delivery_root, setup_route=setup_route)
     today = datetime.now(timezone.utc).date()
     context.update(head=head, bases=bases, today=today, path=checker["project_path"],
                    read_object=checker["read_object"], reachability_status=checker["reachability_status"],
-                   effective_hooks=effective_hooks)
+                   effective_hooks=effective_hooks, hook_paths=(common, active))
     manifest = UNIT.parents[1] / ".claude-plugin/plugin.json"
     version = None
     if UNIT.parent.name == "skills" and manifest.is_file():

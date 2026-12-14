@@ -61,11 +61,10 @@ def trusted(package, root, script, *args):
                           cwd=root, env=isolated(root.parent), capture_output=True, text=True, timeout=30)
 
 
-@pytest.fixture(scope="module")
-def inspector(tmp_path_factory):
-    """Freeze the approved inspector independently of any change to the audit runner."""
+def archived_plugin(tmp_path_factory, revision, version):
+    """Extract a complete historical delivery, keeping its readers together."""
     folder = tmp_path_factory.mktemp("trusted").resolve()
-    raw = subprocess.check_output(["git", "archive", "--format=tar", "175b8a44", "plugins/dvtm"],
+    raw = subprocess.check_output(["git", "archive", "--format=tar", revision, "plugins/dvtm"],
                                   cwd=ROOT, env=isolated(folder))
     with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
         assert all((item.isdir() or item.isfile()) and not Path(item.name).is_absolute()
@@ -73,14 +72,32 @@ def inspector(tmp_path_factory):
         archive.extractall(folder, filter="data")
     package = folder / "plugins/dvtm"
     manifest = json.loads((package / ".claude-plugin/plugin.json").read_bytes())
-    assert (manifest["name"], manifest["version"]) == ("dvtm", "0.2.17")
-    preflight = trusted(package, folder, FEATURE_COMMAND, "--help")
+    assert (manifest["name"], manifest["version"]) == ("dvtm", version)
+    return package
+
+
+@pytest.fixture(scope="module")
+def inspector(tmp_path_factory):
+    """Keep the approved Phase 1 inspector for the historical controls and choices suite."""
+    package = archived_plugin(tmp_path_factory, "175b8a44", "0.2.17")
+    preflight = trusted(package, package.parent, FEATURE_COMMAND, "--help")
     assert preflight.returncode == 0 and "--features" in preflight.stdout and not preflight.stderr
     return package
 
 
 @pytest.fixture(scope="module")
-def template(tmp_path_factory, inspector):
+def current_plugin(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("current").resolve()
+    package = shutil.copytree(ROOT / "plugins/dvtm", folder / "dvtm", symlinks=True)
+    manifest = json.loads((package / ".claude-plugin/plugin.json").read_bytes())
+    version = (ROOT / "devtools/PLUGIN_VERSION").read_text().strip()
+    assert (manifest["name"], manifest["version"]) == ("dvtm", version)
+    assert (package / AUDIT.relative_to(ROOT)).read_bytes() == AUDIT.read_bytes()
+    return package
+
+
+@pytest.fixture(scope="module")
+def template(tmp_path_factory, current_plugin):
     """Generate real pages and isolate the attribution range from an uncredited base."""
     root = tmp_path_factory.mktemp("template").resolve()
     git(root, "init", "-q", "--template=", "-b", "main")
@@ -108,7 +125,7 @@ def template(tmp_path_factory, inspector):
     (docs / "COMPONENTS.md").write_text(
         "# Components\n\n### reader.input\n- does: Read fixture-private input\n"
         "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
-    result = trusted(inspector, root, INDEX, "--root", root, "write")
+    result = trusted(current_plugin, root, INDEX, "--root", root, "write")
     assert result.returncode == 0 and not result.stderr, result.stderr
     commit(root)
     git(root, "branch", BASE)
@@ -121,12 +138,12 @@ def template(tmp_path_factory, inspector):
 
 
 @pytest.fixture
-def world(tmp_path, inspector, template):
+def world(tmp_path, current_plugin, template):
     box = tmp_path.resolve()
     home = box / "home"
     home.mkdir()
     root = shutil.copytree(template, box / (SECRET + " alpha"))
-    return SimpleNamespace(box=box, home=home, root=root, inspector=inspector, env=isolated(home))
+    return SimpleNamespace(box=box, home=home, root=root, inspector=current_plugin, env=isolated(home))
 
 
 def alias_project(root, target="plans"):
@@ -159,20 +176,20 @@ def doctor(package, root, client):
                    "--target", BASE, "--harness", client, "--json")
 
 
-def test_phase_one_controls(world):
+def test_phase_one_controls(world, inspector):
     """Prove the gap and refusal on the actual frozen CLI before judging audit output."""
     w = world
     other = shutil.copytree(w.root, w.box / "linked-plans")
     alias_project(other)
     before = feature_snapshot(w.box)
     for client in CLIENTS:
-        gap = doctor(w.inspector, w.root, client)
+        gap = doctor(inspector, w.root, client)
         assert gap.returncode == 1 and not gap.stderr, gap.stderr
         value = json.loads(gap.stdout)
         assert value["delivery"] == "plugin" and value["delivery_version"] is None
         assert value["action"] == "select_workflow"
         assert {r["feature"]: r["setup"] for r in value["features"]} == SETUP
-        refusal = doctor(w.inspector, other, client)
+        refusal = doctor(inspector, other, client)
         assert refusal.returncode == 2 and not refusal.stdout
         assert refusal.stderr == "commit checks: invalid feature input or unsafe path\n"
     assert feature_snapshot(w.box) == before
@@ -196,19 +213,22 @@ def test_probe_controls(world):
     assert stale.returncode == 1 and stale.stdout.strip() == "stale or missing: guide/catalog/graph.md"
 
 
-def audit(w, *args, target=BASE, public=False, invalid=False, guard=None):
+def audit(w, *args, target=BASE, public=False, invalid=False, guard=None, runner=None, inspector=None):
     """A missing runner and a usage error must never satisfy a refusal test."""
-    command = [w.inspector / "bin/dvt-python", "-I", "-B"]
+    runner = runner or w.inspector
+    inspector = inspector or w.inspector
+    script = runner / AUDIT.relative_to(ROOT)
+    command = [runner / "bin/dvt-python", "-I", "-B"]
     if guard:
         command.extend(["-c", guard])
-    command.extend([AUDIT, "--inspector", w.inspector, "--target", target, *args])
+    command.extend([script, "--inspector", inspector, "--target", target, *args])
     if public:
         command.append("--public")
     before = feature_snapshot(w.box)
     start = datetime.now(timezone.utc).date()
     result = subprocess.run(command, cwd=w.box, env=w.env, capture_output=True, text=True, timeout=60)
     assert feature_snapshot(w.box) == before
-    if not AUDIT.is_file():
+    if not script.is_file():
         assert "audit.py" in result.stderr
         if guard:
             assert result.returncode == 1 and "FileNotFoundError" in result.stderr
@@ -229,8 +249,9 @@ def audit(w, *args, target=BASE, public=False, invalid=False, guard=None):
     else:
         assert start <= date.fromisoformat(report["as_of"]) <= datetime.now(timezone.utc).date()
         identity = report["inspector"]
-        assert (identity["provider"], identity["version"]) == ("dvtm", "0.2.17")
-        assert identity["install_sha256"] == sha256((w.inspector / FEATURE_COMMAND).read_bytes()).hexdigest()
+        version = json.loads((inspector / ".claude-plugin/plugin.json").read_bytes())["version"]
+        assert (identity["provider"], identity["version"]) == ("dvtm", version)
+        assert identity["install_sha256"] == sha256((inspector / FEATURE_COMMAND).read_bytes()).hexdigest()
     return report
 
 
@@ -250,14 +271,31 @@ def check_setup(row, expected):
     assert all(r["verification"] == "unverified" for r in row["features"])
 
 
-def test_t1_t2_roster_reconciles_gaps_and_refusals(world):
+def test_current_audit_refuses_archived_readers(world, inspector):
     w = world
+    assert (inspector / FEATURE_COMMAND).read_bytes() != (w.inspector / FEATURE_COMMAND).read_bytes()
+    args = ("--root", w.root, "--harness", "codex")
+    assert audit(w, *args)["rows"][0]["probes"] == PROBES
+    audit(w, *args, inspector=inspector, invalid=True)
+
+
+def test_t1_t2_roster_reconciles_gaps_and_refusals(world):
+    check_roster(world)
+
+
+def test_phase_two_roster_replay(world, inspector, tmp_path_factory):
+    # Phase 2's runner has the exact readers approved in Phase 1.
+    runner = archived_plugin(tmp_path_factory, "c49ca267", "0.2.19")
+    check_roster(world, runner=runner, inspector=inspector)
+
+
+def check_roster(w, **packages):
     other = shutil.copytree(w.root, w.box / (SECRET + " beta"))
     alias_project(other)
     commit(other, "human")
     omitted = {"key": SECRET + "-gamma", "excluded": SECRET + "-no-authority"}
     path = roster(w, repository(w.root, "alpha"), repository(other, "beta"), omitted)
-    report = audit(w, "--roster", path)
+    report = audit(w, "--roster", path, **packages)
     assert report["totals"] == totals(3, 2, 4, 1)
     assert report["excluded"] == [{"key": omitted["key"], "reason": omitted["excluded"]}]
     expected = {(key, client): root for key, root in (("alpha", w.root), ("beta", other)) for client in CLIENTS}
@@ -279,7 +317,7 @@ def test_t1_t2_roster_reconciles_gaps_and_refusals(world):
             assert row["probes"]["index"] == row["probes"]["graph"] == "working"
             assert row["probes"]["capture"] == "untested"
     assert not expected
-    public = audit(w, "--roster", path, public=True)
+    public = audit(w, "--roster", path, public=True, **packages)
     assert public["totals"] == totals(3, 2, 4, 1) and len(public["rows"]) == 4
     assert public["rows"][:2] == [public_row(client) for client in CLIENTS]
     for client, row in zip(CLIENTS, public["rows"][2:], strict=True):
@@ -399,7 +437,7 @@ def test_t3_scoped_probes(world, change, probe, leads):
     assert row["pr"] == dict(wiring="present" if change == "pull-request" else "absent", bypass_possible=True)
 
 
-def test_attribution_controls(world):
+def test_attribution_controls(world, inspector):
     """Check counted paths and malformed trailers with the frozen reader in isolation."""
     code = """
 import json, runpy, sys
@@ -411,7 +449,7 @@ rows, count = reader["check_rows"](Path.cwd(), sys.argv[2], None, settings)
 print(json.dumps([count, [row["why"] for row in rows]]))
 """
     w = world
-    script = w.inspector / "skills/coders/scripts/coders_tool.py"
+    script = inspector / "skills/coders/scripts/coders_tool.py"
     for credit, count, reasons in (("human", 1, []), ("codex", 2, ["missing or invalid model"]),
                                    (None, 3, ["no Coded-By trailer", "missing or invalid model"])):
         if credit != "human":
