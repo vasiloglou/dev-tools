@@ -48,9 +48,16 @@ def repo(tmp_path):
     return tmp_path
 
 
-def test_disposable_project_disables_background_maintenance(tmp_path):
+def test_disposable_project_disables_background_maintenance(tmp_path, monkeypatch):
     runner = runpy.run_path(str(ROOT / RUNNER))
-    project = runner["project_at"](tmp_path)
+    caller = tmp_path / "caller"
+    git(tmp_path, "init", "-q", "--template=", "-b", "main", str(caller))
+    config = caller / ".git/config"
+    original = config.read_bytes()
+    with monkeypatch.context() as parent:
+        parent.setenv("GIT_DIR", str(caller / ".git"))
+        project = runner["project_at"](tmp_path)
+    assert config.read_bytes() == original
     for key, value in (("maintenance.auto", "false"), ("gc.auto", "0")):
         actual = subprocess.check_output(["git", "config", "--local", key], cwd=project, text=True)
         assert actual.strip() == value

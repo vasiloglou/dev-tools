@@ -357,8 +357,8 @@ def project_at(root):
     (project / ".devtools/project.md").write_text("# Adopter policy\n")
     invoke(project, "git", "init", "-q", "--template=", "-b", "main", env=environment(root))
     # A background Git process can create maintenance.lock during a read-only snapshot.
-    invoke(project, "git", "config", "--local", "maintenance.auto", "false")
-    invoke(project, "git", "config", "--local", "gc.auto", "0")
+    invoke(project, "git", "config", "--local", "maintenance.auto", "false", env=environment(root))
+    invoke(project, "git", "config", "--local", "gc.auto", "0", env=environment(root))
     return project
 
 
