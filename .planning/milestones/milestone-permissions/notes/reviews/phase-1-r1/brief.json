@@ -1,0 +1,177 @@
+{
+  "base": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e",
+  "base_commit": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e",
+  "claims": [
+    "The pure bounded comparator validates every row and returns only the agreed labels, with no effects.",
+    "Nearest complete alternatives preserve correlations and deterministic order across all five actions.",
+    "Each provider and each entry path is exercised. A pair of permissive installations cannot evade the parity gate."
+  ],
+  "created": "2026-12-14T02:02:40.486483+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "fbb6e78893ca81061a0c60b68cd2a96cf76d561f3b7c13d59108efb4603f91c8"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "84327de7bd6e4b9f6bd35b88887915de27c93d67a23a382ea72c9b21672dece8"
+    },
+    {
+      "path": ".devtools/components/decisions/2226a2bcb01b482291ad4355ca16a2cc.json",
+      "sha256": "8a15093bbb5b2455cbf96b4b105f927658a3d958333f29aeedc2f2900886cf8e"
+    },
+    {
+      "path": ".devtools/components/decisions/b0f2c53a747040f99de476ff50759e0a.json",
+      "sha256": "e2cfdd979f952de392958cb2627dcd9c3d64e8bc3a8998c07e4dba2e9882ee84"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "ce198740c68500a1668e454f3acaed7e97746f49a0155a0f4e706997006f167a"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "4f2441ba1aa5048b5ca2172e901e5684a6594f91db8e18e59daa966c6430a5c8"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "4ef6a9804aa753fd8b3a8ddde182f6fb7a8ddfc0ae1ef9e4157d3ba4049f61c2"
+    },
+    {
+      "path": ".devtools/components/receipts/04a371f1f65f42cab27cf72490671e36.json",
+      "sha256": "25e4846b7227ad5b1ebac03ef8738fd65d17f901caaf25aad95d578773aba9c5"
+    },
+    {
+      "path": ".devtools/components/receipts/1d6a4ae2fd4a4fe48a529f0482896c51.json",
+      "sha256": "653262bfb25909017ed2fd3f8292041d7d1e0ea399bb9188c9fbb317112f3c92"
+    },
+    {
+      "path": ".devtools/components/receipts/1fa46674c4df4b298c9c8baf7a77bd44.json",
+      "sha256": "fc4878242c06295b01e8aa05744bde982405796f6d5b041ba85fc0fb0d803ad3"
+    },
+    {
+      "path": ".devtools/components/receipts/3f10a57a4d7b4c04888ea84b597e501a.json",
+      "sha256": "967093f8ff10154d9b738b4c241ff80b7f617f40e6f8bb06a0649395fc12c79d"
+    },
+    {
+      "path": ".devtools/components/receipts/578a310346ee427ebeb0df8ca112915a.json",
+      "sha256": "0c4e71ed3f416563ea5ab0823e541e652609b004902a391306a1bfc51bf961d5"
+    },
+    {
+      "path": ".devtools/components/receipts/8506c78bd8964cecb45e1409aad3c526.json",
+      "sha256": "9908daf31b95201ead67c7bd45789e7dc60cb59c2205072c1e6b61c00deaacd3"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/README.md",
+      "sha256": "cbd7ca9fbb12e2505dca25d1c950bca1d6cf6e6a8619812ddd0a8e094c2f0637"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-1-reach-start.json",
+      "sha256": "aa7614865160deee008f176dd3f3fb5203a820bebc88c409c35fee30d1937162"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-1-readiness.json",
+      "sha256": "e01f66d1b0f66dca7ffc4a23ac7e65d9c80b3fb040d5b9cf282ecefc3af68b37"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-1-ruling.md",
+      "sha256": "2b6e9fc39f527fa26a99e29e53cd93959c4d56863036445d016f79b957ba519e"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-1-spec.md",
+      "sha256": "b1adf99c51fc26bdfb5be41a0978fc0756a88e6d1547cdfd4522860f548d7ff7"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/plan-r1/FINDINGS.md",
+      "sha256": "c679a486dfd21f1991e77d310a00fb7aacd935dbc2857988c9d78c4db6806f5c"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "83d303e6b26d4650921ff1388729c76bb1397419877ffcf30cb403e2a5501421"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "06fbf016c0e7994cb67c3be4effa37483e36a0501ef332d71ee2f5d635094df4"
+    },
+    {
+      "path": "devtools/plugin_inventory.json",
+      "sha256": "5f7a389915d79336a09bb8707076fa6191407b0774b86b2f50811f91b0a666e9"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "dafa0b25151d9a62933e3bc7c8b81d6e772ac3775a6cdf8e05a296121c2c0420"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "708abb799345b547a3a6253506af0cd1c8b0034f02aa5384c6bbf142c2f8f362"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "d4114824e93460e5f386743c4833134334ec9ab2523ef6af56a01c5bb977f64b"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "4e8a37bbc2fd85777e8646e8b0ab8aa37268e5650f72f599c1d468ef9187a3d3"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/scripts/milestone_permissions.py",
+      "sha256": "db45398235a413165e6adb7c1b478f14f193c5f911cd43dc958f541656dcbe1d"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_permissions.py",
+      "sha256": "db45398235a413165e6adb7c1b478f14f193c5f911cd43dc958f541656dcbe1d"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "668475d9b7a14394c63b087b0095f1b432d536008f47d68e6933704455549c14"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/scripts/milestone_permissions.py",
+      "sha256": "db45398235a413165e6adb7c1b478f14f193c5f911cd43dc958f541656dcbe1d"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_permissions.py",
+      "sha256": "db45398235a413165e6adb7c1b478f14f193c5f911cd43dc958f541656dcbe1d"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/milestone_permissions.py",
+      "sha256": "db45398235a413165e6adb7c1b478f14f193c5f911cd43dc958f541656dcbe1d"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "c86e1fa257b4c575f29b03bcec97d6e5d0d9671cb1cf7ee63e49075c2cb79959"
+    },
+    {
+      "path": "tests/test_milestone_permissions.py",
+      "sha256": "157a51f66228ee35464255f431e782e1fe8cc04ea4811617d92aea0f8e501692"
+    },
+    {
+      "path": "tests/test_own_index.py",
+      "sha256": "896d918ddcc40b15701833b675793ad4ac789d6e452316a1336d76ffb1e40af2"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "ed7c92fc45b6916283bfc43ecb9900341fceb34e517c730ffce34486b72e5fe5"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "17a8ba34f49020262735e1ae7062b1fe2a24b86fcf3bd55e25c53c7a6403d749"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "64eee8201a11ae52701e48d5e79b3786d4112753c98c13782522b149c79c24ae"
+    },
+    {
+      "path": "tests/test_toolchain.py",
+      "sha256": "f69c2681ea5fc2d08d5bfb54e410ff3df3bed28834a9e0cd4c67779733b0c72d"
+    }
+  ],
+  "head": "355cf23883dbbc74e7db1506099b25d302930e5a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which legal inputs or installed mutations would refute 1A\u2013C? Inspect validation order, privacy, ties and exhaustion, both plugins, pins and test independence. Distinguish present comparisons from future authority.",
+  "subject": "phase",
+  "version": 1
+}
