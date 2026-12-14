@@ -144,42 +144,49 @@ Read-only audit of explicitly admitted worktrees with an independent inspector.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `require(condition)` | function | 35 | (no docstring) |
-| `unique(pairs)` | function | 40 | (no docstring) |
-| `fields(obj, required, optional)` | function | 46 | (no docstring) |
-| `label(value)` | function | 50 | (no docstring) |
-| `interval(bounds)` | function | 55 | (no docstring) |
-| `evidence_key(item)` | function | 64 | (no docstring) |
-| `assess(manifest, receipts)` | function | 70 | Every source must cover the entire window once, independently of receipt order. |
-| `recovery(manifest, receipts) -> str` | function | 125 | (no docstring) |
-| `checked(base, relative, *, directory, optional)` | function | 129 | Do not follow a link even in a parent of a missing leaf. |
-| `absolute(name, directory)` | function | 146 | (no docstring) |
-| `document(path)` | function | 152 | (no docstring) |
-| `inspector_identity(package)` | function | 157 | (no docstring) |
-| `environment()` | function | 172 | (no docstring) |
-| `git(root, *args)` | function | 190 | (no docstring) |
-| `check_config(path)` | function | 197 | (no docstring) |
-| `metadata(root)` | function | 210 | Accept an ordinary .git or the reciprocal worktree layout made by Git. |
-| `raise_error(error)` | function | 250 | (no docstring) |
-| `validate_target(target)` | function | 254 | (no docstring) |
-| `revision(root, target)` | function | 259 | (no docstring) |
-| `public_path(root, relative, *, directory)` | function | 270 | (no docstring) |
-| `restrict_reads(root, package, common)` | function | 289 | Limit trusted Python readers to public inputs in this one-shot process. |
-| `index_scope(root)` | function | 320 | (no docstring) |
-| `index_probes(root, package, docs)` | function | 331 | Use the generator's strict predicates and compare its graph bytes independently. |
-| `attribution(root, package, target)` | function | 366 | (no docstring) |
-| `wiring(root)` | function | 384 | Report a static range-check declaration. No claim about required checks. |
-| `internal_planning(root)` | function | 401 | (no docstring) |
-| `observe(root, client, head, target, package)` | function | 411 | (no docstring) |
-| `worker()` | function | 471 | (no docstring) |
-| `inspect_pairs(root, common, clients, target, inspector)` | function | 481 | (no docstring) |
-| `audit_checkout(root, harness, target, inspector) -> dict` | function | 494 | (no docstring) |
-| `totals(keys, roots, rows, excluded)` | function | 499 | (no docstring) |
-| `audit(roster, target, inspector)` | function | 503 | (no docstring) |
-| `public_report(report) -> dict` | function | 554 | Rebuild all fields from finite choices, derived aliases and counts. |
-| `Parser` | class(argparse.ArgumentParser) | 595 | (no docstring) |
-| `Parser.error(self, message)` | method | 596 | (no docstring) |
-| `main()` | function | 600 | (no docstring) |
+| `require(condition)` | function | 36 | (no docstring) |
+| `unique(pairs)` | function | 41 | (no docstring) |
+| `fields(obj, required, optional)` | function | 47 | (no docstring) |
+| `label(value)` | function | 51 | (no docstring) |
+| `interval(bounds)` | function | 56 | (no docstring) |
+| `evidence_key(item)` | function | 65 | (no docstring) |
+| `assess(manifest, receipts)` | function | 71 | Every source must cover the entire window once, independently of receipt order. |
+| `recovery(manifest, receipts) -> str` | function | 127 | (no docstring) |
+| `checked(base, relative, *, directory, optional)` | function | 131 | Do not follow a link even in a parent of a missing leaf. |
+| `absolute(name, directory)` | function | 151 | (no docstring) |
+| `document(path)` | function | 157 | (no docstring) |
+| `inspector_identity(package)` | function | 162 | (no docstring) |
+| `environment()` | function | 177 | (no docstring) |
+| `git(root, *args)` | function | 195 | (no docstring) |
+| `check_config(path)` | function | 202 | (no docstring) |
+| `git_pointer(base, value)` | function | 215 | Git writes relative pointers with leading parents from the containing directory. |
+| `metadata(root)` | function | 226 | Accept an ordinary .git or the reciprocal worktree layout made by Git. |
+| `raise_error(error)` | function | 273 | (no docstring) |
+| `validate_target(target)` | function | 277 | (no docstring) |
+| `revision(root, target)` | function | 282 | (no docstring) |
+| `public_modules(root, head)` | function | 293 | Recognize only tracked Python modules and their package directories at name collisions. |
+| `public_path(root, relative, *, directory, inventory)` | function | 311 | (no docstring) |
+| `restrict_reads(root, package, common, inventory)` | function | 337 | Limit trusted Python readers to public inputs in this one-shot process. |
+| `index_scope(root)` | function | 375 | (no docstring) |
+| `index_probes(root, package, docs, inventory)` | function | 386 | Use the generator's strict predicates and compare its graph bytes independently. |
+| `attribution(root, package, target)` | function | 425 | (no docstring) |
+| `workflow_blocks(lines)` | function | 443 | Group sibling lines with their indented bodies in a block-style workflow. |
+| `workflow_fields(lines)` | function | 456 | (no docstring) |
+| `pr_enabled(fields)` | function | 465 | Accept unconditional jobs/steps and explicit pull-request equality alternatives. |
+| `range_command(lines)` | function | 475 | Match one invocation, including the literal runner binding in the shipped workflow. |
+| `pr_workflow(text)` | function | 501 | Look only at top-level events and job steps, never at unrelated YAML strings. |
+| `wiring(root)` | function | 529 | Report a static range-check declaration. No claim about required checks. |
+| `internal_planning(root)` | function | 544 | (no docstring) |
+| `observe(root, client, head, target, package, inventory)` | function | 554 | (no docstring) |
+| `worker()` | function | 614 | (no docstring) |
+| `inspect_pairs(root, common, clients, target, inspector)` | function | 625 | (no docstring) |
+| `audit_checkout(root, harness, target, inspector) -> dict` | function | 638 | (no docstring) |
+| `totals(keys, roots, rows, excluded)` | function | 643 | (no docstring) |
+| `audit(roster, target, inspector)` | function | 647 | (no docstring) |
+| `public_report(report) -> dict` | function | 698 | Rebuild all fields from finite choices, derived aliases and counts. |
+| `Parser` | class(argparse.ArgumentParser) | 739 | (no docstring) |
+| `Parser.error(self, message)` | method | 740 | (no docstring) |
+| `main()` | function | 744 | (no docstring) |
 
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check

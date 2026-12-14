@@ -101,7 +101,11 @@ python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgra
     history. Without consent it reports <code>unassessed</code>. Confirmed empty
     inputs yield <code>unavailable</code>. With permission, supply a separate
     manifest of sources, UTC intervals and SHA-256 digests alongside replay
-    receipts. Exact coverage with complete counters yields <code>replayed</code>.
+    receipts. Source labels, intervals, windows and lowercase SHA-256 digests
+    must be valid even with empty inputs or without consent. Malformed evidence
+    exits 2. Exact coverage with complete counters yields <code>replayed</code>.
+    Reasoning tokens are part of output. A <code>reasoning_output</code> count
+    above <code>output</code> makes the receipt incomplete.
     Gaps, overlap, mismatches and unknown counters yield <code>partial</code>.
     Even a complete match covers only the enumerated window. Keep receipts
     private. The public view includes only the recovery status.</p>

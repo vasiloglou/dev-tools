@@ -319,6 +319,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - plugins-v tag: plugins.release
 - pool discovery: coders.attribution
 - post review to pull request: review.rounds
+- pr range wiring: commits.audit
 - pr review: review.rounds
 - preflight behavior: plugins.release
 - preserve agent instructions: routing.setup
@@ -334,6 +335,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - project folder with a line break: components.index
 - provider reach upgrade: commits.install
 - provider settings: commits.check
+- public module inventory: commits.audit
 - public projection: commits.audit
 - public report: commits.audit
 - pull ignored files: handoff.notes
@@ -481,6 +483,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - upstream commit: sync.copies
 - uv cache clean: cleanup.scan
 - validate catalog: components.index
+- validate worktree pointers: commits.audit
 - verify committed phase approval: routing.prompt
 - verify committed workflow: plugins.release
 - verify feature doctor rows: plugins.parity
@@ -566,7 +569,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, … +8 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. The isolated audit probe checks each client and saved workflow, a fresh graph, hook absence, unassessed history, a refused doctor with a stale graph and the duplicate roster diagnostic.
+- reread: 2026-12-14. Both installed audit probes check a root package with tracked public code, PR and push job conditions, a stale graph, a refused doctor and malformed receipts with empty inputs and withheld consent.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -580,7 +583,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Release preflight pins the audit catalog and runner and requires 177 paths and 43 executable pairs, preserving the committed workflow check.
+- reread: 2026-12-14. Release preflight pins the revised installed audit cases and runner. The committed workflow check and the 177 paths and 43 executable pairs remain required.
 
 ## Taking the skills into a project
 
@@ -636,7 +639,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### commits.audit
 - does: Audit explicitly selected Git worktrees and clients with trusted passive readers. Reconcile roster identities, compare strict index and graph freshness, count reread leads, check scoped attribution and observe static pull request wiring. Verify bounded digest receipts and construct a public report using only aliases, counts and controlled values.
-- verbs: audit checkout, consumer roster, audit selected worktrees, inspect client delivery, graph freshness, attribution range, recovery receipts, replay gaps, public report, public projection
+- verbs: audit checkout, consumer roster, audit selected worktrees, inspect client delivery, graph freshness, attribution range, recovery receipts, replay gaps, public report, public projection, validate worktree pointers, PR range wiring, public module inventory
 - status: canonical
 - modules: skills/commit-checks/scripts/audit.py
 - uses: (none)
@@ -645,6 +648,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: plugins.parity
 - also_runs: coders.attribution, commits.install, components.index
 - tests: tests/test_consumer_audit.py, tests/test_consumer_audit_bounds.py, tests/test_plugin_parity.py
+- reread: 2026-12-14. Check reciprocal relative and bare worktree pointers, bound root scans and public package names, validate digest evidence before classifying consent and match a range invocation inside a PR job and step.
 
 ### commits.check
 - does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND. Observe exact function entries under a pinned console command with an explicit trace window and independent process stdout and outcome reporting (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history. Pass the selected Git view and tip to configured repository commands so an extension can verify the same staged or committed inputs. Resolve passive feature context using the selected client, trusted routing, sync destinations, validated checkout skill links and authorized plugin files.

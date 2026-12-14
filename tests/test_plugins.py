@@ -68,6 +68,9 @@ def test_audit_instructions(installed, plugin):
     assert examples[2][4:] == ["--roster", "/private/roster.json", "--target", "HEAD",
                                "--inspector", "/trusted/package", "--public"]
     assert "doctor_exit" in section and "unassessed" in section and "bypass_possible" in section
+    assert "Reasoning tokens are part of `output`" in section
+    assert "`pull_request` trigger" in section and "cannot establish execution" in section
+    assert "only tracked Python modules" in section
     assert runner in (ROOT / "docs/adopt.html").read_text()
     assert 'href="adopt.html#consumer-audit"' in (ROOT / "docs/token-accounting.html").read_text()
     done = run(project, release / runner, "--help")

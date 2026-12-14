@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "1147949e8e31807d68fd1df042a62bdd891069ed4e485e76d5e3289a736b7a75"
+CASE_SHA256 = "be1b96d4f5832726f0280375272827441648f38b9a6d799cd758c2a4e7a8b0c7"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -770,24 +770,35 @@ class Probes:
             project = project_at(home)
             docs = project / "docs/components"
             docs.mkdir(parents=True)
-            (project / "src").mkdir()
-            (project / "src/read.py").write_text("def read():\n    return 1\n")
+            (project / "src/sessions").mkdir(parents=True)
+            (project / "src/sessions/read.py").write_text("def read():\n    return 1\n")
+            (project / "tests").mkdir()
+            (project / "tests/example.txt").write_text("public fixture\n")
+            (project / ".devtools/components_index.settings.json").write_text(json.dumps(
+                dict(package_dir=".", import_prefix="sample")))
             (docs / "COMPONENTS.md").write_text(
-                "### sample.read\n- does: Read input\n- verbs: read\n- status: canonical\n- modules: src/read.py\n")
+                "### sample.read\n- does: Read input\n- verbs: read\n- status: canonical\n"
+                "- modules: src/sessions/read.py\n- tests: tests\n")
             launcher = self.plugin / "bin/dvt-python"
             invoke(project, launcher, "-I", "-B", self.plugin / "skills/components/scripts/components_index.py",
                    "--root", project, "write")
-            invoke(project, "git", "add", ".")
-            invoke(project, "git", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "-c", "user.name=Fixture",
-                   "-c", "user.email=test@example.invalid", "commit", "-qm", "Synthetic audit")
+            workflow = project / ".github/workflows/gates.yml"
+            workflow.parent.mkdir(parents=True)
             roster = home / "roster.json"
             item = dict(key="private-name", checkouts=[dict(root=str(project), clients=list(CLIENTS))])
             roster.write_text(json.dumps(dict(version=1, repositories=[item, dict(key="omit", excluded="private")])))
             args = [launcher, "-I", "-B", path, "--target", "HEAD", "--public", "--roster", roster]
-            modes = []
-            for mode in ("phase", "milestone"):
+            modes, wiring = [], []
+            for mode, event, expected in (("phase", "pull_request", "present"), ("milestone", "push", "absent")):
                 (project / CONFIG).write_text(json.dumps(dict(version=1, workflow=mode,
                                                               delivery=dict.fromkeys(CLIENTS, "plugin"))))
+                workflow.write_text("on:\n  push:\n  pull_request:\njobs:\n  check:\n"
+                                    f"    if: github.event_name == '{event}'\n"
+                                    "    runs-on: ubuntu-latest\n    steps:\n"
+                                    "      - run: python3 .devtools/commit-checks/scripts/check.py --range base..HEAD\n")
+                invoke(project, "git", "add", ".")
+                invoke(project, "git", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "-c", "user.name=Fixture",
+                       "-c", "user.email=test@example.invalid", "commit", "-qm", "Synthetic audit")
                 before = _snapshot(home)
                 out, err = invoke(project, *args)
                 require(not err and _snapshot(home) == before, "audit changed the fixture or printed diagnostics")
@@ -800,11 +811,12 @@ class Probes:
                               row["probes"]["index"], row["probes"]["graph"], row["probes"]["hook"],
                               row["probes"]["capture"], row["recovery"], row["action"], row["pr"]],
                              [1, "plugin", "configured", "missing", "working", "working", "failed", "untested",
-                              "unassessed", "select_workflow", {"wiring": "absent", "bypass_possible": True}])
+                              "unassessed", "select_workflow", {"wiring": expected, "bypass_possible": True}])
                 require("private" not in out and str(project) not in out, "audit disclosed roster data")
                 modes.append(mode)
+                wiring.append(row["pr"]["wiring"])
             positive = [*modes, *(r["harness"] for r in rows), row["probes"]["index"],
-                        row["probes"]["hook"], row["recovery"]]
+                        row["probes"]["hook"], row["recovery"], wiring[0]]
             (project / CONFIG).unlink()
             (project / "plans").mkdir()
             (project / ".planning").symlink_to("plans", target_is_directory=True)
@@ -816,12 +828,21 @@ class Probes:
                 observed([row["doctor_exit"], row["setup"], row["action"], row["probes"]["graph"]],
                          [2, {}, "review_input", "failed"])
             observed(_snapshot(home) == before, True)
-            roster.write_text(json.dumps(dict(version=1, repositories=[item, item])))
-            before = _snapshot(home)
-            out, err = invoke(project, *args, code=2, reason="consumer audit: invalid input")
-            observed((out, err), ("", "consumer audit: invalid input\n"))
-            observed(_snapshot(home) == before, True)
-            return positive, [row["action"], err.strip()]
+            window = ["2025-03-01T00:00:00Z", "2025-03-02T00:00:00Z"]
+            receipt = dict(source="private", interval=window, sha256="not-hex")
+            refusals = [row["action"], wiring[1]]
+            cases = [[item, item]]
+            for consent in (True, False):
+                manifest = dict(consent=consent, inputs=[], window=window)
+                cases.append([dict(item, recovery=dict(manifest=manifest, receipts=[receipt]))])
+            for entries in cases:
+                roster.write_text(json.dumps(dict(version=1, repositories=entries)))
+                before = _snapshot(home)
+                out, err = invoke(project, *args, code=2, reason="consumer audit: invalid input")
+                observed((out, err), ("", "consumer audit: invalid input\n"))
+                observed(_snapshot(home) == before, True)
+                refusals.append(err.strip())
+            return positive, refusals
 
     def install(self, path):
         sources = load(path)["delivery_sources"]

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Exercise static PR range evidence, clean root packages and malformed digest refusal in the existing installed audit probe.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "0db19ca992eb4f28959560a2e8903d25"
+  ],
+  "version": 1,
+  "id": "82b9e15ab9aa4861a5b1418de0fb12d2"
+}

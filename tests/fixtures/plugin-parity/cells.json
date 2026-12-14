@@ -268,8 +268,8 @@
     },
     "audit": {
       "mode": "both",
-      "positive": "Audit two clients in both saved workflows. Check fresh generated pages, a missing hook, unassessed history, positional output and an excluded entry.",
-      "negative": "Preserve a planning link refusal and detect a stale graph independently. Refuse duplicate roster identities with a fixed diagnostic and no output or writes.",
+      "positive": "Audit two clients in both saved workflows. Check a fresh root package with a tracked sessions module and a tests directory, a PR range job, a missing hook, unassessed history, positional output and an excluded entry.",
+      "negative": "Exclude a push-only job. Preserve a planning link refusal and detect a stale graph independently. Refuse duplicate identities and malformed receipt digests with empty inputs both with and without consent, without output or writes.",
       "owners": {
         "skills/commit-checks/scripts/audit.py": "@audit"
       }
@@ -353,8 +353,8 @@
       "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "9588fbb1c8fef848f70683716ecc370bf1e8b263a58ac26ff2b3376c85025843",
-      "dvtm": "d2f0f1c6d70c5ebe499a6678821d269b8bae4875346e955e26ca79609dfded1d"
+      "dvtp": "c81eeb6099a58abd1c18b679dbdb791a098b1860ff7b5f29fc313e1a682e26ac",
+      "dvtm": "670265d7a0b7781a29e60c60a61fc506c424750d608a82a113b3afb466b15eb7"
     },
     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
@@ -738,10 +738,14 @@
         "claude",
         "working",
         "failed",
-        "unassessed"
+        "unassessed",
+        "present"
       ],
       [
         "review_input",
+        "absent",
+        "consumer audit: invalid input",
+        "consumer audit: invalid input",
         "consumer audit: invalid input"
       ]
     ],

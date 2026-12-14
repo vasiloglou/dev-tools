@@ -350,6 +350,36 @@ def test_r3_f6_public_catalog_paths(world, field, name):
         1, "working", "working")
 
 
+@pytest.mark.parametrize("change", ["sibling", "untracked", "redirect", "hardlink"])
+def test_public_package_never_authorizes_history(world, change):
+    w = world
+    module = w.root / "src/sessions/store.py"
+    module.parent.mkdir()
+    module.write_text('"""Public code."""\n')
+    fresh_catalog(w, "- modules: src/reader.py, src/sessions/store.py")
+    history = module.with_name("history.jsonl")
+    history.write_text(SECRET)
+    denied = [history]
+    if change == "untracked":
+        git(w.root, "rm", "--cached", "src/sessions/store.py")
+        git(w.root, "commit", "-qm", "Remove public module from inventory")
+        denied.append(module)
+    elif change in ("redirect", "hardlink"):
+        client = w.root / ".claude/transcripts/hidden.py"
+        client.parent.mkdir(parents=True)
+        client.write_text(SECRET)
+        module.unlink()
+        if change == "redirect":
+            module.symlink_to(client)
+        else:
+            module.hardlink_to(client)
+        denied.extend((client, module))
+    w.env["AUDIT_DENIED"] = os.pathsep.join(map(str, denied))
+    row = single(w, guard=guarded_worker())
+    for name in ("index", "graph"):
+        assert (row["probes"][name] == "working") == (change == "sibling")
+
+
 @pytest.mark.parametrize("layout", ["bare", "relative"])
 def test_r3_f6_linked_layouts(world, layout):
     w = world

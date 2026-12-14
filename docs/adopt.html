@@ -113,7 +113,11 @@
     The commit-checks skill gives the private roster format. Keep the default
     report outside Git. The public view uses positional aliases and counts exclusions.
     Exit 0 includes gaps and recorded doctor refusals. Exit 2 means invalid input.
-    PR configuration alone leaves bypass possible. A local inspection cannot prove
+    The static PR check looks for a <code>pull_request</code> trigger and a
+    matching commit-checks <code>--range</code> invocation in a PR job.
+    A push-only job or a comment cannot supply that evidence. Dynamic commands
+    and reusable workflows may be missed. A declaration leaves bypass possible
+    and cannot prove the check ran or was required. A local inspection cannot prove
     live capture or <a href="token-accounting.html#audit-recovery">historical completeness</a>.</p>
   <div class="section-head"><h2>Three steps</h2></div>
   <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>

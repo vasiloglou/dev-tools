@@ -232,8 +232,8 @@ def test_audit_install(repo, provider):
     assert done.returncode == 0, done.stderr
     pair = json.loads(done.stdout)["skills/commit-checks/scripts/audit.py"]
     assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["audit"]
-    assert pair[0] == ["phase", "milestone", "codex", "claude", "working", "failed", "unassessed"]
-    assert pair[1] == ["review_input", "consumer audit: invalid input"]
+    assert pair[0] == ["phase", "milestone", "codex", "claude", "working", "failed", "unassessed", "present"]
+    assert pair[1] == ["review_input", "absent"] + ["consumer audit: invalid input"] * 3
 
 
 def test_audit_mirrored_refusal_mutation(repo):
@@ -251,6 +251,26 @@ def test_audit_mirrored_refusal_mutation(repo):
     assert output_state(repo) == before
     assert done.returncode == 1 and not done.stdout, done.stderr
     assert "audit.py:" in done.stderr and "expected exit 2" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("original,replacement,reason", [
+    ('if pr_workflow(text):', 'if False:', "present"),
+    ('keys = [evidence_key(item) for item in receipts]',
+     'keys = [evidence_key(item) for item in receipts] if inputs else []', "expected exit 2"),
+], ids=["missing-range", "empty-receipt"])
+def test_audit_mirrored_observation_mutation(repo, original, replacement, reason):
+    relative = Path("skills/commit-checks/scripts/audit.py")
+    source = repo / relative
+    body = source.read_text()
+    assert body.count(original) == 1
+    source.write_text(body.replace(original, replacement))
+    rebuild(repo)
+    before = output_state(repo)
+    for provider in SIDES:
+        assert (repo / "plugins" / provider / relative).read_bytes() == source.read_bytes()
+        done = run_probe(repo, "audit", provider)
+        assert done.returncode == 1 and "audit.py:" in done.stderr and reason in done.stderr, done.stderr
+    assert output_state(repo) == before
 
 
 @pytest.mark.parametrize("provider", SIDES)

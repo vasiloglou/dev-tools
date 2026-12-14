@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import shlex
 import stat
 import subprocess
 import sys
@@ -79,10 +80,13 @@ def assess(manifest, receipts):
     for item in receipts:
         fields(item, ("source", "interval", "sha256"), ("complete", "counters"))
         fields(item.get("counters", {}), (), COUNTERS)
+    # Validate the supplied envelope even when no replay is authorized.
+    start, end = interval(manifest["window"])
+    expected = [evidence_key(item) for item in inputs]
+    keys = [evidence_key(item) for item in receipts]
     result = dict(status="unassessed", window=None, gaps=[], history="unknown")
     if not manifest.get("consent"):
         return result
-    start, end = interval(manifest["window"])
     result.update(status="partial", window=[start, end])
     if not inputs:
         if not receipts and manifest.get("confirmed_empty"):
@@ -91,11 +95,9 @@ def assess(manifest, receipts):
             result["gaps"] = [[start, end]]
         return result
 
-    expected = [evidence_key(item) for item in inputs]
     accepted = set()
     exact = not manifest.get("confirmed_empty") and len(inputs) == len(receipts)
-    for item in receipts:
-        key = evidence_key(item)
+    for key, item in zip(keys, receipts, strict=True):
         counters = item.get("counters", {})
         if (item.get("complete") is True and counters.keys() == COUNTERS
                 and all(type(v) is int and v >= 0 for v in counters.values())
@@ -139,7 +141,10 @@ def checked(base, relative, *, directory=False, optional=False):
             if optional:
                 return None
             raise
-        require(stat.S_ISDIR(mode) if directory or current != base / name else stat.S_ISREG(mode))
+        if directory or current != base / name:
+            require(stat.S_ISDIR(mode))
+        else:
+            require(stat.S_ISREG(mode) or (directory is None and stat.S_ISDIR(mode)))
     return current
 
 
@@ -207,6 +212,17 @@ def check_config(path):
         require(not key.endswith((".textconv", ".command", ".promisor", ".partialclonefilter")))
 
 
+def git_pointer(base, value):
+    """Git writes relative pointers with leading parents from the containing directory."""
+    path = Path(label(value))
+    parts = path.parts
+    while parts and parts[0] == "..":
+        require(base != base.parent)
+        base, parts = base.parent, parts[1:]
+    require(parts and ".." not in parts)
+    return base.joinpath(*parts)
+
+
 def metadata(root):
     """Accept an ordinary .git or the reciprocal worktree layout made by Git."""
     entry = root / ".git"
@@ -215,12 +231,19 @@ def metadata(root):
     else:
         line = checked(root, ".git").read_text().removesuffix("\n")
         require(line.startswith("gitdir: "))
-        local = Path(line[8:])
+        local = git_pointer(root, line[8:])
         common = local.parent.parent
-        require(local.parent.name == "worktrees" and common.name == ".git")
+        require(local.parent.name == "worktrees" and common != root)
+        require(not PRIVATE.intersection(p.casefold() for p in common.parent.parts))
+        require(common.name == ".git" or common.name.casefold() not in PRIVATE)
+        require(local.name.casefold() not in PRIVATE)
         absolute(local)
-        require(checked(local, "gitdir").read_text().removesuffix("\n") == str(entry))
+        backlink = checked(local, "gitdir").read_text().removesuffix("\n")
+        require(git_pointer(local, backlink) == entry)
         require(checked(local, "commondir").read_text().removesuffix("\n") == "../..")
+        if common.name != ".git":
+            config = checked(common, "config")
+            require(git("/", "config", "--no-includes", "--file", config, "--bool", "core.bare") == "true")
     require(checked(common, "commondir", optional=True) is None)
     for folder in {local, common}:
         head = checked(folder, "HEAD").read_text().removesuffix("\n")
@@ -267,9 +290,34 @@ def revision(root, target):
     return git(root, "rev-parse", "--verify", "--end-of-options", target + "^{commit}")
 
 
-def public_path(root, relative, *, directory=False):
+def public_modules(root, head):
+    """Recognize only tracked Python modules and their package directories at name collisions."""
+    paths = set()
+    listing = git(root, "ls-tree", "-rz", head, "--", "src", "tests")
+    for record in listing.split("\0"):
+        if not record.startswith(("100644 blob ", "100755 blob ")):
+            continue
+        name = Path(record.split("\t", 1)[1])
+        if (name.parts[0] not in {"src", "tests"} or name.suffix != ".py"
+                or not name.stem.isidentifier() or not all(p.isidentifier() for p in name.parent.parts)):
+            continue
+        collisions = PRIVATE.intersection(p.casefold() for p in name.parts)
+        if collisions and collisions <= {"sessions", "transcripts"}:
+            paths.add(name)
+            paths.update(name.parents)
+    return paths
+
+
+def public_path(root, relative, *, directory=False, inventory=()):
     name = Path(relative)
-    require(not PRIVATE.intersection(p.casefold() for p in name.parts))
+    if PRIVATE.intersection(p.casefold() for p in name.parts):
+        require(name in inventory)
+        # No link exception or redirection into these packages, even for .py.
+        folder = name.suffix != ".py"
+        require(directory is None or directory == folder)
+        path = checked(root, name, directory=folder)
+        require(folder or path.stat().st_nlink == 1)
+        return path
     if not directory and name.suffix == ".py" and len(name.parts) > 1:
         # A public module may share another module's source. Cancel only
         # leading parents of one literal link after verifying its parent.
@@ -286,9 +334,10 @@ def public_path(root, relative, *, directory=False):
     return checked(root, name, directory=directory, optional=True)
 
 
-def restrict_reads(root, package, common):
+def restrict_reads(root, package, common, inventory):
     """Limit trusted Python readers to public inputs in this one-shot process."""
     library = Path(os.__file__).resolve().parent
+    prefixes = {Path(p) for p in sys.path if Path(p).is_absolute() and Path(p).resolve() == library}
 
     def guard(event, args):
         if event == "subprocess.Popen":
@@ -303,16 +352,22 @@ def restrict_reads(root, package, common):
         require(".." not in path.parts)
         if event == "open":
             require(not args[2] & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC))
-        if path.is_relative_to(library) or path.is_relative_to(package):
+        if path.is_relative_to(package):
             return
+        if path.is_relative_to(library) or any(path.is_relative_to(p) for p in prefixes):
+            require(path.resolve().is_relative_to(library))
+            return
+        if event == "os.scandir" and path == root / ".git":
+            # pathlib skips inaccessible subtrees. Git metadata is never source.
+            raise PermissionError
         if path.is_relative_to(common):
             # The inspector can compare an explicitly configured local hook.
             require(path.name == "pre-commit")
-            checked(common, path.relative_to(common))
+            public_path(common, path.relative_to(common))
             return
-        relative = path.relative_to(root)
-        require(relative.parts)
-        public_path(root, relative, directory=event != "open")
+        if path == root and event != "open":
+            return
+        public_path(root, path.relative_to(root), directory=event != "open", inventory=inventory)
 
     sys.addaudithook(guard)
 
@@ -328,12 +383,16 @@ def index_scope(root):
     return docs
 
 
-def index_probes(root, package, docs):
+def index_probes(root, package, docs, inventory):
     """Use the generator's strict predicates and compare its graph bytes independently."""
     if not public_path(root, Path(docs) / "COMPONENTS.md"):
         return "failed", "failed", None
     index = runpy.run_path(str(package / INDEX))
     index["CACHE"]["on"] = False
+    if "." in (index["PACKAGE_DIR"], *index["EXTRA_DIRS"]):
+        # An inventory rooted here cannot establish coverage of private trees.
+        if any(name.casefold() in PRIVATE - {".git"} for name in os.listdir(root)):
+            return "untested", "untested", None
     # External inventories consult installed distributions outside the checkout.
     if index["external_config"](root):
         return "untested", "untested", None
@@ -341,7 +400,7 @@ def index_probes(root, package, docs):
     for entry in entries:
         for field in ("modules", "duplicates", "tests"):
             for name in index["values"](entry, field):
-                public_path(root, name, directory=name.endswith("/"))
+                public_path(root, name, directory=True if name.endswith("/") else None, inventory=inventory)
     files, errors = index["build_index"](root)
     stale = index["stale_files"](root, files)
     graph = "failed" if index["BASE"] + "graph.md" in stale else "working"
@@ -381,6 +440,92 @@ def attribution(root, package, target):
     return "failed" if issues else "working" if count else "untested"
 
 
+def workflow_blocks(lines):
+    """Group sibling lines with their indented bodies in a block-style workflow."""
+    pos = 0
+    while pos < len(lines):
+        line = lines[pos]
+        indent = len(line) - len(line.lstrip())
+        pos += 1
+        start = pos
+        while pos < len(lines) and len(lines[pos]) - len(lines[pos].lstrip()) > indent:
+            pos += 1
+        yield line, lines[start:pos]
+
+
+def workflow_fields(lines):
+    result = {}
+    for line, body in workflow_blocks(lines):
+        key, sep, value = line.strip().partition(":")
+        if sep:
+            result[key.strip("'\"")] = value.strip(), body
+    return result
+
+
+def pr_enabled(fields):
+    """Accept unconditional jobs/steps and explicit pull-request equality alternatives."""
+    if "if" not in fields:
+        return True
+    condition, _ = fields["if"]
+    condition = condition.removeprefix("${{").removesuffix("}}")
+    return any(re.fullmatch(r"""github\.event_name\s*==\s*['"]pull_request['"]""", term.strip())
+               for term in condition.split("||"))
+
+
+def range_command(lines):
+    """Match one invocation, including the literal runner binding in the shipped workflow."""
+    runner = False
+    checker = re.compile(r"(?:\./)?(?:\.?[\w-][\w.-]*/)*commit-checks/scripts/check\.py")
+    for line in lines:
+        try:
+            words = shlex.split(line, comments=True)
+        except ValueError:
+            continue
+        if not words:
+            continue
+        if words[0].startswith("runner="):
+            value = words[0].removeprefix("runner=")
+            if runner and re.fullmatch(r"\$RUNNER_TEMP/[\w-]+/\$runner", value):
+                continue
+            runner = len(words) == 1 and bool(checker.fullmatch(value))
+        if len(words) < 4 or words[0] not in ("python", "python3"):
+            continue
+        bound = runner and words[1] == "$runner" and "'$runner'" not in line and "\\" not in line
+        if not bound and not checker.fullmatch(words[1]):
+            continue
+        if words[2] == "--range" and re.fullmatch(r"[\w.$/{}-]+\.\.[\w.$/{}-]+", words[3]):
+            return True
+    return False
+
+
+def pr_workflow(text):
+    """Look only at top-level events and job steps, never at unrelated YAML strings."""
+    lines = [line.split(" #", 1)[0].rstrip() for line in text.splitlines()
+             if line.strip() and not line.lstrip().startswith("#")]
+    fields = workflow_fields(lines)
+    inline, events = fields.get("on", ("", []))
+    triggers = inline.strip("[]").split(",") if inline else [
+        key.strip().removeprefix("- ").split(":", 1)[0] for key, _ in workflow_blocks(events)]
+    if not any(key.strip().strip("'\"") == "pull_request" for key in triggers):
+        return False
+    for _, job in workflow_blocks(fields.get("jobs", ("", []))[1]):
+        settings = workflow_fields(job)
+        if not pr_enabled(settings):
+            continue
+        for item, body in workflow_blocks(settings.get("steps", ("", []))[1]):
+            if not item.lstrip().startswith("- "):
+                continue
+            step = workflow_fields([item.replace("- ", "  ", 1), *body])
+            if "run" in step and pr_enabled(step):
+                value, script = step["run"]
+                if value[:1] in ("'", '"') and value.endswith(value[0]):
+                    value = value[1:-1]
+                commands = script if value in ("|", "|-", "|+") else [value]
+                if range_command(commands):
+                    return True
+    return False
+
+
 def wiring(root):
     """Report a static range-check declaration. No claim about required checks."""
     listing = git(root, "ls-tree", "-rz", "HEAD", "--", ".github/workflows")
@@ -391,9 +536,7 @@ def wiring(root):
         if not re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", name) or not meta.startswith("100"):
             continue
         text = git(root, "cat-file", "blob", meta.split()[2])
-        lines = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
-        if (re.search(r"(?m)^on:[ \t]*(?:\n[ \t]+|\[?)[\"']?pull_request\b", lines)
-                and "check.py" in lines and "--range" in lines):
+        if pr_workflow(text):
             return "present"
     return "absent"
 
@@ -408,7 +551,7 @@ def internal_planning(root):
     return bool(public_path(root, target, directory=True))
 
 
-def observe(root, client, head, target, package):
+def observe(root, client, head, target, package, inventory):
     doctor = runpy.run_path(str(package / INSTALL))
     probes = dict.fromkeys(FEATURES, "untested")
     row = dict(root=str(root), harness=client, head=head, target=target, delivery="unknown",
@@ -450,7 +593,7 @@ def observe(root, client, head, target, package):
             row["action"] = item["action"]
     if probes["index"] != "inapplicable":
         try:
-            probes["index"], probes["graph"], row["reread_leads"] = index_probes(root, package, docs)
+            probes["index"], probes["graph"], row["reread_leads"] = index_probes(root, package, docs, inventory)
         except (*ERRORS, SystemExit):
             probes["index"] = probes["graph"] = "failed"
     if row["doctor_exit"] != 2 and probes["attribution"] != "inapplicable":
@@ -472,9 +615,10 @@ def worker():
     root = Path.cwd()
     package, common, clients, head, target = json.load(sys.stdin)
     package = Path(package)
-    restrict_reads(root, package, Path(common))
+    inventory = public_modules(root, head)
+    restrict_reads(root, package, Path(common), inventory)
     with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-        rows = [observe(root, client, head, target, package) for client in clients]
+        rows = [observe(root, client, head, target, package, inventory) for client in clients]
     print(json.dumps(rows))
 
 
