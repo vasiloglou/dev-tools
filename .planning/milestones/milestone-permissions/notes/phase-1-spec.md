@@ -2,11 +2,11 @@
 
 ## 1. Status
 
-Awaiting owner review. Draft only. The plan gate, phase admission, search receipts for the implementation, approval instrument and spec ruling are outstanding.
+Delegated approval (auto=true) on December 13, 2026. See [phase 1 ruling](phase-1-ruling.md).
 
 ## 2. Provenance
 
-[Issue #144](https://github.com/vasiloglou/dev-tools/issues/144), requested behavior 1–3 and acceptance cases 1, 3 and 4. [Milestone plan](milestone-permissions-plan.md) §§0–10, baseline `f1b498de7c8d80d83f45ecbb13eaf9a70c10c516`, released dvtm 0.2.14. Plan round 1 reads only the plan at SHA-256 `d2350ce85bb4f5337afe60f06dadcdadd42be35690bcbcd37184391fdcbb3a26`. The revised plan is `e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513` (r1). This spec incorporates D2’s worktree boundary and grouped differences. No review opinion covers these spec bytes or the revised plan. There is no owner ruling or prior phase record.
+[Issue #144](https://github.com/vasiloglou/dev-tools/issues/144), requested behavior 1–3 and acceptance cases 1, 3 and 4. [Milestone plan](milestone-permissions-plan.md) §§0–10, baseline `f1b498de7c8d80d83f45ecbb13eaf9a70c10c516`, released dvtm 0.2.14. Plan round 1 reads only the plan at SHA-256 `d2350ce85bb4f5337afe60f06dadcdadd42be35690bcbcd37184391fdcbb3a26`. The revised plan is `e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513` (r1). This spec incorporates D2’s worktree boundary and grouped differences. No review opinion covers these spec bytes or the revised plan. The owner approved the revised plan in 001-plan. There is no prior phase record.
 
 ## 3. Obligations
 
@@ -48,10 +48,10 @@ The focused tests and unmodified paired gate exit 0. Every valid comparison prod
 
 | Capability | Planning searches and observed components | Decision |
 |---|---|---|
-| Compare requested actions to bounded alternatives | `search grant permission`, `search authorize consent`, `search validate scope`, `search compare authorization`. `review.rounds` binds a single panel packet. `phase.coder_pool` merges trial settings. `phase.state` checks phase obligations. `git grep` found no general standing permission matcher in skills or devtools on main or the earlier intake, hook and parity branches. | New comparison module. Reject reuse of panel or trial authorization for this purpose. Both have their own, narrower meanings. |
-| Verify installed semantics | `search plugin parity`, `search installed behavior`. `plugins.build` copies canonical resources and stable paths. `plugins.parity` loads helpers in isolation. `plugins.release` checks the summary before tagging. | Adapt `Probes` and the existing control counts. Reuse the builder and release checks. |
+| Compare requested actions to bounded alternatives | `search grant permission`, `search authorize consent`, `search validate scope`, `search compare authorization`. `review.rounds` binds a single panel packet. `phase.coder_pool` merges trial settings. `phase.state` checks phase obligations. `git grep` found no general standing permission matcher in skills or devtools on main or the earlier intake, hook and parity branches. | Decision 2226a2bcb01b482291ad4355ca16a2cc on receipts 04a371f1f65f42cab27cf72490671e36, 1fa46674c4df4b298c9c8baf7a77bd44, 578a310346ee427ebeb0df8ca112915a and 3f10a57a4d7b4c04888ea84b597e501a. New comparison module. Reject reuse of panel or trial authorization for this purpose. Both have their own, narrower meanings. |
+| Verify installed semantics | `search plugin parity`, `search installed behavior`. `plugins.build` copies canonical resources and stable paths. `plugins.parity` loads helpers in isolation. `plugins.release` checks the summary before tagging. | Decision b0f2c53a747040f99de476ff50759e0a on receipts 8506c78bd8964cecb45e1409aad3c526 and 1d6a4ae2fd4a4fe48a529f0482896c51. Adapt `Probes` and the existing control counts. Reuse the builder and release checks. |
 
-The index covers 38/38 modules and lists no external entries. These were read-only planning searches. At phase entry repeat both sets with `search --record` from the project’s plugin copy. Add receipt and decision IDs to these rows before the spec ruling, with the new module still absent. Stage that evidence with its change. The draft cannot stand in for those receipts.
+The index covers 38/38 modules and lists no external entries. The six project plugin searches with `--record` exited 0 before the module existed. Keep the evidence with the change.
 
 ### One comparison per requested action
 
@@ -98,9 +98,9 @@ Recount the entire path and probe sets during execution. Baseline assertions are
 
 ## 7. Decisions
 
-Each row is open. These choices do not establish a grant.
+D1–D5 approved by delegation (auto=true). These choices do not establish a grant.
 
-| ID | Proposed ruling | Alternative and cost |
+| ID | Delegated ruling | Alternative and cost |
 |---|---|---|
 | D1 · plan D1 | Scope reuse to explicitly delegated milestones. Direct and manual calls keep existing choices. | Extending to manual calls changes their permission behavior and needs a separate policy decision. |
 | D2 · plan D2 | Return only ordered changed field names for a complete alternative. Keep exact and subset behavior. | One yes/no decision per workflow repeats the checklist. Combining fields can turn an unapproved tuple into a match. |
@@ -133,7 +133,7 @@ Commands G1–G6 below run from the project root. G1 prepares the change once un
 | G4 | Run · build, base comparison, offline installed parity | Generated bytes, modes, merge base, active providers and required expectations. No inheritance after regeneration. |
 | G5 | Run · strict index check | Index settings, generated graph and release versions. Repeat on module or version changes. |
 | G6 | Run · sync and installed compatibility | Script distribution paths and skill selection. Revisit if availability, links or invocation controls change. |
-| Phase protocol | Run at entry and before recording | Resolve the actual base, paths, branch and measured driver at admission. Retain hook readiness, reach start and phase checks, strict component change check, staged/range checks and attribution per project rules. Exact base-dependent commands are pending that admission. |
+| Phase protocol | Run at entry and before recording | Resolve the actual base, paths, branch and measured driver at admission. Retain hook readiness, reach start and phase checks, strict component change check, staged/range checks and attribution per project rules. See the ruling for the exact phase base and commands. |
 | Full regression | Cadence · CI on the numbered close reaching main | No full-suite result inherited. The focused set covers the helper and its delivery. No historical replay, production credentials, real hook change or paid test is selected. |
 
 G1
@@ -177,7 +177,7 @@ G6
 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_sync.py tests/test_plugins.py -q
 ```
 
-Proposed driver and slow cadence for an installed version 2 selection. Reconfirm at the spec gate. No native adoption or execution is implied.
+Approved driver and slow cadence. No native adoption or execution is implied.
 
 ```text
 dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"CI when the numbered close record reaches main","reason":"Focused tests and installed parity cover each phase"}}
@@ -185,7 +185,7 @@ dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --pyth
 
 ### Readiness
 
-The comparison uses only built-in data, no later phase state, and the existing builder has both destinations. Control counts and consumers are identifiable. G2 names planned tests. No gate result, measured usage or known red is asserted. Resolve phase-specific paths, receipt IDs and owner choices before implementation. Arm the actual driver and require entry and completed observations for each implementation turn. Obtain separate authorization for the independent diff review, then record the refactoring review, boundaries, evidence digests and actual exits.
+The comparison uses only built-in data, no later phase state, and the existing builder has both destinations. Control counts and consumers are identifiable. G2 names planned tests. No gate result, measured usage or known red is asserted. See the ruling for entry evidence. Arm the actual driver and require entry and completed observations for each implementation turn. Use the separately authorized independent diff review, then record the refactoring review, boundaries, evidence digests and actual exits.
 
 ## 9. Out of scope for this phase
 
@@ -197,4 +197,4 @@ Estimate 90–140 lines of comparison code, 20–40 lines of probe logic, 20–5
 
 ## 11. Approval instrument
 
-Proposed corpus-first approval. Read the [narrated cases](phase-1-corpus/README.md) before the [separate answer key](phase-1-answers.md). The case digest is `0663f54c33cfafddb19b14ce053484ec6046a41ab7ae0a8346a5155bfb8ed8c3` and the answer digest is `38b2c3ddaf0a6253750f2dadaf9fdc897a9344afbbfb6585e74dcf15884766b3`. Both are drafts for an owner decision. Bind their final digests and this spec at the phase gate. Preserve the initial failing tests before implementing the helper. Any later change of an expected answer returns to the owner. Optional independent spec review, local commits and the implementation workflow each retain their own authority.
+Delegated corpus-first approval. Read the [narrated cases](phase-1-corpus/README.md) before the [separate answer key](phase-1-answers.md). The case digest is `0663f54c33cfafddb19b14ce053484ec6046a41ab7ae0a8346a5155bfb8ed8c3` and the answer digest is `38b2c3ddaf0a6253750f2dadaf9fdc897a9344afbbfb6585e74dcf15884766b3`. The ruling adopts those exact drafts. Preserve the initial failing tests before implementing the helper. Any later change of an expected answer returns to the owner. Optional independent spec review, local commits and the implementation workflow each retain their own authority.
