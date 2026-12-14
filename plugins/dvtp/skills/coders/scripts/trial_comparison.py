@@ -193,6 +193,19 @@ def metadata_only(meta, mode, old, empty):
     return any(new != mode and meta == b"old mode %s\nnew mode %s\n" % (mode, new) for new in modes)
 
 
+def patch_names(path):
+    """Match Git's two core.quotePath settings against an approved literal path."""
+    raw = os.fsencode(path)
+    for quote_high in (True, False):
+        escaped = re.sub(rb'["\\\x7f-\xff]', lambda m: (
+            b'\\' + m[0] if m[0] in (b'"', b'\\') else
+            b'\\%03o' % m[0][0] if quote_high or m[0] == b'\x7f' else m[0]), raw)
+        names = (b'a/' + escaped, b'b/' + escaped)
+        yield tuple(b'"' + name + b'"' for name in names) if escaped != raw else names
+        if raw.isascii():
+            break
+
+
 def changes(root, base, patch, contract):
     """Replay full-index changes against Git blobs in memory."""
     if patch == b"":
@@ -210,7 +223,8 @@ def changes(root, base, patch, contract):
     changed = {}
     for part in re.split(rb"(?m)^diff --git ", patch)[1:]:
         header, _, body = part.partition(b"\n")
-        path, = [p for p in contract["paths"] if header == os.fsencode(f"a/{p} b/{p}")]
+        (path, left, right), = [(p, a, b) for p in contract["paths"] for a, b in patch_names(p)
+                                if header == a + b" " + b]
         require(path not in changed, "scope_mismatch")
         mode, old = file_blob(root, base, path, optional=True)
         meta, *hunks = re.split(rb"(?m)^@@ -", body)
@@ -221,8 +235,8 @@ def changes(root, base, patch, contract):
         lines = (old or b"").splitlines(keepends=True)
         index, = re.findall(rb"(?m)^index ([a-f0-9]+)\.\.([a-f0-9]+)(?: 100(?:644|755))?$", meta)
         before, after = index
-        old_path = b"a/" + os.fsencode(path) if old is not None else b"/dev/null"
-        new_path = b"b/" + os.fsencode(path) if after != b"0" * size else b"/dev/null"
+        old_path = left if old is not None else b"/dev/null"
+        new_path = right if after != b"0" * size else b"/dev/null"
         names = [v.rstrip(b"\t") for v in meta.splitlines() if v.startswith((b"--- ", b"+++ "))]
         require(names == [b"--- " + old_path, b"+++ " + new_path], "patch_mismatch")
         require(before == oid(old) and b"mode 120000" not in meta, "patch_mismatch")

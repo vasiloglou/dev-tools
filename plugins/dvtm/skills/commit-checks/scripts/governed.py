@@ -31,6 +31,8 @@ BOUND = (POLICY, SETTINGS, CHOICES, OWNERSHIP, ROUTE, REACH, RULES, PREFERENCE, 
          ".devtools/review_tool.settings.json", ".devtools/components_index.settings.json")
 PHASE = r"phase-[0-9]+[a-z]?"
 NUMBER = r"\d{2,}(?:\.\d+){0,3}"
+# Mirror the native approval_markers boundaries in the standalone Git reader.
+HOOK_MARKER = r"(?<![\w-])_*hook-exception (\d+(?:\.\d+){0,3})_*(?![\w-]|\.[\w-])"
 SLUG = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}"
 RECORD = rf"(.+)/milestones/({SLUG})/\d{{3,}}-({PHASE})\.md"
 FEATURES = {"index", "graph", "ownership", "hook", "project_rules", "reachability",
@@ -182,9 +184,10 @@ def roadmap_done(tree, folder):
     path = folder + "/ROADMAP.md"
     if path not in tree.files:
         return set()
-    rows = re.split(r"^##\s+Phase\s+([\d.]+)\s*:", tree.read(path).decode(), flags=re.M)
-    return {phase_id(phase) for phase, body in zip(rows[1::2], rows[2::2])
-            if re.search(r"^\s*-\s*\*\*Status:\*\*\s*complete\s*$", body, re.M)}
+    sections = re.split(r"^##[ \t]+", tree.read(path).decode(), flags=re.M)[1:]
+    return {phase_id(match[1]) for section in sections
+            if (match := re.match(r"Phase[ \t]+([\d.]+)[ \t]*:", section))
+            and re.search(r"^\s*-\s*\*\*Status:\*\*\s*complete\s*$", section, re.M)}
 
 
 def decision_map(tree, workflow, client, day, exception):
@@ -337,7 +340,7 @@ class Unit:
             else:
                 self.inputs.append(self.folder + "/DECISIONS.md")
                 row = exception_row(tree, self.folder, exception).split("|")
-                need(len(row) >= 6 and re.findall(r"hook-exception ([\d.]+)", row[3]) == [self.phase]
+                need(len(row) >= 6 and re.findall(HOOK_MARKER, row[3]) == [self.phase]
                      and not re.search(r"~~|<|>", row[3]) and "owner" in row[-2].lower(),
                      "unauthorized hook exception")
         need(client in ("codex", "claude"))
@@ -475,6 +478,50 @@ def retain(before, after, folder):
             need(after.files.get(path) == before.files[path], "retain approved scope and verification")
 
 
+def choice_renewal(before, after):
+    """Permit only forward dates and releases on otherwise unchanged decisions."""
+    def release(value):
+        need(isinstance(value, str) and re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", value, re.ASCII),
+             "invalid protected release")
+        return tuple(map(int, value.split(".")))
+
+    def day(value):
+        parsed = date.fromisoformat(value)
+        need(parsed.isoformat() == value, "invalid protected date")
+        return parsed
+
+    previous = before.doc(CHOICES)
+    proposed = after.doc(CHOICES)
+    for key, fields in (("choices", ("date", "expires")), ("acknowledgements", ("release",))):
+        old, new = previous[key], proposed[key]
+        if not isinstance(old, list) or not isinstance(new, list) or len(old) != len(new):
+            return False
+        for left, right in zip(old, new):
+            if not isinstance(left, dict) or not isinstance(right, dict) or left.keys() != right.keys():
+                return False
+            for field in fields:
+                if field in left:
+                    parse = release if field == "release" else day
+                    if parse(right[field]) < parse(left[field]):
+                        return False
+                    left[field] = right[field]
+            if key == "choices" and "expires" in right and day(right["expires"]) < day(right["date"]):
+                return False
+    # Canonical JSON distinguishes boolean flags from integer requirements.
+    return encoded(previous) == encoded(proposed)
+
+
+def preserves_policy(before, after):
+    for name in BOUND:
+        if name not in before.files or before.files[name] == after.files.get(name):
+            continue
+        if (name != CHOICES or name not in after.files
+                or before.files[name].split()[:2] != after.files[name].split()[:2]
+                or not choice_renewal(before, after)):
+            return False
+    return True
+
+
 def judge(root, previous, proposed, protected=(), *, others=(), staged=False):
     """Policy follows the target and merge bases. Evidence follows actual ancestry."""
     refs = dict.fromkeys([previous, *others, *protected])
@@ -491,9 +538,7 @@ def judge(root, previous, proposed, protected=(), *, others=(), staged=False):
     for authority in trees.values():
         if authority.enabled():
             need(authority.folder() == folder, "preserve the protected planning location")
-            for name in BOUND:
-                if name in authority.files:
-                    need(authority.files[name] == after.files.get(name), "preserve protected policy and decisions")
+            need(preserves_policy(authority, after), "preserve protected policy and decisions")
 
     before = trees[previous]
     paths = changes(before, after)
@@ -595,7 +640,7 @@ def live(unit, scope, args):
     for ref in {target, *git(root, "merge-base", "--all", target, tree.rev).decode().split()}:
         protected = Tree(root, ref)
         if protected.enabled():
-            need(all(tree.files.get(n) == protected.files[n] for n in BOUND if n in protected.files),
+            need(preserves_policy(protected, tree),
                  "reconcile the protected target first")
     need(scope["driver"] == args.harness, "use the approved implementation harness")
     report = choices["resolve"](root, unit.workflow, args.harness, target, SKILLS.parent,

@@ -387,12 +387,12 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "9737851497d6cb9afb328cea656fa1fcd54c4ce7850ef47f8180ca52e1b7bbdb",
-      "dvtm": "c44171417508d3e2face2fd843786fa1f61f1342a1252ba311ed726976465a38"
+      "dvtp": "df74d6c692600fd3a58129acec040807ad94ce4f714631e5f691b549bcf8f81b",
+      "dvtm": "d23d3fa6c93d415bbe8c54d469f84eec8ee25517a42d74a6c044f7119458c5b2"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtm": "be2bda8a28a87d2d010b71d18fddb8a17351e0339485269d0af80dbadbee2b16",
-      "dvtp": "08476f6081ac3be626999f0363974159e0a8f5edd8dbf83b746403138bdd1216"
+      "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
+      "dvtm": "9e68f770b424cd3c44839d1ed711429405eb9a2553b8e94038e09ae60948506f"
     },
     "skills/commit-checks/references/components-check.yml": "b0c7fa976482264e4c4d4b692bc0db9614e5e8415ad3fb377a2e724e3c0f6a62",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",

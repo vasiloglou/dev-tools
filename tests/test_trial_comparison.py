@@ -865,3 +865,33 @@ def test_implicit_lock_refuses_invalid_evidence_before_reservation(tmp_path):
         denied = invoke(w, *args)
         assert (denied.returncode, denied.stderr.strip()) == (2, "coders: comparison refused: " + reason)
         assert feature_snapshot(w.box) == before
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("rename", [False, True], ids=["unicode", "rename"])
+def test_pr152_import_git_paths(tmp_path, side, rename):
+    w = project(tmp_path, side)
+    lock = w.root / "contract.json"
+    spec = json.loads(lock.read_bytes())
+    source = "before.py" if rename else "café.py"
+    target = "after.py" if rename else source
+    (w.root / source).write_text("x = 1\n")
+    spec["paths"] += sorted({source, target})
+    lock.write_bytes(encoded(spec))
+    git(w.root, "add", ".")
+    git(w.root, "commit", "-qm", "Lock both paths")
+    w.base = git(w.root, "rev-parse", "HEAD")
+    primary = shutil.copytree(w.root, w.box / "primary")
+    (primary / "answer.py").write_text(FIRST)
+    edit = (f"Path({source!r}).rename({target!r})" if rename
+            else f"Path({source!r}).write_text('x = 2\\n')")
+    args = offline_trial(w, edit, paths=spec["paths"])
+    cli(w, "round", "--phase-dir", PHASE, "--task", TASK, "--coder", PRIMARY, "--round", "1",
+        "--outcome", "accepted", "--scope-exit", "0", "--added", "2", "--seconds", "17", "--discarded")
+    w.result = w.root / cli(w, *args)["result"]
+    cli(w, "trial", "--phase-dir", PHASE, "--import-result", str(w.result),
+        "--primary-tree", primary, "--primary-test-exit", "0")
+    pair, = report(w)["comparison"]["pairs"]
+    assert pair["eligible"]
+    trial = pair["trial"]
+    assert (trial["outcome"], trial["added"], trial["deleted"]) == ("test-failed", 1, 1)

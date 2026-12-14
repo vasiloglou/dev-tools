@@ -664,7 +664,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: coders.usage, components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - run_by: commits.audit, milestone.grants, phase.state, plugins.parity
 - also_runs: coders.usage, components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- reread: 2026-12-14. Check committed contract selection, primary tool policy and full-index replay for unchanged trees, empty regular files and executable bits. Keep wave assignment and counted history checks separate.
+- reread: 2026-12-14. Check both Git quoting modes and compare renames as deletion and addition on both sides.
 - tests: tests/test_coders.py, tests/test_plugins.py, tests/test_trial_comparison.py
 
 ### coders.usage
@@ -726,7 +726,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-14. Combine the reviewed feature, permission and trial cases. Supply an independent turn for local capture and retain the foreign checkout diagnostic. Retain the eleven supported upgrade hashes from PR 153 in both packages. Disable automatic maintenance only inside disposable projects. Continue comparing every file, including Git locks.
+- reread: 2026-12-14. Refresh both skill document digests and verify the paired package checks.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks.
@@ -740,7 +740,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. Check the same catalog and runner pins in both callers for 194 paths and 56 executable pairs. Retain the eleven supported upgrade hashes from PR 153 in both packages. The release check pins the runner with maintenance disabled in temporary projects.
+- reread: 2026-12-14. Keep the release and CI pins aligned with the reviewed catalog.
 
 ## Taking the skills into a project
 
@@ -834,7 +834,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.choices, commits.install, plugins.parity, sync.copies
 - also_runs: components.index, components.rules, phase.state, routing.setup
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py, tests/test_governed_completion.py
-- reread: 2026-12-14. Reuse phase decisions and live capture, replay only public data in Git views and keep the protected PR reader outside the proposed tree.
+- reread: 2026-12-14. Check same-scope renewals in live and historical views, punctuated exception markers and roadmap section boundaries.
 
 ### commits.install
 - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Deliver governed completion checks and the feature inventory. Report passive consumer readiness without activating clients.
@@ -1085,7 +1085,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. Both callers check the merged catalog of 194 paths and 56 executable pairs. Retain the eleven supported upgrade hashes from PR 153 in both packages. Both parity callers verify the same runner and retain full snapshot comparisons.
+- reread: 2026-12-14. Rebuild both plugins at 0.2.31 with matching trial and governance behavior.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments.

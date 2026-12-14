@@ -318,6 +318,10 @@ reservation and `comparison-run.json`. Losing the evidence leaves only a
 historical result. A changed primary, a different contract, unverified
 scope or an absent test cannot increase matched coverage.
 
+Approve both paths of a rename. Both implementations record the old path
+as a deletion and the new path as an addition. Replay accepts Git’s quoted
+and unquoted UTF-8 paths when they match the approved names.
+
 Keep both patch files even if a coder made no edits. A verified zero-byte
 patch records zero additions and deletions. A missing file excludes the
 pair. Git can also record a regular file's executable-bit change or the

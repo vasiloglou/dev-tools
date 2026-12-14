@@ -391,7 +391,10 @@ and commit the feature choices and ownership decision, restore the hook and
 configure the component index. Keep the PR workflow and verifier under trusted
 target control. Land the reader on the target before proposing adoption. Trial `{"version": 1}` in `.devtools/governed-completion.json`
 on its own commit. Earlier records remain on their original protocol. Keep
-the policy, choices, approval and evidence. A relaxation needs separate
+the policy, choices, approval and evidence. You can advance an acknowledgement
+to a later release in the same scope and renew decision dates and existing
+expiries. Keep the same rows, order, owners and decisions. Dates and release
+numbers cannot move backwards. A relaxation needs separate
 migration authority. Never enable this on someone else's checkout.
 
 Use an absolute **trusted full release** outside the project. For sync, point

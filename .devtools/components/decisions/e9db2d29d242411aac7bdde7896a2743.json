@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing trial producer and approved-path replay for rename and quoted path handling.",
+  "files": [
+    "skills/coders/scripts/trial_comparison.py",
+    "skills/coders/scripts/coders_tool.py"
+  ],
+  "receipts": [
+    "7ce8acacbd0f4729b6e1251a8b99c0c3"
+  ],
+  "version": 1,
+  "id": "e9db2d29d242411aac7bdde7896a2743"
+}

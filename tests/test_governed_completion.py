@@ -1270,3 +1270,72 @@ def test_r1_milestone_replay_policy(review_project, case):
                  "milestone", "complete", "--name", "reader", "--phase", "phase-1", "--harness", "codex")
     assert result.returncode == 1
     assert json.loads(result.stdout)["error"]["code"] in {"STALE_VERIFICATION", "BAD_VERIFICATION"}
+
+
+def test_pr152_governed_release_renewal(tmp_path):
+    root, package, args, *_ = procedural(tmp_path.resolve(), phase=True)
+    gate = review_gate(package)
+    choices_file = root / CHOICE_FILE
+    old = json.loads(choices_file.read_bytes())
+    old["acknowledgements"][0]["release"] = "0.2.9"
+    put(root, CHOICE_FILE, old)
+    save(root)
+    git(root, "branch", "-f", "target", "HEAD")
+    proposal = put(root.parent, "proposal.json", {"version": 1, "choices": []})
+    resolver = gate.with_name("feature_choices.py")
+    options = ["--workflow", "phase", "--client", "claude", "--target", "target",
+               "--release-root", package, "--proposal", proposal]
+    preview = json.loads(ok(cli(root, resolver, "preview", *options)))
+    ok(cli(root, resolver, "apply", *options, "--approve", preview["preview_sha256"]))
+    git(root, "add", CHOICE_FILE)
+    ok(cli(root, CHECK, "--staged"))
+    save(root)
+    ok(cli(root, gate, "pr", "--range", "target..HEAD"))
+    ok(cli(root, gate, "enter", *args))
+    updated = json.loads(choices_file.read_bytes())
+    updated["choices"][0]["date"] = "2025-03-01"
+    put(root, CHOICE_FILE, updated)
+    save(root)
+    ok(cli(root, gate, "verify", "--range", "target..HEAD"))
+    for edit in ("decision", "release", "provider", "remove", "requirement", "backdate"):
+        doc = json.loads(json.dumps(updated))
+        choice = doc["choices"][0]
+        if edit == "remove":
+            doc["choices"].pop()
+        elif edit == "release":
+            doc["acknowledgements"][0]["release"] = "0.2.10"
+        elif edit == "provider":
+            doc["acknowledgements"][0]["provider"] = "dvtm"
+        elif edit == "requirement":
+            choice["requirement"] = True
+        elif edit == "backdate":
+            choice["date"] = "2025-01-01"
+        else:
+            choice["decision"] = "decline" if choice["decision"] == "enable" else "enable"
+        put(root, CHOICE_FILE, doc)
+        git(root, "add", CHOICE_FILE)
+        refused(cli(root, CHECK, "--staged"), "protected")
+        git(root, "restore", "--staged", "--worktree", CHOICE_FILE)
+
+
+def test_pr152_exception_marker(tmp_path):
+    root, package, args, *_ = procedural(tmp_path.resolve(), phase=True)
+    gate = review_gate(package)
+    git(root, "config", "core.hooksPath", "missing")
+    for marker in ("01.", "01.1", "01suffix", "01 and hook-exception 02"):
+        hook_row(SimpleNamespace(root=root), "Allow hook-exception " + marker)
+        save(root)
+        outcome = cli(root, gate, "enter", *args, "--exception", "DEC-002")
+        assert outcome.returncode == (0 if marker == "01." else 1), outcome.stderr
+
+
+def test_pr152_roadmap_section_boundary(tmp_path):
+    root, package, *_ = procedural(tmp_path.resolve(), phase=True)
+    gate = review_gate(package)
+    path = ".planning/ROADMAP.md"
+    put(root, path, "## Phase 01: Read\n- **Status:** planned\n## Notes\n- **Status:** complete\n")
+    save(root)
+    ok(cli(root, gate, "verify", "--range", "HEAD^..HEAD"))
+    put(root, path, "## Notes\n## Phase 01: Read\n- **Status:** complete\n")
+    save(root)
+    refused(cli(root, gate, "verify", "--range", "HEAD^..HEAD"), "attestation")

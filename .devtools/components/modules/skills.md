@@ -90,20 +90,21 @@ Read-only comparison of supervised candidates. No provider or test execution.
 | `private_folder(root, folder)` | function | 158 | (no docstring) |
 | `admission(root, args, base, brief, test, folder, primary)` | function | 168 | (no docstring) |
 | `metadata_only(meta, mode, old, empty)` | function | 185 | Match the complete metadata Git emits without text hunks for regular files. |
-| `changes(root, base, patch, contract)` | function | 196 | Replay full-index changes against Git blobs in memory. |
-| `scope(changed, contract)` | function | 255 | (no docstring) |
-| `metrics(item, tests, lines, rows)` | function | 262 | (no docstring) |
-| `match(primary, trial)` | function | 301 | (no docstring) |
-| `exclude(reason, **observed)` | function | 306 | (no docstring) |
-| `summarize(pairs)` | function | 310 | (no docstring) |
-| `reserved(root, phase, task, coder, primary, request, ledger)` | function | 320 | (no docstring) |
-| `receipt(root, phase, task, coder, ledger)` | function | 330 | (no docstring) |
-| `history(ledger, task, run)` | function | 350 | (no docstring) |
-| `roadmap_pair(root, phase, task, coder, ledger)` | function | 354 | (no docstring) |
-| `roadmap(root, phase, ledger)` | function | 401 | (no docstring) |
-| `prepare(root, phase, args, result, ledger)` | function | 413 | Build an optional private observation from an isolated primary before importing the trial. |
-| `track_lines(root, packet, key, assignment)` | function | 455 | (no docstring) |
-| `wave(root, path)` | function | 477 | Join an audited packet to its original committed admission, approval, test lock and local reservation. |
+| `patch_names(path)` | function | 196 | Match Git's two core.quotePath settings against an approved literal path. |
+| `changes(root, base, patch, contract)` | function | 209 | Replay full-index changes against Git blobs in memory. |
+| `scope(changed, contract)` | function | 269 | (no docstring) |
+| `metrics(item, tests, lines, rows)` | function | 276 | (no docstring) |
+| `match(primary, trial)` | function | 315 | (no docstring) |
+| `exclude(reason, **observed)` | function | 320 | (no docstring) |
+| `summarize(pairs)` | function | 324 | (no docstring) |
+| `reserved(root, phase, task, coder, primary, request, ledger)` | function | 334 | (no docstring) |
+| `receipt(root, phase, task, coder, ledger)` | function | 344 | (no docstring) |
+| `history(ledger, task, run)` | function | 364 | (no docstring) |
+| `roadmap_pair(root, phase, task, coder, ledger)` | function | 368 | (no docstring) |
+| `roadmap(root, phase, ledger)` | function | 415 | (no docstring) |
+| `prepare(root, phase, args, result, ledger)` | function | 427 | Build an optional private observation from an isolated primary before importing the trial. |
+| `track_lines(root, packet, key, assignment)` | function | 469 | (no docstring) |
+| `wave(root, path)` | function | 491 | Join an audited packet to its original committed admission, approval, test lock and local reservation. |
 
 ## skills.coders.scripts.usage_accounting — `skills/coders/scripts/usage_accounting.py`
 Components: coders.usage
@@ -355,46 +356,48 @@ Governed phase entry, public completion and independent Git replay.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refusal` | class(ValueError) | 40 | Only fixed diagnostics and public record names may reach the caller. |
-| `need(ok, reason)` | function | 44 | (no docstring) |
-| `encoded(value)` | function | 49 | (no docstring) |
-| `digest(raw)` | function | 53 | (no docstring) |
-| `document(raw)` | function | 57 | (no docstring) |
-| `git(root, *args)` | function | 67 | (no docstring) |
-| `revision(root, ref)` | function | 75 | (no docstring) |
-| `ancestor(root, base, tip)` | function | 79 | (no docstring) |
-| `public(name)` | function | 84 | (no docstring) |
-| `local(root, name)` | function | 93 | (no docstring) |
-| `Tree` | class | 99 | An immutable commit or staged tree. A writer can overlay only declared output files. |
-| `Tree.read(self, name)` | method | 111 | (no docstring) |
-| `Tree.doc(self, name)` | method | 119 | (no docstring) |
-| `Tree.seal(self, names)` | method | 122 | (no docstring) |
-| `Tree.credited(self, start)` | method | 125 | Check prior messages even if the current invocation sees only the staged record. |
-| `Tree.folder(self)` | method | 139 | (no docstring) |
-| `Tree.enabled(self)` | method | 143 | (no docstring) |
-| `phase_id(value)` | function | 150 | Use the native roadmap's numeric identity, including inserted phases. |
-| `completed(tree, folder)` | function | 157 | (no docstring) |
-| `roadmap_done(tree, folder)` | function | 181 | (no docstring) |
-| `decision_map(tree, workflow, client, day, exception)` | function | 190 | Reconstruct dispositions from committed decisions, including inherited settings. |
-| `comparison(tree, base, revision)` | function | 240 | Bind the strict component judgment to the actual phase diff, including modes. |
-| `attribution(tree, commit, paths)` | function | 246 | (no docstring) |
-| `exception_row(tree, folder, key)` | function | 260 | (no docstring) |
-| `Unit` | class | 267 | Derive scope and paths from the protected layout, never from the companion. |
-| `Unit.scope(self, day, exception)` | method | 298 | (no docstring) |
-| `Unit.proof(self, after, record, scope, usage, day)` | method | 352 | (no docstring) |
-| `Unit.replay(self, after, record)` | method | 424 | (no docstring) |
-| `Unit.outputs(self, record)` | method | 437 | (no docstring) |
-| `changes(before, after)` | function | 446 | (no docstring) |
-| `companion(name)` | function | 450 | (no docstring) |
-| `retain(before, after, folder)` | function | 455 | Keep the actual parent evidence, including the authority for an exception. |
-| `judge(root, previous, proposed, protected, *, others, staged)` | function | 478 | Policy follows the target and merge bases. Evidence follows actual ancestry. |
-| `replay_range(root, start, stop)` | function | 535 | (no docstring) |
-| `observed(unit, scope, private, finishing)` | function | 549 | Bind the private run to its admitted scope. Never serialize private input in a proof. |
-| `live(unit, scope, args)` | function | 586 | Use the release's resolver and installer. Read no client configuration. |
-| `reviewed(tree, allowed)` | function | 626 | A working-tree comparison is valid only for the reviewed inputs. |
-| `produce(unit, scope, day, usage, record)` | function | 636 | (no docstring) |
-| `diagnostic(error)` | function | 661 | (no docstring) |
-| `main()` | function | 665 | (no docstring) |
+| `Refusal` | class(ValueError) | 42 | Only fixed diagnostics and public record names may reach the caller. |
+| `need(ok, reason)` | function | 46 | (no docstring) |
+| `encoded(value)` | function | 51 | (no docstring) |
+| `digest(raw)` | function | 55 | (no docstring) |
+| `document(raw)` | function | 59 | (no docstring) |
+| `git(root, *args)` | function | 69 | (no docstring) |
+| `revision(root, ref)` | function | 77 | (no docstring) |
+| `ancestor(root, base, tip)` | function | 81 | (no docstring) |
+| `public(name)` | function | 86 | (no docstring) |
+| `local(root, name)` | function | 95 | (no docstring) |
+| `Tree` | class | 101 | An immutable commit or staged tree. A writer can overlay only declared output files. |
+| `Tree.read(self, name)` | method | 113 | (no docstring) |
+| `Tree.doc(self, name)` | method | 121 | (no docstring) |
+| `Tree.seal(self, names)` | method | 124 | (no docstring) |
+| `Tree.credited(self, start)` | method | 127 | Check prior messages even if the current invocation sees only the staged record. |
+| `Tree.folder(self)` | method | 141 | (no docstring) |
+| `Tree.enabled(self)` | method | 145 | (no docstring) |
+| `phase_id(value)` | function | 152 | Use the native roadmap's numeric identity, including inserted phases. |
+| `completed(tree, folder)` | function | 159 | (no docstring) |
+| `roadmap_done(tree, folder)` | function | 183 | (no docstring) |
+| `decision_map(tree, workflow, client, day, exception)` | function | 193 | Reconstruct dispositions from committed decisions, including inherited settings. |
+| `comparison(tree, base, revision)` | function | 243 | Bind the strict component judgment to the actual phase diff, including modes. |
+| `attribution(tree, commit, paths)` | function | 249 | (no docstring) |
+| `exception_row(tree, folder, key)` | function | 263 | (no docstring) |
+| `Unit` | class | 270 | Derive scope and paths from the protected layout, never from the companion. |
+| `Unit.scope(self, day, exception)` | method | 301 | (no docstring) |
+| `Unit.proof(self, after, record, scope, usage, day)` | method | 355 | (no docstring) |
+| `Unit.replay(self, after, record)` | method | 427 | (no docstring) |
+| `Unit.outputs(self, record)` | method | 440 | (no docstring) |
+| `changes(before, after)` | function | 449 | (no docstring) |
+| `companion(name)` | function | 453 | (no docstring) |
+| `retain(before, after, folder)` | function | 458 | Keep the actual parent evidence, including the authority for an exception. |
+| `choice_renewal(before, after)` | function | 481 | Permit only forward dates and releases on otherwise unchanged decisions. |
+| `preserves_policy(before, after)` | function | 514 | (no docstring) |
+| `judge(root, previous, proposed, protected, *, others, staged)` | function | 525 | Policy follows the target and merge bases. Evidence follows actual ancestry. |
+| `replay_range(root, start, stop)` | function | 580 | (no docstring) |
+| `observed(unit, scope, private, finishing)` | function | 594 | Bind the private run to its admitted scope. Never serialize private input in a proof. |
+| `live(unit, scope, args)` | function | 631 | Use the release's resolver and installer. Read no client configuration. |
+| `reviewed(tree, allowed)` | function | 671 | A working-tree comparison is valid only for the reviewed inputs. |
+| `produce(unit, scope, day, usage, record)` | function | 681 | (no docstring) |
+| `diagnostic(error)` | function | 706 | (no docstring) |
+| `main()` | function | 710 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install

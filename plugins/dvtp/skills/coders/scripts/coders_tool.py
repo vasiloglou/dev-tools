@@ -1044,7 +1044,7 @@ def execute_trial(root, args, settings, base, command, test, brief, log_dir):
             # The private index captures new files, deletions and committed edits together.
             trial_git(tree, local_env, "add", "-A", "--", ".")
             patch = trial_git(tree, local_env, "diff", "--cached", "--binary", "--full-index", "--no-ext-diff",
-                              "--no-textconv", base, "--")
+                              "--no-textconv", "--no-renames", base, "--")
             if added is None:
                 stats = trial_git(tree, local_env, "diff", "--cached", "--no-renames", "--numstat", "-z", base, "--")
                 added = sum(int(n) for entry in stats.split(b"\0") if entry
