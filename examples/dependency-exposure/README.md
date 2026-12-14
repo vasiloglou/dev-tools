@@ -1,0 +1,85 @@
+# Who needs to talk before work starts?
+
+A bookshop has spent all five credits for the day. The next title needs a
+translation. Who should agree on how to pause the import without losing the
+work already paid for?
+
+## Predict the connection
+
+Start with the [plans before work](before/.planning/phases/01-book-import/).
+The three plans in the first wave can start together. No two write the same file.
+
+| Plan | Writes under `src/books/` | Goal |
+| --- | --- | --- |
+| 01-01 · Catalog | `stops/` | Keep completed titles when the import pauses. |
+| 01-02 · Translation | `translate.py` | Ask before buying another translation. |
+| 01-03 · Covers | `covers.py` | Give missing images a placeholder. |
+
+<details>
+<summary>Which two need to talk?</summary>
+
+**Catalog and Translation** need to agree on when to ask and what the answer
+looks like. Plan 01-01 owns the whole directory. Plan 01-02 names
+`src/books/stops/policy.py` in `read_first`. Matching only identical file
+names would miss this connection.
+
+- **Before work**, [translate.py](before/src/books/translate.py) already imports
+  `DAILY_LIMIT` from that policy on line 1.
+- **At the first integration**, [the translator](first/src/books/translate.py)
+  checks the limit itself. It still imports only the constant.
+- **After repair**, [stops/offers.py](repair/src/books/stops/offers.py) defines
+  `ask_limit`. Line 2 of [translate.py](repair/src/books/translate.py) imports
+  the new helper. The original plans gave a reason to talk before this helper existed.
+
+The placeholder in [covers.py](first/src/books/covers.py) needs neither the
+limit nor the question. Covers can proceed independently.
+
+</details>
+
+## Will the next import start?
+
+In the second wave only plan 01-04 is assigned. It saves a notice in
+`run.json` even without a standing policy. The reader expects just `limit`.
+Predict what it will do with `{"limit": 5, "stop_notice": "Ask before spending"}`.
+
+Use Python 3.11 or newer. From the repository root, run these commands
+separately. [round_trip.py](round_trip.py) uses only the standard library.
+Each run writes and reads a fresh temporary file, then removes it.
+
+```sh
+cd examples/dependency-exposure
+python3 round_trip.py notice original
+python3 round_trip.py notice repaired
+```
+
+<details>
+<summary>Compare the results and try the other cases</summary>
+
+The original reader rejects `stop_notice` and exits 1. Only the repair adds
+[plan 01-05](repair/.planning/phases/01-book-import/01-05-PLAN.md) to update
+the reader. The repaired reader accepts the same notice and exits 0.
+The writer worked alone at the start, so there was no second plan to pair
+it with. Before changing a saved file, ask who will check that its reader
+can load the new file with the default settings.
+
+Replace `notice` in either command with a case below. Both readers require
+a positive integer limit. The repaired reader also accepts two optional
+nonempty strings.
+
+| Case | Fields added to `limit` | Original exit | Repaired exit |
+| --- | --- | --- | --- |
+| `base` | None | 0 | 0 |
+| `policy` | `stop_policy` | 1 | 0 |
+| `notice` | `stop_notice` | 1 | 0 |
+| `both` | `stop_notice`, `stop_policy` | 1 | 0 |
+| `unknown` | `unexpected` | 1 | 1 |
+
+Exit 1 lists unrecognized fields in alphabetical order. Invalid command
+arguments exit 2. Try `unknown` to check that the repaired reader still
+rejects an unrelated field.
+
+</details>
+
+The snapshot files are for inspection only. The example runs offline and
+leaves the plans unchanged. Open the [illustrated walkthrough](../../docs/dependency-exposure.html)
+locally to compare the two runs side by side.
