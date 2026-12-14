@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse GrantStore, compare_scope and workflow routing. Existing action checks and paired cases do not coordinate intake or count permission questions across two installed milestones. Keep that composition and its journey separate from the ledger.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "165cc12ad7d44481a76c521c6285c7b0",
+    "730f44ab2e8340f999fca76123c39f8f"
+  ],
+  "version": 1,
+  "id": "0d30d4f05e9f45339cbfd4d8aa634d05"
+}
