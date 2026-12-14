@@ -163,6 +163,23 @@
         "stdout": ""
       }
     },
+    "00bb3f680c91c1d2ff7ae251f46f61eadc0641505b3953552e84a86c591d927a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/milestone_state.py observe at base line 978. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "00d203a92ac2f66bbde2001a641ed42c10f73b0cc6dece474db41dd68626012d": {
       "base": {
         "argv": [
@@ -428,6 +445,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "018fa150a27c8fda37d94fb908b3cb5f1aeecd99d7addf692250fe4b6fe5c264": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4116. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -1225,6 +1259,23 @@
         "stdout": ""
       }
     },
+    "03f2d7f32a6638572ed0428dcfe38ac742f7d9fdc215ee0e4633e50fd9571358": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1022. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "03f3c2026d5e0906fbba27361bd0bd32d65184d27c092ed0a71c7f61d9f381cd": {
       "base": {
         "argv": [
@@ -1616,6 +1667,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "058509172775cf01395b4df0b4e1568c19b251dfb9c3e4add74ee9b3eed2cd20": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4136. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -2072,6 +2140,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, installer, handoff and workflow fixtures cover these operations separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "072d035a808c1160bb5d947edd462b622b773b6ddf2da5d909f59836f769b662": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/milestone_state.py observe at base line 950. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -3000,6 +3085,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0a5cfb112fa510fc3d2d5b44e7ed7d73bdb7759dfa8caf1b4d9087fc207bcc0a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4096. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -6859,6 +6961,23 @@
         "stdout": ""
       }
     },
+    "1ae8894ecbe17c5b1e41b65b8d45739b97d4292d3180c5e7a285b60917f2174e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4142. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1af47841c44b8a39efae146cc6ae217791599ffe23913e9c6e341fed8eebc5d5": {
       "base": {
         "argv": [
@@ -8443,6 +8562,23 @@
         "stdout": ""
       }
     },
+    "213ae93cac6a8b01d405c15f79956675d314cfe93abe999f3aeb8a685f93fdaa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4083. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "214db2997e382121900df748c7c9cafd760e506a18af1186a35f7cff8e8d7221": {
       "base": {
         "argv": [
@@ -9720,6 +9856,23 @@
         "stdout": ""
       }
     },
+    "26da7039c7faa9d69345cb8c3f8efbba1f3cb2fcc63367c488937a39370ee504": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4131. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "26f395b594f7b5dff7d0bc4cf42c0623d427d4a11e90cb5613c670a85611c4fb": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 235). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -10177,6 +10330,23 @@
         "stdout": ""
       },
       "disposition": "Recomputed cumulative receipts after the advisory repair changed the analyzer snapshot. The build root verifies packaged artifacts at both ends; focused Phase 1 sync tests exercise the marked arms.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2850b35c40e66f89f4a6bf8bbf863e37b82aa74a886323e8890b5bad9c60fc6c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1013. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -11400,6 +11570,23 @@
         "stdout": ""
       },
       "disposition": "Verify the shipped filter against main 365052c6 and the rebuilt 0.1.99 distribution. Check that the routing scripts with block-aware Markdown and quoted branch support and their invocation metadata match the generated plugin trees.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2cbe8235149e912c800d0a068f3852756d4b1d66de4c38d6e16be1933ee10e22": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1841. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -12701,6 +12888,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "31970e0914f89927e8dc79521c71dfc45f367986698797b74539045d88da415a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1841. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -19595,6 +19799,23 @@
         "stdout": ""
       }
     },
+    "4b371104365024654f5380c49074c3ee5e6a912fac0b1e1971065b9a621c0e04": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4096. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4b3e21e09f74cbe77d64a3d4f9a7e72a7a9df5cb8b00d5e3bf1773861744996f": {
       "base": {
         "argv": [
@@ -19704,6 +19925,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "4bb09f1d267e6e348221dcd5ee746e02931f6de50d90d33b913d0fe80dbb364d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4136. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -22277,6 +22515,23 @@
         "stdout": ""
       }
     },
+    "55b4c59320181964b7addeebaae76bdaa502f0fff898c0b1419fbe4c4398c099": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4142. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "55b611463fe5536ae049ac1fdf007fa7f18d2fbb4576653638f9c2610a2d41b4": {
       "base": {
         "argv": [
@@ -22408,6 +22663,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "561cb031f4c6dd4bf6141af2d7cf77578295425879edb95ed3611fd95d0e2576": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4105. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -24970,6 +25242,23 @@
         "stdout": ""
       }
     },
+    "5f55f68530e140f8fc84a47e0175266093c2912added3322b28c7449c7910c2b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py worker at base line 1074. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5f6a64d16e34660118bfeed57acbd7b6a0dece0a45df34b6878e4edc188927b0": {
       "base": {
         "argv": [
@@ -26931,6 +27220,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "65f11c3a0b79653d7c9c8e1ee461a80a20c2630db0a307287c0072670a575553": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4132. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -32153,6 +32459,23 @@
         "stdout": ""
       }
     },
+    "78e122d6abd053cf5327c8f8619bea5bc1b252b13f83caa922361c8878502398": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4126. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "78f43adc61f50cb1fee417a26d6c2ddd444210b9dc7359df55a570d01c0e9bb7": {
       "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 251). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -33695,6 +34018,23 @@
         "stdout": ""
       }
     },
+    "7ebc561ee4aff3d2ff68d5f18a1870f3f719e7380baeb1d67ef15c7297dc1214": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1852. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7ebe96fafcf536c64f531c1f4c1e7cb5114d1b869f295eb7f73be462f53d2b56": {
       "base": {
         "argv": [
@@ -33833,6 +34173,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7f1c5524f6838f59f956487f440ad1acb555b6919a5ff9529654e3acaa8d6723": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at at base line 746. The shared physical-line reader now compares the original spec fields against the receipt. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -36517,6 +36874,23 @@
         "stdout": ""
       }
     },
+    "88cd85845d775f9f14fc3ee3d1a1299cf81abce27648f268bf95e16d29c36bd3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/milestone_state.py observe at base line 990. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "88cfe86ee782d3e8fa5807d5858307233ab5bd44f0842be20db665d2e1818db2": {
       "base": {
         "argv": [
@@ -36687,6 +37061,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "893843d31bca87325725375aff6344e71aefc00b098854f3f810717287fc7dc5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py worker at base line 1089. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -40374,6 +40765,23 @@
         "stdout": ""
       }
     },
+    "95c550c8c6cc2285253b79ead1cb79a1b5da87b6a86d54d468049f76e083d1ff": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py worker at base line 1100. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "95cbd6a065d1230c107a2ba360885f1c2e735b4e64c3d7a8a77b5c4311e0ef59": {
       "base": {
         "argv": [
@@ -40683,6 +41091,40 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "971c84b389aa142ab6b41c73bed797fea3180cabc4589c549186a0a69beab37c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1852. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "97453a9c9c50630fec3d3bfd8f219cbd1748a4dd5c3ab92018ca0158b4832dc7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4093. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -42561,6 +43003,23 @@
         "stdout": ""
       }
     },
+    "9d910ceeaf624347a865e43f33f714270f348b9e351a2980708689d9a131b9bb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4116. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9d92861a5dbfb8b9cb7bf68e4b6637e2603a377df1a94404a5c77cd9af25bc7f": {
       "base": {
         "argv": [
@@ -42784,6 +43243,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9e5a599327cc6504cbbc331aa3b0c2dd894bf03b769e739467bae45ba02f50d8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4126. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -45434,6 +45910,23 @@
         "stdout": ""
       }
     },
+    "a751dbbf413305a304629738fe09b3b61800a7102cb77f2a029e014c3441ccb8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4083. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a75488874dc420eb2de936331738d933501a234a88a0802728d8728d3afc21b3": {
       "base": {
         "argv": [
@@ -45638,6 +46131,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a8333fe51d87142dc13446a2098dab3ac13866e3408311644bf7374ccc06cd09": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4131. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -47911,6 +48421,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b1a8058ee2acd411cdc6788341ed221c7967de1d9680ad73ae8d1ebd324130d2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4132. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -50618,6 +51145,23 @@
         "stdout": ""
       }
     },
+    "bc40b8809987f1bb1ce1c00ca77a67aaf43840084ed671b725881e51160001c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py worker at base line 1092. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bc548801bb8e9aaf3dfa0f53fefb76f0c3bf34860496434361383a91b63bfd92": {
       "base": {
         "argv": [
@@ -53143,6 +53687,23 @@
         "stdout": ""
       }
     },
+    "c60519b03ec6bc1db26139d7fe6f6b72f32891615f98c2a1c4aa249c8b834317": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4093. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c60d69eeaa7795552348cb329fd9f103da21892dd02d7c6a5202dcd2ea8dd274": {
       "base": {
         "argv": [
@@ -53356,6 +53917,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c6df1995c4109199a6100936f1babf3d6c71cf5043fbf2d43df9acd93927b811": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4105. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -55351,6 +55929,23 @@
         "stdout": ""
       }
     },
+    "cdb5ed0c5b15c614b3da91f59be687cc422ebff3fed4cd4dac877e8b998148a7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4103. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cdd7eab6778f4b88a2652cf732a2ad82b757d8010c521d2ae6ce222f97c5e0f4": {
       "base": {
         "argv": [
@@ -56253,6 +56848,23 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d0c8a901a5aa0a982b16c3fe25c0e02edf42d5a20c5d2aa55f686577aa528d60": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py worker at base line 1066. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -59949,6 +60561,23 @@
         "stdout": ""
       }
     },
+    "df4c60bdff33e10fefb759b90632889b01f9327675ece01ba6d1e2832cdef7e3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py milestone_setup at base line 521. The setup matrix preserves the positive and missing-plan cases and adds an unselected phase. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "df8fbdb38b8d51d2a94c915181eb025b06ed13837944c486c7b29491aa724e32": {
       "base": {
         "argv": [
@@ -61158,6 +61787,23 @@
         "stdout": ""
       }
     },
+    "e44b63d3d7321fabf1bf8b51cf224af49421ea3970dea70f1f3dda7e61e3305a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4103. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e44ba6f52c9ad3181e4c394bc28816ac2fbfece095e0c188ae41153ee45a338e": {
       "base": {
         "argv": [
@@ -62037,6 +62683,23 @@
         "stdout": ""
       }
     },
+    "e72f6d282b5e3cca24a1102f87d4f0c9bdf02cfd4f41803ed720aeb1d37301e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/milestone_state.py observe at base line 946. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e733eaf4e65cc8eac896e9155c5f36503c22737bbe6af12457490dea349cb80d": {
       "base": {
         "argv": [
@@ -62645,6 +63308,23 @@
         "stdout": ""
       }
     },
+    "e9466f4358c6c9336abef050257415756b334455426aa2b1194788caab8cba31": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4100. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e94985e6c00749ca5260df432a78e2e828bf04ce031f71a35d1db6d336ee38dd": {
       "base": {
         "argv": [
@@ -62985,6 +63665,23 @@
         "stdout": ""
       }
     },
+    "eaf45dc122c3b8cdbeb57661455410fc673048581a8e39c5c9cab8cf3e3e793f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py worker at base line 1063. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "eb10d2375f1ee3aacd02b3b81a6912a678ade866314f19573c6c36c96518b274": {
       "base": {
         "argv": [
@@ -63147,6 +63844,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eba60e2f99d960f66699b1a8579b866ae8b9e8f7d84e96ce8e8421fcbca4fe11": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4100. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -63354,6 +64068,23 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ec7772963ee08f0844036e9765fe15d6b49fcf41ab90e602881dc1993532d877": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py milestone_setup at base line 527. The setup matrix preserves the positive and missing-plan cases and adds an unselected phase. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -65906,6 +66637,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f688dcbe4855b8378cb1b2023b59495ef488f164c98dc8196c107c23a2be3027": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2. devtools/plugin_parity.py milestone_setup at base line 529. The setup matrix preserves the positive and missing-plan cases and adds an unselected phase. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

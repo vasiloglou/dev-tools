@@ -4,7 +4,7 @@ Gemini 4 Neon reviewed be216bc7..ddf04934. It verified the scalar repair and ide
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Multiple parameterized nodes can be frozen as a single ID | yes | blocking | open | — | The parameter case reproduced. The path-prefix example failed at lock membership. See the reproduction below. |
+| F1 | Multiple parameterized nodes can be frozen as a single ID | yes | blocking | fixed | 41d00c7c | test_mvp_roadmap_traceability_cells and test_mvp_roadmap_freeze_traceability failed on joined parameters. One reader now validates and extracts each quoted node. Lock membership already refused both prefix examples. |
 
 | Round | Seat | Findings | Self-inflicted / total | Blocking / total | Severity ceiling | Verdict |
 |---|---|---|---|---|---|---|
