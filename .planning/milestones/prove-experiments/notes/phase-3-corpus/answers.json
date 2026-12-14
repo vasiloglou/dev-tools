@@ -1,0 +1,9 @@
+{
+  "base": "allow",
+  "rename": "allow",
+  "decimal": "allow",
+  "at-checkout": "allow",
+  "late": "deny",
+  "permuted": "allow",
+  "other-desk": "deny"
+}
