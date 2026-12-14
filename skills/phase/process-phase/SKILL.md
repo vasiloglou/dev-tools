@@ -221,11 +221,18 @@ to acceptance tests, list affected files
 and focused verification commands, and keep only work needed for the approved
 outcome. Plan independent tracks where useful. Plans do not add replay, review
 or repeated-full-suite requirements contrary to the validation policy above.
-Check the plan, approve it, then advance to `plan_approved`.
+For phases initialized with `mvp_version: 1`, run `check --plans NN` before
+approval, including gap plans. The first plan's `mvp_case` names one exact
+locked contract test. Approve the whole set, then advance to `plan_approved`.
 
 Details: `references/plan.md`; template: `templates/PLAN.md`.
 
 ## Step 4 — Implement
+
+For version 1, accept wave 1 with `wave-accept NN 1 --candidate FULL_SHA --run-pytest`
+only with permission to execute project tests. Show the result at the first
+checkpoint. If it fails, hold later product work and recover the prototype.
+On success, retain the receipt and the original case through each addition.
 
 Implement each task through focused red → green → refactor. The supervisor
 coordinates existing coder tooling, checks scope and commits; code review or
@@ -285,7 +292,7 @@ Details: `references/close.md`.
 - `migration-check`: no imports of modules marked deleted.
 - `req-coverage`: requirements remain mapped.
 - `evidence-check --phase NN`: cited result paths exist; no reviewer or rerun.
-- `check --plans NN` (advisory, no step requires it): lists a contract test in the Traceability table that no plan task turns green, plan requirements that are not the phase's, a `depends_on` that cannot hold, and two plans of one wave that name the same file.
+- `check --plans NN` (required at version 1 plan approval) lists a contract test in the Traceability table that no plan task turns green, plan requirements that are not the phase's, a `depends_on` that cannot hold, and two plans of one wave that name the same file.
 - `check --scope NN` (advisory, no step requires it): lists a changed file that is in no plan task's `files` and no summary's Deviations table, and a new component no plan declared.
 
 These are bookkeeping checks, not triggers for another validation cycle.

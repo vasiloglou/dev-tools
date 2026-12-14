@@ -3,6 +3,7 @@ phase: "{{PHASE}}"
 title: "{{TITLE}}"
 slug: {{SLUG}}
 status: draft
+mvp_version: 1
 evidence_gate: required
 trial_home: {{TRIAL_HOME}}
 ---
@@ -11,6 +12,9 @@ trial_home: {{TRIAL_HOME}}
 
 ## Concrete Intent
 <!-- One paragraph: what exists at the end of this phase that does not exist now. Cite the ROADMAP Goal. -->
+
+## First result
+<!-- Frozen input, public action, expected result, focused check, first checkpoint and smallest recovery on a miss. -->
 
 ## Goals and targets
 <!-- Filled from NN-EVIDENCE/prove.md §1. Each goal: metric, frozen real asset, numeric target, how measured, and the prototype verdict (Go / Pivot / Kill). Specify locks only the targets that held. -->

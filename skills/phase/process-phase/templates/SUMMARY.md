@@ -8,6 +8,7 @@ status: complete            # complete | partial
 # Summary {{PHASE}}-MM (Phase {{PHASE}}: {{TITLE}})
 
 ## Shipped
+<!-- For NN-01 show the input, public action, expected and observed result, time to first result, receipt and remaining work. Record any missed checkpoint and recovery. -->
 - 
 
 ## Tests turned green

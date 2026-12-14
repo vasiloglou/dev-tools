@@ -13,6 +13,7 @@ Written in Step 2 (Specify) before any implementation, run red, then locked.
 Changing a locked test needs a DEC entry and a human re-lock.
 
 ## Traceability
+<!-- Keep one row per criterion. Include the exact prototype case as a contract and remove unused example rows. -->
 
 | # | Criterion (ROADMAP bullet / exit criterion / CX) | Test ids | Red reason | Kind |
 |---|---|---|---|---|

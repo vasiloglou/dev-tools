@@ -8,6 +8,8 @@ supersedes older repeat-run requirements in plans and decisions.
 For a declared paid entry point, the transition into Verify reads previously recorded probe evidence for each mode. The launcher checks a matching rehearsal receipt for every paid request. See `references/trials.md`.
 
 1. Check that each approved acceptance outcome has a meaningful test/result.
+   Check the original prototype alongside the added outcomes. Keep its
+   receipt through gap closure and include any manual acceptance results.
    Reuse results for unchanged tested code. Run only any uncovered required tests
    (including relevant slow tests), rather than rerunning whole phase packages.
 2. Run the default full suite **once**, after fixes and focused tests are done.

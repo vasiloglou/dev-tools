@@ -55,22 +55,32 @@ Each task in `<tasks>` has:
 | `acceptance` | Checkable statements (grep-able or test-backed) |
 | `type` | `auto`, `checkpoint:decision` or `checkpoint:human-verify` |
 
-**Coverage rule.** Every contract test id in NN-TESTS.md appears in the `turns_green` of at least one task; a `guard` row is green from the start and needs no task. `check --plan` catches the mechanical failures: unfilled `{{…}}` placeholders, a stub plan (under 200 characters) and a plan that names no test (`tests/…` or `test_…`). The coverage rule and non-empty `verify` / `requirements` are checked by you and by the plan review.
+**Coverage at approval.** Run `phase_tool.py check --plan PATH` on each plan
+and `phase_tool.py check --plans NN` on the full set. A single plan can be
+valid while a retained test has no claimant. For `mvp_version: 1`,
+`advance --to plan_approved` checks the set again, including after gaps.
+Repair every issue before approval. A DEC cannot waive missing coverage.
+Unmarked historical phases keep their advisory check.
 
-**An advisory check.** `phase_tool.py check --plans NN` looks at the plans of a phase together and lists what it finds: a contract test id in the Traceability table of NN-TESTS.md that no task claims, a plan with no task, a plan whose `requirements` names no REQ id, a task with an empty `verify`, a requirement a plan names that is not the phase's, and a requirement of the phase that no plan names. It is not a gate: it has not yet been run on the plans of real projects, and no step requires it. Run it when you check coverage, read each line against the plan, and treat a line as a place to look, not as a block; if a line is wrong about a plan that is right, say so to the user and go on. What it reads: the test ids of the Traceability table (not the locked files, so a test missing from the table is not seen); for coverage, only what tasks claim, not the frontmatter list (the two are compared, below); a test id with a bare file name as being in the `test_dir` of NN-TESTS.md, so `test_scan.py::test_x` and `tests/acceptance/p01_scan/test_scan.py::test_x` are the same test; a task field written `- **name:** value`, with paths and test ids in backticks, which may run on over indented lines.
+Keep one nonempty Traceability table in NN-TESTS.md. Put test IDs in
+backticks in the test column. A bare filename uses `test_dir`. Give every
+`contract` case a task with a `turns_green` claim, including each parameter
+listed in the table. A `guard` needs no task. Check retained criteria against
+the table yourself. The command reads declared IDs, requires a task and
+phase requirements in every plan, checks requirement coverage and requires
+a verification command per task. The following issues also block approval.
 
-The same check reads how the plans are ordered, and it is advisory there too. It lists:
-- a `depends_on` that names no plan of the phase, forms a loop, or points to a plan in a later wave;
-- a `wave` that is not a whole number from 1 up, when the phase has several plans;
-- a plan whose frontmatter `turns_green` differs from what its tasks claim (one test whatever its parameters);
-- two plans of one wave, neither after the other through `depends_on`, that both name a file.
+- A `depends_on` entry names an unknown plan, forms a loop or points to a later wave.
+- A plan lacks a positive integer `wave`.
+- The frontmatter `turns_green` differs from the task claims, comparing parameterized tests by name.
+- Two plans in one wave name the same file without an ordering dependency.
 
 Two entries name the same file when they are the same path, when one is a folder (ending in `/`) that holds the other, or when a pattern with `*` matches the other. Two patterns, or a pattern and a folder, count when the text before the first `*` of one starts the other's, so a pair that never meets can be listed. A shared generated file is not listed: the component index, the capabilities file, anything under the planning folder, and what the project names in the `shared_files` setting of `phase_tool.settings.json`. To clear a line, name the files more exactly, add the `depends_on` edge, move one plan to a later wave, or put a generated file under `shared_files`. One warning, which fails nothing: a wave with more plans that can start at once than `coder_pool.py show` gives as `effective_tracks` on this machine. A plan's id is the `NN-MM` its file name starts with; `depends_on` may write it in full, as `MM`, or as the file name.
 
 ### 3.1 Parallel tracks
 
 Plan for parallelism explicitly. A strictly sequential chain is the most expensive shape a phase can have.
-- **Tracks.** Group the work into tracks that touch disjoint files and do not consume each other's outputs. Give each plan a `wave`. Plans in the same wave with no `depends_on` edge between them run in parallel worktrees. `check --plans NN` lists two such plans that name the same file (the advisory check above).
+- **Tracks.** Group the work into tracks that touch disjoint files and do not consume each other's outputs. Give each plan a `wave`. Plans in the same wave with no `depends_on` edge between them run in parallel worktrees. `check --plans NN` lists two such plans that name the same file.
 - **Split to parallelise.** When a plan mixes a critical-path part with a leaf part, such as a skill, docs, a catalog, or a tool that only needs an earlier plan's data format, split the leaf part into its own plan so it can start earlier.
 - **Shared files.** When two tracks must both touch a shared generated file such as a generated index, name the file in both plans and regenerate it after the merge. Do not serialise the tracks for it.
 - **Track cap.** A wave never has more parallel tracks than the developer's `effective_tracks` (`implement.md` §1.1; team default 4). Extra independent work goes to the next wave. Implement re-resolves the pool and never runs more tracks than its own cap, so a plan stays valid for any developer.
@@ -78,8 +88,9 @@ Plan for parallelism explicitly. A strictly sequential chain is the most expensi
 
 ### 3.2 Multiscale MVP
 
-- Plan `NN-01` is the thin end-to-end slice that automates the `prove.md` §3 prototype on the same asset and metric, turning the targets that held green. No other plan starts until it is green, except leaf work such as docs or catalogues with no shared files. Corner cases, security hardening and production readiness (packaging polish, performance tuning, rare-input validation, error-message polish, hardening of untrusted inputs) go to a follow-up milestone `NN.1` (`.planning/todos/NN.1-<topic>.md`) unless a locked test or a critical invariant (goldens, secrets, or a project invariant in `references/project.md`) needs them.
-- Each plan lists its deferred items in a `deferred` section, so a later budget checkpoint (`implement.md` §1) can cut further without a redesign.
+- Use `NN-01` in wave 1 for the smallest public result on the asset and metric in `prove.md`. Set one frontmatter field such as `mvp_case: tests/acceptance/p01_scan/test_scan.py::test_lists_files`. Name the exact locked contract node, including any parameter, and claim it in a task of that plan.
+- Only independent leaves such as documentation or a catalogue may share wave 1. They have disjoint files, no dependency on the prototype and no product test claims. Keep every later product change in a later wave.
+- Show the example at the first checkpoint. On a miss, report the blocker and smallest recovery. Once the case succeeds, choose the smallest ready approved addition and preserve the original example. Keep deferred work and its destination in the plan. Changing a required outcome needs an owner ruling.
 - A task should normally land within one to two hours.
 
 ## 4. Constitution check
@@ -98,7 +109,7 @@ Every touched legacy module (see **Reuses**) needs a MIGRATION row and a strateg
 Plan only tasks that serve the MVP direction.
 
 1. Run `phase_tool.py check --plan <file>` for every plan (deterministic).
-2. Check coverage and scope once in the current session (`phase_tool.py check --plans NN` lists what it can see of this; it is advisory): every test is claimed; no two plans of one wave name the same file; no task contradicts a LOCKED CX; plans list in `files` every existing test file their change affects. If the project keeps rules about plans (`"about": "plans"` in the components skill's `rules.json`) and the user asked for that check, run `.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --phase NN` as well: it is a trial, needs GND, and prints `skip:` without it. A separate reviewer or review round is optional, not a gate. Verification commands must follow focused TDD and one final full regression, with no replay/evidence-review loops.
+2. Check coverage and scope in the current session. Confirm that every contract test has a claimant, that plans sharing a wave keep their work separate and that tasks respect LOCKED CX decisions. List every affected test file in `files`. If the project keeps plan rules (`"about": "plans"` in `rules.json`) and the owner requested the trial check, run `.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --phase NN`. It needs GND and prints `skip:` without it. A separate reviewer or review round is optional. Use focused TDD and one final full regression without repeated evidence reviews.
 3. **Gap closure** (`gap_closure: true`): the plan lists every open G-id from NN-VERIFICATION.md with a disposition `fix | DEC | logged`. No code changes while `phase_status` is `gaps_found` until this plan is approved.
 4. Show the user waves, tasks, `turns_green` coverage and the prototype verdicts per goal. In auto mode record the delegated planning decision and continue. In manual mode wait for approval:
 

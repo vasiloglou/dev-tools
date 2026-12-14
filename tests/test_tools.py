@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from contextlib import contextmanager
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -377,11 +379,32 @@ test_dir: tests/acceptance/p01_scan/
 """
 
 
+@cache
+def pre_mvp_bytes(name):
+    return subprocess.check_output([GIT, "show", "f1b498de:skills/phase/process-phase/" + name], cwd=ROOT)
+
+
+@contextmanager
+def pre_mvp_writer(skill):
+    """Initialize historical fixtures with the pre-upgrade writer in their disposable copy."""
+    originals = {}
+    try:
+        for name in ("scripts/phase_tool.py", "templates/CONTEXT.md"):
+            path = skill / name
+            originals[path] = path.read_bytes()
+            path.write_bytes(pre_mvp_bytes(name))
+        yield
+    finally:
+        for path, data in originals.items():
+            path.write_bytes(data)
+
+
 def planned(project):
-    """Phase 1 with one plan and its test list; returns the plan's path."""
+    """Pre-upgrade phase 1 with one plan and its test list."""
     phase(project, "setup")
     (project / ".planning/ROADMAP.md").write_text(ROADMAP)
-    phase(project, "init", "--phase", "1")
+    with pre_mvp_writer(project / ".claude/skills/process-phase"):
+        assert phase(project, "init", "--phase", "1")[0] == 0
     folder = project / ".planning/phases/01-scan"
     (folder / "01-TESTS.md").write_text(TESTS)
     (folder / "01-01-PLAN.md").write_text(PLAN)
@@ -4283,7 +4306,8 @@ def test_pinned_excerpt_and_required_search_receipt(project):
 
 def test_out_of_order_phase_pins_its_own_base(project):
     planned(project)
-    phase(project, "init", "--phase", "3")
+    with pre_mvp_writer(project / ".claude/skills/process-phase"):
+        assert phase(project, "init", "--phase", "3")[0] == 0
     state(project, current_phase='"03"', completed_phases='"01"', phase_status="context_approved")
     (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
     commit(project)
@@ -4925,7 +4949,8 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     planning = project / ".planning"
     roadmap = ROADMAP.split("## Phase 2:")[0]
     (planning / "ROADMAP.md").write_text(roadmap.replace("Phase 1: Scan", "Phase 13.5: Scan"))
-    code, result = phase(project, "init", "--phase", nn)
+    with pre_mvp_writer(project / ".claude/skills/process-phase"):
+        code, result = phase(project, "init", "--phase", nn)
     assert code == 0, result
     folder = planning / "phases/13.5-scan"
     sources = []
@@ -6152,7 +6177,8 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     (p.planning / "ROADMAP.md").write_text(ROADMAP)
     git_in(root, "switch", "-qc", "phase/01-scan")
     run("branch", "--set", "phase/01-scan")
-    folder = root / run("init", "--phase", "1")["phase_dir"]
+    with pre_mvp_writer(p.plugin / "skills/process-phase"):
+        folder = root / run("init", "--phase", "1")["phase_dir"]
     register = p.planning / "DECISIONS.md"
     register.write_text("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 01`). | Fixture | Owner |\n")
     commit(root)
@@ -9234,6 +9260,32 @@ def test_mvp_roadmap_coverage_unclaimed(roadmap_scan):
     p.blocked("test_skips_hidden", *APPROVE_SCAN, "--override", "DEC-099", entry="process-roadmap-phase")
 
 
+def test_mvp_roadmap_only_authorized_node(roadmap_scan):
+    """A project addopts path must not even import an unrelated test module."""
+    import runpy
+    p = roadmap_scan
+    skill = p.plugin / "skills/process-phase"
+    reader = runpy.run_path(str(skill / "scripts/milestone_state.py"))
+    observe = reader["Milestone"].companion("milestone_tests.py")["observe_pytest"]
+    shutil.copyfile(skill / "pytest/phase_selection.py", p.root / "conftest.py")
+    target = p.root / ROADMAP_NODE.partition("::")[0]
+    target.parent.mkdir(parents=True)
+    target.write_text("def test_lists_files(): pass\n")
+    marker = p.root.parent / "collected"
+    (p.root / "test_other.py").write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+    config = p.root / "pytest.ini"
+    config.write_text("[pytest]\nphase_planning_dir = my plans\naddopts = test_other.py\n")
+    commit(p.root)
+    args = ("my plans", "tests/acceptance", "--phase", "01", "./" + ROADMAP_NODE)
+    with pytest.raises(ValueError, match="pytest exited"):
+        observe(p.root, "HEAD", *args)
+    assert not marker.exists()
+    config.write_text("[pytest]\nphase_planning_dir = my plans\n")
+    commit(p.root)
+    result = observe(p.root, "HEAD", *args)
+    assert result["exit"] == 0 and result["selected"] == [ROADMAP_NODE] and not marker.exists()
+
+
 def test_mvp_roadmap_coverage(roadmap_scan):
     p = roadmap_scan
     p.prepare_scan()
@@ -9283,7 +9335,10 @@ def test_mvp_roadmap_listing(roadmap_scan):
     result = p.run(*complete, "--run-pytest")
     assert result["candidate"] == git_in(p.root, "rev-parse", "HEAD") == complete[-1]
     assert p.run(*complete) == result
-    p.run(*p.candidate("2"))
+    filtering = p.candidate("2")
+    filtered = p.run(*filtering)
+    assert p.run(*filtering) == filtered
+    assert p.run(*complete) == result  # A later accepted wave is a valid fast-forward.
     p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
     p.observe("python scan.py sample", output="a.txt\nb.csv\n")
     assert "4 passed" in p.observe("python -m pytest -q --phase 01")
@@ -9345,12 +9400,20 @@ def test_mvp_roadmap_replay_gap(roadmap_scan):
     p.second.write_text(plan.replace("test_filters_files", "test_skips_hidden"))
     p.run(*register)
     p.blocked("test_filters_files", *APPROVE_SCAN, "--override", "DEC-099")
+    trace = p.trace.read_text()
+    p.trace.write_text("".join(line for line in trace.splitlines(True) if "test_filters_files" not in line))
+    p.blocked("Traceability|retained|contract", *APPROVE_SCAN, "--override", "DEC-099")
+    p.trace.write_text(trace)
     p.second.write_text(plan + "\nAlso check filtering with an empty suffix.\n")
     p.run(*register)
     accepted.write_text(json.dumps({k: v for k, v in result.items() if k != key}))
     p.blocked(reason, *APPROVE_SCAN)
     accepted.write_bytes(original)
     p.approve_scan()
+    lock = p.lock.read_bytes()
+    p.lock.write_bytes(lock + b"\n")
+    p.blocked("lock", *START_FILTER)
+    p.lock.write_bytes(lock)
     p.run(*START_FILTER)
 
 
@@ -9385,28 +9448,41 @@ def test_mvp_roadmap_compatibility_downgrade(roadmap_scan):
     assert marker in original.split("\n---\n")[0] + "\n"
     assert not p.run("init", "--phase", "01", entry="process-roadmap-phase")["created"]
     assert p.context.read_text() == original
-    for replacement in ("", "mvp_version: 0\n"):
+    for replacement in ("", "mvp_version: 0\n", marker * 2):
         p.context.write_text(original.replace(marker, replacement))
         p.blocked("mvp|version|downgrade", "init", "--phase", "01")
         p.blocked("mvp|version|downgrade", *APPROVE_SCAN)
     p.context.write_text(original)
     (p.plugin / "skills/process-phase/templates/CONTEXT.md").unlink()
     other = p.root / p.run("init", "--phase", "02")["phase_dir"]
-    assert marker in (other / "02-CONTEXT.md").read_text().split("\n---\n")[0] + "\n"
+    second = other / "02-CONTEXT.md"
+    assert marker in second.read_text().split("\n---\n")[0] + "\n"
+    # Neither file has reached Git yet. A line in the notes cannot replace the frontmatter.
+    second.write_text(second.read_text().replace(marker, "") + marker)
+    (other / "02-EVIDENCE/dedup/mvp.json").unlink()
+    p.blocked("mvp|version", "init", "--phase", "02")
+    p.approve_scan()
+    p.context.write_text(original.replace(marker, "") + marker)
+    (p.evidence / "dedup/mvp.json").unlink()
+    state = p.planning / "STATE.md"
+    state.write_text("".join(line for line in state.read_text().splitlines(True) if not line.startswith("mvp_phases:")))
+    commit(p.root)
+    p.blocked("mvp|version", "init", "--phase", "01")
+    p.blocked("mvp|version", "wave-start", "01", "1")
+    p.folder.rename(p.folder.with_name("01-renamed"))
+    commit(p.root)
+    p.blocked("mvp|version", "init", "--phase", "01")
 
 
 def test_mvp_roadmap_compatibility_legacy(roadmap_scan):
     p = roadmap_scan
     # Let the pre-upgrade writer initialize and approve the unmarked phase.
     skill = p.plugin / "skills/process-phase"
-    for name in ("scripts/phase_tool.py", "templates/CONTEXT.md"):
-        path = f"plugins/{p.plugin.name}/skills/process-phase/{name}"
-        (skill / name).write_bytes(subprocess.check_output([GIT, "show", "f1b498de:" + path], cwd=ROOT))
-    p.prepare_scan(single=True)
-    p.first.write_text(p.first.read_text().replace("mvp_case: " + ROADMAP_NODE + "\n", ""))
-    p.run(*APPROVE_SCAN)
-    commit(p.root)
-    shutil.copytree(ROOT / "plugins" / p.plugin.name, p.plugin, dirs_exist_ok=True)
+    with pre_mvp_writer(skill):
+        p.prepare_scan(single=True)
+        p.first.write_text(p.first.read_text().replace("mvp_case: " + ROADMAP_NODE + "\n", ""))
+        p.run(*APPROVE_SCAN)
+        commit(p.root)
     before = progress_files(p.root)
     assert "legacy" in json.dumps(p.run("init", "--phase", "01")).lower()
     assert progress_files(p.root) == before and "mvp_version" not in p.context.read_text()

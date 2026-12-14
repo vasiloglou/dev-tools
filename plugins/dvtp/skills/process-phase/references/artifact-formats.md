@@ -49,6 +49,10 @@ manifesto_version: 1.0.0
 
 - `completed_phases` is a quoted, comma-separated list of two-digit ids (`"00,01"`).
 - `phase_status` takes one of `not_started, context_approved, tests_approved, plan_approved, implemented, verified, gaps_found, complete`.
+- `init` records new phase IDs in `mvp_phases`, a JSON list. Keep this list,
+  `mvp_version: 1` in CONTEXT and `NN-EVIDENCE/dedup/mvp.json` together.
+  Repeating `init` reports unmarked historical phases as `legacy` and leaves
+  their original approval and wave rules in effect. Removing a marker blocks re-entry.
 - `active_step` takes one of `orient, discuss, specify, plan, implement, verify, close, null`.
 - After the frontmatter comes a digest of at most 80 lines: where we are, the next step, and lessons `LS-NN`.
 

@@ -19,6 +19,8 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
     phase_tool.py req-coverage
     phase_tool.py testlock --phase NN [--write [--fixture PATH ...] [--relock --dec DEC-NNN]]
     phase_tool.py advance --to STATUS [--override DEC-NNN]
+    phase_tool.py wave-accept NN W --candidate SHA [--track PLAN=SHA ...] [--run-pytest]
+    phase_tool.py wave-adopt NN (--propose | --head SHA --dec DEC-NNN [--run-pytest])
     phase_tool.py complete --phase NN [--harness codex|claude] [--usage-stdin]
     phase_tool.py branch [--set NAME | --register NAME --phase NN]
     phase_tool.py migration-check | golden-diff [--base REF] | evidence-check [--phase NN]
@@ -669,7 +671,11 @@ def cmd_status(pl: Planning, args) -> dict:
     return data
 
 
-CONTEXT_SKELETON = """# Phase {{PHASE}}: {{TITLE}} - Context
+CONTEXT_SKELETON = """---
+mvp_version: 1
+---
+
+# Phase {{PHASE}}: {{TITLE}} - Context
 
 ## Goal
 
@@ -790,12 +796,39 @@ def cmd_setup(pl: Planning, args) -> dict:
                      "commit, then run 'phase_tool.py check --all'"]}
 
 
+def roadmap_mvp(pl, nn):
+    """Read the initialization receipt independently of the editable CONTEXT."""
+    state = pl.dir / "STATE.md"
+    initialized = json.loads(parse_frontmatter(state.read_text()).get("mvp_phases", "[]")) if state.is_file() else []
+    folder = pl.phase_dir(nn)
+    dedup_require(isinstance(initialized, list) and (folder or nn not in initialized), "missing MVP phase directory")
+    context = folder / f"{nn}-CONTEXT.md" if folder else None
+    text = context.read_text() if context and context.is_file() else ""
+    lines, _ = split_frontmatter(text)
+    versions = [line for line in lines or [] if re.match(r"^mvp_version\s*:", line)]
+    receipt = dedup_read(pl.root, dedup_locations(pl, nn)[1] / "mvp.json") if folder else None
+    if receipt is None and not versions and nn not in initialized:
+        # A slug change moves the receipt outside dedup_read's literal-path history.
+        pattern = f":(glob){PLANNING}/phases/{nn}-*/{nn}-EVIDENCE/dedup/mvp.json"
+        prior = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", pattern)
+        dedup_require(not prior, "removed MVP initialization for phase " + nn)
+        return False
+    dedup_require(receipt == dict(version=1, phase=nn, mvp_version=1)
+                  and versions == ["mvp_version: 1"], "missing or changed MVP initialization or mvp_version")
+    return True
+
+
 def cmd_init(pl: Planning, args) -> dict:
     pl.require()
     nn = norm_phase(args.phase)
     phase = pl.phase(nn) or {}
     require_ontology_start(pl, "phase", nn)
+    try:
+        current = roadmap_mvp(pl, nn)
+    except (ValueError, OSError) as exc:
+        raise ToolError("MVP_VERSION", f"invalid MVP initialization: {exc}") from exc
     pdir = pl.ensure_phase_dir(nn)
+    fresh = not (pdir / f"{nn}-CONTEXT.md").exists()
     subs = {"{{PHASE}}": nn, "{{TITLE}}": phase.get("title", "Phase " + nn),
             "{{SLUG}}": phase.get("slug", "phase"),
             "{{TRIAL_HOME}}": rel(pl.root, pdir / (nn + "-EVIDENCE") / "trials")}
@@ -819,6 +852,13 @@ def cmd_init(pl: Planning, args) -> dict:
         dest.write_text(text, encoding="utf-8")
         created.append(rel(pl.root, dest))
         if template == "CONTEXT.md":
+            receipt = dedup_locations(pl, nn)[1] / "mvp.json"
+            dedup_publish(pl.root, receipt, dict(version=1, phase=nn, mvp_version=1))
+            created.append(rel(pl.root, receipt))
+            state = pl.dir / "STATE.md"
+            if state.is_file():
+                initialized = json.loads(parse_frontmatter(state.read_text()).get("mvp_phases", "[]"))
+                update_frontmatter(state, {"mvp_phases": json.dumps([*initialized, nn])})
             home = trial_home(pl, nn)
             if home is not None:
                 home.mkdir(parents=True, exist_ok=True)
@@ -828,7 +868,8 @@ def cmd_init(pl: Planning, args) -> dict:
         keep.parent.mkdir(parents=True, exist_ok=True)
         keep.write_text("", encoding="utf-8")
         created.append(rel(pl.root, keep))
-    return {"phase": nn, "phase_dir": rel(pl.root, pdir), "created": created}
+    return {"phase": nn, "phase_dir": rel(pl.root, pdir), "created": created,
+            "mvp_version": 1 if fresh or current else "legacy"}
 
 
 def cmd_roadmap(pl: Planning, args) -> dict:
@@ -1242,6 +1283,15 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
         return record
     rev = dedup_revision(pl.root, approved or "HEAD", bool(approved))
     record = dict(version=1, phase=nn, base_commit=rev)
+    if roadmap_mvp(pl, nn):
+        dedup_require(not approved, "MVP phases cannot register legacy plans")
+        lock = marker.parent / f"{nn}-TESTLOCK.json"
+        dedup_require(lock.is_file(), "missing prototype test lock")
+        record["lock_sha256"] = dedup_digest(lock.read_bytes())
+        tests = marker.parent / f"{nn}-TESTS.md"
+        folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
+        record["contracts"] = sorted(test_path(folder, name) for _, names, guard in rows or []
+                                     if not guard for name in names)
     if approved:
         dedup_require(status in ("gaps_found","plan_approved"), "legacy registration requires prior approval")
         paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
@@ -1782,7 +1832,7 @@ def check_plan_order(pl: Planning, nn: str, plans: dict) -> tuple:
     return issues, warnings
 
 
-def traceability(text: str) -> tuple:
+def traceability(text: str, *, strict=False) -> tuple:
     """What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names
     a test, as (line number, test ids, whether the row is a guard). The rows are None when the
     file has no such table."""
@@ -1790,6 +1840,16 @@ def traceability(text: str) -> tuple:
     table = re.search(r"^## Traceability[ \t]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     if not table:
         return folder, None
+    if strict:
+        tables = markdown_tables(table[1])
+        if len(tables) != 1 or len(tables[0][0][1]) != 5:
+            return folder, None
+        rows = []
+        for number, cells in tables[0][1:]:
+            if len(cells) != 5 or cells[-1] not in ("guard", "contract") or not TEST_ID.findall(cells[2]):
+                return folder, None
+            rows.append((number + text[:table.start(1)].count("\n"), TEST_ID.findall(cells[2]), cells[-1] == "guard"))
+        return folder, rows
     rows = [(number, TEST_ID.findall(line), line.strip().strip("|").split("|")[-1].strip() == "guard")
             for number, line in enumerate(table.group(1).splitlines(), text[:table.start(1)].count("\n") + 1)]
     return folder, [row for row in rows if row[1]]
@@ -1801,6 +1861,50 @@ def test_path(folder: str, name: str) -> str:
     return folder + "/" + name if folder and "/" not in name.split("::")[0] else name
 
 
+def prototype_lock(pl, nn, contract):
+    """Keep the test lock fixed from tests_approved through integration and replay."""
+    pdir = pl.phase_dir(nn)
+    dedup_require(pdir, "missing phase folder for prototype test lock")
+    lock = pdir / f"{nn}-TESTLOCK.json"
+    dedup_require(lock.is_file() and dedup_digest(lock.read_bytes()) == contract.get("lock_sha256"),
+                  "missing or changed prototype test lock")
+    errors = check_testlock(pl, nn)
+    dedup_require(not errors, "prototype test lock: " + ", ".join(i["message"] for i in errors))
+    return json.loads(lock.read_bytes())["files"]
+
+
+def prototype_node(first):
+    text = first.read_text()
+    lines, _ = split_frontmatter(text)
+    keys = [line for line in lines or [] if re.match(r"^mvp_case\s*:", line)]
+    dedup_require(len(keys) == 1, f"{first.name} needs one prototype mvp_case in frontmatter")
+    return parse_frontmatter(text)["mvp_case"]
+
+
+def check_prototype(pl, nn, plans, folder, rows):
+    """Bind the first wave to a locked contract task. Independent leaves can share it."""
+    marker, _ = dedup_locations(pl, nn)
+    contract = dedup_read(pl.root, marker)
+    dedup_require(contract and "legacy" not in contract, "missing MVP phase contract")
+    files = prototype_lock(pl, nn, contract)
+    retained = {test_path(folder, name) for _, names, guard in rows or [] if not guard for name in names}
+    dedup_require(retained and set(contract["contracts"]) <= retained,
+                  "Traceability must retain every approved contract test")
+    dedup_require(all(name.partition("::")[0] in files for name in retained),
+                  "Traceability must name locked contract files of this phase")
+    first = marker.parent / f"{nn}-01-PLAN.md"
+    plan = plans.get(rel(pl.root, first))
+    dedup_require(plan and plan["wave"] == 1, f"prototype {nn}-01 must be in wave 1")
+    node = prototype_node(first)
+    claims = {test_path(folder, name) for task in plan["tasks"] for name in task["turns_green"]}
+    dedup_require(node in retained and node in claims, f"{nn}-01 must claim its exact locked contract mvp_case")
+    after, _, _ = plan_order(nn, plans)
+    for peer in plans.values():
+        if peer is not plan and peer["wave"] == 1:
+            dedup_require(not peer["claims"] and not after[peer["id"]] and peer["id"] not in after[plan["id"]],
+                          "only independent leaf plans without product claims may join the prototype in wave 1")
+
+
 def check_plans(pl: Planning, nn: str) -> tuple:
     """The plans of a phase together; returns (issues, warnings). Every contract test id in the
     Traceability table of NN-TESTS.md is turned green by a task, the requirements the plans
@@ -1808,7 +1912,7 @@ def check_plans(pl: Planning, nn: str) -> tuple:
     a plan's frontmatter lists the tests its tasks claim, and the plans are ordered and share
     files as `check_plan_order` says.
     The ids are the ones the table lists, not every test in the locked files.
-    Advisory: no step of the workflow requires it yet."""
+    Required at approval for phases initialized with the MVP format."""
     plans = phase_plans(pl, nn)
     pdir = pl.phase_dir(nn)
     where = PLANNING + "/phases/%s-*/" % nn
@@ -1821,7 +1925,14 @@ def check_plans(pl: Planning, nn: str) -> tuple:
     issues.extend(issue(name, 0, "plans", "task %s: verify is empty" % task["id"])
                   for name, plan in plans.items() for task in plan["tasks"] if not task["verify"])
     tests = pdir / (nn + "-TESTS.md")
-    folder, rows = traceability(tests.read_text(encoding="utf-8") if tests.is_file() else "")
+    try:
+        current = roadmap_mvp(pl, nn)
+        folder, rows = traceability(tests.read_text(encoding="utf-8") if tests.is_file() else "", strict=current)
+        if current:
+            check_prototype(pl, nn, plans, folder, rows)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        issues.append(issue(where, 0, "plans", f"prototype: {exc}"))
+        return issues, []
     if rows is None:
         issues.append(issue(where + nn + "-TESTS.md", 0, "plans", "no Traceability table to read the test ids from"))
 
@@ -2903,6 +3014,13 @@ def wave_layout(pl, nn):
     plans, waves, legacy = {}, {}, set()
     inventory = phase_plans(pl, nn)
     pointer = json.loads(pl.state().get("dedup_plan_sets","{}")).get(nn)
+    if roadmap_mvp(pl, nn):
+        dedup_require(pointer and "legacy" not in contract, "missing approved prototype plan set")
+        prototype_lock(pl, nn, contract)
+        committed(marker.parent / f"{nn}-TESTLOCK.json")
+        committed(evidence / "mvp.json")
+        first = inventory.get(rel(pl.root, marker.parent / f"{nn}-01-PLAN.md"))
+        dedup_require(first and first["wave"] == 1, "missing approved prototype in wave 1")
     if pointer:
         dedup_require(re.fullmatch("[0-9a-f]{64}",pointer), "invalid plan-set identity")
         manifest = evidence/"plan-sets"/(pointer+".json")
@@ -3580,11 +3698,66 @@ def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
     return wave_unchanged(pl,nn,old,head,permitted, allow_approved_additions=True)
 
 
+def prototype_proof(pl, nn, tip, receipt, run_pytest=False):
+    """Observe the exact prototype call once, then verify its saved inputs and reports."""
+    pdir = pl.phase_dir(nn)
+    first = pdir / f"{nn}-01-PLAN.md"
+    node = prototype_node(first)
+    lock = pdir / f"{nn}-TESTLOCK.json"
+    binding = dict(candidate=tip, plan_sha256=dedup_digest(first.read_bytes()), phase=nn,
+                   lock_sha256=dedup_digest(lock.read_bytes()), node=node,
+                   planning_dir=PLANNING, acceptance_dir=SETTINGS["acceptance_dir"])
+    tests = native_adapter()["Milestone"].companion("milestone_tests.py")
+    tree = tests["git"](pl.root, "rev-parse", tip + "^{tree}").decode().strip()
+    if receipt is None:
+        dedup_require(run_pytest, "prototype needs explicit --run-pytest")
+
+        def check_snapshot(project):
+            prototype_lock(Planning(project), nn, binding)
+            dedup_require(dedup_digest((project / first.relative_to(pl.root)).read_bytes()) == binding["plan_sha256"],
+                          "candidate changed the approved prototype plan")
+
+        proof = tests["observe_pytest"](pl.root, tip, PLANNING, SETTINGS["acceptance_dir"],
+                                        "--phase", nn, "./" + node, check_snapshot=check_snapshot)
+        proof["execution"]["tree"] = tree
+        proof.update(binding)
+    else:
+        proof = receipt.get("prototype")
+        dedup_require(isinstance(proof, dict) and isinstance(proof.get("execution"), dict)
+                      and all(proof.get(k) == v for k, v in binding.items())
+                      and proof.get("execution", {}).get("tree") == tree, "missing or stale prototype proof")
+    tests["check_reports"](proof, {node: {}}, "green", "PROTOTYPE")
+    return proof
+
+
+def gap_prototype(pl, nn, plans, evidence):
+    """A gap can change later plans, never the admitted prototype or its observation."""
+    home = evidence / "waves"
+    members = {p["id"]: dict(sha=dedup_digest((pl.root / name).read_bytes()))
+               for name, p in plans.items() if p["wave"] == 1}
+    original = wave_home(home, members, {1: list(members)}, 1)
+    dedup_require(not any(path != original and any(path.rglob("admitted.json"))
+                          for path in (home / "1").glob("*")), "admitted prototype plan changed")
+    folder = wave_attempt(original)
+    accepted = dedup_read(pl.root, folder / "accepted.json")
+    if accepted is not None:
+        _, audits, override = wave_replay(pl, nn, 1, sorted(members), accepted, folder)
+        dedup_require(accepted["audits"] == audits and accepted.get("override") == override,
+                      "prototype audit evidence changed")
+    else:
+        dedup_require(not any((folder / "integrations").glob("*.json")),
+                      "restore the accepted prototype proof before gap approval")
+    require_retained_adoption(pl, nn, pl.state())
+
+
 def wave_replay(pl, nn, w, names, accepted, folder):
     """Re-derive waived findings and bind them to the integration's original result."""
     saved = accepted.get("override")
     tip = audit_commit(pl.root, accepted["candidate"])
     original = dedup_read(pl.root, folder / "integrations" / (tip + ".json"))
+    if w == 1 and roadmap_mvp(pl, nn):
+        dedup_require(original == accepted, "prototype integration proof changed")
+        prototype_proof(pl, nn, tip, accepted)
     if saved is not None or original and original.get("override") is not None:
         dedup_require(original == accepted, "accepted override evidence changed")
     return wave_audits(pl, nn, w, names, accepted["base"], tip, accepted["tracks"], True,
@@ -3659,7 +3832,7 @@ def wave_context(pl, nn):
     return ref, head
 
 
-def wave_adoption(pl, nn, ref, tip, reviewed, decision=None):
+def wave_adoption(pl, nn, ref, tip, reviewed, decision=None, *, run_pytest=False):
     """Bind a retrospective adoption to approved plans, a branch tip and a committed DEC."""
     dedup_require((git(pl.root, "symbolic-ref", "-q", "HEAD") or "").strip() == ref,
                   "run from the registered phase branch")
@@ -3683,6 +3856,10 @@ def wave_adoption(pl, nn, ref, tip, reviewed, decision=None):
     pattern = rf"wave-adopt {PHASE_ID} [0-9a-f]{{64}}"
     dedup_require(len(cells) >= 3 and approval_markers(cells[2], pattern) == [marker],
                   f"{decision} does not approve this exact adoption: {marker}")
+    if roadmap_mvp(pl, nn):
+        _, evidence = dedup_locations(pl, nn)
+        saved = dedup_read(pl.root, evidence / "adoptions" / (tip + ".json"))
+        result["prototype"] = prototype_proof(pl, nn, reviewed, saved, run_pytest)
     return dict(result, approval_head=tip, decision=decision, decision_sha256=dedup_digest(row.encode()))
 
 
@@ -3700,6 +3877,8 @@ def require_retained_adoption(pl, nn, state):
     dedup_require(receipt and committed and receipt.get("phase") == nn and receipt.get("audits_run") is False
                   and dedup_digest(path.read_bytes()) == pointer["sha256"],
                   "commit and retain the wave adoption receipt before verification or completion")
+    if roadmap_mvp(pl, nn):
+        prototype_proof(pl, nn, receipt["head"], receipt)
 
 
 def cmd_wave_adopt(pl, args):
@@ -3712,7 +3891,7 @@ def cmd_wave_adopt(pl, args):
                 dedup_require(args.head is None, "--head is only used with --dec")
                 return wave_adoption(pl, nn, ref, tip, tip)
             dedup_require(args.head, "supply the reviewed commit with --head")
-            receipt = wave_adoption(pl, nn, ref, tip, args.head, args.dec)
+            receipt = wave_adoption(pl, nn, ref, tip, args.head, args.dec, run_pytest=args.run_pytest)
             dedup_publish(pl.root, home.parent / "adoptions" / (tip + ".json"), receipt)
             return receipt
     except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
@@ -3875,8 +4054,25 @@ def cmd_wave(pl, args):
                 return {**result, "proposal": override}
             if override is not None:
                 result["override"] = override
+            mvp = roadmap_mvp(pl, nn)
+            if mvp:
+                if w == 1:
+                    dedup_require(not done or done == pending, "prototype integration proof changed")
+                    dedup_require(head == base or pending, "missing installed prototype proof")
+                    result["prototype"] = prototype_proof(pl, nn, tip, done or pending, args.run_pytest)
+                elif head != base and (not done or head == tip):
+                    ids = wave_previous(pl, nn, plans, waves, home, w, base)
+                    dedup_require(ids == row["prerequisites"], "prerequisite audits changed")
             if done:
-                dedup_require(done == result and wave_unchanged(pl,nn,tip,head), "accepted wave changed")
+                dedup_require(done == result, "accepted wave changed")
+                if mvp and tip != head:
+                    # A retry may follow later accepted product waves. Verify the entire
+                    # accepted prefix and its boundary rather than just Git ancestry.
+                    last = max(i for i in waves if
+                               (wave_attempt(wave_home(home, plans, waves, i)) / "accepted.json").is_file())
+                    wave_previous(pl, nn, plans, waves, home, last + 1, head)
+                else:
+                    dedup_require(wave_unchanged(pl,nn,tip,head), "accepted wave changed")
                 return result
             if head != base:
                 dedup_require(pending == result and wave_unchanged(pl,nn,tip,head), "phase branch moved before acceptance")
@@ -4064,10 +4260,19 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
     problems = []
     pdir = pl.phase_dir(nn)
     context = pdir / (nn + "-CONTEXT.md") if pdir else None
+    try:
+        current = roadmap_mvp(pl, nn)
+    except (OSError, ValueError) as exc:
+        return [f"MVP initialization: {exc}"]
     if target == "plan_approved":
         try:
+            if current:
+                issues, _ = check_plans(pl, nn)
+                problems.extend("plans: " + i["message"] for i in issues)
             marker, evidence = dedup_locations(pl, nn)
             contract = dedup_read(pl.root, marker)
+            if current and not problems and pl.state()["phase_status"] == "gaps_found":
+                gap_prototype(pl, nn, phase_plans(pl, nn), evidence)
             if contract or pl.state()["phase_status"] == "tests_approved" or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn)):
                 dedup_require(contract, f"run dedup-init {nn} before plan approval")
                 paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
@@ -4079,7 +4284,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
                         continue
                     problems.extend("dedup: " + i["message"] for i in
                                     check_plan_reuse(pl.root, path.read_text(), rel(pl.root, path), accepted))
-        except (OSError, ValueError, KeyError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
             problems.append("dedup: " + str(exc))
     if (STATUSES.index(target) >= STATUSES.index("tests_approved")
             and context and context.is_file()
@@ -4092,7 +4297,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
     if target == "implemented" and pdir:
         try:
             marker, _ = dedup_locations(pl, nn)
-            if dedup_read(pl.root, marker):
+            if dedup_read(pl.root, marker) or current:
                 ref, head = wave_context(pl, nn)
                 plans, waves, legacy, home = wave_layout(pl, nn)
                 adoption = dedup_read(pl.root, home.parent / "adoptions" / (head + ".json"))
@@ -5250,6 +5455,7 @@ def build_parser() -> Parser:
         if name == "wave-start":
             p.add_argument("--restart",action="store_true")
         if name == "wave-accept":
+            p.add_argument("--run-pytest", action="store_true", help="execute the locked prototype case")
             p.add_argument("--candidate", required=True)
             p.add_argument("--track", action="append", default=[])
             p.add_argument("--override", action="store_true")
@@ -5262,6 +5468,7 @@ def build_parser() -> Parser:
     mode.add_argument("--propose", action="store_true")
     mode.add_argument("--dec")
     p.add_argument("--head")
+    p.add_argument("--run-pytest", action="store_true", help="execute the prototype case on the reviewed head")
     p = sub.add_parser("dedup-audit", parents=[common])
     p.add_argument("scope")
     p.add_argument("--base", required=True)

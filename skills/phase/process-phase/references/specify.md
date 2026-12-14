@@ -11,6 +11,11 @@ The `phase-tests` skill has the detailed writing guide. This file covers the pro
 - `NN-EVIDENCE/prove.md`: the targets that held (§5), the validated oracle cases (§4) and the evidence files it cites; the tests lock these numbers and cases.
 - Fixtures in `tests/fixtures/`.
 
+For `mvp_version: 1`, make the first example a locked contract test.
+Use the same frozen input and compare the observed result with the expected
+one. Keep a readable Traceability row for every retained case. Distinguish
+guards, which must already succeed, from cases a plan must turn green.
+
 ## 2. Who writes
 
 - Small phase: the main context reads `prove.md` and the evidence it cites, then follows the `phase-tests` skill.
@@ -103,7 +108,7 @@ Where the project takes the coders skill, obtain its stamp first for the driving
 
 ```bash
 .devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --to tests_approved
-git add tests/acceptance/pNN_<slug>/ .planning/phases/NN-<slug>/{NN-TESTS.md,NN-TESTLOCK.json,NN-EVIDENCE/red.txt} .planning/STATE.md .planning/ROADMAP.md
+git add tests/acceptance/pNN_<slug>/ .planning/phases/NN-<slug>/{NN-TESTS.md,NN-TESTLOCK.json,NN-DEDUP-CONTRACT.json,NN-EVIDENCE/red.txt} .planning/STATE.md .planning/ROADMAP.md
 git commit -m "test(NN): acceptance tests (red)"
 ```
 
@@ -114,5 +119,9 @@ Only with all of:
 2. the user's approval at a human gate;
 3. `testlock --phase NN --write --relock --dec DEC-NNN`;
 4. a commit `test(NN): re-lock acceptance tests (DEC-NNN)`.
+
+For version 1, `tests_approved` freezes the lock digest in the phase contract.
+A different lock cannot reuse that approval or the prototype proof. Stop for
+an owner ruling if the contract must change.
 
 Weakening an assertion so that the implementation passes is never a valid reason.

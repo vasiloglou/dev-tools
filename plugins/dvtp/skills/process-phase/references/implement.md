@@ -54,6 +54,23 @@ not rerun the same tests merely to establish independence. Independent code
 review is optional, not part of every write round. The validation policy in
 `../SKILL.md` supersedes older review/rerun requirements.
 
+## First result on a version 1 roadmap
+
+After the audits below, use `phase_tool.py wave-accept NN 1 --candidate FULL_SHA --run-pytest`
+with the required tracks and explicit permission to execute project tests.
+The tool runs only the locked `mvp_case` with `--phase NN` in a temporary copy
+of the committed candidate. It needs exit 0 and a successful call. A skip,
+collection alone or a missing case blocks the fast-forward. Approval, a
+review, delegation and an override each leave execution permissions unchanged.
+
+At the first checkpoint show the input, action, expected and observed result,
+elapsed time, evidence and outstanding obligations. On failure or a missed
+checkpoint stop expansion, report the blocker and try the smallest authorized
+repair. Audit the repaired candidate before retry. After success, commit
+the integration and acceptance receipts. They bind the candidate, first plan,
+lock and node. Reuse the proof on retries and gap approval. Add one approved
+outcome at a time and keep the original example green.
+
 ## 1. Orchestration
 
 - **Test-driven, no replanning.** Once the plan is approved, implement to the locked tests and the approved plan. Do not redesign, re-plan, rewrite plans or open new design decisions. When a plan detail turns out wrong (a file list, a home, a task split), take the smallest change that turns the locked tests green, and record it as a deviation in the SUMMARY. Only a **critical** issue — a locked test that cannot go green as written, or an invariant (goldens, locked CX, or a project invariant in `.devtools/project.md`) that the plan would break — goes to the user, as one short question with a recommendation, before anything else changes.
@@ -343,7 +360,9 @@ Run `phase_tool.py wave-adopt NN --propose` to get the reviewed head and decisio
 marker. Put that exact marker in the Decision cell of a new owner-approved DEC
 in `.planning/DECISIONS.md`. Commit just the added DEC row.
 
-Run `phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN`, then
+Use `phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN`.
+For version 1, add `--run-pytest` with separate permission to observe the case
+on the reviewed head. A retry can reuse the bound receipt. Then run
 `phase_tool.py advance --to implemented` before making any further commits.
 Commit the adoption receipt with the state transition. The receipt binds the
 reviewed commit, approved plan set and DEC and states that adoption ran no wave

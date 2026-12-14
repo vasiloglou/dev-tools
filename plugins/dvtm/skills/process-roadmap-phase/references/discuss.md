@@ -46,6 +46,11 @@ Scope follows the MVP direction.
 
 ## 5. Goals, prototype and scope gate
 
+Name the first result the owner can try. Record the input, public action,
+expected output, cheap check, time to the first checkpoint and smallest
+recovery in CONTEXT. Give each remaining obligation a destination. Keep
+required outcomes unless the owner changes the scope.
+
 Phases are prototype-first: goals with measurable targets, a prototype on a real
 asset, then straight to locked tests. When `NN-CONTEXT.md` has
 `evidence_gate: required` (the template default), this gate is mandatory, not

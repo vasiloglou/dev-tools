@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "0829046c2ac825a644ff9d7e7c062523ca407ea64506d6d4d28ca6a8a566ba76"
+CASE_SHA256 = "4e54650bc8afa86b638cbedf1ccf8e605563380307c863eb3bc29c1b30d9e3dd"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -946,9 +946,50 @@ class Probes:
         before = _snapshot(self.root)
         denied = json.loads(command(path, "roadmap", "get", "2", "--format", "json", code=1)[0])
         require(_snapshot(self.root) == before, "missing phase changed files")
-        (planning / "ROADMAP.md").unlink()
-        planning.rmdir()
-        return entry["id"], denied["error"]["code"]
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as scratch:
+            project = project_at(Path(scratch))
+            shutil.copyfile(self.root / CONFIG, project / CONFIG)
+            planning.rename(project / ".planning")
+            with chdir(project):
+                approved, refusal = self.roadmap_approval(path, project)
+        return [entry["id"], approved], [denied["error"]["code"], *refusal]
+
+    def roadmap_approval(self, path, project):
+        """Remove only one task claim, then restore it under the same test lock."""
+        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "commit", "-qm", "Before planning", "--allow-empty")
+        state = project / ".planning/STATE.md"
+        state.write_text('---\ncurrent_phase: "01"\nphase_status: tests_approved\nbase_branch: main\n---\n')
+        folder = project / json.loads(command(path, "init", "--phase", "01", "--format", "json")[0])["data"]["phase_dir"]
+        tests = project / "tests/acceptance/p01_scan/test_scan.py"
+        tests.parent.mkdir(parents=True)
+        cases = ["test_lists_files", "test_skips_hidden"]
+        tests.write_text("".join(f"def {name}(): assert False\n" for name in cases))
+        nodes = [tests.relative_to(project).as_posix() + "::" + name for name in cases]
+        (folder / "01-TESTS.md").write_text(
+            "## Traceability\n| # | Criterion | Test ids | Red reason | Kind |\n|---|---|---|---|---|\n"
+            + "".join(f"| {i} | Scan | `{node}` | AssertionError | contract |\n" for i, node in enumerate(nodes, 1)))
+        (folder / "01-EVIDENCE/red.txt").write_text("Fixture failures\n")
+        command(path, "testlock", "--phase", "01", "--write")
+        command(path, "dedup-init", "01")
+        plan = folder / "01-01-PLAN.md"
+        approve = ("advance", "--to", "plan_approved", "--format", "json")
+        for count in (1, 2):
+            claims = nodes[:count]
+            plan.write_text(
+                f"---\nwave: 1\nmvp_case: {nodes[0]}\nrequirements: [REQ-CORE-001]\nturns_green: {json.dumps(claims)}\n---\n"
+                "## Reuse\nsearched: list files\nexternal: none\nnew_component: fs.scan because none exists\n"
+                "<tasks>\n### 01-01-T1\n- **files:** `scan.py`\n- **turns_green:** "
+                + ", ".join(f"`{node}`" for node in claims) + "\n- **verify:** `pytest --phase 01`\n</tasks>\n")
+            if count == 1:
+                before = _snapshot(project)
+                denied = json.loads(command(path, *approve, code=1)[0])
+                require(before == _snapshot(project), "unclaimed test changed approval state")
+                reason, = denied["data"]["hard"]
+        approved = json.loads(command(path, *approve)[0])
+        receipt = folder / "01-EVIDENCE/dedup/accepted/01-01" / (digest(plan.read_bytes()) + ".json")
+        require(receipt.is_file() and "phase_status: plan_approved" in state.read_text(), "missing plan approval")
+        return approved["data"]["to"], [denied["error"]["code"], reason]
 
     def milestone_state(self, path):
         state = load(path)
@@ -1100,7 +1141,10 @@ def worker():
                 (probes.root / CONFIG).unlink()
             outcomes[name] = pair
         except (Exception, SystemExit) as exc:
-            raise ValueError(f"{name}: {exc}") from exc
+            # The parent reads the final line. Keep the owning script and exit
+            # mismatch visible even when the CLI printed indented JSON.
+            detail = " ".join(str(exc).splitlines())
+            raise ValueError(f"{name}: {detail}") from exc
     identity = json.loads((plugin / ".claude-plugin/plugin.json").read_bytes())["name"]
     print(json.dumps({"provider": identity, "results": outcomes}, sort_keys=True))
 

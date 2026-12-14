@@ -3,6 +3,8 @@ phase: "{{PHASE}}"
 plan: "{{PHASE}}-01"
 title: "<plan title>"
 wave: 1
+# NN-01 only. Replace the example with the exact locked contract node and claim it in a task.
+mvp_case: tests/acceptance/p{{PHASE}}_<slug>/test_<capability>.py::test_<behaviour>
 depends_on: []
 requirements: []            # REQ ids, non-empty
 turns_green: []             # locked acceptance test ids this plan makes pass

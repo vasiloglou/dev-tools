@@ -1090,7 +1090,7 @@ def test_paired_invocation(installed, side):
         path = PHASE.replace("process-phase", entry)
         data = (plugin / path).read_bytes()
         original = guarded_file(f"plugins/{origin}/{PHASE}")
-        _, original_header, protocol = build_plugins.skill_parts(original, origin, PHASE)
+        _, original_header, _ = build_plugins.skill_parts(original, origin, PHASE)
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
         if origin == "dvtm":
@@ -1103,7 +1103,16 @@ def test_paired_invocation(installed, side):
                 "4b3146232eef2abbd7f4f7c3df7a960ee99a427aeec4dbc011eec82637f2aeab"
             )
         else:
-            assert body.endswith(protocol)
+            # Keep the historical first transition above intact. Only Plan, Implement and
+            # the whole-set check changed in the reviewed roadmap suffix.
+            boundary = b"\n# process-phase\n\n"
+            assert body.count(boundary) == 1
+            suffix = body[body.index(boundary):]
+            assert b"mvp_case" in suffix and b"wave-accept NN 1 --candidate FULL_SHA --run-pytest" in suffix
+            assert b"only with permission to execute project tests" in suffix
+            assert hashlib.sha256(suffix).hexdigest() == (
+                "524158217b4c34a4f08890957b2e433b2086d0e346b9b699625cae1459260b3a"
+            )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
         assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")
