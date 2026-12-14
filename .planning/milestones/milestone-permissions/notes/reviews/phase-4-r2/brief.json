@@ -1,0 +1,39 @@
+{
+  "base": "4cf3bd1611d4033e143645713c19dbcfd108ce5f",
+  "base_commit": "4cf3bd1611d4033e143645713c19dbcfd108ce5f",
+  "claims": [
+    "The private approved invocation and exact brief lead to a single synchronous local review, with a bounded response and no automatic cloud or controller use.",
+    "A reservation survives interruption, cumulative and per-milestone limits are respected, and duplicate attempts cannot spend the same call.",
+    "A local topic commit requires the requested staged inputs, existing hooks and attribution. Existing one-time workflow and panel rules continue."
+  ],
+  "created": "2026-12-14T07:43:33.959424+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-4-r2/diff.patch",
+      "sha256": "037fdeec90ef31a19ba05c5448af165ed82a8b616658a3efecbe94a95ba8e5f8"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-4-spec.md",
+      "sha256": "c4e8ac48cb4b765b1c50d5c7a30d467dc9627aecc3acaa503924c5f0a8edddd0"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/milestone_grants.py",
+      "sha256": "b205904b4c1fb38553634469020d29d582d8f290c94c5c2b42720b9e9c7cd8cb"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/local_review.py",
+      "sha256": "cfecaa83d9f3177c968976c95edfd52000a0557dd309c5eeaf4d2db569ba87bb"
+    }
+  ],
+  "head": "029ebe9c47227a331191a079f1e949f5e73cc962",
+  "left_out": [],
+  "notes": [
+    "Canonical phase diff from exact base to head. It includes all changed source, tests, site documentation and release controls under skills, devtools, tests, docs and agents. Additional whole files are context. Generated copies, component metadata, reach dispositions and planning history are checked separately."
+  ],
+  "pr": null,
+  "question": "Review the exact repair diff and present source against the amended spec. Focus on phase-4-r1 F2 zero balance and F3 pending watcher compatibility, the local hook control, documented limits and MLX token cap. Use only this packet, no tools. Report numbered findings with expected, observed, location and concrete user impact. Distinguish limitations. End with a supported verdict.",
+  "subject": "phase",
+  "version": 1
+}

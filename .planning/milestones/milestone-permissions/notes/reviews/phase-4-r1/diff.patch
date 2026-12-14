@@ -1,0 +1,1885 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 599028f5..109a20f1 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.21
++0.2.22
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 18fb5896..e122bc50 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,14 +39,14 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "7d4daa1a5a0bcb596d7e068136ed8d8b544866dfbf6de27639ab51a716d69c39",
+-    "tests/fixtures/plugin-parity/cells.json": "ccf3e2cafe68708163cee2e781ae333fe7a0ae4ffa7c14e302819aa2db0d483f",
++    "devtools/plugin_parity.py": "1e1589ae5112c0bcf37129b88762e72c1269d8ab423d0a14df24f01e388c098f",
++    "tests/fixtures/plugin-parity/cells.json": "36dbbc66d49bcc6fefbc7fd5e9dc73a7e57b36289ffa2882c860650f99b7c1ed",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+         sys.exit(f"plugin parity: missing or unreviewed {name}")
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 180 paths, 46 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+     echo "plugin parity failed or returned incomplete evidence" >&2
+     exit 1
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index a04ef07e..12974e9c 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -67,6 +67,7 @@
+     "skills/process-milestone-phase/references/spec-note-contract.md",
+     "skills/process-milestone-phase/references/standing-rules.md",
+     "skills/process-milestone-phase/references/verification-selection.md",
++    "skills/process-milestone-phase/scripts/local_review.py",
+     "skills/process-milestone-phase/scripts/milestone_grants.py",
+     "skills/process-milestone-phase/scripts/milestone_permissions.py",
+     "skills/process-milestone-phase/scripts/review_tool.py",
+@@ -97,6 +98,7 @@
+     "skills/process-phase/scripts/coder_pool.py",
+     "skills/process-phase/scripts/codex_gate.py",
+     "skills/process-phase/scripts/gates.json",
++    "skills/process-phase/scripts/local_review.py",
+     "skills/process-phase/scripts/milestone_execution.py",
+     "skills/process-phase/scripts/milestone_grants.py",
+     "skills/process-phase/scripts/milestone_permissions.py",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 91b6317b..f34210e9 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "ccf3e2cafe68708163cee2e781ae333fe7a0ae4ffa7c14e302819aa2db0d483f"
++CASE_SHA256 = "36dbbc66d49bcc6fefbc7fd5e9dc73a7e57b36289ffa2882c860650f99b7c1ed"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap"},
+@@ -112,7 +112,7 @@ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
+              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+ ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
+               for entry in ("process-phase", "process-milestone-phase")
+-              for name in ("milestone_permissions", "milestone_grants")}
++              for name in ("milestone_permissions", "milestone_grants", "local_review")}
+ 
+ 
+ def require(condition, message):
+@@ -955,6 +955,18 @@ print(sys.argv[1])
+         planning.rmdir()
+         return entry["id"], denied["error"]["code"]
+ 
++    def local_review(self, path):
++        """Exercise the strict response contract without any model, client or account."""
++        adapter = load(path)
++        verdict = adapter["verdict"]
++        answer = "No findings.\nVERDICT: APPROVE\n"
++        observed(adapter["PROFILE"], "(version 1)(allow default)(deny network*)")
++        observed(verdict(b"VERDICT: CHANGES_REQUESTED"), "VERDICT: CHANGES_REQUESTED")
++        valid = observed(verdict(answer.encode()), answer)
++        invalid = refused("local review refused", verdict, answer.encode() + b"more")
++        refused("local review refused", verdict, b"VERDICT: CHANGES_REQUESTED\n" + answer.encode())
++        return valid, invalid
++
+     def milestone_grants(self, path):
+         """Bind a real challenge to its bytes, principal and namespace at apply and use."""
+         harness = """
+@@ -1013,8 +1025,39 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+             self.grant_pair(ledger, witness, state)
+             cli[-1] = path
+             self.capture_upgrade(home, repo, previous, cli, lambda data: sign(data, owner, "dev-tools-capture-repair"))
++            self.action_limits(home, repo, path)
+             return 2, error.strip()
+ 
++    def action_limits(self, home, repo, path):
++        """Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores."""
++        import pwd
++
++        grants = load(path)
++        account = pwd.struct_passwd(("fixture", "x", os.getuid(), os.getgid(), "", str(home), "/bin/false"))
++        with patch.object(pwd, "getpwuid", return_value=account):
++            store = grants["GrantStore"]()
++            args = dict(repo=repo, client="codex", milestone="first", action="review")
++            terms = store.check(**args)
++            request = dict(id="b" * 64, action="review", milestone="first", approved=terms["actions"]["review"][0])
++            with grants["locked"]() as tx:
++                tx.reserve(request, tx.proof(), 7)
++            left = dict(calls=1, micro_usd=0)
++            observed(store.inspect()["remaining"], dict(cumulative=left, milestones=dict(first=left)))
++            before = _snapshot(home)
++            # A free replay would fit. A new paid launch would not.
++            for identifier, amount in (("b", 0), ("c", 1)):
++                with grants["locked"]() as tx:
++                    refused("milestone grant refused", tx.reserve, dict(request, id=identifier * 64),
++                            tx.proof(), amount)
++            refused("milestone grant refused", store.dispatch, owner_json(request).encode(), session=bytes(32))
++            observed(_snapshot(home) == before, True)
++            with grants["locked"]() as tx:
++                tx.reserve(dict(request, id="c" * 64), tx.proof(), 0)
++            zero = dict(calls=0, micro_usd=0)
++            observed(store.inspect()["remaining"], dict(cumulative=zero, milestones=dict(first=zero)))
++            with grants["locked"]() as tx:
++                refused("milestone grant refused", tx.reserve, dict(request, id="d" * 64), tx.proof(), 0)
++
+     def capture_upgrade(self, home, repo, previous, cli, sign):
+         """Require the actual reviewed edit and an unsigned refusal at each installed entry."""
+         store = home / ".devtools-grants"
+@@ -1124,7 +1167,13 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+         traces.mkdir(mode=0o700)
+         capture = dict(source=dict(kind="native", executable=pin(Path(sys.executable).resolve())),
+                        data=dict(read=["usage"], send=[], private_paths=[str(journal), str(traces)], retention_days=7))
+-        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800, actions=dict(commit=[commit], capture=[capture]))
++        limit = dict(calls=2, micro_usd=7)
++        review = dict(reviewer=dict(route="fixture", recipient="fixture", model="fixture",
++                                    effort="fixed", subjects=["plan"]),
++                      data=dict(read=["packet"], send=[], private_paths=[], retention_days=0),
++                      budget=dict(milestone=limit, cumulative=limit))
++        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800,
++                     actions=dict(commit=[commit], capture=[capture], review=[review]))
+         return owner_json(terms), signer, owner, other
+ 
+     def milestone_permissions(self, path):
+@@ -1251,6 +1300,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+ 
+     def review_tool(self, path):
+         tool = load(path)
++        refused("unknown reviewer", tool["command"], "mlx-local", tool["DEFAULT_SETTINGS"], error=tool["Stop"])
+         choices = [json.loads(command(path, "reviewer", "--driver", driver)[0])["tool"] for driver in CLIENTS]
+         _, err = command(path, "reviewer", code=2, reason="pass --reviewer")
+         packet = SimpleNamespace(answer_contract=json.dumps(dict(form="text_final_verdict", allowed_verdicts=["accept"])))
+@@ -1366,7 +1416,7 @@ def route_observations(lane, cell, result):
+ def check():
+     cases, owners, inputs = catalog()
+     requests = probe_requests(cases)
+-    require(len(requests) == 46, "coverage: expected 46 executable probes")
++    require(len(requests) == 48, "coverage: expected 48 executable probes")
+     with ThreadPoolExecutor(max_workers=4) as pool:
+         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
+         tools = {p: worker.result() for p, worker in workers.items()}
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 99150c52..617151fb 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "7d4daa1a5a0bcb596d7e068136ed8d8b544866dfbf6de27639ab51a716d69c39",
+-        "tests/fixtures/plugin-parity/cells.json": "ccf3e2cafe68708163cee2e781ae333fe7a0ae4ffa7c14e302819aa2db0d483f",
++        runner: "1e1589ae5112c0bcf37129b88762e72c1269d8ab423d0a14df24f01e388c098f",
++        "tests/fixtures/plugin-parity/cells.json": "36dbbc66d49bcc6fefbc7fd5e9dc73a7e57b36289ffa2882c860650f99b7c1ed",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
+         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
+                               capture_output=True, text=True)
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 180 paths, 46 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
+         print(done.stdout, end="")
+diff --git a/docs/coders.html b/docs/coders.html
+index d39578bc..0cce4b39 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -98,6 +98,19 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+   <p>Choose a private journal outside the Git worktrees. Run <code>usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N</code> for each worktree that should collect evidence. Re-arm between prompts to switch phases inside the same chat. Omit <code>--phase</code> to collect work at milestone scope.</p>
+   <p>A configured source can be reused when a fresh driver prompt after arming yields a successful entry check. If the source is absent, stale or still unusable after checking the event’s Git worktree and the shared journal path, the phase driver asks you to approve the exact local setup. The proposal names the client and version, settings file, event commands, authorized trace directory and trust action. It explains what usage evidence goes in the private journal and how the fresh turn will be verified. You can skip setup and leave phase completion pending while independent preparation continues. This choice is yours even in auto mode.</p>
+   <h3 id="inspect-capture">Inspect a stale capture source</h3>
++  <p>The <a href="milestone.html#actions">private action helper</a> checks one
++    current native submit and stop pair. It observes the open turn at entry and
++    requires the latest completed driver observation for the same activation,
++    session and worktree at use. A missing entry, duplicate producer or gap
++    blocks the action. An eligibility result cannot supply an observation.
++    Ordinary one-time capture and separately authorized controllers retain their
++    existing requirements.</p>
++  <p>Token totals and API-equivalent prices describe observed use. A provider
++    quota or estimated cap cannot establish the cost of an entire future
++    launch. Only the opted-in offline MLX packet route can reserve zero
++    additional provider spend. No automatic paid reviewer or controller
++    qualifies. Private reservations count launches separately from requests
++    and measured driver turns.</p>
+   <ol>
+     <li>Confirm the event worktree, active session and private journal against the
+       arm and check commands. Check the journal file (0600) and its immediate
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 0d5bc811..e5902d26 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -99,8 +99,9 @@
+     <h2>Manage a private milestone grant</h2>
+     <p>Both plugins can check signed terms across registered worktrees. A separate
+       <a href="#capture-repair">signed repair</a> can change the path in an existing hook pair.
+-      The helper cannot install new hooks, collect data, launch a controller or review, debit a balance,
+-      commit, or authorize publication. The workflow still asks for your choices.
++      A <a href="#actions">trusted launcher</a> can use a signed local packet review
++      or local commit under additional checks. Automatic paid reviews, controllers,
++      hook installation and publication remain unavailable. The workflow still asks for your choices.
+       Installation alone creates no grant.</p>
+   </div>
+   <h3>Establish trust before running the helper</h3>
+@@ -264,7 +265,9 @@ PY</pre>
+     <li>Use the same budget for every review and controller alternative. Both
+       <code>milestone</code> and <code>cumulative</code> need nonnegative integer
+       <code>calls</code> and <code>micro_usd</code> ceilings for incremental cost.
+-      Exhausting either unit blocks use. These ceilings do not enforce provider billing.</li>
++      Every launch needs a remaining call at both levels. A verified zero-cost
++      launch can use a zero dollar balance. Spending above either ceiling blocks
++      even that route. Local accounting cannot enforce provider billing.</li>
+   </ul>
+   <pre class="code">"$PY" -I -S -B "$GRANT" prepare &lt; terms.json &gt; proposal.json</pre>
+   <p>Transfer the exact file privately to the independent owner system. Read the full
+@@ -292,9 +295,9 @@ PY
+   <p>Applying terms alone opens no milestone. The internal <code>GrantStore.restrict</code>
+     operation records a marker at a fresh, independently delegated start. The helper
+     takes the client and milestone identity from its trusted caller. A name alone
+-    proves no delegation. A different name can select a different marker. Phases 4
+-    and 5 must bind actual dispatch and intake to the owner delegation, invoking client
+-    and stable milestone across trees and resumes. A separately delegated new milestone
++    proves no delegation. A different name can select a different marker. The private
++    launcher must independently establish the current owner delegation, invoking
++    client and stable milestone across trees and resumes. A separately delegated new milestone
+     may reuse matching standing terms without another grant signature while the
+     history is certain. Only <code>check</code> reads eligibility on resume.
+     Never create a fresh marker to
+@@ -333,6 +336,101 @@ PY
+     balances stay exhausted across recovery, scope restoration and amendments.</p>
+ </div></section>
+ 
++<section id="actions"><div class="wrap">
++  <h2>What a remembered action can do</h2>
++  <p>These installed Python interfaces require an independently trusted launcher
++    and the <a href="#grants">private account</a>. Ordinary intake does not
++    create that launcher or its evidence. Keep using explicit one-time choices
++    when it is absent. Never fall back to a paid action after a refusal.</p>
++  <h3>One current delegation</h3>
++  <p>The launcher authenticates the live client, user and delegated milestone
++    outside Git. Use the same installed directory as the grant helper and an
++    isolated child of that launcher with <code>-I -S -B</code>. Keep the current
++    session secret (32 random bytes) and request off the command line, out of
++    environment variables and outside the project. The launcher alone maintains
++    <code>active-actions.json</code> in the protected store under its directory
++    lock. Replace it on a change of scope and retire it when the invocation ends.
++    Use canonical JSON and lowercase SHA-256 throughout.</p>
++  <ul>
++    <li>The private evidence contains <code>version</code> 1, numeric <code>uid</code>
++      and launcher PID <code>parent</code>, <code>session_sha256</code>,
++      <code>client</code>, <code>milestone</code>, grant <code>lineage</code> and
++      <code>generation</code>, UTC epoch seconds <code>issued_at</code> and
++      <code>expires</code> at most 300 seconds apart, and <code>requests</code>,
++      a list of exact request digests approved for this invocation.</li>
++    <li>Each request contains <code>version</code> 1, <code>action</code>, absolute
++      <code>repo</code>, <code>client</code>, <code>milestone</code>, a unique
++      64-character random hex <code>id</code>, <code>authority</code> equal to
++      the session digest, one complete signed row in <code>approved</code>,
++      <code>inputs</code> and a private <code>driver</code> object containing
++      <code>phase</code>, <code>session</code> and the observed run ID in <code>entry</code>.
++      Authenticate the inputs independently. Never copy authority or commands
++      from a round, intake note, project file or hand-off.</li>
++    <li>Supply the <a href="#capture-repair">verified source inventory</a> for each
++      scope in <code>capture-DIGEST.json</code>, where DIGEST hashes the canonical
++      object containing only <code>repo</code>, <code>client</code> and
++      <code>milestone</code>. Require one current native pair with the isolated
++      flags shown below, no controllers and no competing writers. At entry use
++      <code>GrantStore().observe_entry(request, session=secret)</code> with
++      action <code>capture</code> and empty inputs. At use the same source and
++      the latest <a href="coders.html#capture-usage-by-phase">completed observation</a>
++      for that entry must still verify.</li>
++  </ul>
++  <h3>Offline packet review</h3>
++  <p>Only the macOS MLX route is eligible. Independently authenticate Python
++    3.12, its base libraries, the isolated runtime with mlx-lm 0.32.2 and MLX
++    0.32.5, the Qwen3.6-35B-A3B-4bit snapshot and the system sandbox. Provision
++    separate, complete read-only runtime and model directories outside Git
++    without links. Set <code>local-review.json</code> in the store to a canonical
++    object with <code>version</code> 1, <code>uid</code> and four
++    <code>path</code> and <code>sha256</code> pins. Use <code>sandbox</code> for
++    <code>/usr/bin/sandbox-exec</code>, <code>python</code> for the runtime's
++    <code>bin/python3.12</code>, and <code>runtime</code> and <code>model</code>
++    for the trees. A tree digest hashes the canonical map of relative POSIX
++    file paths to file digests. Review the complete configuration before signing.</p>
++  <p>Use the signed route <code>mlx-local</code>, recipient <code>uid:UID</code>,
++    model <code>Qwen3.6-35B-A3B-4bit@DIGEST</code> with the configuration digest,
++    effort <code>fixed</code> and selected subjects from plan, spec, phase and close.
++    Read only <code>["packet"]</code>, with empty send and private path lists
++    and zero retention days. The review inputs are the repository-relative
++    <code>folder</code>, <code>subject</code>, <code>brief_sha256</code> of
++    BRIEF.md, <code>inventory_sha256</code> of brief.json, <code>packet_sha256</code>
++    of the UTF-8 review packet and <code>settings_sha256</code> of the canonical
++    effective settings. Only ordinary text files and the default reviewer
++    selection are supported. Required panels keep their separate authorization.</p>
++  <p>Call <code>review_tool.run_automatic(request, session=secret, response=buffer)</code>
++    with canonical request bytes and an empty <code>io.BytesIO</code>. The
++    synchronous adapter uses a private working directory, a fixed offline
++    environment and a sandbox denying networking. It accepts up to 128 KiB
++    including instructions and limits generation to 64 tokens and output to
++    64 KiB. A missing or conflicting terminal verdict fails the call. Inspect
++    the answer privately and close the buffer immediately. The response supplies
++    no automatic gate approval or assurance of review quality.</p>
++  <p>One launch consumes one call and its maximum incremental provider cost
++    at both levels before startup. A call counts a launch regardless of the
++    number of underlying requests. This route makes no provider requests and
++    reserves zero micro-USD. Local equipment costs remain yours. Usage estimates,
++    subscription quotas and CLI caps cannot prove a hard maximum. Inspection
++    reports reserved amounts in <code>spent</code>, separately from actual bills.
++    An interrupted or failed launch remains charged. Never reuse a request ID.
++    Amendments and new milestones preserve cumulative consumption.</p>
++  <h3>One local commit</h3>
++  <p>Use <code>GrantStore().dispatch(request, session=secret)</code> with action
++    <code>commit</code> only after separately staging the exact authorized paths.
++    Inputs bind the <code>parent</code>, staged <code>tree</code>, complete
++    newline-terminated <code>message</code>, local Git <code>config_sha256</code>
++    and <code>hooks</code>, a map of active hook names to executable pins.
++    Verify the hook code and its dependencies independently. Use a self-contained
++    local Git configuration with an executable pre-commit hook, local identity
++    and no reliance on global settings. Unsupported configuration blocks use.</p>
++  <p>Keep other writers stopped. The helper verifies the attached topic,
++    parent, staged tree, paths and coder attribution and runs ordinary Git commit
++    with hooks enabled. It checks the resulting commit again. An uncertain
++    result may mean the branch moved. Inspect the tip before any new action.
++    No automatic retry, rollback, push, hook bypass or change to unrelated Git
++    commands is authorized.</p>
++</div></section>
++
+ <section id="capture-repair"><div class="wrap">
+   <h2>Repair capture after an installation move</h2>
+   <p>First <a href="coders.html#inspect-capture">inspect the loaded commands</a>. Ordinary
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 6255d766..820b5f30 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -396,6 +396,16 @@ Inside each implementation turn and before editing, run `usage_capture.py check
+ 
+ A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`. Use the same check arguments with `--runs` to recover lost run IDs and inspect run status and coverage. The listing is diagnostic. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source, obtaining revised approval if setup changes, and re-verify the affected work in a fresh measured driver turn. Repeating `Stop` for an already completed run cannot supply missing usage. Keep the original gap in the record and require the new run's `check --completed RUN_ID` to exit 0 with observed implementation usage before advancing. The completion report includes observed counters, unknown rows and trace-level issues that can cover other turns in the same trace. Verify before changing the milestone or phase binding.
+ 
++### Driver evidence for a private action
++
++The [installed action helper](https://vasiloglou.github.io/dev-tools/milestone.html#actions)
++requires the verified launcher to observe the open implementation run before
++work. It checks the same producer and latest completed observation again at
++dispatch. An approved grant or a repaired command cannot supply missing usage.
++Keep the session, request and result private. No automatic controller qualifies.
++Continue ordinary one-time capture independently. The local MLX packet route
++does not replace a required independent or panel review.
++
+ ## Reachability evidence for enabled projects
+ 
+ Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
+diff --git a/skills/milestone/process-phase/references/review-and-record.md b/skills/milestone/process-phase/references/review-and-record.md
+index 67baf763..90189bf8 100644
+--- a/skills/milestone/process-phase/references/review-and-record.md
++++ b/skills/milestone/process-phase/references/review-and-record.md
+@@ -199,6 +199,15 @@ obligation does not retroactively widen what the phase established.
+ 
+ ### The commit
+ 
++For a separately authorized [private local commit](https://vasiloglou.github.io/dev-tools/milestone.html#actions),
++verify the attached topic ref, current parent, exact staged tree, literal paths,
++complete message, hooks and coder checks at use. Keep other writers stopped.
++On refusal do not retry by running Git directly. An uncertain result can mean
++the branch already moved. Inspect its tip, parent, tree and message before
++requesting any new operation. This authority covers no staging, hook bypass,
++branch change, push or publication. The usual one-time commit instructions
++continue to apply independently.
++
+ The record contract's grammar with the phase scope token that contract defines
+ ([`milestone-record-format.md`](milestone-record-format.md), Scope tokens):
+ `feat(phase-N): ...`, and `test(...)`,
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index da6eacae..1d6c5ff0 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -160,6 +160,36 @@ Migrate `--reviewer gemini` to `--reviewer agy` and replace
+ remain readable through `status`. In panels, both profiles request high effort
+ and the new Antigravity route requires fresh qualification.
+ 
++## Optional offline packet review
++
++A subscription, token forecast or CLI spending estimate cannot establish the
++maximum charge of an entire launch. Automatic use currently supports only the
++explicitly approved local MLX route on macOS. No paid reviewer or controller
++qualifies. An unavailable route leaves the action pending. Keep ordinary
++one-time consent separate. Never translate refusal into a call to `run`.
++
++Only an independently verified launcher outside Git can use the installed
++`review_tool.py` function `run_automatic(request, session=secret, response=buffer)`.
++Use the absolute installation containing the selected skill under Codex or the
++invoking plugin root under Claude Code. Follow the
++[private action contract](https://vasiloglou.github.io/dev-tools/milestone.html#actions).
++The call is synchronous. Supply canonical private request bytes and an empty
++`io.BytesIO`. Inspect the verified text privately and close the buffer immediately.
++Keep every private input out of the round folder and public history.
++
++The adapter accepts a plan, spec, phase or close packet of ordinary text files.
++It rechecks the subject, represented brief, inventory, exact packet, effective
++settings and separate panel policy. No local answer supplies panel evidence,
++qualifies an independent reviewer or approves a gate. Required panels still
++need their own authorization and coordinator evidence.
++
++Never start `_watch` directly. The ordinary one-time runner binds the watcher to
++its original launch in memory or through a private pipe. No automatic request,
++command or permission can be recovered from `run.json`. Check the private
++balances after interruption. A reserved launch remains charged even when the
++result is unavailable. A fresh request for another launch needs its own scope
++check and available capacity.
++
+ ## The findings ledger
+ 
+ `FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
+diff --git a/skills/milestone/process-phase/scripts/local_review.py b/skills/milestone/process-phase/scripts/local_review.py
+new file mode 100644
+index 00000000..d2deed3b
+--- /dev/null
++++ b/skills/milestone/process-phase/scripts/local_review.py
+@@ -0,0 +1,137 @@
++"""Offline MLX packet transport for the installed milestone grant dispatcher.
++
++The operator authenticates the OS, Python distribution and sealed trees before
++pinning them. No client discovery, network fallback, CLI or output in a checkout.
++"""
++from __future__ import annotations
++
++import hashlib
++import os
++from pathlib import Path
++import selectors
++import stat
++import subprocess
++import sys
++import tempfile
++import time
++
++
++PROFILE = "(version 1)(allow default)(deny network*)"
++MODEL = "Qwen3.6-35B-A3B-4bit"
++INPUT_LIMIT = 128 * 1024
++OUTPUT_LIMIT = 64 * 1024
++TIMEOUT = 300
++REFUSAL = "local review refused"
++
++
++def require(condition):
++    if not condition:
++        raise ValueError(REFUSAL)
++
++
++def system_sandbox():
++    require(sys.platform == "darwin")
++    binary = Path("/usr/bin/sandbox-exec")
++    require(binary.lstat().st_uid == 0)
++    return binary
++
++
++def sealed_tree(root, checks):
++    """Hash the complete read-only materialization, including imported code and weights."""
++    checks.directory(root)
++    checks.outside_git(root)
++    payload = {}
++
++    def visit(folder):
++        before = folder.lstat()
++        checks.safe_mode(before, directory=True)
++        require(not before.st_mode & 0o222 and not (folder / ".git").exists())
++        for path in folder.iterdir():
++            info = path.lstat()
++            if stat.S_ISDIR(info.st_mode):
++                visit(path)
++            else:
++                require(not info.st_mode & 0o7222 and info.st_nlink == 1)
++                with checks.reader(path, checked_parent=True) as stream:
++                    payload[path.relative_to(root).as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
++        after = folder.lstat()
++        require(os.path.samestat(before, after) and before.st_ctime_ns == after.st_ctime_ns)
++
++    visit(root)
++    require(payload)
++    return checks.digest(checks.canonical(payload))
++
++
++def verify_runtime(host, approved, checks):
++    """Bind the entire private configuration digest to one signed reviewer identity."""
++    raw = checks.read(host.state / "local-review.json", private=True)
++    config = checks.decode(raw)
++    checks.fields(config, "version uid sandbox python runtime model")
++    checks.version(config)
++    checks.number(config["uid"])
++    require(config["uid"] == os.getuid())
++    reviewer = approved["reviewer"]
++    require(reviewer["route"] == "mlx-local" and reviewer["recipient"] == f"uid:{os.getuid()}"
++            and reviewer["model"] == MODEL + "@" + checks.digest(raw) and reviewer["effort"] == "fixed")
++    require(approved["data"] == dict(read=["packet"], send=[], private_paths=[], retention_days=0))
++    sandbox = checks.pinned_binary(config["sandbox"], host.forbidden)
++    require(Path(sandbox) == system_sandbox())
++    python = checks.pinned_binary(config["python"], host.forbidden)
++    runtime, model = (checks.executable(config[key]) for key in ("runtime", "model"))
++    checks.separate(runtime, (*host.forbidden, model))
++    checks.separate(model, host.forbidden)
++    require(Path(python) == runtime / "bin/python3.12")
++    for key, root in (("runtime", runtime), ("model", model)):
++        require(sealed_tree(root, checks) == config[key]["sha256"])
++    return sandbox, python, str(model)
++
++
++def verdict(raw):
++    """Keep valid UTF-8 verbatim. No Markdown decoration, second verdict or trailing prose."""
++    require(type(raw) is bytes and 0 < len(raw) <= OUTPUT_LIMIT and b"\0" not in raw)
++    try:
++        text = raw.decode("utf-8")
++    except UnicodeError:
++        raise ValueError(REFUSAL) from None
++    last = text.removesuffix("\n").split("\n")[-1]
++    require(last in ("VERDICT: APPROVE", "VERDICT: CHANGES_REQUESTED") and text.count("VERDICT:") == 1)
++    return text
++
++
++def _bounded_output(child, deadline):
++    raw = bytearray()
++    with selectors.DefaultSelector() as selector:
++        selector.register(child.stdout, selectors.EVENT_READ)
++        while True:
++            require(selector.select(max(0, deadline - time.monotonic())))
++            chunk = os.read(child.stdout.fileno(), OUTPUT_LIMIT + 1 - len(raw))
++            if not chunk:
++                break
++            raw.extend(chunk)
++            require(len(raw) <= OUTPUT_LIMIT)
++    require(child.wait(timeout=max(0, deadline - time.monotonic())) == 0)
++    return verdict(bytes(raw))
++
++
++def _generate(host, approved, checks, packet, recheck):
++    """Only the locked dispatcher supplies verified values and the final live check."""
++    sandbox, python, model = verify_runtime(host, approved, checks)
++    require(type(packet) is bytes and 0 < len(packet) <= INPUT_LIMIT)
++    command = [sandbox, "-p", PROFILE, python, "-I", "-B", "-m", "mlx_lm", "generate",
++               "--model", model, "--prompt", "-", "--max-tokens", "64", "--temp", "0",
++               "--chat-template-config", '{"enable_thinking":false}', "--verbose", "false"]
++    # A private unlinked input avoids blocking on a full pipe while enforcing the output bound.
++    with tempfile.TemporaryDirectory(dir=host.state) as home, tempfile.TemporaryFile(dir=home) as source:
++        source.write(packet)
++        source.seek(0)
++        env = dict(HOME=home, PATH="/usr/bin:/bin", HF_HUB_OFFLINE="1",
++                   TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
++        recheck()
++        deadline = time.monotonic() + TIMEOUT
++        with subprocess.Popen(command, cwd=home, env=env, stdin=source, stdout=subprocess.PIPE,
++                              stderr=subprocess.DEVNULL, start_new_session=True) as child:
++            try:
++                return _bounded_output(child, deadline)
++            finally:
++                if child.poll() is None:
++                    child.kill()
+diff --git a/skills/milestone/process-phase/scripts/milestone_grants.py b/skills/milestone/process-phase/scripts/milestone_grants.py
+index 4ead9858..830cc8c7 100644
+--- a/skills/milestone/process-phase/scripts/milestone_grants.py
++++ b/skills/milestone/process-phase/scripts/milestone_grants.py
+@@ -9,6 +9,7 @@ from __future__ import annotations
+ 
+ import contextlib
+ import hashlib
++import io
+ import json
+ import os
+ from pathlib import Path
+@@ -21,6 +22,7 @@ import subprocess
+ import sys
+ import time
+ import tomllib
++from types import SimpleNamespace
+ 
+ 
+ LIMIT = 1 << 20
+@@ -355,12 +357,15 @@ def installation(pin, provider, forbidden):
+     return root
+ 
+ 
+-def run(argv, data=b"", *, reject=False):
++def run(argv, data=b"", *, reject=False, cwd="/", git=None):
+     # No Git discovery in the caller's cwd, agent socket, forwarded configuration,
+     # executable overrides, Python paths or shell. Children never receive a tty.
+     env = dict(PATH="/usr/bin:/bin", LC_ALL="C", HOME="/dev/null", GIT_CONFIG_NOSYSTEM="1",
+                GIT_CONFIG_GLOBAL="/dev/null", GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
+-    done = subprocess.run(argv, cwd="/", env=env, input=data, capture_output=True, timeout=10)
++    if git is not None:
++        require(Path(git).name == "git")
++        env.update(PATH=f"{Path(git).parent}:/usr/bin:/bin", GIT_NO_REPLACE_OBJECTS="1", GIT_ALLOW_PROTOCOL="")
++    done = subprocess.run(argv, cwd=cwd, env=env, input=data, capture_output=True, timeout=30)
+     require(done.returncode > 0 if reject else done.returncode == 0)
+     return done.stdout
+ 
+@@ -649,6 +654,10 @@ def marker(row):
+ def validate_ledger(state, host):
+     """Check structure even for inspection, negative transitions and recovery."""
+     keys = "version lineage revision generation grant revoked pending restrictions opt_out spent"
++    for optional in ("entries", "reservations"):
++        if optional in state:
++            require(state["revision"] and state["grant"])
++            keys += " " + optional
+     number(state["revision"])
+     fields(state, keys + (" clone uncertain" if state["revision"] else ""))
+     version(state)
+@@ -674,6 +683,28 @@ def validate_ledger(state, host):
+         counts(balance)
+     for key in COUNTERS:
+         require(sum(row[key] for row in spent["milestones"].values()) == spent["cumulative"][key])
++    entries = state.get("entries", [])
++    require(type(entries) is list and len(entries) == len(set(entries)))
++    for entry in entries:
++        hex_id(entry)
++    reservations = state.get("reservations", {})
++    require(type(reservations) is dict)
++    totals = {}
++    for identifier, reservation in reservations.items():
++        hex_id(identifier)
++        fields(reservation, "action milestone request_sha256 micro_usd")
++        hex_id(reservation["request_sha256"])
++        number(reservation["micro_usd"])
++        milestone = reservation["milestone"]
++        require(milestone in restrictions)
++        if reservation["action"] == "commit":
++            require(reservation["micro_usd"] == 0)
++        else:
++            require(reservation["action"] == "review")
++            total = totals.setdefault(milestone, dict.fromkeys(COUNTERS, 0))
++            total["calls"] += 1
++            total["micro_usd"] += reservation["micro_usd"]
++            require(all(total[k] <= spent["milestones"][milestone][k] for k in COUNTERS))
+     pending = state["pending"]
+     if pending is not None:
+         fields(pending, "sha256 challenge operation expires prior_revision")
+@@ -835,7 +866,7 @@ class Transaction:
+         self.host.verify(grant["document"].encode(), grant["signature"])
+         return self.signed["terms"]
+ 
+-    def eligible(self, repo, client, milestone, action, *, repairing=False):
++    def eligible(self, repo, client, milestone, action, *, repairing=False, dispatch=False):
+         """Always apply both the signed terms and the live restrictions under the same lock."""
+         scope(milestone)
+         row = self.state["restrictions"][milestone]
+@@ -847,12 +878,37 @@ class Transaction:
+         denied.update(row["denied"])
+         if repairing:
+             require("setup" not in denied)
+-        if action in ("controller", "review"):
++        if action in ("controller", "review") and not dispatch:
+             balances = remaining(self.state, terms)
+             require(all(balances["cumulative"].values()) and all(balances["milestones"][milestone].values()))
+         require(time.time() < terms["expires"])
+         return terms, router, denied
+ 
++    def reserve(self, request, terms, maximum):
++        """Irrevocably spend before a launch. Never hand out a dispatch credential."""
++        state = self.state
++        require(not state["uncertain"] and state["pending"] is None)
++        number(maximum)
++        key, milestone, action = request["id"], request["milestone"], request["action"]
++        hex_id(key)
++        receipts = state.setdefault("reservations", {})
++        require(key not in receipts)
++        if action == "review":
++            budget = validate_terms(terms)
++            spent = state["spent"]
++            local = spent["milestones"].setdefault(milestone, dict.fromkeys(COUNTERS, 0))
++            for level, row in (("milestone", local), ("cumulative", spent["cumulative"])):
++                require(row["calls"] < budget[level]["calls"]
++                        and row["micro_usd"] + maximum <= budget[level]["micro_usd"])
++            for row in (local, spent["cumulative"]):
++                row["calls"] += 1
++                row["micro_usd"] += maximum
++        else:
++            require(action == "commit" and maximum == 0)
++        receipts[key] = dict(action=action, milestone=milestone, micro_usd=maximum,
++                             request_sha256=digest(canonical(request)))
++        self.save()
++
+ 
+ @contextlib.contextmanager
+ def locked(mode="read"):
+@@ -905,7 +961,7 @@ def pending_for(document, signed):
+ 
+ 
+ class GrantStore:
+-    """Owner administration and internal read-only eligibility. No effect is dispatched."""
++    """Owner administration, comparison and separately authenticated synchronous actions."""
+ 
+     def prepare(self, terms: dict, *, recovery: bool = False, restore: str | None = None) -> bytes:
+         with locked("recover" if recovery else "read") as tx:
+@@ -1014,6 +1070,32 @@ class GrantStore:
+         with locked() as tx:
+             return tx.eligible(repo, client, milestone, action)[0]
+ 
++    def observe_entry(self, request: bytes, *, session: bytes) -> dict:
++        """Corroborate the open turn before work. A completed observation cannot backfill entry."""
++        with locked() as tx:
++            value = decode(request)
++            require(value["action"] == "capture" and value["inputs"] == {})
++            _, fingerprint = action_context(tx, value, session, entering=True)
++            entries = tx.state.setdefault("entries", [])
++            require(fingerprint not in entries)
++            entries.append(fingerprint)
++            tx.save()
++            return dict(action="capture", decision="observed")
++
++    def dispatch(self, request: bytes, *, session: bytes, expected=None, response=None) -> dict:
++        """Only a trusted parent may submit a currently bound private request."""
++        with locked() as tx:
++            value = decode(request)
++            action = value["action"]
++            require(action in ("review", "commit") and expected in (None, action))
++            terms, _ = action_context(tx, value, session)
++            if action == "review":
++                require(type(response) is io.BytesIO and not response.closed
++                        and not response.tell() and not response.getvalue())
++                return dispatch_review(tx, value, terms, session, response)
++            require(response is None)
++            return dispatch_commit(tx, value, terms, session)
++
+ 
+ class CaptureIssue(Exception):
+     """A non-editable preview. Only fixed labels may cross the CLI boundary."""
+@@ -1061,8 +1143,8 @@ def provider_keys(provider, plugins):
+     return {current} if current in plugins else {legacy}.intersection(plugins)
+ 
+ 
+-def capture_inventory(host, request):
+-    path = host.state / "capture-inventory.json"
++def capture_inventory(host, request, *, at_use=False):
++    path = host.state / (f"capture-{digest(canonical(request))}.json" if at_use else "capture-inventory.json")
+     if not exists(path):
+         raise CaptureIssue("incomplete")
+     view = decode(read(path, private=True))
+@@ -1276,7 +1358,7 @@ def inspect_sources(host, router, client, projects, view):
+     return sources, source, info, raw, settings, handlers, args
+ 
+ 
+-def replacement_command(host, terms, args):
++def capture_binding(host, terms, args):
+     python, script, client, journal, traces, _flagged = args
+     payload = host.pins["installation"]["payload"]
+     require({CAPTURE, "skills/coders/scripts/usage_accounting.py"} <= payload.keys())
+@@ -1294,6 +1376,12 @@ def replacement_command(host, terms, args):
+     except ValueError:
+         raise CaptureIssue("journal-directory-not-private", "review-journal-permissions") from None
+     separate(journal, (traces,))
++    return matches[0]
++
++
++def replacement_command(host, terms, args):
++    capture_binding(host, terms, args)
++    python, script, client, journal, traces, _flagged = args
+     current = host.plugin / CAPTURE
+     if script == current:
+         raise CaptureIssue("current", "verify-client-trust")
+@@ -1379,7 +1467,7 @@ def capture_preview(request: dict) -> dict:
+         return dict(status="stale", next="review-exact-edit", proposal=plan)
+ 
+ 
+-def refresh_capture(tx):
++def refresh_capture(tx, *, published=False):
+     """Reopen the complete authenticated state without dropping or recursively taking its lock."""
+     host = tx.host
+     require(os.path.samestat(tx.lock_info, directory(host.state, private=True)))
+@@ -1389,7 +1477,9 @@ def refresh_capture(tx):
+     fresh = Host(host.state, host.witness)
+     require(fresh.pins == host.pins and not exists(fresh.hold))
+     current = Transaction(fresh, False, None, read(fresh.ready, private=True))
+-    require(current.prior == tx.prior)
++    expected = head(canonical(tx.state), tx.state["revision"]) if published else tx.prior
++    require(current.prior == expected)
++    current.lock_info = tx.lock_info
+     return current
+ 
+ 
+@@ -1439,6 +1529,220 @@ def capture_apply(request: dict, approval: dict) -> dict:
+         return dict(status="repaired", next="reload-and-review")
+ 
+ 
++# This is an in-process interface for the trusted launcher, never a grant CLI
++# accepting a proof, account path, executable or pending command from a project.
++def invocation(tx, request, session):
++    outside_git(Path.cwd())
++    fields(request, "version action repo client milestone id authority approved inputs driver")
++    version(request)
++    hex_id(request["id"])
++    require(type(session) is bytes and len(session) == 32 and request["authority"] == digest(session))
++    proof = decode(read(tx.host.state / "active-actions.json", private=True))
++    fields(proof, "version uid parent session_sha256 client milestone generation lineage issued_at expires requests")
++    version(proof)
++    for key in ("uid", "parent", "generation", "issued_at", "expires"):
++        number(proof[key])
++    require(proof["uid"] == os.getuid() and proof["parent"] == os.getppid() and proof["parent"] > 1
++            and proof["session_sha256"] == request["authority"]
++            and all(proof[k] == request[k] for k in ("client", "milestone"))
++            and all(proof[k] == tx.state[k] for k in ("generation", "lineage"))
++            and proof["issued_at"] <= time.time() < proof["expires"] <= proof["issued_at"] + 300)
++    for fingerprint in items(proof["requests"]):
++        hex_id(fingerprint)
++    require(digest(canonical(request)) in proof["requests"])
++    require(not tx.state["uncertain"] and tx.state["pending"] is None)
++    return proof
++
++
++ENTRY_CHECK = """
++import json, runpy, sys
++from pathlib import Path
++script = Path(sys.argv[1])
++sys.path.insert(0, str(script.parent))
++check = runpy.run_path(str(script))["check_phase"]
++private = json.load(sys.stdin)
++if check(Path(private["journal"]), Path.cwd(), *sys.argv[2:], private["session"], None, False) != private["completed"]:
++    raise ValueError("wrong driver entry")
++"""
++
++
++def driver_observation(tx, request, terms, router, entering):
++    """Inspect the single producer and use the installed live journal checks, never a receipt alone."""
++    host = tx.host
++    repo = path_value(request["repo"])
++    context = {key: request[key] for key in ("client", "repo", "milestone")}
++    driver = request["driver"]
++    fields(driver, "phase session entry")
++    require(re.fullmatch(r"phase-[0-9]+[a-z]?", driver["phase"]))
++    text(driver["session"])
++    hex_id(driver["entry"])
++    view = capture_inventory(host, context, at_use=True)
++    _, projects = project_sources(host, terms, repo)
++    sources, *_, args = inspect_sources(host, router, request["client"], projects, view)
++    binding = capture_binding(host, terms, args)
++    python, script, client, journal, traces, flagged = args
++    require(script == host.plugin / CAPTURE and flagged)
++    fingerprint = digest(canonical(dict(scope=context, driver=driver, source=binding, sources=sources,
++                                        inventory=view, lineage=tx.state["lineage"])))
++    if entering:
++        require(canonical(binding) == canonical(request["approved"]))
++        check = ENTRY_CHECK
++    else:
++        require(fingerprint in tx.state.get("entries", []))
++        verification = host.plugin / "skills/process-phase/scripts/phase_verification.py"
++        check = runpy.run_path(str(verification))["PRIVATE_CHECK"]
++    data = canonical(dict(journal=str(journal), session=driver["session"], completed=driver["entry"]))
++    run([str(python), "-I", "-S", "-B", "-c", check, str(script), request["milestone"], driver["phase"],
++         client], data, cwd=repo, git=host.pins["git"]["path"])
++    return fingerprint
++
++
++def action_context(tx, request, session, *, entering=False, reserved=False):
++    """Require one exact alternative and a current, independent delegation and driver."""
++    invocation(tx, request, session)
++    repo = path_value(request["repo"])
++    client, milestone, action = (request[key] for key in ("client", "milestone", "action"))
++    terms, router, denied = tx.eligible(repo, client, milestone, action, dispatch=True)
++    require("capture" not in denied and "capture" in terms["actions"])
++    require(any(canonical(request["approved"]) == canonical(row) for row in terms["actions"][action]))
++    receipts = tx.state.get("reservations", {})
++    if reserved:
++        require(receipts[request["id"]]["request_sha256"] == digest(canonical(request)))
++    else:
++        require(request["id"] not in receipts)
++    fingerprint = driver_observation(tx, request, terms, router, entering)
++    require(time.time() < terms["expires"])
++    invocation(tx, request, session)
++    return terms, fingerprint
++
++
++def verified_action(tx, request, session):
++    fresh = refresh_capture(tx, published=True)
++    action_context(fresh, request, session, reserved=True)
++    return fresh
++
++
++def dispatch_review(tx, request, terms, session, response):
++    # Import siblings only after the complete installation and current grant
++    # have been verified. Neither module consults PATH or a checkout for code.
++    checks = SimpleNamespace(directory=directory, fields=fields, path_value=path_value, require=require,
++                             canonical=canonical, digest=digest, version=version, decode=decode, read=read,
++                             exists=exists, items=items, number=number, executable=executable, reader=reader,
++                             safe_mode=safe_mode, pinned_binary=pinned_binary, separate=separate, outside_git=outside_git)
++    tool = runpy.run_path(str(Path(__file__).with_name("review_tool.py")))
++    adapter = runpy.run_path(str(Path(__file__).with_name("local_review.py")))
++    packet = tool["local_packet"](tx.host, request, checks)
++    require(len(packet) <= adapter["INPUT_LIMIT"])
++    adapter["verify_runtime"](tx.host, request["approved"], checks)
++    tx.reserve(request, terms, 0)
++
++    def recheck():
++        fresh = verified_action(tx, request, session)
++        require(tool["local_packet"](fresh.host, request, checks) == packet)
++        invocation(fresh, request, session)
++        require(time.time() < terms["expires"])
++
++    answer = tool["dispatch_local"](adapter, tx.host, request, checks, packet, recheck)
++    require(tool["local_packet"](tx.host, request, checks) == packet)
++    response.write(answer)
++    return dict(action="review", decision="completed")
++
++
++def commit_hooks(host, repo, git, inputs):
++    """The private request pins the effective hooks and local Git configuration, never a bypass."""
++    raw = read(host.common / "config")
++    require(digest(raw) == inputs["config_sha256"])
++    config = run([git, "config", "--no-includes", "--null", "--file", "-", "--list"], raw)
++    # The action supports ordinary files repositories. Do not execute checkout
++    # filters, fsmonitors, credential helpers or other configured commands.
++    supported = {b"core.repositoryformatversion", b"core.filemode", b"core.bare", b"core.logallrefupdates",
++                 b"core.ignorecase", b"core.precomposeunicode", b"core.hookspath", b"user.name", b"user.email"}
++    seen = set()
++    for field in config.removesuffix(b"\0").split(b"\0"):
++        key = field.partition(b"\n")[0].lower()
++        require(key in supported or re.fullmatch(rb"(?:remote\.[^.]+\.(?:url|fetch)|branch\..+\.(?:remote|merge))", key))
++        require(key not in seen)
++        seen.add(key)
++    hooks = path_value(run([git, "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-path",
++                            "hooks"]).decode().removesuffix("\n"))
++    directory(hooks)
++    require(hooks == host.common / "hooks" or hooks.is_relative_to(repo))
++    approved = inputs["hooks"]
++    require(type(approved) is dict and "pre-commit" in approved
++            and approved.keys() <= {"pre-commit", "prepare-commit-msg", "commit-msg", "dvt-python"})
++    active = {}
++    for path in hooks.iterdir():
++        require(not path.is_symlink())
++        if path.is_file() and os.access(path, os.X_OK) and not path.name.endswith(".sample"):
++            require(path.name in approved and path == executable(approved[path.name]))
++            active[path.name] = dict(path=str(path), sha256=digest(read(path)))
++    require(active == approved)
++
++
++def commit_scope(host, request, *, after=False):
++    repo, inputs, row = path_value(request["repo"]), request["inputs"], request["approved"]
++    fields(inputs, "parent tree message hooks config_sha256")
++    git = pinned_binary(host.pins["git"], host.forbidden)
++    admin = membership(host.trees[repo], live_identity(host.pins["clone"]))
++    attached(git, host.common, admin, [row["branch"]])
++    safe_mode((admin / "index").lstat())
++    for name in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-apply", "rebase-merge",
++                 "sequencer", "index.lock", "HEAD.lock"):
++        require(not exists(admin / name))
++    for key in ("parent", "tree"):
++        require(re.fullmatch("[a-f0-9]{40}", inputs[key]))
++    message = inputs["message"].encode()
++    require(0 < len(message) <= 65536 and b"\0" not in message and message.endswith(b"\n"))
++    commit_hooks(host, repo, git, inputs)
++    command = [git, "--no-replace-objects", "-C", str(repo)]
++    require(run([*command, "symbolic-ref", "HEAD"]) == row["branch"].encode() + b"\n")
++    parent = inputs["parent"]
++    if after:
++        commit = run([*command, "cat-file", "commit", "HEAD"])
++        headers, _, body = commit.partition(b"\n\n")
++        require(headers.splitlines()[:2] == [b"tree " + inputs["tree"].encode(), b"parent " + parent.encode()]
++                and headers.count(b"\nparent ") == 1 and body == message)
++    else:
++        require(run([*command, "rev-parse", "--verify", "HEAD^{commit}"]) == parent.encode() + b"\n")
++    require(run([*command, "write-tree"]) == inputs["tree"].encode() + b"\n")
++    paths = run([*command, "diff-tree", "--no-commit-id", "--no-renames", "-r", "--name-only", "-z",
++                 parent, inputs["tree"], "--"])
++    require(paths and paths.endswith(b"\0") and
++            sorted(paths[:-1].split(b"\0")) == sorted(p.encode() for p in row["commit_scope"]["paths"]))
++    return command, message
++
++
++def dispatch_commit(tx, request, terms, session):
++    """Use ordinary Git commit, including the configured checks. Never try to roll back a moved ref."""
++    repo, inputs = path_value(request["repo"]), request["inputs"]
++    command, message = commit_scope(tx.host, request)
++    coder = tx.host.plugin / "skills/coders/scripts/coders_tool.py"
++    check = [str(Path(sys.executable).resolve()), "-I", "-S", "-B", str(coder), "check", "--base", inputs["parent"]]
++    with temporary(tx.host.state, message) as file:
++        run([*check, "--pending", str(file)], cwd=repo, git=command[0])
++    tx.reserve(request, terms, 0)
++    fresh = verified_action(tx, request, session)
++    require(commit_scope(fresh.host, request) == (command, message))
++    invocation(fresh, request, session)
++    require(time.time() < terms["expires"])
++    try:
++        run([*command, "commit", "--cleanup=verbatim", "--file=-"], message, git=command[0])
++    except (OSError, ValueError, subprocess.SubprocessError):
++        # A hook refusal with the original tip and index is distinct from an
++        # ambiguous publication. Even a clean refusal consumes this request.
++        try:
++            commit_scope(fresh.host, request)
++        except Exception:
++            return dict(action="commit", decision="uncertain")
++        raise
++    try:
++        commit_scope(fresh.host, request, after=True)
++        run(check, cwd=repo, git=command[0])
++    except Exception:
++        return dict(action="commit", decision="uncertain")
++    return dict(action="commit", decision="completed")
++
++
+ def main(argv=None) -> int:
+     args = sys.argv[1:] if argv is None else argv
+     try:
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index 84013bb9..b855c450 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -68,6 +68,7 @@ import io
+ import json
+ import os
+ import re
++import runpy
+ import secrets
+ import shlex
+ import shutil
+@@ -727,6 +728,8 @@ def command(name: str, settings: dict) -> tuple[list[str], str]:
+                 "--print-timeout", "8m"], "review.md"
+     if name == "gemini":
+         raise Stop(AGY_MIGRATION)
++    if name != "claude":
++        raise Stop("unknown reviewer")
+     argv = ["claude", "-p", "--model", settings["claude_model"], "--permission-mode", "plan"]
+     if settings["max_review_effort"]:
+         argv += ["--effort", "high", "--settings", '{"maxEffortLevel":"high"}']
+@@ -744,6 +747,76 @@ def preconditions(name: str) -> list[str]:
+     return []
+ 
+ 
++def run_automatic(request: bytes, *, session: bytes, response: io.BytesIO) -> dict:
++    """Private synchronous call from the independently verified launcher. No CLI fallback."""
++    if not PLUGIN or Path(__file__).parents[1].name not in ("process-milestone-phase", "process-phase"):
++        raise ValueError("milestone grant refused")
++    grants = runpy.run_path(str(Path(__file__).with_name("milestone_grants.py")))
++    return grants["GrantStore"]().dispatch(request, session=session, expected="review", response=response)
++
++
++def local_packet(host, request, checks):
++    """Rebuild the packet in memory from bounded regular files. Never consult run commands."""
++    inputs = request["inputs"]
++    checks.fields(inputs, "folder subject brief_sha256 inventory_sha256 packet_sha256 settings_sha256")
++    root = Path(request["repo"])
++    out = root / checks.path_value(inputs["folder"], relative=True)
++    checks.directory(out)
++    checks.require(not any(checks.exists(out / name) for name in ("run.json", "review.md")))
++    for project in host.projects:
++        path = project / ".devtools/review_tool.settings.json"
++        raw = checks.read(path) if checks.exists(path) else b"{}"
++        checks.decode(raw, exact=False)
++        settings = load_settings(path, raw=raw)
++        require_legacy_review(settings)
++        if project == root:
++            checks.require(settings["reviewer"] == "auto"
++                           and checks.digest(checks.canonical(settings)) == inputs["settings_sha256"])
++    inventory = checks.read(out / "brief.json")
++    represented = checks.read(out / "BRIEF.md")
++    checks.require(checks.digest(inventory) == inputs["inventory_sha256"]
++                   and checks.digest(represented) == inputs["brief_sha256"])
++    brief = checks.decode(inventory, exact=False)
++    checks.version(brief)
++    subject = inputs["subject"]
++    checks.require(subject == brief["subject"] and subject in ("phase", "plan", "spec", "close")
++                   and subject in request["approved"]["reviewer"]["subjects"] and brief["pr"] is None
++                   and represented == brief_text(root, out, brief).encode())
++    blobs = {}
++    left = 128 * 1024
++    for entry in checks.items(brief["files"]):
++        checks.fields(entry, "path sha256")
++        label = entry["path"]
++        path = root / checks.path_value(label, relative=True)
++        checks.require(label not in blobs and not looks_secret(label))
++        blobs[label] = checks.read(path, left)
++        left -= len(blobs[label])
++    packet = review_packet(root, brief, blobs=blobs).encode()
++    checks.require(checks.digest(packet) == inputs["packet_sha256"])
++    return PACKET_RULES.encode() + b"\n\n" + packet
++
++
++def dispatch_local(adapter, host, request, checks, packet, recheck):
++    """No journal, watcher, legacy reviewer, panel or project output for this transport."""
++    return adapter["_generate"](host, request["approved"], checks, packet, recheck).encode()
++
++
++def _launch_digest(root, out, run, journal, settings):
++    """Compare the legacy parent and watcher inputs. This checksum supplies no authority."""
++    values = [str(root.resolve()), str(out.resolve()), run, str(journal.resolve()) if journal else None,
++              settings, sha256(out / "brief.json")]
++    return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).digest()
++
++
++# Only the one-time runner starts this child. The public _watch command
++# cannot take launch authority from stdin, an environment variable or a file.
++_BACKGROUND = """
++import runpy, sys
++main = runpy.run_path(sys.argv[1])["main"]
++raise SystemExit(main(sys.argv[2:], pending=sys.stdin.buffer.read(33)))
++"""
++
++
+ def cmd_run(args, settings) -> int:
+     require_legacy_review(settings)
+     root = repo_root()
+@@ -752,6 +825,8 @@ def cmd_run(args, settings) -> int:
+     if run and not args.dry_run:
+         raise Stop("{} was already run ({}): a new round is a new brief".format(args.dir, run.get("state")))
+     name = pick_reviewer(args, settings)
++    if name not in REVIEWERS or hasattr(args, "automatic"):
++        raise Stop("unsupported review launch")
+     argv, stdout = ([], "review.md") if name in API_ROUTES else command(name, settings)
+     if args.dry_run:
+         if name in API_ROUTES:
+@@ -795,17 +870,23 @@ def cmd_run(args, settings) -> int:
+         run["effort"] = "high"
+     write_json(out / "run.json", run)
+     journal = getattr(args, "usage_journal", None)
++    pending = _launch_digest(root, out, run, journal, settings)
+     if args.wait:
+-        return watch(root, out, journal)
++        return watch(root, out, journal, pending=pending)
+     capture_args = ["--usage-journal", str(journal.resolve())] if journal else []
+-    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "_watch", str(out.resolve()), *capture_args],
+-                     cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+-                     start_new_session=True)
++    child = subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", _BACKGROUND,
++                              str(Path(__file__).resolve()), "_watch", str(out.resolve()), *capture_args],
++                             cwd=root, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
++                             start_new_session=True)
++    with child.stdin:
++        child.stdin.write(pending)
+     print(f"started {name} on {args.dir} in the background; review_tool.py status {args.dir}")
+     return 0
+ 
+ 
+ def reviewer_command(argv, root, journal, run, sink, log):
++    if not argv or run["reviewer"] not in ("claude", "codex"):
++        raise Stop("no pending reviewer command")
+     timeout = run["timeout_minutes"] * 60
+     if journal is not None and sys.version_info >= (3, 11):
+         for parent in Path(__file__).resolve().parents:
+@@ -1131,6 +1212,8 @@ def kimi_result(run: dict, home: Path, output: str) -> str:
+ 
+ def packet_cli_review(run: dict, packet: str) -> str:
+     name = run["reviewer"]
++    if name not in ("agy", "kimi"):
++        raise Stop("unsupported packet client")
+     timeout = run["timeout_minutes"] * 60
+     with tempfile.TemporaryDirectory(prefix="devtools-review-") as folder:
+         scratch = Path(folder)
+@@ -1205,10 +1288,11 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
+     (out / "review.md").write_text(text, encoding="utf-8")
+ 
+ 
+-def watch(root: Path, out: Path, journal=None) -> int:
++def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
+     run = read_json(out / "run.json")
+-    run.update(state="running", pid=os.getpid())
+-    write_json(out / "run.json", run)
++    name = run.get("reviewer")
++    if name not in REVIEWERS or "automatic" in run or "reservation" in run:
++        raise Stop("unsupported review launch")
+     brief = read_json(out / "brief.json")
+     changed = changed_files(root, out, brief)
+     if changed:  # the bytes moved between run's check and this start
+@@ -1216,7 +1300,21 @@ def watch(root: Path, out: Path, journal=None) -> int:
+                    note="not started: " + "; ".join(changed))
+         write_json(out / "run.json", run)
+         return 1
+-    argv = [part.replace("{dir}", str(out.resolve())) for part in run["argv"]]
++    settings = load_runtime_settings(root)
++    require_legacy_review(settings)
++    argv = None
++    if pending is not None:
++        expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
++        if (run.get("state") != "starting" or pending != _launch_digest(root, out, run, journal, settings)
++                or (run.get("argv"), run.get("stdout")) != expected
++                or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
++            raise Stop("no matching pending review")
++        argv = [part.replace("{dir}", str(out.resolve())) for part in expected[0]]
++    elif (name in MODELS or run.get("state") != "done"
++          or (run.get("argv"), run.get("stdout")) != command(name, settings)):
++        raise Stop("no pending review")
++    run.update(state="running", pid=os.getpid())
++    write_json(out / "run.json", run)
+     note, code = "", None
+     with contextlib.ExitStack() as files:
+         log = files.enter_context(review_log(out, brief).open("ab"))
+@@ -2860,7 +2958,7 @@ def cmd_sanitize(args, settings) -> int:
+     return 0
+ 
+ 
+-def main(argv=None) -> int:
++def main(argv=None, *, pending=b"") -> int:
+     def reviewer_choice(value):
+         if value == "gemini":
+             raise argparse.ArgumentTypeError(AGY_MIGRATION)
+@@ -2918,7 +3016,7 @@ def main(argv=None) -> int:
+         settings = load_runtime_settings(historical=args.command == "status")
+         if args.command == "_watch":
+             require_legacy_review(settings)
+-            return watch(repo_root(), Path(args.dir), args.usage_journal)
++            return watch(repo_root(), Path(args.dir), args.usage_journal, pending=pending)
+         if args.command in ("panel-prepare", "panel-gate"):
+             return cmd_panel_caller(args, settings)
+         if args.command == "panel-synthesis":
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 96458278..62b64e06 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -137,12 +137,14 @@
+     },
+     "milestone": {
+       "mode": "milestone",
+-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof",
+-      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference",
++      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Accept a single terminal offline verdict and reserve a bounded launch once",
++      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject conflicting verdicts, paid fallback and duplicate reservations",
+       "owners": {
+         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
+         "skills/process-milestone/SKILL.md": "attest-close",
+         "skills/process-milestone-phase/SKILL.md": "milestone-phase/2",
++        "skills/process-phase/scripts/local_review.py": "@local_review",
++        "skills/process-milestone-phase/scripts/local_review.py": "@local_review",
+         "skills/process-phase/scripts/milestone_grants.py": "@milestone_grants",
+         "skills/process-milestone-phase/scripts/milestone_grants.py": "@milestone_grants",
+         "skills/process-phase/scripts/milestone_permissions.py": "@milestone_permissions",
+@@ -402,15 +404,15 @@
+     },
+     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
+     "skills/process-milestone-phase/SKILL.md": {
+-      "dvtp": "fffa5baf31ba0ac775f5ed5ebde721ff53b1f18d7a9e87728750cace4ee07d25",
+-      "dvtm": "d164ae866110bf7a2e71d8cc5600f55068338aaae4d99d0bdefd0d428da75333"
++      "dvtp": "d2e3003ea34fb12c3f1cb67c0cc606cd760cd0911f5bb240a25bf6d91ae50372",
++      "dvtm": "7956a46abcaa693c6f58082fe8ba1afe29f285afef312434520602f413acd1e6"
+     },
+     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+     "skills/process-milestone-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
+-    "skills/process-milestone-phase/references/review-and-record.md": "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d",
++    "skills/process-milestone-phase/references/review-and-record.md": "1bdde5de0a180b51996631a4b5490042d1c43c8a77b8b9040712d4a7351aac08",
+     "skills/process-milestone-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
+-    "skills/process-milestone-phase/references/review-tool.md": "3c2fa0c6a6ad04bc767eb7c2324570f92d0eee044ce749068b938ad010b423c4",
++    "skills/process-milestone-phase/references/review-tool.md": "86b2a5b20e064247861f841f234d510d15eb6bbce47566cf9aaf53482badbf5a",
+     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-milestone-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
+     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+@@ -443,9 +445,9 @@
+       "dvtp": "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
+       "dvtm": "cf11d3f80214ef757e450008d0a58b981dd2cf5a779c79ba53afdc1a5fbe55ee"
+     },
+-    "skills/process-phase/references/review-and-record.md": "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d",
++    "skills/process-phase/references/review-and-record.md": "1bdde5de0a180b51996631a4b5490042d1c43c8a77b8b9040712d4a7351aac08",
+     "skills/process-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
+-    "skills/process-phase/references/review-tool.md": "3c2fa0c6a6ad04bc767eb7c2324570f92d0eee044ce749068b938ad010b423c4",
++    "skills/process-phase/references/review-tool.md": "86b2a5b20e064247861f841f234d510d15eb6bbce47566cf9aaf53482badbf5a",
+     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
+     "skills/process-phase/references/specify.md": {
+@@ -584,6 +586,10 @@
+       "01",
+       "UNKNOWN_PHASE"
+     ],
++    "local_review": [
++      "No findings.\nVERDICT: APPROVE\n",
++      "local review refused"
++    ],
+     "milestone_grants": [
+       2,
+       "milestone grant refused"
+diff --git a/tests/test_milestone_actions.py b/tests/test_milestone_actions.py
+new file mode 100644
+index 00000000..a5747806
+--- /dev/null
++++ b/tests/test_milestone_actions.py
+@@ -0,0 +1,552 @@
++"""Installed action boundaries. All credentials, observations, transports and repositories are fixtures."""
++from concurrent.futures import ThreadPoolExecutor
++from copy import deepcopy
++import json
++import os
++from pathlib import Path
++import runpy
++import shlex
++import subprocess
++import sys
++from types import SimpleNamespace
++
++import pytest
++
++from test_capture_upgrade import CAPTURE, FLAGS, PYTHON, add_pair
++from test_milestone_grants import (
++    CANARY, ENTRIES, GIT, HARNESS, KEYGEN, Lab, NOW, PROVIDERS, ROOT,
++    canonical, digest, executable, private, sandbox,
++)
++from test_usage_capture import fixture_driver
++
++
++LOCAL = "local_review.py"
++MODEL = "Qwen3.6-35B-A3B-4bit"
++ANSWER = b"No findings.\nVERDICT: APPROVE\n"
++MESSAGE = "Record fixture\n\nCoded-By: codex/fixture\n"
++# Patch only system qualification in the isolated child. The fake sandbox
++# counts actual launches and reads stdin. No Python model or client can run.
++CHILD = HARNESS.split('if args[0] in ("check", "restrict"):')[0] + r'''
++import io
++original = runpy.run_path
++base = Path(home).parent
++def load(path, *a, **kw):
++    result = original(path, *a, **kw)
++    if Path(path).name == "local_review.py" and fault != "real":
++        result["verify_runtime"].__globals__["system_sandbox"] = lambda: base / "sandbox"
++    if Path(path).name == "milestone_grants.py" and fault in ("before", "drift"):
++        transaction = result["Transaction"]
++        save = transaction.save
++        def interrupt(tx):
++            save(tx)
++            if fault == "before":
++                os._exit(93)
++            Path(json.loads(data)["repo"], ".devtools/milestone-grants.json").write_text(
++                '{"version":1,"denied":["review","commit"]}')
++        transaction.save = interrupt
++    return result
++runpy.run_path = load
++grants = load(script)
++def audit(event, args):
++    if event in ("os.system", "socket.connect") or (
++        event == "subprocess.Popen" and str(args[0]) not in sys.argv[-4:]):
++        os._exit(94)
++sys.addaudithook(audit)
++store = grants["GrantStore"]()
++session = sys.stdin.buffer.read(32)
++data = sys.stdin.buffer.read()
++try:
++    if args[0] == "account":
++        with grants["locked"]() as tx:
++            req = json.loads(data)
++            tx.reserve(req, tx.proof(), req["inputs"]["cost"])
++        result = "reserved"
++    else:
++        if args[0] == "entry":
++            result = store.observe_entry(data, session=session)
++        elif args[0] == "review":
++            helper = load(Path(script).with_name("review_tool.py"))
++            with io.BytesIO() as response:
++                result = helper["run_automatic"](data, session=session, response=response)
++                if fault != "real" and response.getvalue() != (base / "answer").read_bytes():
++                    os._exit(95)
++        else:
++            result = store.dispatch(data, session=session)
++    print(json.dumps(result))
++except ValueError as error:
++    print(error, file=sys.stderr)
++    sys.exit(2)
++'''
++
++
++class Actions(Lab):
++    def __init__(self, base, provider="dvtm", entry=ENTRIES[0], client="codex", *, budget=None, runtime=None):
++        super().__init__(base, provider, entry, client)
++        self.helper = self.script.with_name("review_tool.py")
++        self.secret = os.urandom(32)
++        self.active = self.state / "active-actions.json"
++        self.fake = self.base / "sandbox"
++        self.log = self.base / "effects"
++        self.traces = self.home / "traces"
++        self.traces.mkdir(mode=0o700)
++        self.journal = self.home / "journal"
++        private(self.journal, canonical(dict(version=1, runs=[], worktrees={})))
++        row, = self.terms["actions"]["capture"]
++        row["source"]["executable"] = executable(PYTHON)
++        row["data"]["private_paths"] = [str(self.journal), str(self.traces)]
++        self.hooks = self.main / ".codex/hooks.json" if client == "codex" else self.a / ".claude/settings.local.json"
++        self.hooks.parent.mkdir()
++        command = shlex.join([str(PYTHON), *FLAGS, str(self.plugin / CAPTURE), "hook", "--harness", client,
++                              "--journal", str(self.journal), "--trace-root", str(self.traces)])
++        private(self.hooks, canonical(add_pair({}, command)))
++        self.config = self.state / "local-review.json"
++        if runtime is None:
++            self.fake.write_text(f"""#!/bin/sh
++set -eu
++test "$HOME" = "$PWD"
++test "$HF_HUB_OFFLINE$TRANSFORMERS_OFFLINE$HF_HUB_DISABLE_TELEMETRY" = 111
++test -z "${{TEST_SECRET-}}"
++printf '%s\\n' "$*" >> {shlex.quote(str(self.log))}
++cat > {shlex.quote(str(self.base / 'input'))}
++cat {shlex.quote(str(self.base / 'answer'))}
++""")
++            self.fake.chmod(0o700)
++            (self.base / "answer").write_bytes(ANSWER)
++            pins = {}
++            for key, file in (("runtime", "bin/python3.12"), ("model", "config.json")):
++                root = self.base / key
++                target = root / file
++                target.parent.mkdir(parents=True)
++                target.write_bytes(b"fixture")
++                target.chmod(0o500)
++                target.parent.chmod(0o500)
++                root.chmod(0o500)
++                pins[key] = dict(path=str(root), sha256=digest(canonical({file: digest(b"fixture")})))
++            runtime = dict(version=1, uid=os.getuid(), sandbox=executable(self.fake),
++                           python=executable(self.base / "runtime/bin/python3.12"), **pins)
++        self.runtime = runtime
++        private(self.config, canonical(runtime))
++        review, = self.terms["actions"]["review"]
++        review.update(reviewer=dict(route="mlx-local", recipient=f"uid:{os.getuid()}",
++                                    model=MODEL + "@" + digest(canonical(runtime)), effort="fixed", subjects=["plan"]),
++                      data=dict(read=["packet"], send=[], private_paths=[], retention_days=0))
++        if budget:
++            review["budget"] = budget
++        self.review = review
++        self.enroll()
++        self.drivers = {}
++
++    def request(self, repo, action, row, inputs, milestone="first"):
++        return dict(version=1, action=action, repo=str(repo), client=self.client, milestone=milestone,
++                    id=os.urandom(32).hex(), authority=digest(self.secret), approved=deepcopy(row),
++                    inputs=inputs, driver=self.drivers[repo])
++
++    def authorize(self, *requests, **changes):
++        ledger = json.loads(self.ledger.read_bytes())
++        proof = dict(version=1, uid=os.getuid(), parent=os.getpid(), client=self.client,
++                     milestone=requests[0]["milestone"], issued_at=NOW, expires=NOW+120,
++                     lineage=ledger["lineage"], generation=ledger["generation"],
++                     session_sha256=digest(self.secret), requests=[digest(canonical(r)) for r in requests])
++        private(self.active, canonical(proof | changes))
++
++    def invoke(self, req, *, mode=None, fault="-", now=NOW, secret=None, code=0):
++        action = mode or req["action"]
++        done = subprocess.run([PYTHON, "-I", "-S", "-B", "-c", CHILD, self.home, str(now), fault,
++                               self.script, action, PYTHON, GIT, KEYGEN, self.runtime["sandbox"]["path"]],
++                              input=(secret or self.secret) + canonical(req), capture_output=True,
++                              env=dict(self.env, TEST_SECRET=CANARY), cwd=self.base, timeout=600)
++        if code is None:
++            return done
++        assert done.returncode == code, (done.stdout, done.stderr)
++        if code == 2:
++            assert (done.stdout, done.stderr) == (b"", b"milestone grant refused\n")
++        elif code == 0:
++            assert not done.stderr
++            return json.loads(done.stdout)
++
++    def driver(self, repo=None, milestone="first", *, observe=True, complete=True):
++        repo = repo or self.a
++        scope = dict(repo=str(repo), client=self.client, milestone=milestone)
++        sources = dict(project=[str(self.hooks)], user=[], managed=[], plugin=[], parent=[], other=[])
++        view = dict(version=1, request=scope, complete=True, quiescent=True, sources=sources,
++                    controllers=[], unrelated=[])
++        private(self.state / ("capture-" + digest(canonical(scope)) + ".json"), canonical(view))
++        evidence = fixture_driver(SimpleNamespace(plugin=self.plugin, root=repo), milestone, harness=self.client)
++        state = json.loads(self.journal.read_bytes())
++        added = json.loads(Path(evidence["journal"]).read_bytes())
++        state["worktrees"].update(added["worktrees"])
++        row, = added["runs"]
++        row.update(id=os.urandom(32).hex(), status="open", observations=[], measurement="pending")
++        state["runs"].append(row)
++        self.drivers[repo] = dict(phase="phase-1", session=evidence["session"], entry=row["id"])
++        private(self.journal, canonical(state))
++        if observe:
++            req = self.request(repo, "capture", self.terms["actions"]["capture"][0], {}, milestone)
++            self.authorize(req)
++            assert self.invoke(req, mode="entry") == {"action": "capture", "decision": "observed"}
++        if complete:
++            observed = json.loads(Path(evidence["journal"]).read_bytes())["runs"][0]
++            row.update(status="completed", measurement="observed", observations=observed["observations"])
++            private(self.journal, canonical(state))
++
++    def packet(self, repo=None, milestone="first", folder="reviews/plan-r1"):
++        repo = repo or self.a
++        out = repo / folder
++        (repo / "item.py").write_text("def add(a, b): return a - b\n")
++        subprocess.run([PYTHON, "-I", "-S", "-B", self.helper, "brief", folder, "--subject", "plan",
++                        "--question", "Check the addition. Return a final verdict.", "--file", "item.py"],
++                       cwd=repo, env=self.env, check=True, capture_output=True)
++        tool = runpy.run_path(str(self.helper))
++        packet = tool["bound_packet"](repo, out, json.loads((out / "brief.json").read_bytes()))
++        inputs = dict(folder=folder, subject="plan", brief_sha256=digest((out / "BRIEF.md").read_bytes()),
++                      inventory_sha256=digest((out / "brief.json").read_bytes()), packet_sha256=digest(packet.encode()),
++                      settings_sha256=digest(canonical(tool["DEFAULT_SETTINGS"])))
++        return self.request(repo, "review", self.review, inputs, milestone)
++
++    def staged(self, hook="exit 0", message=MESSAGE):
++        self.git(self.a, "config", "user.name", "Fixture")
++        self.git(self.a, "config", "user.email", "fixture@example.invalid")
++        directory = self.main / ".git/hooks"
++        directory.mkdir(exist_ok=True)
++        check = directory / "pre-commit"
++        check.write_text(f"#!/bin/sh\necho ran >> {shlex.quote(str(self.log))}\n{hook}\n")
++        check.chmod(0o700)
++        (self.a / "src").mkdir()
++        (self.a / "src/item.py").write_text("item = 1\n")
++        self.git(self.a, "add", "src/item.py")
++        inputs = dict(parent=self.git(self.a, "rev-parse", "HEAD"), tree=self.git(self.a, "write-tree"),
++                      message=message, hooks={"pre-commit": executable(check)},
++                      config_sha256=digest((self.main / ".git/config").read_bytes()))
++        req = self.request(self.a, "commit", self.terms["actions"]["commit"][0], inputs)
++        self.authorize(req)
++        return req
++
++
++@pytest.mark.parametrize("provider,entry,client", [(p, e, c) for p in PROVIDERS
++                         for e, c in zip(ENTRIES, ("codex", "claude"))])
++def test_local_only_installed_and_replay(sandbox, provider, entry, client):
++    lab = Actions(sandbox, provider, entry, client)
++    lab.driver()
++    req = lab.packet()
++    lab.authorize(req)
++    assert lab.invoke(req) == dict(action="review", decision="completed")
++    lab.invoke(req, code=2)
++    assert len(lab.log.read_text().splitlines()) == 1
++    assert "(version 1)(allow default)(deny network*)" in lab.log.read_text()
++    assert " -I -B -m mlx_lm generate --model " in lab.log.read_text()
++    assert ' --chat-template-config {"enable_thinking":false} --verbose false' in lab.log.read_text()
++    assert b"return a - b" in (lab.base / "input").read_bytes()
++    assert CANARY.encode() not in (lab.base / "input").read_bytes()
++    assert not list(lab.state.glob("*.review"))
++    assert sorted(p.name for p in (lab.a / req["inputs"]["folder"]).iterdir()) == [
++        "BRIEF.md", "FINDINGS.md", "brief.json"]
++    assert lab.inspect()["remaining"]["milestones"]["first"] == dict(calls=2, micro_usd=700)
++
++
++def test_authority_is_external_bound_and_short_lived(sandbox):
++    lab = Actions(sandbox)
++    lab.driver()
++    req = lab.packet()
++    lab.invoke(req, code=2)
++    for override in [dict(parent=1), dict(uid=os.getuid()+1), dict(generation=2), dict(client="claude"),
++                     dict(milestone="new"), dict(expires=NOW), dict(lineage="1"*64), dict(extra=True)]:
++        lab.authorize(req, **override)
++        lab.invoke(req, code=2)
++    lab.authorize(req)
++    lab.invoke(req, now=NOW+120, code=2)
++    lab.invoke(req, secret=os.urandom(32), code=2)
++    lab.invoke(dict(req, id="2"*64), code=2)
++    lab.run("restrict", "second", "standing")
++    lab.invoke(dict(req, milestone="second"), code=2)
++    lab.run("restrict", "first", "declined", "review")
++    lab.invoke(req, code=2)
++    assert not lab.log.exists() and lab.inspect()["spent"]["cumulative"]["calls"] == 0
++
++
++def test_closed_scope_and_no_paid_or_background_fallback(sandbox):
++    lab = Actions(sandbox)
++    lab.driver()
++    req = lab.packet()
++    other = deepcopy(lab.review)
++    other["reviewer"]["route"] = "claude"
++    other["data"]["send"] = ["packet"]
++    lab.terms["actions"]["review"].append(other)
++    doc = lab.prepare("amend")
++    lab.apply(doc, lab.sign(doc))
++    for change in (dict(action="controller"), dict(action="unknown"), dict(approved=other),
++                   dict(approved=dict(lab.review, data=other["data"])), dict(extra=True),
++                   dict(approved=dict(lab.review, reviewer=dict(lab.review["reviewer"], recipient="uid:123456"))),
++                   *(dict(inputs=req["inputs"] | {k: v}) for k, v in
++                     (("subject", "phase"), ("packet_sha256", "0"*64), ("background", True),
++                      ("argv", ["claude"]), ("folder", "../secret")))):
++        bad = req | change
++        lab.authorize(bad)
++        lab.invoke(bad, code=2)
++    lab.authorize(req)
++    private(lab.a / ".devtools/review_tool.settings.json", canonical(dict(panel_policy="required")))
++    lab.invoke(req, code=2)
++    assert not lab.log.exists()
++
++
++@pytest.mark.parametrize("problem", ["entry", "completion", "duplicate", "policy", "expiry", "revoke", "install",
++                                     "model", "runtime", "sandbox", "config", "packet", "brief", "settings", "drift"])
++def test_refuse_before_transport(sandbox, problem):
++    lab = Actions(sandbox)
++    lab.driver(observe=problem != "entry", complete=problem != "completion")
++    req = lab.packet()
++    lab.authorize(req)
++    if problem == "duplicate":
++        original = json.loads(lab.hooks.read_bytes())
++        original["hooks"]["Stop"] *= 2
++        private(lab.hooks, canonical(original))
++    elif problem == "policy":
++        private(lab.b / ".devtools/milestone-grants.json", canonical(dict(version=1, denied=["review"])))
++    elif problem == "revoke":
++        lab.run("revoke")
++    elif problem in ("model", "runtime"):
++        target = lab.base / ("model/config.json" if problem == "model" else "runtime/bin/python3.12")
++        target.chmod(0o600)
++        target.write_bytes(b"replaced")
++        target.chmod(0o500)
++    elif problem == "sandbox":
++        lab.fake.write_bytes(b"#!/bin/sh\nexit 0\n")
++    elif problem == "config":
++        private(lab.config, canonical(dict(lab.runtime, endpoint="remote")))
++    elif problem == "install":
++        lab.script.with_name(LOCAL).write_bytes(b"raise RuntimeError()")
++    elif problem == "packet":
++        (lab.a / "item.py").write_bytes(b"changed")
++    elif problem == "brief":
++        (lab.a / req["inputs"]["folder"] / "BRIEF.md").write_bytes(b"moved")
++    elif problem == "settings":
++        private(lab.a / ".devtools/review_tool.settings.json", canonical(dict(timeout_minutes=1)))
++    lab.invoke(req, code=2, fault=problem, now=NOW+3600 if problem == "expiry" else NOW)
++    assert not lab.log.exists()
++    if problem != "install":
++        assert lab.inspect()["spent"]["cumulative"]["calls"] == int(problem == "drift")
++
++
++@pytest.mark.parametrize("answer", [b"", b"VERDICT: APPROVE\nmore", b"**VERDICT: APPROVE**",
++                                    b"VERDICT: APPROVE\nVERDICT: CHANGES_REQUESTED", b"x"*65537 + ANSWER, b"\xff"])
++def test_bad_output_is_charged_once(sandbox, answer):
++    lab = Actions(sandbox)
++    lab.driver()
++    req = lab.packet()
++    lab.authorize(req)
++    (lab.base / "answer").write_bytes(answer)
++    lab.invoke(req, code=2)
++    lab.invoke(req, code=2)
++    assert len(lab.log.read_text().splitlines()) == 1
++    assert not (lab.state / (req["id"] + ".review")).exists()
++    assert lab.inspect()["spent"]["cumulative"] == dict(calls=1, micro_usd=0)
++
++
++def test_interrupted_after_debit_no_reissue_or_single_store_restore(sandbox):
++    lab = Actions(sandbox)
++    lab.driver()
++    req = lab.packet()
++    lab.authorize(req)
++    before = {p: p.read_bytes() for p in (lab.head, lab.ledger)}
++    lab.invoke(req, fault="before", code=93)
++    lab.invoke(req, code=2)
++    assert lab.inspect()["spent"]["milestones"]["first"] == dict(calls=1, micro_usd=0)
++    for path, old in before.items():
++        current = path.read_bytes()
++        private(path, old)
++        lab.invoke(req, code=2)
++        private(path, current)
++    doc = lab.prepare("amend")
++    lab.apply(doc, lab.sign(doc))
++    lab.authorize(req)
++    lab.invoke(req, code=2)
++    assert not lab.log.exists()
++
++
++def test_last_free_call_across_worktrees(sandbox):
++    lab = Actions(sandbox, budget=dict.fromkeys(("milestone", "cumulative"), dict(calls=1, micro_usd=0)))
++    lab.driver(lab.a)
++    lab.driver(lab.b)
++    requests = [lab.packet(repo) for repo in (lab.a, lab.b)]
++    lab.authorize(*requests)
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        done = list(pool.map(lambda r: lab.invoke(r, code=None), requests))
++    assert sorted(r.returncode for r in done) == [0, 2], [r.stderr for r in done]
++    assert len(lab.log.read_text().splitlines()) == 1
++    assert lab.inspect()["remaining"]["cumulative"] == dict(calls=0, micro_usd=0)
++
++
++def test_integer_accounting_exact_over_and_both_levels(sandbox):
++    lab = Actions(sandbox, budget=dict(milestone=dict(calls=2, micro_usd=5), cumulative=dict(calls=3, micro_usd=7)))
++    lab.drivers[lab.a] = {}
++    lab.run("restrict", "second", "standing")
++    for milestone, cost, code in [("first", None, 2), ("first", True, 2), ("first", -1, 2), ("first", 6, 2),
++                                  ("first", 5, 0), ("first", 1, 2), ("first", 0, 0), ("first", 0, 2),
++                                  ("second", 3, 2), ("second", 2, 0), ("second", 0, 2)]:
++        req = lab.request(lab.a, "review", lab.review, {"cost": cost}, milestone)
++        lab.invoke(req, mode="account", code=code)
++    assert lab.inspect()["remaining"] == dict(cumulative=dict(calls=0, micro_usd=0),
++        milestones=dict(first=dict(calls=0, micro_usd=0), second=dict(calls=1, micro_usd=3)))
++    lab.terms["actions"]["review"][0]["budget"] = dict.fromkeys(("milestone", "cumulative"),
++                                                              dict(calls=10, micro_usd=5))
++    doc = lab.prepare("amend")
++    lab.apply(doc, lab.sign(doc))
++    lab.invoke(lab.request(lab.a, "review", lab.review, {"cost": 0}, "second"), mode="account", code=2)
++
++
++@pytest.mark.parametrize("provider,entry", list(zip(PROVIDERS, ENTRIES)))
++def test_exact_commit_with_hooks_and_no_replay(sandbox, provider, entry):
++    lab = Actions(sandbox, provider, entry)
++    lab.driver()
++    req = lab.staged()
++    assert lab.invoke(req) == dict(action="commit", decision="completed")
++    lab.invoke(req, code=2)
++    assert lab.log.read_text() == "ran\n"
++    assert lab.git(lab.a, "rev-parse", "HEAD^") == req["inputs"]["parent"]
++    assert lab.git(lab.a, "rev-parse", "HEAD^{tree}") == req["inputs"]["tree"]
++    assert lab.git(lab.a, "log", "-1", "--format=%B") == MESSAGE.strip()
++    assert not lab.git(lab.a, "remote")
++    assert lab.inspect()["spent"]["cumulative"] == dict(calls=0, micro_usd=0)
++
++
++@pytest.mark.parametrize("problem", ["tree", "extra", "branch", "parent", "detached", "operation", "policy",
++                                     "attribution", "hook", "failed", "drift", "message"])
++def test_commit_drift(sandbox, problem):
++    lab = Actions(sandbox)
++    lab.driver()
++    req = lab.staged("exit 1" if problem == "failed" else "exit 0",
++                     "Missing credit\n" if problem == "attribution" else MESSAGE)
++    if problem == "branch":
++        lab.git(lab.a, "switch", "-qc", "future")
++    elif problem == "detached":
++        lab.git(lab.a, "switch", "-q", "--detach")
++    elif problem == "parent":
++        lab.git(lab.a, "commit", "-qm", "prior", "--allow-empty", "--only")
++        lab.log.unlink()
++    elif problem in ("extra", "tree"):
++        path = "unexpected" if problem == "extra" else "src/item.py"
++        (lab.a / path).write_text("other")
++        lab.git(lab.a, "add", path)
++        if problem == "extra":
++            req["inputs"]["tree"] = lab.git(lab.a, "write-tree")
++            lab.authorize(req)
++    elif problem == "operation":
++        req["approved"]["commit_scope"]["operation"] = "push"
++        lab.authorize(req)
++    elif problem == "policy":
++        private(lab.a / ".devtools/milestone-grants.json", canonical(dict(version=1, denied=["commit"])))
++    elif problem == "hook":
++        Path(req["inputs"]["hooks"]["pre-commit"]["path"]).unlink()
++    elif problem == "message":
++        req["inputs"]["message"] = "other\n" + MESSAGE
++    tip = lab.git(lab.a, "rev-parse", "HEAD")
++    lab.invoke(req, fault=problem, code=2)
++    assert lab.git(lab.a, "rev-parse", "HEAD") == tip
++    assert lab.log.exists() == (problem == "failed")
++    assert not lab.git(lab.a, "remote")
++
++
++def test_watcher_cannot_reconstruct_dispatch_from_checkout(sandbox):
++    lab = Actions(sandbox)
++    lab.drivers[lab.a] = {}
++    req = lab.packet()
++    out = lab.a / req["inputs"]["folder"]
++    for reviewer in ("mlx-local", "claude"):
++        record = dict(reviewer=reviewer, state="starting", argv=[str(lab.fake)], timeout_minutes=1,
++                      stdout="review.md", brief_sha256=req["inputs"]["brief_sha256"])
++        if reviewer == "claude":
++            record["automatic"] = True
++        private(out / "run.json", canonical(record))
++        result = subprocess.run([PYTHON, "-I", "-S", "-B", lab.helper, "_watch", out],
++                                cwd=lab.a, env=lab.env, capture_output=True, input=b"")
++        assert result.returncode == 2 and not lab.log.exists()
++        assert CANARY.encode() not in result.stderr
++
++
++@pytest.mark.parametrize("provider", PROVIDERS)
++def test_paired_probe_rejects_permissive_verdict(sandbox, provider):
++    """Keep both installations identical. The installed refusal itself must catch this edit."""
++    runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
++    probes = runner["probe_requests"](json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes()))
++    local = {key: value for key, value in probes.items() if value[0] == "local_review"}
++    assert len(local) == 2
++    worker = sandbox / "probe.py"
++    worker.write_text((ROOT / "devtools/plugin_parity.py").read_text() + """
++original = load
++def load(path, **shared):
++    namespace = original(path, **shared)
++    if path.name == "local_review.py":
++        namespace["verdict"] = lambda raw: raw.decode()
++    return namespace
++""")
++    installed = runner["installed_probes"]
++    installed.__globals__["__file__"] = str(worker)
++    with pytest.raises(ValueError, match="missing refusal"):
++        installed(provider, local)
++
++
++def test_real_adapter_refuses_unqualified_sandbox(sandbox):
++    lab = Actions(sandbox)
++    lab.driver()
++    req = lab.packet()
++    lab.authorize(req)
++    lab.invoke(req, fault="real", code=2)
++    assert not lab.log.exists()
++    assert not lab.inspect()["spent"]["cumulative"]["calls"]
++
++
++def test_commit_reports_unexpected_effect_without_retry(sandbox):
++    lab = Actions(sandbox)
++    lab.driver()
++    req = lab.staged('echo "changed" > src/item.py\ngit add src/item.py')
++    assert lab.invoke(req) == dict(action="commit", decision="uncertain")
++    lab.invoke(req, code=2)
++    assert lab.log.read_text() == "ran\n"
++
++
++def test_durable_local_action_across_milestones(sandbox):
++    budget = dict(milestone=dict(calls=1, micro_usd=0), cumulative=dict(calls=2, micro_usd=0))
++    lab = Actions(sandbox, budget=budget)
++    lab.driver()
++    req = lab.packet()
++    lab.authorize(req)
++    assert lab.invoke(req)["decision"] == "completed"
++    lab.run("restrict", "second", "standing")
++    lab.driver(milestone="second")
++    second = lab.packet(milestone="second", folder="reviews/plan-r2")
++    duplicate = dict(second, id=req["id"])
++    lab.authorize(duplicate, second)
++    lab.invoke(duplicate, code=2)
++    assert lab.invoke(second)["decision"] == "completed"
++    assert lab.inspect()["remaining"]["cumulative"] == dict(calls=0, micro_usd=0)
++
++
++def test_private_reply_not_retained_by_zero_day_route(sandbox):
++    lab = Actions(sandbox)
++    lab.driver()
++    request = lab.packet()
++    lab.authorize(request)
++    assert lab.invoke(request) == dict(action="review", decision="completed")
++    assert not list(lab.state.glob("*.review"))
++    assert ANSWER not in lab.ledger.read_bytes()
++    assert CANARY.encode() not in (lab.base / "input").read_bytes()
++
++
++def test_direct_watcher_refuses_even_a_reconstructed_legacy_digest(sandbox):
++    lab = Actions(sandbox)
++    lab.drivers[lab.a] = {}
++    req = lab.packet()
++    out = lab.a / req["inputs"]["folder"]
++    tool = runpy.run_path(str(lab.helper))
++    settings = tool["DEFAULT_SETTINGS"]
++    argv, stdout = tool["command"]("claude", settings)
++    record = dict(state="starting", reviewer="claude", argv=argv, stdout=stdout, model="opus",
++                  effort="", timeout_minutes=60, brief_sha256=req["inputs"]["brief_sha256"], started="fixture")
++    private(out / "run.json", canonical(record))
++    reconstructed = tool["_launch_digest"](lab.a, out, record, None, settings)
++    fake = lab.base / "claude"
++    fake.write_text(f"#!/bin/sh\necho launch > {shlex.quote(str(lab.log))}\n")
++    fake.chmod(0o700)
++    (lab.base / "git").symlink_to(GIT)
++    done = subprocess.run([PYTHON, "-I", "-S", "-B", lab.helper, "_watch", out],
++                          cwd=lab.a, input=reconstructed, capture_output=True, env=dict(lab.env, PATH=str(lab.base)))
++    assert done.returncode == 2 and not lab.log.exists()
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 3109f84d..dd068779 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -28,7 +28,7 @@ def gate(root):
+ 
+ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 180 paths, 46 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+ 
+ 
+@@ -51,7 +51,7 @@ def test_offline_parity():
+ def test_independent_cases_cover_the_verified_union():
+     cases = json.loads((ROOT / CELLS).read_bytes())
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 180
++    assert len(paths) == len(set(paths)) == 182
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+     for side in SIDES:
+         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index bff7ca44..43663512 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -304,7 +304,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     preview = release(repo, "tag", "--dry-run")
+     assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 180 paths, 46 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
+     done = release(repo, "tag")
+@@ -556,7 +556,7 @@ def corrupt_behavior(repo, fault):
+         cases["features"]["usage"]["positive"] = "Skipped until later"
+         fixture.write_text(json.dumps(cases, indent=2) + "\n")
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 180 paths, 46 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+             summary = summary.replace("0 skipped", "1 skipped")
+         elif fault == "incomplete":
