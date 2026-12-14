@@ -1833,6 +1833,34 @@ def check_plan_order(pl: Planning, nn: str, plans: dict) -> tuple:
     return issues, warnings
 
 
+def traceability_ids(cell: str) -> list:
+    """Return every quoted ID in a strict cell, or none if any part is malformed."""
+    # Odd fields are IDs. Only separators may occur between quoted spans.
+    parts = cell.split("`")
+    if len(parts) % 2 == 0 or parts[0] or parts[-1]:
+        return []
+    if any(not re.fullmatch(r"\s*(?:[,;]|<br\s*/?>)\s*|\s+", gap) for gap in parts[2:-1:2]):
+        return []
+    names = parts[1::2]
+    for name in names:
+        node = re.fullmatch(r"[^:]+\.py(?:::\w+)+(?:\[(.*)\])?", name)
+        if not node:
+            return []
+        # Inside the outer parameter brackets, nested pairs are data. An
+        # unmatched ']' would end the node early, as in '[a], other[b]'.
+        depth = 0
+        for char in node[1] or "":
+            if char == "[":
+                depth += 1
+            elif char == "]":
+                if not depth:
+                    return []
+                depth -= 1
+        if depth:
+            return []
+    return names
+
+
 def traceability(text: str, *, strict=False) -> tuple:
     """What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names
     a test, as (line number, test ids, whether the row is a guard). The rows are None when the
@@ -1851,16 +1879,14 @@ def traceability(text: str, *, strict=False) -> tuple:
         for number, line in enumerate(table[1].splitlines(), 1):
             if not header <= number <= header + len(tables[0]) and (line.lstrip().startswith("|") or ".py::" in line):
                 return folder, None
-        # Validate the whole cell before extracting IDs. A class or a comma in a
-        # parameter belongs to one node, each additional node needs its own quotes.
-        node = r"`[^`:]+\.py(?:::\w+)+(?:\[[^`]*\])?`"
-        separator = r"(?:\s*[,;]\s*|\s*<br\s*/?>\s*|\s+)"
         rows = []
         for number, cells in tables[0][1:]:
-            if (len(cells) != 5 or cells[-1] not in ("guard", "contract")
-                    or not re.fullmatch(rf"{node}(?:{separator}{node})*", cells[2])):
+            if len(cells) != 5 or cells[-1] not in ("guard", "contract"):
                 return folder, None
-            rows.append((number + text[:table.start(1)].count("\n"), TEST_ID.findall(cells[2]), cells[-1] == "guard"))
+            names = traceability_ids(cells[2])
+            if not names:
+                return folder, None
+            rows.append((number + text[:table.start(1)].count("\n"), names, cells[-1] == "guard"))
         return folder, rows
     rows = [(number, TEST_ID.findall(line), line.strip().strip("|").split("|")[-1].strip() == "guard")
             for number, line in enumerate(table.group(1).splitlines(), text[:table.start(1)].count("\n") + 1)]
