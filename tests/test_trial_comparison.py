@@ -13,7 +13,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_tools import LockedUnit, ProgressProject, commit, execution_search, execution_tracks, offline_wave, wave_command
+from test_tools import (
+    LockedUnit, ProgressProject, commit, execution_search, execution_tracks, git_in, offline_wave, wave_command,
+)
 from test_commit_install import ROOT, feature_snapshot
 from test_consumer_audit import git, isolated
 
@@ -272,9 +274,10 @@ def invoke(w, *args):
                           env=w.env, capture_output=True, text=True, timeout=30)
 
 
-@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("side", ["dvtm", "dvtp", "source-mode"])
 def test_trial_of_approved_wave(tmp_path, side):
-    p = ProgressProject(tmp_path, side, "milestone")
+    mode_only = side == "source-mode"
+    p = ProgressProject(tmp_path, "dvtp" if mode_only else side, "milestone")
     contract = execution_tracks(p, ["reader", "trial"], trials=True)
     execution_search(p, contract)
     unit = LockedUnit(p, execution=contract)
@@ -283,6 +286,22 @@ def test_trial_of_approved_wave(tmp_path, side):
     wave_command(p, "start", 1)
     commit(p.root)
     tracks = offline_wave(p, 1, texts={"reader": "answer = 42\n", "trial": "n = 40\nanswer = n + 2\n"})
+    if mode_only:
+        # Use the real admission and assignment for both direct children.
+        tree = tmp_path / "workers 1/trial"
+        base = git(p.root, "rev-parse", "HEAD")
+        assigned = git(tree, "show", "-s", "--format=%B", "HEAD")
+        assert assigned.startswith("dvt-track ") and "Coded-By" not in assigned
+        slot = next(i for i, arg in enumerate(tracks) if arg.startswith("trial="))
+        empty = git(p.root, "commit-tree", "HEAD^{tree}", "-p", base, "-m", assigned)
+        tracks[slot] = "trial=" + empty
+        wave_command(p, "audit", 1, *tracks, error="SCOPE", message="empty candidate")
+        git(tree, "switch", "-q", "--detach", base)
+        (tree / "src/reader.py").chmod(0o755)
+        git(tree, "commit", "-qam", assigned)
+        git_in(p.root, "fetch", "-q", "--no-tags", str(tree), "HEAD:refs/fixture/mode")
+        tracks[slot] = "trial=" + git(tree, "rev-parse", "HEAD")
+        assert git(tree, "diff", "--numstat", base, "HEAD") == "0\t0\tsrc/reader.py"
     audit = wave_command(p, "audit", 1, *tracks)
     packet = audit["packet"]
     folder = p.root / audit["folder"]
@@ -291,6 +310,14 @@ def test_trial_of_approved_wave(tmp_path, side):
     path.write_bytes(encoded(packet))
     commit(p.root)
     p.script = p.plugin / "skills/coders/scripts/coders_tool.py"
+    if mode_only:
+        source = tmp_path / "source/skills"
+        for folder in ("coders/scripts", "phase/process-phase/scripts"):
+            shutil.copytree(ROOT / "skills" / folder, source / folder)
+        p.script = source / "coders/scripts/coders_tool.py"
+        # Wave attribution uses the assignment. Counted history has its own trailer gate.
+        checked = invoke(SimpleNamespace(script=p.script, root=tree, env=p.env), "check", "--base", base, "--json")
+        assert checked.returncode == 1 and "no Coded-By trailer" in checked.stdout
     args = ("report", "--wave", str(path.relative_to(p.root)), "--json")
     p.box, p.base = tmp_path, packet["base"]
     assert cli(p, *args)["comparison"]["pairs"] == [dict(eligible=False, reason="incomplete")]
@@ -302,8 +329,12 @@ def test_trial_of_approved_wave(tmp_path, side):
         for node in (unit.node, unit.guard):
             file, test = node.split("::")
             code = "import runpy; runpy.run_path(" + repr(file) + ")[" + repr(test) + "]()"
-            done = subprocess.run([sys.executable, "-B", "-c", code], cwd=tree, env=p.env, timeout=10)
-            assert done.returncode == 0
+            done = subprocess.run([sys.executable, "-B", "-c", code], cwd=tree, env=p.env, timeout=10,
+                                  capture_output=True)
+            failed = mode_only and key == "trial" and node == unit.node
+            assert done.returncode == int(failed)
+            if failed:
+                assert b"wrong total" in done.stderr
             results.append(dict(path=node, exit=done.returncode))
         observations[key] = dict(assignment_sha256=saved["assignments"][key]["sha256"], candidate=candidate,
                                  workspace_sha256=digest(os.fsencode(tree.resolve())), tests=results,
@@ -316,7 +347,7 @@ def test_trial_of_approved_wave(tmp_path, side):
     pair, = result["pairs"]
     assert pair["eligible"] and pair["primary"]["coder"] == "codex/a" and pair["trial"]["coder"] == "qwen/c"
     assert [(pair[k]["added"], pair[k]["deleted"], pair[k]["outcome"]) for k in ("primary", "trial")] == [
-        (1, 1, "accepted"), (2, 1, "accepted")]
+        (1, 1, "accepted"), (0, 0, "test-failed") if mode_only else (2, 1, "accepted")]
     assert result["coverage"] == dict(matched=1, outcome=1, added=1, deleted=1, seconds=0, findings=0,
                                       tokens=dict.fromkeys(BUCKETS, 0))
     assert before == feature_snapshot(tmp_path)
@@ -572,3 +603,244 @@ def test_new_and_deleted_text_replay(tmp_path):
         reader("changes", w.root, w.base, patch, dict(spec, max_added=1))
     with pytest.raises(ValueError, match="patch_mismatch"):
         reader("changes", w.root, w.base, patch.replace(b"+++ b/replacement.py", b"+++ b/verify.py"), spec)
+
+
+def offline_trial(w, edit, *, task=TASK, paths=("answer.py",), primary=PRIMARY):
+    """Set up a local double behind the real trial CLI, reservation, scope gate and locked test."""
+    w.phase.mkdir(parents=True)
+    local = w.root / ".devtools/coders.local.toml"
+    local.parent.mkdir(exist_ok=True)
+    local.write_text(f'[trials]\ncoders=["{TRIAL}"]\nprimaries=["{primary}"]\nevery=1\nmax_runs_per_phase=2\n')
+    tool = w.tools / "qwen"
+    program = ("import sys\nfrom pathlib import Path\n"
+               f"assert sys.stdin.buffer.read() == {BRIEF!r}\n"
+               "assert sys.argv[1:] == ['-m', 'fixture-b']\n"
+               "print(Path.cwd())\n" + edit)
+    tool.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-I", "-B", "-c", program]) + ' "$@"\n')
+    tool.chmod(0o700)
+    assert shutil.which("qwen", path=w.env["PATH"]) == str(tool)
+    return ("trial", "--phase-dir", PHASE, "--task", task, "--primary", primary, "--coder", TRIAL,
+            "--brief", "brief.md", "--base", w.base, "--command", json.dumps(["qwen", "-m", "{model}"]),
+            "--test", json.dumps([sys.executable, "-B", "verify.py"]), "--timeout", "10", "--one-round",
+            "--max-added", "4", *(word for path in paths for word in ("--allow", path)))
+
+
+@pytest.mark.parametrize("case,edit,marker,primary_exit,trial_exit", [
+    ("failed", "", b"", 0, 1),
+    ("accepted", "", b"", 0, 0),
+    ("primary", f"Path('answer.py').write_text({SECOND!r})", b"@@ ", 1, 0),
+    ("create", "Path('empty.txt').touch()", b"new file mode 100644", 0, 1),
+    ("delete", "Path('empty.txt').unlink()", b"deleted file mode 100644", 0, 1),
+    ("mode", "Path('answer.py').chmod(0o755)", b"old mode 100644\nnew mode 100755", 0, 1),
+], ids=["failed", "accepted", "primary", "create", "delete", "mode"])
+def test_zero_line_comparison(tmp_path, case, edit, marker, primary_exit, trial_exit):
+    w = project(tmp_path)
+    lock = w.root / "contract.json"
+    spec = json.loads(lock.read_bytes())
+    if case == "accepted":
+        (w.root / "answer.py").write_text(SECOND)  # Already meets the same two assertions.
+    if case in ("create", "delete"):
+        spec["paths"].append("empty.txt")
+        lock.write_bytes(encoded(spec))
+        if case == "delete":
+            (w.root / "empty.txt").touch()
+    if case in ("accepted", "create", "delete"):
+        git(w.root, "add", ".")
+        git(w.root, "commit", "-qm", "Lock zero-line exercise\n\nCoded-By: human")
+        w.base, w.contract = git(w.root, "rev-parse", "HEAD"), digest(lock.read_bytes())
+    primary = shutil.copytree(w.root, w.box / "primary")
+    args = offline_trial(w, edit, paths=spec["paths"])
+    if case != "primary":
+        (primary / "answer.py").write_text(FIRST)
+    scope = subprocess.run([sys.executable, "-B", w.gate, "--base", w.base, "--json", *args[args.index("--max-added"):]],
+                           cwd=primary, env=w.env, check=True, capture_output=True, timeout=10)
+    tested = subprocess.run([sys.executable, "-B", "verify.py"], cwd=primary, env=w.env,
+                            capture_output=True, timeout=10)
+    primary_lines = {"primary": (0, 0), "accepted": (3, 1)}.get(case, (2, 1))
+    trial_lines = (1, 2) if case == "primary" else (0, 0)
+    assert (json.loads(scope.stdout)["added"], tested.returncode) == (primary_lines[0], primary_exit)
+    patch = subprocess.check_output(["git", "diff", "--binary", "--full-index", w.base, "--"],
+                                    cwd=primary, env=w.env)
+    assert (patch == b"") == (case == "primary")
+    first = cli(w, "round", "--phase-dir", PHASE, "--task", TASK, "--coder", PRIMARY, "--round", "1",
+                "--outcome", "test-failed" if primary_exit else "accepted", "--scope-exit", "0",
+                "--added", str(primary_lines[0]), "--seconds", "17", "--discarded")
+    w.result = w.root / cli(w, *args)["result"]
+    w.folder = w.result.parent.parent
+    result = json.loads(w.result.read_bytes())
+    last, = result["rounds"]
+    assert (last["cli_exit"], last["scope_exit"], last["test_exit"], last["added"]) == (0, 0, trial_exit, trial_lines[0])
+    assert last["outcome"] == ("test-failed" if trial_exit else "accepted")
+    raw = w.result.with_name("trial.patch").read_bytes()
+    assert digest(raw) == result["patch_sha256"]
+    if marker:
+        assert marker in raw
+    else:
+        assert raw == b""
+    log = w.root / ".git/coders-trial-logs" / w.result.parent.relative_to(w.root) / "round-1.log"
+    tree = Path(log.read_text().strip())
+    assert tree.parent == w.box and not tree.exists()
+    w.inputs = [(primary, first, patch, primary_exit), (tree, last, raw, trial_exit)]
+
+    # Exercise both consumers even if the first rejects the measured result.
+    load = ("trial", "--phase-dir", PHASE, "--import-result", str(w.result))
+    paired = invoke(w, *load, "--primary-tree", primary, "--primary-test-exit", str(primary_exit))
+    assert cli(w, *load) == {"imported": 1}
+    evidence(w)
+    comparison = report(w)["comparison"]
+    pair, = comparison["pairs"]
+    coverage = comparison["coverage"]
+    if case in ("primary", "failed"):
+        empty = w.folder / "primary.patch" if case == "primary" else w.result.with_name("trial.patch")
+        assert empty.read_bytes() == b""
+        empty.unlink()
+        missing = report(w)["comparison"]
+        assert missing["coverage"]["matched"] == missing["coverage"]["outcome"] == 0
+        assert not missing["pairs"][0]["eligible"] and missing["pairs"][0]["reason"]
+    assert (paired.returncode, pair["eligible"], pair["reason"], coverage["matched"], coverage["outcome"]) == (
+        0, True, None, 1, 1), paired.stderr
+    assert json.loads(paired.stdout) == {"imported": 1}
+    assert coverage["added"] == coverage["deleted"] == 1
+    for name, lines, code in (("primary", primary_lines, primary_exit), ("trial", trial_lines, trial_exit)):
+        row = pair[name]
+        assert (row["added"], row["deleted"], row["test_exit"]) == (*lines, code)
+        assert row["outcome"] == ("test-failed" if code else "accepted")
+
+
+@pytest.mark.parametrize("kind", ["other-task", "ordinary", "keys", "values"])
+def test_ordinary_trial_ignores_unrelated_contract(tmp_path, kind):
+    w = project(tmp_path)
+    path = w.root / "contract.json"
+    task = "04-01-T2" if kind == "other-task" else TASK
+    if kind != "other-task":
+        path.write_bytes(encoded({
+            "ordinary": {"project": "fixture"},
+            "keys": {"brief_sha256": digest(BRIEF), "max_rounds": 1},
+            "values": {"fields": ["brief_sha256", "max_rounds"]},
+        }[kind]))
+        git(w.root, "commit", "-qam", "Unrelated application data\n\nCoded-By: human")
+        w.base = git(w.root, "rev-parse", "HEAD")
+    args = offline_trial(w, f"Path('answer.py').write_text({SECOND!r})", task=task)
+    before = feature_snapshot(w.box)
+    for explicit in ("contract.json", "missing.json"):
+        rejected = invoke(w, *args, "--contract", explicit)
+        assert rejected.returncode == 2 and "comparison refused" in rejected.stderr
+        assert feature_snapshot(w.box) == before, "invalid explicit selection reserved or launched"
+    answer = cli(w, *args)
+    assert answer["selected"] == [TRIAL]
+    result = w.root / answer["result"]
+    assert not result.with_name("comparison-run.json").exists()
+    saved = json.loads(result.read_bytes())
+    assert saved["task"] == task and saved["primary"] == PRIMARY
+    row, = saved["rounds"]
+    assert (row["cli_exit"], row["scope_exit"], row["test_exit"], row["outcome"]) == (0, 0, 0, "accepted")
+    assert cli(w, "trial", "--phase-dir", PHASE, "--import-result", result) == {"imported": 1}
+    assert report(w)["comparison"]["coverage"]["matched"] == 0
+
+
+@pytest.mark.parametrize("tool,allowed", [("custom", ["custom", "qwen"]), ("codex", ["qwen"])])
+def test_trial_primary_tool_authority(tmp_path, tool, allowed):
+    w = project(tmp_path, side="dvtm")
+    (w.root / ".devtools/coders_tool.settings.json").write_bytes(encoded(dict(tools=allowed)))
+    primary = tool + "/fixture-a"
+    if primary != PRIMARY:
+        lock = w.root / "contract.json"
+        lock.write_bytes(encoded(dict(json.loads(lock.read_bytes()), primary=primary)))
+        git(w.root, "commit", "-qam", "Select fixture primary\n\nCoded-By: human")
+        w.base = git(w.root, "rev-parse", "HEAD")
+    args = offline_trial(w, "", primary=primary)
+    attempt = invoke(w, "round", "--phase-dir", PHASE, "--task", TASK, "--coder", primary, "--round", "1",
+                     "--scope-exit", "0", "--outcome", "test-failed", "--added", "0", "--seconds", "1", "--discarded")
+    policy = subprocess.run([sys.executable, "-I", "-B", w.gate.with_name("coder_pool.py"), "show", "--json"],
+                            cwd=w.root, env=w.env, capture_output=True, text=True, timeout=10)
+    if tool == "custom":
+        assert attempt.returncode == 0 and json.loads(attempt.stdout)["coder"] == primary
+        assert policy.returncode == 1 and "invalid trials tool or model" in policy.stderr
+    else:
+        assert attempt.returncode == 2 and "unknown tool" in attempt.stderr
+        assert policy.returncode == 0 and primary in json.loads(policy.stdout)["trials"]["primaries"]
+    before = feature_snapshot(w.box)
+    done = invoke(w, *args, "--contract", "contract.json")
+    if done.returncode == 0:
+        result = w.root / json.loads(done.stdout)["result"]
+        assert result.with_name("comparison-run.json").is_file()
+        assert json.loads(result.read_bytes())["rounds"][0]["cli_exit"] == 0
+    assert done.returncode == 2, "a primary rejected by the pool or round ledger must not consume a trial"
+    assert feature_snapshot(w.box) == before
+
+
+@pytest.mark.parametrize("path,refusal", [
+    ("./checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
+    ("src/../checks/milestones/reader/phase-1/test_reader.py", "UNSAFE_PATH"),
+    ("checks/milestones/reader/phase-1/test_reader.py", "BAD_EXECUTION"),
+    ("data/reader/original", "BAD_EXECUTION"),
+])
+def test_locked_wave_scope_at_admission(tmp_path, path, refusal):
+    p = ProgressProject(tmp_path, "dvtm", "milestone")
+    contract = execution_tracks(p, ["reader", "trial"], trials=True)
+    for track in contract["waves"][0]:
+        track["paths"] = [path]
+    execution_search(p, contract)
+    LockedUnit(p, execution=contract)
+    p.unit("status", error=refusal)
+    assert not p.writes and not (tmp_path / "unauthorized").exists()
+
+
+def test_explicit_empty_contract_cannot_select_default(tmp_path):
+    w = project(tmp_path)
+    args = offline_trial(w, "")
+    before = feature_snapshot(w.box)
+    refused = invoke(w, *args, "--contract", "")
+    assert refused.returncode == 2, "empty explicit path launched a trial"
+    assert "contract" in refused.stderr.lower() or "comparison refused" in refused.stderr
+    assert feature_snapshot(w.box) == before
+
+
+def test_unverified_metadata_has_no_zero_credit(tmp_path):
+    w = project(tmp_path)
+    reader = runpy.run_path(str(w.script))["compare"]
+    header = b"diff --git a/answer.py b/answer.py\n"
+    for patch in (
+        b"\n", header,
+        header + b"old mode 100755\nnew mode 100644\n",  # Incorrect base mode.
+        header + b"old mode 100644\nnew mode 120000\n",
+        header + b"deleted file mode 100644\nindex " + git(w.root, "rev-parse", "HEAD:answer.py").encode()
+        + b".." + b"0" * len(w.base) + b"\n",  # Missing hunks for a nonempty file.
+        b"diff --git a/verify.py b/verify.py\nold mode 100644\nnew mode 100755\n",
+    ):
+        with pytest.raises(ValueError, match="comparison refused"):
+            reader("changes", w.root, w.base, patch, dict(paths=["answer.py"], max_added=4))
+
+
+def test_comparison_from_aliased_checkout(retained, tmp_path):
+    w = retained
+    alias = tmp_path / "checkout"
+    alias.symlink_to(w.root, target_is_directory=True)
+    other = SimpleNamespace(**{**vars(w), "root": alias})
+    result = report(other)["comparison"]
+    assert result == report(w)["comparison"] and result["coverage"]["matched"] == 1
+    preview = ("trial", "--phase-dir", PHASE, "--task", "04-01-T2", "--primary", PRIMARY)
+    before = feature_snapshot(w.box)
+    assert cli(other, *preview)["selected"] == []
+    assert feature_snapshot(w.box) == before
+    db = w.root / ".git/coders-trials.sqlite3"
+    saved = tmp_path / "reservation"
+    db.rename(saved)
+    try:
+        db.symlink_to(saved)
+        denied = invoke(other, *preview)
+        assert denied.returncode == 2 and "invalid reservation path" in denied.stderr
+        exclusion(other, "unsafe_path")
+    finally:
+        db.unlink(missing_ok=True)
+        saved.rename(db)
+
+
+def test_import_cannot_select_contract(retained):
+    w = retained
+    before = feature_snapshot(w.box)
+    for name in ("contract.json", ""):
+        refused = invoke(w, "trial", "--phase-dir", PHASE, "--import-result", w.result, "--contract", name)
+        assert refused.returncode == 2, "an explicit contract option at import must not rewrite the ledger"
+        assert "contract" in refused.stderr.lower()
+        assert feature_snapshot(w.box) == before
