@@ -1,0 +1,49 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "All mandatory phases have measured implementation, local commits and reviewed evidence within the stated limits.",
+    "The installed journey and qualified offline route meet the acceptance criteria without permitting automatic unverified launches.",
+    "The sweep accounts for the inherited questions and limitations."
+  ],
+  "created": "2026-12-14T09:06:25.115588+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/milestone-permissions-plan.md",
+      "sha256": "e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/close-question-sweep.md",
+      "sha256": "8db140da6d3acf68ebbe018177a8a6bb6fdc5ea9c241e6c7ad310fe5c02bce13"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/close-evidence.md",
+      "sha256": "2cdf0c66d536901d3954139cf077eaf582024a7861f237cef5973f74a2d14d0c"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-4-local-result.md",
+      "sha256": "e2e6ea15be581283758c186861efa62f70d99441c9037cc5c4f1375141b69b56"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-4-launch-ceiling.md",
+      "sha256": "571277a753d9d906f5828f2c28c7d569a59061bfa4a1ee2c1c4fe0ff6d4f1406"
+    },
+    {
+      "path": "tests/test_milestone_permissions_journey.py",
+      "sha256": "43628ab3cf7e88e1e96ff7dc5d4fe6e3e359b711391b23ef58bf00aa54d6c339"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/milestone_intake.py",
+      "sha256": "e29d0210b262bfe1bb5413e2fe763f1c553b4c582f473c5225bbcfc0392f073c"
+    }
+  ],
+  "head": "9206455eeb95aeb4e50d6634a603caf0f455a917",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently assess local milestone closure against the approved plan and recorded evidence. Check A1\u2013A4, D1\u2013D6, scope and residuals. The evidence digest register and excerpts are from the original committed records, checked by the coordinator. The host, synthetic fixtures, real local-only qualification and independent Gemini reviewer are distinct. This is an offline product acceptance review. Live client firing, real enrollment, cloud billing and publication are out of scope. Use only this packet, no tools or external actions. Report numbered findings with precise expected versus observed impact, limitations and a terminal verdict.",
+  "subject": "close",
+  "version": 1
+}
