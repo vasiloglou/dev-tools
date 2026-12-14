@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "577bc61187701a748403fc2894a4d1820ba7f86c78dd62745292746c3423c25f"
+CASE_SHA256 = "1a75e3594eb291fdfefe2664f495ea71f2f65c9fa35ac406e247ce75a4fa311e"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -963,7 +963,7 @@ class Probes:
         git("add", ".")
         git("commit", "-qm", "Draft plans")
         base = git("rev-parse", "HEAD")
-        (project / "src/common.py").write_text("STEP = 1\ndef scale(): pass\n")
+        (project / "src/common.py").write_text("STEP = 1\ndef scale(): pass\nconvert = scale\n")
         (project / "src/report.py").write_text("from common import STEP as size\nfrom common import scale as factor\n")
 
         def assemble(*files):
@@ -973,6 +973,9 @@ class Probes:
 
         tracks = {"03-01": assemble("src/common.py"), "03-02": assemble("src/report.py")}
         candidate = assemble("src/common.py", "src/report.py")
+        (project / "src/report.py").write_text("from common import convert\n")
+        indirect_tracks = {**tracks, "03-02": assemble("src/report.py")}
+        indirect = assemble("src/common.py", "src/report.py")
         (project / "src/report.py").write_text("pass\n")
         owner = self.plugin.name
         other, = set(PROVIDERS) - {owner}
@@ -1024,6 +1027,14 @@ class Probes:
                 swapped = {"03-01": tracks["03-02"], "03-02": tracks["03-01"]}
                 manifest.write_text(json.dumps(dict(record, tracks=swapped)))
                 refused[client].append(observed(check(*options, code=1), "WAVE_INPUT"))
+                alias = json.dumps(dict(record, attempt="sample-2", candidate=indirect, tracks=indirect_tracks)).encode()
+                manifest.write_bytes(alias)
+                partial = check("--manifest", manifest.name, "--manifest-sha256", digest(alias),
+                                "--candidate", indirect, "--stage", "first")["comparison"]
+                found[client].append(observed(
+                    [partial["coverage"], partial["tracked"], partial["first_matches"], partial["extra_alerts"],
+                     partial["missed_pairs"], partial["lower_bounds"]["missed_pairs"]],
+                    ["partial", [], None, None, None, []]))
                 manifest.write_bytes(raw)
         return found, refused
 

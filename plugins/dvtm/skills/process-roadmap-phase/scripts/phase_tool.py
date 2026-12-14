@@ -3303,22 +3303,42 @@ def _exposure_bindings(syntax):
     """Direct definitions and other module bindings that prevent a unique new definition."""
     definitions, other = {}, set()
     direct = set(syntax.body)
-    pending = list(syntax.body)
-    while pending:
-        node = pending.pop()
-        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-            if node in direct and node.name not in definitions:
-                definitions[node.name] = node.lineno
+    scopes = [syntax]
+    while scopes:
+        scope = scopes.pop()
+        bound, declared = set(), set()
+        pending = list(scope.body)
+        while pending:
+            node = pending.pop()
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                scopes.append(node)
+                # Defaults, decorators and bases belong to the enclosing scope.
+                pending.extend(child for child in ast.iter_child_nodes(node) if not isinstance(child, ast.stmt))
+                if node in direct and node.name not in definitions:
+                    definitions[node.name] = node.lineno
+                else:
+                    bound.add(node.name)
+            elif isinstance(node, ast.Lambda):
+                pending.append(node.args)
+            elif isinstance(node, ast.comprehension):
+                # The iteration variable is local to the comprehension.
+                pending.append(node.iter)
+                pending.extend(node.ifs)
+            elif isinstance(node, ast.Global):
+                declared.update(node.names)
+            elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                bound.add(node.id)
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                bound.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
             else:
-                other.add(node.name)
-        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
-            other.add(node.id)
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
-            other.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
-        elif not isinstance(node, ast.Lambda):
-            if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
-                other.add(node.name)
-            pending.extend(ast.iter_child_nodes(node))
+                if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
+                    bound.add(node.name)
+                elif isinstance(node, ast.MatchMapping) and node.rest:
+                    bound.add(node.rest)
+                pending.extend(ast.iter_child_nodes(node))
+        # A global declaration alone does not write the name. Match it only
+        # with writes or deletions in the same function or class.
+        other.update(bound if scope is syntax else bound & declared)
     return definitions, other
 
 
@@ -3352,11 +3372,18 @@ def _exposure_sites(root, source, before, after, changes, owners, gaps):
 
     removed_names, removed_uses = set(), set()
     for path, change in changes.items():
-        if path.endswith(".py") and change["change"] == "removed":
+        if not path.endswith(".py"):
+            continue
+        if change["change"] == "removed":
             old, definitions, other = read(before, path)
             removed_names.update(definitions)
             removed_names.update(other)
             removed_uses.update(imports(old))
+        elif change["change"] == "modified":
+            # Moving a definition may leave its original module or even a re-export behind.
+            _, prior, _ = read(before, path)
+            _, remaining, _ = read(after, path)
+            removed_names.update(prior.keys() - remaining.keys())
 
     modified = [p for p, row in changes.items() if p.endswith(".py") and row["change"] in ("added", "modified")]
     for path in modified:
@@ -3398,6 +3425,10 @@ def _exposure_sites(root, source, before, after, changes, owners, gaps):
                 _, defined, other = read(after, target)
                 if name in defined or name in other:
                     exclude(path, site["line"], name, "no unique new definition")
+                    if name not in defined:
+                        _, prior, bindings = read(before, target)
+                        if name not in prior and name not in bindings:
+                            problems.setdefault("New indirect binding", set()).add((path, site["line"]))
                 else:
                     problems.setdefault("Unresolved imported name", set()).add((path, site["line"]))
             elif (module, name) in previous:
@@ -3422,6 +3453,7 @@ def _exposure_compare(root, args, preview, plans, before, adapter):
         return dict(stage="first", coverage="unknown", candidate=None, first_matches=None,
                     attempt=None, manifest_sha256=None, tracks=None, changes=None, excluded=None,
                     sites=None, planned=None, tracked=None, matches=None, extra_alerts=None, missed_pairs=None,
+                    lower_bounds=None,
                     limitations=["The first candidate was unavailable. A repair cannot supply this observation."])
     if args.missing_first or not all(supplied):
         raise ToolError("USAGE", "Incomplete or conflicting comparison arguments.",
@@ -3442,8 +3474,6 @@ def _exposure_compare(root, args, preview, plans, before, adapter):
 
     changes = _exposure_changes(before, after, tracks, owners)
     gaps = set()
-    if preview["coverage"] != "complete":
-        gaps.add("The preview has incomplete evidence. Check its limitations.")
     for path, row in changes.items():
         if len(row["planned"]) != 1 or len(row["tracked"]) != 1:
             gaps.add("Some changed paths have no unique plan or track. Check changes.")
@@ -3466,12 +3496,23 @@ def _exposure_compare(root, args, preview, plans, before, adapter):
     alerts = {(row["producer"], row["consumer"]) for row in preview["pairs"]}
     tracked = pairs["tracked"]
     matches = sorted(alerts & tracked)
+    extras, misses = sorted(alerts - tracked), sorted(tracked - alerts)
+    preview_complete = preview["coverage"] == "complete"
+    lower_bounds = None
+    if gaps or not preview_complete:
+        # A difference needs a complete opposite side to establish even one absence.
+        lower_bounds = dict(matches=matches, extra_alerts=None if gaps else extras,
+                            missed_pairs=misses if preview_complete else None)
+        matches = matches or None
+        extras = misses = None
+        if not preview_complete:
+            gaps.add("The preview has incomplete evidence. Check its limitations.")
+        gaps.add("Coverage is partial. Check lower_bounds for verified pairs. Null means unknown.")
     return dict(stage=args.stage, candidate=args.candidate, attempt=record["attempt"], tracks=record["tracks"],
                 manifest_sha256=args.manifest_sha256, changes=list(changes.values()), sites=sites, excluded=excluded,
                 planned=sorted(pairs["planned"]), tracked=sorted(tracked), matches=matches,
                 first_matches=matches if args.stage == "first" else None,
-                extra_alerts=None if gaps and alerts - tracked else sorted(alerts - tracked),
-                missed_pairs=None if preview["coverage"] != "complete" and tracked - alerts else sorted(tracked - alerts),
+                extra_alerts=extras, missed_pairs=misses, lower_bounds=lower_bounds,
                 coverage="partial" if gaps else "complete",
                 limitations=["Tracks show path changes, never line authorship or acceptance.",
                              "Matches compare the preview with uniquely tracked pairs at this stage."] + sorted(gaps))

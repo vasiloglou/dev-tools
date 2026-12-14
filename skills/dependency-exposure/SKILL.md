@@ -106,11 +106,20 @@ for new absolute imports of new top-level functions, async functions and
 classes. Check `excluded` for prior names and helpers without a verified use.
 In `changes`, compare `planned` scopes with the tracks that changed each path.
 A path may have zero or several owners. A track change cannot prove who
-wrote a line. A move can leave a removal and an addition.
+wrote a line. If a definition disappears from one file and appears under
+the same name in another, check for a move even if both files survive.
+The comparison leaves such moves and new imports through re-exports,
+conditional definitions or assignments uncredited. Coverage is partial.
 
 `matches`, `extra_alerts` and `missed_pairs` compare the preview with distinct
 directed `tracked` pairs at this stage. Both endpoints need a unique track
 and matching candidate content. Count repeated imports once per pair.
-Keep `planned` pairs separate. A null result is unknown. Only a first
-observation can earn `first_matches`. Run the project's own reader or schema
-test separately. Neither comparison changes wave admission or acceptance.
+Keep `planned` pairs separate. Only a first observation can earn
+`first_matches`. Run the project's own reader or schema test separately.
+Neither comparison changes wave admission or acceptance.
+
+With partial coverage, keep confirmed matches and treat a null result as
+unknown. Both `extra_alerts` and `missed_pairs` are null. Read `lower_bounds`
+for the verified pairs in each category. A miss needs a complete preview.
+An extra alert needs a complete candidate comparison. An empty lower bound
+cannot establish that the total is zero.

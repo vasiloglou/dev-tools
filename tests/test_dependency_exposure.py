@@ -276,6 +276,20 @@ def test_walkthrough_and_captures(tmp_path):
     check_walkthrough(tmp_path, PAGE.read_text(), readme, INDEX.read_text())
 
 
+def test_comparison_disclosure():
+    page = Page(PAGE.read_text()).root
+    comparison = disclosure(page, ".//pre[@data-capture='comparison']")
+    assert page.findall(".//*[@id='compare']") == [comparison[0]]
+    assert comparison is not disclosure(page, ".//pre[@data-capture='preview']")
+    assert "When did the shared helper appear?" in words(comparison)
+    assert "Catalog and Translation" in words(comparison)
+    for details in page.iter("details"):
+        for child in list(details)[1:]:
+            details.remove(child)
+    for answer in ("Catalog and Translation", "ask_limit", "compare.py", "01-01 -> 01-02"):
+        assert answer not in words(page)
+
+
 @pytest.mark.parametrize("old,new", [
     ("</main>", "<a href='gone.html'>Missing</a></main>"),
     ("</main>", '<a href = "gone.html">Missing</a></main>'),
@@ -997,6 +1011,111 @@ def pin(root, record, raw=None):
             "--manifest-sha256", hashlib.sha256(raw).hexdigest()]
 
 
+def compare_import(root, producers, consumer, *, covers=None):
+    base = freeze(root)
+    data = preview(root, base)
+    cover = "src/books/covers.py"
+    files = {**producers, TRANSLATE: consumer, cover: covers or CROSS[cover]}
+    record = assembly(root, data, "first", changes=files,
+                      assignment={"01-01": list(producers), "01-02": [TRANSLATE], "01-03": [cover]})
+    return preview(root, base, options=pin(root, record))
+
+
+@pytest.mark.parametrize("binding", ["reexport", "conditional", "alias", "constant", "no-alert"])
+def test_comparison_indirect_binding(tmp_path, binding):
+    root = project(tmp_path)
+    if binding == "no-alert":
+        edit_plan(root, "01-02", "src/books/stops/policy.py", "src/books/translate.py")
+        (root / TRANSLATE).write_text("pass\n")
+    if binding in ("reexport", "no-alert"):
+        files = {"src/books/stops/impl.py": "def ask(): pass\n",
+                 "src/books/stops/__init__.py": "from books.stops.impl import ask\n"}
+        use = "from books.stops import ask\n"
+    elif binding == "conditional":
+        files = {OFFERS: "import sys\nif sys.version_info >= (3, 11):\n    def ask(): pass\n"}
+        use = "from books.stops.offers import ask\n"
+    else:
+        files = {OFFERS: "class _Permit: pass\nPermit = _Permit\n" if binding == "alias" else "Permit = 1\n"}
+        use = "from books.stops.offers import Permit\n"
+    data = compare_import(root, files, use)
+    assert data["coverage"] == "complete" and bool(data["pairs"]) == (binding != "no-alert")
+    result = data["comparison"]
+    assert result["coverage"] == "partial"
+    assert result["tracked"] == result["planned"] == []
+    assert all(site["path"] != TRANSLATE for site in result["sites"])
+    assert any(e["path"] == TRANSLATE and e["line"] == 1 for e in result["excluded"])
+    assert any("binding" in reason and TRANSLATE in reason for reason in result["limitations"])
+    assert result["matches"] is result["first_matches"] is result["extra_alerts"] is result["missed_pairs"] is None
+
+
+@pytest.mark.parametrize("origin", ["survives", "deleted", "reexports", "still-defined"])
+def test_comparison_moved_definition(tmp_path, origin):
+    root = project(tmp_path)
+    policy = "src/books/stops/policy.py"
+    (root / policy).write_text("LIMIT = 7\ndef ask(): pass\n")
+    (root / TRANSLATE).write_text("from books.stops.policy import ask\n")
+    remaining = {"survives": "LIMIT = 7\n", "deleted": None, "reexports": "from books.stops.offers import ask\n",
+                 "still-defined": "LIMIT = 8\ndef ask(): pass\n"}
+    data = compare_import(root, {policy: remaining[origin], OFFERS: "def ask(): pass\n"},
+                          "from books.stops.offers import ask\n")
+    assert data["coverage"] == "complete" and len(data["pairs"]) == 1
+    result = data["comparison"]
+    if origin == "still-defined":
+        assert result["coverage"] == "complete" and result["first_matches"] == COMPARISONS["repair"]["tracked"]
+        return
+    assert result["tracked"] == result["planned"] == result["sites"] == []
+    assert result["first_matches"] is None and result["coverage"] == "partial"
+    assert any(e["name"] == "ask" and "move" in e["reason"] for e in result["excluded"])
+
+
+@pytest.mark.parametrize("body,conflict", [
+    ("match data:\n    case {**f}: pass", True),
+    ("def reset():\n    global f\n    f = None", True),
+    ("class Holder:\n    async def reset(self):\n        global f\n        del f", True),
+    ("def reset():\n    global f\n    def inner(value=(f := None)): pass", True),
+    ("def read():\n    global f\n    return f\ndef local():\n    f = 1", False),
+    ("def read(items):\n    global f\n    return [f for f in items]", False),
+    ("def local(data):\n    match data:\n        case {**f}: pass", False),
+])
+def test_comparison_global_and_mapping_bindings(tmp_path, body, conflict):
+    root = project(tmp_path)
+    result = compare_import(root, {OFFERS: "def f(): pass\n" + body + "\n"},
+                            "from books.stops.offers import f\n")["comparison"]
+    if conflict:
+        assert result["sites"] == [] and result["coverage"] == "partial"
+        assert result["tracked"] == [] and result["first_matches"] is None
+    else:
+        assert result["coverage"] == "complete" and result["first_matches"] == COMPARISONS["repair"]["tracked"]
+
+
+@pytest.mark.parametrize("gap", ["candidate", "preview", "neither"])
+def test_comparison_miss_bounds(tmp_path, gap):
+    root = project(tmp_path)
+    if gap == "preview":
+        (root / "src/books/covers.py").write_text("from . import missing\n")
+    use = "from books.stops.offers import Permit\n"
+    data = compare_import(root, {OFFERS: CROSS[OFFERS]}, use,
+                          covers=use * 2 + ("from . import missing\n" if gap == "candidate" else ""))
+    assert data["coverage"] == ("partial" if gap == "preview" else "complete")
+    result = data["comparison"]
+    assert result["matches"] == result["first_matches"] == [["01-01", "01-02"]]
+    assert result["tracked"] == [["01-01", "01-02"], ["01-01", "01-03"]]
+    if gap == "neither":
+        assert result["coverage"] == "complete" and result["missed_pairs"] == [["01-01", "01-03"]]
+        assert result["extra_alerts"] == []
+    else:
+        assert result["coverage"] == "partial" and result["missed_pairs"] is result["extra_alerts"] is None
+        assert result["lower_bounds"]["missed_pairs"] == (None if gap == "preview" else [["01-01", "01-03"]])
+
+
+def test_comparison_partial_without_known_misses(tmp_path):
+    result = compare_import(project(tmp_path), {OFFERS: CROSS[OFFERS]}, "from . import missing\n")["comparison"]
+    assert result["coverage"] == "partial" and result["tracked"] == []
+    assert result["missed_pairs"] is result["extra_alerts"] is None
+    assert result["lower_bounds"]["missed_pairs"] == []
+    assert result["lower_bounds"]["extra_alerts"] is None
+
+
 @pytest.mark.parametrize("case", ["first", "repair", "cross"])
 def test_comparison_frozen_cases(tmp_path, case):
     root = project(tmp_path)
@@ -1021,14 +1140,17 @@ def test_comparison_frozen_cases(tmp_path, case):
         assert result[method] == answer[method]
     assert result["matches"] == answer["planned"]
     assert result["first_matches"] == (None if case == "repair" else result["matches"])
-    assert result["extra_alerts"] == (COMPARISONS["repair"]["planned"] if case == "first" else [])
-    assert result["missed_pairs"] == answer["tracked"][1:]
     sites = [[s[k] for k in ("target", "name", "definition_line", "path", "line")] for s in result["sites"]]
     if case != "cross":
         assert result["coverage"] == "complete"
+        assert result["extra_alerts"] == (COMPARISONS["repair"]["planned"] if case == "first" else [])
+        assert result["missed_pairs"] == []
         assert sites == answer["new_cross_imports"]
         return
     assert result["coverage"] == "partial" and result["limitations"]
+    assert result["extra_alerts"] is result["missed_pairs"] is None
+    assert result["lower_bounds"]["missed_pairs"] == answer["tracked"][1:]
+    assert result["lower_bounds"]["matches"] == answer["planned"]
     assert sorted(sites) == sorted(answer["definition"] + s for s in answer["sites"])
     assert set(answer["excluded"]) <= {s["name"] for s in result["excluded"]}
     changes = {row["path"]: row for row in result["changes"]}
@@ -1049,7 +1171,8 @@ def test_comparison_solo_and_missing_first(tmp_path):
     initial = preview(root, base, 2)
     unknown = preview(root, base, 2, options=["--missing-first"])["comparison"]
     assert unknown["stage"] == "first" and unknown["coverage"] == "unknown" and unknown["limitations"]
-    assert all(unknown[k] is None for k in ("candidate", "tracked", "planned", "first_matches", "extra_alerts"))
+    assert all(unknown[k] is None for k in ("candidate", "tracked", "planned", "matches", "first_matches",
+                                            "extra_alerts", "missed_pairs", "lower_bounds"))
     later = PLANS + "/01-05-PLAN.md"
     save = "src/books/save_run.py"
     files = {later: (EXAMPLE / "repair" / later).read_text(), save: "def save(): pass\n",
@@ -1150,7 +1273,8 @@ def test_comparison_exact_targets(tmp_path, problem):
             assert result["planned"] == [] and result["coverage"] == "partial"
             assert {r["path"] for r in result["changes"]} >= {TRANSLATE, renamed}
     else:
-        assert result["tracked"] == [] and result["matches"] == []
+        assert result["tracked"] == []
+        assert result["matches"] == ([] if problem == "existing" else None)
         if problem == "shared":
             assert result["planned"] == COMPARISONS["repair"]["planned"]
         else:
@@ -1167,12 +1291,12 @@ def test_comparison_track_content_and_self_edge(tmp_path):
     record["tracks"]["01-01"] = branch(root, base, {OFFERS: "def other(): pass\n"}, "other")
     result = preview(root, base, options=pin(root, record))["comparison"]
     assert result["planned"] == COMPARISONS["repair"]["planned"]
-    assert result["coverage"] == "partial" and result["tracked"] == result["matches"] == []
+    assert result["coverage"] == "partial" and result["tracked"] == [] and result["matches"] is None
     assert next(r for r in result["changes"] if r["path"] == OFFERS)["differs"]
     record = assembly(root, data, "repair", assignment={
         "01-01": [OFFERS, TRANSLATE], "01-02": ["src/books/stops/policy.py"], "01-03": ["src/books/covers.py"]})
     result = preview(root, base, options=pin(root, record))["comparison"]
-    assert result["sites"] and result["tracked"] == [] and result["matches"] == []
+    assert result["sites"] and result["tracked"] == [] and result["matches"] is None
 
 
 def test_comparison_alternate_root_and_existing_use(tmp_path):

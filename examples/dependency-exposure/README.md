@@ -107,7 +107,10 @@ python3 -I -S -B "$tool" --format json wave-exposure 01 1 --base "$base" \
 
 Inspect `data.comparison.sites` for the two owner lists at each end.
 Compare `planned` with `tracked` pairs. Shared files and missing owners
-limit attribution. Check `coverage` before interpreting an empty list.
+limit attribution. Moves and new indirect bindings can also leave coverage
+partial. In that case, keep the confirmed matches. The totals for extra
+alerts and missed pairs are unknown. Check `lower_bounds` for verified
+pairs and treat a null field as unknown.
 If the first snapshot is missing, append only `--missing-first` to the
 preview command. Use `--stage repair` with a separate file, pin and candidate
 to examine a repair. Neither observation runs a reader test.

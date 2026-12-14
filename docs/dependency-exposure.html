@@ -111,8 +111,12 @@
     <pre class="code" data-capture="preview">01-01 -&gt; 01-02  import, read</pre>
     <p>Use <code>--source-root .</code> if packages live at the repository root. A read can name a directory present at the base with or without its trailing slash. For a symbol, look for the exact declared name, including any qualification, in a task’s <code>action</code>, <code>acceptance</code> or <code>verify</code> value. A common word in a command can give a false alarm.</p>
     <p>Standard library imports with no local or declared candidate need no follow-up. Unsupported or ambiguous imports leave coverage partial. For example, a package initializer can export a name that also identifies a submodule. Inspect both possible targets. Repeated import warnings show a count and one location.</p>
-    <p>Ask Catalog and Translation to agree on the answer at the spending limit. Leave Covers out of that discussion. The preview cannot tell you whether every reader has a plan. Try wave 2 before revealing the next result.</p>
-    <h3 id="compare">When did the shared helper appear?</h3>
+    <p>Ask Catalog and Translation to agree on the answer at the spending limit. Leave Covers out of that discussion. The preview cannot tell you whether every reader has a plan. Try wave 2 before revealing the reader’s answer below.</p>
+  </details>
+
+  <details>
+    <summary id="compare">Compare the first integration and the repair</summary>
+    <h3>When did the shared helper appear?</h3>
     <p>Run the <a href="https://github.com/vasiloglou/dev-tools/blob/main/examples/dependency-exposure/compare.py">comparison example</a> from a dev-tools checkout with Python 3.11 or newer and Git. It creates a temporary repository, gives each plan its own commit and checks the first integration and the repair against the same preview.</p>
     <pre class="code" data-capture="comparison">$ python3 examples/dependency-exposure/compare.py
 Preview   01-01 -&gt; 01-02
@@ -123,6 +127,7 @@ Repair    Tracked pairs 1   Matches 1
 </pre>
     <p>The preview flagged Catalog and Translation because they already shared a limit. At first, Translation checked it locally. Only the repair added a shared function and imported it. Counting that match at first integration would give the preview credit too early.</p>
     <p>Use the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/dependency-exposure/SKILL.md#compare-the-first-candidate-or-a-repair">comparison instructions</a> to pin each observation. Track changes identify files. They cannot establish who wrote a line. Check missing and shared owners before interpreting a count. If the first candidate is missing, its result stays unknown.</p>
+    <p>A move, a re-export or a conditional definition can leave coverage partial. In that case, the totals for extra alerts and missed pairs are unknown. Check <code>lower_bounds</code> for the pairs the evidence supports.</p>
   </details>
 </div></section>
 

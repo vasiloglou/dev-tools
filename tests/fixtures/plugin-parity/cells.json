@@ -329,7 +329,7 @@
     "exposure": {
       "mode": "phase",
       "positive": "Preview a directed import and compare the exact new definition and use in each client",
-      "negative": "Refuse changed track labels, a mismatched stage, saved milestones and the wrong provider without writes or implicit invocation",
+      "negative": "Keep a new alias import partial and missed pairs unknown. Refuse changed track labels, a mismatched stage, saved milestones and the wrong provider without writes or implicit invocation",
       "owners": {
         "skills/dependency-exposure/SKILL.md": "wave-exposure NN W --base FULL_SHA --harness HARNESS",
         "skills/dependency-exposure/agents/openai.yaml": "allow_implicit_invocation: false"
@@ -376,8 +376,8 @@
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dependency-exposure/SKILL.md": {
-      "dvtp": "0e8322dea547e4e2a1c2f454147d9b9db8e89c3d07f4896475b8e42868870325",
-      "dvtm": "1178b3fc0e17ef7715e05f2be0ed69aa1eadf9ba15df352997d745c2634ec315"
+      "dvtp": "33777051790821d076751aabfa9a6940a964ac084566b9b660ae7b446701942e",
+      "dvtm": "5b380ccac46e5e49f57eb89647d4236f27ec567f9b423703e94332da2b200ff8"
     },
     "skills/dependency-exposure/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/dev-handoff/SKILL.md": {
@@ -627,7 +627,8 @@
             2,
             "scale",
             "src/report.py",
-            2
+            2,
+            ["partial", [], null, null, null, []]
           ],
           "claude": [
             "complete",
@@ -662,7 +663,8 @@
             2,
             "scale",
             "src/report.py",
-            2
+            2,
+            ["partial", [], null, null, null, []]
           ]
         }
       ],
