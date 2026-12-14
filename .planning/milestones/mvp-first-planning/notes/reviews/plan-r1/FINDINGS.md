@@ -4,10 +4,10 @@ Claude Code requested changes on `2252a0ee5f13fe66794539d3638a243959c80f11634113
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Historical and newly incomplete milestone gates are indistinguishable | yes | blocking | open | — | Decide the upgrade boundary. Milestone.binding and setup at milestone_state.py 530–548 and 917–918 read no plan format. Test both a protected old ruling and fresh omission. |
-| F2 | Two convergence measures lack inputs | yes | blocking | open | — | Narrow automatic computation to supported evidence. review_tool.py 190 and 620–632 supply neither severity nor repair attribution. Keep real counts separate from synthetic controls. |
-| F3 | Roadmaps lack approved estimates and the exit check misses C8 | yes | blocking | open | — | Use the approved plan for the estimate. CONTEXT.md 29–30 is time, BRIEF.md 6 limits one round, and the reviewed §9 omits estimate cases. Add a distinct exit check. |
-| F4 | The first demonstration waits for two workflows | yes | hardening | open | — | Split delivery. CONTRIBUTING.md 59–78 requires paired installations. The owner requested both workflows but did not require simultaneous delivery. Retain both as mandatory. |
+| F1 | Historical and newly incomplete milestone gates are indistinguishable | yes | blocking | fixed | f17fc75b | Decide the upgrade boundary. Milestone.binding and setup at milestone_state.py 530–548 and 917–918 read no plan format. Test both a protected old ruling and fresh omission. |
+| F2 | Two convergence measures lack inputs | yes | blocking | fixed | f17fc75b | Narrow automatic computation to supported evidence. review_tool.py 190 and 620–632 supply neither severity nor repair attribution. Keep real counts separate from synthetic controls. |
+| F3 | Roadmaps lack approved estimates and the exit check misses C8 | yes | blocking | fixed | f17fc75b | Use the approved plan for the estimate. CONTEXT.md 29–30 is time, BRIEF.md 6 limits one round, and the reviewed §9 omits estimate cases. Add a distinct exit check. |
+| F4 | The first demonstration waits for two workflows | yes | hardening | fixed | f17fc75b | Split delivery. CONTRIBUTING.md 59–78 requires paired installations. The owner requested both workflows but did not require simultaneous delivery. Retain both as mandatory. |
 
 ## Response in the revised draft
 
@@ -20,7 +20,7 @@ Claude Code requested changes on `2252a0ee5f13fe66794539d3638a243959c80f11634113
 
 One reviewer is one reviewer. The reviewer inspected the code, links and plan and did not execute the workflow examples. The phase 1 draft was context only. Of four findings, three were blocking, one was hardening and none were completeness. There was no previous repair to compare. No further round is authorized.
 
-The responses are in the working tree, with [owner approval of the revised plan](../../../001-plan.md) and a repair commit pending. The released helper requires that commit or a tag before marking a finding fixed. The open rows preserve that distinction. The review opinion applies only to the original draft, which the adjacent reverse patch reconstructs from the revised plan.
+On 2026-12-14 the owner authorized local commits. Commit `f17fc75b` contains the [owner-approved plan](../../../001-plan.md) and all four planning responses. The original ledger is preserved there. The rows above record repairs to the plan. Their implementation tests remain assigned in plan §9. The review opinion applies only to the original draft, which the adjacent reverse patch reconstructs from the revised plan.
 
 | Document | Original words | Revised words |
 |---|---:|---:|
