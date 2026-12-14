@@ -19,7 +19,6 @@ set -uo pipefail
 
 GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52'
 GATES='set -e
-SELECTION=""  # A local job runs all groups together.
 python3 devtools/build_plugins.py --check
 bash devtools/ci_local.sh parity
 python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
@@ -27,6 +26,7 @@ python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --r
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
+SELECTION=""  # A local job runs all groups together.
 uv run --no-project --python "$PY" --with pytest python -m pytest tests -v --tb=short -rs --durations=10 -k "$SELECTION" -p no:cacheprovider'
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

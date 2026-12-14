@@ -73,7 +73,9 @@ def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
     assert "apt-get -qq install -y rsync zsh ripgrep libdigest-sha-perl" in SCRIPT
     assert 'pytest tests -v --tb=short -rs --durations=10 -k "$SELECTION"' in tests
     assert 'SELECTION: ${{ matrix.suite.select }}' in tests
-    assert 'SELECTION=""' in SCRIPT
+    local = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0].splitlines()
+    assert local[-2].partition("#")[0].strip() == 'SELECTION=""'
+    assert 'python -m pytest tests ' in local[-1] and '-k "$SELECTION"' in local[-1]
     assert set(re.findall(r' select: "([^"]+)"', close)) == {
         "not test_tools and (test_plugin_parity or test_release_plugins or test_ci_local)",
         "not test_tools and not (test_plugin_parity or test_release_plugins or test_ci_local)",
