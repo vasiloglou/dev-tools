@@ -213,17 +213,46 @@ def test_parity_dead_cli(repo, name):
     assert output_state(repo) == before
 
 
-def run_probe(repo, name):
+def run_probe(repo, name, provider="dvtp", mutation=""):
     script = """
 import json, runpy, sys
+from pathlib import Path
 gate = runpy.run_path(sys.argv[1])
 probes = gate['probe_requests'](gate['catalog']()[0])
 requests = {p: request for p, request in probes.items() if request[0] == sys.argv[2]}
 assert requests
-print(json.dumps(gate['installed_probes']('dvtp', requests)))
+# Mutate after the byte comparison so only the installed behavior can catch the defect.
+if sys.argv[4]:
+    path = Path('plugins') / sys.argv[3] / min(requests)
+    path.write_text(path.read_text() + sys.argv[4])
+print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
-    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, name],
+    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, name, provider, mutation],
                           cwd=repo, capture_output=True, text=True)
+
+
+def test_parity_mvp_first_missing_proof(repo):
+    path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
+    original = path.read_bytes()
+    mutation = """
+checked = require
+def require(condition, code, message):
+    if code != "DEPENDENCY":
+        checked(condition, code, message)
+"""
+    try:
+        broken = run_probe(repo, "milestone_state", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["milestone_state"]
+    for side in SIDES:
+        restored = run_probe(repo, "milestone_state", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "milestone_state.py:" in broken.stderr, broken
+    assert re.search("missing refusal|got 0|observed 0", broken.stderr), broken.stderr
+    assert re.search("DEPENDENCY|core|LIST", json.dumps(expected[1]))
 
 
 def test_parity_git_warning(repo):
