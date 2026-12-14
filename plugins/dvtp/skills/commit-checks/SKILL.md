@@ -23,6 +23,218 @@ With an installed plugin, run its `skills/commit-checks/scripts/install.py --roo
 
 The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.
 
+## Diagnose one checkout
+
+An empty list from `install.py --doctor` can mean the project never selected
+the hook. Even a successful `--phase-readiness` can leave rules and reachability
+unconfigured. For a setup inventory, use a trusted release with Python 3.11+
+and a local target ref. The report always inspects one worktree and one client.
+Use the command for the actual delivery. In Codex replace `RELEASE` with the
+resolved absolute installation directory two levels above this skill's file.
+
+```sh
+# Claude Code
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --doctor --features --root . --target HEAD --harness claude
+# Codex
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/install.py --doctor --features --root . --target HEAD --harness codex --json
+# Trusted sync with the example destinations
+SYNC=.devtools
+"$SYNC/bin/dvt-python" -I -B "$SYNC/commit-checks/scripts/install.py" --doctor --features --root . --target HEAD --harness codex
+```
+
+The default reads public selections and local Git evidence. Expect exit 1
+when local choices are unread. Only with the owner's permission for this
+checkout add `--inspect-local` to inspect the selected client's project
+settings, lifecycle handlers and local trial declarations. For a plugin also
+pass `--delivery-root DIR` with the selected provider's canonical absolute
+installation directory. Use a path with no symbolic links, including its
+parents. The inspector alone establishes no project selection. A sync uses
+its receipt and mapping. If the inspector lacks the resolver, rerun from a
+complete release. Use `--target origin/main` to inspect protected merge-base
+policy when that ref exists locally. A matching unborn branch has no commit IDs.
+
+### Reading the feature report
+
+Text and `--json` use the same ordered observations. JSON version 1 gives
+`version`, UTC date `as_of`, `harness`, `workflow`, `delivery`, `provider`,
+`inspector_version`, `delivery_version`, local commit IDs `head` and `target`,
+`action` and `features`. Keep IDs local. Versions and unknown IDs can be null.
+A report action of `select_workflow` calls for resolving delivery or workflow
+selection first. Other reports have a null top-level action.
+
+| feature | Observed setup | Action for a gap |
+|---|---|---|
+| index | Tool, catalog and module pages for the package and extra source directories | `inspect_index` checks scope and generation |
+| graph | Graph page in the same docs directory | `inspect_graph` checks graph generation |
+| ownership | Policy tracked at HEAD, including UTC grace expiry | `review_policy` checks mode and renewal |
+| hook | Locally bound executable managed dispatch or exact manual invocation | `install_hook` installs a missing hook or reviews existing wiring |
+| project_rules | Explicit setting and installed reader | `review_rules` checks the project choice |
+| reachability | Protected base, then checkout, then applicable decline | `inspect_reach` runs the inspection described below |
+| capture | Matching submit and stop declarations and observer | `review_capture` checks effective sources and trust |
+| attribution | Coder command and counted scope | `inspect_coders` checks the selected delivery and settings |
+| comparison | Local phase trials with a pool, or a matching trial in the active milestone phase | `review_trials` checks selection, limits and consent |
+
+Each row separates `feature`, `intent` (selected, declined or undecided),
+`setup`, `verification`, one `evidence` reason and one `action` or null.
+Exit 0 means configured setup or applicable choices. Disabled ownership and
+applicable reach declines count as declined. A disabled client has nine
+inapplicable rows for that client alone. Exit 1 identifies missing, broken or
+unknown setup or a route conflict. A unit exclusion or false rules setting
+does not waive a gap. Exit 2 means invalid arguments, malformed input or an
+unsafe path. It emits a diagnostic on stderr and no report.
+
+The doctor checks local module links in the catalog and the pages for the
+generator's source groups without running the generator. A catalog with no
+Python groups or module links needs no pages. An unreadable group leaves the
+index `unknown`. The doctor never scans client directories for source files.
+It can follow a public skill tree or individual skill link within the checkout.
+The authorized plugin delivery still requires a path free of symbolic links.
+
+A missing local hook binding and an empty default location give `missing`.
+If a hook exists there without an explicit local binding, its use is
+`unknown`. Check the effective `core.hooksPath` before changing any hook.
+Confirm the intended local binding, including a custom directory under
+this checkout's Git metadata. Global and system Git settings are outside
+the inspection.
+
+For phase trials, explicit `roles.coders` takes precedence, including an
+empty list. Otherwise the doctor uses `roles.implementer` or the pool's
+default of `codex`.
+
+### Capture limits
+
+Every verification is `unverified`. This passive command never installs,
+reads private journals or transcripts, arms capture, runs a hook or starts a
+trial. Verify actual turns with the coders skill. Check freshness, attribution
+history and PR enforcement separately. No result grants authority to proceed.
+
+With permission, the doctor counts Claude Code declarations in both
+`.claude/settings.json` and `.claude/settings.local.json`. A submit and stop
+pair may span the two files. Duplicate producers are broken. The last
+visible boolean `disableAllHooks` applies to both files, with local settings
+taking precedence. Preserve a disabled pair. Codex uses
+`.codex/hooks.json`. A trusted effective view takes precedence over the
+project files. Global client settings are never read.
+
+In linked Codex worktrees, inherited handlers may be invisible. A trusted
+caller with local inspection permission can pass `--effective-hooks-stdin`
+after checking freshness and binding the active session. Supply a private
+JSON object with `version` 1, canonical `checkout`, `harness`, nonempty `session`
+and `hooks`. Under `hooks`, give flat `UserPromptSubmit` and `Stop` lists of
+command handlers with literal `command` and boolean `enabled`. A caller can
+instead supply absolute `observer`, `journal` and `trace_root` values with
+`enabled` for each resolved handler. Include every effective producer.
+Missing evidence leaves inherited setup unknown.
+
+For a selected plugin under the inspector's home, the doctor recognizes a
+double-quoted `"$HOME/..."` path for the observer, journal or trace root.
+It compares path components without running the command or opening the old
+location. Single quotes, escapes and other variables supply no such evidence.
+Literal Python commands can use `-u` and `--flag=value` arguments. Unsupported
+command structures such as shell wrappers, redirections and unresolved
+journal or trace expressions leave capture unknown. Check effective
+declarations before taking any action.
+
+For `stale_reference`, replace both old version paths with the selected
+observer and review trust. For `observer_missing`, inspect or repair that
+delivery. For `handlers_disabled`, preserve the user's choice to keep capture
+off. Reconcile partial or duplicate declarations before changing any producer.
+Never add a second producer as a remedy.
+
+## Audit selected checkouts
+
+A configured feature can have a stale graph or a missing hook in another
+checkout. Use a trusted full plugin outside the selected trees to compare
+setup and scoped checks. For a synced project, run the same external plugin.
+Do not run a script found by searching the consumer. In Claude Code use
+the plugin root. In Codex substitute the resolved installation path for
+`RELEASE`. Run with Python 3.11 or newer and Git.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/audit.py" --root . --harness claude --target HEAD
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/audit.py --root . --harness codex --target origin/main --public
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/audit.py --roster /private/roster.json --target HEAD --inspector /trusted/package --public
+```
+
+Choose a local commit, branch or remote-tracking ref for `--target`. HEAD
+gives an empty attribution range. The default inspector is the running
+plugin. An explicit package must have matching reader bytes and regular
+files. The runner uses no client settings, raw history, network or local
+authorization. It never installs tools. Use clean disposable checkouts.
+Keep the private roster, inputs and default JSON stdout outside Git.
+
+A version 1 roster names only approved repositories. Use stable private
+keys, canonical absolute worktree roots and one nonempty list of distinct
+clients per checkout. Group linked worktrees under the same key. Each
+excluded entry needs a reason and has no checkouts. Git's reciprocal
+worktree pointers may be absolute or relative, including those backed by
+a bare repository. Redirected metadata and mismatched pointers are refused.
+
+```json
+{"version":1,"repositories":[
+  {"key":"library","checkouts":[{"root":"/work/library","clients":["codex","claude"]}]},
+  {"key":"service","excluded":"No inspection permission"}
+]}
+```
+
+Only with separate permission, an admitted repository may include
+`recovery` with `manifest` and `receipts`. The manifest contains boolean
+`consent`, `window`, `inputs` and optional boolean `confirmed_empty`. Each
+independently enumerated input has `source`, `interval` and lowercase
+`sha256`. Windows and intervals are pairs of UTC seconds in
+`YYYY-MM-DDTHH:MM:SSZ` form with an exclusive end. Every source must cover
+the window exactly once. Each receipt repeats those three input fields
+and supplies `complete` and `counters` with nonnegative integers for
+`fresh_input`, `cache_read`, `cache_write`, `output` and `reasoning_output`.
+Reasoning tokens are part of `output`. If `reasoning_output` exceeds
+`output`, the receipt is incomplete. The runner checks source labels,
+windows, intervals and 64-character lowercase hexadecimal digests even
+when inputs are empty or consent is false or omitted. Malformed fields
+exit 2 before the runner classifies the evidence.
+Use only bounded evidence. Never put a transcript or journal in the roster.
+Without consent the status is `unassessed`. Confirmed absence is
+`unavailable`. Complete matches are `replayed` and gaps, duplicate or
+incomplete evidence yield `partial`. Total history stays unknown.
+
+Exit 0 means the audit completed, including any gaps. Invalid requests,
+duplicate identities, unsafe targets and unsupported Git metadata exit 2
+with a fixed diagnostic. A doctor refusal remains a row with
+`doctor_exit` 2 and empty `features`. An internal planning link can still
+allow an independent index check. Never follow an escaping or private link.
+
+Private JSON contains `version`, UTC `as_of`, `inspector` (`provider`,
+`version`, `install_sha256`), `totals` (`repositories`, `checkouts`, `pairs`,
+`excluded`), `excluded` entries with `key` and `reason`, and `rows`. Each
+row records `key`, `root`, `harness`, resolved `head` and `target`, `delivery`,
+`delivery_version`, `doctor_exit`, passive `features`, `probes`, `reread_leads`,
+`pr` (`wiring`, `bypass_possible`), `action` and `recovery` (`status`,
+`window`, `gaps`, `history`). A null lead count means unavailable.
+
+Probe outcomes are `working`, `failed`, `untested` or `inapplicable`.
+Freshness compares generated bytes and strict coverage. A root package
+can include public code across the checkout. Git metadata stays outside
+the inventory and private directories can prevent a complete check.
+For packages named `sessions` or `transcripts`, only tracked Python modules
+under `src/` or `tests/` and their package directories qualify. Links
+cannot authorize private data. Ownership checks
+the tracked declaration and expiry. Attribution checks counted commits
+after the target. Merge ranges and ranges over 1,000 commits stay untested.
+The static PR check looks for a committed GitHub Actions workflow with a
+`pull_request` trigger and a Python invocation of `commit-checks/scripts/check.py`
+with `--range` in the same run step. It recognizes event lists and mappings,
+unconditional jobs and steps, explicit PR event equality and the shipped
+`runner` assignment. A trigger alone is insufficient. Dynamic shell logic,
+reusable workflows and arbitrary conditions can escape this limited check.
+`present` describes a declaration. It cannot establish execution, branch
+protection or a required check. Bypass remains possible. No probe establishes
+live capture, effective client trust or a successful comparison run.
+
+`--public` emits only `version`, `totals` and `rows`. Rows use one-based
+`repository` and per-repository `checkout` aliases in admission order,
+`harness`, `delivery`, `doctor_exit`, a feature-to-`setup` map, `probes`,
+`reread_leads`, `pr`, `action` and the `recovery` status. Review this
+projection before sharing it. Exclusions contribute only to totals.
+
 ## Check the GND pin in copied CI workflows
 
 Doctor compares the installed local GND with the revision tested by the selected dev-tools release.
@@ -34,6 +246,102 @@ For a workflow still managed by sync, run ordinary sync against that release and
 If sync refuses because the workflow has local edits, or you maintain the file manually, change
 the GND reference in the existing install step to the tested commit. Preserve the project steps,
 checkout and base-runner selection. Review the workflow diff and rerun the PR check.
+
+## Reconcile feature choices
+
+A sync can keep every managed file and still omit `skills/commit-checks`
+and `skills/coders`. The receipt lists what shipped, including units never
+installed. Check the selected workflow, actual destinations and release
+inventory before treating an upgrade as reconciled.
+
+Use a trusted complete plugin or dev-tools source outside the project. Set
+`RELEASE` to the absolute plugin directory. For sync, pass the trusted
+dev-tools checkout as `--release-root` while running the same external
+inspector. Use the saved workflow and inspect each enabled client separately.
+Pass canonical paths for the project, release and proposal. A symlink in
+any ancestor is refused. For example, on macOS use the physical path under
+`/private/tmp` when `/tmp` is a link. Within the checkout the configured
+planning directory may be a single link to a public directory. A link
+from `docs/planning` to `../plans` can use the verified parent. A link
+that crosses the project boundary, even temporarily, is refused.
+
+Use an explicit integration target. `HEAD` diagnoses a local checkout only.
+Reachability with source `target` comes from that revision or a merge base.
+A policy present only on the current branch has the project file as its source.
+Removing either policy locally leaves reconciliation pending.
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/feature_choices.py" preview --project . --workflow phase --client claude --target origin/main --release-root "${CLAUDE_PLUGIN_ROOT}"
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/feature_choices.py preview --project . --workflow milestone --client codex --target origin/main --release-root RELEASE --proposal proposal.json
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/feature_choices.py apply --project . --workflow milestone --client codex --target origin/main --release-root RELEASE --proposal proposal.json --approve REVIEWED_SHA256
+```
+
+For an upgrade, inspect both clients in one read-only invocation. Each root
+is its installed package or the trusted source of its sync. Omit a client
+flag to inspect just the other delivery. Without these client options,
+`inspect` retains the Python reachability report.
+
+```bash
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --workflow milestone --target origin/main --codex-root RELEASE --claude-root SOURCE --json
+```
+
+The inventory in `references/feature-inventory.json` maps nine stable IDs to
+workflow applicability, required units and a positive requirement revision.
+A missing, expired, conflicting or incompatible decision needs attention.
+A disabled client is inapplicable. Review `features`, `units`, `action`,
+`eligible` and `acknowledged`. Exit 0 means resolved or a complete proposal
+ready for approval, 1 means unresolved, and 2 means invalid or unsafe input.
+`live` stays `unverified`. An acknowledgement proves no installation trust,
+hook execution, token capture, trial result or authority to spend.
+
+Use a public JSON proposal with one choice per named feature in this scope.
+For example, an owner may decline comparison trials.
+
+```json
+{"version":1,"choices":[{"workflow":"milestone","client":"codex","feature":"comparison","decision":"decline","owner":"Project owner","date":"2026-12-14","reason":"No trial this quarter","requirement":1,"expires":"2027-03-31"}]}
+```
+
+Use `enable` or `decline`, an ISO calendar date, an owner and a reason.
+An optional `expires` day is inclusive in UTC. Name only the rows being
+changed. A complete proposal can reuse current choices. Use
+`{"version":1,"choices":[]}` to review just a release change. Never supply
+acknowledgements in a proposal. After the owner approves the exact proposal
+and preview, substitute its `preview_sha256` for `REVIEWED_SHA256`. A changed
+input requires a new preview. Apply atomically updates only
+`.devtools/feature-choices.json`. Repeating the reconciliation preserves the
+bytes. The following example shows the file shape for partial adoption.
+
+```json
+{"version":1,"choices":[{"workflow":"phase","client":"claude","feature":"index","decision":"enable","owner":"Project owner","date":"2026-12-14","reason":"Maintain the component map","requirement":1}],"acknowledgements":[]}
+```
+
+Only complete reconciliation adds a row such as
+`{"workflow":"phase","client":"claude","delivery":"plugin","provider":"dvtp","release":"0.2.21","inventory":1}`.
+For sync, `delivery` is `sync` and `provider` is null. A provider switch,
+new requirement, changed release or re-enabled feature needs reconciliation.
+Downgrades and unresolved delivery gaps block acknowledgement. A saved sync
+binding identifies required units even for a custom skill destination.
+Check the workflow entry and `skills/workflow-routing` alongside the inventory
+units. A source comparison with `check --strict` exits 5 for omissions on a
+keep-only sync. Use the integration ref in the suggested inspection command.
+
+A legacy rules or reachability preference covers requirement 1. If that
+feature's requirement changes, review the new terms and propose the dated
+choice at the new revision. An empty proposal cannot renew it. A change to
+the inventory version alone preserves a compatible decision.
+
+Preserve the original ownership policy, project rules and reachability
+preferences. Compare the ownership file byte for byte with its committed
+copy before approval. Restore or commit a reviewed change and preview again
+if they differ. A missing working copy cannot remove target obligations. A sync
+omission or declined agents bundle grants no feature exception. Milestone
+implementation still requires capture. For a roadmap hook exception, supply
+`--phase 01 --allow-missing-hook DEC-002` only for the exact approved phase
+and decision. The exception leaves a current `enable` choice in place for
+other phases. Preview again if the decision file changes. A blanket hook
+decline is invalid. Native milestone exceptions
+remain subject to the milestone ruling and receipt checks. This command
+neither grants exceptions nor changes policy, routing, settings or journals.
 
 ## Reachability evidence
 
@@ -75,3 +383,92 @@ Invoke enable with the project's test Python (for example, .venv/bin/python) and
 Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
 
 When the protected base has enabled Python safety policy, the range command runs the same verifier against committed PR bytes. Use `--safety-python` for the project's test interpreter. Preserve the workflow's protected base runner selection. A hostile product can impersonate test output in an unrestricted process, so the project's execution isolation defines that authority boundary.
+
+## Governed completion
+
+A missed stop and submit once let the next prompt borrow the preceding run.
+A handwritten record could also reach Git without the native writer. To opt in,
+first install the same current release for every selected client, reconcile
+and commit the feature choices and ownership decision, restore the hook and
+configure the component index. Keep the PR workflow and verifier under trusted
+target control. Land the reader on the target before proposing adoption. Trial `{"version": 1}` in `.devtools/governed-completion.json`
+on its own commit. Earlier records remain on their original protocol. Keep
+the policy, choices, approval and evidence. You can advance an acknowledgement
+to a later release in the same scope and renew decision dates and existing
+expiries. Keep the same rows, order, owners and decisions. Dates and release
+numbers cannot move backwards. A relaxation needs separate
+migration authority. Never enable this on someone else's checkout.
+
+Use an absolute **trusted full release** outside the project. For sync, point
+`DVT_GOVERNANCE_RELEASE` at the matching full dev-tools source release.
+For a plugin, use the installed package. Keep one command scope throughout.
+
+```sh
+gate="$RELEASE/skills/commit-checks/scripts/governed.py"
+python3 -I -B "$gate" enter --target origin/main --milestone NAME --phase phase-N --harness codex --usage-stdin
+python3 -I -B "$gate" attest --target origin/main --milestone NAME --phase phase-N --harness codex --usage-stdin --record .planning/milestones/NAME/002-phase-N.md
+python3 -I -B "$gate" verify --range HEAD^..HEAD
+python3 -I -B "$gate" pr --range origin/main..HEAD
+```
+
+Use the actual target, harness, planning directory and record number. For a
+roadmap omit `--milestone` and `--record`, use `--phase NN` and, only for a
+committed phase-scoped hook exception, `--exception DEC-NNN`. Native milestone
+exceptions come from the approved receipt and ruling. A disabled or missing
+client, unresolved decision, unacknowledged release or broken required hook
+blocks entry. A working global setup alone cannot replace a project decision.
+For both managed and manual hooks keep the installed checker and its
+governed reader identical to the approved release. Reconcile the protected
+base before continuing on an older branch.
+
+Run enter before implementation and on every resumed turn, including takeover.
+The authorized launcher must independently set `DVT_CURRENT_TURN` to the same
+fresh value supplied as `turn_id` at submit and stop. For either Codex or
+Claude without this binding, stop and arrange an authorized launcher before
+mandatory capture. Never derive this value from the journal. Use private stdin
+JSON with only `journal` (absolute path outside worktrees) and `session` for
+entry. Retain the returned ID privately and add it as `completed` for attest
+after measured stop. Omit private input and its flag for unselected roadmap
+capture. Keep all raw identifiers, prompts, traces and shell output out of the
+companion. Never send private input to a proposed checker.
+
+An administrative prompt can confirm or attest the completed run. Entering
+another implementation turn for this activation replaces that admission,
+including on takeover in a different session. If the new run fails, enter a
+fresh turn and reverify the work before completion.
+
+Keep native approvals, checks and attestations. For a procedural sync, commit
+an owner approval at `milestones/NAME/notes/phase-N-approval.json` or
+`NN-DVT-VERIFICATION.json` under the planning directory. Use exactly these
+fields, substituting the actual values. For roadmaps use a null milestone
+and phase NN. Hash the approved phase spec or NN-CONTEXT.md as raw bytes.
+
+```json
+{"format":"procedural-phase/1","decision":"owner approved","milestone":"NAME","phase":"phase-N","base":"FULL_PHASE_BASE","driver":"codex","spec_sha256":"SPEC_DIGEST","requirements":{"REQ-1":"git status --short"}}
+```
+
+Commit `verification.json` in `milestones/NAME/evidence/phase-N` or the
+phase folder's `NN-EVIDENCE`. Supply the tested commit as `head`, the approval
+bytes' `approval_sha256` and a `gates` array with one `command`, integer
+`exit` 0 and nonempty public `output` per distinct approved command. Review
+that revision. Keep the compared inputs clean, including the component
+catalog. Leave only the completion outputs pending. For roadmap STATE.md
+use scalar frontmatter from the first line and a comma-separated
+`completed_phases` value. Use 01.1 for phase 1.1 in approval and proof paths.
+Prepare the numbered record with matching milestone, station and scope in
+its header, or the completed STATE.md transition. Run attest before committing.
+Include its `completion.json` or `NN-DVT-COMPLETION.json` with the record,
+any required native attestation and the ordinary roadmap updates. The
+`governed-completion/1` companion binds the reviewed parent, scope, approval,
+policy, effective choices, phase-base comparison, evidence and measured
+coverage to the record bytes. Its public consistency digest cannot authenticate
+the reporter or establish that an observation happened.
+
+Check the staged bytes, then each introduced commit including counted commit
+trailers. Retain the ruling or scoped exception row with the evidence.
+Other decisions can be appended. Merges preserve evidence from every parent
+and need attribution for counted changes introduced by the merge itself.
+The delivered PR example runs the protected reader first. Require
+an observed required PR job refusing an invalid change before claiming
+repository-wide enforcement. If an invalid intermediate commit landed on a
+topic, preserve it and propose a new branch from the last valid parent.

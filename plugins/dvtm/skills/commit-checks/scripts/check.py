@@ -14,8 +14,10 @@ import re
 import runpy
 import shlex
 import shutil
+import stat
 import subprocess
 import tempfile
+import tomllib
 from urllib.parse import urlsplit
 
 GND_REVISION = "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
@@ -29,6 +31,9 @@ OVERRIDES = ".devtools/commit-overrides"
 REACH_POLICY = ".devtools/reachability.json"
 REACH_PREFERENCE = ".devtools/reach-upgrade.json"
 UNIT = "skills/commit-checks"
+CODERS = "skills/coders/scripts/coders_tool.py"
+OBSERVER = "skills/coders/scripts/usage_capture.py"
+POOL = "skills/phase/process-phase/scripts/coder_pool.py"
 
 
 def inside(root, name):
@@ -55,15 +60,200 @@ def git(root, *args, env=None, data=None):
     return proc.stdout
 
 
-def project_route(root):
+def skill_target(root, link):
+    """Resolve a skill directory link without probing a target outside the checkout."""
+    target = link.readlink()
+    if target.is_absolute():
+        return target.relative_to(root)
+    # Only leading parents can be cancelled safely. A preceding directory
+    # inside the target might itself be a link.
+    parent = link.parent.relative_to(root)
+    parts = target.parts
+    while parts and parts[0] == "..":
+        if not parent.parts:
+            raise ValueError("unsafe skill link")
+        parent, parts = parent.parent, parts[1:]
+    return parent.joinpath(*parts)
+
+
+def feature_path(root, name, *, directory=False, local=False, skill_links=False):
+    """Validate each component before looking below it, including missing leaves."""
+    relative = Path(name)
+    if not relative.parts or relative.is_absolute() or ".." in relative.parts or ".git" in relative.parts:
+        raise ValueError("unsafe feature path")
+    if not local and (relative.as_posix() == ".devtools/coders.local.toml" or
+                      relative.parts[0] in (".codex", ".claude") and relative.parts[1:2] != ("skills",)):
+        raise ValueError("private feature path")
+    path = root
+    for depth, component in enumerate(relative.parts, 1):
+        path /= component
+        try:
+            mode = path.lstat().st_mode
+        except FileNotFoundError:
+            break
+        if (skill_links and stat.S_ISLNK(mode) and depth in (2, 3)
+                and relative.parts[0] in (".agents", ".claude", ".codex")
+                and relative.parts[1] == "skills" and (directory or depth < len(relative.parts))):
+            # A single link may share the whole tree or one skill. Revalidate
+            # from the root with private paths and further links forbidden.
+            target = skill_target(root, path)
+            feature_path(root, target, directory=True)
+            feature_path(root, target.joinpath(*relative.parts[depth:]), directory=directory)
+            break
+        expected = stat.S_ISDIR if directory or path != root / relative else stat.S_ISREG
+        if not expected(mode):
+            raise ValueError("unsafe feature path")
+    return root / relative
+
+
+def project_path(root, name, **options):
+    """Allow the shared skills convention only inside the inspected checkout."""
+    return feature_path(root, name, skill_links=True, **options)
+
+
+def feature_sources(root):
+    """Validate both mappings, even when a receipt would hide an unsafe config entry."""
+    config = feature_path(root, ".devtools.toml")
+    entries = tomllib.loads(config.read_text(encoding="utf-8")).get("sync", []) if config.exists() else []
+    receipt = feature_path(root, ".devtools-receipt.json")
+    files = read_object(receipt)["files"] if receipt.exists() else {}
+    if not isinstance(entries, list) or not isinstance(files, dict):
+        raise ValueError("invalid sync mapping")
+    origins = []
+    for item in entries:
+        for key in ("source", "dest"):
+            name = item[key]
+            if not isinstance(name, str) or not name or Path(name).is_absolute() or ".." in Path(name).parts:
+                raise ValueError("invalid sync destination")
+        if not isinstance(item.get("exclude", []), list) or not isinstance(item.get("settings", {}), dict):
+            raise ValueError("invalid sync settings")
+        origins.append((str(Path(item["source"])), item["dest"]))
+    for dest, item in files.items():
+        origin = item.get("origin", "")
+        if (not dest or Path(dest).is_absolute() or ".." in Path(dest).parts or not isinstance(origin, str)
+                or Path(origin).is_absolute() or ".." in Path(origin).parts
+                or "sha256" in item and not re.fullmatch("[0-9a-f]{64}", item["sha256"])
+                or "mode" in item and not re.fullmatch("0o[0-7]{3,4}", item["mode"])):
+            raise ValueError("invalid sync receipt")
+        if origin:
+            origins.append((origin, dest))
+    return origins
+
+
+def feature_context(root: Path, *, harness: str, inspect_local: bool = False,
+                    delivery_root: Path | None = None, setup_route: dict | None = None) -> dict:
+    """Resolve public intent first. A setup projection cannot authorize local inspection."""
+    if setup_route is not None and inspect_local:
+        raise ValueError("setup requires public facts")
+    if harness not in ("codex", "claude"):
+        raise ValueError("invalid harness")
+    if delivery_root is not None and (not inspect_local or not delivery_root.is_absolute()
+                                      or delivery_root.resolve() != delivery_root or not delivery_root.is_dir()):
+        raise ValueError("invalid delivery root")
+    origins = feature_sources(root)
+    for name in (".devtools/workflow-routing.json", ".devtools/workflow-routing/hooks.json",
+                 ".devtools/phase_tool.settings.json", REACH_PREFERENCE, REACH_POLICY):
+        feature_path(root, name)
+    reader = routing_reader(passive_root=root)
+    route = dict(workflow="unknown", provider=None, delivery="unknown", action=None,
+                 delivery_version=None, delivery_root=None, harness=harness)
+    native = {match[1] for src, _ in origins
+              if (match := re.fullmatch(r"skills/(phase|milestone)/process-phase(/SKILL.md)?", src))}
+    if native:
+        route["delivery"] = "sync"
+    elif feature_path(root, UNIT + "/scripts/install.py").is_file():
+        route["delivery"] = "source"
+    if reader:
+        try:
+            saved = (reader["saved_route"](root)[0] if setup_route is None
+                     else reader["validate_config"](setup_route))
+            if saved:
+                route["delivery"] = saved["delivery"][harness]
+                route["mixed"] = set(saved["delivery"].values()) == {"plugin", "sync"}
+                if route["delivery"] == "disabled":
+                    return dict(route, workflow=saved["workflow"])
+            else:
+                planning = read_object(root / ".devtools/phase_tool.settings.json").get("planning_dir", ".planning")
+                folder = feature_path(root, planning, directory=True)
+                for name in ("ROADMAP.md", "STATE.md", "phases", "milestones"):
+                    feature_path(folder, name, directory=name in ("phases", "milestones"))
+            route["workflow"] = reader["project_workflow"](root, saved) or "unknown"
+            if inspect_local and route["delivery"] in ("plugin", "unknown"):
+                names = (".codex/config.toml",) if harness == "codex" else (
+                    ".claude/settings.json", ".claude/settings.local.json")
+                for name in names:
+                    feature_path(root, name, local=True)
+                flags = reader["provider_settings"](root, harness)
+                bound = saved.get("providers", {}).get(harness) if saved else None
+                selected = reader["selected_provider"](root, harness, bound,
+                                                       legacy=reader["plugin_owner"](saved, harness))
+                if flags.get(selected):
+                    route.update(provider=selected, delivery="plugin")
+        except reader["Conflict"]:
+            route["action"] = "select_workflow"
+    elif len(native) == 1 and not (root / ".devtools/workflow-routing.json").exists():
+        route["workflow"] = next(iter(native))
+    else:
+        route["action"] = "select_workflow"
+
+    if route["delivery"] == "sync":
+        prefix = (".agents/skills", ".codex/skills") if harness == "codex" else (".claude/skills",)
+        destinations = {Path(dest) if src.endswith("/SKILL.md") else Path(dest) / "SKILL.md"
+                        for src, dest in origins if re.fullmatch(r"skills/(phase|milestone)/process-phase(/SKILL.md)?", src)
+                        and any(Path(dest).is_relative_to(p) for p in prefix)}
+        if len(destinations) != 1 or not project_path(root, next(iter(destinations))).is_file():
+            route["action"] = "select_workflow"
+    if route["delivery"] == "plugin" and delivery_root is not None:
+        manifest = feature_path(delivery_root, ".claude-plugin/plugin.json")
+        if manifest.is_file():
+            info = read_object(manifest)
+            if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", info["version"]):
+                raise ValueError("invalid delivery manifest")
+            if route["provider"] and reader["verified_provider"](info) == route["provider"]:
+                route.update(delivery_root=delivery_root, delivery_version=info["version"])
+    if (route["delivery"] == "unknown" or route["workflow"] == "unknown"
+            or route["delivery"] == "plugin" and not route["provider"]):
+        route["action"] = "select_workflow"
+
+    scripts, chosen, settings, config, _, _ = requirements(root, route=route)
+    if route["delivery_root"]:
+        for origin in (CODERS, OBSERVER):
+            scripts[origin] = feature_path(delivery_root, origin)
+        scripts[POOL] = feature_path(delivery_root, "skills/process-phase/scripts/coder_pool.py")
+    for key in (CODERS, POOL):
+        if key not in settings:
+            settings[key] = read_object(feature_path(root, ".devtools/" + Path(key).with_suffix(".settings.json").name))
+    return dict(route, index=scripts[INDEX], rules=scripts[RULES], index_settings=settings[INDEX],
+                index_selected=INDEX in chosen or bool(settings[INDEX]), config=config, pool=scripts.get(POOL),
+                pool_settings=settings[POOL], coder=scripts.get(CODERS), coder_settings=settings[CODERS],
+                observer=scripts.get(OBSERVER), planning=settings[PHASE].get("planning_dir", ".planning"))
+
+
+def routing_reader(*, passive_root=None):
     """Use our own resolver, never Python selected by the snapshot being judged."""
     unit = Path(__file__).resolve().parents[1]
     source = unit.parent / "workflow-routing/scripts/setup.py"
     bundled = unit / "plugin/skills/workflow-routing/scripts/setup.py"
-    if unit.parent.name == "skills" and source.is_file():
-        return runpy.run_path(str(source))["project_route"](root)
-    if bundled.is_file():
-        return runpy.run_path(str(bundled))["project_route"](root)
+
+    def available(script):
+        if passive_root is not None and (script.resolve() != script or not script.with_name("hook_setup.py").is_file()):
+            return False
+        return script.is_file()
+
+    # A relocated inspector may have a sibling resolver outside the inspected checkout.
+    external = passive_root is not None and not source.is_relative_to(passive_root)
+    if (unit.parent.name == "skills" or external) and available(source):
+        return runpy.run_path(str(source))
+    if available(bundled):
+        return runpy.run_path(str(bundled))
+    return None
+
+
+def project_route(root):
+    reader = routing_reader()
+    if reader:
+        return reader["project_route"](root)
+    unit = Path(__file__).resolve().parents[1]
     manifest = unit / "plugin/.claude-plugin/plugin.json"
     if manifest.is_file() and read_object(manifest).get("name") in ("dvtp", "dvtm"):
         raise ValueError("commit checks: missing bundled workflow resolver")
@@ -71,18 +261,32 @@ def project_route(root):
     return None, set()
 
 
-def locations(root):
+def locations(root, *, route=None):
     """Find installed tools from the sync map, plugin settings or conventional destinations."""
     sources = {INDEX: "scripts/components_index.py", RULES: ".claude/skills/components/scripts/rules_check.py",
                PHASE: ".claude/skills/process-phase/scripts/phase_tool.py"}
+    locate = inside if route is None else project_path
+    if route is not None:
+        if route["delivery"] == "source":
+            sources.update({key: key for key in (INDEX, RULES, PHASE)})
+        if route["delivery"] in ("source", "sync"):
+            sources.update({key: key for key in (CODERS, OBSERVER, POOL)})
     selected = set()
     initial = {}
+
+    def other_client(dest):
+        if route is None or route["delivery"] != "sync":
+            return False
+        other = (".claude/skills",) if route["harness"] == "codex" else (".agents/skills", ".codex/skills")
+        return any(Path(dest).is_relative_to(prefix) for prefix in other)
+
     unit = Path(".devtools/commit-checks")
-    config = inside(root, ".devtools.toml")
+    config = locate(root, ".devtools.toml")
     if config.is_file():
-        import tomllib
         for entry in tomllib.loads(config.read_text(encoding="utf-8")).get("sync", []):
             src = Path(entry["source"])
+            if route is not None and other_client(entry["dest"]):
+                continue
             if str(src) == UNIT:
                 unit = Path(entry["dest"])
             for origin in sources:
@@ -97,33 +301,55 @@ def locations(root):
                 selected.add(origin)
                 key = path.with_suffix(".settings.json").name if src == path else relative.with_suffix(".settings.json").as_posix()
                 initial[origin] = entry.get("settings", {}).get(key, {})
-    receipt = read_object(inside(root, ".devtools-receipt.json")).get("files", {})
+    receipt = read_object(locate(root, ".devtools-receipt.json")).get("files", {})
     for dest, entry in receipt.items():
         origin = entry.get("origin")
+        if other_client(dest):
+            continue
         if origin == UNIT + "/scripts/check.py":
             unit = Path(dest).parents[1]
         if origin in sources:
             sources[origin] = dest
             selected.add(origin)
-    plugin_config = inside(root, ".devtools/components_index.settings.json")
-    bundle = inside(root, unit / "plugin")
-    bundled = inside(root, unit / "plugin/.claude-plugin/plugin.json").is_file()
-    workflow, providers = project_route(root)
+    plugin_config = locate(root, ".devtools/components_index.settings.json")
+    bundle = inside(root, unit / "plugin") if route is None else root / unit / "plugin"
+    bundled = locate(root, unit / "plugin/.claude-plugin/plugin.json").is_file()
+    if route is None:
+        workflow, providers = project_route(root)
+    else:
+        workflow = route["workflow"]
+        providers = {route["provider"]} if route["provider"] else set()
+
+    def plugin_at(script):
+        if len(script.parents) <= 3:
+            return False
+        if route is None:
+            return (script.parents[3] / ".claude-plugin/plugin.json").is_file()
+        if (not script.parents[3].is_relative_to(root)
+                or script.parents[3] in (root / ".claude", root / ".codex", root / ".agents")):
+            return False
+        manifest = script.parents[3] / ".claude-plugin/plugin.json"
+        return locate(root, manifest.relative_to(root)).is_file()
+
     equipment = bundle if bundled else None
-    if INDEX not in selected and (plugin_config.is_file() or (bundled and (root / "docs/components/COMPONENTS.md").is_file())):
+    def default_catalog():
+        name = "docs/components/COMPONENTS.md"
+        return (root / name if route is None else locate(root, name)).is_file()
+
+    if INDEX not in selected and (plugin_config.is_file() or (bundled and default_catalog())):
         label = read_object(plugin_config).get("script_path")
         # A plugin's script_path is a display label; its original cache location
         # may not exist on this machine. Prefer a versioned project copy if named.
         relative = label and not Path(label).is_absolute() and not label.startswith("${CLAUDE_PLUGIN_ROOT}/")
-        if relative and (inside(root, label).is_file() or not bundled):
+        if relative and (locate(root, label).is_file() or not bundled):
             sources[INDEX] = label
         elif bundled:
             sources[INDEX] = (bundle.relative_to(root) / INDEX).as_posix()
-        index_path = inside(root, sources[INDEX])
-        if len(index_path.parents) > 3 and (index_path.parents[3] / ".claude-plugin/plugin.json").is_file():
+        index_path = locate(root, sources[INDEX])
+        if plugin_at(index_path):
             equipment = index_path.parents[3]
     if equipment:
-        manifest = inside(root, equipment.relative_to(root) / ".claude-plugin/plugin.json")
+        manifest = locate(root, equipment.relative_to(root) / ".claude-plugin/plugin.json")
         name = read_object(manifest).get("name")
         name = {"dvt-phase": "dvtp", "dvt-milestone": "dvtm"}.get(name, name)
         if providers and name not in providers and bundled and equipment != bundle:
@@ -131,32 +357,42 @@ def locations(root):
             equipment = bundle
             name = read_object(bundle / ".claude-plugin/plugin.json").get("name")
             sources[INDEX] = str((bundle / INDEX).relative_to(root))
-        if providers and name not in providers:
+        if providers and name not in providers and route is not None:
+            route["action"] = "select_workflow"
+        elif providers and name not in providers:
             raise ValueError(f"commit checks: wrong provider {name}; use {', '.join(sorted(providers))}")
-        if RULES not in selected and not (root / sources[RULES]).is_file():
+        if RULES not in selected and not locate(root, sources[RULES]).is_file():
             sources[RULES] = str((equipment / RULES).relative_to(root))
         # Native sync destinations and their adjacent settings take precedence.
-        if PHASE not in selected and not (root / sources[PHASE]).is_file():
+        if PHASE not in selected and not locate(root, sources[PHASE]).is_file():
             workflow = workflow or {"dvtp": "phase", "dvtm": "milestone"}.get(name)
             if workflow == "phase":
                 sources[PHASE] = str((equipment / "skills/process-phase/scripts/phase_tool.py").relative_to(root))
                 selected.add(PHASE)
     conventional = ".claude/skills/components/scripts/components_index.py"
-    if INDEX not in selected and not (root / sources[INDEX]).is_file() and (root / conventional).is_file():
+    if INDEX not in selected and not locate(root, sources[INDEX]).is_file() and locate(root, conventional).is_file():
         sources[INDEX] = conventional
-    scripts = {key: inside(root, value) for key, value in sources.items()}
+    if route is not None:
+        route["unit"] = unit
+        for key in (CODERS, OBSERVER, POOL):
+            if route["delivery"] == "sync" and key not in selected:
+                sources.pop(key)
+    scripts = {key: locate(root, value) for key, value in sources.items()}
+
     def settings(key):
-        project = inside(root, ".devtools/" + scripts[key].with_suffix(".settings.json").name)
+        project = locate(root, ".devtools/" + scripts[key].with_suffix(".settings.json").name)
+        if key == OBSERVER:
+            return {}
         if key == PHASE and workflow == "milestone":
             # Override evidence lives in the project planning folder even when
             # the roadmap tool, branch checks and paid entry points are inactive.
             values = read_object(project)
             return {"planning_dir": values["planning_dir"]} if "planning_dir" in values else {}
-        adjacent = inside(root, str(scripts[key].with_suffix(".settings.json").relative_to(root)))
+        adjacent = locate(root, str(scripts[key].with_suffix(".settings.json").relative_to(root)))
         script = scripts[key]
-        plugin = len(script.parents) > 3 and (script.parents[3] / ".claude-plugin/plugin.json").is_file()
+        plugin = plugin_at(script)
         if script.is_file() or key in selected:
-            candidate = project if plugin else adjacent
+            candidate = project if plugin or route and route["delivery"] == "source" else adjacent
             if candidate.is_file():
                 return read_object(candidate)
         else:
@@ -170,9 +406,9 @@ def locations(root):
     return scripts, selected, resolved
 
 
-def requirements(root):
-    scripts, selected, settings = locations(root)
-    config = read_object(inside(root, SETTINGS))
+def requirements(root, *, route=None):
+    scripts, selected, settings = locations(root, route=route)
+    config = read_object(inside(root, SETTINGS) if route is None else feature_path(root, SETTINGS))
     flags = (("require_search", settings[INDEX]), ("phase_branch_check", settings[PHASE]), ("project_rules", config))
     for key, source in flags:
         if type(source.get(key, False)) is not bool:
@@ -291,11 +527,28 @@ def readiness(root, required, command, env, passive=False, *, provenance=False):
     return result
 
 
-def reachability_status(root, revisions, *, working=False):
+def reachability_status(root, revisions, *, working=False, reader=git):
     """Report whether the checked snapshots select reachability and why."""
+    preference = None
     for revision in revisions:
-        if git(root, "ls-tree", revision, "--", REACH_POLICY):
-            policy = json.loads(git(root, "show", f"{revision}:./{REACH_POLICY}"))
+        if reader is git:
+            entry = reader(root, "ls-tree", revision, "--", REACH_POLICY)
+        else:
+            # Keep passive reads in the caller's isolated environment, even on a policy miss.
+            listing = reader(root, "ls-tree", "-z", revision, "--", REACH_POLICY, REACH_PREFERENCE)
+            entries = {}
+            for row in listing.split(b"\0"):
+                if row:
+                    meta, name = row.split(b"\t", 1)
+                    entries[os.fsdecode(name)] = meta
+            entry = entries.get(REACH_POLICY)
+            preference = entries.get(REACH_PREFERENCE)
+        if entry:
+            if reader is not git and not entry.startswith((b"100644 blob ", b"100755 blob ")):
+                raise ValueError("invalid reachability policy file")
+            raw = (reader(root, "show", f"{revision}:./{REACH_POLICY}") if reader is git
+                   else reader(root, "cat-file", "blob", entry.split()[2]))
+            policy = json.loads(raw)
             if not isinstance(policy, dict) or policy.get("version") != 1:
                 raise ValueError(f"{revision}:{REACH_POLICY}: expected version 1 policy")
             return {"state": "enabled", "source": revision,
@@ -307,6 +560,10 @@ def reachability_status(root, revisions, *, working=False):
         return {"state": "enabled", "source": REACH_POLICY, "detail": "reachability: enabled in checkout"}
     if working:
         choice = read_object(inside(root, REACH_PREFERENCE))
+    elif reader is not git:
+        if preference and not preference.startswith((b"100644 blob ", b"100755 blob ")):
+            raise ValueError("invalid reachability preference file")
+        choice = json.loads(reader(root, "cat-file", "blob", preference.split()[2])) if preference else {}
     elif revisions and git(root, "ls-tree", revisions[-1], "--", REACH_PREFERENCE):
         choice = json.loads(git(root, "show", f"{revisions[-1]}:./{REACH_PREFERENCE}"))
     else:
@@ -445,6 +702,23 @@ def check_view(root, env, parent, paths, staged, sha, merge):
     return status
 
 
+def governed(root, action, *args, others=()):
+    """Run the installed verifier before any checkout-provided commands."""
+    helper = Path(__file__).resolve().with_name("governed.py")
+    if not helper.is_file():
+        if any(git(root, "ls-tree", rev, "--", ".devtools/governed-completion.json") for rev in (*args, *others)):
+            print("restore the governed completion reader", file=sys.stderr)
+            return 1
+        return 0
+    reader = runpy.run_path(str(helper))
+    try:
+        reader[action](root, *args, **({"staged": True, "others": others} if action == "judge" else {}))
+    except reader["ERRORS"] as error:
+        print(reader["diagnostic"](error), file=sys.stderr)
+        return 1
+    return 0
+
+
 def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
     root = temp / "checkout"
     root.mkdir()
@@ -461,6 +735,14 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
         if index.exists():
             shutil.copyfile(index, private)
         tree = git(repo, "write-tree", env=dict(os.environ, GIT_INDEX_FILE=str(private))).decode().strip()
+        heads = Path(os.fsdecode(git(repo, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD").rstrip(b"\n")))
+        if heads.is_symlink() or (heads.exists() and not heads.is_file()):
+            raise ValueError("restore regular merge metadata")
+        others = heads.read_text("ascii").splitlines() if heads.exists() else []
+        if any(not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", ref) for ref in others):
+            raise ValueError("invalid merge parent")
+        if governed(root, "judge", parent, tree, others=others):
+            return 1
         refs = git(repo, "for-each-ref", "--format=update %(refname) %(objectname)", "refs/heads")
         git(root, "update-ref", "--no-deref", "HEAD", parent, env=env)
         if refs:
@@ -521,6 +803,8 @@ def main():
                            (line.split() for line in history.decode().splitlines())]
         status = 0
         if args.revisions:
+            if governed(repo, "replay_range", start, stop):
+                return 1
             gate = Path(__file__).with_name("reach_gate.py")
             common = git(repo,"merge-base","--all",start,stop).decode().split()
             if not common:

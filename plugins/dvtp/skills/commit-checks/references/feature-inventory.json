@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "features": {
+    "index":         {"requirement": 1, "workflows": {"phase": "required", "milestone": "required"}, "units": ["skills/components"]},
+    "graph":         {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/components"]},
+    "ownership":     {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/components"]},
+    "hook":          {"requirement": 1, "workflows": {"phase": "required", "milestone": "required"}, "units": ["skills/commit-checks"]},
+    "project_rules": {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/commit-checks", "skills/components"]},
+    "reachability":  {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/commit-checks", "skills/components"]},
+    "capture":       {"requirement": 1, "workflows": {"phase": "optional", "milestone": "required"}, "units": ["skills/coders"]},
+    "attribution":   {"requirement": 1, "workflows": {"phase": "required", "milestone": "required"}, "units": ["skills/coders"]},
+    "comparison":    {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/coders"]}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Deliver the portable proof reader with managed hooks.",
+  "files": [
+    "skills/commit-checks/scripts/install.py"
+  ],
+  "receipts": [
+    "45d1860822f84e3fb73a84ac988b5db1"
+  ],
+  "version": 1,
+  "id": "c50254f379fd4ba6b15a51c6f4e2427e"
+}

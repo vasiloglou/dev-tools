@@ -16,6 +16,17 @@ or `codex` for the current client. Keep the original arguments verbatim.
 Continue only on exit 0 with output `milestone`. Otherwise report the conflict
 or error and stop without writing. Keep all invocation restrictions and owner gates.
 
+Surface any readiness action on stderr from the workflow selector even when
+SessionStart is disabled. For synced routing run the trusted external source's
+`skills/workflow-routing/scripts/setup.py` with
+`resolve --project . --harness HARNESS --requested milestone`
+with Python 3.11+ at entry. Use the current client and stop on a conflict.
+Verify the selected provider before work. If monitoring is off or permission
+is missing, ask the developer to confirm enablement without inspecting private
+settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
+
+When `.devtools/governed-completion.json` is committed, require the phase guide's `governed.py enter` on every implementation turn and after takeover. Planning may precede capture. Require the companion and independent protected range replay for every new phase record. A handwritten claim cannot replace the proof.
+
 # Process Milestone
 
 For a named run, start with [readiness](#resolve-readiness-before-execution).

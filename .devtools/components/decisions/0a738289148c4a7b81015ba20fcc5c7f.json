@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Verify inherited declarations and drift refusals independently in both installations",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "95a7fa73a5b04f249148ce586de02383"
+  ],
+  "version": 1,
+  "id": "0a738289148c4a7b81015ba20fcc5c7f"
+}

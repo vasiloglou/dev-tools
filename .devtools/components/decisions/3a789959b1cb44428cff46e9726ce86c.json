@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Require the delivered governance helper in a current release.",
+  "files": [
+    "skills/commit-checks/scripts/feature_choices.py"
+  ],
+  "receipts": [
+    "2c82fba920e540e3adfbfac6356fbdeb"
+  ],
+  "version": 1,
+  "id": "3a789959b1cb44428cff46e9726ce86c"
+}

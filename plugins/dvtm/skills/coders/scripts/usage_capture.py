@@ -129,7 +129,24 @@ def _other_worktree_open(state, *, worktree, project, harness, identity) -> bool
     return matches == 1
 
 
-def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs):
+def peers(state, run):
+    """Other sessions can take over only within the same implementation activation."""
+    keys = ("project", "worktree", "milestone", "phase", "activation", "role")
+    return (other for other in state["runs"] if other is not run
+            and not other.get("replaced") and all(other.get(k) == run[k] for k in keys))
+
+
+def admit(state, run, scope, revision):
+    """Replace the implementation admission, even on a change of driver session."""
+    if run.get("replaced"):
+        raise ValueError("start a fresh implementation turn after takeover")
+    for other in peers(state, run):
+        if "governed" in other or other["status"] == "open":
+            other["replaced"] = True
+    run["governed"] = dict(scope=scope, revision=revision)
+
+
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final=None, current_turn=None):
     worktree = history.git_owner(repo.resolve())
     if worktree is None:
         raise ValueError("phase check requires a Git worktree")
@@ -155,6 +172,10 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
     if completed is None:
         active = [run for run in candidates if run["status"] == "open"]
         if len(active) == 1:
+            current = identifier(harness, os.environ.get("DVT_CURRENT_TURN") if current_turn is None else current_turn)
+            if current is None or active[0].get("turn") != current:
+                raise ValueError("missing or different current turn. Start a fresh prompt with a trusted "
+                                 "launcher supplying DVT_CURRENT_TURN and matching submit and stop events")
             return active[0]["id"]
         if active:
             raise ValueError("Multiple open runs match this driver. Inspect --runs before resuming.")
@@ -165,6 +186,13 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
         raise ValueError("No matching open run in this worktree. Check the driver's submit location, hook and journal.")
     for run in candidates:
         if run["id"] == completed:
+            # Historical --completed reads remain available. Native legacy finalization
+            # still requires the latest prompt, governed finalization the admitted one.
+            if final == "governed" and (not run.get("governed") or run.get("replaced")
+                                        or any("governed" in other for other in peers(state, run))):
+                raise ValueError("use the current admitted implementation run")
+            if final == "legacy" and run is not candidates[-1]:
+                raise ValueError("stale driver run")
             if (run["status"] == "completed" and run["measurement"] == "observed"
                     and any(row.get("role") == "implementation" for row in run["observations"])):
                 return json.dumps(driver_coverage(run))
@@ -266,7 +294,9 @@ def hook(location, harness, event, trace_root):
                     row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
             start_run(state, key, harness, session, turn, at)
             return
-        candidates = [row for row in open_runs if turn is None or row["turn"] == turn]
+        # A delayed stop without a turn cannot identify a newer numbered run.
+        # Unnumbered events remain usable for historical accounting only.
+        candidates = [row for row in open_runs if row["turn"] == turn]
         if len(candidates) != 1:
             previous = [row for row in state["runs"] if row["worktree"] == key
                         and row["harness"] == harness and row["session"] == session

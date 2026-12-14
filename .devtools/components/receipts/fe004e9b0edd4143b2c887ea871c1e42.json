@@ -1,0 +1,82 @@
+{
+  "query": "usage handler events",
+  "time": "2026-12-14T02:48:05.619634+00:00",
+  "head": "e122db2a00f1af0491d0dacd1dcb951e15a51e6f",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.counter",
+        "skills.coders.scripts.usage_accounting.summarize",
+        "skills.coders.scripts.usage_accounting.price_event",
+        "skills.coders.scripts.usage_accounting.price_summary",
+        "skills.coders.scripts.usage_accounting.scope_totals"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_capture.py",
+      "symbols": [
+        "skills.coders.scripts.usage_capture.measure_trace",
+        "skills.coders.scripts.usage_capture.hook",
+        "skills.coders.scripts.usage_capture.stream_events",
+        "skills.coders.scripts.usage_capture.review_result"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "coders.capture"
+    },
+    {
+      "kind": "component",
+      "id": "coders.usage"
+    },
+    {
+      "kind": "component",
+      "id": "commits.install"
+    }
+  ],
+  "version": 1,
+  "id": "fe004e9b0edd4143b2c887ea871c1e42"
+}

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the trusted hook implementation for unchanged source bytes and reread project settings for every request",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "1b1c96ee6c3242df81d05cefb4944528"
+  ],
+  "version": 1,
+  "id": "baabdc79bf7d4b9bbf34fca456f061b8"
+}

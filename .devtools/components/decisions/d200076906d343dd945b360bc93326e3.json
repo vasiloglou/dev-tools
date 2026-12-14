@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend the paired comparison probe with measured zero changes, contract selection and disabled primary controls. Pin the same catalog and runner for releases.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "ffd5c481caa94a2d929b4cab0d42a961",
+    "b3e055c653214451807cb32f639229e7"
+  ],
+  "version": 1,
+  "id": "d200076906d343dd945b360bc93326e3"
+}

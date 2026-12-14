@@ -1,0 +1,16 @@
+{
+  "action": "adapt",
+  "reason": "Extend the installed probes and independent catalog with positive and refusal observations for both workflows, both clients and both packages. Preserve all earlier expectations and the original path floor.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "tests/test_plugin_parity.py",
+    "tests/test_plugins.py"
+  ],
+  "receipts": [
+    "315fc189ac5e43d596a2c712df0edae6",
+    "5ec414ed88744f2a88b9a43b24d01bb5"
+  ],
+  "version": 1,
+  "id": "657447c601d04974b77937eea45bdb21"
+}

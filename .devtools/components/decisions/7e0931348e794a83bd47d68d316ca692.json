@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Use usage accounting bucket totals with known values and explicit unknown row counts.",
+  "files": [
+    "skills/coders/scripts/trial_comparison.py"
+  ],
+  "receipts": [
+    "da960b6938e546c18895a09b1d8aaa6a"
+  ],
+  "version": 1,
+  "id": "7e0931348e794a83bd47d68d316ca692"
+}

@@ -1,0 +1,97 @@
+{
+  "query": "skill symlinks path validation Git metadata",
+  "time": "2026-12-14T03:45:30.094583+00:00",
+  "head": "926620bf69736a1484a44f92eda0aa7743a4a2aa",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "sync.copies"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/build_plugins.py",
+      "symbols": [
+        "devtools.build_plugins.skill_parts",
+        "devtools.build_plugins.note",
+        "devtools.build_plugins.toolchain_outputs",
+        "devtools.build_plugins.literal_path",
+        "devtools.build_plugins.Inventory.paths"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.git",
+        "skills.coders.scripts.usage_accounting.historical_map",
+        "skills.coders.scripts.usage_accounting.git_owner",
+        "skills.coders.scripts.usage_accounting.source_paths",
+        "skills.coders.scripts.usage_accounting.codex_observation"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.checkout_root",
+        "skills.components.scripts.components_index.module_paths",
+        "skills.components.scripts.components_index.external_source",
+        "skills.components.scripts.components_index.search_file_paths",
+        "skills.components.scripts.components_index.git_paths"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.checkout_root",
+        "skills.milestone.process-phase.scripts.review_tool.review_diff",
+        "skills.milestone.process-phase.scripts.review_tool.git_links",
+        "skills.milestone.process-phase.scripts.review_tool.unquote",
+        "skills.milestone.process-phase.scripts.review_tool.header_paths"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "e9121d3f07cd4b4d99943f05ac52b871"
+}

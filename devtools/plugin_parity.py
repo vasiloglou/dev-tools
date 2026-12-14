@@ -91,13 +91,13 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "cce6ccd1867da03846d2e404556d8362f88706ec157835e5afa7d846f26a926b"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "12b4b6bf4e696bf2613feee499531caede8aca6cf9ec3652d3120926266b63f1"
+CASE_SHA256 = "62b405b8eeac0e3f06e6f78bb21b8af67a246c1d9ab651e0aa2463b1557a3c65"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
     "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
-             "components", "ownership", "commits", "reach", "upgrade", "handoff", "cleanup"},
+             "components", "ownership", "audit", "choices", "governance", "commits", "reach", "upgrade", "handoff", "cleanup"},
 }
 ROUTER = "skills/workflow-routing/scripts/setup.py"
 CONFIG = ".devtools/workflow-routing.json"
@@ -110,6 +110,11 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
+                  "skills/commit-checks/scripts/governed.py",
+                  "skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
+                  "skills/commit-checks/references/feature-inventory.json"})
+
 ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
               for entry in ("process-phase", "process-milestone-phase")
               for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
@@ -673,6 +678,58 @@ def command(path, *args, **kwargs):
     return invoke(Path.cwd(), sys.executable, "-E", "-s", "-S", "-B", path, *args, **kwargs)
 
 
+def feature_project(home, plugin, installer):
+    """Prepare a second, disposable checkout with all nine features selected."""
+    project = project_at(home)
+    version = json.loads((plugin / ".claude-plugin/plugin.json").read_bytes())["version"]
+    delivery = shutil.copytree(plugin, home / "cache" / plugin.name / version)
+    settings = project / ".devtools"
+    policy = dict(format="devtools-ontology-policy/2", mode="required", repository="fixture",
+                  owner="fixture", reason="parity")
+    for name, data in {
+        "ontology-policy": policy, "reachability": {"version": 1},
+        "commit-checks.settings": {"project_rules": True},
+        "components_index.settings": {"package_dir": "src", "docs_dir": "docs/components"},
+        "coders_tool.settings": {"exclude": [".planning/"]},
+    }.items():
+        (settings / f"{name}.json").write_text(json.dumps(data))
+    (project / "src").mkdir()
+    (project / "src/reader.py").write_text("value = 1\n")
+    docs = project / "docs/components"
+    (docs / "modules").mkdir(parents=True)
+    (docs / "modules/_root.md").write_text("# Reader\n")
+    (docs / "COMPONENTS.md").write_text("[Reader](modules/_root.md)\n")
+    (docs / "graph.md").write_text("# Graph\n")
+    (settings / "coders.toml").write_text('[roles]\ncoders=["codex/a","qwen/b"]\n')
+    invoke(project, "git", "add", ".")
+    invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+           "commit", "-qm", "Select checks")
+    (settings / "coders.local.toml").write_text('[trials]\ncoders=["qwen/b"]\n')
+    (project / ".codex").mkdir()
+    (project / ".codex/config.toml").write_text(f'[plugins."{plugin.name}@dvt"]\nenabled=true\n')
+    command(installer, "--root", project, "--prepare-manual")
+    invoke(project, "git", "config", "core.hooksPath", ".devtools/commit-checks/hooks")
+    return project, delivery
+
+
+def sync_feature_tools(project, plugin):
+    """Retain the installed checks and select a native phase sync for Codex."""
+    (project / CONFIG).write_text(json.dumps(dict(
+        version=1, workflow="phase", delivery={"codex": "sync", "claude": "disabled"})))
+    (project / ".devtools.toml").write_text(
+        '[[sync]]\nsource="skills/phase/process-phase"\ndest=".agents/skills/process-phase"\n'
+        '[[sync]]\nsource="skills/coders"\ndest=".agents/skills/coders"\n')
+    skills = project / ".agents/skills"
+    for unit in ("coders", "process-phase"):
+        shutil.copytree(plugin / "skills" / unit, skills / unit)
+    shutil.copyfile(project / ".devtools/coders_tool.settings.json",
+                    skills / "coders/scripts/coders_tool.settings.json")
+    line = shlex.join(["/usr/bin/python3", str(skills / "coders/scripts/usage_capture.py"),
+                       "hook", "--harness", "codex"])
+    hooks = {event: [{"hooks": [{"command": line}]}] for event in ("UserPromptSubmit", "Stop")}
+    (project / ".codex/hooks.json").write_text(json.dumps(dict(hooks=hooks)))
+    return skills / "process-phase/SKILL.md"
+
 class _RoadmapProbe:
     """A disposable, unmeasured roadmap. Observe the last effect before a revocation."""
 
@@ -750,7 +807,86 @@ print(sys.argv[1])
         other = "milestone" if default == "phase" else "phase"
         explicit = command(path, "resolve", *args, "--requested", other)[0].strip()
         _, err = command(path, "inspect", *args, "--phase", "1", code=1, reason="roadmap routing is not enabled")
-        return sorted([default, observed(explicit, other)]), err.strip()
+        try:
+            positive, refusal = self.startup(path)
+        except Exception as exc:
+            raise ValueError(f"startup {self.plugin.name}/phase/codex: {exc}") from exc
+        return [sorted([default, observed(explicit, other)]), positive], [err.strip(), refusal]
+
+    def startup(self, path):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            root = project_at(base)
+            env = dict(environment(base), DVT_READINESS_ROOT=str(self.plugin))
+            invoke(root, "git", "add", ".devtools/project.md", env=env)
+            invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Initial policy", env=env)
+
+            def setup(action, *args, **options):
+                return invoke(root, sys.executable, "-I", "-B", path, action, "--project", ".",
+                              *args, env=env, **options)
+
+            scope = ["--workflow", "phase", "--codex", "plugin", "--codex-plugin-root", self.plugin,
+                     "--readiness", "--target", "main"]
+            graph = root / "docs/components/graph.md"
+            graph.parent.mkdir(parents=True)
+            graph.write_text("# Generated graph\n")
+            before = _snapshot(base)
+            preview, _ = setup("preview", *scope)
+            token, = re.findall(r"^Approval token (\S+)$", preview, re.M)
+            require("SessionStart" in preview and "Starter coverage is unverified" in preview, "empty setup")
+            approved = [*scope, "--approve", token]
+            altered = ("0" if token[0] != "0" else "1") + token[1:]
+            _, stale = setup("apply", *scope, "--approve", altered, code=1, reason="stale readiness preview")
+            require(_snapshot(base) == before, "preview or refusal wrote files")
+            require(re.search(r"  graph .* setup configured$", preview, re.M), "missing graph observation")
+            graph.unlink()
+            drifted = _snapshot(base)
+            _, drift = setup("apply", *approved, code=1, reason="stale readiness preview")
+            require(_snapshot(base) == drifted, "stale facts allowed writes")
+            graph.write_text("# Generated graph\n")
+            setup("apply", *approved)
+            saved = _snapshot(base)
+            setup("apply", *approved)
+            require(_snapshot(base) == saved, "readiness apply not idempotent")
+            hooks = json.loads((root / ".codex/hooks.json").read_bytes())["hooks"]
+            group, = hooks["SessionStart"]
+            handler, = group["hooks"]
+            event = json.dumps(dict(hook_event_name="SessionStart", cwd=str(root), session_id="synthetic"))
+
+            def fire(expected):
+                result = invoke(root, "/bin/sh", "-c", handler["command"], stdin=event, env=env)
+                observed(result, (expected, ""))
+                return result[0].strip()
+
+            missing = fire("Review local readiness permission for this checkout, client and release.\n")
+            setup("permission", "--harness", "codex", "--decision", "decline")
+            fire("")
+            setup("permission", "--harness", "codex", "--decision", "allow")
+            choices = fire("Review release choices and installed units with feature choices preview.\n")
+            api = load(path.with_name("hook_setup.py"))
+            state = json.loads((root / ".devtools/workflow-routing/hooks.json").read_bytes())["current"]
+            api["receipt_state"](state)
+            state["startup"]["groups"]["codex"]["hooks"][0]["timeout"] = 99
+            forged = refused("invalid managed startup", api["receipt_state"], state)
+            producer = {"type": "command", "command": "python3 usage_capture.py hook"}
+            definitions = [dict(hooks, Stop=[{"hooks": [producer, producer]}])]
+            flat = {name: [h for group in groups for h in group["hooks"]]
+                    for name, groups in definitions[0].items()}
+            view = dict(version=1, session="synthetic", checkout=str(root), harness="codex",
+                        definitions=definitions, hooks=flat)
+
+            def inherited():
+                with patch.dict(os.environ, DVT_EFFECTIVE_HANDLERS=json.dumps(view)):
+                    return api["effective_handlers"](root, "codex", definitions, "synthetic", guard=False)
+
+            count = observed(len(inherited()["hooks"]["Stop"]), 2)
+            flat["Stop"].pop()
+            dropped = refused("Inspect effective session handlers", inherited)
+            flat["Stop"].append(producer)
+            flat["SessionStart"].append({"type": "command", "command": "echo DVT_READINESS_ROOT old"})
+            extra = refused("Inspect effective session handlers", inherited)
+            return [sorted(hooks), choices, count], [stale.strip(), missing, drift.strip(), forged, dropped, extra]
 
     def hook_setup(self, path):
         doc = load(path)["document"]
@@ -791,6 +927,97 @@ print(sys.argv[1])
         enabled = self.modes(lambda: settings(self.root)["pool_script"] is not None)
         return [observed(out, "Coded-By: codex/sample; cli=1\n"), enabled], err
 
+    @staticmethod
+    def trial_inputs(project, phase, caller, compare):
+        """Exercise the installed roadmap reader and admission boundary without a provider."""
+        base = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+        args = SimpleNamespace(contract=None, task="T2", primary="codex/a")
+        ignored = compare("admission", project, args, base, b"", [], phase, args.primary)
+        observed(ignored, None)
+        spec, _ = compare("locked", project, base, "contract.json", "T1", args.primary)
+        unchanged = compare("changes", project, base, b"", spec)
+        (project / "deleted").unlink()
+        (project / "created").touch()
+        invoke(project, "git", "add", "-A")
+        invoke(project, "git", "update-index", "--chmod=+x", "script")
+        patch = invoke(project, "git", "diff", "--cached", "--no-renames", "--full-index", base)[0].encode()
+        for marker in (b"new file mode", b"deleted file mode", b"old mode"):
+            require(marker in patch, "missing zero-line fixture")
+        lines = compare("changes", project, base, patch, spec)
+        checks = observed([ignored is None, list(unchanged), list(lines)], [True, [0, 0], [0, 0]])
+        forged = patch.replace(b"new file mode 100644", b"new file mode 120000")
+        invalid = refused("patch_mismatch", compare, "changes", project, base, forged, spec)
+        (project / ".devtools/coders.local.toml").write_text('[trials]\ncoders=["qwen/b"]\nevery=1\n')
+        (project / ".devtools/coders_tool.settings.json").write_text('{"tools":["qwen"]}')
+        before = _snapshot(project)
+        with chdir(project):
+            trial = ["trial", "--phase-dir", phase]
+            preview = [*trial, "--task", "T2", "--primary", args.primary]
+            _, disabled = command(caller, *preview, code=2, reason="unknown tool")
+            _, blank = command(caller, *preview, "--contract", "", code=2, reason="empty --contract path")
+            _, selection = command(caller, *trial, "--import-result", "unused", "--contract", "",
+                                   code=2, reason="empty --contract path")
+        require(before == _snapshot(project), "trial refusal changed project evidence")
+        return checks, [invalid, disabled.strip(), blank.strip(), selection.strip()]
+
+    def trial_comparison(self, path):
+        caller = path.with_name("coders_tool.py")
+        compare = load(caller)["compare"]
+        self.save_route("phase")
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
+            project = project_at(Path(tmp))
+            shutil.copyfile(self.root / CONFIG, project / CONFIG)
+            phase = project / ".planning/phases/01-test"
+            phase.mkdir(parents=True)
+            legacy = dict(version=1, task="T1", run="trial/qwen/b", coder="qwen/b", round=1,
+                          scope_exit=0, added=1, seconds=0, kept=False, outcome="failed")
+            (phase / "coders-rounds.jsonl").write_text(json.dumps(legacy) + "\n")
+            test = b"from pathlib import Path\nassert Path('script').read_text().strip() == 'print(1)'\n"
+            (project / "verify.py").write_bytes(test)
+            brief = ".devtools/project.md"
+            lock = dict(version=1, task="T1", primary="codex/a", requirements={"R1": "Keep the script intact"},
+                        brief=brief, brief_sha256=digest((project / brief).read_bytes()),
+                        tests=[dict(path="verify.py", sha256=digest(test))], paths=["created", "deleted", "script"],
+                        max_added=0, timeout=10, max_rounds=1)
+            (project / "contract.json").write_text(json.dumps(lock))
+            (project / "script").write_text("print(1)\n")
+            (project / "deleted").touch()
+            invoke(project, "git", "add", ".")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Legacy trial")
+            before = _snapshot(project)
+            with chdir(project):
+                out, _ = command(caller, "report", "--phase-dir", str(phase), "--json")
+            history = json.loads(out)["comparison"]
+            observed(history["coverage"]["matched"], 0)
+            observed(history["pairs"][0]["reason"], "unmeasured")
+            require(before == _snapshot(project), "comparison changed project evidence")
+            inputs, denials = self.trial_inputs(project, phase, caller, compare)
+        (self.root / CONFIG).unlink()
+        buckets = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
+        item = dict(coder="codex/a", tests=[dict(path="locked", exit=0)], seconds=7, review=[],
+                    usage=[dict(zip(buckets, [20, 7, 4, 9, 2]))])
+        trial = dict(item, coder="qwen/b", seconds=0, tests=[dict(path="locked", exit=1)], review=None,
+                     usage=[dict(zip(buckets, [10, 0, None, 10, 2]))])
+        contract = dict(paths=["src/sample.py"], max_added=2)
+        lines = compare("scope", {"src/sample.py": (2, 1)}, contract)
+        primary = compare("metrics", item, ["locked"], lines, [])
+        other = compare("metrics", trial, ["locked"], (1, 2), [])
+        result = compare("summarize", [compare("match", primary, other)])
+        coverage = result["coverage"]
+        observed(coverage, dict(matched=1, outcome=1, seconds=1, added=1, deleted=1, findings=0,
+                                tokens=dict(zip(buckets, [1, 1, 0, 1, 1]))))
+        pair, = result["pairs"]
+        out = [pair["eligible"], primary["added"], other["deleted"], other["outcome"],
+               other["tokens"]["cache_write"]["unknown_rows"], coverage["tokens"]["cache_read"]]
+        failures = [
+            refused("same_coder", compare, "match", primary, primary),
+            refused("missing_test", compare, "metrics", dict(trial, tests=[]), ["locked"], (1, 2), []),
+            refused("scope_mismatch", compare, "scope", {"other": (2, 1)}, contract),
+            refused("no_consent", compare, "consent", self.root, "T1", "qwen/b", "codex/a", True, 1),
+        ]
+        return observed(out, [True, 2, 2, "test-failed", 1, 1]) + [inputs], failures + denials
+
     def usage_accounting(self, path):
         parse = load(path)["codex_observation"]
         usage = dict(input_tokens=11, cached_input_tokens=3, output_tokens=7, reasoning_output_tokens=2)
@@ -813,12 +1040,12 @@ print(sys.argv[1])
         key = digest(os.fsencode(self.root))
         worktrees = {key: binding, digest(os.fsencode(sibling)): binding}
         run = dict(binding, id=f"{harness}-local", status="open", worktree=key, harness=harness,
-                   session=digest(f"{harness}:fixture".encode()), observations=[])
+                   turn=digest(f"{harness}:entry".encode()), session=digest(f"{harness}:fixture".encode()), observations=[])
         journal.write_text(json.dumps(dict(version=1, worktrees=worktrees, runs=[run])))
         before = _snapshot(journal.parent)
         args = ["check", "--journal", journal, "--milestone", "fixture", "--phase", "phase-1",
                 "--harness", harness, "--session", "fixture"]
-        local = command(path, *args)
+        local = command(path, *args, env=dict(os.environ, DVT_CURRENT_TURN="entry"))
         foreign = command(path, *args, "--repo", sibling, code=1)
         listing = command(path, *args, "--repo", sibling, "--runs")
         require(_snapshot(journal.parent) == before, "checkout check changed the synthetic fixture")
@@ -882,6 +1109,49 @@ print(sys.argv[1])
             coverage = [actual["observations"], actual["tokens"]["fresh_input"]["known"]]
             return [coverage, checks], err.strip()
 
+    def governed(self, path):
+        """Exercise one protected PR and both clients without client hooks or settings."""
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
+            home = Path(tmp).resolve()
+            root = project_at(home)
+            def commit():
+                invoke(root, "git", "add", ".")
+                invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                       "commit", "-qm", "phase evidence\n\nCoded-By: human")
+            (root / ".devtools/governed-completion.json").write_text('{"version": 1}')
+            commit()
+            unit = root / ".planning/milestones/fixture"
+            unit.mkdir(parents=True)
+            (unit / "001-plan.md").write_text("# Plan")
+            example = root / "docs/examples/01-DVT-COMPLETION.json"
+            example.parent.mkdir(parents=True)
+            example.write_text("{}")
+            commit()
+            pr = [sys.executable, "-I", "-B", path, "pr", "--range", "HEAD^..HEAD"]
+            out, _ = invoke(root, *pr)
+            observed(out.splitlines()[-1], "governed range checked")
+            (unit / "002-phase-1.md").write_text("# Handwritten claim")
+            commit()
+            _, err = invoke(root, *pr, code=1, reason="needs a governed completion attestation")
+            journal = home / "private.json"
+            observer = self.plugin / "skills/coders/scripts/usage_capture.py"
+            ready = []
+            for client in CLIENTS:
+                key = digest(os.fsencode(root))
+                scope = dict(project=digest(os.fsencode(root / ".git")), phase="phase-1",
+                             milestone="fixture", activation="bound", role="implementation")
+                run = dict(scope, id="open", status="open", worktree=key, harness=client,
+                           session=digest((client + ":sample").encode()), turn=digest((client + ":a").encode()))
+                journal.write_text(json.dumps(dict(version=1, worktrees={key: scope}, runs=[run])))
+                journal.chmod(0o600)
+                args = [sys.executable, "-B", observer, "check", "--journal", journal, "--session", "sample",
+                        "--harness", client, "--milestone", "fixture", "--phase", "phase-1"]
+                first, _ = invoke(root, *args, env=dict(os.environ, DVT_CURRENT_TURN="a"))
+                observed(first.strip(), "open")
+                invoke(root, *args, env=dict(os.environ, DVT_CURRENT_TURN="b"), code=1, reason="current turn")
+                ready.append(client)
+            return [*ready, out.splitlines()[-1]], err.strip()
+
     def check(self, path):
         tool = load(path)
         active = self.modes(lambda: tool["locations"](self.root)[0][tool["PHASE"]] is not None)
@@ -920,6 +1190,221 @@ print(sys.argv[1])
         files = {p: data for p, data in _snapshot(self.root).items() if p.parts[0] != ".git"}
         return files, invoke(self.root, "git", "ls-files", "--stage")[0], invoke(self.root, "git", "show-ref")[0]
 
+    def feature_choices(self, path):
+        """Compare actual installed decisions, persisted rows and independently scoped refusals."""
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder).resolve()
+            project = project_at(work)
+            invoke(project, "git", "add", ".devtools/project.md")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-qm", "Feature policy")
+            release = json.loads((self.plugin / ".claude-plugin/plugin.json").read_bytes())["version"]
+            document = project / ".devtools/feature-choices.json"
+            proposal = work / "proposal.json"
+            names = ("index", "graph", "ownership", "hook", "project_rules", "reachability",
+                     "capture", "attribution", "comparison")
+            positive, negative = [], []
+
+            def run(script, *args, code=0, writes=False):
+                before = _snapshot(work)
+                out, err = invoke(project, sys.executable, "-I", "-S", "-B", script, *args, code=code)
+                after = _snapshot(work)
+                if writes:
+                    after.pop(document.relative_to(work))
+                observed(after == before, True)
+                if code == 2:
+                    observed(out, "")
+                    return err.strip()
+                observed(err, "")
+                return json.loads(out)
+
+            for mode, client in (("phase", "claude"), ("milestone", "codex")):
+                (project / CONFIG).write_text(json.dumps(dict(version=1, workflow=mode,
+                    delivery=dict.fromkeys(CLIENTS, "plugin"), providers=dict.fromkeys(CLIENTS, self.plugin.name))))
+                rows = [dict(workflow=mode, client=client, feature=name, owner="Owner", reason="Trial policy",
+                             date="2025-01-01", requirement=1, decision="decline" if name == "comparison" else "enable")
+                        for name in names]
+                args = ["--project", project, "--target", "HEAD", "--client", client, "--workflow", mode,
+                        "--release-root", self.plugin, "--proposal", proposal]
+                proposal.write_text(json.dumps(dict(version=1, choices=rows)))
+                preview = run(path, "preview", *args)
+                observed([preview["eligible"], preview["acknowledged"], preview["live"]], [True, False, "unverified"])
+                observed({r["feature"]: (r["decision"], r["state"]) for r in preview["features"]},
+                         {r["feature"]: (r["decision"], "current") for r in rows})
+                token = preview["preview_sha256"]
+                require(re.fullmatch("[0-9a-f]{64}", token), "missing preview digest")
+                done = run(path, "apply", *args, "--approve", token, writes=True)
+                observed([done["acknowledged"], done["action"]], [True, None])
+                saved = json.loads(document.read_bytes())
+                observed(saved, dict(version=1, choices=rows, acknowledgements=[dict(workflow=mode, client=client,
+                         delivery="plugin", provider=self.plugin.name, release=release, inventory=1)]))
+                positive.extend([mode, client, saved["choices"][-1]["decision"], done["live"]])
+                if mode == "phase":
+                    result = run(path.with_name("reach_upgrade.py"), "inspect", "--workflow", mode,
+                                 "--target", "HEAD", "--codex-root", self.plugin, "--claude-root", self.plugin, code=1)
+                    clients = result["clients"]
+                    observed([clients["claude"]["acknowledged"], clients["codex"]["eligible"]], [True, False])
+                    observed({r["state"] for r in clients["codex"]["features"]}, {"missing"})
+                    negative.append("missing")
+                    phase_route = (project / CONFIG).read_bytes()
+                    phase_choices = saved
+                else:
+                    next(r for r in rows if r["feature"] == "capture")["decision"] = "decline"
+                    proposal.write_text(json.dumps(dict(version=1, choices=rows)))
+                    refusal = run(path, "preview", *args, code=1)
+                    observed(refusal["eligible"], False)
+                    capture, = [r for r in refusal["features"] if r["feature"] == "capture"]
+                    negative.append(observed(capture["state"], "conflicting"))
+                    negative.append(observed(run(path, "apply", *args, "--approve", token, code=2),
+                                             "feature choices: stale preview"))
+                    proposal.write_text('{"version":1,"version":1,"choices":[]}')
+                    negative.append(observed(run(path, "preview", *args, code=2),
+                                             "feature choices: invalid proposal"))
+                document.unlink()
+            (project / CONFIG).write_bytes(phase_route)
+            self.choice_authority(project, path, run, phase_choices)
+            return positive, negative
+
+    def choice_authority(self, project, path, run, saved):
+        """Check scoped exceptions and drift after reconciling an installed phase client."""
+        target = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+        settings = project / ".devtools"
+        args = ["--project", project, "--target", target, "--workflow", "phase", "--client", "claude"]
+        release = project.parent / "upgrade"
+        manifest = release / ".claude-plugin/plugin.json"
+        manifest.parent.mkdir(parents=True)
+        identity = json.loads((self.plugin / ".claude-plugin/plugin.json").read_bytes())
+        manifest.write_text(json.dumps(dict(identity, version="0.02.20")))
+        refused("invalid input", load(path)["release_identity"], release)
+
+        (project / "docs").mkdir()
+        (project / "plans").mkdir()
+        (project / "docs/history").symlink_to("../plans", target_is_directory=True)
+        (settings / "phase_tool.settings.json").write_text('{"planning_dir":"docs/history"}')
+        (project / "plans/DECISIONS.md").write_text(
+            "| DEC-002 | 2025-01-01 | Proceed without the hook (hook-exception 01). | Pilot | Owner |\n")
+        policy = settings / "ontology-policy.json"
+        policy.write_text(json.dumps(dict(format="devtools-ontology-policy/2", mode="required",
+                                          repository="fixture", owner="Owner", reason="Adoption")))
+        reach = settings / "reachability.json"
+        (project / "src").mkdir()
+        entry = project / "src/demo.py"
+        entry.write_text("def main(): return 0\n")
+        reach.write_text(json.dumps(dict(version=1, runtime=True, source_dirs=["src"],
+                                         roots={"demo": {"path": "src/demo.py", "name": "main"}})))
+        invoke(project, "git", "add", policy, reach, entry)
+        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-qm", "Local policy")
+        document = settings / "feature-choices.json"
+        document.write_text(json.dumps(saved))
+        report = run(path, "preview", *args, "--release-root", self.plugin,
+                     "--phase", "01", "--allow-missing-hook", "DEC-002")
+        rows = {row["feature"]: row for row in report["features"]}
+        observed([report["acknowledged"], rows["hook"]["source"], rows["hook"]["phase"],
+                  rows["ownership"]["mode"], rows["reachability"]["source"]],
+                 [True, "DEC-002", "01", "required", ".devtools/reachability.json"])
+
+        # Two independent reasons to block an empty acknowledgement. Check both
+        # rows so a mirror that misses one cannot hide behind the other's exit.
+        shutil.copytree(self.plugin / "skills", release / "skills")
+        manifest.write_text(json.dumps(identity))
+        inventory = release / "skills/commit-checks/references/feature-inventory.json"
+        spec = json.loads(inventory.read_bytes())
+        spec["version"] += 1
+        spec["features"]["project_rules"]["requirement"] = 2
+        inventory.write_text(json.dumps(spec))
+        policy.unlink()
+        (settings / "commit-checks.settings.json").write_text('{"project_rules":false}')
+        saved["choices"] = [row for row in saved["choices"] if row["feature"] != "project_rules"]
+        document.write_text(json.dumps(saved))
+        proposal = project.parent / "proposal.json"
+        proposal.write_text('{"version":1,"choices":[]}')
+        pending = run(path, "preview", *args, "--release-root", release, "--proposal", proposal, code=1)
+        observed([pending["eligible"], pending["acknowledged"]], [False, False])
+        observed({r["feature"]: r["state"] for r in pending["features"] if r["state"] != "current"},
+                 {"ownership": "conflicting", "project_rules": "incompatible"})
+
+    def audit(self, path):
+        """Judge the public projection independently of the private row generator."""
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder).resolve()
+            project = project_at(home)
+            docs = project / "docs/components"
+            docs.mkdir(parents=True)
+            (project / "src/sessions").mkdir(parents=True)
+            (project / "src/sessions/read.py").write_text("def read():\n    return 1\n")
+            (project / "tests").mkdir()
+            (project / "tests/example.txt").write_text("public fixture\n")
+            (project / ".devtools/components_index.settings.json").write_text(json.dumps(
+                dict(package_dir=".", import_prefix="sample")))
+            (docs / "COMPONENTS.md").write_text(
+                "### sample.read\n- does: Read input\n- verbs: read\n- status: canonical\n"
+                "- modules: src/sessions/read.py\n- tests: tests\n")
+            launcher = self.plugin / "bin/dvt-python"
+            invoke(project, launcher, "-I", "-B", self.plugin / "skills/components/scripts/components_index.py",
+                   "--root", project, "write")
+            workflow = project / ".github/workflows/gates.yml"
+            workflow.parent.mkdir(parents=True)
+            roster = home / "roster.json"
+            item = dict(key="private-name", checkouts=[dict(root=str(project), clients=list(CLIENTS))])
+            roster.write_text(json.dumps(dict(version=1, repositories=[item, dict(key="omit", excluded="private")])))
+            args = [launcher, "-I", "-B", path, "--target", "HEAD", "--public", "--roster", roster]
+            modes, wiring = [], []
+            for mode, event, expected in (("phase", "pull_request", "present"), ("milestone", "push", "absent")):
+                (project / CONFIG).write_text(json.dumps(dict(version=1, workflow=mode,
+                                                              delivery=dict.fromkeys(CLIENTS, "plugin"))))
+                workflow.write_text("on:\n  push:\n  pull_request:\njobs:\n  check:\n"
+                                    f"    if: github.event_name == '{event}'\n"
+                                    "    runs-on: ubuntu-latest\n    steps:\n"
+                                    "      - run: python3 .devtools/commit-checks/scripts/check.py --range base..HEAD\n")
+                invoke(project, "git", "add", ".")
+                invoke(project, "git", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "-c", "user.name=Fixture",
+                       "-c", "user.email=test@example.invalid", "commit", "-qm", "Synthetic audit")
+                before = _snapshot(home)
+                out, err = invoke(project, *args)
+                require(not err and _snapshot(home) == before, "audit changed the fixture or printed diagnostics")
+                report = json.loads(out)
+                observed(report["totals"], dict(repositories=2, checkouts=1, pairs=2, excluded=1))
+                rows = report["rows"]
+                observed([r["harness"] for r in rows], list(CLIENTS))
+                for row in rows:
+                    observed([row["doctor_exit"], row["delivery"], row["setup"]["graph"], row["setup"]["hook"],
+                              row["probes"]["index"], row["probes"]["graph"], row["probes"]["hook"],
+                              row["probes"]["capture"], row["recovery"], row["action"], row["pr"]],
+                             [1, "plugin", "configured", "missing", "working", "working", "failed", "untested",
+                              "unassessed", "select_workflow", {"wiring": expected, "bypass_possible": True}])
+                require("private" not in out and str(project) not in out, "audit disclosed roster data")
+                modes.append(mode)
+                wiring.append(row["pr"]["wiring"])
+            positive = [*modes, *(r["harness"] for r in rows), row["probes"]["index"],
+                        row["probes"]["hook"], row["recovery"], wiring[0]]
+            (project / CONFIG).unlink()
+            (project / "plans").mkdir()
+            (project / ".planning").symlink_to("plans", target_is_directory=True)
+            (docs / "graph.md").write_text("stale\n")
+            before = _snapshot(home)
+            refused_rows = json.loads(invoke(project, *args)[0])["rows"]
+            observed(len(refused_rows), 2)
+            for row in refused_rows:
+                observed([row["doctor_exit"], row["setup"], row["action"], row["probes"]["graph"]],
+                         [2, {}, "review_input", "failed"])
+            observed(_snapshot(home) == before, True)
+            window = ["2025-03-01T00:00:00Z", "2025-03-02T00:00:00Z"]
+            receipt = dict(source="private", interval=window, sha256="not-hex")
+            refusals = [row["action"], wiring[1]]
+            cases = [[item, item]]
+            for consent in (True, False):
+                manifest = dict(consent=consent, inputs=[], window=window)
+                cases.append([dict(item, recovery=dict(manifest=manifest, receipts=[receipt]))])
+            for entries in cases:
+                roster.write_text(json.dumps(dict(version=1, repositories=entries)))
+                before = _snapshot(home)
+                out, err = invoke(project, *args, code=2, reason="consumer audit: invalid input")
+                observed((out, err), ("", "consumer audit: invalid input\n"))
+                observed(_snapshot(home) == before, True)
+                refusals.append(err.strip())
+            return positive, refusals
+
     def install(self, path):
         sources = load(path)["delivery_sources"]
         key = Path("plugin") / ROUTER
@@ -936,7 +1421,160 @@ print(sys.argv[1])
         config.write_text(entry.format(".."))
         _, err = command(path, *args, code=2, reason="inside the project")
         config.unlink()
-        return [row["name"], row["ok"], row["detail"]], err.strip()
+        legacy = [row["name"], row["ok"], row["detail"]]
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder).resolve()
+            project, delivery = feature_project(home, self.plugin, path)
+            head = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+            provider, version = self.plugin.name, delivery.name
+
+            def diagnose(target, code, client="codex", *, text_rows=None, sync=False, consent=True):
+                args = ["--doctor", "--features", "--root", project, "--harness", client]
+                if consent:
+                    args.append("--inspect-local")
+                if consent and not sync:
+                    args.extend(["--delivery-root", delivery])
+                if text_rows is None:
+                    args.append("--json")
+                before = _snapshot(home)
+                out, diagnostic = command(path, *args, "--target", target, code=code, env=environment(home))
+                require(_snapshot(home) == before, "feature doctor changed checkout or delivery")
+                require(str(home) not in out + diagnostic and "$HOME" not in out + diagnostic, "private path")
+                if code == 2:
+                    require(not out and diagnostic.strip() == "commit checks: invalid target or checkout revision",
+                            "wrong feature refusal")
+                    return diagnostic.strip()
+                require(not diagnostic, "unexpected feature diagnostic")
+                if text_rows is None:
+                    return json.loads(out)
+                header, legend, columns, *lines = out.splitlines()
+                require(f"harness={client}" in header and "unverified" in legend, "wrong feature text header")
+                fields = ["feature", "intent", "setup", "verification", "evidence", "action"]
+                require(columns.split() == fields, "wrong feature columns")
+                table, guidance = lines[:len(text_rows)], lines[len(text_rows):]
+                require([line.split() for line in table] == [[row[k] or "-" for k in fields] for row in text_rows],
+                        "wrong feature rows in text")
+                actions = ["select_workflow"] if not consent else []
+                actions.extend(row["action"] for row in text_rows if row["action"])
+                require([line.partition(" ")[0] for line in guidance] == actions
+                        and all(line.partition(" ")[2].strip() for line in guidance), "wrong feature guidance")
+                return " ".join([client, "text", str(len(table)), *actions])
+
+            expected = [dict(feature=name, setup="configured", intent="selected", verification="unverified",
+                             evidence=evidence, action=None) for name, evidence in (
+                ("index", "pages"), ("graph", "graph"), ("ownership", "required"), ("hook", "managed"),
+                ("project_rules", "rules"), ("reachability", "base"), ("capture", "handlers"),
+                ("attribution", "tooling"), ("comparison", "trials"))]
+            positive, gaps, renderings = [], [], []
+
+            def private_gaps():
+                # One additional invocation checks every gap independently. A read
+                # of either private declaration would encounter malformed input.
+                local = project / ".claude/settings.local.json"
+                trials = project / ".devtools/coders.local.toml"
+                page = project / "docs/components/modules/_root.md"
+                saved = {p: p.read_bytes() for p in (local, trials, page)}
+                local.write_text("{")
+                trials.write_text("[")
+                page.unlink()
+                invoke(project, "git", "config", "--local", "--unset", "core.hooksPath")
+                hook = project / ".git/hooks/pre-commit"
+                hook.parent.mkdir(exist_ok=True)
+                hook.write_text("#!/bin/sh\n./.devtools/commit-checks/hooks/dvt-python "
+                                ".devtools/commit-checks/scripts/check.py --root . --staged || exit $?\n")
+                hook.chmod(0o755)
+                rows = expected.copy()
+                for index, intent, setup, evidence, action in (
+                        (0, "selected", "broken", "partial", "inspect_index"),
+                        (3, "selected", "unknown", "unsupported", "install_hook"),
+                        (6, "undecided", "unknown", "unread", "review_capture"),
+                        (7, "selected", "unknown", "unread", "inspect_coders"),
+                        (8, "undecided", "unknown", "unread", "review_trials")):
+                    rows[index] = dict(rows[index], intent=intent, setup=setup, evidence=evidence, action=action)
+                result = diagnose("HEAD", 1, "claude", text_rows=rows, consent=False)
+                hook.unlink()
+                invoke(project, "git", "config", "--local", "core.hooksPath", ".devtools/commit-checks/hooks")
+                for file, content in saved.items():
+                    file.write_bytes(content)
+                return result
+
+            old = "0.1.87"
+            for workflow, submit, stop, enabled, setup, evidence in (
+                ("phase", version, version, True, "configured", "handlers"),
+                ("phase", old, old, True, "unknown", "stale_reference"),
+                ("phase", version, old, True, "broken", "partial"),
+                ("phase", version, version, False, "broken", "handlers_disabled"),
+                ("phase", "other", "other", True, "unknown", "unsupported"),
+                ("milestone", version, version, True, "unknown", "unsupported"),
+                ("phase", version, version, True, "broken", "observer_missing"),
+            ):
+                route = dict(version=1, workflow=workflow, providers={"codex": provider},
+                             delivery={"codex": "plugin", "claude": "disabled"})
+                (project / CONFIG).write_text(json.dumps(route))
+                hooks = {}
+                for event, revision in (("UserPromptSubmit", submit), ("Stop", stop)):
+                    observer = f'$HOME/cache/{provider}/{revision}/skills/coders/scripts/usage_capture.py'
+                    line = (f'/usr/bin/python3 -B "{observer}" hook --journal "$HOME/private/journal" '
+                            '--harness codex --trace-root "$HOME/private/sessions"')
+                    handler = dict(type="command", command=line, enabled=enabled)
+                    hooks[event] = [{"hooks": [handler]}]
+                (project / ".codex/hooks.json").write_text(json.dumps(dict(hooks=hooks)))
+                if evidence == "observer_missing":
+                    (delivery / "skills/coders/scripts/usage_capture.py").unlink()
+                report = diagnose("HEAD", int(setup != "configured"))
+                require(all(report[key] == value for key, value in dict(
+                    version=1, workflow=workflow, provider=provider, harness="codex", delivery="plugin",
+                    head=head, target=head, action=None, inspector_version=version, delivery_version=version).items()),
+                    "wrong feature checkout or delivery")
+                rows = expected.copy()
+                milestone = workflow == "milestone"
+                index = 8 if milestone else 6
+                if setup != "configured":
+                    rows[index] = dict(rows[index], setup=setup, evidence=evidence,
+                                       intent="undecided" if milestone else "selected",
+                                       action="review_trials" if milestone else "review_capture")
+                require(report["features"] == rows, f"wrong feature rows for {workflow}/{evidence}")
+                if setup == "configured":
+                    positive = [f"{r['feature']} {r['evidence']}" for r in report["features"]]
+                    renderings.append(diagnose("HEAD", 0, text_rows=expected))
+                    claude = project / ".claude"
+                    claude.mkdir()
+                    (project / CONFIG).write_text(json.dumps(dict(
+                        version=1, workflow="phase", providers={"claude": provider},
+                        delivery={"codex": "disabled", "claude": "plugin"})))
+                    shared = {"enabledPlugins": {f"{provider}@dvt": True}, "disableAllHooks": True}
+                    (claude / "settings.json").write_text(json.dumps(shared))
+                    for groups in hooks.values():
+                        handler = groups[0]["hooks"][0]
+                        handler["command"] = handler["command"].replace("--harness codex", "--harness claude")
+                    (claude / "settings.local.json").write_text(json.dumps(dict(hooks=hooks, disableAllHooks=False)))
+                    local = diagnose("HEAD", 0, "claude")
+                    require(local["harness"] == "claude" and local["provider"] == provider
+                            and local["action"] is None and local["features"] == expected, "wrong Claude feature rows")
+                    renderings.append(diagnose("HEAD", 0, "claude", text_rows=expected))
+                    gaps.append(private_gaps())
+                    (claude / "settings.json").write_text(json.dumps(dict(shared, hooks=hooks)))
+                    duplicate = diagnose("HEAD", 1, "claude")
+                    broken = expected.copy()
+                    broken[6] = dict(expected[6], setup="broken", evidence="partial", action="review_capture")
+                    require(duplicate["action"] is None and duplicate["features"] == broken, "wrong duplicate feature rows")
+                    gaps.append("claude duplicate " + duplicate["features"][6]["evidence"])
+                else:
+                    gap = report["features"][index]
+                    gaps.append(f"{gap['feature']} {gap['setup']} {gap['evidence']}")
+            invalid = diagnose("absent-revision", 2)
+
+            # Drop only the synced workflow entry. All nine tool observations must
+            # remain configured so the route action alone determines the exit.
+            workflow_entry = sync_feature_tools(project, self.plugin)
+            for code, action in ((0, None), (1, "select_workflow")):
+                if code:
+                    workflow_entry.unlink()
+                synced = diagnose("HEAD", code, sync=True)
+                require(synced["delivery"] == "sync" and synced["action"] == action and synced["features"] == expected,
+                        "wrong sync route or feature rows")
+            gaps.append("sync " + synced["action"])
+        return [legacy, positive, renderings], [err.strip(), gaps, invalid]
 
     def python_contracts(self, path):
         parse = load(path)["policy"]
@@ -1964,6 +2602,26 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         return [valid, answered], [refusal, refused("OPEN_QUESTIONS", sweep, {"Q"}, {})]
 
 
+def preview_install(provider):
+    """Check one installed doctor and compare the shared and installed checkers without a catalog."""
+    if provider not in PROVIDERS:
+        raise ValueError("unknown provider")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        package = install(root, provider)
+        project = project_at(root)
+        scripts = Path("skills/commit-checks/scripts")
+        with (patch.dict(os.environ, environment(root), clear=True),
+              patch.object(sys, "path", sys.path.copy()), chdir(project)):
+            probes = Probes(package)
+            before = _snapshot(root)
+            shared = probes.check(ROOT / scripts / "check.py")
+            observed(probes.check(package / scripts / "check.py"), shared)
+            doctor = probes.install(package / scripts / "install.py")
+            require(_snapshot(root) == before, "installer preview changed the disposable tree")
+            return {"check": list(shared), "install": list(doctor)}
+
+
 def probe_requests(cases):
     return {path: (label[1:], feature["mode"]) for feature in cases["features"].values()
             for path, label in feature["owners"].items() if label.startswith("@")}
@@ -2065,7 +2723,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 52, "coverage: expected 52 executable probes")
+    require(len(requests) == 56, "coverage: expected 56 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Verify both reciprocal metadata paths in one isolated Git invocation",
+  "files": [
+    "skills/commit-checks/scripts/audit.py"
+  ],
+  "receipts": [
+    "d6162f598f6144d0bb1f3035b7c5c623"
+  ],
+  "version": 1,
+  "id": "67f5daf51d2d4787bcf11a14631cf2f3"
+}

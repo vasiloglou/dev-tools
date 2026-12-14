@@ -1,0 +1,108 @@
+{
+  "query": "check rule decs change git",
+  "time": "2026-12-14T15:25:33.776022+00:00",
+  "head": "9ec1371717833a71bc42f317a1e8e41181ddfab3",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/trial_comparison.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/audit.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/feature_choices.py",
+    "skills/commit-checks/scripts/governed.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.check_doc_file",
+        "skills.phase.process-phase.scripts.phase_tool.plan_reuse_fields",
+        "skills.phase.process-phase.scripts.phase_tool.wave_supervisor_relock",
+        "skills.phase.process-phase.scripts.phase_tool.cmd_facts"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/build_plugins.py",
+      "symbols": [
+        "devtools.build_plugins.check_description",
+        "devtools.build_plugins.workflow_guard",
+        "devtools.build_plugins.Export.git_mode",
+        "devtools.build_plugins.source_errors",
+        "devtools.build_plugins.peer_payload"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/plugin_parity.py",
+      "symbols": [
+        "devtools.plugin_parity.Probes.rules_check",
+        "devtools.plugin_parity.preview",
+        "devtools.plugin_parity.check_document",
+        "devtools.plugin_parity.guidance",
+        "devtools.plugin_parity.sync_feature_tools"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.git",
+        "skills.components.scripts.components_index.changed",
+        "skills.components.scripts.components_index.checkout_root",
+        "skills.components.scripts.components_index.module_paths",
+        "skills.components.scripts.components_index.file_facts"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.hidden",
+        "skills.components.scripts.rules_check.compare",
+        "skills.components.scripts.rules_check.check_phase",
+        "skills.components.scripts.rules_check.vocabulary",
+        "skills.components.scripts.rules_check.handoff_rules"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "e8e63b519a3e44c4a28d731be29e1db2"
+}

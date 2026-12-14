@@ -1,0 +1,27 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Offline comparison binds matched evidence, distinguishes failure and missing data, reports per-metric denominators and cannot auto-launch a trial or adopt a result. Inspect both workflows, local consent, scope, retry and private-data boundaries. Authenticity of supervisor observations and live trials are outside the claim."
+  ],
+  "created": "2026-12-14T15:41:11.656283+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-6-spec.md",
+      "sha256": "648e8ea5909367df5854983ccc75db1e6a1f4bcd3b58b9c21e847fcd21b5ffbb"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-6-r1-source.patch",
+      "sha256": "ee19dd18b51eee7a78ea51d7fabbe08bbb9c6ea564782cca6294358a49ad6b38"
+    }
+  ],
+  "head": "97719e2f9b78e6278ff61703e3960661ff712e84",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review the authored implementation diff against the approved phase spec. Static review only. Try to refute its claims with minimal legal reproducible cases. Separate confirmed defects from uncertainties. Exclude generated copies, component metadata and reach evidence. Confirm visibility by naming the last changed test file. Give a verdict.",
+  "subject": "spec",
+  "version": 1
+}

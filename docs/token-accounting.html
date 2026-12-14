@@ -31,6 +31,12 @@
 
 <section><div class="wrap">
   <div class="section-head">
+  <p>Disabled hooks can conceal a missed upgrade. The optional
+    <a href="adopt.html#readiness-setup">SessionStart check</a> reports setup drift.
+    It never arms capture or starts trials. Check the selected release at workflow entry
+    and require fresh turn evidence. In linked checkouts inspect the current effective
+    producers before adding handlers. Preserve duplicates in the effective list.
+    Investigate unknown capture commands even after a decline. A quiet startup cannot verify firing.</p>
     <h2>Import, capture, replay</h2>
   </div>
 
@@ -96,6 +102,19 @@ python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgra
 </div></section>
 
 <section class="band"><div class="wrap narrow">
+  <h2 id="audit-recovery">What an audit can verify</h2>
+  <p>The <a href="adopt.html#consumer-audit">checkout audit</a> reads no client
+    history. Without consent it reports <code>unassessed</code>. Confirmed empty
+    inputs yield <code>unavailable</code>. With permission, supply a separate
+    manifest of sources, UTC intervals and SHA-256 digests alongside replay
+    receipts. Source labels, intervals, windows and lowercase SHA-256 digests
+    must be valid even with empty inputs or without consent. Malformed evidence
+    exits 2. Exact coverage with complete counters yields <code>replayed</code>.
+    Reasoning tokens are part of output. A <code>reasoning_output</code> count
+    above <code>output</code> makes the receipt incomplete.
+    Gaps, overlap, mismatches and unknown counters yield <code>partial</code>.
+    Even a complete match covers only the enumerated window. Keep receipts
+    private. The public view includes only the recovery status.</p>
   <h2>Reading the numbers</h2>
   <p>This table typesets the rollups of a synthetic fixture report with seven observations. The fixture uses simulated observations.</p>
   <div class="table-scroll"><table>
@@ -153,6 +172,10 @@ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HAR
 usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</pre>
 <p>Entry and completion use this worktree’s own runs. If entry reports a single matching open run in a linked worktree, reopen the requested checkout for the driver. That row can be stale. Verify the new turn there with its own entry ID and observed completion. If the submit location is uncertain, check the driver’s checkout, hook and journal. Use <code>--runs</code> to inspect multiple local matches privately.</p>
 <p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If a source is absent, stale or still unusable after checking the event’s worktree and journal, the driver asks before changing local setup, including in auto mode. Matching prior approval can be reused. Skipping setup keeps phase completion pending and allows independent preparation. See the <a href="coders.html#capture-usage-by-phase">local hook and stream controller instructions</a>.</p>
+<p>Native drivers need a fresh prompt after arming and another boundary after the measured turn. An existing supported stream controller can supply those turns once you explicitly authorize it for this scope. Use <code>check --runs</code> with the same binding and session to recover run IDs. A completed check reports observed tokens, unknown counters and trace-level issues.</p>
+<p>Keep completion pending when a required check refuses. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source and re-verify affected work in a fresh measured turn. Repeating <code>Stop</code> for the old completed run cannot supply missing usage. Keep the original gap and require the new <code>check --completed RUN_ID</code> to exit 0 with observed implementation usage before advancing.</p></section>
+<section><div class="wrap"><h2>Governed completion</h2><p>If Stop A and submit B are both missed, the session alone cannot identify B. Codex and Claude need independent launcher evidence matching the observed turn. Refuse mandatory entry without it. An administrative prompt can report the completed run. A newly admitted implementation turn supersedes the prior admission even if the new driver fails. The public proof retains only measured status and observation count, and replay cannot establish that a measurement happened. See the <a href="adopt.html#governed-completion">adoption procedure</a>.</p></div></section>
+
 <p>A manual native driver needs a fresh submit in the target checkout after arming. For unattended progress the explicitly authorized external supervisor checks the new reservation, session and observed completion after the driver stops. It retains the private proof for attestation and verifies the workflow receipt before advancing. <a href="coders.html#advance-workflow">Supervisor interface and resume</a>. Use <code>check --runs</code> with the same binding and session to recover run IDs. A completed check reports observed tokens, unknown counters and trace-level issues.</p>
 <p>Keep completion pending when a required check refuses. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source and re-verify affected work in a fresh measured turn. Repeating <code>Stop</code> for the old completed run cannot supply missing usage. Keep the original gap and require the new <code>check --completed RUN_ID</code> to exit 0 with observed implementation usage before advancing.</p>
 <h3 id="trusted-supervisor">Dispatch from a trusted supervisor</h3>

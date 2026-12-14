@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Report comparable public setup facts before and during routing recovery",
+  "files": [
+    "skills/commit-checks/scripts/install.py"
+  ],
+  "receipts": [
+    "a26d37f567294e34bc0db9b7ea353235"
+  ],
+  "version": 1,
+  "id": "b9d8f66faf474e828efe5c93fad26aa1"
+}

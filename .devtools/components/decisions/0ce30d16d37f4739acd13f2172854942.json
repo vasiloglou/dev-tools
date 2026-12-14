@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Update the existing independent release pins to cover new installed audit cases without changing release checks.",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "50721586abd0489b95a5c3579122b60a"
+  ],
+  "version": 1,
+  "id": "0ce30d16d37f4739acd13f2172854942"
+}

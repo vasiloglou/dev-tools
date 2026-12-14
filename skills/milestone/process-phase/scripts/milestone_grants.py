@@ -1602,7 +1602,7 @@ script = Path(sys.argv[1])
 sys.path.insert(0, str(script.parent))
 check = runpy.run_path(str(script))["check_phase"]
 private = json.load(sys.stdin)
-if check(Path(private["journal"]), Path.cwd(), *sys.argv[2:], private["session"], None, False) != private["completed"]:
+if check(Path(private["journal"]), Path.cwd(), *sys.argv[2:], private["session"], None, False, current_turn=private["turn"]) != private["completed"]:
     raise ValueError("wrong driver entry")
 """
 
@@ -1632,9 +1632,12 @@ def driver_observation(tx, request, terms, router, entering):
         require(fingerprint in tx.state.get("entries", []))
         verification = host.plugin / "skills/process-phase/scripts/phase_verification.py"
         check = runpy.run_path(str(verification))["PRIVATE_CHECK"]
-    data = canonical(dict(journal=str(journal), session=driver["session"], completed=driver["entry"]))
+    private = dict(journal=str(journal), session=driver["session"], completed=driver["entry"])
+    if entering:
+        private["turn"] = os.environ.get("DVT_CURRENT_TURN", "")
+    data = canonical(private)
     run([str(python), "-I", "-S", "-B", "-c", check, str(script), request["milestone"], driver["phase"],
-         client], data, cwd=repo, git=host.pins["git"]["path"])
+         client, *([] if entering else ["legacy"])], data, cwd=repo, git=host.pins["git"]["path"])
     return fingerprint
 
 

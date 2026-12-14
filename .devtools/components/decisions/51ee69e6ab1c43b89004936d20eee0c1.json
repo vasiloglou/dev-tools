@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Preserve parent evidence separately from target authority and bind public proof to the reviewed tree",
+  "files": [
+    "skills/commit-checks/scripts/governed.py"
+  ],
+  "receipts": [
+    "b865a14617e3434fbbc6591b5045c686"
+  ],
+  "version": 1,
+  "id": "51ee69e6ab1c43b89004936d20eee0c1"
+}

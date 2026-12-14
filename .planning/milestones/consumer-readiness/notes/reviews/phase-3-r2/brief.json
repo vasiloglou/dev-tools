@@ -1,0 +1,35 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Review the repair diff from 0c52a9fb including the current complete feature_choices.py and regression cases. Try to refute the dispositions in the first ledger, especially protected policy handling, acknowledgement scope and silent sync drift. Identify newly introduced defects independently of surviving ones."
+  ],
+  "created": "2026-12-14T08:03:12.793998+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-3-spec.md",
+      "sha256": "53942c82bcd504470512f23b1b5abc4a5e97a5ea3c46abe373d31436aee9f902"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-3-r2-source.patch",
+      "sha256": "f6c8b8f56d0c6719f69b2cade39b6fbee9fdd4f742b566467519940481c08238"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/reviews/phase-3-r1/FINDINGS.md",
+      "sha256": "0000700c42e20133444200614821cbddf50a4b98ad7ff1ae7d8ede65c302e48f"
+    },
+    {
+      "path": "skills/commit-checks/scripts/feature_choices.py",
+      "sha256": "d08e03c67db897ccb214747e7bd5436b1462cadb76b41e8cb545fcf9db7ba8fe"
+    }
+  ],
+  "head": "ec53df1deefd0b6813049b1e286889bf37a2469b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review the complete authored implementation diff in the attached patch against the approved specification. Static review only. Try to refute the claims. Seek code fitted to examples, show legal missing inputs and a minimal reproducible case per finding, separate potential gaps from defects. Exclude generated copies, component pages and reach evidence. Confirm visibility by naming the last changed test file. Provide a verdict.",
+  "subject": "spec",
+  "version": 1
+}

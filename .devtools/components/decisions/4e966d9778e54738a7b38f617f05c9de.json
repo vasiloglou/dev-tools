@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Resolve checkout and hook paths together without retaining mutable binding evidence",
+  "files": [
+    "skills/commit-checks/scripts/install.py"
+  ],
+  "receipts": [
+    "8139521871d74814b3bfc9b8e6d3eda3"
+  ],
+  "version": 1,
+  "id": "4e966d9778e54738a7b38f617f05c9de"
+}

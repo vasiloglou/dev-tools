@@ -1,0 +1,21 @@
+{
+  "action": "adapt",
+  "reason": "Adapt commits.install to preserve lexical quoting for approved home-relative arguments. Extend plugins.parity with paired installed feature observations, refusals and mutations, retaining the release and CI pin checks.",
+  "files": [
+    "skills/commit-checks/scripts/install.py",
+    "devtools/plugin_parity.py",
+    "tests/test_commit_checks.py",
+    "tests/test_plugin_parity.py",
+    "tests/test_plugins.py"
+  ],
+  "receipts": [
+    "b8d117536d4a460892324731d33a3cb5",
+    "b2ba350d7dfb4f02a191f3a5a4e06e8e",
+    "89c9d4723b524a3bad5333ef32b4f4a2",
+    "4ec3b2a95c214fe5bbd298cbb7abdd2a",
+    "190971011b054a8db53414d81baf492e",
+    "e7cd57adbf1d4dfab137d9de50e0d418"
+  ],
+  "version": 1,
+  "id": "32579077cebd4a79ad5733650821adf2"
+}

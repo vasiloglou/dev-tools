@@ -1,0 +1,3 @@
+# Phase 3 · delegated approval · 2026-12-14
+
+Under the owner's milestone-wide auto=true instruction approve the Phase 3 spec SHA-256 53942c82bcd504470512f23b1b5abc4a5e97a5ea3c46abe373d31436aee9f902 and controlled cases T1–T7 at base 715b1423. Each behavior can be observed on synthetic inputs. Q1 retains protected authority. Keep legacy observations separate from release acknowledgement and private setup. Preserve the existing roster, versioned Phase 1 archive and public audit. No real consumer authority is added. Run the released procedure with the existing supervised session and the authorized Gemini reviewer.

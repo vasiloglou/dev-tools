@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Exercise positive and refusal scenarios in both installed releases",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "6c22acc0ac2e4a79b01441188e69c013"
+  ],
+  "version": 1,
+  "id": "778584b64a344360a505bd78e69252f6"
+}

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Surface stale release acknowledgements even for keep only sync",
+  "files": [
+    "devtools/sync.py"
+  ],
+  "receipts": [
+    "48fe3156896e4e98b80a6c77837009b6"
+  ],
+  "version": 1,
+  "id": "545f711be6da4f049ce18dda33ba621a"
+}

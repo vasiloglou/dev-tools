@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Retain the scoped resolver and native decision reader. Validate the effective planning alias, policy bytes, feature revisions and release identity before approval.",
+  "files": [
+    "skills/commit-checks/scripts/feature_choices.py"
+  ],
+  "receipts": [
+    "1b49488f27d34957a249b940690e333b",
+    "68f43cd4c8fa464aa9ed563d0e1bf4d1",
+    "b820f12454b54b95bcce25b35dc79709"
+  ],
+  "version": 1,
+  "id": "7c83265d2d1f4512ba09240e59432a20"
+}

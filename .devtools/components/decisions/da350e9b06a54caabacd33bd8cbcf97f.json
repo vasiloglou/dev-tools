@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend the current round, trial import and report interfaces for comparison evidence without launching from a report.",
+  "files": [
+    "skills/coders/scripts/coders_tool.py"
+  ],
+  "receipts": [
+    "7939bfe4159242398a2864023aefaafd"
+  ],
+  "version": 1,
+  "id": "da350e9b06a54caabacd33bd8cbcf97f"
+}

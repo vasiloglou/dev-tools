@@ -1,0 +1,19 @@
+{
+  "action": "adapt",
+  "reason": "Adapt commits.check and commits.install to separate explicit Git wiring from implicit defaults, retain legacy locations and parsing, validate client skill links and check component pages using components.index grouping without importing consumer code.",
+  "files": [
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "tests/test_commit_checks.py"
+  ],
+  "receipts": [
+    "23adc228dcad4369b33965ed9a2ad430",
+    "c4ec1bcfd1854fd281b6eb2d426b732e",
+    "69060382b0c841b0b90e16cb7962c6e9",
+    "ec0f09a02d794f6e97dea20bebdd29f9",
+    "ca5a4fd12e934a38b77aa0648ee37205",
+    "798df0a6f9bf466383094ac372a0c101"
+  ],
+  "version": 1,
+  "id": "d1bf6b46f9d348a3820095ec81152ed9"
+}

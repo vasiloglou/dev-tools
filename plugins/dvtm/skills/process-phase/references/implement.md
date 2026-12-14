@@ -247,6 +247,15 @@ cd <track-worktree> && ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT
 
 ### Optional trials beside a primary task
 
+If the owner wants matched measurements, follow the coders skill before
+either run. Lock a comparison contract in the common base and keep both
+tested edits isolated. Check both tools against the project's enabled
+tools and the local pool. Use `--contract PATH` on the authorized trial.
+Omit it at import and supply `--primary-tree` with `--primary-test-exit`.
+Retain each patch even when it is empty. Read `comparison`
+from `coders report --phase-dir FOLDER --json`. A shared task ID alone
+does not establish a matched brief.
+
 At the start of Implement, read the developer-local trials table from `coder_pool.py show --json`. Preview the task ids with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL` and tell the owner which tasks, coders and evidence directories were selected. With no trial roster, continue directly to the primary round. A local selection within the cap authorizes the run.
 
 Give the trial the same frozen base, unchanged brief, allowlist, added-line budget and focused test as the primary. Use the trial invocation in the coders skill with this section's coder argv. For Qwen use `{model}` as the argument to `-m` and feed the brief on stdin. For Kimi's proved default use `{brief}` as its prompt argument. A trial may run beside the primary while its reservation counts against the phase cap. After the primary is between tasks, import the result with `trial --phase-dir FOLDER --import-result PATH` and record the manifest. Primary rounds and task commits use only retained primary work. The trial's patch is evidence and is never applied or merged.

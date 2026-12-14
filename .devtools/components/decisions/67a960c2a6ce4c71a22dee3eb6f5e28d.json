@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Pin reviewed parity behavior and matching catalog",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "46548861316c48adb5533a1662f58ea8"
+  ],
+  "version": 1,
+  "id": "67a960c2a6ce4c71a22dee3eb6f5e28d"
+}

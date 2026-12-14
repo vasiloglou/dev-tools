@@ -56,11 +56,11 @@ class CaptureTest(unittest.TestCase):
         self.invoke(CAPTURE, ["arm", "--journal", self.journal, "--repo", repository or self.repo,
                               "--milestone", "fixture", "--phase", phase, "--role", role])
 
-    def hook(self, harness, event, *, repository=None, session="thread-a", turn="turn-a", path=None, agent=None):
+    def hook(self, harness, event, *, repository=None, session="thread-a", turn="turn-a", path=None, agent=None, bound=False):
         return self.invoke(CAPTURE, ["hook", "--harness", harness, "--journal", self.journal,
                                      "--trace-root", self.traces], data={
             "hook_event_name": event, "cwd": str(repository or self.repo), "session_id": session,
-            "turn_id": turn if harness == "codex" else None,
+            "turn_id": turn if bound or harness == "codex" else None,
             "transcript_path": str(path) if path else None, "prompt": SECRET,
             "agent_transcript_path": str(path) if path else None, "agent_id": agent,
         })
@@ -90,7 +90,7 @@ class CaptureTest(unittest.TestCase):
     def test_phase_gate_binds_the_exact_driver_turn_and_activation(self):
         home_alias = self.base / "home-link"
         home_alias.symlink_to(self.base, target_is_directory=True)
-        env = {**os.environ, "HOME": str(home_alias)}
+        env = {**os.environ, "HOME": str(home_alias), "DVT_CURRENT_TURN": "turn-a"}
         def call(*args):
             return subprocess.run([sys.executable, str(CAPTURE), *args], cwd=self.repo,
                                   env=env, text=True, capture_output=True)
@@ -122,14 +122,16 @@ class CaptureTest(unittest.TestCase):
         gate = [sys.executable, str(CAPTURE), "check", "--journal", str(self.journal),
                 "--milestone", "fixture", "--phase", "phase-1", "--session", "thread-a",
                 "--harness", "codex"]
-        run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
+        run = subprocess.check_output(gate, cwd=self.repo, text=True,
+                                      env=dict(os.environ, DVT_CURRENT_TURN="turn-a")).strip()
         self.hook("codex", "Stop", path=self.codex_trace("turn-a", "one", 40, writer="unversioned"))
         done = [*gate, "--completed", run]
         result = subprocess.run(done, cwd=self.repo, text=True, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unsupported", result.stderr)
         self.hook("codex", "UserPromptSubmit", turn="two")
-        run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
+        run = subprocess.check_output(gate, cwd=self.repo, text=True,
+                                      env=dict(os.environ, DVT_CURRENT_TURN="two")).strip()
         self.hook("codex", "Interrupt", turn="two", path=self.codex_trace("two", "second", 50))
         done[-1] = run
         result = subprocess.run(done, cwd=self.repo, text=True, capture_output=True)
@@ -550,7 +552,7 @@ def checkout(request, monkeypatch):
 
 
 def submit(f, root, **kwargs):
-    f.hook(kwargs.pop("harness", f.harness), "UserPromptSubmit", repository=root,
+    f.hook(kwargs.pop("harness", f.harness), "UserPromptSubmit", repository=root, bound=True,
            session=kwargs.pop("session", f.session), **kwargs)
     return f.state()["runs"][-1]
 
@@ -565,7 +567,7 @@ def check_entry(f, *options, cwd=None, journal=None, session=None, error=None):
     result = subprocess.run([sys.executable, "-B", str(CAPTURE), "check", "--journal", str(journal or f.journal),
                              "--milestone", "fixture", "--phase", "phase-1", "--harness", f.harness,
                              "--session", f.session if session is None else session, *options],
-                            cwd=cwd or f.linked, capture_output=True, text=True)
+                            cwd=cwd or f.linked, env=dict(os.environ, DVT_CURRENT_TURN="turn-a"), capture_output=True, text=True)
     assert fixture_snapshot(f.base) == before
     if error is not None:
         assert (result.returncode, result.stdout, result.stderr) == (1, "", f"usage capture: {error}\n")
@@ -722,7 +724,7 @@ def test_foreign_run_stays_private(checkout):
     assert json.loads(check_entry(f, "--runs")) == []
     check_entry(f, "--completed", foreign["id"], error=UNKNOWN_ID)
     local = submit(f, f.linked)
-    f.hook(f.harness, "Stop", repository=f.linked, session=f.session)
+    f.hook(f.harness, "Stop", repository=f.linked, session=f.session, bound=True)
     state = f.state()
     # Supply a synthetic observed row in the same shape as a measured stop.
     tokens = dict.fromkeys(f.capture.history.BUCKETS, 13)
@@ -749,7 +751,7 @@ def test_completion_stays_local(checkout, case, detail):
     f = checkout
     submit(f, f.repo)
     local = submit(f, f.linked)
-    f.hook(f.harness, "Interrupt" if case == "interrupted" else "Stop", repository=f.linked, session=f.session)
+    f.hook(f.harness, "Interrupt" if case == "interrupted" else "Stop", repository=f.linked, session=f.session, bound=True)
     if case in {"child-only", "later-activation"}:
         state = f.state()
         role = "subagent" if case == "child-only" else "implementation"
@@ -863,6 +865,14 @@ def test_entry_read_only_lookups(checkout, monkeypatch, mode):
     monkeypatch.setattr(f.capture, "_other_worktree_open",
                         lambda *a, **kw: pytest.fail("unexpected foreign lookup"), raising=False)
     args = (f.journal, f.linked, "fixture", "phase-1", f.harness, f.session)
+    if mode == "entry":
+        monkeypatch.delenv("DVT_CURRENT_TURN", raising=False)
+        with pytest.raises(ValueError, match="missing or different current turn"):
+            f.capture.check_phase(*args, None, False)
+        assert ran.count("worktree") == 1
+        assert fixture_snapshot(f.base) == before
+        ran.clear()
+        monkeypatch.setenv("DVT_CURRENT_TURN", "turn-a")
     if mode == "foreign-id":
         with pytest.raises(ValueError) as refused:
             f.capture.check_phase(*args, foreign["id"], False)

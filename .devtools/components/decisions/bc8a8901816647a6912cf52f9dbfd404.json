@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Read ownership and reachability together for each distinct immutable policy revision",
+  "files": [
+    "skills/commit-checks/scripts/feature_choices.py"
+  ],
+  "receipts": [
+    "6c15d020eb474e8e82f80894be95754f"
+  ],
+  "version": 1,
+  "id": "bc8a8901816647a6912cf52f9dbfd404"
+}

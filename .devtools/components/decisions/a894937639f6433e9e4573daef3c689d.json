@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Bind reviewed readiness facts during replay and validate explicit entry for unrouted sync installations",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "3a473857a56f42c3bf75a5d54a7ed68d"
+  ],
+  "version": 1,
+  "id": "a894937639f6433e9e4573daef3c689d"
+}

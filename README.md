@@ -99,6 +99,12 @@ uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py chec
   in dev-tools since the last sync, until the next `apply`. A workflow the project takes nothing from is not
   named. To stop hearing of a unit, list it in `.devtools.toml`:
   `declined = ["skills/milestone/review-pr"]`; a folder covers every unit under it.
+- A keep-only sync can still lack `skills/commit-checks` or `skills/coders`.
+  Check the saved sync client's workflow entry and `skills/workflow-routing`
+  even for custom destinations. With a source, `check --strict` exits 5 for
+  missing required units even when they appear under `declined`.
+  [Reconcile feature choices per client](docs/adopt.html#feature-choices) after
+  upgrades. Receipt checks and sync never acknowledge a release for the owner.
 - The sync reads the latest dev-tools. Before it reads the checkout, `apply` (and
   `check`, `survey`, `compare`) runs `git fetch` for the checkout's upstream; a checkout
   that is only behind it delivers the upstream's files and says so, and the checkout
@@ -106,8 +112,8 @@ uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py chec
   delivered as it is, with a warning, and so is a tag or a detached `HEAD`, which is how a
   project pins a version. `--as-is` skips the fetch and reads the checkout as it is.
 - Exits: `check` exits 1 when a synced file differs from the receipt. `check --strict`
-  also exits 5 when the project is not current, a unit is named or new, or the comparison
-  with dev-tools could not be made, for a CI job that should fail on any of them.
+  also exits 5 when the project is not current, a required unit is missing, a unit is named
+  or new, or the comparison with dev-tools could not be made.
 
 Rules that belong to one project go in a file that project owns,
 `references/project.md` beside the synced skill. The sync never touches it.
@@ -285,6 +291,15 @@ its callbacks. Setup reads only project flags, so supply the provider yourself
 when multiple installations are enabled across settings scopes. Older plugin
 routes without a saved provider belong to `dvtp` for phase and `dvtm` for
 milestone. With both enabled, name the original provider to keep it.
+
+An unchanged sync can still carry a new release, and disabled hooks cannot
+announce it. For one optional [readiness review](https://vasiloglou.github.io/dev-tools/adopt.html#readiness-setup)
+add `--readiness --target main` to preview, using your integration ref. After
+owner approval repeat those options with `apply --approve TOKEN`. This adds
+SessionStart to routing. Each developer still chooses local permission for
+each client and checkout. Always run the workflow entry check. If monitoring
+is off, confirm provider enablement with the developer before work. Live activation
+remains unverified. Keep the mandatory fresh-turn gate.
 
 Apply the same arguments with `apply`. Setup owns the delimited routing block,
 the Claude import when it adds one, and `.devtools/workflow-routing.json`.

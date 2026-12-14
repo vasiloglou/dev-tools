@@ -24,13 +24,15 @@ def gate(root):
     # No checkout imports, site packages or asserts. Deliberately poison fallback roots.
     env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(ROOT / "plugins/dvtp"), PYTHONPATH=str(ROOT),
                CODEX_HOME=str(ROOT), PYTEST_ADDOPTS="--collect-only")
+    # The installed probes run before both routing matrices. The complete gate
+    # took 146 seconds locally with 44 executable pairs. Keep each worker's own limit.
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
                           capture_output=True, text=True, env=env, timeout=360)
 
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 189 paths, 52 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -64,9 +66,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 189
-    assert len(cases["features"]) == 19
-    assert len(cases["documents"]) == 136 and len(cases["observations"]) == 39
+    assert len(paths) == len(set(paths)) == 194
+    assert len(cases["features"]) == 22
+    assert len(cases["documents"]) == 137 and len(cases["observations"]) == 43
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -565,7 +567,7 @@ def test_parity_refusal_cannot_write(repo):
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
     "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check", "partition_forecast",
     "review_tool", "handoff", "coders_tool", "prompt", "setup",
-    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "milestone_grants",
+    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices", "governed", "milestone_grants",
 ])
 def test_parity_dead_cli(repo, name):
     """Exercise just the installed probe for each dead entry, without twenty route runs."""
@@ -814,6 +816,134 @@ gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected obse
                            json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=360)
 
 
+@pytest.mark.parametrize("provider", SIDES)
+def test_audit_install(repo, provider):
+    done = run_probe(repo, "audit", provider)
+    assert done.returncode == 0, done.stderr
+    pair = json.loads(done.stdout)["skills/commit-checks/scripts/audit.py"]
+    assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["audit"]
+    assert pair[0] == ["phase", "milestone", "codex", "claude", "working", "failed", "unassessed", "present"]
+    assert pair[1] == ["review_input", "absent"] + ["consumer audit: invalid input"] * 3
+
+
+def test_audit_mirrored_refusal_mutation(repo):
+    relative = Path("skills/commit-checks/scripts/audit.py")
+    source = repo / relative
+    body = source.read_text()
+    original = 'print("consumer audit: invalid input", file=sys.stderr)\n        return 2'
+    assert body.count(original) == 1
+    source.write_text(body.replace(original, original[:-1] + "0"))
+    rebuild(repo)
+    for provider in SIDES:
+        assert (repo / "plugins" / provider / relative).read_bytes() == source.read_bytes()
+    before = output_state(repo)
+    done = gate(repo)
+    assert output_state(repo) == before
+    assert done.returncode == 1 and not done.stdout, done.stderr
+    assert "audit.py:" in done.stderr and "expected exit 2" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("original,replacement,reason", [
+    ('if pr_workflow(text):', 'if False:', "present"),
+    ('keys = [evidence_key(item) for item in receipts]',
+     'keys = [evidence_key(item) for item in receipts] if inputs else []', "expected exit 2"),
+], ids=["missing-range", "empty-receipt"])
+def test_audit_mirrored_observation_mutation(repo, original, replacement, reason):
+    relative = Path("skills/commit-checks/scripts/audit.py")
+    source = repo / relative
+    body = source.read_text()
+    assert body.count(original) == 1
+    source.write_text(body.replace(original, replacement))
+    rebuild(repo)
+    before = output_state(repo)
+    for provider in SIDES:
+        assert (repo / "plugins" / provider / relative).read_bytes() == source.read_bytes()
+        done = run_probe(repo, "audit", provider)
+        assert done.returncode == 1 and "audit.py:" in done.stderr and reason in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_feature_install(repo, provider):
+    done = run_probe(repo, "install", provider)
+    assert done.returncode == 0, done.stderr
+    pair = json.loads(done.stdout)["skills/commit-checks/scripts/install.py"]
+    assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["install"]
+    positive, negative = pair
+    assert isinstance(positive[1], list) and len(positive[1]) == 9
+    assert "capture handlers" in positive[1]
+    assert "capture unknown stale_reference" in negative[1]
+    assert "capture broken handlers_disabled" in negative[1]
+    assert negative[2] == "commit checks: invalid target or checkout revision"
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_feature_install_preview(repo, provider, monkeypatch):
+    # Like the routing preview, this also works in a source snapshot without the case catalog.
+    cases = json.loads((repo / CELLS).read_bytes())["observations"]
+    (repo / CELLS).unlink()
+    preview = runpy.run_path(str(repo / RUNNER))["preview_install"]
+    monkeypatch.setenv("GIT_DIR", str(repo / "outside"))
+    before = Path.cwd(), sys.path.copy(), dict(os.environ), output_state(repo)
+    assert preview(provider) == {name: cases[name] for name in ("check", "install")}
+    assert before == (Path.cwd(), sys.path, dict(os.environ), output_state(repo))
+
+
+@pytest.mark.parametrize("old,new,reason", [
+    ("print(json.dumps(report))", 'print(json.dumps(dict(report, features=report["features"][:-1])))',
+     "feature rows"),
+    ("except FeatureError as exc:\n        error = str(exc)",
+     "except FeatureError:\n        return 0", "expected exit 2"),
+    ('"stale_reference" if stale_observer(target, context)', '"unsupported" if stale_observer(target, context)',
+     "feature rows"),
+    pytest.param('for row in report["features"]:', 'for row in report["features"][:-1]:',
+                 None, id="r1-text-row"),
+    pytest.param('".claude/settings.local.json"', '".claude/settings.json"',
+                 None, id="r1-claude-local"),
+    pytest.param('return int(bool(report["action"]) or any(', 'return int(any(',
+                 None, id="r1-route-action"),
+    pytest.param('verification="unverified", evidence=evidence',
+                 'verification="verified" if context["harness"] == "claude" else "unverified", evidence=evidence',
+                 None, id="r1-claude-verification"),
+    pytest.param("{row['setup']:13}", "{'configured':13}", None, id="r2-text-setup"),
+    pytest.param("{action or '-'}", "-", None, id="r2-text-action"),
+    pytest.param('guidance.append("select_workflow  Review client delivery and workflow selection with a complete release.")',
+                 'pass', None, id="r2-text-route"),
+    pytest.param("def capture_setup(root, context, inspect_local):\n    if not inspect_local:",
+                 'def capture_setup(root, context, inspect_local):\n    if not inspect_local and context["harness"] != "claude":',
+                 None, id="r2-claude-consent"),
+    pytest.param("def local_trials(root, context, inspect_local):\n    if not inspect_local:",
+                 "def local_trials(root, context, inspect_local):\n    if False:",
+                 None, id="r2-trial-consent"),
+    pytest.param(" or (configured is None and hook.exists())", "", None, id="r2-implicit-hook"),
+    pytest.param("elif not all(page.is_file() and page.read_bytes().strip() for page in pages):",
+                 "elif False:", None, id="r2-missing-page"),
+    pytest.param('row["setup"] in ("missing", "broken", "unknown")',
+                 'row["setup"] in ("missing", "broken")', None, id="r2-control-unknown"),
+    pytest.param('".claude/settings.json", ".claude/settings.local.json")',
+                 '".claude/settings.local.json",)', None, id="r2-control-claude-project"),
+])
+def test_feature_mutations(repo, old, new, reason):
+    # The two renderings agree, so each must also be judged against independent evidence.
+    relative = Path("skills/commit-checks/scripts/install.py")
+    source = repo / relative
+    body = source.read_text()
+    assert body.count(old) == 1
+    source.write_text(body.replace(old, new))
+    rebuild(repo)
+    for provider in SIDES:
+        assert (repo / "plugins" / provider / relative).read_bytes() == source.read_bytes()
+    before = output_state(repo)
+    done = gate(repo)
+    assert output_state(repo) == before
+    if done.returncode == 0:
+        check_summary(done)
+    assert done.returncode == 1 and not done.stdout, done.stderr
+    assert "install.py:" in done.stderr, done.stderr
+    if reason is not None:
+        assert reason in done.stderr, done.stderr
+
+
 def test_parity_git_warning(repo):
     # Apple Git can warn on stderr before the snapshot tool reports its own refusal.
     name = "skills/components/scripts/ontology_snapshot.py"
@@ -998,6 +1128,157 @@ def test_parity_qualified_skill_is_not_an_agent(repo):
     assert "agent references" not in done.stderr
     review_append(repo, "skills/components/references/review.md", addition)
     check_summary(gate(repo))
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_choice_install(repo, provider):
+    done = run_probe(repo, "feature_choices", provider)
+    assert done.returncode == 0, done.stderr
+    pair = json.loads(done.stdout)["skills/commit-checks/scripts/feature_choices.py"]
+    assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["feature_choices"]
+    assert pair[0] == ["phase", "claude", "decline", "unverified", "milestone", "codex", "decline", "unverified"]
+    assert pair[1] == ["missing", "conflicting", "feature choices: stale preview", "feature choices: invalid proposal"]
+
+
+@pytest.mark.parametrize("old,new,reason", [
+    ('live="unverified"', 'live="verified"', "unverified"),
+    ('require(args.approve == report["preview_sha256"], "stale preview")', 'pass', "expected exit 2"),
+    ('        version(doc["version"])', '        pass', "missing refusal: invalid input"),
+    ('choice["decision"] != authority["decision"] and not exception', 'choice["decision"] != authority["decision"]',
+     "expected exit 0"),
+    ('reader["skill_target"](root, folder)', 'name.parent / folder.readlink()', "expected exit 0"),
+    ('if not matches or ("required" in modes.values()', 'if ("required" in modes.values()', "conflicting"),
+    ('(RULES, PREFERENCE) and spec["requirement"] != 1', '(RULES, PREFERENCE) and False', "incompatible"),
+    ('source="target" if inherited else REACH', 'source="target"', ".devtools/reachability.json"),
+], ids=["false-live", "stale-approval", "release-version", "scoped-hook", "planning-link", "policy-removal",
+        "legacy-revision", "reach-source"])
+def test_choice_mirrored_mutation(repo, old, new, reason):
+    path = Path("skills/commit-checks/scripts/feature_choices.py")
+    source = repo / path
+    text = source.read_text()
+    assert text.count(old) == 1
+    source.write_text(text.replace(old, new))
+    rebuild(repo)
+    before = output_state(repo)
+    for provider in SIDES:
+        assert (repo / "plugins" / provider / path).read_bytes() == source.read_bytes()
+        done = run_probe(repo, "feature_choices", provider)
+        assert done.returncode == 1 and "feature_choices.py:" in done.stderr and reason in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+@pytest.mark.parametrize("fault", ["governed", "usage_capture", "planning-scope"])
+def test_governed_paired_mutation(repo, fault):
+    if fault == "planning-scope":
+        path = "skills/commit-checks/scripts/governed.py"
+        old = 'claims = {p for p in after.files if p.startswith(folder + "/") and'
+        replacement = 'claims = {p for p in after.files if'
+    elif fault == "governed":
+        path = "skills/commit-checks/scripts/governed.py"
+        old = "judge(root, parent, commit, [target, *bases], others=others)"
+        replacement = "pass"
+    else:
+        path = "skills/coders/scripts/usage_capture.py"
+        old = 'current is None or active[0].get("turn") != current'
+        replacement = "False"
+    source = repo / path
+    assert source.read_text().count(old) == 1
+    source.write_text(source.read_text().replace(old, replacement))
+    rebuild(repo)
+    for provider in SIDES:
+        done = run_probe(repo, "governed", provider)
+        expected = "expected exit 0" if fault == "planning-scope" else "expected exit 1"
+        assert done.returncode == 1 and "governed.py:" in done.stderr and expected in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_governed_probes(repo, provider):
+    done = run_probe(repo, "governed", provider)
+    assert done.returncode == 0, done.stderr
+    actual = json.loads(done.stdout)["skills/commit-checks/scripts/governed.py"]
+    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["governed"]
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_startup_paired_controls(repo, provider):
+    done = run_probe(repo, "setup", provider)
+    assert done.returncode == 0, done.stderr
+    actual = json.loads(done.stdout)["skills/workflow-routing/scripts/setup.py"]
+    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["setup"]
+
+
+@pytest.mark.parametrize("script,original,mutation", [
+    ("setup", "if token != args.approve or len(original_images) != len(names):", "if False:"),
+    ("setup", "return startup, [revisions, observations]", "return startup, [revisions, {}]"),
+    ("hook_setup", "if not declared <= Counter(map(fingerprint, seen)):", "if False:"),
+    ("hook_setup", "if count != (1 if event != GUARD else int(guard)):", "if False:"),
+    ("hook_setup", 'if decision != "allow":', 'if False:'),
+    ("hook_setup", 'if decision == "decline":', 'if False:'),
+])
+def test_startup_mirrored_mutation(repo, script, original, mutation):
+    source = repo / f"skills/workflow-routing/scripts/{script}.py"
+    assert source.read_text().count(original) == 1
+    source.write_text(source.read_text().replace(original, mutation))
+    rebuild(repo)
+    for provider in SIDES:
+        done = run_probe(repo, "setup", provider)
+        assert done.returncode == 1 and "setup.py:" in done.stderr, done.stderr
+        reason = "got 0" if script == "setup" else "observed"
+        if "declared" in original or "count !=" in original:
+            reason = "missing refusal"
+        assert reason in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_trial_comparison_controls(repo, provider):
+    done = run_probe(repo, "trial_comparison", provider)
+    assert done.returncode == 0, done.stderr
+    actual = json.loads(done.stdout)["skills/coders/scripts/trial_comparison.py"]
+    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["trial_comparison"]
+
+
+@pytest.mark.parametrize("original,replacement", [
+    ('primary["coder"] != trial["coder"]', "True"),
+    ('exits and exits.keys() == set(tests)', "True"),
+    ('not gate(changed, added, contract["paths"], contract["max_added"], literal=True)', "True"),
+    ('not (a["tokens"][k]["unknown_rows"] or b["tokens"][k]["unknown_rows"])', "True"),
+    ('rules = policy(root)', 'return'),
+])
+def test_trial_comparison_mirrored_mutation(repo, original, replacement):
+    path = repo / "skills/coders/scripts/trial_comparison.py"
+    assert path.read_text().count(original) == 1
+    path.write_text(path.read_text().replace(original, replacement))
+    rebuild(repo)
+    for side in SIDES:
+        done = run_probe(repo, "trial_comparison", side)
+        assert done.returncode == 1 and "trial_comparison.py:" in done.stderr, done.stderr
+        assert any(s in done.stderr for s in ("missing refusal", "wrong refusal", "observed")), done.stderr
+
+
+@pytest.mark.parametrize("module,anchor,fault,diagnostic", [
+    ("trial_comparison", "def changes(root, base, patch, contract):",
+     'if patch == b"": raise Excluded("missing_patch")', "missing_patch"),
+    ("trial_comparison", "def changes(root, base, patch, contract):",
+     'if b"old mode" in patch: return (1, 0)', "observed"),
+    ("trial_comparison", "def changes(root, base, patch, contract):",
+     'if b"new file mode" in patch: return (0, 0)', "missing refusal"),
+    ("trial_comparison", '    name = args.contract or "contract.json"',
+     'if args.contract is None: raise Excluded("identity_mismatch")', "identity_mismatch"),
+    ("coders_tool", "def trial(root, args, settings):",
+     "args.contract = args.contract or None", "expected exit 2"),
+    ("coders_tool", "def trial(root, args, settings):",
+     'settings = dict(settings, tools=DEFAULT_SETTINGS["tools"])', "expected exit 2"),
+], ids=["no-op", "mode", "unverified-empty", "other-task", "blank-path", "disabled-primary"])
+def test_trial_comparison_repair_mutation(repo, module, anchor, fault, diagnostic):
+    path = repo / f"skills/coders/scripts/{module}.py"
+    source = path.read_text()
+    assert source.count(anchor) == 1
+    path.write_text(source.replace(anchor, anchor + "\n    " + fault))
+    rebuild(repo)
+    for side in SIDES:
+        done = run_probe(repo, "trial_comparison", side)
+        assert done.returncode == 1 and "trial_comparison.py:" in done.stderr, done.stderr
+        assert diagnostic in done.stderr, done.stderr
 
 
 def test_parity_missing_wave_evidence(repo):

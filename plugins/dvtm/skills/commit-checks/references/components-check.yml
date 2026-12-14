@@ -39,7 +39,23 @@ jobs:
         run: |
           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           runner=".devtools/commit-checks/scripts/check.py"
-          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+          protected=""
+          for ref in "$BASE_SHA" "$merge_base"; do
+            if git cat-file -e "$ref:.devtools/governed-completion.json" 2>/dev/null; then
+              protected="$ref"
+              break
+            fi
+          done
+          if [ -z "$protected" ] && [ -n "$(git log -1 --full-history --format=%H "$BASE_SHA..$HEAD_SHA" -- .devtools/governed-completion.json)" ]; then
+            # Even trial adoption requires the target to supply the release.
+            protected="$BASE_SHA"
+          fi
+          if [ -n "$protected" ]; then
+            # The proposed tree supplies data only for the independent completion judgment.
+            git worktree add --quiet --detach "$RUNNER_TEMP/governed-target" "$protected"
+            runner="$RUNNER_TEMP/governed-target/$runner"
+            python3 -I -B "$(dirname "$runner")/governed.py" verify --range "$BASE_SHA..$HEAD_SHA"
+          elif git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
             git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
             runner="$RUNNER_TEMP/safety-target/$runner"
           elif git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then

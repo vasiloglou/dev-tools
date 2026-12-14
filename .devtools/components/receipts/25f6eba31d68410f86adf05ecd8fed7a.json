@@ -1,0 +1,89 @@
+{
+  "query": "inspect project rules reachability",
+  "time": "2026-12-14T01:36:45.039350+00:00",
+  "head": "c52dcb83b9ce4000513d03e722baccb187370c3c",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/reach_adopt.py",
+      "symbols": [
+        "skills.commit-checks.scripts.reach_adopt.preference",
+        "skills.commit-checks.scripts.reach_adopt.set_declined",
+        "skills.commit-checks.scripts.reach_adopt.release_plugin",
+        "skills.commit-checks.scripts.reach_adopt.companions",
+        "skills.commit-checks.scripts.reach_adopt.prepare"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/reach_upgrade.py",
+      "symbols": [
+        "skills.commit-checks.scripts.reach_upgrade.inspect_project",
+        "skills.commit-checks.scripts.reach_upgrade.inspect_dispatch",
+        "skills.commit-checks.scripts.reach_upgrade.inspect_with_dispatch",
+        "skills.commit-checks.scripts.reach_upgrade.token_backfill"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.plugin_root",
+        "skills.dev-handoff.scripts.handoff._state",
+        "skills.dev-handoff.scripts.handoff._recheck",
+        "skills.dev-handoff.scripts.handoff._skill_names",
+        "skills.dev-handoff.scripts.handoff._commit_check_rows"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    }
+  ],
+  "version": 1,
+  "id": "25f6eba31d68410f86adf05ecd8fed7a"
+}

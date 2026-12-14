@@ -19,6 +19,17 @@ or `codex` for the current client. Keep the original arguments verbatim.
 Continue only on exit 0 with output `phase`. Otherwise report the conflict
 or error and stop without writing. Keep all invocation restrictions and owner gates.
 
+Surface any readiness action on stderr from the workflow selector even when
+SessionStart is disabled. For synced routing run the trusted external source's
+`skills/workflow-routing/scripts/setup.py` with
+`resolve --project . --harness HARNESS --requested phase`
+with Python 3.11+ at entry. Use the current client and stop on a conflict.
+Verify the selected provider before work. If monitoring is off or permission
+is missing, ask the developer to confirm enablement without inspecting private
+settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
+
+When `.devtools/governed-completion.json` is committed, follow the commit-checks governed completion protocol. Require `governed.py enter` before implementation, on resume and after takeover. Supply `--harness HARNESS` to advance to plan_approved, wave-start and complete, plus `--hook-decision DEC-NNN` only for the approved scoped exception. For required capture the launcher supplies `DVT_CURRENT_TURN` and private `--usage-stdin` entry fields, adding the completed ID only after measured stop. Arm with milestone roadmap.NN and phase phase-NN using the first numeric segment. Retain the base_branch. Record completed_phases as a comma-separated scalar and use canonical phase paths such as 01.1 for phase 1.1. Reserve regression for a separate final command and report one result per distinct command. Commit NN-DVT-COMPLETION.json with the verified STATE.md transition. A synced procedural project uses `governed.py attest` before that commit.
+
 Before a roadmap wave, the owner can explicitly request the optional
 [dependency preview](../dependency-exposure/SKILL.md). A plan may own the
 directory behind a read even when the file names differ. On a separate

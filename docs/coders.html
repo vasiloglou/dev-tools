@@ -84,7 +84,30 @@ coder	tasks	rounds	scope refusals	rounds/task	first acceptance
 claude/stuck	1	1	0	1/1 (1.00)	0/0 (undefined)
 codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
   <p class="caption">Rounds section from <code>coders report --phase-dir .planning/phases/04-quality</code> in a disposable checkout.</p>
-  <h2>Comparing a trial with its primary</h2>
+  <h2 id="matched">Comparing a trial with its primary</h2>
+  <p>The older task totals below can combine different inputs. To measure a matched pair,
+    lock the brief, requirements, test, scope and budget on the common base.
+    Follow the coders skill to retain the isolated primary and trial privately.
+    Use <code>coders report --phase-dir FOLDER --json</code> or
+    <code>coders report --wave PATH/packet.json --json</code> for an approved milestone wave.
+    Neither report starts a coder or chooses a patch.</p>
+  <p>For a roadmap trial, enable both tools in the project and confirm local pool consent.
+    Give <code>--contract PATH</code> when running the trial. Omit it at import.
+    A matching root contract also works. A lock for another task leaves ordinary trials alone.
+    Keep both patches even when empty. A verified unchanged checkout, an executable-bit
+    change or an empty file added or removed can all yield zero changed lines.
+    A missing patch excludes the pair. Approve both paths of a rename. The comparison counts a deletion and an addition and accepts Git’s quoted UTF-8 names.</p>
+  <p>Read <code>comparison.pairs</code> for outcomes, attempts and exclusions.
+    A failed test is still a measurement. A missing test removes the pair.
+    Each metric in <code>coverage</code> counts pairs where both sides were measured.
+    A missing review leaves findings unknown. Missing tokens narrow the
+    corresponding bucket without changing measured zeros.</p>
+  <p>Offline example from the repository root with Python 3.11+ and pytest installed</p>
+  <pre class="code">python -m pytest tests/test_trial_comparison.py -q -k 'matched_implementations or failed_trial_and_partial_coverage or trial_import_comparison'</pre>
+  <p>The disposable two-input exercise checks a primary with two additions and one deletion
+    against a trial with one addition and two deletions. Synthetic fresh-input totals are
+    20 and 10. The failure example keeps one measured outcome and zero pairs with complete
+    cache-write counts. These checks establish consistency, without a cost or quality ranking.</p>
   <p>One Qwen trial implemented the same adjacent-runs brief as the primary. Its CLI, scope gate and test all exited 0. The supervisor imported the result after verifying the primary checkout’s dirty files and index.</p>
   <div class="terminal"><pre>trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
 qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
@@ -95,10 +118,21 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
   <p>The snapshot preserves response observations for replay. Standard output contains aggregate token buckets and coverage by source and model. Claude Code transcript output and unsupported writer versions remain unmeasured. The coverage writer label identifies the adapter reference version. Private observations retain their actual source versions. Unassigned phases and unattempted review joins are visible alongside the observed subtotal.</p>
   <p>A fresh checkout can use <code>--historical-map</code> with a JSON list. Each entry identifies a historical <code>cwd</code>, a <code>commit</code> from the destination checkout's history and a <code>sha256</code> of the exact source file. Keep mappings and snapshots private.</p>
   <h2 id="capture-usage-by-phase">Capture usage by phase</h2>
+  <p>The <a href="adopt.html#feature-doctor">feature doctor</a> checks declarations
+  with permission. Configured handlers still need a fresh measured turn. In a linked
+  Codex checkout, check inherited producers before adding anything. If the selected
+  observer has moved, review both paths and trust. Preserve disabled handlers.</p>
   <p>Choose a private journal outside the Git worktrees. Run <code>usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N</code> for each worktree that should collect evidence. Re-arm between prompts to switch phases inside the same chat. Omit <code>--phase</code> to collect work at milestone scope.</p>
   <p>If entry finds one matching open run in this checkout, it prints that run’s ID. If it finds none here and exactly one in another registered worktree for the same driver and current binding there, reopen the requested checkout for the driver. An open row can outlive the client. Verify a fresh submit and matching completion in the requested checkout.</p>
   <p>When the journal gives no reliable location, check where the driver submitted, which hook ran and which journal it used. If several local runs match, inspect <code>--runs</code> privately before resuming.</p>
   <p>A configured source can be reused when a fresh driver prompt after arming yields a successful entry check. If the source is absent, stale or still unusable after checking the event’s Git worktree and the shared journal path, the phase driver asks you to approve the exact local setup. The proposal names the client and version, settings file, event commands, authorized trace directory and trust action. It explains what usage evidence goes in the private journal and how the fresh turn will be verified. You can skip setup and leave phase completion pending while independent preparation continues. This choice is yours even in auto mode.</p>
+  <p>Disabled hooks can conceal a missed upgrade. The optional
+    <a href="adopt.html#readiness-setup">SessionStart check</a> reports setup drift.
+    It never arms capture or starts trials. Check the selected release at workflow entry
+    and require fresh turn evidence. In linked checkouts inspect the current effective
+    producers before adding handlers. Preserve duplicates in the effective list.
+    Investigate unknown capture commands even after a decline. A quiet startup cannot verify firing.</p>
+
   <h3 id="inspect-capture">Inspect a stale capture source</h3>
   <p>The <a href="milestone.html#actions">private action helper</a> checks one
     current native submit and stop pair. It observes the open turn at entry and
@@ -233,6 +267,7 @@ An interrupted turn remains a gap until measured re-verification.</p>
 usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID
 usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</pre>
 <p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If the source needs setup or repair, the driver asks for your approval of the exact local setup, including in auto mode. Matching prior approval can be reused. Skipping setup keeps phase completion pending. A missing transcript, unsupported writer or unobserved turn also blocks completion. See the <a href="#capture-usage-by-phase">capture setup instructions</a>.</p></section>
+<section><div class="wrap"><h2>Governed completion</h2><p>A driver can miss two lifecycle events and inherit a stale run. The trusted launcher supplies DVT_CURRENT_TURN independently at live entry. Keep the private run ID until measured completion and stamp counted commits. See the <a href="adopt.html#governed-completion">adoption procedure</a>.</p></div></section>
 </main>
 <footer><div class="wrap">
   <span>dev-tools · development-process skills for Claude Code and Codex</span>

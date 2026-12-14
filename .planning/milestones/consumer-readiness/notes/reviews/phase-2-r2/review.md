@@ -1,0 +1,31 @@
+**Packet integrity notice (SHA-256 / byte mismatch):** The supplied review packet was truncated (`<truncated 216372 bytes>`) partway through `.planning/milestones/consumer-readiness/notes/reviews/phase-2-r1/diff.patch` (inside the `.devtools/reach-evidence.json` hunk at line 66206). As a result, the bytes supplied for `diff.patch` are incomplete and cannot match the SHA-256 digest (`0db1d14f49b5ab3fa07d9eab91a45f4ea0ddad652ae341ae726e1b90055955f9`) named in `.planning/milestones/consumer-readiness/notes/reviews/phase-2-r1/BRIEF.md`, and every file that would follow `diff.patch` in the packet is completely absent.
+
+### 1. Findings
+
+- **F1 — Supplied review packet is truncated before any specification, implementation, test, or public evidence files appear**
+  - **Where:** `.planning/milestones/consumer-readiness/notes/reviews/phase-2-r1/BRIEF.md` (lines 21–80) and `.planning/milestones/consumer-readiness/notes/reviews/phase-2-r1/diff.patch` (truncated at `.devtools/reach-evidence.json` hunk `@@ -66196,6 +67708,16 @@`, followed by `<truncated 216372 bytes>`).
+  - **What is wrong:** Because `.devtools/components/receipts/*.json` and `.devtools/reach-evidence.json` sort alphabetically ahead of `.planning/`, `devtools/`, `plugins/`, `skills/`, and `tests/` inside `diff.patch`, those metadata hunks exhausted the packet size limit and caused 216,372 bytes of the packet to be dropped. Zero lines of the approved specification (`phase-2-spec.md`, `phase-2-ruling.md`), implementation (`skills/commit-checks/scripts/audit.py`, `devtools/plugin_parity.py`, `devtools/release_plugins.py`, plugin copies, `SKILL.md`), tests (`tests/test_consumer_audit.py`, `tests/test_consumer_audit_bounds.py`, `tests/test_plugin_parity.py`, `tests/test_plugins.py`, `tests/test_release_plugins.py`), or untracked evidence files (`issue-attachment.md`, `public.json`) were delivered for review.
+  - **Observable consequence:** Claim C1, gate G2, the standing check ("code fitted to its examples"), privacy/overstatement review of `issue-attachment.md` against `public.json`, and parity/replay/isolation invariants cannot be verified or refuted from the supplied evidence. Approval is not possible without the missing bytes.
+  - **How to reproduce:** Inspect the end of the supplied packet; it terminates mid-entry in `.devtools/reach-evidence.json` (`"e9ac0c17ae630800381033cc4e0b99356a5fb65816bd6e9647a61698198b845b": { "base": { "argv": [`) with `<truncated 216372 bytes>`. To allow a complete static review, regenerate the packet excluding bulky auto-generated metadata (`.devtools/reach-evidence.json`, `.devtools/components/receipts/*.json`) or split the packet so the full spec, implementation diff, tests, `public.json`, and `issue-attachment.md` arrive intact.
+
+### 2. What I Verified (from the non-truncated portion of the packet)
+
+- Read `.planning/milestones/consumer-readiness/notes/reviews/phase-2-r1/BRIEF.md` in full.
+- Read the non-truncated prefix of `.planning/milestones/consumer-readiness/notes/reviews/phase-2-r1/diff.patch`, covering:
+  - `.devtools/components/COMPONENTS.md`: adds canonical component `commits.audit` (`modules: skills/commit-checks/scripts/audit.py`, `runs`/`also_runs`: `coders.attribution`, `commits.install`, `components.index`, `run_by: plugins.parity`) and updates `run_by`/`also_runs`/`reread` entries for `coders.attribution`, `plugins.parity`, `plugins.release`, `commits.install`, `components.index`, and `subsystem.release`.
+  - `.devtools/components/graph.md`: edges for `commits.audit` (`coders.attribution`, `commits.install`, `components.index`) and `plugins.parity => commits.audit` match `COMPONENTS.md`.
+  - `.devtools/components/decisions/edba1cc7357949bf95153340b9f8deed.json` and `7c8076c0904c47aaaaa743d14cd3e49a.json`: all 12 referenced receipt IDs correspond to the 12 new JSON receipt files added under `.devtools/components/receipts/`.
+  - `.devtools/components/modules/_root.md` and `.devtools/components/modules/skills.md`: symbol tables document `Probes.audit` in `devtools/plugin_parity.py` (line 766) and 35 functions/methods in `skills/commit-checks/scripts/audit.py` (lines 35–600).
+  - Partial hunks of `.devtools/reach-evidence.json` up to key `e9ac0c17...`.
+
+### 3. What I Could Not Check, and Why
+
+All items below could not be checked because the supplied packet was truncated by 216,372 bytes (and this is a static packet-only review with no repository or shell access):
+
+- **SHA-256 verification:** Could not hash any file in the `BRIEF.md` table; `diff.patch` itself is visibly truncated.
+- **Specification and ruling compliance (G2):** `.planning/milestones/consumer-readiness/notes/phase-2-spec.md`, `.planning/milestones/consumer-readiness/notes/phase-2-ruling.md`, `admission.json`, `readiness.json`, and `reach-start.json` were not present in the packet.
+- **Claim C1 and implementation logic:** `skills/commit-checks/scripts/audit.py` (and its `plugins/dvtm/` and `plugins/dvtp/` copies), `SKILL.md` files, `devtools/plugin_parity.py`, `devtools/release_plugins.py`, `devtools/ci_local.sh`, `devtools/plugin_inventory.json`, `devtools/PLUGIN_VERSION`, and `docs/*.html` were truncated out of `diff.patch`. Therefore, explicit roster reconciliation, linked worktree handling, bounded manifest/receipt replay, pinned doctor refusal scoping, finite-choice public projection, isolation from consumer scripts and private client state, and plugin parity could not be inspected.
+- **Standing check (code fitted to examples / matchers):** No added or modified Python source code or test code (`tests/test_consumer_audit.py`, `tests/test_consumer_audit_bounds.py`, `tests/test_plugin_parity.py`, `tests/test_plugins.py`, `tests/test_release_plugins.py`, `tests/fixtures/plugin-parity/cells.json`) appeared before truncation, so no matchers could be audited or tested against adversarial inputs.
+- **Independent review of `issue-attachment.md` against `public.json`:** Neither `.planning/milestones/consumer-readiness/evidence/phase-2/issue-attachment.md` nor `.planning/milestones/consumer-readiness/evidence/phase-2/public.json` was present in the packet, so overstatement and privacy/disclosure checks could not be performed.
+
+VERDICT: CHANGES_REQUESTED

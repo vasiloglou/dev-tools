@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Keep the frozen inspector, check reciprocal Git paths and public Python inventory, bound workflow evidence to PR range commands and validate recovery keys before classifying gaps.",
+  "files": [
+    "skills/commit-checks/scripts/audit.py"
+  ],
+  "receipts": [
+    "edc410d99f204413a77b0dc53e5c23c5",
+    "b3255b2b400145eb997ee0d2336dd557",
+    "0991094014fa4aceb5b4c4a14a5bbd7a",
+    "f21f43a09f8240a3abc1eeeddea8052b"
+  ],
+  "version": 1,
+  "id": "3b266a187e0a4000a7e6db186a502947"
+}

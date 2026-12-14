@@ -1207,6 +1207,9 @@ def observe(pl, args, tool):
         result["acceptance"] = receipt["acceptance"]
     if "verification" in receipt and not recorded:
         result.update(verification=receipt["verification"], review_base=state.activation)
+    if args.action in ("start", "resume", "amend", "wave-start", "wave-resume", "attest"):
+        tool.governed_phase(pl, args, "confirm" if args.action == "attest" else "enter",
+                            args.phase, receipt["base_branch"], args.name)
     wave = args.action.startswith("wave-")
     if "execution" in receipt:
         result["execution"] = receipt["execution"]
@@ -1304,7 +1307,10 @@ def run(pl, args, tool):
         require(re.fullmatch(NAME, args.name) and re.fullmatch(PHASE, args.phase), "BAD_UNIT",
                 "use one milestone slug and its canonical phase-N")
         route(pl, args, tool)
-        require(not args.usage_stdin or args.action == "attest", "USAGE", "--usage-stdin applies to attest only")
+        require(not args.usage_stdin or args.action == "attest" or
+                (args.action in ("start", "resume", "amend", "wave-start", "wave-resume")
+                 and tool.git(pl.root, "ls-tree", "HEAD", "--", ".devtools/governed-completion.json")),
+                "USAGE", "--usage-stdin applies to governed entry or attest only")
         require(not args.safety_python or args.action in ATTEST | {"start"},
                 "USAGE", "--safety-python applies to start and live attestation only")
         require(args.action in ("verify", "complete") or args.run_pytest == (args.action in ("red", "green")),

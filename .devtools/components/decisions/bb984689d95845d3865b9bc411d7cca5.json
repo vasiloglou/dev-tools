@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Enforce protected completion in both staged and committed views.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "45d1860822f84e3fb73a84ac988b5db1"
+  ],
+  "version": 1,
+  "id": "bb984689d95845d3865b9bc411d7cca5"
+}

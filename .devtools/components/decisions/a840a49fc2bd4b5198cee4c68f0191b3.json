@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend routing preview and approved apply with scoped readiness and explicit entry",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "1b70c853e40e42ffb6de2856c5364eb0"
+  ],
+  "version": 1,
+  "id": "a840a49fc2bd4b5198cee4c68f0191b3"
+}

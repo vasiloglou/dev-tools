@@ -52,6 +52,135 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(script), *args], cwd=project, capture_output=True, text=True)
 
 
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_governed_instructions(installed, plugin):
+    release, project = installed(plugin)
+    unit = release / "skills/commit-checks"
+    section = (unit / "SKILL.md").read_text().split("## Governed completion")[1]
+    for word in ("DVT_CURRENT_TURN", "DVT_GOVERNANCE_RELEASE", "procedural-phase/1",
+                 "governed-completion/1", "--usage-stdin", "NN-DVT-COMPLETION.json"):
+        assert word in section
+    for name in ("process-milestone-phase", "process-roadmap-phase", "dev-takeover", "coders"):
+        assert "governed.py enter" in (release / f"skills/{name}/SKILL.md").read_text()
+    runner = unit / "scripts/governed.py"
+    assert runner.read_bytes() == (ROOT / "skills/commit-checks/scripts/governed.py").read_bytes()
+    done = run(project, runner, "--help")
+    assert done.returncode == 0 and "enter,confirm,attest,verify,pr" in done.stdout
+    assert "governed.py" in (unit / "references/components-check.yml").read_text()
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_choice_instructions_and_feature_inventory(installed, plugin):
+    from test_feature_choices import COMMAND, FEATURES, INVENTORY as FEATURES_FILE, UPGRADE
+
+    release, project = installed(plugin)
+    skill = Path("skills/commit-checks/SKILL.md")
+    text = (release / skill).read_text().split("## Reconcile feature choices\n")[1].split("## Reachability")[0]
+    assert text in (ROOT / skill).read_text()
+    examples = [shlex.split(line) for line in text.splitlines() if "/bin/dvt-python" in line]
+    assert len(examples) == 4
+    for argv, prefix, script, mode in zip(examples, ("${CLAUDE_PLUGIN_ROOT}", "RELEASE", "RELEASE", "RELEASE"),
+                                          (COMMAND, COMMAND, COMMAND, UPGRADE),
+                                          ("preview", "preview", "apply", "inspect"), strict=True):
+        assert argv[:5] == [prefix + "/bin/dvt-python", "-I", "-B", prefix + "/" + str(script), mode]
+        assert argv[5:8] == ["--project", ".", "--workflow"] and "--target" in argv
+        if script == COMMAND:
+            assert argv[argv.index("--release-root") + 1] == prefix
+            assert argv[argv.index("--client") + 1] == ("claude" if prefix.startswith("$") else "codex")
+    assert examples[2][-4:] == ["--proposal", "proposal.json", "--approve", "REVIEWED_SHA256"]
+    assert examples[3][-5:] == ["--codex-root", "RELEASE", "--claude-root", "SOURCE", "--json"]
+    assert "preview_sha256" in text and "unverified" in text and "owner approves" in text
+    for phrase in ("canonical paths", "/private/tmp", "requirement 1", "integration target",
+                   "workflow-routing", "committed", "--allow-missing-hook DEC-002"):
+        assert phrase in text
+    assert (release / FEATURES_FILE).read_bytes() == (ROOT / FEATURES_FILE).read_bytes()
+    inventory = json.loads((release / FEATURES_FILE).read_bytes())
+    assert inventory["version"] == 1 and tuple(inventory["features"]) == FEATURES
+    assert inventory["features"]["capture"]["workflows"]["milestone"] == "required"
+    assert set(inventory["features"]["comparison"]["workflows"].values()) == {"optional"}
+    assert 'id="feature-choices"' in (ROOT / "docs/adopt.html").read_text()
+    assert 'href="adopt.html#feature-choices"' in (ROOT / "docs/ontology.html").read_text()
+    help_text = run(project, release / COMMAND, "--help")
+    assert help_text.returncode == 0 and "--approve" in help_text.stdout and "--proposal" in help_text.stdout
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_audit_instructions(installed, plugin):
+    release, project = installed(plugin)
+    skill = Path("skills/commit-checks/SKILL.md")
+    section = (release / skill).read_text().split("## Audit selected checkouts\n")[1].split("## Check the GND pin")[0]
+    assert section in (ROOT / skill).read_text()
+    runner = "skills/commit-checks/scripts/audit.py"
+    examples = [shlex.split(line) for line in section.splitlines() if runner in line]
+    assert len(examples) == 3
+    for argv, prefix in zip(examples, ("${CLAUDE_PLUGIN_ROOT}", "RELEASE", "RELEASE"), strict=True):
+        assert argv[:4] == [prefix + "/bin/dvt-python", "-I", "-B", prefix + "/" + runner]
+    assert examples[0][4:] == ["--root", ".", "--harness", "claude", "--target", "HEAD"]
+    assert examples[1][4:] == ["--root", ".", "--harness", "codex", "--target", "origin/main", "--public"]
+    assert examples[2][4:] == ["--roster", "/private/roster.json", "--target", "HEAD",
+                               "--inspector", "/trusted/package", "--public"]
+    assert "doctor_exit" in section and "unassessed" in section and "bypass_possible" in section
+    assert "Reasoning tokens are part of `output`" in section
+    assert "`pull_request` trigger" in section and "cannot establish execution" in section
+    assert "only tracked Python modules" in section
+    assert runner in (ROOT / "docs/adopt.html").read_text()
+    assert 'href="adopt.html#consumer-audit"' in (ROOT / "docs/token-accounting.html").read_text()
+    done = run(project, release / runner, "--help")
+    assert done.returncode == 0 and "--public" in done.stdout and "--roster" in done.stdout
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_feature_instructions(installed, plugin):
+    release, project = installed(plugin)
+    manifest = json.loads((release / MANIFEST).read_bytes())
+    assert manifest["name"] == plugin
+    assert manifest["version"] == (ROOT / "devtools/PLUGIN_VERSION").read_text().strip()
+    skill = Path("skills/commit-checks/SKILL.md")
+    body = (release / skill).read_text()
+    assert f"Installed from the `{plugin}` plugin" in body
+    section = body.split("## Diagnose one checkout\n")[1].split("## Check the GND pin")[0]
+    assert section in (ROOT / skill).read_text()
+    assert "resolved absolute installation directory" in section and "SYNC=.devtools" in section
+    assert "--inspect-local" in section and "--delivery-root DIR" in section and "unverified" in section
+    commands = [line for line in section.splitlines() if " --doctor --features " in line]
+    guide = (ROOT / "docs/adopt.html").read_text()
+    coders = (ROOT / "docs/coders.html").read_text()
+    assert 'href="adopt.html#feature-doctor"' in coders and 'id="feature-doctor"' in guide
+    assert 'href="coders.html#capture-usage-by-phase"' in guide and 'id="capture-usage-by-phase"' in coders
+    examples = re.findall(r'<pre class="code">([^<]+)</pre>', guide.split('id="feature-doctor"')[1].split("</section>")[0])
+    assert len(commands) == 3 and len(examples) == 2
+
+    # Render the two example sync destinations without running an adoption or configuring a client.
+    mapping = {"sync": [dict(source="devtools/dvt-python", dest=".devtools/bin/dvt-python"),
+                        dict(source="skills/commit-checks", dest=".devtools/commit-checks")]}
+    render = runpy.run_path(str(ROOT / "devtools/sync.py"))["desired_files"]
+    for dest, item in render(ROOT, mapping, project).items():
+        path = project / dest
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(item["data"])
+        path.chmod(item["mode"])
+    env = dict(os.environ, DVT_PYTHON=sys.executable, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    expected = [("${CLAUDE_PLUGIN_ROOT}", "claude"), ("RELEASE", "codex"), ("$SYNC", "codex"),
+                ("$RELEASE", "codex"), (".devtools", "claude")]
+    for line, (prefix, harness) in zip(commands + examples, expected, strict=True):
+        synced = prefix in ("$SYNC", ".devtools")
+        unit = "commit-checks" if synced else "skills/commit-checks"
+        args = shlex.split(line)
+        assert args == [f"{prefix}/bin/dvt-python", "-I", "-B", f"{prefix}/{unit}/scripts/install.py",
+                        "--doctor", "--features", "--root", ".", "--target", "HEAD", "--harness", harness,
+                        *(["--json"] if prefix == "RELEASE" else [])]
+        argv = [word.replace(prefix, ".devtools" if synced else str(release)) for word in args]
+        result = subprocess.run(argv, cwd=project, env=env, capture_output=True, text=True)
+        assert result.returncode == 1 and not result.stderr, result.stderr
+        if "--json" in args:
+            report = json.loads(result.stdout)
+            assert report["harness"] == harness and report["inspector_version"] == manifest["version"]
+            assert len(report["features"]) == 9 and report["features"][6]["setup"] == "unknown"
+        else:
+            assert f"harness={harness}" in result.stdout
+            assert re.search(r"^capture\s+undecided\s+unknown\s+unverified\s+unread", result.stdout, re.M)
+
+
 def test_the_plugins_are_what_a_build_writes():
     assert build_plugins.main(["--check"]) == 0, "plugins/ is stale: run python3 devtools/build_plugins.py"
 
@@ -1100,6 +1229,12 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
+    paths["skills/commit-checks/scripts/audit.py"] = "100644"
+    paths["skills/coders/scripts/trial_comparison.py"] = "100644"
+    paths["skills/commit-checks/scripts/governed.py"] = "100644"
+    paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
+    paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
+
     for entry in ("process-phase", "process-milestone-phase"):
         paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_grants.py"] = "100644"
@@ -1110,7 +1245,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 188 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 193 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1499,3 +1634,23 @@ def test_verified_native_guidance(installed, side):
     offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
     assert "verification" in offline and "approval" in offline and "gh " not in offline
     assert "ROADMAP" in issue and "start-milestone" in issue and "explicit approval for that" in issue
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_startup_instructions(installed, plugin):
+    package, _ = installed(plugin)
+    text = (package / "skills/workflow-routing/SKILL.md").read_text()
+    section = text.split("## Readiness setup and upgrade troubleshooting\n")[1].split("For a guard change")[0]
+    for phrase in ("SessionStart", "DVT_READINESS_ROOT", "--sync-root", "DVT_EFFECTIVE_HANDLERS",
+                   "DVT_READINESS_SESSION", "--decision decline", "--decision revoke", "unqualified"):
+        assert phrase in section
+    examples = [shlex.split(line) for line in section.splitlines() if line.startswith('"$P/bin/')]
+    preview, apply, permission, resolve = examples
+    assert [args[4] for args in examples] == ["preview", "apply", "permission", "resolve"]
+    assert preview[5:] == apply[5:-2] and apply[-2:] == ["--approve", "TOKEN"]
+    assert "--readiness" in preview and "--target" in preview
+    for example in examples:
+        assert example[:4] == ["$P/bin/dvt-python", "-I", "-B", "$P/skills/workflow-routing/scripts/setup.py"]
+    for name in ("start-milestone", "process-milestone", "process-milestone-phase", "process-roadmap-phase"):
+        guide = (package / "skills" / name / "SKILL.md").read_text()
+        assert "SessionStart is disabled" in guide and "fresh evidence" in guide

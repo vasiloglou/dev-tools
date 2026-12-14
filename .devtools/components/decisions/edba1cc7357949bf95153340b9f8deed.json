@@ -1,0 +1,23 @@
+{
+  "action": "new",
+  "reason": "Add commits.audit to reconcile explicit checkouts and receipts. Reuse commits.install for passive setup, components.index for freshness and coders.attribution for scoped credit. Adapt coders.usage digest checks without raw histories. Neither sync.copies discovery nor review.rounds prose sanitization supplies a bounded public projection.",
+  "files": [
+    "skills/commit-checks/scripts/audit.py"
+  ],
+  "receipts": [
+    "2984779f176d4b4fbf2b1b536fa8d6f2",
+    "2704a54252dc45c0bd33253fef378b7c",
+    "beaac487189542c49dcc7c2584fc47d5",
+    "15666e2e85cf4f5b9e52c63ccc969286",
+    "af1496852ef6470da6650a51a36d51c5",
+    "cc6fa25587594febbf3a7ac9f4020ffa",
+    "43ed253da78c42259793ef6d635f8a4b",
+    "9d905426276748afa9190bc655b8deae",
+    "eea63e0465e34a6fba86560f44f28be9",
+    "4993a32f9bf040e49e13f9f9c84de0c1",
+    "d9850b78e4f5496a94b2f180cc48af3d",
+    "5926a747dd2e4676980f04c6094cad99"
+  ],
+  "version": 1,
+  "id": "edba1cc7357949bf95153340b9f8deed"
+}

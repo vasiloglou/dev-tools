@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "Existing task counts lack an immutable two-candidate join and per-metric denominators. Add bounded evidence replay for both producers.",
+  "files": [
+    "skills/coders/scripts/trial_comparison.py"
+  ],
+  "receipts": [
+    "06a75658b0b34e55bae47e609f006123"
+  ],
+  "version": 1,
+  "id": "06a3006397864b20979dfc403bea3cdb"
+}

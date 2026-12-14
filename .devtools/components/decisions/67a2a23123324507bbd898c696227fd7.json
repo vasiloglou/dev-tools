@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Resolve native replay target and diagnose missing branch state",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "f5167732d02c4e93bdc4b692991cb377"
+  ],
+  "version": 1,
+  "id": "67a2a23123324507bbd898c696227fd7"
+}

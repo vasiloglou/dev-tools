@@ -518,7 +518,7 @@ def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now
 
     report("UserPromptSubmit")
     check = (*binding, "codex", session)
-    require(capture.check_phase(*check, None, False) == key, "Measure a fresh implementation entry.")
+    require(capture.check_phase(*check, None, False, current_turn=turn["id"]) == key, "Measure a fresh implementation entry.")
     del row["entering"]
     persist()
     while not trace_ready(trace, route, session):
@@ -534,7 +534,7 @@ def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now
             call = message["params"]["callId"]
             require(isinstance(call, str) and call and call not in calls, "Unconfirmed tool request.")
             calls.add(call)
-            require(capture.check_phase(*check, None, False) == key, "Restore the active entry.")
+            require(capture.check_phase(*check, None, False, current_turn=turn["id"]) == key, "Restore the active entry.")
             require(trace_ready(trace, route, session), "Unconfirmed native session.")
             write_request(peer, message, event, work, authorize_now)
             events.append("edit")

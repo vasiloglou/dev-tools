@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Check live implementation on starts and resumptions and replay the governed completion.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_state.py"
+  ],
+  "receipts": [
+    "80191b7a66124dc4ba9f4721bc1554de"
+  ],
+  "version": 1,
+  "id": "6788b4a3f96a4b0cb4f7253c997b5d0e"
+}

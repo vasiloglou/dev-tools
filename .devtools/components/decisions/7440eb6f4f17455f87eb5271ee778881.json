@@ -1,0 +1,17 @@
+{
+  "action": "adapt",
+  "reason": "Adapt existing trial admission and Git replay to bind matching contracts and enabled primary tools before reservation and retain verified zero-line outcomes under the existing gate.",
+  "files": [
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/trial_comparison.py"
+  ],
+  "receipts": [
+    "b3e055c653214451807cb32f639229e7",
+    "8d4e26e95fc14dfe8e1d9e45823b3cc1",
+    "f4144c9d2b4147fe88c7dd9931d4c292",
+    "f268d2c9509042a8baedea305b507dc0",
+    "012d97c9232c423c8f13c0fc19bcb44d"
+  ],
+  "version": 1,
+  "id": "7440eb6f4f17455f87eb5271ee778881"
+}

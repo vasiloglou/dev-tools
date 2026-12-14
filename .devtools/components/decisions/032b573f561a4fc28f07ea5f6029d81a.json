@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Call governed entry and public verification from the existing phase transitions.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "80191b7a66124dc4ba9f4721bc1554de"
+  ],
+  "version": 1,
+  "id": "032b573f561a4fc28f07ea5f6029d81a"
+}

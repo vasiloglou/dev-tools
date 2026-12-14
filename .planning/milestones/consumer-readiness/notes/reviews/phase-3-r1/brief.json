@@ -1,0 +1,27 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "G3 holds. Optional decisions are dated and scoped, protected requirements survive contradictions and expired exemptions, release comparisons reveal omission, downgrade and per-client drift even on no-op sync. Writes are explicit, atomic and idempotent. A safe internal planning alias is distinguished from an escape."
+  ],
+  "created": "2026-12-14T07:32:29.047941+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-3-spec.md",
+      "sha256": "53942c82bcd504470512f23b1b5abc4a5e97a5ea3c46abe373d31436aee9f902"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-3-r1-source.patch",
+      "sha256": "611749d14c35660ecfec17431dec9e3a127ce0bd19033b7cc181fa6f0a9ad691"
+    }
+  ],
+  "head": "0c52a9fb5a6030cca3cf3529bcd64dfcf9dce99e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review the complete authored implementation diff in the attached patch against the approved specification. Static review only. Try to refute the claims. Seek code fitted to examples, show legal missing inputs and a minimal reproducible case per finding, separate potential gaps from defects. Exclude generated copies, component pages and reach evidence. Confirm visibility by naming the last changed test file. Provide a verdict.",
+  "subject": "spec",
+  "version": 1
+}

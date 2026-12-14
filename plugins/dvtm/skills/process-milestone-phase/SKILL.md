@@ -16,6 +16,17 @@ or `codex` for the current client. Keep the original arguments verbatim.
 Continue only on exit 0 with output `milestone`. Otherwise report the conflict
 or error and stop without writing. Keep all invocation restrictions and owner gates.
 
+Surface any readiness action on stderr from the workflow selector even when
+SessionStart is disabled. For synced routing run the trusted external source's
+`skills/workflow-routing/scripts/setup.py` with
+`resolve --project . --harness HARNESS --requested milestone`
+with Python 3.11+ at entry. Use the current client and stop on a conflict.
+Verify the selected provider before work. If monitoring is off or permission
+is missing, ask the developer to confirm enablement without inspecting private
+settings. Stop if unresolved. Silence grants no authority or exemption from fresh evidence.
+
+In a project with committed `.devtools/governed-completion.json`, leave planning available. Before editing on each prompt, including hand-off, arm and check the driver as below and run the commit-checks skill's `governed.py enter`. For native start, resume, amend and wave entry also pass `--usage-stdin` with the private journal and session. The trusted launcher must supply `DVT_CURRENT_TURN` independently of the journal. Refuse a missing binding. After measured stop, run native attest with the same binding and completed run. Prepare the numbered record, run `governed.py attest --record PATH` with the full scope, then include completion.json in the record commit. Replay the public proof before reporting completion. Procedural projects follow the same entry and record checks using the approved procedural format in commit-checks.
+
 ## Native milestone progress
 
 Roadmap status reads STATE.md. For offline checks of a native milestone in
@@ -365,6 +376,18 @@ a material change needs an additional approved wave.
 For a requested comparison put a second track after its primary with the
 same requirements, paths and budget, a different configured coder and
 `"trial_of":"reader"`. Honor local consent and the cap across waves.
+For a measured comparison, lock the acceptance cases before admission.
+Give each isolated candidate the approved spec and the same scoped
+requirements, paths and line limit. Retain each assignment, candidate
+commit and observed exit for every locked case. Wave audit requires a
+changed path even if the line count is zero. The private candidate's
+`dvt-track` line binds its assignment. Check counted commits separately
+for `Coded-By` attribution. Follow the coders skill
+for private wave observations and `coders report --wave PATH/packet.json --json`
+after committing the packet. A missing test or an unlocked wave cannot
+support a matched comparison. Reporting gives no permission to launch
+or adopt a trial.
+
 For a declared cost boundary also include, on the affected track,
 `"rehearsal":{"entry":"report","request":{"count":1},"assets":["data/sample"],"modes":["start","resume"],"dec":"DEC-010"}`.
 Keep one such entry per wave. Keep every track's writes clear of the

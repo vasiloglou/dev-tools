@@ -180,7 +180,8 @@ cat {shlex.quote(str(self.base / 'answer'))}
         added = json.loads(Path(evidence["journal"]).read_bytes())
         state["worktrees"].update(added["worktrees"])
         row, = added["runs"]
-        row.update(id=os.urandom(32).hex(), status="open", observations=[], measurement="pending")
+        self.env["DVT_CURRENT_TURN"] = "fixture-turn"
+        row.update(turn=digest((self.client + ":fixture-turn").encode()), id=os.urandom(32).hex(), status="open", observations=[], measurement="pending")
         state["runs"].append(row)
         self.drivers[repo] = dict(phase="phase-1", session=evidence["session"], entry=row["id"])
         private(self.journal, canonical(state))

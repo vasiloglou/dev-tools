@@ -36,8 +36,8 @@
     },
     "routing": {
       "mode": "both",
-      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider",
-      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes",
+      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal. Bind public setup facts and preserve duplicate effective handlers",
+      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission. Reject changed graph status, forged startup ownership, dropped producers and extra startup handlers",
       "owners": {
         "skills/workflow-routing/SKILL.md": "--replace-provider",
         "skills/workflow-routing/scripts/setup.py": "@setup",
@@ -215,11 +215,12 @@
     },
     "attribution": {
       "mode": "both",
-      "positive": "Emit a Coded-By trailer with explicit model and CLI version",
-      "negative": "Reject an unknown tool and preserve the milestone pool opt-in",
+      "positive": "Emit a Coded-By trailer and measure an isolated pair with partial token coverage. Verify unchanged trees and zero-line Git changes and ignore a different task's contract",
+      "negative": "Preserve pool opt-in and reject unknown tools, repeated identities, missing tests, disallowed paths and absent consent. Refuse forged empty-file metadata, disabled primary tools and empty contract paths at execution and import",
       "owners": {
         "skills/coders/SKILL.md": "coders stamp --tool TOOL --model MODEL",
-        "skills/coders/scripts/coders_tool.py": "@coders_tool"
+        "skills/coders/scripts/coders_tool.py": "@coders_tool",
+        "skills/coders/scripts/trial_comparison.py": "@trial_comparison"
       }
     },
     "usage": {
@@ -275,10 +276,18 @@
         "skills/components/scripts/ontology_snapshot.py": "@ontology_snapshot"
       }
     },
+    "audit": {
+      "mode": "both",
+      "positive": "Audit two clients in both saved workflows. Check a fresh root package with a tracked sessions module and a tests directory, a PR range job, a missing hook, unassessed history, positional output and an excluded entry.",
+      "negative": "Exclude a push-only job. Preserve a planning link refusal and detect a stale graph independently. Refuse duplicate identities and malformed receipt digests with empty inputs both with and without consent, without output or writes.",
+      "owners": {
+        "skills/commit-checks/scripts/audit.py": "@audit"
+      }
+    },
     "commits": {
       "mode": "both",
-      "positive": "Exercise the standalone hook, passive installer diagnosis, GND requirements and safety comparison",
-      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check sync excludes plugin companions",
+      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison",
+      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials",
       "owners": {
         "skills/commit-checks/SKILL.md": "--staged",
         "skills/commit-checks/scripts/check.py": "@check",
@@ -335,6 +344,23 @@
         "skills/disk-cleanup/scripts/disk_cleanup.py": "@disk_cleanup"
       }
     },
+    "choices": {
+      "mode": "both",
+      "positive": "Approve a dated trial decline for both workflows and compare scoped acknowledgements and unverified live state. Apply an exact phase exception through an internal planning link and distinguish local reachability from target policy.",
+      "negative": "Keep the other client pending. Refuse a noncanonical release, mandatory capture decline, stale approval and duplicate proposal keys. Detect both a deleted ownership policy and a revised legacy requirement without writing.",
+      "owners": {
+        "skills/commit-checks/scripts/feature_choices.py": "@feature_choices",
+        "skills/commit-checks/references/feature-inventory.json": "\"requirement\": 1"
+      }
+    },
+    "governance": {
+      "mode": "both",
+      "positive": "Accept the protected plan, an unrelated documentation example and fresh launcher turns on both clients.",
+      "negative": "Reject a handwritten phase record and a missed turn boundary on both clients.",
+      "owners": {
+        "skills/commit-checks/scripts/governed.py": "@governed"
+      }
+    },
     "exposure": {
       "mode": "phase",
       "positive": "Preview a directed import and compare the exact new definition and use in each client. Seal three calls and score a direction separately from a repair reported with and without a pair. Subtract that repair for a matching rule witness",
@@ -361,20 +387,20 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "1d202247e636896e0351f33143803adc46641689fcc2ee59bd1278028a8382ee",
-      "dvtm": "c26c5604f7bb1f193880bfb847ce70d694e31880a60ecf247bce6059dfc3f925"
+      "dvtp": "df74d6c692600fd3a58129acec040807ad94ce4f714631e5f691b549bcf8f81b",
+      "dvtm": "d23d3fa6c93d415bbe8c54d469f84eec8ee25517a42d74a6c044f7119458c5b2"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
-      "dvtm": "271b654833d289097db3084f42c2a7eee4cffc78aef5a3e13a8ae1e20942115d"
+      "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
+      "dvtm": "9e68f770b424cd3c44839d1ed711429405eb9a2553b8e94038e09ae60948506f"
     },
-    "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
+    "skills/commit-checks/references/components-check.yml": "b0c7fa976482264e4c4d4b692bc0db9614e5e8415ad3fb377a2e724e3c0f6a62",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
     "skills/commit-checks/references/upgrade-prior.json": "41a200d96352c1a621514ccf18984c1767f2dda3cb68fa54f8de53f8cbde03fc",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
     "skills/components/SKILL.md": {
-      "dvtp": "156039f0e1b2c6b07f05d12a2b3dfbf6cc5b385c600b9d7aa8d3694f2d62b4a8",
-      "dvtm": "466350a86d91ac1a2d2759973b76cf84f5f851ef4b9769fe0783bb0d3fa90e4b"
+      "dvtm": "e8e9d29aa19de5e340341b796b2875d8284b36e2bdf93961368eb793b133bb84",
+      "dvtp": "1821885d21f222885e5448ed35b6ad03080b3e0f6d563149d9a2e1e503e07a12"
     },
     "skills/components/references/build.md": "1098f1dd2f80107d85f951819f59553b9383ca32aa7d611e216ffa97f1ef1639",
     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
@@ -386,21 +412,21 @@
     "skills/components/references/rules.md": "129d69617b6b906256470d28d94ddd2d772e7c6317995e76a2a0fd4782328678",
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+    "skills/dev-handoff/SKILL.md": {
+      "dvtp": "aa0ccaba7809c0166719d908f15ab69aebc9a432bc19b1da2b92e6ec841488fc",
+      "dvtm": "2cb56034dc7c633ba266f5892a55d6dae369ddd939282baca33244b6c0b4a6ba"
+    },
     "skills/dependency-exposure/SKILL.md": {
       "dvtp": "f83c26121f01a8a017158a2c958b7dd471d90abf63aa69576365c8a52727b26b",
       "dvtm": "04efd0d7078cb00527c6addc7e19bceb9f138f87473127d4f521f0e44977e4dc"
     },
     "skills/dependency-exposure/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/dependency-exposure/references/forecast.md": "40a0b87bcd45402a0d3bc73ba9e9b479459a9dd5a1f80f28e47bf6044f3ff92d",
-    "skills/dev-handoff/SKILL.md": {
-      "dvtp": "261b893d08e97a55ba7fc7ab95d9f1d91d167e8c8a5cde9a2e1ba05a17fafc4d",
-      "dvtm": "aed5e1dfa92a791689e5539e3b98104e829029a7b0869c75ee0bb5f5c8c2bb84"
-    },
     "skills/dev-handoff/references/handoff.md": "be43601e4a1b8c29bb01e6489fcb402aa8e04a981687af6f7db706addeb4ae26",
     "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
     "skills/dev-takeover/SKILL.md": {
-      "dvtp": "cd2c19195e745d3508b9840ee2f270e5dfb3c2f52832f822e9748168fee68318",
-      "dvtm": "b7bbd4723d89f8164d1dde6ca70e1695dd1c9a68a7b5558253a91321af4c59f7"
+      "dvtp": "56806081441a2f440ccc8ba6bb1e6b5dd552eaaaf1b55d81757ef0bf976c7fb2",
+      "dvtm": "676784d5bf9b95f92ac46048d036abc9befb3ad0d90a77389e47eb2ce49960ef"
     },
     "skills/disk-cleanup/SKILL.md": {
       "dvtp": "6ba0d7cc1e4b2d5613df8b5ecdb50e28547d3ce2c37897152454621bde303364",
@@ -424,8 +450,8 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtp": "33eb2fe05ac6bad96a194da3a3e352127c6d5201fc787e248ec362f20afe2f39",
-      "dvtm": "5f278d1ed0e2ef55c364d24caa2c79837f18223d1a71ea3f290120fcb53acc8a"
+      "dvtp": "63b1a4a33f763099f63ccc810e10fc3d4976cf31ce26e5624cbf4f41da5edd55",
+      "dvtm": "f25c677b6b349f7dcca999239a86b9affb8126ad378b5c7c689b76b4dd83071d"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -438,8 +464,8 @@
     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
     "skills/process-milestone-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
     "skills/process-milestone/SKILL.md": {
-      "dvtp": "11979525cb14b6d6f76f1375b84f25affac5dfdc8796374a8fb22a4ad5ceca9b",
-      "dvtm": "483939d7f48ca30c2f9a811ae672cadb5d9839bcf804a727c47a024fa3189480"
+      "dvtp": "f8f30bd17f2a743421de1ac7dd53901e442f3cd03b4004533bbe0269dd68a33c",
+      "dvtm": "24ac7ce64c9e7dbcbdbf937416fe8cc05b809839396a50dadbb5a820fe286057"
     },
     "skills/process-phase/SKILL.md": {
       "dvtp": "2fe93fdfcd6674eac54fee69b5ab8c7126067557c70891df259ff2ac5596e046",
@@ -456,8 +482,8 @@
     "skills/process-phase/references/discuss.md": "b6ef856bff3ff0f019b149f61311d3dacab947a23424783ad88ddaacf852be33",
     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-phase/references/implement.md": {
-      "dvtp": "897e6842cf388625c4f64ac6a7c4decdb523aa31664d49b830616987a247304c",
-      "dvtm": "ce28d8f2249c5d09ae921a8e21e8613fac4c10a126607b4b72d997e7641f30e8"
+      "dvtp": "f26319c0ac1c36ab01672db9bc7cf6100df206e2eb9f10d40e71d8080f74f9f1",
+      "dvtm": "41bbe9a572030f95029f75ee19f7a5c6da84ebe597e80848b674741e783b2a2a"
     },
     "skills/process-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
@@ -506,8 +532,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtp": "147ec86be4c0a4a1bf6399bf7360e8e76f27ec038bd0fdf61a9cc13b9b90e6d8",
-      "dvtm": "a1bef711020f56047ca3529a3e0e61841046bd74008f4a7e364374f33c233c61"
+      "dvtp": "5542cf0715140d7b8b0645ee5e9ffa7688d37432c61515e27a23c1684aa0f4d9",
+      "dvtm": "e0a1e37f2266c38c924a75bf0cf4519388eb5ce9198dd14b2c81b7cfc0e87b68"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
@@ -515,8 +541,8 @@
     "skills/process-roadmap-phase/references/discuss.md": "b6ef856bff3ff0f019b149f61311d3dacab947a23424783ad88ddaacf852be33",
     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-roadmap-phase/references/implement.md": {
-      "dvtp": "897e6842cf388625c4f64ac6a7c4decdb523aa31664d49b830616987a247304c",
-      "dvtm": "ce28d8f2249c5d09ae921a8e21e8613fac4c10a126607b4b72d997e7641f30e8"
+      "dvtp": "f26319c0ac1c36ab01672db9bc7cf6100df206e2eb9f10d40e71d8080f74f9f1",
+      "dvtm": "41bbe9a572030f95029f75ee19f7a5c6da84ebe597e80848b674741e783b2a2a"
     },
     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-roadmap-phase/references/plan.md": {
@@ -570,13 +596,14 @@
     },
     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
     "skills/start-milestone/SKILL.md": {
-      "dvtp": "8cc495effffb777ee3584b484f57937c0cdf12af84adae3553f525b35842b155",
-      "dvtm": "dfa5aa00e8ce52f44cabfcbab448f11e12d13dd46002301cee4eab5802602ad5"
+      "dvtp": "2d04cde21d66fde855eb0bcf0504fa0dbd3e385d7bf0cbd7ad289cff4eed1c3b",
+      "dvtm": "16d80f8b456ae821afc80af6caab27214342e78a531018d59e6b9b5c4e5a4aa9"
     },
     "skills/workflow-routing/SKILL.md": {
-      "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
-      "dvtm": "4cf6b808349ff72b75e21e065c15801fa175ef70fcdd849ab465a78050007029"
-    }
+      "dvtp": "01eb1cba77020d1f5071206a5911e98b3c48af4e72cab744be881ebf0bb775ff",
+      "dvtm": "49a15e055cc0edf4c8c397c0c6815eaf6ab2d017b41a5c311a9ec8434d699ab5"
+    },
+    "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
   "observations": {
     "dvt_python": [
@@ -585,10 +612,30 @@
     ],
     "setup": [
       [
-        "milestone",
-        "phase"
+        [
+          "milestone",
+          "phase"
+        ],
+        [
+          [
+            "SessionStart",
+            "UserPromptSubmit"
+          ],
+          "Review release choices and installed units with feature choices preview.",
+          2
+        ]
       ],
-      "roadmap routing is not enabled for this harness"
+      [
+        "roadmap routing is not enabled for this harness",
+        [
+          "stale readiness preview, review again",
+          "Review local readiness permission for this checkout, client and release.",
+          "stale readiness preview, review again",
+          "invalid managed startup definition",
+          "Inspect effective session handlers before adding any capture producer.",
+          "Inspect effective session handlers before adding any capture producer."
+        ]
+      ]
     ],
     "hook_setup": [
       {
@@ -860,6 +907,37 @@
       ],
       "coders: unknown tool\n"
     ],
+    "trial_comparison": [
+      [
+        true,
+        2,
+        2,
+        "test-failed",
+        1,
+        1,
+        [
+          true,
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        "comparison refused: same_coder",
+        "comparison refused: missing_test",
+        "comparison refused: scope_mismatch",
+        "comparison refused: no_consent",
+        "comparison refused: patch_mismatch",
+        "coders: unknown tool",
+        "coders: empty --contract path",
+        "coders: empty --contract path"
+      ]
+    ],
     "usage_accounting": [
       [
         [
@@ -974,6 +1052,25 @@
       "indexed",
       "ontology snapshot: a source scope prefix has no paths in the selected Git tree"
     ],
+    "audit": [
+      [
+        "phase",
+        "milestone",
+        "codex",
+        "claude",
+        "working",
+        "failed",
+        "unassessed",
+        "present"
+      ],
+      [
+        "review_input",
+        "absent",
+        "consumer audit: invalid input",
+        "consumer audit: invalid input",
+        "consumer audit: invalid input"
+      ]
+    ],
     "check": [
       [
         [
@@ -988,11 +1085,42 @@
     ],
     "install": [
       [
-        "commit hook",
-        false,
-        "not installed in this clone"
+        [
+          "commit hook",
+          false,
+          "not installed in this clone"
+        ],
+        [
+          "index pages",
+          "graph graph",
+          "ownership required",
+          "hook managed",
+          "project_rules rules",
+          "reachability base",
+          "capture handlers",
+          "attribution tooling",
+          "comparison trials"
+        ],
+        [
+          "codex text 9",
+          "claude text 9"
+        ]
       ],
-      "commit checks: the commit-checks unit must be a directory inside the project without symbolic links"
+      [
+        "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
+        [
+          "claude text 9 select_workflow inspect_index install_hook review_capture inspect_coders review_trials",
+          "claude duplicate partial",
+          "capture unknown stale_reference",
+          "capture broken partial",
+          "capture broken handlers_disabled",
+          "capture unknown unsupported",
+          "comparison unknown unsupported",
+          "capture broken observer_missing",
+          "sync select_workflow"
+        ],
+        "commit checks: invalid target or checkout revision"
+      ]
     ],
     "pre_commit": [
       "fixture exited 0",
@@ -1073,6 +1201,32 @@
         "fixture"
       ],
       "disk_cleanup.py remove: scan.json: not a version 1 report of scan"
+    ],
+    "feature_choices": [
+      [
+        "phase",
+        "claude",
+        "decline",
+        "unverified",
+        "milestone",
+        "codex",
+        "decline",
+        "unverified"
+      ],
+      [
+        "missing",
+        "conflicting",
+        "feature choices: stale preview",
+        "feature choices: invalid proposal"
+      ]
+    ],
+    "governed": [
+      [
+        "codex",
+        "claude",
+        "governed range checked"
+      ],
+      "governed completion: .planning/milestones/fixture/002-phase-1.md needs a governed completion attestation"
     ],
     "usage_controller": [
       [

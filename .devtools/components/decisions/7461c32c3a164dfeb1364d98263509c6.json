@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Track explicit admission across sessions independently of later administrative prompts",
+  "files": [
+    "skills/coders/scripts/usage_capture.py"
+  ],
+  "receipts": [
+    "fa1bbc842178483c9e0d95d9e63d7f34"
+  ],
+  "version": 1,
+  "id": "7461c32c3a164dfeb1364d98263509c6"
+}

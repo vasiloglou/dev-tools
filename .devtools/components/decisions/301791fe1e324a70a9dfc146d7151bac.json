@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing source comparison with saved client scope and strict reporting of missing workflow dependencies. Keep receipt-only checks independent.",
+  "files": [
+    "devtools/sync.py"
+  ],
+  "receipts": [
+    "1d5162104e4f4405b9e375cf4466b13e",
+    "b820f12454b54b95bcce25b35dc79709"
+  ],
+  "version": 1,
+  "id": "301791fe1e324a70a9dfc146d7151bac"
+}

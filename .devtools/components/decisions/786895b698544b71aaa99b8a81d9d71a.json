@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Group reachability and preference observations for passive readers under their isolated Git settings",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "e8b3a99665eb4199a609c3ad9ae9d9f7"
+  ],
+  "version": 1,
+  "id": "786895b698544b71aaa99b8a81d9d71a"
+}

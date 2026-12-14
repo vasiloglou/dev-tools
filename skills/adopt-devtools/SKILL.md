@@ -16,6 +16,12 @@ It is read from the dev-tools checkout, not copied into the project. Below, `<de
 is the checkout that holds this file, commands run from the project's root, and `sync`
 stands for `<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py` (Python 3.11 or newer).
 
+An unchanged sync can hide an upgrade. Offer the workflow-routing
+`preview --readiness --target REF` with the trusted external `--sync-root`
+before applying any hooks. Review the catalog, ownership, choices and CI.
+Seek separate local permission per client. Always run explicit workflow
+entry when startup is disabled or unverified.
+
 | Command | What it does | Writes? |
 |---|---|---|
 | `sync survey --project .` | Finds the project's copies of what dev-tools ships, the project's own skills, and old copies under another name | No |
@@ -171,9 +177,13 @@ own copies had written into them, so every setting is a decision about this proj
 - **`declined`**, at the top, lists the shipped units the project leaves out on purpose.
   `apply` and `check` name a unit the config does not take when a synced file names it,
   and, until the next `apply`, one that is new in dev-tools; a path in `declined` ends
-  both. Put a unit there
-  only when the user chose to leave it out: a unit the shipped text names and the
-  project lacks is usually one it needs.
+  both optional reminders. Only list units the owner chose to leave out.
+  A keep-only sync can still omit required units. With a saved sync binding,
+  check the selected workflow even if its entry uses a custom destination or
+  is missing. Restore its process-phase entry, workflow-routing, components,
+  commit-checks and coders. A source-backed `check --strict` exits 5 for
+  missing requirements. Inspect the client against the integration ref in
+  the commit-checks skill before acknowledging a release.
 - **A command to run after a sync.** If a synced script generates files (the component
   index does), uncomment the `after_apply` line at the top and give it the interpreter
   and the script's path as the project runs it. It runs without a shell: to set a

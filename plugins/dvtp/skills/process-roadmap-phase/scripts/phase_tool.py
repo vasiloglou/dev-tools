@@ -5284,6 +5284,8 @@ def wave_apply(pl, ref, old, new, integration, pending, result_row):
 
 
 def cmd_wave(pl, args):
+    if args.cmd == "wave-start":
+        governed_phase(pl, args, "enter", norm_phase(args.phase), pl.state().get("base_branch") or "main")
     try:
         with dedup_lock(pl):
             nn, w = norm_phase(args.phase), args.wave
@@ -5723,6 +5725,8 @@ def advance_locked(pl: Planning, args) -> dict:
     state = pl.state()
     nn = norm_phase(state.get("current_phase", "00"))
     current, target = state.get("phase_status", "not_started"), args.to
+    if target == "plan_approved":
+        governed_phase(pl, args, "enter", nn, state.get("base_branch") or "main")
     if target not in TRANSITIONS.get(current, []):
         hint = "allowed: %s" % (", ".join(TRANSITIONS.get(current, [])) or "none")
         if target == "complete":
@@ -6177,6 +6181,9 @@ def cmd_complete(pl: Planning, args) -> dict:
             tables = markdown_tables(ledger.read_text(encoding="utf-8")) if ledger.is_file() else []
             if not any(len(table) > 1 and any(any(c for c in row[1]) for row in table[1:]) for table in tables):
                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
+    if not state.get("base_branch"):
+        raise ToolError("BAD_BRANCH", "restore the base_branch in STATE.md before completion")
+    governed = governed_phase(pl, args, "confirm", nn, state["base_branch"])
     verified = roadmap_verification(pl, nn, state, args)
     if verified is None:
         phase_reach_evidence(pl, nn, state, "phase", getattr(args, "safety_python", None))
@@ -6201,6 +6208,8 @@ def cmd_complete(pl: Planning, args) -> dict:
             "readiness": phase_readiness(pl, state)[1]}
     if verified is not None:
         data["verification"] = verified
+    if governed:
+        governed_phase(pl, args, "attest", nn, state["base_branch"])
     if later:
         waiting = [d for d in (pl.phase(later[0]) or {}).get("depends_on", []) if d not in completed]
         if waiting:
@@ -6711,6 +6720,61 @@ def native_adapter():
     return runpy.run_path(str(helper), init_globals={"_declaration_lines": _declaration_lines})
 
 
+def governed_call(root, *command, private=b""):
+    """Only the operator-selected full release handles private driver input."""
+    release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
+    helper = release / "skills/commit-checks/scripts/governed.py"
+    if not helper.is_absolute() or not helper.is_file():
+        raise ToolError("MISSING_HELPER", "select a complete trusted DVT_GOVERNANCE_RELEASE")
+    result = subprocess.run([sys.executable, "-I", "-B", helper, *command, "--root", root],
+                            cwd=root, capture_output=True, input=private)
+    if result.returncode:
+        scope = "scoped roadmap selection and final regression" if (
+            "--phase" in command and "--milestone" not in command) else "approved scope"
+        raise ToolError("BAD_VERIFICATION", "governed attestation or entry refused. "
+                        f"Recheck the {scope}, effective choices, hook and fresh measured driver.")
+
+
+def governed_target(root, branch):
+    for ref in ("origin/" + branch, branch):
+        tip = git(root, "rev-parse", "--verify", "--quiet", "--end-of-options", ref + "^{commit}")
+        if tip:
+            return tip.strip()
+    return None
+
+
+def governed_phase(pl, args, action, phase, branch, milestone=None):
+    target = governed_target(pl.root, branch)
+    policy = ".devtools/governed-completion.json"
+    if not any(ref and git(pl.root, "ls-tree", ref, "--", policy) for ref in ("HEAD", target)):
+        return False
+    if not target:
+        raise ToolError("BAD_BRANCH", "restore the protected base branch")
+    command = [action, "--phase", phase, "--target", target, "--harness", args.harness or ""]
+    if milestone:
+        command.extend(["--milestone", milestone])
+    elif getattr(args, "hook_decision", None):
+        command.extend(["--exception", args.hook_decision])
+    if args.usage_stdin:
+        command.append("--usage-stdin")
+    governed_call(pl.root, *command, private=getattr(args, "private_input", b""))
+    return True
+
+
+def governed_replay(root, rev, branch):
+    policy = ".devtools/governed-completion.json"
+    target = governed_target(root, branch)
+    # A later adoption on a target containing this landing is not retroactive.
+    if (target and git(root, "ls-tree", target, "--", policy)
+            and git(root, "merge-base", "--is-ancestor", rev, target) is None):
+        governed_call(root, "verify", "--range", target + ".." + rev)
+        return True
+    if any(git(root, "ls-tree", ref, "--", policy) for ref in (rev + "^", rev)):
+        governed_call(root, "verify", "--range", rev + "^.." + rev)
+        return True
+    return False
+
+
 def cmd_milestone(pl, args):
     return native_adapter()["run"](pl, args, sys.modules[__name__])
 
@@ -6733,6 +6797,12 @@ COMMANDS = {
     "trial": cmd_trial, "rehearsal": cmd_rehearsal,
     "golden-diff": cmd_golden_diff, "evidence-check": cmd_evidence_check, "facts": cmd_facts,
 }
+
+
+def governed_options(parser):
+    parser.add_argument("--usage-stdin", action="store_true")
+    parser.add_argument("--harness", choices=("codex", "claude"), action=SingleValue)
+    parser.add_argument("--hook-decision", action=SingleValue)
 
 
 def build_parser() -> Parser:
@@ -6833,6 +6903,7 @@ def build_parser() -> Parser:
         p.add_argument("phase")
         p.add_argument("wave",type=int)
         if name == "wave-start":
+            governed_options(p)
             p.add_argument("--restart",action="store_true")
         if name == "wave-accept":
             p.add_argument("--run-pytest", action="store_true", help="execute the locked prototype case")
@@ -6861,14 +6932,14 @@ def build_parser() -> Parser:
     p.add_argument("--gap-plan")
     p.add_argument("--base")
     p = sub.add_parser("advance", parents=[common])
+    governed_options(p)
     p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
     p.add_argument("--to", required=True, choices=STATUSES)
     p.add_argument("--override")
     p.add_argument("--allow-missing-hook", metavar="DEC-NNN")
     p = sub.add_parser("complete", parents=[common])
     p.add_argument("--phase", required=True, action=SingleValue)
-    p.add_argument("--harness", choices=("codex", "claude"), action=SingleValue)
-    p.add_argument("--usage-stdin", action="store_true", help="read private driver check inputs on stdin")
+    governed_options(p)
     p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
     p = sub.add_parser("branch", parents=[common])
     group = p.add_mutually_exclusive_group()

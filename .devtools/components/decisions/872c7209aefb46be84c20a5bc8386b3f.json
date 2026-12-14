@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Check takeover admission inherited from the selected base",
+  "files": [
+    "skills/dev-handoff/scripts/handoff.py"
+  ],
+  "receipts": [
+    "0ef40071ab81420796011283acef85d0"
+  ],
+  "version": 1,
+  "id": "872c7209aefb46be84c20a5bc8386b3f"
+}

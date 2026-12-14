@@ -44,6 +44,78 @@ hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
 
+## Readiness setup and upgrade troubleshooting
+
+A keep-only sync can hide a new release. Disabled hooks can hide every startup
+notice. Offer this extra review explicitly. Earlier routing-only installs keep
+working without monitoring. Start from a trusted release outside the project.
+For example, with P set to the selected plugin root and main the integration branch,
+
+```sh
+"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex plugin --codex-plugin-root "$P" --readiness --target main
+"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" apply --project . --workflow phase --codex plugin --codex-plugin-root "$P" --readiness --target main --approve TOKEN
+```
+
+Use the actual workflow and either or both selected deliveries. For Claude use
+`--claude plugin --claude-plugin-root "$P"`. For sync use `--claude sync` or
+`--codex sync` and `--sync-root SOURCE` naming the trusted source checkout.
+For sync only, run its `devtools/dvt-python` and external routing script.
+Keep mixed settings aligned. Save an explicit integration ref. Without one,
+HEAD gives only a local diagnostic. Never infer protected enforcement from it.
+
+Review the actions and blocked decisions. The owner must approve this exact
+preview before apply. Substitute the printed token and keep it local. Retry
+interrupted writes with identical arguments and token. Re-preview changed
+inputs, including changes to the reported setup facts for the proposed route.
+Preserve custom hooks. After opt-in, include `--readiness` on updates.
+The installer can replace an older reviewed declaration only when the receipt
+and native group agree. Restore any edited definition before retrying.
+The managed SessionStart command adds no capture producer. Follow the separate
+choices, catalog validation, hook and CI instructions before relying on setup.
+
+### Developer permission
+
+Configure the trusted launcher to supply an absolute `DVT_PYTHON` (3.11+)
+and `DVT_READINESS_ROOT` naming that client's canonical external plugin or
+sync source. Never take these from project code or settings. Each developer
+chooses separately for each checkout, client and release. For example,
+
+```sh
+"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" permission --project . --harness codex --decision allow --days 30
+"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" resolve --project . --harness codex --requested phase
+```
+
+Use `claude` for Claude Code. Allow authorizes read-only checks of project
+and selected client configuration, local trial settings, delivery and Git
+metadata. Only a scope digest, decision and expiry (1–365 days, default 30)
+are stored privately under `$HOME/.local/state/dev-tools-readiness`.
+`--decision decline` suppresses automatic notices. `--decision revoke`
+removes the choice. Expiry or a changed scope requires a new decision.
+Missing permission never authorizes inspecting client settings. A workflow
+selector can still identify the saved route. Verify provider enablement
+before work. When monitoring is off or permission is missing, get confirmation
+from the developer and stop if unresolved. After an upgrade, review the
+release before saving a new local decision. Revoke can remove an old grant.
+
+On linked checkouts require the trusted client to provide `DVT_EFFECTIVE_HANDLERS`
+in memory for the current event. Use version 1 JSON with `checkout` (canonical
+root), `harness`, `session` matching event `session_id`, `definitions` (ordered
+array of project hooks objects, then Claude local hooks or an empty object),
+and `hooks` (the complete effective event map of flat handler lists, preserving
+duplicates). For explicit entry supply the same current session through
+`DVT_READINESS_SESSION`. Never reconstruct inheritance from project files.
+If unavailable, stale or ambiguous, inspect before adding any producer.
+Reconcile additional startup, prompt routing and guard handlers. Even when
+capture was declined, investigate an unrecognized capture command before work.
+
+At first workflow entry always run resolve, including when hooks are disabled.
+Keep stdout for the workflow and report the single stderr action. Reconcile
+release, provider, target and choices before proceeding. Check doctor for
+ownership conflicts. A settled trial choice needs no active trial. Healthy
+silence proves neither activation nor admission. Require the existing fresh
+turn gate at implementation. Live SessionStart remains unqualified on both
+clients until trust and fresh firing are observed separately.
+
 For a guard change or companion upgrade, update all active deliveries first.
 Select every active client again and supply each plugin root. Keep synced
 planning and review settings aligned with the project. Use ordinary preview

@@ -1,0 +1,369 @@
+{
+  "status": "delegated approval (auto=true)",
+  "invariants": {
+    "writes": 0,
+    "verified_rows": 0,
+    "expected_rows_by_exit": {
+      "0": 9,
+      "1": 9,
+      "2": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "C1",
+      "exit": 0
+    },
+    {
+      "id": "C2",
+      "exit": 1,
+      "feature": "capture",
+      "setup": "unknown",
+      "plugin": {
+        "provider": null,
+        "attribution": "unknown",
+        "action": "select_workflow"
+      },
+      "phase": {
+        "comparison": "unknown"
+      }
+    },
+    {
+      "id": "C3",
+      "exit": 1,
+      "feature": "index",
+      "setup": "broken"
+    },
+    {
+      "id": "C4",
+      "exit": 1,
+      "feature": "graph",
+      "setup": "missing"
+    },
+    {
+      "id": "C5",
+      "exit": 1,
+      "feature": "ownership",
+      "setup": "missing"
+    },
+    {
+      "id": "C6",
+      "exit": 0,
+      "feature": "ownership",
+      "setup": "declined"
+    },
+    {
+      "id": "C7",
+      "exit": 1,
+      "feature": "ownership",
+      "setup": "broken"
+    },
+    {
+      "id": "C8",
+      "exit": 0,
+      "feature": "ownership",
+      "setup": "configured"
+    },
+    {
+      "id": "C9",
+      "exit": 1,
+      "feature": "hook",
+      "setup": "missing"
+    },
+    {
+      "id": "C10",
+      "exit": 1,
+      "feature": "hook",
+      "setup": "unknown"
+    },
+    {
+      "id": "C11",
+      "exit": 1,
+      "feature": "project_rules",
+      "setup": "missing"
+    },
+    {
+      "id": "C12",
+      "exit": 1,
+      "feature": "project_rules",
+      "setup": "broken"
+    },
+    {
+      "id": "C13",
+      "exit": 1,
+      "feature": "reachability",
+      "setup": "broken"
+    },
+    {
+      "id": "C14",
+      "exit": 0,
+      "feature": "reachability",
+      "setup": "declined"
+    },
+    {
+      "id": "C15",
+      "exit": 1,
+      "feature": "capture",
+      "setup": "broken"
+    },
+    {
+      "id": "C16",
+      "exit": 1,
+      "feature": "capture",
+      "setup": "broken"
+    },
+    {
+      "id": "C17",
+      "exit": 1,
+      "feature": "attribution",
+      "setup": "broken"
+    },
+    {
+      "id": "C18",
+      "exit": 1,
+      "feature": "comparison",
+      "setup": "missing"
+    },
+    {
+      "id": "C19",
+      "exit": 1,
+      "feature": "comparison",
+      "setup": "unknown"
+    },
+    {
+      "id": "C20",
+      "exit": 2
+    },
+    {
+      "id": "C21",
+      "exit": 2
+    },
+    {
+      "id": "C22",
+      "exit": 2
+    },
+    {
+      "id": "C23",
+      "exit": 2
+    },
+    {
+      "id": "C24",
+      "exit": 2
+    },
+    {
+      "id": "C25",
+      "exit": 1,
+      "action": "select_workflow"
+    },
+    {
+      "id": "C26",
+      "exit": 1,
+      "feature": "capture",
+      "setup": "unknown"
+    },
+    {
+      "id": "C27",
+      "exit": 0
+    },
+    {
+      "id": "C28",
+      "exit": 0,
+      "delivery": "disabled",
+      "all_rows": [
+        "declined",
+        "inapplicable",
+        "choice"
+      ]
+    },
+    {
+      "id": "C29",
+      "exit": 0,
+      "feature": "capture",
+      "setup": "configured"
+    },
+    {
+      "id": "C30",
+      "exit": 1,
+      "feature": "capture",
+      "setup": "broken"
+    },
+    {
+      "id": "C31",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "unknown",
+        "unsupported"
+      ]
+    },
+    {
+      "id": "C32",
+      "exit": 1,
+      "feature": "project_rules",
+      "row": [
+        "declined",
+        "missing",
+        "choice"
+      ]
+    },
+    {
+      "id": "C33",
+      "exit": 1,
+      "feature": "attribution",
+      "row": [
+        "undecided",
+        "missing",
+        "absent"
+      ]
+    },
+    {
+      "id": "C34",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "unknown",
+        "stale_reference"
+      ],
+      "action": "review_capture",
+      "verification": "unverified"
+    },
+    {
+      "id": "C35",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "broken",
+        "observer_missing"
+      ],
+      "action": "review_capture",
+      "verification": "unverified"
+    },
+    {
+      "id": "C36",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "broken",
+        "handlers_disabled"
+      ],
+      "action": "review_capture",
+      "verification": "unverified"
+    },
+    {
+      "id": "C37",
+      "exit": 0,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "configured",
+        "handlers"
+      ],
+      "action": null,
+      "verification": "unverified"
+    },
+    {
+      "id": "C38",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "broken",
+        "partial"
+      ],
+      "action": "review_capture",
+      "verification": "unverified"
+    }
+  ],
+  "baseline": [
+    {
+      "feature": "index",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "pages",
+      "action": null
+    },
+    {
+      "feature": "graph",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "graph",
+      "action": null
+    },
+    {
+      "feature": "ownership",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "required",
+      "action": null
+    },
+    {
+      "feature": "hook",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "managed",
+      "action": null
+    },
+    {
+      "feature": "project_rules",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "rules",
+      "action": null
+    },
+    {
+      "feature": "reachability",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "base",
+      "action": null
+    },
+    {
+      "feature": "capture",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "handlers",
+      "action": null
+    },
+    {
+      "feature": "attribution",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "tooling",
+      "action": null
+    },
+    {
+      "feature": "comparison",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "trials",
+      "action": null
+    }
+  ],
+  "milestone_override": {
+    "comparison": {
+      "evidence": "track"
+    }
+  },
+  "row_order": [
+    "intent",
+    "setup",
+    "evidence"
+  ],
+  "exit_2": {
+    "stdout": "",
+    "stderr": "specific invalid input diagnostic without consumer data"
+  }
+}

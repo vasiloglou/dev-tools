@@ -1,0 +1,17 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the existing passive capture and trial readers to respect visible Claude overrides, opaque scope expressions and phase.coder_pool defaults. Keep coders.capture and trusted effective evidence independent.",
+  "files": [
+    "skills/commit-checks/scripts/install.py",
+    "tests/test_commit_install.py"
+  ],
+  "receipts": [
+    "d949fec2b56c4e4bb541d4c4196d4ca4",
+    "1347a7af57314c1b81b4baa86707b5cd",
+    "bce6f7ef518a4f1c8c4a060f979b4c32",
+    "782b0f572de64eedbf462942166e1ee6",
+    "8ea14c352a054c529913308388f388bc"
+  ],
+  "version": 1,
+  "id": "2377927a4a8a4785b9a8984cfc28120d"
+}

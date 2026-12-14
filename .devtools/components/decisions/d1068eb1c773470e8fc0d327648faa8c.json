@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Pin paired startup migration and refusal observations for the release gate",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "4715a59a6ddc4833ad4f6b8a5e0807cb"
+  ],
+  "version": 1,
+  "id": "d1068eb1c773470e8fc0d327648faa8c"
+}

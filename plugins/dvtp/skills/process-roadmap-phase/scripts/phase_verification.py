@@ -64,11 +64,8 @@ script = Path(sys.argv[1])
 sys.path.insert(0, str(script.parent))
 check = runpy.run_path(str(script))["check_phase"]
 private = json.load(sys.stdin)
-args = (Path(private['journal']), Path.cwd(), *sys.argv[2:], private['session'])
-completed = private['completed']
-observed = json.loads(check(*args, completed, False))
-if json.loads(check(*args, None, True))[-1] != observed:
-    raise ValueError("stale driver run")
+args = (Path(private['journal']), Path.cwd(), *sys.argv[2:5], private['session'])
+check(*args, private['completed'], False, final=sys.argv[5])
 """
 
 
@@ -82,8 +79,9 @@ def driver_check(db, args, milestone, phase):
         if (data.keys() != {"journal", "session", "completed"} or not all(map(text, data.values()))
                 or not Path(data["journal"]).is_absolute() or not re.fullmatch("[a-f0-9]{64}", data["completed"])):
             raise ValueError
+        mode = "governed" if db.tree(db.head, ".devtools/governed-completion.json") else "legacy"
         process = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", PRIVATE_CHECK, helper,
-                                  milestone, phase, args.harness], cwd=db.root, input=encode(data),
+                                  milestone, phase, args.harness, mode], cwd=db.root, input=encode(data),
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
         if process.returncode:
             raise ValueError
@@ -497,7 +495,9 @@ def phase_check(m, state):
 
 def replay(m, state, rev, path, citations):
     check = phase_check(m, state)
-    result = check.replay(rev, path, citations)
+    governed = m.git.tool.governed_replay(m.git.root, rev, check.branch)
+    extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if governed else []
+    result = check.replay(rev, path, citations, extra)
     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
     return result
 
@@ -665,8 +665,10 @@ def roadmap_replay(db, pl, nn, path):
     result = check.inspect(parent, check.base)
     state = db.tool.PLANNING + "/STATE.md"
     metadata = db.tool.parse_frontmatter(db.historical(landing, state, BAD).decode())
+    governed = db.tool.governed_replay(db.root, landing, check.branch)
+    extra = {f"{db.tool.PLANNING}/{nn}-DVT-COMPLETION.json"} if governed else set()
     require(nn in db.tool.phase_list(metadata.get("completed_phases", "")) and db.read(receipt, BAD) == encode(result)
-            and changes(db, parent, landing) <= {receipt, state, db.tool.PLANNING + "/ROADMAP.md",
+            and changes(db, parent, landing) <= {receipt, state, *extra, db.tool.PLANNING + "/ROADMAP.md",
                                                   db.tool.PLANNING + "/REQUIREMENTS.md"},
             BAD, "commit the attestation with the verified roadmap transition")
     for source in check.proof:

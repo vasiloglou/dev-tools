@@ -1977,3 +1977,78 @@ def test_pr135_sync_roots(tmp_path, source_path, destination):
             assert target in result
             manual = result[".agents/skills/milestone/process-phase/references/review-tool.md"]["data"]
             assert b"`.agents/skills/milestone/process-phase`" in manual
+
+
+@pytest.mark.parametrize("client,folder", [("codex", ".agents"), ("claude", ".claude")])
+def test_sync_noop_reports_both_omitted_choice_dependencies(source, project, capsys, client, folder):
+    """The receipt already knows the units. Even an explicit bundle decline cannot waive them."""
+    for unit in ("phase/process-phase", "commit-checks", "coders", "components"):
+        directory = source / "skills" / unit
+        directory.mkdir(parents=True)
+        (directory / "SKILL.md").write_text("Synthetic skill\n")
+    name = "skills/commit-checks/references/feature-inventory.json"
+    (source / name).parent.mkdir()
+    (source / name).write_bytes((sync.SOURCE_ROOT / name).read_bytes())
+    (project / ".devtools.toml").write_text(
+        'declined = ["skills/coders"]\n[[sync]]\nsource = "skills/phase/process-phase"\n'
+        f'dest = "{folder}/skills/process-phase"\n')
+    assert apply(source, project, "--as-is") == 0
+    capsys.readouterr()
+    receipt = (project / sync.RECEIPT).read_bytes()
+    assert apply(source, project, "--as-is") == 0
+    out = capsys.readouterr().out
+    assert 'applied: {"keep": 1}' in out
+    hint = f"Feature choices ({client}, phase): omitted skills/coders, skills/commit-checks"
+    assert hint in out and f"--{client}-root <source>" in out
+    assert run("check", "--project", project, "--source", source, "--as-is") == 0
+    assert hint in capsys.readouterr().out
+    assert run("check", "--project", project, "--receipt-only") == 0
+    assert "Feature choices" not in capsys.readouterr().out
+    assert (project / sync.RECEIPT).read_bytes() == receipt
+    assert not (project / ".devtools/feature-choices.json").exists()
+
+
+@pytest.mark.parametrize("case", ["unbound", "plugin", "receipt", "interrupted", "no-config", "redirect", "duplicate"])
+def test_choice_sync_noop_routing_evidence(source, project, capsys, case):
+    """A shared script alone cannot select a client. Read only public, unambiguous bindings."""
+    name = "skills/commit-checks/references/feature-inventory.json"
+    (source / name).parent.mkdir(parents=True)
+    (source / name).write_bytes((sync.SOURCE_ROOT / name).read_bytes())
+    assert apply(source, project, "--as-is") == 0
+    capsys.readouterr()
+    route = project / ".devtools/workflow-routing.json"
+    route.parent.mkdir(exist_ok=True)
+    config = dict(version=1, workflow="milestone", delivery={"claude": "disabled", "codex": "sync"})
+    if case == "plugin":
+        config["delivery"]["codex"] = "plugin"
+        route.write_text(json.dumps(config))
+    elif case in ("receipt", "interrupted", "no-config"):
+        receipt = project / ".devtools/workflow-routing/hooks.json"
+        receipt.parent.mkdir()
+        saved = dict(version=1, current=dict(config=config, planning_dir=".planning",
+                                             sha256="0" * 64, handlers={}))
+        if case == "interrupted":
+            saved["previous"] = None
+        if case == "no-config":
+            saved["current"]["config"] = None
+        receipt.write_text(json.dumps(saved))
+    elif case == "redirect":
+        outside = project.parent / "outside.json"
+        outside.write_text(json.dumps(config))
+        route.symlink_to(outside)
+    elif case == "duplicate":
+        route.write_text('{"workflow":"phase",' + json.dumps(config)[1:])
+    before = (project / sync.RECEIPT).read_bytes()
+    code = run("check", "--source", source, "--project", project, "--as-is", "--strict")
+    out = capsys.readouterr().out
+    assert "0 problem(s)" in out
+    if case == "receipt":
+        assert code == 5 and "Feature choices (codex, milestone)" in out
+        assert "skills/milestone/process-phase" in out and "Feature choices (claude" not in out
+    elif case in ("interrupted", "no-config", "redirect", "duplicate"):
+        assert code == 5 and "routing unavailable" in out and "Feature choices (" not in out
+    else:
+        assert code == 0 and "Feature choices (" not in out
+    assert run("check", "--project", project, "--receipt-only") == 0
+    assert "Feature" not in capsys.readouterr().out
+    assert (project / sync.RECEIPT).read_bytes() == before

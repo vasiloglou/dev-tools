@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Keep both trusted resolver paths explicit for the component graph while sharing local inspection restrictions.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "d6379e81a6d145d4ba05a3b2f9fecafa",
+    "a689dc119b8f4a3399a4eb28a78c6843"
+  ],
+  "version": 1,
+  "id": "49792aa2e16049d8b7c0296aedc7ca3f"
+}
