@@ -410,3 +410,17 @@ def test_parity_qualified_skill_is_not_an_agent(repo):
     assert "agent references" not in done.stderr
     review_append(repo, "skills/components/references/review.md", addition)
     check_summary(gate(repo))
+
+
+def test_parity_missing_wave_evidence(repo):
+    """Both installations can agree on an empty preview and still be wrong."""
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = '            env["data"] = COMMANDS[cmd](pl, args)'
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + '''
+            if cmd == "wave-exposure":
+                env["data"]["pairs"] = []'''))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool")
+    assert done.returncode == 1 and "phase_tool.py:" in done.stderr, done.stderr

@@ -433,3 +433,274 @@ def check_walkthrough(tmp_path, html, readme, index):
         assert words(frame.find("./div/b")) == f"{reader.title()} · {outcome}"
         assert words(frame.find("./div/em")) == f"exit {run.returncode}"
         assert run.stdout == output.encode()
+
+
+PREVIEW_KEYS = ROOT / "tests/fixtures/dependency-exposure-phase-2"
+CASES = json.loads((PREVIEW_KEYS / "cases.json").read_bytes())
+ANSWERS = json.loads((PREVIEW_KEYS / "expected.json").read_bytes())
+ROUTE = ".devtools/workflow-routing.json"
+TOOL = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", "-c", "core.hooksPath=/dev/null", *args], cwd=root,
+                                   env=dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull),
+                                   text=True).strip()
+
+
+def freeze(root):
+    git(root, "add", ".")
+    git(root, "-c", "user.name=Example", "-c", "user.email=example@example.invalid", "commit", "-qm", "snapshot")
+    return git(root, "rev-parse", "HEAD")
+
+
+def edit_plan(root, name, old, new):
+    plan = root / PLANS / f"{name}-PLAN.md"
+    text = plan.read_text()
+    assert text.count(old) == 1
+    plan.write_text(text.replace(old, new))
+
+
+def project(tmp_path, case=None, delivery="dvtp"):
+    root = tmp_path / "books"
+    shutil.copytree(ROOT / CASES["template"], root)
+    git(root, "init", "--template=", "-q")
+    mode = "sync" if delivery == "sync" else "plugin"
+    settings = dict(version=1, workflow="phase", delivery=dict(codex=mode, claude=mode))
+    if mode == "plugin":
+        settings["providers"] = dict(codex=delivery, claude=delivery)
+    (root / ROUTE).parent.mkdir()
+    (root / ROUTE).write_text(json.dumps(settings))
+    (root / ".planning/milestones").mkdir()
+    if case:
+        for name, changes in case["replace"].items():
+            for old, new in changes:
+                edit_plan(root, name, old, new)
+        for name, text in case["write"].items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text)
+    return root
+
+
+def preview(root, base, wave=1, *, source="src", phase="01", tool=TOOL, harness=None, error=False, **extra):
+    args = [*PYTHON, tool, "--format", "json", "wave-exposure", phase, str(wave), "--base", base,
+            "--source-root", source]
+    if harness:
+        args += ["--harness", harness]
+    result = subprocess.run(args, cwd=root, env=dict(os.environ, **extra), capture_output=True, text=True)
+    assert not result.stderr and str(root) not in result.stdout and "PRIVATE_TEXT" not in result.stdout
+    report = json.loads(result.stdout)
+    assert report["tool"] == "phase_tool.wave-exposure", report
+    assert report["ok"] is not error and (result.returncode != 0) == error, report
+    if error:
+        assert report["error"]["code"] != "INTERNAL"
+        return report["error"]
+    return report["data"]
+
+
+def check_binding(root, data, base, wave, source):
+    assert (data["base"], data["phase"], data["wave"], data["source_root"]) == (base, "01", wave, source)
+    assert data["coverage"] == "complete" and data["limitations"]
+    assert re.fullmatch("[0-9a-f]{64}", data["repository"]) and re.fullmatch("[0-9a-f]{64}", data["input_id"])
+    roster = EXPECTED["wave_1"]["roster"] if wave == 1 else EXPECTED["wave_2"]["before"]
+    paths = [f"{PLANS}/{name}-PLAN.md" for name in roster]
+    assert data["plans"] == [dict(id=name, path=path, sha256=hashlib.sha256((root / path).read_bytes()).hexdigest())
+                             for name, path in zip(roster, paths)]
+
+
+def test_preview_original_and_solo(tmp_path):
+    root = project(tmp_path)
+    base = freeze(root)
+    wave = EXPECTED["wave_1"]
+    alert, = wave["alerts"]
+    report = preview(root, base)
+    check_binding(root, report, base, 1, "src")
+    assert report["overlap"] == wave["overlap"] and report["prerequisites"] == wave["declared_prerequisites"]
+    row, = report["pairs"]
+    assert [row["producer"], row["consumer"]] == [alert["producer"], alert["consumer"]]
+    read, site = sorted(row["witnesses"], key=lambda w: w["kind"], reverse=True)
+    assert (read["kind"], read["path"]) == ("read", alert["read_first"])
+    assert site["kind"] == "import" and alert["import"].items() <= site.items()
+    assert site["scope"] == read["scope"] == "src/books/stops/"
+    assert site["shared"] is read["shared"] is False
+    solo = preview(root, base, 2)
+    check_binding(root, solo, base, 2, "src")
+    assert solo["pairs"] == EXPECTED["wave_2"]["pair_credit"] and solo["input_id"] != report["input_id"]
+    assert solo["repository"] == report["repository"]
+
+
+@pytest.mark.parametrize("case", CASES["cases"], ids=lambda case: case["name"])
+def test_preview_new_keys(tmp_path, case):
+    root = project(tmp_path, case)
+    source = case.get("source_root", "src")
+    base = freeze(root)
+    data = preview(root, base, CASES["wave"], source=source)
+    check_binding(root, data, base, CASES["wave"], source)
+    answer = ANSWERS[case["name"]]
+    assert [[r["producer"], r["consumer"]] for r in data["pairs"]] == answer["pairs"]
+    sites = data["pairs"][0]["witnesses"]
+    assert [s["symbol"] for s in sites if s["kind"] == "symbol"] == answer["symbol"]
+    assert [s["path"] for s in sites if s["kind"] == "read"] == answer["read"]
+    assert [[s[k] for k in ("path", "line", "module", "name")] for s in sites
+            if s["kind"] == "import"] == answer["import"]
+    assert [s["path"] for s in data["unowned"]] == answer.get("unowned", [])
+    assert all(s["scope"] == ("lib/map/ledger/*.py" if source == "lib" else "src/books/stops/") for s in sites)
+
+
+def test_preview_shared_ownership_and_prerequisites(tmp_path):
+    root = project(tmp_path)
+    edit_plan(root, "01-03", "src/books/covers.py", "src/books/stops/*.py")
+    edit_plan(root, "01-01", "**adds:** []", '**adds:** [{"target":"src/books/stops/new.py","symbol":"pause"}]')
+    edit_plan(root, "01-02", "**action:** Ask", "**action:** Call pause. Ask")
+    edit_plan(root, "01-02", "depends_on: []", "depends_on: [01]")
+    data = preview(root, freeze(root))
+    assert data["coverage"] == "partial"
+    assert data["prerequisites"] == [{"producer": "01-01", "consumer": "01-02"}]
+    overlap, = data["overlap"]
+    assert overlap["plans"] == ["01-01", "01-03"]
+    assert [(p["producer"], p["consumer"]) for p in data["pairs"]] == [("01-01", "01-02"), ("01-03", "01-02")]
+    for row, kinds in zip(data["pairs"], (["import", "read", "symbol"], ["import", "read"])):
+        assert sorted(w["kind"] for w in row["witnesses"]) == kinds
+        assert all(w["shared"] for w in row["witnesses"])
+
+
+def snapshot(root):
+    return {p.relative_to(root): p.readlink() if p.is_symlink() else p.read_bytes() if p.is_file() else None
+            for p in root.rglob("*")}
+
+
+def test_preview_dirty_and_inert(tmp_path):
+    root = project(tmp_path)
+    edit_plan(root, "01-02", "</tasks>", "- **verify:** touch PRIVATE_TEXT\n</tasks>")
+    path = root / "src/books/translate.py"
+    path.write_text(path.read_text() + "open('PRIVATE_TEXT', 'w').close()\n")
+    (root / ".gitattributes").write_text("*.py filter=trap\n")
+    base = freeze(root)
+    clean = preview(root, base)
+    path.write_text("pass\n")
+    changed = freeze(root)
+    assert preview(root, changed)["input_id"] != clean["input_id"]
+    assert [w["kind"] for w in preview(root, changed)["pairs"][0]["witnesses"]] == ["read"]
+    git(root, "replace", base, changed)
+    (root / PLANS / "01-01-PLAN.md").unlink()
+    path.write_text("PRIVATE_TEXT\n")
+    (root / ".planning/STATE.md").write_text("PRIVATE_TEXT")
+    (root / "untracked").touch()
+    git(root, "config", "filter.trap.clean", "touch PRIVATE_TEXT")
+    git(root, "config", "filter.trap.smudge", "touch PRIVATE_TEXT")
+    git(root, "config", "core.fsmonitor", "./monitor")
+    (root / "monitor").write_text("#!/bin/sh\ntouch PRIVATE_TEXT\n")
+    (root / "monitor").chmod(0o755)
+    before = snapshot(root)
+    trace = root / "trace"
+    assert preview(root, base, GIT_TRACE=str(trace)) == clean
+    assert snapshot(root) == before and not (root / "PRIVATE_TEXT").exists()
+    preview(root, base, GIT_DIR=str(root / ".git"), error=True)
+
+
+@pytest.mark.parametrize("source", ["from .stops import policy", "from books.stops.policy import *",
+                                    "import books.stops", "broken 'PRIVATE_TEXT", "__import__('PRIVATE_TEXT')"])
+def test_preview_partial_reports(tmp_path, source):
+    root = project(tmp_path)
+    (root / "src/books/covers.py").write_text(source)
+    report = preview(root, freeze(root))
+    assert report["coverage"] == "partial" and report["pairs"]
+    assert "src/books/covers.py" in json.dumps(report["limitations"])
+
+
+def test_preview_refuses_invalid_bindings(tmp_path):
+    root = project(tmp_path)
+    base = freeze(root)
+    tree = git(root, "rev-parse", "HEAD^{tree}")
+    before = snapshot(root)
+    for bad in ("HEAD", base[:10], "0" * 40, tree, "HEAD:PRIVATE_TEXT"):
+        preview(root, bad, error=True)
+    for source in ("/src", "../src", "src/../src", "src/books/translate.py", "absent", "C:/src", "src/*"):
+        preview(root, base, source=source, error=True)
+    preview(root, base, phase="../01", error=True)
+    preview(root, base, wave=3, error=True)
+    assert snapshot(root) == before
+    for settings in ('{"PRIVATE_TEXT":true}', '{"planning_dir":"../PRIVATE_TEXT"}'):
+        (root / ".devtools/phase_tool.settings.json").write_text(settings)
+        preview(root, base, error=True)
+
+
+@pytest.mark.parametrize("problem", ["source-link", "plan-link", "root-link", "duplicate-dir", "missing",
+                                     "absolute", "read", "phase", "identity", "wave", "declaration", "tasks"])
+def test_preview_refuses_unsafe_inventory(tmp_path, problem):
+    root = project(tmp_path)
+    plan = root / PLANS / "01-01-PLAN.md"
+    if problem.endswith("-link"):
+        path = {"source-link": root / "src/books/translate.py", "plan-link": plan, "root-link": root / "src"}[problem]
+        path.rename(root / "other")
+        path.symlink_to("other")
+    elif problem == "duplicate-dir":
+        shutil.copytree(root / PLANS, root / ".planning/phases/01-second")
+    elif problem == "missing":
+        shutil.rmtree(root / PLANS)
+    elif problem == "read":
+        edit_plan(root, "01-02", "src/books/stops/policy.py", "../PRIVATE_TEXT")
+    else:
+        old, new = {"absolute": ("src/books/stops/", "/PRIVATE_TEXT"),
+                    "phase": ('phase: "01"', 'phase: "03"'), "identity": ('plan: "01-01"', 'plan: "01-02"'),
+                    "wave": ("wave: 1", "wave: x"), "declaration": ("adds:** []", "adds:** PRIVATE_TEXT"),
+                    "tasks": ("<tasks>", "")}[problem]
+        edit_plan(root, "01-01", old, new)
+    base = freeze(root)
+    before = snapshot(root)
+    preview(root, base, error=True)
+    assert snapshot(root) == before
+
+
+@pytest.mark.parametrize("delivery", ["dvtp", "dvtm", "sync"])
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_preview_delivery(tmp_path, delivery, harness):
+    root = project(tmp_path, delivery=delivery)
+    (root / ".planning").rename(root / "notes")
+    settings = '{"planning_dir":"notes"}'
+    if delivery == "sync":
+        folder = ".agents/skills" if harness == "codex" else ".claude/skills"
+        (root / ".devtools.toml").write_text(
+            f'[[sync]]\nsource = "skills/phase/process-phase"\ndest = "{folder}/roadmap"\n'
+            '[sync.settings."scripts/phase_tool.settings.json"]\nplanning_dir = "notes"\n'
+            f'[[sync]]\nsource = "skills/workflow-routing"\ndest = "{folder}/routing"\n'
+            f'[[sync]]\nsource = "skills/dependency-exposure"\ndest = "{folder}/dependency-exposure"\n')
+        subprocess.run([*PYTHON, ROOT / "devtools/sync.py", "apply", "--as-is", "--project", root],
+                       cwd=root, check=True, capture_output=True)
+        root = root.rename(tmp_path / "moved")
+        home = root / folder
+        tool = home / "roadmap/scripts/phase_tool.py"
+    else:
+        home = tmp_path / "installation/skills"
+        shutil.copytree(ROOT / "plugins" / delivery, home.parent)
+        tool = home / "process-phase/scripts/phase_tool.py"
+        (root / ".devtools/phase_tool.settings.json").write_text(settings)
+    skill = home / "dependency-exposure"
+    assert "disable-model-invocation: true" in (skill / "SKILL.md").read_text()
+    assert "allow_implicit_invocation: false" in (skill / "agents/openai.yaml").read_text()
+    base = freeze(root)
+    before = snapshot(root)
+    data = preview(root, base, tool=tool, harness=harness)
+    assert len(data["pairs"]) == 1 and data["plans"][0]["path"].startswith("notes/phases/")
+    assert snapshot(root) == before
+    saved = json.loads((root / ROUTE).read_bytes())
+    for change in (dict(workflow="milestone"), dict(delivery={"codex": "disabled", "claude": "disabled"},
+                                                    providers={})):
+        (root / ROUTE).write_text(json.dumps(saved | change))
+        before = snapshot(root)
+        refused = preview(root, base, tool=tool, harness=harness, error=True)
+        assert refused["code"] == "WORKFLOW" and refused["hint"]
+        assert snapshot(root) == before
+
+
+def test_preview_documented_projection(tmp_path):
+    root = project(tmp_path)
+    base = freeze(root)
+    command = 'wave-exposure 01 1 --base "$base"'
+    assert command in README.read_text()
+    capture = Page(PAGE.read_text()).root.find(".//pre[@data-capture='preview']")
+    assert capture is not None
+    data = preview(root, base)
+    lines = [f'{p["producer"]} -> {p["consumer"]}  ' + ", ".join(sorted(w["kind"] for w in p["witnesses"]))
+             for p in data["pairs"]]
+    assert "".join(capture.itertext()).strip() == "\n".join(lines)
