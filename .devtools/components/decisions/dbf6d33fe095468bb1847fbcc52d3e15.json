@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Adapt NUL-delimited added-line accounting in phase.codex_gate and milestone_execution to observations on two approved Git endpoints. Leave execution limits intact.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "7a908c56178043f697134c0419b2cd32",
+    "8f9826b1de3e48489211b60390962dc7"
+  ],
+  "version": 1,
+  "id": "dbf6d33fe095468bb1847fbcc52d3e15"
+}

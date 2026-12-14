@@ -77,6 +77,18 @@
     </li>
     <li>
       <h3>Specify <span class="gate">you approve</span></h3>
+      <p>Does the contract depend on the scanner already hiding dot files?
+        List that claim in <code>dvt-premises</code> in CONTEXT. Reuse an
+        authorized observation from the baseline or an oracle case in
+        <code>prove.md</code>. The lock checks <code>dvt-observations</code>
+        against the exact input, command, predicted result and retained output.
+        It never runs a command from a note. If the new code filters names
+        independently, explain that choice and test it. The prediction about
+        the old scanner can stay an assumption.</p>
+      <p>A missing measurement holds the affected lock. Once locked, the
+        required claims and observations stay fixed through approval and
+        re-locks. A decision override cannot waive a mismatch. Unrelated
+        notes can still change.</p>
       <p>Phase IDs accept up to four numeric segments. For example, <code>--phase 12.5.5</code> selects acceptance packages named <code>p12_5_5_&lt;slug&gt;</code>. Parent and child phases each have their own test lock.</p>
       <p>For a milestone with <a href="milestone.html#acceptance">approved locked tests</a>,
         use <code>pytest --milestone reader/phase-1</code>. That selector uses both
@@ -93,7 +105,7 @@
     </li>
     <li>
       <h3>Plan <span class="gate">you approve</span></h3>
-      <p>Before planning new code, the agent searches the <a href="components.html">component index</a> for every capability the phase needs and writes down what it found. Each task in the plan names the tests it turns green and the files it may touch. An advisory check reads the plans of the phase together and lists any agreed test that no task turns green and any requirement the plans and the roadmap disagree on.</p>
+      <p>Before planning new code, the agent searches the <a href="components.html">component index</a> for every capability the phase needs and writes down what it found. Each task in the plan names the tests it turns green and the files it may touch. For newly initialized phases, approval checks all plans together. Every retained contract test needs a task that turns it green. Guards already succeed and need no task. In wave 1, plan <code>NN-01</code> names the first locked example in <code>mvp_case</code>. Only independent leaves such as documentation can start alongside it.</p>
       <p>If a plan is added after approval, run <code>phase_tool.py advance --to gaps_found</code>, register the plan with <code>dedup-init NN --gap-plan NN-MM --base COMMIT</code>, and get the updated plan set approved. Put added plans in waves after any accepted waves.</p>
       <p>When Verify finds the gap, commit the active phase’s verification report before entering <code>gaps_found</code>. The newly approved plan allows its wave to start with a new or updated report, a new discussion log or an append to the existing log, and new component search receipts whose IDs and contents match the plan approval. Keep the receipts in the configured index’s <code>receipts/</code> directory. Without <code>require_search</code>, a new receipt that the plan names on its <code>searched:</code> line is admitted when it is unchanged since the plan’s approval. An unrelated product edit blocks admission.</p>
       <p>Between waves the next wave also admits appends to the phase’s own context, tests, inventory and discussion notes. A plan whose wave has not started can be edited and re-approved through the same gap-plan registration; plans of a started wave stay fixed. If <code>advance --to implemented</code> reports that the phase branch moved and only planning files, test locks or acceptance tests moved, you can waive it with a recorded decision (<code>--override DEC-NNN</code>); the waiver is written to the output and to STATE. Product changes are never waived.</p>
@@ -105,6 +117,8 @@
       <p>Before <code>wave-start</code>, you can explicitly request <code>dependency-exposure</code> in either plugin or the roadmap sync. The <a href="dependency-exposure.html">bookshop example</a> shows why a planned read, a named addition or an existing Python import can matter even when writes do not overlap. Check the limitations and compare the base and plan digests with admission. Skip the preview to continue with the usual manual checks. It never starts or blocks a wave.</p>
       <p>To <a href="dependency-exposure.html#compare">compare the first integration</a>, save the assembled commit and labeled track tips before repairs. Request the comparison with the original preview and a separately pinned manifest. Keep each repair separate. If the first candidate is missing, its result stays unknown. The comparison leaves audits and acceptance unchanged.</p>
       <p>Try the <a href="dependency-exposure.html#forecast">offline forecast example</a> to see why a pair and a repair need separate evidence. A live shadow trial needs separate owner approval. Its operator keeps both forecasts and the preview hidden. The supervisor continues the usual checks.</p>
+      <p>For phases initialized with <code>mvp_version: 1</code>, authorize test execution separately. With that permission, <code>phase_tool.py wave-accept NN 1 --candidate FULL_SHA --run-pytest</code> runs the exact example on the committed candidate. If a file listing returns only one of two expected names, its test fails even when the command exits 0. Fix the listing before adding a filter. A successful call lets the next approved wave start. Keep the listing as a regression test.</p>
+      <p>The receipt binds the candidate, first plan, test lock and case. Retries and gap approval check that evidence. A retained acceptance or integration result keeps the first plan fixed even if its admission file is missing. For adoption, add <code>--run-pytest</code> with permission to observe the reviewed commit. The decision alone cannot establish success.</p>
       <p>The agent supervises; a separate coding agent writes the code, one failing test at a time. Each round is checked before it is accepted: a round that touched a file outside its list, or changed a locked test, is rejected whole. The round check also runs the project checks that apply to the working tree, including new files, and writes the result to the phase evidence folder. Independent tasks can run side by side in separate working copies, on <a href="#coders">more than one coding assistant</a>.</p>
       <p>When implementation predates wave admission, use <code>phase_tool.py wave-adopt NN --propose</code> on the registered phase branch. Record the returned marker in a new owner-approved DEC and commit that decision. Run <code>phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN</code>, then advance to <code>implemented</code> and commit the receipt with the state change. Verification and completion require the retained, committed receipt. It identifies the adopted commit and records that adoption ran no wave audits.</p>
       <p class="leaves"><strong>Leaves behind:</strong> the code, one commit per task, and a short summary of what was done and what deviated from the plan.</p>
@@ -645,7 +659,45 @@ depends_on: [01-01]
 checks: [&quot;plans&quot;]
 warnings: []</pre></div>
   <p class="caption">Two plans written for this capture, in a scratch project built the way the tests build one. Both name <code>cli.py</code> and neither waits for the other. Once the second plan depends on the first, the check is clean.</p>
-  <p>This check is advisory. It has run on plans written to test it and on no real project's plans yet, so the agent reads each line as a place to look and no step waits on it. A generated file, such as the component index, may be named by both plans.</p>
+  <p>The capture shows a legacy phase where this check was advisory. For new phases <code>advance --to plan_approved</code> requires a clean result, including after gaps. Repeating <code>init</code> identifies older phases and preserves their rules. A generated file, such as the component index, may be named by both plans.</p>
+  <h3 id="planning-growth">Compare the whole plan set</h3>
+  <p>At every retained draft, review and amendment run
+    <code>phase_tool.py status --planning --phase 01 --format json</code>.
+    Check <code>ok</code>, then <code>data.planning_growth.items</code> for
+    each plan and the total. The reader counts each file separately.
+    Fenced examples count toward words and digests only. Keep actual
+    declarations and gates outside fences. Compare words, gates and obligations
+    with the first and previous distinct versions. Report missing history.
+    Growth above 25% and three transfers into one phase prompt a discussion.
+    Neither changes plan approval or dispatch.</p>
+  <p>Keep a stable ID such as
+    <code>dvt-obligation {"id":"list","producer":"01","consumer":"02"}</code>.
+    Explain why an earlier phase must produce it. Preserve its ID if deferred
+    and name the destination. Assigning a deferred ID to a producer counts
+    as a transfer. Mark work beyond the grant with
+    <code>"scope":"outside"</code> and take it to the owner at any size.</p>
+  <p>Before approval give each plan one line such as
+    <code>dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[0,0],"generated":[0,0]}</code>.
+    For the summary add <code>--base BASE --candidate TIP</code> to the
+    command, substituting the approved and tested full commit IDs.
+    The state pointer and manifest at BASE bind every plan, including
+    later waves. Omitting a category in one plan leaves its total unknown.</p>
+  <p>From <code>data.estimate_actual</code> cite both commits, original
+    and revised digests and estimates, paths, actual additions and unknowns.
+    A missing or zero upper estimate gives no ratio. For 121 added source
+    lines against a set ceiling of 60, carry <code>cost-source</code> into
+    the next planning decision or close. At 120 there is no question.
+    Use the answer to narrow the method while keeping the promised result.</p>
+  <h3>Optional plan review</h3>
+  <p>Roadmaps start with zero independent plan reviews. If you select one, put
+    <code>dvt-plan-review</code> in the first plan and review the committed set in
+    filename order. Retain the brief, replies and classifications in
+    <code>NN-EVIDENCE/reviews/plan-r1</code> before editing. The approval check
+    covers the entire set again after gaps. For a repair, commit both set
+    digests and the owner's reason in <code>NN-EVIDENCE/plan-ruling.md</code>.
+    At approval the index and working tree must match that regular file.</p>
+  <p>One Full panel counts once. The <a href="milestone.html#plan-review">same
+    review limits</a> apply to additional rounds, including in delegated work.</p>
   <h2>Your project's own rules</h2>
   <p>The shared skill knows nothing about your product. Rules that only make sense in your project (an invariant that must never break, an extra check before release, the command that runs your tests) go in one file your project owns, <code>references/project.md</code>, beside the skill. The agent reads it in Orient, and it wins over the shared text on anything project-specific. Updating the shared skill never touches it.</p>
   <h2>Who wrote the change?</h2>

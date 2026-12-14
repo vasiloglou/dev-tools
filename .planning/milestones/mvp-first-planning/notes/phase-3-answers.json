@@ -1,0 +1,41 @@
+{
+  "A": {
+    "grouped": "retain both identities",
+    "missing": 1,
+    "unclassified": 1,
+    "unreproduced_fix": 1,
+    "unbound_add": 1,
+    "missing_target": 1,
+    "unsupported_immediate_completeness": 1,
+    "open_blocker": 1,
+    "complete": 0
+  },
+  "B": {
+    "premature_edit": 1,
+    "unaccounted_repair": 1,
+    "accounted": 0,
+    "reset": 1,
+    "pinned_replay": 0
+  },
+  "C": {
+    "default_milestone_rounds": 1,
+    "default_roadmap_rounds": 0,
+    "full_panel_rounds": 1,
+    "unauthorized_launches": 0,
+    "extra_round": "owner selection, budget, stop criterion, sufficient history, no stop"
+  },
+  "D": {
+    "reports": 42,
+    "counts_only": "unknown severity and attribution",
+    "exact_half": false,
+    "majority": true,
+    "attributed_majority": true,
+    "same_seat_falling_ceiling": true,
+    "insufficient_history": "no convergence claim",
+    "stop_with_blocker": "no further review, no approval"
+  },
+  "E": {
+    "intact": 0,
+    "drift": 1
+  }
+}

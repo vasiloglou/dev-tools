@@ -1,0 +1,91 @@
+{
+  "query": "execute pytest candidate",
+  "time": "2026-12-14T06:32:01.803434+00:00",
+  "head": "1b5b7569c1846871c5e25b1136b2c0fcc6c3e19a",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.audit_check",
+        "skills.phase.process-phase.scripts.phase_tool.rehearsal_probe_results"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/coders_tool.py",
+      "symbols": [
+        "skills.coders.scripts.coders_tool.trial_candidates",
+        "skills.coders.scripts.coders_tool.execute_trial"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/python_contracts.py",
+      "symbols": [
+        "skills.commit-checks.scripts.python_contracts.pytest_environment",
+        "skills.commit-checks.scripts.python_contracts.pytest_worker",
+        "skills.commit-checks.scripts.python_contracts.pytest_configuration",
+        "skills.commit-checks.scripts.python_contracts.restore_replay_links",
+        "skills.commit-checks.scripts.python_contracts.replay"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/milestone_tests.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.milestone_tests.Outcomes",
+        "skills.phase.process-phase.scripts.milestone_tests.Outcomes.pytest_load_initial_conftests",
+        "skills.phase.process-phase.scripts.milestone_tests.Outcomes.pytest_collection_finish",
+        "skills.phase.process-phase.scripts.milestone_tests.Outcomes.pytest_deselected",
+        "skills.phase.process-phase.scripts.milestone_tests.Outcomes.pytest_collectreport"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "7ce04f82d08a4b93956d099db83634c9"
+}

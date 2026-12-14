@@ -54,6 +54,23 @@ not rerun the same tests merely to establish independence. Independent code
 review is optional, not part of every write round. The validation policy in
 `../SKILL.md` supersedes older review/rerun requirements.
 
+## First result on a version 1 roadmap
+
+After the audits below, use `phase_tool.py wave-accept NN 1 --candidate FULL_SHA --run-pytest`
+with the required tracks and explicit permission to execute project tests.
+The tool runs only the locked `mvp_case` with `--phase NN` in a temporary copy
+of the committed candidate. It needs exit 0 and a successful call. A skip,
+collection alone or a missing case blocks the fast-forward. Approval, a
+review, delegation and an override each leave execution permissions unchanged.
+
+At the first checkpoint show the input, action, expected and observed result,
+elapsed time, evidence and outstanding obligations. On failure or a missed
+checkpoint stop expansion, report the blocker and try the smallest authorized
+repair. Audit the repaired candidate before retry. After success, commit
+the integration and acceptance receipts. They bind the candidate, first plan,
+lock and node. Reuse the proof on retries and gap approval. Add one approved
+outcome at a time and keep the original example green.
+
 ## 1. Orchestration
 
 - **Test-driven, no replanning.** Once the plan is approved, implement to the locked tests and the approved plan. Do not redesign, re-plan, rewrite plans or open new design decisions. When a plan detail turns out wrong (a file list, a home, a task split), take the smallest change that turns the locked tests green, and record it as a deviation in the SUMMARY. Only a **critical** issue — a locked test that cannot go green as written, or an invariant (goldens, locked CX, or a project invariant in `.devtools/project.md`) that the plan would break — goes to the user, as one short question with a recommendation, before anything else changes.
@@ -317,6 +334,37 @@ For a project using coders, the supervisor stamps the re-lock commit with its ow
 
 ## 6. Summary, pausing, leaving
 
+For committed work, use the full IDs of the approved set before the work
+and its measured descendant. Run from the project root
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" status --planning --phase NN --base BASE --candidate TIP --format json
+```
+
+Check `ok` and copy `data.estimate_actual` into the summary outside the
+plans. Cite `base`, `candidate`, `original_sha256`, `estimate_sha256` and
+`approvals`. The state pointer and manifest at BASE must match every plan.
+Use the sum across that set, including later waves. A missing range in
+one plan leaves that category unestimated. Label partial work. Cite a
+shared observation once across summaries and avoid adding it twice.
+
+For each category give `original`, applicable `estimate`, `added`, `paths`
+and `ratio`. Check the classification against the project. Git numstat
+counts added lines once per destination, including edits in detected
+renames (50% similarity). Pure renames and deletions add zero. Separate
+the planning folder. Generated, build, dist and plugins directories and
+`.generated.` filenames take priority over fixture or fixtures directories,
+then test or tests directories and `test_` files. The remainder is source.
+Preserve `reason` and `unknown` paths. A ratio requires complete counts
+and a known positive ceiling.
+
+Copy `questions` with IDs and consumers for results above twice a positive
+upper bound. For example, 9,500 fixture lines against 2,700 raise
+`cost-fixtures`. Exactly 5,400 do not. At the next planning decision or
+close, explain the difference and how to narrow the method, for example
+by reusing a representative fixture. Keep the approved contract and
+budget checkpoints intact.
+
 - Record material deviations briefly. One that changes a LOCKED CX, a thesis or a test needs a human gate. DISCRETION choices get a one-line rationale.
 - Per plan, write `NN-MM-SUMMARY.md` (`templates/SUMMARY.md`): commits, focused tests/results, material deviations and unresolved failures. Do not create per-round evidence packets. Commit `docs(NN-MM): summary`.
 - For a counted WIP commit in a project using coders, stamp the coder or coders who wrote the staged work and immediately check `--base HEAD~1`. Resolve unknown authorship with the owner before committing.
@@ -347,7 +395,9 @@ Run `phase_tool.py wave-adopt NN --propose` to get the reviewed head and decisio
 marker. Put that exact marker in the Decision cell of a new owner-approved DEC
 in `.planning/DECISIONS.md`. Commit just the added DEC row.
 
-Run `phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN`, then
+Use `phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN`.
+For version 1, add `--run-pytest` with separate permission to observe the case
+on the reviewed head. A retry can reuse the bound receipt. Then run
 `phase_tool.py advance --to implemented` before making any further commits.
 Commit the adoption receipt with the state transition. The receipt binds the
 reviewed commit, approved plan set and DEC and states that adoption ran no wave

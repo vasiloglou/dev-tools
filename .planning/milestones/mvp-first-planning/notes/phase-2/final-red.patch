@@ -1,0 +1,47 @@
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index cb4deb3a..7c054023 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -9253,6 +9253,34 @@ def roadmap_scan(tmp_path, request):
+     return p
+ 
+ 
++@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
++def test_mvp_roadmap_traceability_cells(side):
++    import runpy
++    reader = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py"))
++    directory = "tests/acceptance/p01_scan/"
++    scan = "test_scan.py::test_lists_files"
++    hidden = "test_scan.py::test_skips_hidden"
++
++    def contracts(cell, filename="test_scan.py"):
++        text = TESTS.replace(f"`{scan}`", cell)
++        folder, rows = reader["traceability"](text, strict=True)
++        return reader["locked_contracts"](folder, rows, {directory + filename, directory + "test_scan.py"})
++
++    # A comma in a locked filename or a parameter is data. Only separate quoted IDs add cases.
++    filename = "test scan, v2[old].py"
++    first = filename + "::TestScan::test_names[a, [b, c]]"
++    for separator in (", ", "; ", " ", "<br />"):
++        assert contracts(f"`{first}`{separator}`{scan}[a, b]`", filename) == [
++            directory + first, ROADMAP_NODE + "[a, b]", directory + hidden]
++    for prefix in ("broken, ", "other.py, "):
++        with pytest.raises(ValueError, match="locked contract files"):
++            contracts(f"`{prefix}{scan}`")
++    for invalid in (f"`{scan}[a], broken[b]`", f"`{scan}[a], {hidden}[b]`", f"`{scan}[a][b]`",
++                    f"`{scan}[a[b]`", f"`{scan}[a]]`", f"`{scan}[a]``{hidden}[b]`", f"`{scan}[a]`,"):
++        with pytest.raises(ValueError, match="Traceability needs a readable"):
++            contracts(invalid)
++
++
+ @pytest.mark.parametrize("direct", [False, True])
+ def test_mvp_roadmap_freeze_traceability(roadmap_scan, direct):
+     p = roadmap_scan
+@@ -9276,6 +9304,7 @@ def test_mvp_roadmap_freeze_traceability(roadmap_scan, direct):
+         trace.replace(hidden, hidden + ", test_scan.py::test_other"),
+         trace.replace(hidden, hidden + ", `test_scan.py::`"),
+         trace.replace(hidden, "`test_scan.py::test_skips_hidden, test_scan.py::test_other`"),
++        trace.replace(hidden, "`test_scan.py::test_skips_hidden[a], test_scan.py::test_other[b]`"),
+         None,
+     ):
+         if invalid is None:

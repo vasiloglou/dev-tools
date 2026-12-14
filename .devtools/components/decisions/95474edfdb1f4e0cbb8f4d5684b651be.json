@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Reuse the approved partition forecast unchanged from PR 150 at 378d6ef2. The first parent at 680a9e78 has planning and wave admission in phase.state. It does not implement the separate forecast experiment.",
+  "files": [
+    "skills/dependency-exposure/scripts/partition_forecast.py"
+  ],
+  "receipts": [
+    "d0a597b8e5214dd9b474bb7f120c4c91"
+  ],
+  "version": 1,
+  "id": "95474edfdb1f4e0cbb8f4d5684b651be"
+}

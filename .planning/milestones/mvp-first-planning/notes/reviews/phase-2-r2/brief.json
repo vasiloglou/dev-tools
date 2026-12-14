@@ -1,0 +1,80 @@
+{
+  "base": "be216bc7",
+  "base_commit": "be216bc7b6d8f1dcd01cde2cf2d3bca746da6829",
+  "claims": [
+    "Current phases can no longer silently freeze an empty contract due to malformed, missing, guard-only or unlocked traceability.",
+    "Quoted, spaced and commented values of version 1 are recognized. Duplicate and malformed versions fail closed."
+  ],
+  "created": "2026-12-14T07:29:56.764084+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "82e81955577f99d47d2463803b0cd39011b5387d445e6761198a07ffb3fb8730"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-2/r2-context.md",
+      "sha256": "4ece6e029f75125cb3f275d0734cc31b319ff53234ebb252d88499807bc6015b"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "d5bbd9e6010827e45f1f79173cccd5110aba51db27bf15eb1691d6c82b185fb0"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "c1347900e5616b80441f13e022c4d5a00178304fd1e6a5f209c21704d1b1bfb4"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "d5c62181cf05833bfe4af38cb2f133e8067c6eef54748ba943261cac5fdb9709"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "d5bbd9e6010827e45f1f79173cccd5110aba51db27bf15eb1691d6c82b185fb0"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "d5bbd9e6010827e45f1f79173cccd5110aba51db27bf15eb1691d6c82b185fb0"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "d5c62181cf05833bfe4af38cb2f133e8067c6eef54748ba943261cac5fdb9709"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "d5bbd9e6010827e45f1f79173cccd5110aba51db27bf15eb1691d6c82b185fb0"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "d5bbd9e6010827e45f1f79173cccd5110aba51db27bf15eb1691d6c82b185fb0"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "75fb165ea1fba44fe2e9dd9608320c77ae6e3453c7aeccaa8f280bb69d2088af"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "74576407525d447a6b39f9a18a55e49a37752bde81991dc4f4a93ab21c5dda6a"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-2/repair-red.patch",
+      "sha256": "5af7b74aa04b137ea18f7edbfb690f271dd820e9b7609b432d531a49105ed0ff"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-2/reproduction.md",
+      "sha256": "a7c3f5c8f5e9f43baf2b4db15da4ba528805548a1848ca7322789679cdf94716"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-2-spec.md",
+      "sha256": "4206fcf1f4b55acf9c22df2575386eb53283784dc87619980be426566346d6c9"
+    }
+  ],
+  "head": "ddf04934a45ce451a8da2d731417102686736c5f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Focused final repair review of phase-2-r1 F1 and F2 on ddf04934. Check the repaired current-format freeze, gap registration and scalar handling for concrete remaining failures and regressions caused by these repairs. See r2-context.md for the unchanged helper definitions. Stay within those two repairs. Consider ordinary supported project syntax, not unrestricted YAML. Name any coverage limits. Read only. Do not invoke external tools or other reviewers. Report each finding with a distinct F-number and concrete counterexample. Do not access .codex, credentials or personal files.",
+  "subject": "phase",
+  "version": 1
+}

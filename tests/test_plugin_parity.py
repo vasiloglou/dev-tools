@@ -574,17 +574,160 @@ def test_parity_dead_cli(repo, name):
     assert output_state(repo) == before
 
 
-def run_probe(repo, name, provider="dvtp", *, python=sys.executable, umask=-1):
+def run_probe(repo, name, provider="dvtp", mutation="", *, python=sys.executable, umask=-1):
     script = """
 import json, runpy, sys
+from pathlib import Path
 gate = runpy.run_path(sys.argv[1])
 probes = gate['probe_requests'](gate['catalog']()[0])
 requests = {p: request for p, request in probes.items() if request[0] == sys.argv[2]}
 assert requests
+# Mutate after the byte comparison so only the installed behavior can catch the defect.
+if sys.argv[4]:
+    path = Path('plugins') / sys.argv[3] / min(requests)
+    path.write_text(path.read_text() + sys.argv[4])
 print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
-    return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name, provider],
+    return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name, provider, mutation],
                           cwd=repo, umask=umask, capture_output=True, text=True)
+
+
+def test_parity_mvp_first_missing_proof(repo):
+    path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
+    original = path.read_bytes()
+    mutation = """
+checked = require
+def require(condition, code, message):
+    if code != "DEPENDENCY":
+        checked(condition, code, message)
+"""
+    try:
+        broken = run_probe(repo, "milestone_state", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["milestone_state"]
+    for side in SIDES:
+        restored = run_probe(repo, "milestone_state", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "milestone_state.py:" in broken.stderr, broken
+    assert re.search("missing refusal|got 0|observed 0", broken.stderr), broken.stderr
+    assert re.search("DEPENDENCY|core|LIST", json.dumps(expected[1]))
+
+
+def test_parity_gate_premise_unmeasured(repo):
+    """One installed reader silently treats a relied-on assumption as independent."""
+    path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
+    original = path.read_bytes()
+    mutation = """
+read_declaration = declaration
+def declaration(data, label, code, **options):
+    value = read_declaration(data, label, code, **options)
+    if label == "dvt-premises" and value:
+        value["depends"] = [key for key in value["depends"] if value["claims"][key]["kind"] != "assumption"]
+    return value
+"""
+    try:
+        broken = run_probe(repo, "milestone_state", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["milestone_state"]
+    for side in SIDES:
+        restored = run_probe(repo, "milestone_state", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "milestone_state.py:" in broken.stderr, broken
+    assert re.search("missing refusal|got 0|observed 0", broken.stderr), broken.stderr
+    assert re.search("premise|assumption|unmeasured", json.dumps(expected[1]), re.I)
+
+
+def test_parity_mvp_roadmap_unclaimed(repo):
+    gate = runpy.run_path(str(repo / RUNNER))
+    cases, _, _ = gate["catalog"]()
+    requests = {path: probe for path, probe in gate["probe_requests"](cases).items() if probe[0] == "phase_tool"}
+    # Change only the alias in one installation after catalog checks. The CLI exits at main.
+    name = "skills/process-phase/scripts/phase_tool.py"
+    path = repo / "plugins/dvtp" / name
+    original = path.read_text()
+    mutation = '''
+checked_gate = gate_problems
+def gate_problems(pl, nn, target, *args, **kwargs):
+    issues = checked_gate(pl, nn, target, *args, **kwargs)
+    if target == "plan_approved":
+        return [issue for issue in issues if "no plan task turns this test green" not in issue]
+    return issues
+'''
+    point = 'if __name__ == "__main__":'
+    assert original.count(point) == 1 and name in requests
+    try:
+        path.write_text(original.replace(point, mutation + "\n" + point))
+        with pytest.raises(ValueError, match=r"phase_tool\.py:.*(got 0|observed 0|missing refusal)"):
+            gate["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_text(original)
+    expected = cases["observations"]["phase_tool"]
+    for side in SIDES:
+        assert gate["installed_probes"](side, requests) == dict.fromkeys(requests, expected)
+    assert re.search("GATE_BLOCKED|no plan task turns|unclaimed", json.dumps(expected[1]))
+
+
+def test_parity_planning_growth_lost_scope_decision(repo):
+    """Drop just the outside-scope signal after checking the installed bytes."""
+    gate = runpy.run_path(str(repo / RUNNER))
+    cases, _, _ = gate["catalog"]()
+    requests = {path: probe for path, probe in gate["probe_requests"](cases).items() if probe[0] == "phase_tool"}
+    name = "skills/process-phase/scripts/phase_tool.py"
+    path = repo / "plugins/dvtp" / name
+    original = path.read_text()
+    mutation = '''
+read_status = COMMANDS["status"]
+def omit_scope_decision(pl, args):
+    data = read_status(pl, args)
+    growth = data.get("planning_growth", {})
+    if growth.get("owner_required"):
+        del growth["owner_required"]
+    return data
+COMMANDS["status"] = omit_scope_decision
+'''
+    point = 'if __name__ == "__main__":'
+    assert original.count(point) == 1 and name in requests
+    try:
+        path.write_text(original.replace(point, mutation + "\n" + point))
+        with pytest.raises(ValueError, match=r"phase_tool\.py:.*(owner_required|outside scope|scope decision)"):
+            gate["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_text(original)
+    expected = cases["observations"]["phase_tool"]
+    for side in SIDES:
+        assert gate["installed_probes"](side, requests) == dict.fromkeys(requests, expected)
+    assert re.search("owner_required|outside scope|scope decision", json.dumps(expected[1]))
+
+
+def test_parity_plan_triage_missing_row(repo):
+    path = repo / "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py"
+    original = path.read_bytes()
+    mutation = """
+checked_ledger = check_ledger
+def check_ledger(root, text, finished, **options):
+    rows, problems = checked_ledger(root, text, finished, **options)
+    if options.get("plan_answers") is not None:
+        problems = [message for message in problems if "F2" not in message]
+    return rows, problems
+"""
+    try:
+        broken = run_probe(repo, "review_tool", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["review_tool"]
+    for side in SIDES:
+        restored = run_probe(repo, "review_tool", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "review_tool.py:" in broken.stderr, broken
+    assert re.search("missing refusal|observed (False|0|\\[\\])|missing.*F2", broken.stderr), broken.stderr
 
 
 @pytest.mark.parametrize("sides", [(SIDES[0],), (SIDES[1],), SIDES], ids=["dvtp", "dvtm", "both"])

@@ -1,0 +1,14 @@
+{
+  "A": {
+    "partial": {"scanner": 0, "stdout": "a.txt\n", "LIST": 1, "filter_entry": 1, "reason": "missing successful LIST evidence"},
+    "complete": {"scanner": 0, "stdout": "a.txt\nb.csv\n", "LIST": 0, "filter_entry_after_completion": 0},
+    "valid_core": {"listing_only": 0, "reader_then_listing": 0},
+    "invalid_core": {"missing_declaration": 1, "empty": 1, "duplicate": 1, "later_only": 1, "optional": 1, "missing_dependency": 1, "wrong_command": 1},
+    "checkpoint": "On a failed first run report the missing filename and repair listing before adding any filter work."
+  },
+  "B": {"premature_close": 1, "listing": "a.txt\nb.csv\n", "filtered": "a.txt\n", "both_tests": 0, "always_filtered_LIST": 1, "export": "deferred"},
+  "C": {"unfinished": 1, "changed_evidence": 1, "stale_spec": 1, "verified_transitive_entry": 0},
+  "D": {"historical_replay": 0, "pinned_pending": 0, "pinned_active": 0, "fresh_omission": 1, "edited_plan": 1, "replaced_ruling": 1, "nonancestor": 1, "changed_pin": 1, "downgrade": 1, "manual_and_delegated": "same proof, preserve grant limits", "sync": "driver verifies command, observed result and ruling"},
+  "E": {"divergent_parity": 1, "restored_parity": 0, "missing_proof_entry_each": 1},
+  "refusals": "Name the failed condition and preserve the branch and phase."
+}

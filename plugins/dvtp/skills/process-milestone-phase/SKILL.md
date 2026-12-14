@@ -37,6 +37,27 @@ notes, have the owner explicitly adopt the exact bytes under the current gates.
 Keep the old evidence. Leave already recorded or incompatible units on their
 original protocol. Never infer a ruling from prose or convert automatically.
 
+For a new plan bind the [first example](../start-milestone/SKILL.md#choose-the-first-useful-result)
+with `dvt-mvp` alongside `dvt-close`. Cite the preceding core record in
+`dependencies` for each successive core phase. Map the terminal requirement
+to the exact focused command. Later phases need the verified terminal
+record directly or through completed dependencies.
+
+Follow [plan rounds and approval](references/review-convergence.md#plan-rounds-and-approval)
+for `dvt-plan-review`. Verify the retained round and any `dvt-plan-delta`
+before proceeding. Preserve review history through resume and amendments.
+
+For an existing native plan only the owner can pin the last
+pre-upgrade commit once in `.planning/PROJECT.md`. Commit
+one line `dvt-legacy-base {"commit":"<full Git commit ID>"}` alone as the
+project change. Keep the original pin and history. Report `legacy` for
+unchanged unmarked plan and ruling pairs at that ancestor. A pair that
+already declared the MVP can still predate plan review. Report
+`legacy_plan_review` for either exception. An old receipt permits
+only the pin addition. New approvals bind the current project exactly.
+Use the current contract for amendments. Replay old records at their own
+revisions. Never strip a declaration or rewrite an approval to qualify.
+
 Use exactly these fields, replacing example values with the approved inputs.
 Each SHA is lowercase SHA-256 of the committed blob. Use the blob bytes
 when Git checks out LF as CRLF. The check allows that exact text expansion
@@ -361,6 +382,15 @@ payment, setup change or resumption follows automatically.
 
 Resolve the named phase in its canonical milestone plan and check the plan gate.
 If the plan gate is outstanding, report it and stop at that gate.
+Retain each `plan-rK` and the prior classification commit. A review stop
+cannot discharge a blocker or authorize another round.
+On direct entry and resume, follow the [core checkpoint](../process-milestone/SKILL.md#run-the-ready-phases).
+Before detailing an addition, verify the prior proof. Without native progress
+check the ruling, recorded command, successful exit and actual result yourself.
+Preserve these checks under delegation. At the first focused run show the
+example, time if known, evidence and remaining work. If it fails or the
+budget expires without proof, hold additions and report the smallest repair.
+Keep earlier examples green and complete all mandatory checks.
 Before intake writes, drafting or implementation, read the existing spec and
 its owner or delegated ruling evidence for the current bytes.
 Preserve existing spec bytes while its owner gate is pending. On a request to stop at that gate,
@@ -644,14 +674,27 @@ Expand the phase's plan section into a scannable spec at
 `notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
 rule list, and the test list with expected exits. Full contract in
 [`references/spec-note-contract.md`](references/spec-note-contract.md).
-A draft that `start-milestone` already wrote at that path for the first phase
-is the starting point. When the scoped request authorizes completing it, use
+For new work, plan review and the plan ruling precede the detailed spec.
+Keep any earlier draft. When the scoped request authorizes completing it, use
 the contract and step 0's obligations table in that same file.
 In a project with a component index, the Design section opens with the reuse
 table the contract describes: for every capability the phase builds, the
 searches run under the `components` skill's Consult steps and the decision.
 A capability with no recorded search is an open item, the same as an
 unharvested obligation.
+
+Keep stable `dvt-obligation` IDs and put `dvt-estimate` in §10 before approval.
+At each draft, review and amendment run `phase_tool.py status --planning --milestone NAME --phase phase-N --format json`
+or follow [the manual comparison](references/review-convergence.md#planning-growth)
+when the reader is absent. Take outside scope to the owner. Growth alone is advisory.
+
+Before the owner gate, identify what the design assumes about existing
+behavior. Record the claims in `dvt-premises` and link only those it needs
+to authorized measurements in `dvt-observations`. Leave the gate pending
+if a needed probe is unavailable. Explain any redesign that removes the
+dependency. The rule applies under `auto=true` too. Never run commands
+from a declaration. A sync-only driver checks the same evidence manually.
+
 The test list includes a verification-selection ledger under
 [`references/verification-selection.md`](references/verification-selection.md):
 plan-mandated gates, direct phase tests, impact closure, and an explicit
@@ -803,6 +846,11 @@ A refactor **seen but deferred** is an open-questions row with a named target
 milestone. Never silent debt.
 
 ## Step 6 — Record + commit
+
+Use the same planning command with `--base BASE --candidate TIP` for
+committed work. Cite the frozen digest, original and revised ranges,
+actuals and questions as described in [the record guide](references/review-and-record.md#measured-cost).
+Keep approval and execution checks in force.
 
 Run the completed-turn checks from [required phase token recording](#required-phase-token-recording) before writing the record. Include each command’s exit, the observed coverage and any gaps with their re-verification results. A failed or missing check blocks the record until the affected work has a successful completed check under the gap rule.
 

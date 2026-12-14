@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Apply the existing pytest observation and candidate tree conventions to a locked roadmap case.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py"
+  ],
+  "receipts": [
+    "7ce04f82d08a4b93956d099db83634c9",
+    "f4ea5cd22ac34ab8abba191f984a1d96"
+  ],
+  "version": 1,
+  "id": "a59a7550aef540ccb1ae6fed4b1a88a0"
+}

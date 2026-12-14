@@ -1152,32 +1152,15 @@ def test_paired_invocation(installed, side):
         path = PHASE.replace("process-phase", entry)
         data = (plugin / path).read_bytes()
         original = guarded_file(f"plugins/{origin}/{PHASE}")
-        _, original_header, protocol = build_plugins.skill_parts(original, origin, PHASE)
+        _, original_header, _ = build_plugins.skill_parts(original, origin, PHASE)
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
-        if origin == "dvtp":
-            heading = b"# process-phase\n"
-            progress = (
-                b"For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the "
-                b"installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved "
-                b"verification choices and the full padded phase ID. Without capture run ordinary implementation. "
-                b"Complete the final regression and local close, then return to the supervisor.\n\n"
-            )
-            protocol = protocol.replace(heading, progress + heading, 1)
-        else:
-            protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
-            # The supervisor owns the unattended walk. Manual capture still needs a fresh submit.
-            protocol = protocol.replace(b"prompt boundary after arming for native capture",
-                                        b"fresh submit after arming for manual native capture", 1)
-            protocol = protocol.replace(b"cross the capture prompt boundaries stated above",
-                                        b"use the selected capture path above", 1)
-            protocol = protocol.replace(
-                b"A native driver pauses at the prompt boundary. A stream controller can launch the fresh turn "
-                b"once the owner has explicitly authorized that controller for this scope.",
-                b"For manual native capture, begin the fresh turn in the armed checkout. "
-                b"For supervised progress, return control to the authorized supervisor.", 1)
-            # Pin the revised capture instructions independently, leaving all
-            # other protocol bytes subject to the original migration control.
+        assert b"dvt-premises" in body and b"dvt-observations" in body
+        assert b"Never run commands" in body
+        assert b"dvt-obligation" in body and b"dvt-estimate" in body
+        assert b"--base BASE --candidate TIP" in body
+        if origin == "dvtm":
+            # Check each permission addition independently of the full protocol.
             start = b"## Required phase token recording\n"
             driver = b"### Driver evidence for a private action\n"
             end = b"## Reachability evidence for enabled projects\n"
@@ -1187,9 +1170,6 @@ def test_paired_invocation(installed, side):
                 "b2b72e0d8c023274f245384cfdb58650ac6c07d6eca4d0e9bae145e4cb56934a")
             assert hashlib.sha256(evidence).hexdigest() == (
                 "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
-            protocol = protocol[:protocol.index(start)] + capture + evidence + protocol[protocol.index(end):]
-            # Insert only the new installed guidance. Keep every byte of
-            # ordinary intake and both earlier capture assertions above.
             ordinary = b"For a fresh scope, take intake once."
             intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
             limits = intake.index(b"**Limits on reuse.**")
@@ -1198,8 +1178,42 @@ def test_paired_invocation(installed, side):
                 "d78f58505d5c2c6d2b92dbb94c7b1567d74588fb001f31c82ab2216a48526dbc")
             assert hashlib.sha256(intake[:limits] + intake[after_limits:]).hexdigest() == (
                 "976191acdb4624483ab1d722ced405cd2f32598bca5b4ca0bbf4e1a52396a2d5")
-            protocol = protocol.replace(ordinary, intake + ordinary, 1)
-        assert body.endswith(protocol)
+            # Retain the canonical call and the plan review boundary in the migrated suffix.
+            boundary = b"\n# Process Phase\n\n"
+            assert body.count(boundary) == 1
+            suffix = body[body.index(boundary):]
+            assert suffix.count(capture + evidence) == 1
+            assert suffix.count(intake + ordinary) == 1
+            assert b"process-milestone-phase PHASE MILESTONE" in suffix
+            assert b"status --planning --milestone NAME --phase phase-N" in suffix
+            assert b"plan-rK" in suffix and b"cannot discharge a blocker" in suffix
+            assert b"fresh submit after arming for manual native capture" in suffix
+            assert b"use the selected capture path above" in suffix
+            assert b"For manual native capture, begin the fresh turn in the armed checkout." in suffix
+            assert b"For supervised progress, return control to the authorized supervisor." in suffix
+            assert hashlib.sha256(suffix).hexdigest() == (
+                "faa606c3038169ed1c292770b040798f17c71a39ca5d8694b355120aac91ada2"
+            )
+        else:
+            progress = (
+                b"For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the "
+                b"installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved "
+                b"verification choices and the full padded phase ID. Without capture run ordinary implementation. "
+                b"Complete the final regression and local close, then return to the supervisor.\n\n"
+            )
+            assert body.count(progress + b"# process-phase\n") == 1
+            # Keep the historical first transition above intact. Specify now binds
+            # measurements before the test lock, alongside the earlier plan checks.
+            boundary = b"\n# process-phase\n\n"
+            assert body.count(boundary) == 1
+            suffix = body[body.index(boundary):]
+            assert b"mvp_case" in suffix and b"wave-accept NN 1 --candidate FULL_SHA --run-pytest" in suffix
+            assert b"only with permission to execute project tests" in suffix
+            assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
+            assert b"status --planning --phase NN" in suffix
+            assert hashlib.sha256(suffix).hexdigest() == (
+                "40bcd8af264a049ccf74027a3996e54c9fc1ca8d42eadeaee6d4a6e518451b7a"
+            )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
         assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")

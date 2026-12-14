@@ -1,0 +1,116 @@
+{
+  "base": "f0281e22",
+  "base_commit": "f0281e220959c03d4b2c63e94fc179b53bdfe70a",
+  "claims": [
+    "Both supported independent and measured decisions work, including template comments, symlinked ancestor roots and retained evidence. Child redirects are refused.",
+    "Moving the plan approval checks preserves behavior. The comparison remains strict with automatic Git packing disabled only in disposable fixtures."
+  ],
+  "created": "2026-12-14T09:48:53.847398+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-4-r2/diff.patch",
+      "sha256": "bae60417944bd67e2da700fac2b95bcd2d99bef9b274c48b467b6d9bf4e01ac7"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/milestone_state.py",
+      "sha256": "9359f64a41e85b32fdfb0203206c26d3e88180fefd6392fc0f3777c9738a8b41"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "a072ff5abea2eab98f34303116a7f0f0d0a32528c2559f5aabed22b6c55691af"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "a29298dae596bb25732cc41293a070a06180b6cf05cfa0d9276681465c1f435e"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "91c8543f0ef8107ef58da72b07a129b5705f95ea49809b36406f30ef852d170d"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "80f9efda3d32d6873a380aef25e0cca53b3ab8e304cd8337f7a26b42127b60ac"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "50d42f5b3bb832db4f8e7ef363ddcd47b73f4f5f3cdedd191c1636418fe60c97"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "4bb051f7bfe100713d8c2d66ff178b0f05e14d9cf8e7b9a945de400f1409b6fd"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "9359f64a41e85b32fdfb0203206c26d3e88180fefd6392fc0f3777c9738a8b41"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "a072ff5abea2eab98f34303116a7f0f0d0a32528c2559f5aabed22b6c55691af"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "9359f64a41e85b32fdfb0203206c26d3e88180fefd6392fc0f3777c9738a8b41"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "a072ff5abea2eab98f34303116a7f0f0d0a32528c2559f5aabed22b6c55691af"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "4bb051f7bfe100713d8c2d66ff178b0f05e14d9cf8e7b9a945de400f1409b6fd"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "9359f64a41e85b32fdfb0203206c26d3e88180fefd6392fc0f3777c9738a8b41"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "a072ff5abea2eab98f34303116a7f0f0d0a32528c2559f5aabed22b6c55691af"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "9359f64a41e85b32fdfb0203206c26d3e88180fefd6392fc0f3777c9738a8b41"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "a072ff5abea2eab98f34303116a7f0f0d0a32528c2559f5aabed22b6c55691af"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "c1650070eeb8045af211bce79829662a90861bffe06d3bfde3685c068ae74e34"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "706db330233c30b4533f49147341510422fa9ab397c5acae65043c89a2441451"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "adf7dd617043eef260ae8e78a96b16ce47021b525e89a77971ca57243fb14c8a"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-4/findings.md",
+      "sha256": "f9fb7caebb36245ae124b63c6b2d51f98929a6bd1bd76f325bc982372aadeead"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-4/repair-red.patch",
+      "sha256": "cd349d12b20e2ca6ac126d48c4a56ad8496eeb1cd29536aacb78d2e10825c6aa"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-4-spec.md",
+      "sha256": "1c1b270f502e5d4ee9b38359813ae16062f7650d7f92bc52624c352da9cbbfc2"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-4-r1/FINDINGS.md",
+      "sha256": "470c360f9f2a555e413e1f6f49b89d5f7c29355ab4710ead5408b82e1eb25e00"
+    }
+  ],
+  "head": "1b4175125954278e0a92df9b7d4e9d2c6899ec9f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final focused repair review of phase-4-r1 F1 and F2. Check partial sync, template prose, actual declaration recognition, predecessor paths, gate extraction, and fixture isolation. Only concrete regressions under supported inputs. Keep under 300 words. Read only. Do not invoke external tools or other reviewers. Report each finding with a distinct F-number and concrete counterexample. Do not access .codex, credentials or personal files.",
+  "subject": "phase",
+  "version": 1
+}

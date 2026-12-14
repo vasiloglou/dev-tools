@@ -1,0 +1,94 @@
+{
+  "query": "roadmap test lock wave acceptance",
+  "time": "2026-12-14T06:30:40.307911+00:00",
+  "head": "1b5b7569c1846871c5e25b1136b2c0fcc6c3e19a",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.wave_supervisor_relock",
+        "skills.phase.process-phase.scripts.phase_tool.wave_moved_waivable",
+        "skills.phase.process-phase.scripts.phase_tool.finished_elsewhere",
+        "skills.phase.process-phase.scripts.phase_tool.wave_supervisor_locks",
+        "skills.phase.process-phase.scripts.phase_tool.wave_supervisor_paths"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/milestone_execution.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.milestone_execution.Execution.helper_tests",
+        "skills.phase.process-phase.scripts.milestone_execution.Execution.lock",
+        "skills.phase.process-phase.scripts.milestone_execution.Execution.occupied",
+        "skills.phase.process-phase.scripts.milestone_execution.Execution.publish"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/milestone_state.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.milestone_state.roadmap",
+        "skills.phase.process-phase.scripts.milestone_state.Milestone.tests",
+        "skills.phase.process-phase.scripts.milestone_state.Milestone.decision_row"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/milestone_tests.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.milestone_tests.Acceptance.inputs",
+        "skills.phase.process-phase.scripts.milestone_tests.Acceptance.run_tests",
+        "skills.phase.process-phase.scripts.milestone_tests.Acceptance.history",
+        "skills.phase.process-phase.scripts.milestone_tests.Acceptance.check_lock",
+        "skills.phase.process-phase.scripts.milestone_tests.Acceptance.complete"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "76493fe525924537b50c2a52fe3e2310"
+}
