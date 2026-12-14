@@ -1,0 +1,201 @@
+{
+  "base": "e8223eccae57e1e883085b511da0bc1b7290aedc",
+  "base_commit": "e8223eccae57e1e883085b511da0bc1b7290aedc",
+  "claims": [
+    "New native plans bind a nonempty ordered required core and exact focused command. An addition needs a replayable terminal core proof under the approved example, including on direct entry and resume.",
+    "A bad listing keeps filtering blocked. A verified listing admits it without a new planning cycle. Core success alone cannot close outstanding required work. A historical pin admits only unchanged unmarked pairs at an ancestor, retaining original checks and evidence.",
+    "Both plugins preserve their invocation permissions, aliases and current routing. Installed probes detect a one-sided failure to require proof. Instructions defer new detailed specs until the plan gate and describe recovery on a miss."
+  ],
+  "created": "2026-12-14T05:54:55.932269+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "782fdfe6cdf2096d09e72ad739de5d8440a601a581a4f1f578c926e5090442db"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "bf0fda6acf23143623961e2eb6e949ab4b1bacd53500423d37df28949e5d3212"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "a75ccef5a05503503bcac76734b5e0c6df7d99f36f9c9e75ab49c738a635719e"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "323bfe3a3a812ef929d9fbc102dc865809c343bbf6244d60198ee0f6eb7db237"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-1/findings.md",
+      "sha256": "75f833015f602fca089a140079b2935514f4d665e082b21da6d3ae36b7338497"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-1/first-result.md",
+      "sha256": "b731fa8115f30b94f010cde922cb3e1e2ad904a57d497d8175a3833a98e6d613"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-1/first-result.patch",
+      "sha256": "2117484402cf23fafa3576528f23ff61b48ab6dd8cb484c5f6671a477b5cb00a"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-1/p1-answers.diff",
+      "sha256": "f157820d3836d33476bbb99c598fb694f9ec0afd9a72860b6e6db356ade8899f"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-1/red.md",
+      "sha256": "fec377e3967fdadc24991574346a9097bd503d403a8540143875bac3b1d7e17e"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "83d303e6b26d4650921ff1388729c76bb1397419877ffcf30cb403e2a5501421"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "ad3f7f2f3e115fd257f6eac69e0267fb017a54f3c2bc85e52a07efdccc40480e"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "bc25047dda9bb72c643ea4ac385e778ae2f5cbd2a86876d15db46f4824993d48"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "2ebf2012f6c04ef83dcf63af5b5e14aca94d22e68f003330cb07ac3972215966"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "c316f33a4e1eed537521f74fbee35abf55e7d40359d5aba33ee6ff4d77025aaf"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "4e8a37bbc2fd85777e8646e8b0ab8aa37268e5650f72f599c1d468ef9187a3d3"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/SKILL.md",
+      "sha256": "e7e448fa68ddb8d99272fa2a6c8f9baa886a4aefc2e33e61e30f9e9750c3642f"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/references/milestone-record-format.md",
+      "sha256": "ce8e9344606d79e7abd0854dd46cbda9a98b10514fc5c7d1755cd82ed3598881"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone/SKILL.md",
+      "sha256": "f3e833d625db05a3ae38e450ccfdf2f0dadb390ceb7867b20200cfb38c57f06a"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/milestone-record-format.md",
+      "sha256": "ce8e9344606d79e7abd0854dd46cbda9a98b10514fc5c7d1755cd82ed3598881"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "e042b12db47c15ada1dbe65181109e7093512bef6432c640734c5f27d672bf41"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "39d87312fca34d378af33bf68f74299a9d6827b3ba7b208461a16b5ad818921d"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "e042b12db47c15ada1dbe65181109e7093512bef6432c640734c5f27d672bf41"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "39d87312fca34d378af33bf68f74299a9d6827b3ba7b208461a16b5ad818921d"
+    },
+    {
+      "path": "plugins/dvtm/skills/start-milestone/SKILL.md",
+      "sha256": "f5ffe8180bc7aef4d749e1e1084d951f8d69da351eb87fcd9d5ca8e2e0ffca8e"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "668475d9b7a14394c63b087b0095f1b432d536008f47d68e6933704455549c14"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/SKILL.md",
+      "sha256": "0ea4b35a41cd6f774eebde18c7dcb7486efec67f606ac343c391638d19c248f1"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/references/milestone-record-format.md",
+      "sha256": "ce8e9344606d79e7abd0854dd46cbda9a98b10514fc5c7d1755cd82ed3598881"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone/SKILL.md",
+      "sha256": "8a9e4477c7d60bb4016e0af5f410641a65774fcc94692688f14efd7344c42b1a"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/milestone-record-format.md",
+      "sha256": "ce8e9344606d79e7abd0854dd46cbda9a98b10514fc5c7d1755cd82ed3598881"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_state.py",
+      "sha256": "e042b12db47c15ada1dbe65181109e7093512bef6432c640734c5f27d672bf41"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "39d87312fca34d378af33bf68f74299a9d6827b3ba7b208461a16b5ad818921d"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py",
+      "sha256": "e042b12db47c15ada1dbe65181109e7093512bef6432c640734c5f27d672bf41"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "39d87312fca34d378af33bf68f74299a9d6827b3ba7b208461a16b5ad818921d"
+    },
+    {
+      "path": "plugins/dvtp/skills/start-milestone/SKILL.md",
+      "sha256": "093bfaf48b2e4c2308a1e99820de8d2817dccb1b6885c4340e390becd94206ac"
+    },
+    {
+      "path": "skills/milestone/process-milestone/SKILL.md",
+      "sha256": "4dd7072bb28d6a1da8099cbaa493e57738f551d276df2a09824f4be1dca38194"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "ccb0effec17e9030b15c16f12f60fe0cb496b33a964fbb7521eb688135f52386"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/milestone-record-format.md",
+      "sha256": "1beb24f6b2b8b8a5cbb342b53ad263566f2c1ea27784a897acbd15bbeebbe93f"
+    },
+    {
+      "path": "skills/milestone/start-milestone/SKILL.md",
+      "sha256": "b6dd108668ce51ea879a9601c4f1743c58fe2de7f1209179b8694b71330c4afd"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/milestone_state.py",
+      "sha256": "e042b12db47c15ada1dbe65181109e7093512bef6432c640734c5f27d672bf41"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "39d87312fca34d378af33bf68f74299a9d6827b3ba7b208461a16b5ad818921d"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "0829046c2ac825a644ff9d7e7c062523ca407ea64506d6d4d28ca6a8a566ba76"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "e977b1a4ad4788b50c0506f3ef109f7f2fd13549780a1457a7eae73b752171d9"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "d9068f8090566c9132a873492844b64f95c9397c24b6193058175b166bb8126a"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "8df92c9a99b6a2e42bf3aec0e3c85ab733c8a2d263db913910c74954dbfea6e6"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/phase-1-spec.md",
+      "sha256": "5a3d927be35cd661fb888c22f7d73d5c2d5d9d7540998e505d495b7663c36725"
+    }
+  ],
+  "head": "3bf218ec0688c76381ef61ac31abe7c1046ee17f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute phase 1 C1-C2 and O5 from the attached spec and full product diff against e8223ecc. Check both canonical installations, both client routes, approval and resume, the pinned upgrade, command/result binding, dependency chains, negative controls, guidance, pins and alias preservation. The first check used a seeded checkpoint. The increment also starts a fresh current-format unit. Native progress is optional. Do not assume the sync-only protocol or a test command can prove the owner's judgment. Identify any legal case contradicting the contract, cite source line(s) and distinguish blocking incorrect behavior, hardening and completeness. State what holds and limits. A clear result is allowed. Scope ends at milestone admission and retention of ordinary verification. Roadmap changes, new plan review limits, premise validation and cost reporting are later phases. Read only. Do not invoke external tools or other reviewers. Report each finding with a distinct F-number and concrete counterexample. Do not access .codex, credentials or personal files.",
+  "subject": "phase",
+  "version": 1
+}
