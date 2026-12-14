@@ -34,13 +34,13 @@ def decide(available: bool | None, branch: bool | None, active: bool | None) -> 
     return "allow" if all(values) else "unknown"
 
 
-def checkout(rows, *, loan_end=10, activation=9):
+def checkout(rows, *, copy=1, loan_end=10, activation=9):
     """One copy and one local member at checkout. Times are integer ticks."""
-    desk = rows[0]["branch"]
-    branches = {row["branch"] for row in rows}
+    branches = {row["branch"] for row in rows if row["copy"] == copy}
+    desk = min(branches)
     observations = [loan_end <= 10, True if len(branches) == 1 else None, activation <= 10]
     return dict(held=rows, desk=desk, checkout=10, member=[desk, 1], activation=activation,
-                loan={"copy": rows[0]["copy"], "borrower": [desk, 2], "end": loan_end},
+                loan={"copy": copy, "borrower": [desk, 2], "end": loan_end},
                 observations=observations)
 
 
@@ -48,9 +48,15 @@ def population(pop, meta, kind, seed):
     """Check actual facts independently of the generator's prediction."""
     doc = json.loads(pop)
     rows = sorted(doc["facts"]["held"], key=canonical)
-    if not rows or len({r["copy"] for r in rows}) != 1:
-        raise ValueError("expected one copy")
-    duplicate = len({r["branch"] for r in rows}) > 1
+    groups = {}
+    for row in rows:
+        if type(row["copy"]) is not int or type(row["branch"]) is not int:
+            raise ValueError("expected integer identifiers")
+        groups.setdefault(row["copy"], set()).add(row["branch"])
+    if not groups:
+        raise ValueError("no subjects")
+    duplicates = [copy for copy, desks in groups.items() if len(desks) > 1]
+    duplicate = bool(duplicates)
     violating = kind == "violating"
     if (duplicate != violating or doc["population"]["label"] != kind or meta["class"] != kind
             or meta["population_sha256"] != sha(pop) or meta["gnd_version"] != "0.7.1"
@@ -59,7 +65,7 @@ def population(pop, meta, kind, seed):
             or meta["expectations"][TARGET]["expected_verdict"] != ("fail" if violating else "pass")
             or violating and (meta["target"] != TARGET or meta["isolation_verified"] is not True)):
         raise ValueError("wrong uniqueness prediction or provenance")
-    return checkout(rows)
+    return checkout(rows, copy=min(duplicates or groups))
 
 
 def synthesize(model, out, seed, kind, remaining):
@@ -86,6 +92,14 @@ def generate(model: Path, out: Path, *, seed: int) -> dict:
     start = time.monotonic()
     if seed not in (17, 29) or not out.is_dir() or out.is_symlink():
         raise ValueError("use a registered trial directory and seed 17 or 29")
+    kinds = ("conforming", "violating")
+    targets = {"challenge-model.json", "challenge.json", "run.json", "manifest.json",
+               "challenge-inputs.json", "challenge-expectations.json"}
+    for kind in kinds:
+        targets.update(("raw-" + kind, kind + ".json", kind + ".meta.json"))
+    for path in out.iterdir():
+        if path.name in targets:
+            raise FileExistsError(path.name)
     anchors = json.loads(model.with_name("inputs.json").read_bytes())
     key = model.with_name("answers.json").read_bytes()
     answers = json.loads(key)
@@ -95,8 +109,9 @@ def generate(model: Path, out: Path, *, seed: int) -> dict:
     deps = dict(model=sha(model.read_bytes()), generator=code, adapter=code, decisions=sha(key),
                 gnd=sha(PIN.encode()))
     cases, inputs, labels = [], {}, {}
-    required = [*anchors, "boundary", "late", "conforming", "violating", "empty", "unsupported"]
-    obligation = dict(id="checkout", scope={"checkout": 10, "copies": 1}, required=required,
+    missing = {"empty": "zero subjects", "unsupported": "no generator coverage"}
+    required = [*anchors, "boundary", "late", *kinds, *missing]
+    obligation = dict(id="checkout", scope={"checkout": 10, "selected_copies": 1}, required=required,
                       rule_sha256=sha(canonical(anchors)), dependencies=deps)
 
     def add(variant, value, expected, **extra):
@@ -109,10 +124,10 @@ def generate(model: Path, out: Path, *, seed: int) -> dict:
 
     save(out / "challenge-model.json", model.read_bytes())
     try:
-        if len(required) - 2 > LIMIT:
+        if len(required) - len(missing) > LIMIT:
             raise ValueError("case budget exhausted")
         for name, values in anchors.items():
-            add(name, dict(checkout=10, desk=1, member=[2 if name == "other-desk" else 1, 1],
+            add(name, dict(checkout=10, desk=1, member=[2 if values[1] is False else 1, 1],
                            observations=values), answers[name])
         held = [{"copy": 1, "branch": 1}]
         for name, activation, expected in [("boundary", 10, "allow"), ("late", 11, "deny")]:
@@ -120,14 +135,14 @@ def generate(model: Path, out: Path, *, seed: int) -> dict:
             if decide(*value["observations"]) != expected:
                 raise ValueError("boundary mismatch")
             add(name, value, expected)
-        for kind in ("conforming", "violating"):
+        for kind in kinds:
             remaining = SECONDS - (time.monotonic() - start)
             if remaining <= 0:
                 raise TimeoutError("time budget exhausted")
             value, source = synthesize(out / "challenge-model.json", out, seed, kind, remaining)
             add(kind, value, decide(*value["observations"]), **source)
         gaps = [dict(obligation="checkout", variant=v, count=0, denominator=len(required), reason=r)
-                for v, r in [("empty", "zero subjects"), ("unsupported", "no generator coverage")]]
+                for v, r in missing.items()]
         manifest = dict(version=1, seed=seed, cases=cases, obligations=[obligation], uncovered=gaps)
         report = dict(version=1, trial=out.name,
                       manifest_sha256=save(out / "manifest.json", canonical(manifest)),

@@ -694,3 +694,15 @@ def test_parity_challenge(repo, provider):
     done = run_probe(repo, "phase_tool", provider)
     assert done.returncode == 1 and "challenge" in done.stderr, done.stderr
     assert "expected exit 1" in done.stderr and "got 0" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_challenge_valid_manifest(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    anchor = '    manifest = _control_file(folder, "manifest.json", report["manifest_sha256"])'
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, "    raise ValueError"))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "challenge: expected invalid evidence" in done.stderr, done.stderr

@@ -676,7 +676,7 @@
           ]
         },
         ["prove"],
-        ["challenge EXP-001-trial missing or invalid evidence"]
+        ["challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 0 executed"]
       ],
       [
         "UNKNOWN_PHASE",
@@ -699,7 +699,7 @@
           ]
         },
         ["Claim controls: EXP-001-trial G1 needs both allow and deny controls"],
-        ["challenge EXP-001-trial missing or invalid evidence"]
+        ["challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 0 executed"]
       ]
     ],
     "milestone_state": [

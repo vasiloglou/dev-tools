@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "cc5d712c2ff71b1ddbe1db65f117f21da6502327790f01836cbd643c457e7b6d"
+CASE_SHA256 = "9fcc1ec25e385e0b3224b5bd976eb97212b665dfe4c2bc786466d9f2424537bc"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1081,21 +1081,51 @@ class Probes:
         good = {"id": "a", "observed": "allow"}
         bad = {"id": "b", "observed": "deny"}
         pair = prove({"a": "active", "b": "inactive"}, {"a": "allow", "b": "deny"}, [good, bad], 0)
-        save("challenge.json", {})
-        context = phase / "04-CONTEXT.md"
-        original = context.read_text()
-        try:
-            advisory = run("check", "--prove", "04")
-            context.write_text(original.replace("trial_home:", "challenge: required\ntrial_home:"))
-            enforced = run("check", "--prove", "04", code=1)
-        except ValueError as exc:
-            raise ValueError(f"challenge: {str(exc).splitlines()[0]}") from exc
-        context.write_text(original)
+        advisory, enforced = self._challenge(phase, trial, run, save)
         (project / "trials" / trial / "challenge.json").unlink()
         missing = prove({"a": "active"}, {"a": "allow"}, [good], 1)
         return (pair["data"]["checks"], [i["message"] for i in missing["data"]["issues"]],
-                [n for n in advisory["data"]["notes"] if n.startswith("challenge ")],
-                [i["message"] for i in enforced["data"]["issues"]])
+                advisory, enforced)
+
+    def _challenge(self, phase, trial, run, save):
+        """Compare broken and frozen evidence before removing the paired controls."""
+        context = phase / "04-CONTEXT.md"
+        original = context.read_text()
+        advisory, enforced = [], []
+
+        def challenge():
+            try:
+                context.write_text(original)
+                info = run("check", "--prove", "04")
+                context.write_text(original.replace("trial_home:", "challenge: required\ntrial_home:"))
+                refusal = run("check", "--prove", "04", code=1)
+            except ValueError as exc:
+                raise ValueError(f"challenge: {str(exc).splitlines()[0]}") from exc
+            advisory.extend(n for n in info["data"]["notes"] if n.startswith("challenge "))
+            enforced.extend(i["message"] for i in refusal["data"]["issues"])
+
+        save("challenge.json", {})
+        challenge()
+
+        def canonical_hash(value):
+            return digest(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
+
+        deps = dict.fromkeys(("model", "generator", "adapter", "decisions", "gnd"), "a" * 64)
+        ob = dict(id="checkout", rule_sha256="b" * 64, scope={"desk": 1},
+                  required=["active"], dependencies=deps)
+        value = {"active": True}
+        row = dict(obligation="checkout", variant="active", origin="authored", input_sha256=canonical_hash(value))
+        key = canonical_hash(dict(**row, seed=17, dependencies=deps))
+        frozen = dict(version=1, seed=17, obligations=[ob], cases=[dict(**row, id=key)], uncovered=[])
+        save("challenge.json", dict(version=1, trial=trial, manifest_sha256=save("manifest.json", frozen),
+             inputs_sha256=save("challenge-inputs.json", {key: value}),
+             expectations_sha256=save("challenge-expectations.json", {key: "allow"})))
+        challenge()
+        context.write_text(original)
+        require(len(advisory) == 2 and advisory == enforced
+                and "invalid evidence" in advisory[0] and "inadequate_measurement" in advisory[1],
+                "challenge: expected invalid evidence followed by a frozen corpus in both modes")
+        return advisory, enforced
 
     def _exposure(self, path, project):
         """Exercise preview and comparison in both clients on separate sibling histories."""

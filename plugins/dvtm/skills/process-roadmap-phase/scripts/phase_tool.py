@@ -2779,9 +2779,19 @@ def _challenge_manifest(folder, trial):
             require(kind in ("conforming", "violating") and kind not in generated and name(case["constraint"]))
             pop = _control_file(folder, kind + ".json", case["population_sha256"])
             meta = _control_file(folder, kind + ".meta.json", case["sidecar_sha256"])
+            source_seed = meta["baseline_seed" if kind == "violating" else "seed"]
+            constraint = case["constraint"]
+            facts = pop["facts"]
+            require(isinstance(facts, dict) and any(facts.values()) and all(
+                isinstance(rows, list) and all(isinstance(row, dict) and row for row in rows)
+                for rows in facts.values()))
             require(meta["population_sha256"] == case["population_sha256"] and meta["class"] == kind
-                    and meta["baseline_seed" if kind == "violating" else "seed"] == seed
-                    and case["constraint"] in meta["expectations"] and pop["population"]["label"] == kind)
+                    and type(source_seed) is int and source_seed == seed and pop["population"]["label"] == kind)
+            if kind == "violating":
+                require(meta["target"] == constraint and meta["isolation_verified"] is True)
+            verdict = "fail" if kind == "violating" else "pass"
+            require(isinstance(meta["expectations"], dict)
+                    and meta["expectations"][constraint]["expected_verdict"] == verdict)
             generated.add(kind)
         else:
             require(case["origin"] == "authored")
@@ -2808,7 +2818,8 @@ def _challenge_manifest(folder, trial):
         missing.remove(pair)
         gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
     require(not missing)
-    return (f"{len(seen)} cases, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+    unit = "case" if len(seen) == 1 else "cases"
+    return (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
             f"0 executed" + "".join(", " + gap for gap in gaps))
 
 
@@ -2827,10 +2838,12 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
         return [issue(location, 0, "prove", "challenge needs advisory or required")]
     home = trial_home(pl, nn)
     messages = []
-    if not home or not methods or len(facts.get("method_inside_home", [])) != len(methods):
+    inside = {row["method"] for row in facts.get("method_inside_home", [])}
+    if mode == "required" and (not home or not methods or len(inside) != len(methods)):
         messages.append("challenge needs a registered method inside the trial home")
-    else:
-        for trial in sorted({literal_cell(row[-1]) for row in methods if row}):
+    if home:
+        trials = {row["trial"] for row in facts.get("method_trial", []) if row["method"] in inside}
+        for trial in sorted(trials):
             required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
                         "answered_trial", "unchanged_conclusions")
             if not TRIAL_ID.fullmatch(trial) or not trial_directory(home, trial):
@@ -2852,7 +2865,7 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
                 messages.append(f"challenge {trial} inadequate_measurement, {counts}")
     if mode == "required":  # enforce challenge
         return [issue(location, 0, "prove", message) for message in messages]
-    if notes is not None and (settings or facts.get("method_inside_home")):
+    if notes is not None:
         notes.extend(messages)
     return []
 

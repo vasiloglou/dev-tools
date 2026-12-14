@@ -611,7 +611,13 @@ def test_challenge_replay(project, tmp_path):
             "--disposition", "kept", plain=True)
         method(repo, trial)
         result = run("check", "--prove", "04", plain=True)
-        assert "inadequate_measurement" in str(result) and "13 cases" in str(result)
+        assert "inadequate_measurement" in str(result) and "13 cases, 2 generated, 13/15 variants" in str(result)
+        assert "empty 0/15 zero subjects" in str(result) and "unsupported 0/15 no generator coverage" in str(result)
+        context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+        before = context.read_text()
+        context.write_text(before.replace("trial_home:", "challenge: required\ntrial_home:"))
+        assert "inadequate_measurement" in str(run("check", "--prove", "04", plain=True, code=1))
+        context.write_text(before)
     assert len(set(trials)) == 2
 
 
@@ -708,6 +714,7 @@ def test_challenge_files(project, case):
     if case in ("advisory", "required", "empty"):
         assert "inadequate_measurement" in str(result)
         assert ("0 cases" if case == "empty" else "2 cases") in str(result)
+        assert "0 generated" in str(result)
     else:
         assert "inadequate_measurement" not in str(result)
         assert result["error"]["code"] == "CHECK_FAILED" and "challenge" in str(result).lower()
@@ -750,3 +757,94 @@ def test_challenge_generation_failure(tmp_path, monkeypatch, fault):
     summary = json.loads((tmp_path / "run.json").read_text())
     assert summary["truncated"] and summary["count"] == (0 if fault == "limit" else 11)
     assert not (tmp_path / "challenge.json").exists()
+
+
+@pytest.mark.parametrize("fault", ["target", "isolation", "verdict", "seed", "facts", "list", "all"])
+def test_challenge_sidecar(project, fault):
+    repo, run = project
+    trial = register(run, plain=True)
+    folder = repo / "trials/04" / trial
+    method(repo, trial)
+    run("trial", "--phase", "04", "--close", trial, "--result", "ready", "--disposition", "kept", plain=True)
+
+    def save(name, obj):
+        raw = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+        if name:
+            (folder / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    deps = dict.fromkeys(("model", "generator", "adapter", "decisions", "gnd"), "a" * 64)
+    ob = dict(id="test", rule_sha256="b" * 64, dependencies=deps, scope={"desk": 1}, required=["v"])
+    value = {"copy": 1}
+    row = dict(variant="v", obligation="test", origin="generated", constraint="unique",
+               input_sha256=save(None, value), **{"class": "violating"})
+    ident = save(None, dict(**row, seed=0, dependencies=deps))
+    pop = {"population": {"label": "violating"}, "facts": {"held": [{"x": 1}]}}
+    if fault in ("facts", "all"):
+        del pop["facts"]
+    row["population_sha256"] = save("violating.json", pop)
+    meta = {"population_sha256": row["population_sha256"], "class": "violating", "baseline_seed": 0,
+            "expectations": {"unique": {"expected_verdict": "fail"}}, "target": "unique",
+            "isolation_verified": True}
+    changes = {"target": ("target", "other"), "isolation": ("isolation_verified", False),
+               "verdict": ("expectations", {"unique": {"expected_verdict": "pass"}}),
+               "seed": ("baseline_seed", False), "list": ("expectations", ["unique"])}
+    for key, (field, replacement) in changes.items():
+        if fault in (key, "all"):
+            meta[field] = replacement
+    row["sidecar_sha256"] = save("violating.meta.json", meta)
+    manifest = dict(version=1, seed=0, cases=[dict(**row, id=ident)], obligations=[ob], uncovered=[])
+    save("challenge.json", dict(version=1, trial=trial, manifest_sha256=save("manifest.json", manifest),
+                                inputs_sha256=save("challenge-inputs.json", {ident: value}),
+                                expectations_sha256=save("challenge-expectations.json", {ident: "deny"})))
+    assert "invalid evidence" in str(run("check", "--prove", "04", plain=True))
+
+
+@pytest.mark.parametrize("kind,pairs,expected", [
+    ("conforming", [(1, 1), (2, 1)], True),
+    ("conforming", [(1, 1), (2, 2)], True),
+    ("violating", [(1, 1), (1, 2), (2, 3)], None),
+    ("violating", [(1, 1), (2, 2), (2, 3)], None),
+    ("violating", [(1, 1), (2, 2)], "reject"),
+])
+def test_challenge_grouping(kind, pairs, expected):
+    api = lending()
+    rows = [dict(copy=c, branch=b) for c, b in pairs]
+    pop = json.dumps(dict(population=dict(label=kind), facts=dict(held=rows))).encode()
+    verdict = "fail" if kind == "violating" else "pass"
+    meta = {"class": kind, "population_sha256": hashlib.sha256(pop).hexdigest(), "target": api["TARGET"],
+            "seed": 17, "baseline_seed": 17, "isolation_verified": True, "gnd_version": "0.7.1",
+            "generator_version": "gnd-synth/1", "expectations": {api["TARGET"]: {"expected_verdict": verdict}}}
+    if expected == "reject":
+        with pytest.raises(ValueError, match="uniqueness"):
+            api["population"](pop, meta, kind, 17)
+    else:
+        value = api["population"](pop, meta, kind, 17)
+        assert value["observations"][1] is expected and len(value["held"]) == len(rows)
+        if expected is None:
+            assert value["loan"]["copy"] == pairs[1][0]
+
+
+@pytest.mark.parametrize("supplied", [False, True])
+def test_challenge_mixed_methods(project, supplied):
+    repo, run = project
+    trial = register(run, plain=True)
+    run("trial", "--phase", "04", "--close", trial, "--result", "ready", "--disposition", "kept", plain=True)
+    method(repo, trial)
+    proof = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
+    row = proof.read_text().splitlines()[-1].replace("G1", "G2").replace("trials/04", ".planning")
+    proof.write_text(proof.read_text() + row + "\n")
+    if supplied:
+        (repo / "trials/04" / trial / "challenge.json").write_text("{}")
+    result = run("check", "--prove", "04", plain=True)
+    assert ("invalid evidence" in str(result)) == supplied
+    assert "challenge needs" not in str(result)
+
+
+@pytest.mark.skipif(not GND, reason="requires pinned GND with synth")
+def test_challenge_conflict(tmp_path):
+    path = tmp_path / "challenge.json"
+    path.write_text("keep")
+    with pytest.raises(FileExistsError):
+        lending()["generate"](LENDING / "model.json", tmp_path, seed=17)
+    assert list(tmp_path.iterdir()) == [path] and path.read_text() == "keep"

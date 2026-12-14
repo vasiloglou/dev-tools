@@ -175,21 +175,21 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.handoff(self, path)` | method | 981 | (no docstring) |
 | `Probes.disk_cleanup(self, path)` | method | 997 | (no docstring) |
 | `Probes.phase_tool(self, path)` | method | 1016 | (no docstring) |
-| `Probes.partition_forecast(self, path)` | method | 1196 | Score a direction separately from a repair reported with and without a pair. |
-| `Probes.milestone_state(self, path)` | method | 1263 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 1269 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 1285 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 1298 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 1308 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 1324 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 1345 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 1357 | (no docstring) |
-| `probe_requests(cases)` | function | 1368 | (no docstring) |
-| `worker()` | function | 1373 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 1402 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 1423 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 1459 | (no docstring) |
-| `main()` | function | 1497 | (no docstring) |
+| `Probes.partition_forecast(self, path)` | method | 1226 | Score a direction separately from a repair reported with and without a pair. |
+| `Probes.milestone_state(self, path)` | method | 1293 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 1299 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 1315 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 1328 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 1338 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 1354 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 1375 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 1387 | (no docstring) |
+| `probe_requests(cases)` | function | 1398 | (no docstring) |
+| `worker()` | function | 1403 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 1432 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 1453 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 1489 | (no docstring) |
+| `main()` | function | 1527 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
