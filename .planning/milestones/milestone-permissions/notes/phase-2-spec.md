@@ -145,3 +145,14 @@ Estimate 650–1,200 lines of grant logic, 350–700 lines of tests, 25–70 pro
 ## 11. Approval instrument
 
 Corpus-first. Adopt the eight independently narrated groups and answer key at the delegated ruling. The spec fixes the safety properties and the externally testable operations. No optional spec round. A change to the expected outcomes returns to the owner.
+
+## Implementation findings · December 13, 2026
+
+The preceding sections remain the approval input at 9afc27d1. Adopt the following implementation details under the existing auto delegation. All eight answer groups still apply.
+
+- The helper lives in milestone_grants.py. GrantStore uses the six operations in §6, with an optional restore argument on prepare. Use the account database and two private roots, one clone per account, one active provider and client binding. A switch requires independent operator action. Phase 3 must distinguish verified equivalent relocation from a changed installation. Phase 5 must prove no transfer can reset the accounting lineage.
+- Supported authority uses an independent Ed25519 signer and absolute verifier, isolated interpreter, explicit saved plugin delivery and provider, and registered Git worktrees. The bootstrap example and signed proposal formats are in docs/milestone.html. Prepare reads canonical terms, apply reads document and signature strings. Command refusal exits 2 with a fixed message. Check and restrict are internal operations only.
+- A missing witness or ledger blocks use. An interrupted publication needs matching independent intent. Signed recovery keeps uncertain budgets exhausted. If there is no trustworthy pair or corroborating evidence, withhold reuse. A normal one-time choice remains outside the helper.
+- The new module inherited private mode in the driver shell. The paired inventory caught it. The driver corrected the source to 0644 and regenerated both entry paths. All four Git blobs and the source are identical. The helper now covers both additional executable paths and 46 paired observations in total.
+- Reject the five suggested overlaps. The hand-off ignored inventory does not verify release evidence. The coder pool configuration locator cannot validate Git configuration. The live test and report checkers cannot validate worktree identity or maintain denial history. The component fact reader cannot lock a grant transaction.
+- Phase 4 must distinguish a proven zero incremental cost from an unknown price and still enforce call limits. This phase supplies no accounting or dispatch path.
