@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Exercise review evidence and mutation through the existing installed review and approval probes.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "e444af041e5a495fba59a39f0177f370",
+    "df40d5c9ba34405f9c00f7bb156d0dea"
+  ],
+  "version": 1,
+  "id": "e9e795903331482894e7b87d936fe4d1"
+}
