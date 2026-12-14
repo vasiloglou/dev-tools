@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
     runner = "devtools/plugin_parity.py"
     reviewed = {
-        runner: "28b95861dce243777afcd2718a5597fc85bc4ac2ece23586af6222e62eda6ec6",
-        "tests/fixtures/plugin-parity/cells.json": "f22422a6d62f385feaa57bdaccae2d9d8abf161841bdf5e4da79d880d7bb6e1b",
+        runner: "1d778f728ecd6851c33f32197f0d3a5dc53e0d2e0f02ec2dccc4eea49b4c5c6f",
+        "tests/fixtures/plugin-parity/cells.json": "622f675f51b3f742c8e653d4b7129d7285f920587ebfc102ec4491f2d687e4ff",
     }
     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
                               capture_output=True, text=True)
         if done.returncode or not re.fullmatch(
-                r"plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                r"plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
                 done.stdout):
             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
         print(done.stdout, end="")

@@ -146,16 +146,17 @@ def test_the_index_shows_which_script_runs_which():
     assert "migrate.from_gsd" in reverse_edges("sync.copies")
 
     installed_targets = [
-        "cleanup.scan", "coders.attribution", "coders.capture", "coders.usage", "commits.check", "commits.install",
+        "cleanup.scan", "coders.attribution", "coders.capture", "coders.controller", "coders.usage",
+        "commits.check", "commits.install",
         "components.index", "components.ontology", "components.reach", "components.rules", "handoff.notes",
-        "phase.coder_pool", "phase.codex_gate", "phase.state", "phase.test_selection", "review.rounds",
+        "phase.coder_pool", "phase.codex_gate", "phase.forecast", "phase.state", "phase.test_selection", "review.rounds",
         "routing.prompt", "routing.setup",
     ]
     parity = entry("plugins.parity")
     assert f"- also_runs: {', '.join(installed_targets)}\n" in parity
     # The catalog abbreviates the parity worker's runs. The graph lists every target.
     parity_targets = sorted([*installed_targets, "plugins.build"])
-    assert f"- runs: {', '.join(parity_targets[:12])}, … +7 more (graph.md)\n" in parity
+    assert f"- runs: {', '.join(parity_targets[:12])}, … +9 more (graph.md)\n" in parity
     graph = (ROOT / INDEX / "graph.md").read_text()
     assert re.findall(r"^#### plugins\.parity => (\S+) \(runs\)$", graph, re.MULTILINE) == parity_targets
     release = entry("plugins.release")
@@ -163,7 +164,8 @@ def test_the_index_shows_which_script_runs_which():
     assert "- also_runs: plugins.parity\n" in release
     assert reverse_edges("plugins.build") == ["plugins.parity", "plugins.release"]
     assert reverse_edges("plugins.parity") == ["plugins.release"]
-    for target in ("cleanup.scan", "components.ontology", "components.reach", "phase.test_selection", "routing.prompt"):
+    for target in ("cleanup.scan", "coders.controller", "components.ontology", "components.reach", "phase.forecast",
+                   "phase.test_selection", "routing.prompt"):
         assert reverse_edges(target) == ["plugins.parity"]
     assert reverse_edges("commits.check") == ["commits.install", "plugins.parity", "sync.copies"]
     assert reverse_edges("commits.install") == ["handoff.notes", "plugins.parity"]
@@ -198,7 +200,7 @@ def test_the_index_shows_which_script_runs_which():
     assert "- runs: coders.usage, components.index, components.rules, phase.state, routing.setup\n" in checks
     assert "- also_runs: components.index, components.rules, phase.state, routing.setup\n" in checks
     assert reverse_edges("routing.setup") == [
-        "coders.attribution", "commits.check", "components.rules", "phase.state", "plugins.parity"]
+        "coders.attribution", "coders.controller", "commits.check", "components.rules", "phase.state", "plugins.parity"]
     assert "- runs: commits.install, components.rules\n" in entry("handoff.notes")
     assert reverse_edges("components.rules") == [
         "commits.check", "components.index", "handoff.notes", "phase.codex_gate", "phase.state", "plugins.parity"]
@@ -206,9 +208,18 @@ def test_the_index_shows_which_script_runs_which():
     result = index(ROOT, "review", "--all")
     assert result.returncode == 0, result.stderr
     review = result.stdout
-    assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
+    # The controller imports its two sibling scripts by bare name. The index
+    # cannot resolve those names, so pin both imports and both diagnostics.
+    controller = (ROOT / "skills/coders/scripts/usage_controller.py").read_text().splitlines()
+    assert "import usage_accounting as history" in controller
+    assert "import usage_capture as capture" in controller
+    assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (2)\n" in review
+    assert [line for line in review.splitlines() if ": no earlier step of the flow" in line] == [
+        "subsystem.measured_turn: no earlier step of the flow imports coders.usage",
+        "subsystem.measured_turn: no earlier step of the flow imports coders.capture",
+    ]
     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
-    assert "## Run-time loads an entry states and the code does not show (39)\n" in review
+    assert "## Run-time loads an entry states and the code does not show (41)\n" in review
     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
         f"phase.state: also_runs {target}" for target in state_targets
         if target not in ("phase.coder_pool", "review.rounds")]

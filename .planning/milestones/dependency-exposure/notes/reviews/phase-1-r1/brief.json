@@ -1,0 +1,51 @@
+{
+  "base": "bf83a17f",
+  "base_commit": "bf83a17fced678a2939ceb02eea26c7352068bc1",
+  "claims": [
+    "The self-contained public example and answer key show both an existing owner signal and a strict reader failure. The controls catch regression, and the same inputs work in each installed reader and relocated sync."
+  ],
+  "created": "2026-12-14T01:15:49.209367+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "b0227b50313e9f9205e27cf738855e170d82ccf343b51c88c852eb5dbf3b0c44"
+    },
+    {
+      "path": "docs/dependency-exposure.html",
+      "sha256": "3a7a25d3a0a2683210810015bab74970c065e1b4a0ff9ec3156e32a48aeb5a09"
+    },
+    {
+      "path": "docs/index.html",
+      "sha256": "050b5067d9467d4df9455babf3cd6b6ce3f087ae5acbd40c9066908326b18318"
+    },
+    {
+      "path": "examples/dependency-exposure/README.md",
+      "sha256": "572a2d0f5429eca5d5194fe019993a4ad1d2eae05a5be3117efbcac525b3f93d"
+    },
+    {
+      "path": "examples/dependency-exposure/round_trip.py",
+      "sha256": "1bdd0833cf4763880cc021df02b3050436de409990dd6027cb7bae97e09a87dc"
+    },
+    {
+      "path": "tests/test_dependency_exposure.py",
+      "sha256": "272b7829a23a2379b625702e534796cb93eb2ee6fb30f69b4c84c9dd8ad91e5b"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/phase-1-spec.md",
+      "sha256": "13260c703d3fc617cd0209cf355a3d1e948cfabb1d20804a6320fa591fd441e8"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/dependency-exposure-plan.md",
+      "sha256": "c816323acef77976bf0adc5189303a024f1119fb02e6dcf2b6553a78c2cf7773"
+    }
+  ],
+  "head": "7eff196291fed04c7c99d5e62ca9c09b074aa599",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the phase 1 diff meet the current spec and plan without breaking its consumers? Prioritize reproducible material failures. Inspect the scoped feature, test and documentation paths. Use read-only checks only. No other agents, no live services. Return a concise review.",
+  "subject": "phase",
+  "version": 1
+}

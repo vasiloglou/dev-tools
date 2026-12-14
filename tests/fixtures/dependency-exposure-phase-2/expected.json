@@ -1,0 +1,15 @@
+{
+  "symbol": {
+    "pairs": [["01-01", "01-02"]],
+    "symbol": ["reserve_slot"],
+    "import": [],
+    "read": [],
+    "unowned": ["notes/price.md"]
+  },
+  "alternate": {
+    "pairs": [["01-01", "01-02"]],
+    "symbol": [],
+    "read": ["lib/map/ledger/limit.py"],
+    "import": [["lib/map/check.py", 2, "map.ledger.limit", "CAP"]]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the frozen preview and comparison outcomes in an offline synthetic trial. Keep example submissions out of shipped product logic.",
+  "files": [
+    "examples/dependency-exposure/forecast.py"
+  ],
+  "receipts": [
+    "f1a6c54a67bb4791b402cfe9200462ce",
+    "df2c70339f6547b6a914f547bc309915"
+  ],
+  "version": 1,
+  "id": "1dd750a254ca447c9315dd7b8116776d"
+}

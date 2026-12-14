@@ -1,0 +1,19 @@
+{
+  "wave": 1,
+  "base": "before",
+  "first": {
+    "01-01": ["src/books/stops/policy.py"],
+    "01-02": ["src/books/translate.py"],
+    "01-03": ["src/books/covers.py"]
+  },
+  "repair": {
+    "01-01": ["src/books/stops/policy.py", "src/books/stops/offers.py"],
+    "01-02": ["src/books/translate.py"],
+    "01-03": ["src/books/covers.py"]
+  },
+  "cross": {
+    "01-01": ["src/books/stops/policy.py", "src/books/stops/offers.py", "src/books/both.py"],
+    "01-02": ["src/books/translate.py", "src/books/both.py"],
+    "01-03": ["src/books/covers.py", "src/books/unlisted.py"]
+  }
+}

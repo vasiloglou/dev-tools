@@ -1,0 +1,62 @@
+[
+  {
+    "entry_exit": 0,
+    "completed_exit": 0,
+    "driver": "codex/gpt-6.3-astra",
+    "status": "completed",
+    "observations": 113,
+    "tokens": {
+      "fresh_input": {
+        "known": 207557,
+        "unknown_rows": 0
+      },
+      "cache_read": {
+        "known": 17058432,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 52047,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 17942,
+        "unknown_rows": 0
+      }
+    },
+    "trace_issues": {}
+  },
+  {
+    "entry_exit": 0,
+    "completed_exit": 0,
+    "driver": "codex/gpt-6.3-astra",
+    "status": "completed",
+    "observations": 82,
+    "tokens": {
+      "fresh_input": {
+        "known": 115552,
+        "unknown_rows": 0
+      },
+      "cache_read": {
+        "known": 8851072,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 30649,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 11855,
+        "unknown_rows": 0
+      }
+    },
+    "trace_issues": {}
+  }
+]

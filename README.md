@@ -191,7 +191,7 @@ claude plugin marketplace add vasiloglou/dev-tools
 claude plugin install dvtp@dvt
 ```
 
-Both packages contain 18 skills, five helper agents, the 23 roadmap templates
+Both packages contain 19 skills, five helper agents, the 23 roadmap templates
 and pytest support. Use the installed namespace for skills and agents such as
 `/dvtp:review-pr`, `/dvtm:review-pr` or `dvtm:phase-researcher`.
 The retired `phase-implementer` role remains for compatibility. The supervisor

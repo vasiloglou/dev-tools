@@ -1,0 +1,9 @@
+{
+  "src/books/stops/policy.py": "DAILY_LIMIT = 7\n\ndef unused():\n    return 1\n",
+  "src/books/stops/offers.py": "class Permit:\n    pass\n",
+  "src/books/translate.py": "from books.stops.policy import DAILY_LIMIT\nfrom books.stops.offers import Permit\nfrom books.stops.offers import Permit as Ticket\n",
+  "src/books/covers.py": "LABEL = 'Catalog'\n",
+  "src/books/unlisted.py": "from books.stops.offers import Permit\n",
+  "src/books/both.py": "from books.stops.offers import Permit\n",
+  "src/books/outside.py": "from books.stops.offers import Permit\n"
+}
