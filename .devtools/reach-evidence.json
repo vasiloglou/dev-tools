@@ -4906,6 +4906,23 @@
         "stdout": ""
       }
     },
+    "131ca8bf924d4a5c2d559541908f7ddefbd03ac7e1a2540cc40d263ca73a57f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py check at base line 1256. Retain all solo and dual observations and require both the controller and the offline scorer. Combined parity verified 181 paths, 44 executable pairs and no skips. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "132f7c49dd439c226fd1952c709588baafc482aeda054b42364a9d94a648ded7": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -9292,6 +9309,23 @@
         "stdout": ""
       },
       "disposition": "Preserve earlier credit while excluding the retired default from new stamps. Checked with test_coders.py. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "24105b6299bb0231b5071fee991828918cd7fcb2991c398b4a5fcbf346f1a822": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py guidance at base line 260. Check that dependency exposure uses the roadmap guard while retaining both provider routes. The installed probes exercise both workflows and refusal of the other provider. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
       "head": {
         "argv": [
           "--check"
@@ -32140,6 +32174,23 @@
         "stdout": ""
       }
     },
+    "776fd38235bdef8d8ccee7730ef57390ed102d84d3314c4e15743e210fe5cab4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py guidance at base line 251. Check that dependency exposure uses the roadmap guard while retaining both provider routes. The installed probes exercise both workflows and refusal of the other provider. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "777385b732b6a8b385eecb2e7a14d8042a85ce0e2281f4ee85fb2b809f8e420f": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -40079,6 +40130,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "92c1964fb66bd7d9a13f2768496d8a77a3cf217b1e91bb220ffc338de59df66a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py guidance at base line 254. Check that dependency exposure uses the roadmap guard while retaining both provider routes. The installed probes exercise both workflows and refusal of the other provider. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -50942,6 +51010,23 @@
         "stdout": ""
       }
     },
+    "ba32207e1c734491e2a3fb41b87f4d4bb3e30ca69713df22b5f9a35acb555d46": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py check at base line 1243. Retain all solo and dual observations and require both the controller and the offline scorer. Combined parity verified 181 paths, 44 executable pairs and no skips. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ba435a01bab3fc97c4f225543fac6c6dfbe0723d44a0fd4a802a42289ba22c99": {
       "base": {
         "argv": [
@@ -53798,6 +53883,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c56f3f190be7cfebdf5351caba19427de30b470ee29546c8f5e92a102b401dec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. skills/phase/process-phase/scripts/phase_tool.py parse_plan at base line 1612. Share the field reader with the preview and keep the default for existing callers. The preview projection and plan parsing tests exercise the resulting behavior. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
       "head": {
         "argv": [
           "--check"
@@ -64552,6 +64654,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "eda0351f5817b10b7d52933643962027f780d3c664c307f37d06c64a9b4a3438": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/release_plugins.py check_behavior at base line 222. Require the combined 181-path, 44-pair summary and continue refusing incomplete evidence. Both parity callers pin the same runner and catalog. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
