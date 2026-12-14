@@ -238,30 +238,31 @@ Resolve project choices against one explicitly selected release. Only apply writ
 | `public(name, *, skills)` | function | 146 | (no docstring) |
 | `load_inventory(release)` | function | 156 | (no docstring) |
 | `release_identity(release)` | function | 177 | (no docstring) |
-| `dependencies(inventory, workflow)` | function | 189 | (no docstring) |
-| `planning_folder(root)` | function | 197 | Permit one relative planning alias to a real public directory in this checkout. |
-| `route(root, workflow, client, delivery, provider)` | function | 220 | Read only project routing evidence. Client settings cannot establish a binding here. |
-| `installed_unit(release, name)` | function | 242 | (no docstring) |
-| `client_for(dest)` | function | 252 | (no docstring) |
-| `desired(origins, entries, client)` | function | 261 | Project sync's directory, split-file and template rules onto just these origins. |
-| `unit_files(release, name)` | function | 292 | (no docstring) |
-| `rendered(release, origin, values, whole_tree)` | function | 304 | (no docstring) |
-| `sync_unit(root, release, client, name, entries, receipt)` | function | 321 | (no docstring) |
-| `inspect_units(root, release, workflow, client, delivery, inventory)` | function | 346 | (no docstring) |
-| `tracked(root, revision, name)` | function | 358 | (no docstring) |
-| `verify_policy(policy, today)` | function | 366 | Use the actual mode validator without importing project settings or starting admission. |
-| `hook_exception(root, folder, phase, decision)` | function | 389 | Only the native decision reader can recognize a visible phase-scoped exception. |
-| `authorities(root, head, target, workflow, folder, phase, exception, today)` | function | 413 | Project decisions cannot cancel a requirement effective on the integration base. |
-| `decision_row(name, spec, workflow, choice, authority, today)` | function | 456 | (no docstring) |
-| `merge(doc, updates, acknowledgement)` | function | 479 | A proposal replaces only named choices. Empty proposals reconcile a release. |
-| `preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception)` | function | 491 | Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state. |
-| `evaluate(project, workflow, client, target, release, *, proposal, phase, exception)` | function | 504 | (no docstring) |
-| `resolve(project, workflow, client, target, release, **options)` | function | 572 | Return the same read-only observations as preview. No local setup or live claims. |
-| `publish(root, prior, result)` | function | 577 | (no docstring) |
-| `inspect_upgrade(project, workflow, target, releases)` | function | 607 | Inspect each explicitly named delivery independently without minting an acknowledgement. |
-| `Parser` | class(argparse.ArgumentParser) | 614 | (no docstring) |
-| `Parser.error(self, message)` | method | 615 | (no docstring) |
-| `main()` | function | 619 | (no docstring) |
+| `dependencies(inventory, workflow)` | function | 190 | (no docstring) |
+| `planning_folder(root)` | function | 198 | Permit one relative planning alias to a real public directory in this checkout. |
+| `route(root, workflow, client, delivery, provider)` | function | 222 | Read only project routing evidence. Client settings cannot establish a binding here. |
+| `installed_unit(release, name)` | function | 244 | (no docstring) |
+| `client_for(dest)` | function | 254 | (no docstring) |
+| `desired(origins, entries, client)` | function | 263 | Project sync's directory, split-file and template rules onto just these origins. |
+| `unit_files(release, name)` | function | 294 | (no docstring) |
+| `rendered(release, origin, values, whole_tree)` | function | 306 | (no docstring) |
+| `sync_unit(root, release, client, name, entries, receipt)` | function | 323 | (no docstring) |
+| `inspect_units(root, release, workflow, client, delivery, inventory)` | function | 348 | (no docstring) |
+| `tracked(root, revision, name)` | function | 360 | Return the regular blob identity and policy, distinguishing absence from empty JSON. |
+| `verify_policy(policy, today)` | function | 370 | Use the actual mode validator without importing project settings or starting admission. |
+| `ownership_authority(root, head, revisions, today)` | function | 393 | A working copy must match HEAD exactly. Only commits can supply a mode. |
+| `hook_exception(root, folder, phase, decision)` | function | 422 | Only the native decision reader can recognize a visible phase-scoped exception. |
+| `authorities(root, head, target, workflow, folder, phase, exception, today)` | function | 446 | Project decisions cannot cancel a requirement effective on the integration base. |
+| `decision_row(name, spec, workflow, choice, authority, today)` | function | 485 | (no docstring) |
+| `merge(doc, updates, acknowledgement)` | function | 512 | A proposal replaces only named choices. Empty proposals reconcile a release. |
+| `preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception, folder)` | function | 524 | Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state. |
+| `evaluate(project, workflow, client, target, release, *, proposal, phase, exception)` | function | 540 | (no docstring) |
+| `resolve(project, workflow, client, target, release, **options)` | function | 608 | Return the same read-only observations as preview. No local setup or live claims. |
+| `publish(root, prior, result)` | function | 613 | (no docstring) |
+| `inspect_upgrade(project, workflow, target, releases)` | function | 643 | Inspect each explicitly named delivery independently without minting an acknowledgement. |
+| `Parser` | class(argparse.ArgumentParser) | 650 | (no docstring) |
+| `Parser.error(self, message)` | method | 651 | (no docstring) |
+| `main()` | function | 655 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install

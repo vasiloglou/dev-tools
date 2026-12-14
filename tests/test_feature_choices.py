@@ -1244,3 +1244,19 @@ def test_r1_g9_sync_hint_marks_local_target(w):
     assert "inspect" in hint and "--target " in hint
     if "--target HEAD" in hint:
         assert "local" in checked.stdout.lower()
+
+
+def test_r1_f1_approval_tracks_the_scoped_decision_bytes(w):
+    hook_row(w)
+    proposal = propose(w, choices())
+    preview = invoke(w, 0, extra=EXCEPTION, proposal=proposal)
+    assert feature(preview, "hook")["source"] == "DEC-002"
+    hook_row(w, reason="Owner revised the reason for this phase")
+    revised = invoke(w, 0, extra=EXCEPTION, proposal=proposal)
+    assert revised["preview_sha256"] != preview["preview_sha256"]
+    invoke(w, 2, extra=EXCEPTION, proposal=proposal, apply=True,
+           approve=preview["preview_sha256"], diagnostic="stale preview")
+    assert not w.path.exists()
+    invoke(w, 0, extra=EXCEPTION, proposal=proposal, apply=True, approve=revised["preview_sha256"])
+    assert read(w.path)["choices"] == choices()
+    assert feature(invoke(w, 0), "hook")["decision"] == "enable"

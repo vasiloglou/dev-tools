@@ -336,8 +336,8 @@
     },
     "choices": {
       "mode": "both",
-      "positive": "Approve a dated trial decline for phase and milestone in separate clients. Compare the exact per-client release acknowledgement and unverified live state with the reviewed choices.",
-      "negative": "Keep the other client pending on upgrade. Block mandatory capture decline, stale approval and duplicate proposal keys without writes.",
+      "positive": "Approve a dated trial decline for both workflows and compare scoped acknowledgements and unverified live state. Apply an exact phase exception through an internal planning link and distinguish local reachability from target policy.",
+      "negative": "Keep the other client pending. Refuse a noncanonical release, mandatory capture decline, stale approval and duplicate proposal keys. Detect both a deleted ownership policy and a revised legacy requirement without writing.",
       "owners": {
         "skills/commit-checks/scripts/feature_choices.py": "@feature_choices",
         "skills/commit-checks/references/feature-inventory.json": "\"requirement\": 1"
@@ -362,8 +362,8 @@
       "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "27b2e80c2ab5ca04ee4de02424db17784ed97952b0808ee0136bc71e734b86c4",
-      "dvtm": "b9817b52d15e64dbf6c23e2c7513776b2780bbfdd36e22970410aca6dd6aef74"
+      "dvtp": "a2cef933e68c879a7d4a34c6c928c6757b8ae8bd6d342213d821674b30f56736",
+      "dvtm": "2fe4c8b63e51d2e278f38459f0a85c5f1e5b0ffdc6df2e7ef3b4e404c84cd88b"
     },
     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",

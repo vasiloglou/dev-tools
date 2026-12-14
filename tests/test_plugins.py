@@ -73,6 +73,9 @@ def test_choice_instructions_and_feature_inventory(installed, plugin):
     assert examples[2][-4:] == ["--proposal", "proposal.json", "--approve", "REVIEWED_SHA256"]
     assert examples[3][-5:] == ["--codex-root", "RELEASE", "--claude-root", "SOURCE", "--json"]
     assert "preview_sha256" in text and "unverified" in text and "owner approves" in text
+    for phrase in ("canonical paths", "/private/tmp", "requirement 1", "integration target",
+                   "workflow-routing", "committed", "--allow-missing-hook DEC-002"):
+        assert phrase in text
     assert (release / FEATURES_FILE).read_bytes() == (ROOT / FEATURES_FILE).read_bytes()
     inventory = json.loads((release / FEATURES_FILE).read_bytes())
     assert inventory["version"] == 1 and tuple(inventory["features"]) == FEATURES

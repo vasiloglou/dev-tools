@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "ddfc67f599434ed6c731a151e93164355f1479bd8751a3021e5c41c573c81a42"
+CASE_SHA256 = "f456c390b36c52e6365019ec8239ef311e058c212eb950446e98a4101eaab534"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -820,6 +820,8 @@ class Probes:
                     observed([clients["claude"]["acknowledged"], clients["codex"]["eligible"]], [True, False])
                     observed({r["state"] for r in clients["codex"]["features"]}, {"missing"})
                     negative.append("missing")
+                    phase_route = (project / CONFIG).read_bytes()
+                    phase_choices = saved
                 else:
                     next(r for r in rows if r["feature"] == "capture")["decision"] = "decline"
                     proposal.write_text(json.dumps(dict(version=1, choices=rows)))
@@ -833,7 +835,68 @@ class Probes:
                     negative.append(observed(run(path, "preview", *args, code=2),
                                              "feature choices: invalid proposal"))
                 document.unlink()
+            (project / CONFIG).write_bytes(phase_route)
+            self.choice_authority(project, path, run, phase_choices)
             return positive, negative
+
+    def choice_authority(self, project, path, run, saved):
+        """Check scoped exceptions and drift after reconciling an installed phase client."""
+        target = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+        settings = project / ".devtools"
+        args = ["--project", project, "--target", target, "--workflow", "phase", "--client", "claude"]
+        release = project.parent / "upgrade"
+        manifest = release / ".claude-plugin/plugin.json"
+        manifest.parent.mkdir(parents=True)
+        identity = json.loads((self.plugin / ".claude-plugin/plugin.json").read_bytes())
+        manifest.write_text(json.dumps(dict(identity, version="0.02.20")))
+        refused("invalid input", load(path)["release_identity"], release)
+
+        (project / "docs").mkdir()
+        (project / "plans").mkdir()
+        (project / "docs/history").symlink_to("../plans", target_is_directory=True)
+        (settings / "phase_tool.settings.json").write_text('{"planning_dir":"docs/history"}')
+        (project / "plans/DECISIONS.md").write_text(
+            "| DEC-002 | 2025-01-01 | Proceed without the hook (hook-exception 01). | Pilot | Owner |\n")
+        policy = settings / "ontology-policy.json"
+        policy.write_text(json.dumps(dict(format="devtools-ontology-policy/2", mode="required",
+                                          repository="fixture", owner="Owner", reason="Adoption")))
+        reach = settings / "reachability.json"
+        (project / "src").mkdir()
+        entry = project / "src/demo.py"
+        entry.write_text("def main(): return 0\n")
+        reach.write_text(json.dumps(dict(version=1, runtime=True, source_dirs=["src"],
+                                         roots={"demo": {"path": "src/demo.py", "name": "main"}})))
+        invoke(project, "git", "add", policy, reach, entry)
+        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-qm", "Local policy")
+        document = settings / "feature-choices.json"
+        document.write_text(json.dumps(saved))
+        report = run(path, "preview", *args, "--release-root", self.plugin,
+                     "--phase", "01", "--allow-missing-hook", "DEC-002")
+        rows = {row["feature"]: row for row in report["features"]}
+        observed([report["acknowledged"], rows["hook"]["source"], rows["hook"]["phase"],
+                  rows["ownership"]["mode"], rows["reachability"]["source"]],
+                 [True, "DEC-002", "01", "required", ".devtools/reachability.json"])
+
+        # Two independent reasons to block an empty acknowledgement. Check both
+        # rows so a mirror that misses one cannot hide behind the other's exit.
+        shutil.copytree(self.plugin / "skills", release / "skills")
+        manifest.write_text(json.dumps(identity))
+        inventory = release / "skills/commit-checks/references/feature-inventory.json"
+        spec = json.loads(inventory.read_bytes())
+        spec["version"] += 1
+        spec["features"]["project_rules"]["requirement"] = 2
+        inventory.write_text(json.dumps(spec))
+        policy.unlink()
+        (settings / "commit-checks.settings.json").write_text('{"project_rules":false}')
+        saved["choices"] = [row for row in saved["choices"] if row["feature"] != "project_rules"]
+        document.write_text(json.dumps(saved))
+        proposal = project.parent / "proposal.json"
+        proposal.write_text('{"version":1,"choices":[]}')
+        pending = run(path, "preview", *args, "--release-root", release, "--proposal", proposal, code=1)
+        observed([pending["eligible"], pending["acknowledged"]], [False, False])
+        observed({r["feature"]: r["state"] for r in pending["features"] if r["state"] != "current"},
+                 {"ownership": "conflicting", "project_rules": "incompatible"})
 
     def audit(self, path):
         """Judge the public projection independently of the private row generator."""

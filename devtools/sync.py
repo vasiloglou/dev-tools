@@ -29,8 +29,9 @@ told to (``--force``, ``--adopt``).
 ``--source``, it then compares the project with that source: whether an apply would change files,
 and which units it does not take. ``--receipt-only`` does the first part alone and needs only the
 project. ``apply`` reports the same units. A unit is reported when a file the project has names it,
-and, until the next apply, when it is new since the last one; ``declined`` ends both, and a workflow folder the
-config takes nothing from (``skills/phase``, ``skills/milestone``) is never reported.
+and, until the next apply, when it is new since the last one. ``declined`` ends both, and a workflow folder the
+config takes nothing from is omitted from these reminders. Required units for a selected workflow
+are reported independently, even if every managed file is current.
 
 For a project that already has its own copies of these skills: ``survey`` finds them and can
 print a starter ``.devtools.toml`` (``--toml``), and ``compare`` shows, before anything is
@@ -601,36 +602,79 @@ def advise_reachability(project: Path, source_root: Path) -> None:
         print(done.stdout, end="")
 
 
-def advise_choices(source_root: Path, wanted: dict) -> None:
-    """A shipped-but-omitted unit is invisible to both the file plan and the new-unit list."""
+def advice_document(root: Path, relative: str) -> dict | None:
+    """Read optional public routing or inventory data without following links."""
+    def unique(pairs):
+        data = dict(pairs)
+        if len(data) != len(pairs):
+            raise ValueError("duplicate key")
+        return data
+
+    path = root
+    for part in Path(relative).parts:
+        path /= part
+        try:
+            mode = path.lstat().st_mode
+        except FileNotFoundError:
+            return None
+        if not (stat.S_ISREG(mode) if path == root / relative else stat.S_ISDIR(mode)):
+            raise ValueError("unsafe advisory input")
+    data = json.loads(path.read_bytes(), object_pairs_hook=unique)
+    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] < 1:
+        raise ValueError("invalid advisory input")
+    return data
+
+
+def sync_scopes(project: Path, clients: dict) -> set[tuple[str, str]]:
+    """Use public bindings for nonstandard destinations. Never load Python from a sync source."""
+    route = advice_document(project, ".devtools/workflow-routing.json")
+    receipt = advice_document(project, ".devtools/workflow-routing/hooks.json")
+    if receipt:
+        saved = receipt["current"]["config"]
+        if (receipt["version"] != 1 or "previous" in receipt or not isinstance(saved, dict)
+                or type(saved.get("version")) is not int or (route and saved != route)):
+            raise ValueError("inconsistent routing")
+        route = saved
+    workflows = ("phase", "milestone")
+    if route is not None:
+        delivery = route["delivery"]
+        if (route["version"] != 1 or route["workflow"] not in workflows
+                or delivery.keys() != {"codex", "claude"}
+                or any(value not in ("sync", "plugin", "disabled") for value in delivery.values())):
+            raise ValueError("invalid routing")
+        return {(client, route["workflow"]) for client in delivery if delivery[client] == "sync"}
+    return {(client, workflow) for client in ("claude", "codex") for workflow in workflows
+            if f"skills/{workflow}/process-phase/SKILL.md" in clients.get(client, set())}
+
+
+def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
+    """Report omitted requirements separately from optional unit reminders and file drift."""
     clients = {}
     for dest, item in wanted.items():
         prefix = Path(dest).parts[:2]
         client = ("claude" if prefix == (".claude", "skills") else "codex"
                   if prefix in ((".agents", "skills"), (".codex", "skills")) else None)
         clients.setdefault(client, set()).add(item["origin"])
-    inventory = source_root / "skills/commit-checks/references/feature-inventory.json"
-    if not (clients.keys() & {"codex", "claude"}):
-        return
+    noted = False
     try:
-        if inventory.resolve() != inventory or not inventory.is_file():
-            return  # Older sources have no release inventory.
-        features = read_json(inventory)["features"]
-        for client in ("claude", "codex"):
-            active = clients.get(client, set())
-            delivered = active | clients.get(None, set())
-            for workflow in ("phase", "milestone"):
-                if f"skills/{workflow}/process-phase/SKILL.md" not in active:
-                    continue
-                units = {unit for spec in features.values() if spec["workflows"][workflow] != "inapplicable"
-                         for unit in spec["units"]}
-                missing = sorted(unit for unit in units if f"{unit}/SKILL.md" not in delivered)
-                if missing:
-                    print(f"Feature choices ({client}, {workflow}): omitted {', '.join(missing)}. "
-                          f"Review {CONFIG} and run reach_upgrade.py inspect --workflow {workflow} "
-                          f"--{client}-root <source> --target HEAD --project .")
+        inventory = advice_document(source_root, "skills/commit-checks/references/feature-inventory.json")
+        if inventory is None:
+            return False  # Older sources have no release inventory.
+        for client, workflow in sorted(sync_scopes(project, clients)):
+            delivered = clients.get(client, set()) | clients.get(None, set())
+            units = {unit for spec in inventory["features"].values()
+                     if spec["workflows"][workflow] != "inapplicable" for unit in spec["units"]}
+            units.update(("skills/workflow-routing", f"skills/{workflow}/process-phase"))
+            missing = sorted(unit for unit in units if f"{unit}/SKILL.md" not in delivered)
+            if missing:
+                noted = True
+                print(f"Feature choices ({client}, {workflow}): omitted {', '.join(missing)}. "
+                      f"Review {CONFIG} and run reach_upgrade.py inspect --workflow {workflow} "
+                      f"--{client}-root <source> --target <integration-ref> --project .")
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
-        print("Feature inventory unavailable. Inspect the trusted source before acknowledging this release.")
+        print("Feature inventory or workflow routing unavailable. Inspect both before acknowledging this release.")
+        return True
+    return noted
 
 
 def cmd_apply(args) -> int:
@@ -659,7 +703,7 @@ def cmd_apply(args) -> int:
                 print(f"{action['do']}: {action['dest']}")
         print("dry run:", json.dumps(counts, sort_keys=True))
         print_report(report)
-        advise_choices(source_root, wanted)
+        advise_choices(project, source_root, wanted)
         warn_if_ignored(project, config, wanted)
         return 0
     # The journal names what this run intends, so an interrupted run can be finished by running apply again.
@@ -681,7 +725,7 @@ def cmd_apply(args) -> int:
     (project / JOURNAL).unlink()
     print("applied:", json.dumps(counts, sort_keys=True))
     print_report(report)
-    advise_choices(source_root, wanted)
+    advise_choices(project, source_root, wanted)
     warn_if_ignored(project, config, wanted)
     if set(counts) - {"keep"}:
         for command in config.get("after_apply", []):
@@ -736,8 +780,8 @@ def cmd_check(args) -> int:
             noted = True
         else:
             print_report(report, behind)
-            advise_choices(source_root, wanted)
-            noted = bool(behind or report["named"] or report["new"] or report["unlisted"])
+            omissions = advise_choices(project, source_root, wanted)
+            noted = bool(omissions or behind or report["named"] or report["new"] or report["unlisted"])
     if problems:
         return 1
     return 5 if args.strict and noted else 0

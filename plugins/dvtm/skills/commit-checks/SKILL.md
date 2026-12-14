@@ -258,7 +258,17 @@ Use a trusted complete plugin or dev-tools source outside the project. Set
 `RELEASE` to the absolute plugin directory. For sync, pass the trusted
 dev-tools checkout as `--release-root` while running the same external
 inspector. Use the saved workflow and inspect each enabled client separately.
+Pass canonical paths for the project, release and proposal. A symlink in
+any ancestor is refused. For example, on macOS use the physical path under
+`/private/tmp` when `/tmp` is a link. Within the checkout the configured
+planning directory may be a single link to a public directory. A link
+from `docs/planning` to `../plans` can use the verified parent. A link
+that crosses the project boundary, even temporarily, is refused.
+
 Use an explicit integration target. `HEAD` diagnoses a local checkout only.
+Reachability with source `target` comes from that revision or a merge base.
+A policy present only on the current branch has the project file as its source.
+Removing either policy locally leaves reconciliation pending.
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/feature_choices.py" preview --project . --workflow phase --client claude --target origin/main --release-root "${CLAUDE_PLUGIN_ROOT}"
@@ -306,17 +316,30 @@ bytes. The following example shows the file shape for partial adoption.
 ```
 
 Only complete reconciliation adds a row such as
-`{"workflow":"phase","client":"claude","delivery":"plugin","provider":"dvtp","release":"0.2.20","inventory":1}`.
+`{"workflow":"phase","client":"claude","delivery":"plugin","provider":"dvtp","release":"0.2.21","inventory":1}`.
 For sync, `delivery` is `sync` and `provider` is null. A provider switch,
 new requirement, changed release or re-enabled feature needs reconciliation.
-Downgrades and unresolved delivery gaps block acknowledgement.
+Downgrades and unresolved delivery gaps block acknowledgement. A saved sync
+binding identifies required units even for a custom skill destination.
+Check the workflow entry and `skills/workflow-routing` alongside the inventory
+units. A source comparison with `check --strict` exits 5 for omissions on a
+keep-only sync. Use the integration ref in the suggested inspection command.
+
+A legacy rules or reachability preference covers requirement 1. If that
+feature's requirement changes, review the new terms and propose the dated
+choice at the new revision. An empty proposal cannot renew it. A change to
+the inventory version alone preserves a compatible decision.
 
 Preserve the original ownership policy, project rules and reachability
-preferences. Enabled target reachability survives local removal. A sync
+preferences. Compare the ownership file byte for byte with its committed
+copy before approval. Restore or commit a reviewed change and preview again
+if they differ. A missing working copy cannot remove target obligations. A sync
 omission or declined agents bundle grants no feature exception. Milestone
 implementation still requires capture. For a roadmap hook exception, supply
 `--phase 01 --allow-missing-hook DEC-002` only for the exact approved phase
-and decision. A blanket hook decline is invalid. Native milestone exceptions
+and decision. The exception leaves a current `enable` choice in place for
+other phases. Preview again if the decision file changes. A blanket hook
+decline is invalid. Native milestone exceptions
 remain subject to the milestone ruling and receipt checks. This command
 neither grants exceptions nor changes policy, routing, settings or journals.
 

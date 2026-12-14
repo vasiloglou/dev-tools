@@ -100,7 +100,9 @@ uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py chec
   named. To stop hearing of a unit, list it in `.devtools.toml`:
   `declined = ["skills/milestone/review-pr"]`; a folder covers every unit under it.
 - A keep-only sync can still lack `skills/commit-checks` or `skills/coders`.
-  Review the workflow dependency warning even for previously declined bundles.
+  Check the saved sync client's workflow entry and `skills/workflow-routing`
+  even for custom destinations. With a source, `check --strict` exits 5 for
+  missing required units even when they appear under `declined`.
   [Reconcile feature choices per client](docs/adopt.html#feature-choices) after
   upgrades. Receipt checks and sync never acknowledge a release for the owner.
 - The sync reads the latest dev-tools. Before it reads the checkout, `apply` (and
@@ -110,8 +112,8 @@ uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py chec
   delivered as it is, with a warning, and so is a tag or a detached `HEAD`, which is how a
   project pins a version. `--as-is` skips the fetch and reads the checkout as it is.
 - Exits: `check` exits 1 when a synced file differs from the receipt. `check --strict`
-  also exits 5 when the project is not current, a unit is named or new, or the comparison
-  with dev-tools could not be made, for a CI job that should fail on any of them.
+  also exits 5 when the project is not current, a required unit is missing, a unit is named
+  or new, or the comparison with dev-tools could not be made.
 
 Rules that belong to one project go in a file that project owns,
 `references/project.md` beside the synced skill. The sync never touches it.

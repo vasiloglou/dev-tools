@@ -2,7 +2,7 @@
 
 import argparse
 from datetime import date, datetime, timezone
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 import os
 from pathlib import Path
@@ -180,6 +180,7 @@ def release_identity(release):
         doc = read_json(manifest.read_bytes())
         name = ROUTING["verified_provider"](doc)
         require(name in PROVIDERS)
+        version(doc["version"])
         return "plugin", name, doc["version"]
     text = path_at(release, "devtools/PLUGIN_VERSION", optional=False).read_text().strip()
     version(text)
@@ -203,12 +204,13 @@ def planning_folder(root):
         path_at(root, name.parent, directory=True)
     folder = root / name
     if folder.is_symlink():
-        link = Path(os.readlink(folder))
-        if link.is_absolute():
-            require(link.is_relative_to(root), "unsafe path")
-            link = link.relative_to(root)
-        else:
-            link = name.parent / link
+        # Only cancel leading parents against the already checked directory.
+        # Collapsing an arbitrary name/.. could hide an intermediate link.
+        reader = runpy.run_path(str(HERE / "check.py"))
+        try:
+            link = reader["skill_target"](root, folder)
+        except (ValueError, OSError):
+            raise Refusal("unsafe path") from None
         folder = path_at(root, public(link), directory=True, optional=False)
     else:
         path_at(root, name, directory=True)
@@ -356,11 +358,13 @@ def inspect_units(root, release, workflow, client, delivery, inventory):
 
 
 def tracked(root, revision, name):
+    """Return the regular blob identity and policy, distinguishing absence from empty JSON."""
     entry = GIT(root, "ls-tree", revision, "--", name)
     if not entry:
-        return None
+        return None, None
     require(entry.startswith(("100644 blob ", "100755 blob ")))
-    return read_json(GIT(root, "cat-file", "blob", entry.split()[2]))
+    oid = entry.split()[2]
+    return oid, read_json(GIT(root, "cat-file", "blob", oid))
 
 
 def verify_policy(policy, today):
@@ -384,6 +388,35 @@ def verify_policy(policy, today):
     if kind == "devtools-ontology-grace/1" or "valid_until" in policy:
         return "expired" if canonical_day(policy["valid_until"]) < today else "grace"
     return "required"
+
+
+def ownership_authority(root, head, revisions, today):
+    """A working copy must match HEAD exactly. Only commits can supply a mode."""
+    policies = {rev: tracked(root, rev, OWNERSHIP) for rev in revisions}
+    modes = {}
+    for oid, policy in policies.values():
+        if oid is not None and oid not in modes:
+            modes[oid] = verify_policy(policy, today)
+    head_oid, _ = policies[head]
+    path = path_at(root, OWNERSHIP)
+    matches = False
+    if path:
+        data = path.read_bytes()
+        # Compare actual bytes, including trailing whitespace, in either Git object format.
+        digest = sha256 if head_oid and len(head_oid) == 64 else sha1
+        matches = digest(f"blob {len(data)}\0".encode() + data).hexdigest() == head_oid
+        if not matches:
+            verify_policy(read_json(data), today)
+    if not modes:
+        if path:
+            return dict(source=OWNERSHIP, state="conflicting", decision=None)
+        return None
+    mode = modes[head_oid] if head_oid else next(iter(modes.values()))
+    state = "expired" if mode == "expired" else "current"
+    if not matches or ("required" in modes.values() and mode != "required"):
+        state = "conflicting"
+    return dict(source=OWNERSHIP, mode=mode, state=state,
+                decision="decline" if mode == "disabled" else "enable")
 
 
 def hook_exception(root, folder, phase, decision):
@@ -414,16 +447,11 @@ def authorities(root, head, target, workflow, folder, phase, exception, today):
     """Project decisions cannot cancel a requirement effective on the integration base."""
     facts = {}
     bases = GIT(root, "merge-base", "--all", target, head).splitlines()
+    protected = {target, *bases}
     revisions = list(dict.fromkeys([target, *bases, head]))
-    policies = [tracked(root, rev, OWNERSHIP) for rev in revisions]
-    modes = [verify_policy(policy, today) for policy in policies if policy]
-    if modes:
-        mode = modes[-1]
-        state = "expired" if mode == "expired" else "current"
-        if not policies[-1] or ("required" in modes and mode != "required"):
-            state = "conflicting"
-        facts["ownership"] = dict(source=OWNERSHIP, mode=mode, state=state,
-                                  decision="decline" if mode == "disabled" else "enable")
+    ownership = ownership_authority(root, head, revisions, today)
+    if ownership:
+        facts["ownership"] = ownership
     rules = path_at(root, RULES)
     if rules:
         config = read_json(rules.read_bytes())
@@ -435,12 +463,13 @@ def authorities(root, head, target, workflow, folder, phase, exception, today):
     require(all(type(preferences.get(key, False)) is bool for key in ("declined", "standalone")))
     path = path_at(root, REACH)
     working = read_json(path.read_bytes()) if path else None
-    policies = [tracked(root, rev, REACH) for rev in revisions]
-    for policy in [working, *policies]:
+    policies = {rev: tracked(root, rev, REACH)[1] for rev in revisions}
+    for policy in [working, *policies.values()]:
         if policy is not None:
             require(type(policy["version"]) is int and policy["version"] == 1)
-    if any(policies) or working:
-        facts["reachability"] = dict(source="target" if any(policies) else REACH, decision="enable",
+    if any(policies.values()) or working:
+        inherited = any(policies[rev] for rev in protected)
+        facts["reachability"] = dict(source="target" if inherited else REACH, decision="enable",
                                      state="conflicting" if not working or preferences.get("declined") else "current")
     elif preferences.get("declined"):
         facts["reachability"] = dict(source=PREFERENCE, decision="decline")
@@ -459,19 +488,23 @@ def decision_row(name, spec, workflow, choice, authority, today):
                decision=None, state="missing", source=None)
     if applicability == "inapplicable":
         return dict(row, state="inapplicable")
+    exception = name == "hook" and authority and authority.get("phase")
     if authority:
         row.update({"state": "current", **authority})
+        # Unversioned preferences attest only to the original requirement.
+        if not choice and authority["source"] in (RULES, PREFERENCE) and spec["requirement"] != 1:
+            row["state"] = "incompatible"
     if choice:
         if not authority:
             row.update(decision=choice["decision"], source=CHOICES, state="current")
-        if authority and choice["decision"] != authority["decision"]:
+        if authority and choice["decision"] != authority["decision"] and not exception:
             row["state"] = "conflicting"
         elif choice["requirement"] != spec["requirement"] or canonical_day(choice["date"]) > today:
             row["state"] = "incompatible"
         elif "expires" in choice and canonical_day(choice["expires"]) < today:
             row["state"] = "expired"
     if (applicability == "required" and row["decision"] == "decline" and row["state"] == "current"
-            and not (name == "hook" and authority and authority.get("phase") and not choice)):
+            and not (exception and (not choice or choice["decision"] == "enable"))):
         row["state"] = "conflicting"
     return row
 
@@ -488,14 +521,17 @@ def merge(doc, updates, acknowledgement=None):
     return dict(version=1, choices=list(choices.values()), acknowledgements=list(acks.values())), choices != before
 
 
-def preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception):
+def preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception, folder):
     """Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state."""
     documents = {}
     for name in (".devtools.toml", RECEIPT, ".devtools/workflow-routing.json",
                  ".devtools/workflow-routing/hooks.json", ".devtools/phase_tool.settings.json",
-                 REACH, PREFERENCE, RULES):
+                 OWNERSHIP, REACH, PREFERENCE, RULES):
         path = path_at(root, name)
         documents[name] = fingerprint(path.read_bytes()) if path else None
+    if exception:
+        decision = path_at(folder, "DECISIONS.md")
+        documents["decision"] = fingerprint(decision.read_bytes()) if decision else None
     inputs = [str(root), str(release), scope, phase, exception, fingerprint(raw) if raw else None,
               fingerprint(proposal), inventory, documents, report]
     return fingerprint(encoded(inputs))
@@ -564,7 +600,7 @@ def evaluate(project, workflow, client, target, release, *, proposal=None, phase
                 report["action"] = f"Preview an empty choices proposal to acknowledge {client} {number}."
     if proposal is not None:
         report["preview_sha256"] = preview_key(root, release, scope, raw, proposal_bytes, inventory,
-                                               report, phase, exception)
+                                               report, phase, exception, folder)
     result, _ = merge(doc, updates, ack if report["eligible"] else None)
     return report, raw, result
 

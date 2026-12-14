@@ -577,7 +577,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, components.rules, … +9 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-14. Compare exact scoped writes, unverified live state, mandatory capture refusal and stale approval after a proposal changes.
+- reread: 2026-12-14. Exercise both installed decision readers against an exact hook exception, internal planning alias, local reachability policy, ownership removal, revised legacy preference and invalid release version.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -591,7 +591,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. Require the reviewed feature choice catalog and runner with 179 paths and 44 executable pairs before release.
+- reread: 2026-12-14. Pin the updated feature choice catalog and runner for release. Keep 179 paths, 44 executable pairs and zero skips.
 
 ## Taking the skills into a project
 
@@ -607,7 +607,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_sync.py
 - distinct_from: migrate.from_gsd
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Exit codes: 0 ok, 1 drift, 2 configuration, 3 refused (nothing written), 4 after_apply failed, 5 check --strict with something to report (milestone sync-reports). unit_report returns the rows and report_lines prints them; the receipt's shipped list is what makes a unit new. A refusal prints only the flag it needs. A journal lets an interrupted apply finish on the next run. after_apply runs the project's own commands, without a shell, only when a file changed. survey and compare write nothing; adopt-devtools is the skill that drives them. Its OTHER_PLANS list and search loop repeat from_gsd.py's (REVIEW.md suggestion 1).
-- reread: 2026-12-14. Separate omitted workflow requirements from optional unit reminders and preserve the source-free receipt check.
+- reread: 2026-12-14. Match the saved client or native workflow to the required entry and routing unit. Include omitted requirements in strict status even on a keep-only sync.
 
 ### migrate.from_gsd
 - does: Move a project's planning folder from GSD to the dev-tools phase workflow: survey says what a move would do and what to settle; convert archives GSD's files, rewrites STATE, ROADMAP and REQUIREMENTS, adds the missing planning files without overwriting any, and records the move in CONVERSION.md (from_gsd.py) Preserves nested phase IDs through four segments in converted roadmaps, requirements and state.
@@ -666,9 +666,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/commit-checks/scripts/feature_choices.py
 - uses: (none)
 - used_by: (none)
-- runs: commits.audit, routing.setup
+- runs: commits.audit, commits.check, routing.setup
 - run_by: plugins.parity
 - notes: The phase exception and policy validators run in isolated trusted interpreters. All selected release inputs are data.
+- reread: 2026-12-14. Validate canonical releases, exact planning link targets and phase exceptions. Compare working ownership bytes with HEAD, separate local and target reachability and recheck legacy preferences on a changed requirement.
 - tests: tests/test_feature_choices.py, tests/test_reach_upgrade.py, tests/test_plugin_parity.py, tests/test_plugins.py
 
 ### commits.check
@@ -679,7 +680,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: coders.usage, components.index, components.rules, phase.state, routing.setup
-- run_by: commits.install, plugins.parity, sync.copies
+- run_by: commits.choices, commits.install, plugins.parity, sync.copies
 - also_runs: components.index, components.rules, phase.state, routing.setup
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py
 - reread: 2026-12-14. Keep legacy reachability commands intact and select read-only client inspection with explicit release roots.
@@ -857,7 +858,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. Local and release checks pin the same 179 paths, 44 executable pairs and unchanged workflow.
+- reread: 2026-12-14. Local and release checks pin the same reviewed feature choice scenarios and the unchanged workflow.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

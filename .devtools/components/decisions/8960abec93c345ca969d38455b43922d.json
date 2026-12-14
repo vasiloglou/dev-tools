@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing isolated decision probe for positive scoped authority and rejection of drift. Bind the reviewed observations and runner in the release caller.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "b800bd520d8148f8acba859463467877",
+    "277c4241f3264609b4bed51ee9af7e2a"
+  ],
+  "version": 1,
+  "id": "8960abec93c345ca969d38455b43922d"
+}

@@ -555,7 +555,15 @@ def test_choice_install(repo, provider):
 @pytest.mark.parametrize("old,new,reason", [
     ('live="unverified"', 'live="verified"', "unverified"),
     ('require(args.approve == report["preview_sha256"], "stale preview")', 'pass', "expected exit 2"),
-], ids=["false-live", "stale-approval"])
+    ('        version(doc["version"])', '        pass', "missing refusal: invalid input"),
+    ('choice["decision"] != authority["decision"] and not exception', 'choice["decision"] != authority["decision"]',
+     "expected exit 0"),
+    ('reader["skill_target"](root, folder)', 'name.parent / folder.readlink()', "expected exit 0"),
+    ('if not matches or ("required" in modes.values()', 'if ("required" in modes.values()', "conflicting"),
+    ('(RULES, PREFERENCE) and spec["requirement"] != 1', '(RULES, PREFERENCE) and False', "incompatible"),
+    ('source="target" if inherited else REACH', 'source="target"', ".devtools/reachability.json"),
+], ids=["false-live", "stale-approval", "release-version", "scoped-hook", "planning-link", "policy-removal",
+        "legacy-revision", "reach-source"])
 def test_choice_mirrored_mutation(repo, old, new, reason):
     path = Path("skills/commit-checks/scripts/feature_choices.py")
     source = repo / path

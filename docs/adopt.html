@@ -109,7 +109,10 @@
     <code>skills/coders</code>. Restore the missing mappings first. For each enabled
     client, compare the trusted release, desired destinations, installed bytes and receipt.
     Use an external plugin for the commands below. Replace <code>RELEASE</code> with its
-    absolute root and <code>SOURCE</code> with the trusted source of the synced client.</p>
+    absolute root and <code>SOURCE</code> with the trusted source of the synced client.
+    Use canonical project, release and proposal paths without symlinked ancestors.
+    On macOS this can mean using <code>/private/tmp</code> in place of <code>/tmp</code>.
+    Use the integration ref for review. <code>HEAD</code> is a local diagnostic.</p>
     <pre class="code">RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --workflow milestone --target origin/main --codex-root RELEASE --claude-root SOURCE --json</pre>
     <p>Inspect one or both deliveries. Select <code>phase</code> for a roadmap.
     For a proposal, use the schema in the installed commit-checks skill. Keep existing
@@ -123,7 +126,10 @@
     <code>.devtools/feature-choices.json</code>. Keep the
     <a href="ontology.html#policy">ownership policy</a>, enabled target checks,
     scoped hook exceptions and mandatory milestone capture in force. Optional trials
-    may be declined. Verify live setup separately.</p>
+    may be declined. A scoped exception leaves the normal hook choice in effect
+    in other phases. Legacy rules and reachability preferences cover requirement
+    revision 1. Review a revised requirement explicitly, even when it remains
+    optional. Verify live setup separately.</p>
   </div>
 </div></section>
 
@@ -334,7 +340,7 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, 
         <tr><td>Dev-tools has moved on since your sync</td><td>The check says how many files an update would change, and from which version you synced</td></tr>
         <tr><td>Your synced files mention a shared piece you do not take</td><td>Names it, with the file that mentions it, on every update and check</td></tr>
         <tr><td>A shared piece is new since your last sync</td><td>Names it on every check until your next update, and in that update</td></tr>
-        <tr><td>You leave a piece out on purpose</td><td>List it under <code>declined</code> to silence optional reminders. Required workflow units still appear. A workflow you take nothing from is never named</td></tr>
+        <tr><td>You leave a piece out on purpose</td><td>List it under <code>declined</code> to silence optional reminders. Required workflow units still appear. A saved sync binding also covers custom destinations and an omitted workflow entry. Include <code>skills/workflow-routing</code> with that entry</td></tr>
         <tr><td>Your automated checks should fail on any of these</td><td><code>check --strict</code> exits 5 while there is something to report; a changed file still exits 1</td></tr>
       </table></div>
     </div>
