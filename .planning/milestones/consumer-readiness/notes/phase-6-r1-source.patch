@@ -1,0 +1,1685 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 770cb090..b3269842 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.26
++0.2.27
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 5ab79de5..38336612 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -41,4 +41,4 @@ import sys
+ for name, expected in {
+-    "devtools/plugin_parity.py": "32b234c4c1962913f2b4e6a4b8d7c5fdc8dc5309bb79e67ea12581b7d330d217",
+-    "tests/fixtures/plugin-parity/cells.json": "aeb6adc2df8185410892efbb953c3b9583d1273c7d28701679763694fb76b676",
++    "devtools/plugin_parity.py": "4291870cc47e29b748809514b16aa70cf5482a499438213fe7ac68790b63610c",
++    "tests/fixtures/plugin-parity/cells.json": "ae1fa60e56ee8fac1db5b81ac9a0af2eeb4e66b819d46d09edde1ab14b20d65f",
+ }.items():
+@@ -48,3 +48,3 @@ for name, expected in {
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index d2c3bd2d..46759721 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -11,2 +11,3 @@
+     "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/trial_comparison.py",
+     "skills/coders/scripts/usage_accounting.py",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 6ffa698f..1b8f035a 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -93,3 +93,3 @@ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "aeb6adc2df8185410892efbb953c3b9583d1273c7d28701679763694fb76b676"
++CASE_SHA256 = "ae1fa60e56ee8fac1db5b81ac9a0af2eeb4e66b819d46d09edde1ab14b20d65f"
+ CLIENTS = ("codex", "claude")
+@@ -112,3 +112,4 @@ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
+              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+-ADDITIONS.update({"skills/commit-checks/scripts/governed.py",
++ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
++                  "skills/commit-checks/scripts/governed.py",
+                   "skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
+@@ -769,2 +770,49 @@ class Probes:
+ 
++    def trial_comparison(self, path):
++        caller = path.with_name("coders_tool.py")
++        compare = load(caller)["compare"]
++        self.save_route("phase")
++        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
++            project = project_at(Path(tmp))
++            shutil.copyfile(self.root / CONFIG, project / CONFIG)
++            phase = project / ".planning/phases/01-test"
++            phase.mkdir(parents=True)
++            legacy = dict(version=1, task="T1", run="trial/qwen/b", coder="qwen/b", round=1,
++                          scope_exit=0, added=1, seconds=0, kept=False, outcome="failed")
++            (phase / "coders-rounds.jsonl").write_text(json.dumps(legacy) + "\n")
++            invoke(project, "git", "add", ".")
++            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
++                   "commit", "-qm", "Legacy trial")
++            before = _snapshot(project)
++            with chdir(project):
++                out, _ = command(caller, "report", "--phase-dir", str(phase), "--json")
++            history = json.loads(out)["comparison"]
++            observed(history["coverage"]["matched"], 0)
++            observed(history["pairs"][0]["reason"], "unmeasured")
++            require(before == _snapshot(project), "comparison changed project evidence")
++        (self.root / CONFIG).unlink()
++        buckets = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
++        item = dict(coder="codex/a", tests=[dict(path="locked", exit=0)], seconds=7, review=[],
++                    usage=[dict(zip(buckets, [20, 7, 4, 9, 2]))])
++        trial = dict(item, coder="qwen/b", seconds=0, tests=[dict(path="locked", exit=1)], review=None,
++                     usage=[dict(zip(buckets, [10, 0, None, 10, 2]))])
++        contract = dict(paths=["src/sample.py"], max_added=2)
++        lines = compare("scope", {"src/sample.py": (2, 1)}, contract)
++        primary = compare("metrics", item, ["locked"], lines, [])
++        other = compare("metrics", trial, ["locked"], (1, 2), [])
++        result = compare("summarize", [compare("match", primary, other)])
++        coverage = result["coverage"]
++        observed(coverage, dict(matched=1, outcome=1, seconds=1, added=1, deleted=1, findings=0,
++                                tokens=dict(zip(buckets, [1, 1, 0, 1, 1]))))
++        pair, = result["pairs"]
++        out = [pair["eligible"], primary["added"], other["deleted"], other["outcome"],
++               other["tokens"]["cache_write"]["unknown_rows"], coverage["tokens"]["cache_read"]]
++        failures = [
++            refused("same_coder", compare, "match", primary, primary),
++            refused("missing_test", compare, "metrics", dict(trial, tests=[]), ["locked"], (1, 2), []),
++            refused("scope_mismatch", compare, "scope", {"other": (2, 1)}, contract),
++            refused("no_consent", compare, "consent", self.root, "T1", "qwen/b", "codex/a", True, 1),
++        ]
++        return observed(out, [True, 2, 2, "test-failed", 1, 1]), failures
++
+     def usage_accounting(self, path):
+@@ -1707,3 +1755,3 @@ def check():
+     requests = probe_requests(cases)
+-    require(len(requests) == 45, "coverage: expected 45 executable probes")
++    require(len(requests) == 46, "coverage: expected 46 executable probes")
+     with ThreadPoolExecutor(max_workers=4) as pool:
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 4aa311d6..c96f8f5b 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -195,4 +195,4 @@ def check_behavior(head: str) -> None:
+     reviewed = {
+-        runner: "32b234c4c1962913f2b4e6a4b8d7c5fdc8dc5309bb79e67ea12581b7d330d217",
+-        "tests/fixtures/plugin-parity/cells.json": "aeb6adc2df8185410892efbb953c3b9583d1273c7d28701679763694fb76b676",
++        runner: "4291870cc47e29b748809514b16aa70cf5482a499438213fe7ac68790b63610c",
++        "tests/fixtures/plugin-parity/cells.json": "ae1fa60e56ee8fac1db5b81ac9a0af2eeb4e66b819d46d09edde1ab14b20d65f",
+     }
+@@ -219,3 +219,3 @@ def check_behavior(head: str) -> None:
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+diff --git a/docs/coders.html b/docs/coders.html
+index 1061beee..feafe52b 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -86,3 +86,20 @@ codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
+   <p class="caption">Rounds section from <code>coders report --phase-dir .planning/phases/04-quality</code> in a disposable checkout.</p>
+-  <h2>Comparing a trial with its primary</h2>
++  <h2 id="matched">Comparing a trial with its primary</h2>
++  <p>The older task totals below can combine different inputs. To measure a matched pair,
++    lock the brief, requirements, test, scope and budget on the common base.
++    Follow the coders skill to retain the isolated primary and trial privately.
++    Use <code>coders report --phase-dir FOLDER --json</code> or
++    <code>coders report --wave PATH/packet.json --json</code> for an approved milestone wave.
++    Neither report starts a coder or chooses a patch.</p>
++  <p>Read <code>comparison.pairs</code> for outcomes, attempts and exclusions.
++    A failed test is still a measurement. A missing test removes the pair.
++    Each metric in <code>coverage</code> counts pairs where both sides were measured.
++    A missing review leaves findings unknown. Missing tokens narrow the
++    corresponding bucket without changing measured zeros.</p>
++  <p>Offline example from the repository root with Python 3.11+ and pytest installed</p>
++  <pre class="code">python -m pytest tests/test_trial_comparison.py -q -k 'matched_implementations or failed_trial_and_partial_coverage or trial_import_comparison'</pre>
++  <p>The disposable two-input exercise checks a primary with two additions and one deletion
++    against a trial with one addition and two deletions. Synthetic fresh-input totals are
++    20 and 10. The failure example keeps one measured outcome and zero pairs with complete
++    cache-write counts. These checks establish consistency, without a cost or quality ranking.</p>
+   <p>One Qwen trial implemented the same adjacent-runs brief as the primary. Its CLI, scope gate and test all exited 0. The supervisor imported the result after verifying the primary checkout’s dirty files and index.</p>
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 287929ba..8f6f6aac 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -462,3 +462,9 @@ review_tool.py status notes/reviews</pre>
+   <h2>Who wrote the change?</h2>
+-  <p>Secondary coder trials run in the phase workflow, where a task has its own brief and base commit. With the <a href="coders.html">coders skill</a>, counted milestone commits name their writer. The phase records the attribution check and checks the finished commit before completion.</p>
++  <p>For a matched trial in an approved wave, set <code>trial_of</code> to its primary track ID.
++    Both isolated candidates share the approved spec, requirements, paths, line budget and locked tests.
++    Keep local consent, session limits and the phase cap in force.
++    With retention permission, keep both commits and record each test result privately.
++    Read the <a href="coders.html#matched">matched comparison</a> with
++    <code>coders report --wave PATH/packet.json --json</code> after committing the audit packet.
++    A comparison grants no permission to adopt a candidate. With the <a href="coders.html">coders skill</a>, counted milestone commits name their writer. The phase records the attribution check and checks the finished commit before completion.</p>
+   <div class="next">
+diff --git a/examples/trial-comparison.md b/examples/trial-comparison.md
+new file mode 100644
+index 00000000..dc36131c
+--- /dev/null
++++ b/examples/trial-comparison.md
+@@ -0,0 +1,37 @@
++# Compare two implementations offline
++
++From the dev-tools checkout with Python 3.11+ and pytest installed, run
++
++```sh
++python -B -m pytest -q -s -p no:cacheprovider tests/test_trial_comparison.py \
++  -k 'matched_implementations or failed_trial_and_partial_coverage or trial_import_comparison'
++```
++
++This prints two bounded reports and checks both installed importers. The
++fixture copies the scripts into temporary directories, uses an isolated
++home and substitutes a local writer for the provider. No provider account,
++network or client is needed. The patch stays in the disposable project.
++
++Both candidates must double the input and then add one. The same committed
++test checks a positive and a negative input. The trial using the absolute
++value of the input fails the negative case. Inspect these expectations
++alongside the emitted pairs.
++
++| Measurement | Primary | First trial | Failing variant |
++|---|---:|---:|---:|
++| Test exit | 0 | 0 | 1 |
++| Added / deleted lines | 2 / 1 | 1 / 2 | 1 / 2 |
++| Reproduced blocking / hardening / completeness | 0 / 0 / 0 | 1 / 1 / 0 | unknown |
++| Fresh input | 20 | 10 | 10 |
++| Cache read | 7 | 3 | 3 |
++| Cache write | 4 | 0 | 0 known, one row unknown |
++| Output | 9 | 10 | 10 |
++| Reasoning output | 2 | 2 | 2 |
++
++The two runs each have one matched outcome. Only the first has a matched
++review and complete cache-write evidence. The primary's 17 seconds, review
++observations and token counts are synthetic. The trial time comes from the
++pre-import run and may round to zero. Git and the locked test supply
++independent line counts and exits. Replay checks the retained observations
++without authenticating their author or reproducing a run. It gives no
++cost verdict or authority to adopt a patch.
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index 2b08e405..4ed0909d 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -151 +151,84 @@ The result JSON and binary-capable patch appear together under the phase's evide
+ Version 2 trial rows include the CLI, scope and test exits and `trial: true`. A test that never ran is recorded as `not run`. The comparison uses the last round, reports the runs that ended with both gates exiting 0, and sums line additions over tasks with both a primary and a trial. The success denominator counts measured runs. Version 1 trial rows lack a test exit and are counted separately as unmeasured. The `scope_script` setting can point to a project-relative copy of codex_gate.py.
++
++## Matched comparisons
++
++A task name alone can pair different briefs. Use the version 1 comparison
++for matched coverage. Both reports read existing local evidence. They never
++start a provider, rerun a test, reserve capacity, select a winner or apply a
++patch. Confirm permission to retain each candidate first.
++
++### Roadmap
++
++Commit a contract on the common base. Use `--contract PATH` on an already
++authorized trial. A matching `contract.json` at the root is also recognized.
++Use literal paths, a nonempty requirement map and one locked Python test
++driver covering the requirements. Insert SHA-256 of the exact committed bytes.
++
++```json
++{
++  "version": 1, "task": "04-01-T1", "primary": "codex/fixture-a",
++  "brief": "brief.md", "brief_sha256": "BRIEF_DIGEST",
++  "requirements": {"R1": "Double the input", "R2": "Add one"},
++  "tests": [{"path": "verify.py", "sha256": "TEST_DIGEST"}],
++  "paths": ["answer.py"], "max_added": 4, "max_rounds": 1, "timeout": 10
++}
++```
++
++Give both isolated copies the same base, brief, scope, test, per-command
++timeout and round limit (one with `--one-round`, otherwise two). Use the
++same interpreter as the supervisor and test argv `["/absolute/python","-B","verify.py"]`.
++Record primary rounds normally. Keep the tested primary edits in their
++separate checkout at the base, with new files added to its private index.
++After checking the final primary test exit, the supervisor can run
++
++```sh
++coders trial --phase-dir FOLDER --import-result RESULT --primary-tree COPY --primary-test-exit 0
++coders report --phase-dir FOLDER --json
++```
++
++Supply the observed exit even for a failure. The import joins the trial
++receipt to the ledger and creates `primary.patch` and `comparison.json`
++beside the task's run directories. Keep this entire evidence directory
++ignored and private. Reimport preserves added observations. Keep the local
++reservation and `comparison-run.json`. Losing the evidence leaves only a
++historical result. A changed primary, a different contract, unverified
++scope or an absent test cannot increase matched coverage.
++
++### Milestone
++
++Use `coders report --wave PATH/packet.json --json` with the committed,
++project-relative `phase-N-wave-K/packet.json` from `wave-audit`. The approved
++spec is the common brief. Assignments bind requirements, exact paths and
++the line limit. Each candidate is one direct child of the committed
++admission. Retain the original local reservation and test lock. Keep the
++developer-local trial policy in force, including the cumulative phase cap.
++An explicit `trial_of` request still needs an eligible primary.
++
++Record observations privately in the Git common directory under
++`coders-comparisons/PACKET_SHA256.json` using the packet's `packet_sha256`.
++Map each track ID to an object containing `assignment_sha256` from the start
++record, `candidate` from the packet, `workspace_sha256` (SHA-256 of the
++filesystem bytes of the resolved isolated checkout path), `seconds` (whole
++seconds or null), `tests`, `usage` and `review`. Supply one `{"path":"NODE","exit":0}`
++per locked pytest node ID with its actual exit. An unlocked wave or a
++missing observation has no matched denominator. Existing review, explicit
++adoption and retention rules still apply to both commits.
++
++### Reading the evidence
++
++For either workflow, record only authorized, deduplicated observations in
++each candidate's `usage` list, one object per observation with `fresh_input`,
++`cache_read`, `cache_write`, `output` and `reasoning_output`. Use integers
++including measured zero, null for unknown, and an empty list for unavailable
++usage. Set `review` to null when unavailable, `[]` for a completed empty
++review or a list like `[{"id":"F1","class":"hardening","reproduced":true}]`.
++Only reproduced findings count, by blocking, hardening and completeness.
++
++Read `comparison.pairs` for outcomes and exclusions. Each eligible pair
++counts once per fully observed metric in `coverage`, including failed tests.
++The final edit supplies additions and deletions. Attempts and time include
++retries. Token subtotals retain unknown-row counts. Keep the older `trials`
++totals separate. Replay checks consistency of the retained evidence. It
++cannot authenticate a supervisor's observations, prove runtime isolation
++or infer equivalent costs. Keep raw logs, prompts, commands, developer
++paths, account data and patches out of shared summaries.
+diff --git a/skills/coders/scripts/coders_tool.py b/skills/coders/scripts/coders_tool.py
+index 8da9f996..9fb36732 100644
+--- a/skills/coders/scripts/coders_tool.py
++++ b/skills/coders/scripts/coders_tool.py
+@@ -752,3 +752,3 @@ def write_round(root, args, settings):
+ 
+-def store_rounds(root, path, incoming, settings, replace=False, idempotent=False):
++def store_rounds(root, path, incoming, settings, replace=False, idempotent=False, evidence=None):
+     common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
+@@ -768,4 +768,12 @@ def store_rounds(root, path, incoming, settings, replace=False, idempotent=False
+             rows[key] = row
++        observations = evidence(rows) if evidence else []
+         temporary = None
+         try:
++            for target, data in observations:
++                if target.exists() and target.read_bytes() == data:
++                    continue
++                with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as temp:
++                    temporary = Path(temp.name)
++                    temp.write(data)
++                os.replace(temporary, target)
+             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as out:
+@@ -933,3 +941,9 @@ def available_trials(root, phase, task, roster, cap, ledger, reserve=None):
+         return [c for c in roster if (task, c) not in prior][:max(0, cap - len(prior))]
+-    if reserve is None and not db_path.exists():
++    if db_path.is_symlink():
++        raise ValueError("invalid reservation path")
++    if reserve is None:
++        if db_path.exists():
++            with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)) as db:
++                if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='runs'").fetchone():
++                    prior.update(db.execute("SELECT task,coder FROM runs WHERE phase=?", (phase_key,)))
+         return choices()
+@@ -999,2 +1013,3 @@ def execute_trial(root, args, settings, base, command, test, brief, log_dir):
+         tree = Path(tmp)
++        args.workspace_sha256 = hashlib.sha256(os.fsencode(tree.resolve())).hexdigest()
+         trial_git(tree, local_env, "init", "-q")
+@@ -1053,3 +1068,16 @@ def execute_trial(root, args, settings, base, command, test, brief, log_dir):
+ 
+-def import_trial(root, phase, path, settings):
++COMPARISON = HERE.with_name("trial_comparison.py")
++
++
++def compare(action, *args):
++    module = runpy.run_path(str(COMPARISON), init_globals={"coders": globals()})
++    try:
++        return module[action](*args)
++    except module["Excluded"] as exc:
++        raise ValueError("comparison refused: " + str(exc)) from None
++    except module["INVALID"]:
++        raise ValueError("comparison refused: invalid evidence") from None
++
++
++def import_trial(root, phase, path, settings, args):
+     path = root / path
+@@ -1083,3 +1111,6 @@ def import_trial(root, phase, path, settings):
+         raise ValueError("only a failing test gets a follow-up")
+-    store_rounds(root, phase / ROUND_FILE, rows, settings, idempotent=True)
++    def prepare(ledger):
++        return compare("prepare", root, phase, args, result, ledger)
++    store_rounds(root, phase / ROUND_FILE, rows, settings, idempotent=True,
++                 evidence=prepare if args.primary_tree else None)
+     return dict(imported=len(rows))
+@@ -1089,4 +1120,9 @@ def trial(root, args, settings):
+     phase = round_path(root, args.phase_dir, settings).parent
++    if args.primary_tree is not None or args.primary_test_exit is not None:
++        if not args.import_result or not args.primary_tree or args.primary_test_exit is None:
++            raise ValueError("supply --primary-tree and --primary-test-exit only with --import-result")
++    if args.contract and args.import_result:
++        raise ValueError("the trial receipt selects the contract at import")
+     if args.import_result:
+-        return import_trial(root, phase, args.import_result, settings)
++        return import_trial(root, phase, args.import_result, settings, args)
+     task_id(args.task)
+@@ -1133,2 +1169,5 @@ def trial(root, args, settings):
+     folder = trial_folder(phase, args.task, args.coder)
++    record = None
++    if args.contract or COMPARISON.is_file() and (root / "contract.json").is_file():
++        record = compare("admission", root, args, base, brief, test, folder)
+     if folder.exists() or args.coder not in available(args.coder):
+@@ -1157,2 +1196,6 @@ def trial(root, args, settings):
+         (stage / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
++        if record:
++            record.update(workspace_sha256=args.workspace_sha256,
++                          result_sha256=hashlib.sha256((stage / "result.json").read_bytes()).hexdigest())
++            (stage / "comparison-run.json").write_text(json.dumps(record), encoding="utf-8")
+         stage.rename(folder)
+@@ -1213,3 +1256,5 @@ def main(argv=None):
+     p = sub.add_parser("report")
+-    p.add_argument("--phase-dir")
++    source = p.add_mutually_exclusive_group()
++    source.add_argument("--phase-dir")
++    source.add_argument("--wave", help="compare a retained milestone wave packet")
+     p.add_argument("--since")
+@@ -1232,2 +1277,5 @@ def main(argv=None):
+         p.add_argument("--" + name)
++    p.add_argument("--contract")
++    p.add_argument("--primary-tree")
++    p.add_argument("--primary-test-exit", type=int)
+     p.add_argument("--request", action="store_true")
+@@ -1257,4 +1305,9 @@ def main(argv=None):
+         elif args.cmd == "report":
+-            phases = read_phase_rounds(root, args.phase_dir, settings)
+-            report = report_rows(root, args.since, args.by, settings)
++            phases = {} if args.wave else read_phase_rounds(root, args.phase_dir, settings)
++            if args.wave:
++                if args.since or args.by != "coder":
++                    raise ValueError("wave comparison does not take Git history filters")
++                report = dict(comparison=compare("wave", root, args.wave))
++            else:
++                report = report_rows(root, args.since, args.by, settings)
+             if phases:
+@@ -1264,2 +1317,5 @@ def main(argv=None):
+                     report["trials"] = trials
++                    if args.phase_dir and COMPARISON.is_file():
++                        phase, ledger = next(iter(phases.items()))
++                        report["comparison"] = compare("roadmap", root, root / phase, ledger)
+             if args.json:
+@@ -1267,3 +1323,4 @@ def main(argv=None):
+             else:
+-                print_report(report)
++                if not args.wave:
++                    print_report(report)
+                 if phases:
+@@ -1278,2 +1335,4 @@ def main(argv=None):
+                               row["paired_trial_added"], row["unmeasured"], sep="\t")
++                if "comparison" in report:
++                    print("Matched comparison", json.dumps(report["comparison"], sort_keys=True))
+         elif args.cmd == "check":
+diff --git a/skills/coders/scripts/trial_comparison.py b/skills/coders/scripts/trial_comparison.py
+new file mode 100644
+index 00000000..52fe6664
+--- /dev/null
++++ b/skills/coders/scripts/trial_comparison.py
+@@ -0,0 +1,523 @@
++"""Read-only comparison of supervised candidates. No provider or test execution."""
++
++from contextlib import closing
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import sqlite3
++import stat
++import sys
++
++HERE = Path(__file__).resolve()
++SKILLS = HERE.parents[2]
++PHASE = SKILLS / "process-phase/scripts"
++if not PHASE.exists() and (SKILLS / "phase/process-phase/scripts").is_dir():
++    PHASE = SKILLS / "phase/process-phase/scripts"
++usage = runpy.run_path(str(HERE.with_name("usage_accounting.py")))
++BUCKETS = usage["BUCKETS"]
++digest = usage["digest"]
++CLASSES = ("blocking", "hardening", "completeness")
++INVALID = (KeyError, IndexError, ValueError, TypeError, AttributeError, OSError, RuntimeError, sqlite3.Error, SystemExit)
++
++
++class Excluded(ValueError):
++    """Only constant reason codes leave the evidence reader."""
++
++
++def require(ok, reason="invalid_evidence"):
++    if not ok:
++        raise Excluded(reason)
++
++
++def fields(obj, keys):
++    require(isinstance(obj, dict) and obj.keys() == set(keys.split()))
++
++
++def number(n):
++    return type(n) is int and n >= 0
++
++
++def decode(raw):
++    def unique(items):
++        obj = dict(items)
++        require(len(items) == len(obj), "duplicate_key")
++        return obj
++    return json.loads(raw, object_pairs_hook=unique)
++
++
++def fingerprint(value):
++    return digest(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
++
++
++def native(value):
++    return digest(usage["serialize"](value))
++
++
++def safe(path):
++    require(path.resolve() == path and not path.is_symlink(), "unsafe_path")
++    if path.exists():
++        info = path.stat()
++        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "unsafe_path")
++    return path
++
++
++def read(path):
++    require(safe(path).stat().st_size <= 16 << 20, "too_large")
++    return path.read_bytes()
++
++
++def relative(path):
++    require(isinstance(path, str) and path and Path(path).as_posix() == path and
++            not Path(path).is_absolute() and not set(Path(path).parts) & {"..", ".git"} and
++            not re.search(r"[\x00-\x1f\\]", path) and path != ".", "unsafe_path")
++    return path
++
++
++def git(root, *args):
++    return coders["git"](root, "--no-replace-objects", "-c", "core.fsmonitor=false", *args)
++
++
++def common(root):
++    return Path(os.fsdecode(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").rstrip(b"\n")))
++
++
++def commit(root, oid):
++    require(re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", oid)
++            and git(root, "rev-parse", "--verify", oid + "^{commit}").strip().decode() == oid, "base_mismatch")
++    return oid
++
++
++def blob(root, rev, path, optional=False):
++    entry = git(root, "ls-tree", "-z", rev, "--", ":(literal)" + relative(path))
++    if optional and not entry:
++        return None
++    require(entry.startswith((b"100644 blob ", b"100755 blob ")) and
++            entry.split(b"\t", 1)[1] == os.fsencode(path) + b"\0", "missing_input")
++    return git(root, "cat-file", "blob", entry.split(b"\t")[0].split()[-1].decode())
++
++
++def policy(root):
++    # Never follow a configured pool executable or query installed providers.
++    pool = runpy.run_path(str(PHASE / "coder_pool.py"))
++    for name in ("LOCAL_CONFIG", "TEAM_CONFIG"):
++        relative(pool[name])
++    local = safe(pool["local_config_path"](root))
++    require(local.is_file() and local != (root / pool["TEAM_CONFIG"]).resolve()
++            and not git(local.parent, "ls-files", "-z", "--", ":(literal)" + local.name), "no_consent")
++    return pool["trial_policy"](pool["load_toml"](local))
++
++
++def consent(root, task, coder, primary, request, count):
++    rules = policy(root)
++    require(type(request) is bool and coder in coders["trial_candidates"](rules, task, primary, request),
++            "no_consent")
++    require(count <= rules["max_runs_per_phase"], "capacity")
++
++
++def locked(root, base, name, task, primary):
++    raw = blob(root, commit(root, base), name)
++    contract = decode(raw)
++    fields(contract, "version task primary brief brief_sha256 requirements tests paths max_added max_rounds timeout")
++    require(number(contract["version"]) and contract["version"] == 1 and contract["task"] == task
++            and contract["primary"] == primary, "identity_mismatch")
++    paths, requirements, tests = (contract[k] for k in ("paths", "requirements", "tests"))
++    require(isinstance(paths, list) and paths and len(set(paths)) == len(paths)
++            and all(not re.search(r"[*?\[]", relative(p)) for p in paths), "scope_mismatch")
++    require(isinstance(requirements, dict) and requirements
++            and all(k.strip() and isinstance(v, str) and v.strip() for k, v in requirements.items()), "requirements")
++    require(all(number(contract[k]) for k in ("max_added", "max_rounds", "timeout"))
++            and contract["max_rounds"] in (1, 2) and contract["timeout"] > 0, "budget_mismatch")
++    require(isinstance(tests, list) and len(tests) == 1, "missing_test")
++    fields(tests[0], "path sha256")
++    require(len({name, contract["brief"], tests[0]["path"], *paths}) == 3 + len(paths), "scope_mismatch")
++    for path, expected in ((contract["brief"], contract["brief_sha256"]), (tests[0]["path"], tests[0]["sha256"])):
++        data = blob(root, base, path)
++        require(data.strip() and digest(data) == expected, "input_mismatch")
++    return contract, digest(raw)
++
++
++def private_folder(root, folder):
++    relative_dir = folder.relative_to(root).as_posix()
++    require(not git(root, "ls-files", "-z", "--", ":(literal)" + relative_dir), "tracked_evidence")
++    # A single ignore for a patch is insufficient. The entire run stays local.
++    try:
++        git(root, "check-ignore", "--quiet", "--", relative_dir + "/")
++    except ValueError:
++        raise Excluded("private_directory_required") from None
++
++
++def admission(root, args, base, brief, test, folder):
++    name = args.contract or "contract.json"
++    if not args.contract:
++        raw = blob(root, base, name, optional=True)
++        if not raw or not {b'"brief_sha256"', b'"max_rounds"'} <= set(re.findall(rb'"\w+"', raw)):
++            return None
++    contract, key = locked(root, base, name, args.task, args.primary)
++    private_folder(root, folder.parent)
++    consent(root, args.task, args.coder, args.primary, args.request, 1)
++    require(args.coder != args.primary and args.primary == coders["coder_name"](
++        coders["parse_trailer"](args.primary, coders["DEFAULT_SETTINGS"]["tools"])), "identity_mismatch")
++    require(contract["brief_sha256"] == digest(brief) and contract["brief"] == args.brief, "brief_mismatch")
++    require(test == [sys.executable, "-B", contract["tests"][0]["path"]], "test_mismatch")
++    require(contract["paths"] == args.allow and contract["timeout"] == args.timeout
++            and contract["max_added"] == args.max_added and contract["max_rounds"] == (1 if args.one_round else 2),
++            "budget_mismatch")
++    return dict(contract=name, contract_sha256=key, request=args.request)
++
++
++def changes(root, base, patch, contract):
++    """Replay full-index text hunks against Git blobs in memory, including creation and deletion."""
++    require(patch.startswith(b"diff --git ") and b"\0" not in patch, "missing_patch")
++    size = len(base)
++
++    def oid(raw):
++        if raw is None:
++            return b"0" * size
++        data = b"blob %d\x00" % len(raw) + raw
++        return hashlib.new("sha1" if size == 40 else "sha256", data).hexdigest().encode()
++
++    changed = {}
++    for part in re.split(rb"(?m)^diff --git ", patch)[1:]:
++        header, _, body = part.partition(b"\n")
++        path, = [p for p in contract["paths"] if header == os.fsencode(f"a/{p} b/{p}")]
++        require(path not in changed, "scope_mismatch")
++        old = blob(root, base, path, optional=True)
++        lines = (old or b"").splitlines(keepends=True)
++        meta, *hunks = re.split(rb"(?m)^@@ -", body)
++        index, = re.findall(rb"(?m)^index ([a-f0-9]+)\.\.([a-f0-9]+)(?: 100(?:644|755))?$", meta)
++        before, after = index
++        old_path = b"a/" + os.fsencode(path) if old is not None else b"/dev/null"
++        new_path = b"b/" + os.fsencode(path) if after != b"0" * size else b"/dev/null"
++        names = [v.rstrip(b"\t") for v in meta.splitlines() if v.startswith((b"--- ", b"+++ "))]
++        require(names == [b"--- " + old_path, b"+++ " + new_path], "patch_mismatch")
++        require(hunks and before == oid(old) and b"mode 120000" not in meta, "patch_mismatch")
++        result, pos, plus, minus = [], 0, 0, 0
++        for hunk in hunks:
++            title, _, edits = hunk.partition(b"\n")
++            start, count, new, length = re.fullmatch(rb"(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@.*", title).groups()
++            offset = int(start) - (count != b"0")
++            require(pos <= offset <= len(lines), "patch_mismatch")
++            result.extend(lines[pos:offset])
++            pos, previous = offset, len(result)
++            require(previous == int(new) - (length != b"0"), "patch_mismatch")
++            for edit in edits.replace(b"\n\\ No newline at end of file\n", b"\x00\n").splitlines(keepends=True):
++                sign, text = edit[:1], edit[1:].replace(b"\x00\n", b"")
++                require(sign in (b" ", b"+", b"-"), "patch_mismatch")
++                if sign != b"+":
++                    require(lines[pos] == text, "patch_mismatch")
++                    pos += 1
++                if sign != b"-":
++                    result.append(text)
++                plus += sign == b"+"
++                minus += sign == b"-"
++            require(pos - offset == int(count or 1) and len(result) - previous == int(length or 1), "patch_mismatch")
++        data = b"".join(result + lines[pos:])
++        require(after == oid(data) or (not data and after == b"0" * size), "patch_mismatch")
++        changed[path] = plus, minus
++    return scope(changed, contract)
++
++
++def scope(changed, contract):
++    added, deleted = map(sum, zip(*changed.values()))
++    gate = runpy.run_path(str(PHASE / "codex_gate.py"))["scope_violations"]
++    require(not gate(changed, added, contract["paths"], contract["max_added"], literal=True), "scope_mismatch")
++    return added, deleted
++
++
++def metrics(item, tests, lines, rows):
++    review, usage_rows = item["review"], item["usage"]
++    findings = None
++    if review is not None:
++        require(isinstance(review, list))
++        findings = dict.fromkeys(CLASSES, 0)
++        seen = set()
++        for finding in review:
++            fields(finding, "id class reproduced")
++            key = finding["id"]
++            require(isinstance(key, str) and key.strip() and key not in seen and finding["class"] in CLASSES
++                    and type(finding["reproduced"]) is bool)
++            seen.add(key)
++            findings[finding["class"]] += finding["reproduced"]
++    require(isinstance(usage_rows, list))
++    for row in usage_rows:
++        fields(row, " ".join(BUCKETS))
++        require(all(n is None or number(n) for n in row.values()), "invalid_usage")
++    tokens = usage["summarize"]([dict(tokens=row) for row in usage_rows or [dict.fromkeys(BUCKETS)]])
++    require(isinstance(item["tests"], list))
++    exits = {}
++    for result in item["tests"]:
++        fields(result, "path exit")
++        require(result["path"] not in exits and number(result["exit"]) and result["exit"] <= 255, "invalid_test")
++        exits[result["path"]] = result["exit"]
++    require(exits and exits.keys() == set(tests), "missing_test")
++    code = next((exits[k] for k in sorted(exits) if exits[k]), 0)
++    outcome = "test-failed" if code else "accepted"
++    if rows:
++        last = rows[-1]
++        require(last["outcome"] == outcome and last.get("test_exit", code) == code
++                and last["scope_exit"] == 0 and last["added"] == lines[0], "outcome_mismatch")
++    seconds = sum(r["seconds"] for r in rows) if rows else item["seconds"]
++    require(number(seconds) or seconds is None)
++    return dict(coder=rows[-1]["coder"] if rows else item["coder"], attempts=len(rows) or 1,
++                outcome=outcome, test_exit=code, added=lines[0], deleted=lines[1],
++                seconds=seconds, tokens=tokens, findings=findings)
++
++
++def match(primary, trial):
++    require(primary["coder"] != trial["coder"], "same_coder")
++    return dict(eligible=True, reason=None, primary=primary, trial=trial)
++
++
++def exclude(reason, **observed):
++    return dict(eligible=False, reason=reason, **observed)
++
++
++def summarize(pairs):
++    matched = [(p["primary"], p["trial"]) for p in pairs if p["eligible"]]
++    coverage = {k: sum(a[k] is not None and b[k] is not None for a, b in matched)
++                for k in ("outcome", "added", "deleted", "seconds", "findings")}
++    coverage["matched"] = len(matched)
++    coverage["tokens"] = {k: sum(not (a["tokens"][k]["unknown_rows"] or b["tokens"][k]["unknown_rows"])
++                                 for a, b in matched) for k in BUCKETS}
++    return dict(version=1, pairs=pairs, coverage=coverage)
++
++
++def reserved(root, phase, task, coder, primary, request, ledger):
++    db = safe(common(root) / "coders-trials.sqlite3")
++    require(db.exists(), "not_reserved")
++    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as connection:
++        runs = set(connection.execute("SELECT task,coder FROM runs WHERE phase=?", (phase.relative_to(root).as_posix(),)))
++    require((task, coder) in runs, "not_reserved")
++    runs.update((t, run[6:]) for t, run, _ in ledger if run.startswith("trial/"))
++    consent(root, task, coder, primary, request, len(runs))
++
++
++def receipt(root, phase, task, coder, ledger):
++    folder = coders["trial_folder"](phase, task, coder)
++    private_folder(root, folder.parent)
++    record = decode(read(folder / "comparison-run.json"))
++    fields(record, "contract contract_sha256 workspace_sha256 request result_sha256")
++    raw = read(folder / "result.json")
++    require(record["result_sha256"] == digest(raw), "stale_result")
++    result = decode(raw)
++    require((result["task"], result["coder"]) == (task, coder), "identity_mismatch")
++    primary = result["primary"]
++    require(git(root, "merge-base", commit(root, result["base"]), "HEAD").strip().decode() == result["base"],
++            "base_mismatch")
++    reserved(root, phase, task, coder, primary, record["request"], ledger)
++    contract, key = locked(root, result["base"], record["contract"], task, primary)
++    require(key == record["contract_sha256"] and contract["brief_sha256"] == result["brief_sha256"],
++            "contract_mismatch")
++    require(digest(read(folder / "trial.patch")) == result["patch_sha256"], "patch_mismatch")
++    return record, result, contract
++
++
++def history(ledger, task, run):
++    return [row for (t, r, _), row in sorted(ledger.items()) if (t, r) == (task, run)]
++
++
++def roadmap_pair(root, phase, task, coder, ledger):
++    folder = coders["trial_folder"](phase, task, coder)
++    path = safe(folder.parent / "comparison.json")
++    primary, trial = history(ledger, task, "primary"), history(ledger, task, "trial/" + coder)
++    if not primary or not path.exists() or not safe(folder / "comparison-run.json").exists():
++        return exclude("incomplete" if trial[-1]["version"] == 2 else "unmeasured",
++                       attempts=len(trial), outcome=trial[-1]["outcome"])
++    record, result, contract = receipt(root, phase, task, coder, ledger)
++    require(fingerprint(trial) == fingerprint(result["rounds"]), "stale_rounds")
++    evidence = decode(read(path))
++    fields(evidence, "version task contract candidates")
++    require(number(evidence["version"]) and evidence["version"] == 1 and evidence["task"] == task
++            and evidence["contract"] == record["contract"], "contract_mismatch")
++    candidates, workspaces, identities = {}, set(), set()
++    require(isinstance(evidence["candidates"], list))
++    for item in evidence["candidates"]:
++        fields(item, "run coder base contract_sha256 workspace_sha256 patch_sha256 rounds_sha256 tests review usage")
++        space = item["workspace_sha256"]
++        require(re.fullmatch("[a-f0-9]{64}", space) and space not in workspaces and
++                space != digest(os.fsencode(root)), "isolation")
++        require(item["run"] not in candidates and item["coder"] not in identities, "duplicate_identity")
++        require(item["run"] in ("primary", "trial/" + item["coder"])
++                and (task, item["run"], 1) in ledger, "identity_mismatch")
++        candidates[item["run"]] = item
++        workspaces.add(space)
++        identities.add(item["coder"])
++    scores = []
++    for rows, expected, patch in ((primary, result["primary"], folder.parent / "primary.patch"),
++                                  (trial, coder, folder / "trial.patch")):
++        run = rows[-1]["run"]
++        require(run in candidates, "incomplete")
++        item = candidates[run]
++        require(item["base"] == result["base"], "base_mismatch")
++        require(item["contract_sha256"] == record["contract_sha256"], "contract_mismatch")
++        require(item["coder"] == expected and all(r["coder"] == expected for r in rows), "identity_mismatch")
++        require(len(rows) <= contract["max_rounds"] and all(
++            r["round"] == i and (i == len(rows) or (r["outcome"] == "test-failed" and not r["kept"]))
++            for i, r in enumerate(rows, 1)), "attempt_mismatch")
++        require(item["rounds_sha256"] == fingerprint(rows), "stale_rounds")
++        if run != "primary":
++            require(item["workspace_sha256"] == record["workspace_sha256"], "isolation")
++        raw = read(patch)
++        require(item["patch_sha256"] == digest(raw), "patch_mismatch")
++        scores.append(metrics(item, [contract["tests"][0]["path"]], changes(root, result["base"], raw, contract), rows))
++    return match(*scores)
++
++
++def roadmap(root, phase, ledger):
++    pairs = []
++    for task, coder in sorted({(t, run[6:]) for t, run, _ in ledger if run.startswith("trial/")}):
++        try:
++            pairs.append(roadmap_pair(root, phase, task, coder, ledger))
++        except Excluded as exc:
++            pairs.append(exclude(str(exc)))
++        except INVALID:
++            pairs.append(exclude("invalid_evidence"))
++    return summarize(pairs)
++
++
++def prepare(root, phase, args, result, ledger):
++    """Build an optional private observation from an isolated primary before importing the trial."""
++    task, coder, base = (result[k] for k in ("task", "coder", "base"))
++    record, saved, contract = receipt(root, phase, task, coder, ledger)
++    require(fingerprint(result) == fingerprint(saved), "stale_result")
++    tree = Path(args.primary_tree).resolve()
++    require(tree != root and root not in tree.parents and tree not in root.parents
++            and git(tree, "rev-parse", "--show-toplevel").rstrip(b"\n") == os.fsencode(tree)
++            and git(tree, "rev-parse", "HEAD").strip().decode() == base
++            and not git(tree, "ls-files", "--others", "--exclude-standard", "-z"), "isolation")
++    patch = git(tree, "diff", "--binary", "--full-index", "--no-ext-diff", "--no-textconv", "--no-renames", base, "--")
++    folder = coders["trial_folder"](phase, task, coder).parent
++    path = safe(folder / "comparison.json")
++    patch_path = safe(folder / "primary.patch")
++    require(not patch_path.exists() or read(patch_path) == patch, "stale_primary")
++    evidence = dict(version=1, task=task, contract=record["contract"], candidates=[])
++    if path.exists():
++        existing = decode(read(path))
++        require(existing == dict(evidence, candidates=existing["candidates"]), "contract_mismatch")
++        evidence = existing
++    for rows, space, code, raw in (
++        (history(ledger, task, "primary"), digest(os.fsencode(tree)), args.primary_test_exit, patch),
++        (result["rounds"], record["workspace_sha256"], result["rounds"][-1]["test_exit"],
++         read(coders["trial_folder"](phase, task, coder) / "trial.patch")),
++    ):
++        require(rows and number(code) and len(rows) <= contract["max_rounds"], "missing_test")
++        expected = coder if rows is result["rounds"] else result["primary"]
++        require(all(r["coder"] == expected for r in rows), "identity_mismatch")
++        last = rows[-1]
++        test = contract["tests"][0]["path"]
++        item = dict(run=last["run"], coder=last["coder"], base=base, contract_sha256=record["contract_sha256"],
++                    workspace_sha256=space, patch_sha256=digest(raw), rounds_sha256=fingerprint(rows),
++                    tests=[dict(path=test, exit=code)], review=None, usage=[])
++        metrics(item, [test], changes(root, base, raw, contract), rows)
++        prior = [r for r in evidence["candidates"] if r["run"] == item["run"]]
++        if prior:
++            require([dict(r, review=None, usage=[]) for r in prior] == [item], "stale_result")
++        else:
++            evidence["candidates"].append(item)
++    return [(patch_path, patch), (path, usage["serialize"](evidence))]
++
++
++def track_lines(root, packet, key, assignment):
++    base, candidate = packet["base"], commit(root, packet["tracks"][key])
++    parent = git(root, "show", "-s", "--format=%P", candidate).strip().decode()
++    message = git(root, "show", "-s", "--format=%B", candidate).decode().splitlines()
++    require(parent == base and [s for s in message if s.startswith("dvt-track ")] ==
++            ["dvt-track " + assignment["sha256"]], "assignment_mismatch")
++    stats = git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
++                "--ignore-submodules=none", "--numstat", "-z", base, candidate, "--")
++    changed, files = {}, {}
++    for record in filter(None, stats.split(b"\0")):
++        added, deleted, name = record.decode().split("\t", 2)
++        require(added.isdigit() and deleted.isdigit(), "scope_mismatch")
++        changed[name] = int(added), int(deleted)
++        entry = git(root, "ls-tree", "-z", candidate, "--", ":(literal)" + relative(name))
++        require(not entry or entry.startswith((b"100644 blob ", b"100755 blob ")), "scope_mismatch")
++        files[name] = entry.split(b"\t")[0].decode().replace(" blob ", " ") if entry else None
++    counts = scope(changed, assignment["track"])
++    result = packet["results"][key]
++    require(number(result["added"]) and counts[0] == result["added"] and files == result["files"], "stale_result")
++    return counts
++
++
++def wave(root, path):
++    """Join an audited packet to its original committed admission, approval, test lock and local reservation."""
++    require(re.fullmatch(r".+/milestones/[^/]+/notes/phase-[0-9]+-wave-[0-9]+/packet\.json", path), "wrong_wave")
++    raw = blob(root, "HEAD", relative(path))
++    require(read(root / path) == raw, "stale_packet")
++    packet = decode(raw)
++    signature = packet.pop("packet_sha256")
++    require(native(packet) == signature, "stale_packet")
++    unit = {k: packet[k] for k in ("project", "planning_dir", "milestone", "phase")}
++    wave_id = packet["wave"]
++    require(number(wave_id) and wave_id > 0, "wrong_wave")
++    stem = "{planning_dir}/milestones/{milestone}/notes/{phase}".format(**unit)
++    prefix = f"{stem}-wave-{wave_id}"
++    require(path == prefix + "/packet.json", "wrong_wave")
++    base = commit(root, packet["base"])
++    require(git(root, "merge-base", base, "HEAD").strip().decode() == base, "base_mismatch")
++    start = blob(root, base, prefix + "-start.json")
++    admitted = decode(start)
++    require(admitted["format"] == "milestone-wave/2" and admitted["wave"] == wave_id
++            and all(admitted[k] == v for k, v in unit.items()) and native(admitted) == packet["admission_sha256"]
++            and git(root, "show", "-s", "--format=%P", base).strip().decode() == admitted["head"]
++            and blob(root, "HEAD", prefix + "-start.json") == start, "admission_mismatch")
++    saved = decode(read(common(root) / "dvt-milestone-waves.json"))
++    require(native(saved.get(native([unit, wave_id]), {}).get("admission")) == native(admitted), "not_reserved")
++    raw = blob(root, base, stem + "-approval.json")
++    approved = decode(raw)
++    require(all(approved[k] == v for k, v in unit.items()) and digest(raw) == admitted["approval_sha256"] and
++            digest(blob(root, base, stem + "-spec.md")) == approved["spec_sha256"], "contract_mismatch")
++    assignments = admitted.pop("assignments")
++    waves = approved["execution"]["waves"]
++    tracks = {t["id"]: t for t in waves[wave_id - 1]}
++    limits = admitted["limits"]
++    require(all(number(limits[k]) for k in ("effective_tracks", "max_sessions_per_account")), "capacity")
++    execution = runpy.run_path(str(PHASE / "milestone_execution.py"),
++                               init_globals={"require": lambda ok, *_: require(ok, "capacity")})
++    execution["capacity"](list(tracks.values()), limits)
++    require(packet["tracks"].keys() == assignments.keys() == tracks.keys()
++            and len(set(packet["tracks"].values())) == len(tracks), "identity_mismatch")
++    for key, assignment in assignments.items():
++        require(assignment == dict(track=tracks[key], sha256=native([admitted, tracks[key]])), "assignment_mismatch")
++    trials = [t for t in tracks.values() if "trial_of" in t]
++    require(trials, "no_trials")
++    count = sum("trial_of" in t for group in waves[:wave_id] for t in group)
++    require(len({(t["trial_of"], t["coder"]) for t in trials}) == len(trials), "duplicate_identity")
++    for trial in trials:
++        primary = tracks[trial["trial_of"]]
++        require("trial_of" not in primary and all(trial[k] == primary[k] for k in ("paths", "requirements", "max_added")),
++                "scope_mismatch")
++        consent(root, trial["id"], trial["coder"], primary["coder"], True, count)
++    if not admitted["inputs"]["lock_sha256"]:
++        return summarize([exclude("missing_lock") for t in trials])
++    lock = blob(root, base, stem + "-testlock.json")
++    require(digest(lock) == admitted["inputs"]["lock_sha256"], "lock_mismatch")
++    frozen = decode(lock)["files"]
++    tests = approved["acceptance"]["cases"]
++    require(tests and all(node.split("::")[0] in frozen for node in tests), "missing_test")
++    for name in {node.split("::")[0] for node in tests}:
++        entry = git(root, "ls-tree", "-z", base, "--", ":(literal)" + relative(name))
++        require(entry.split(b"\t")[0].decode().replace(" blob ", " ") == frozen[name], "lock_mismatch")
++    path = safe(common(root) / "coders-comparisons" / (signature + ".json"))
++    if not path.exists():
++        return summarize([exclude("incomplete") for t in trials])
++    observations = decode(read(path))
++    require(observations.keys() <= tracks.keys(), "identity_mismatch")
++    spaces, scores = set(), {}
++    for key, item in observations.items():
++        track = tracks[key]
++        fields(item, "assignment_sha256 candidate workspace_sha256 tests seconds review usage")
++        require(item["assignment_sha256"] == assignments[key]["sha256"] and
++                item["candidate"] == packet["tracks"][key], "assignment_mismatch")
++        space = item["workspace_sha256"]
++        require(re.fullmatch("[a-f0-9]{64}", space) and space not in spaces and
++                space != digest(os.fsencode(root)), "isolation")
++        spaces.add(space)
++        require(not frozen.keys() & set(track["paths"]), "scope_mismatch")
++        lines = track_lines(root, packet, key, assignments[key])
++        scores[key] = metrics(dict(item, coder=track["coder"]), tests, lines, [])
++    return summarize([match(scores[t["trial_of"]], scores[t["id"]])
++                      if {t["id"], t["trial_of"]} <= scores.keys() else exclude("incomplete") for t in trials])
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 5daf0933..38117740 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -344,2 +344,11 @@ same requirements, paths and budget, a different configured coder and
+ `"trial_of":"reader"`. Honor local consent and the cap across waves.
++For a measured comparison, lock the acceptance cases before admission.
++Give each isolated candidate the approved spec and the same scoped
++requirements, paths and line limit. Retain each assignment, candidate
++commit and observed exit for every locked case. Follow the coders skill
++for private wave observations and `coders report --wave PATH/packet.json --json`
++after committing the packet. A missing test or an unlocked wave cannot
++support a matched comparison. Reporting gives no permission to launch
++or adopt a trial.
++
+ For a declared cost boundary also include, on the affected track,
+diff --git a/skills/phase/process-phase/references/implement.md b/skills/phase/process-phase/references/implement.md
+index ff488c43..0354cff5 100644
+--- a/skills/phase/process-phase/references/implement.md
++++ b/skills/phase/process-phase/references/implement.md
+@@ -228,2 +228,9 @@ cd <track-worktree> && .devtools/bin/dvt-python scripts/components_index.py brie
+ 
++If the owner wants matched measurements, follow the coders skill before
++either run. Lock a comparison contract in the common base and keep both
++tested edits isolated. Use `--contract` on the authorized trial and
++`--primary-tree` with `--primary-test-exit` at import. Read `comparison`
++from `coders report --phase-dir FOLDER --json`. A shared task ID alone
++does not establish a matched brief.
++
+ At the start of Implement, read the developer-local trials table from `coder_pool.py show --json`. Preview the task ids with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL` and tell the owner which tasks, coders and evidence directories were selected. With no trial roster, continue directly to the primary round. A local selection within the cap authorizes the run.
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index f140ca76..325a89ea 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -209,7 +209,8 @@
+       "mode": "both",
+-      "positive": "Emit a Coded-By trailer with explicit model and CLI version",
+-      "negative": "Reject an unknown tool and preserve the milestone pool opt-in",
++      "positive": "Emit a Coded-By trailer and measure an isolated pair with partial token coverage",
++      "negative": "Preserve pool opt-in and reject unknown tools, repeated identities, missing tests, disallowed paths and absent consent",
+       "owners": {
+         "skills/coders/SKILL.md": "coders stamp --tool TOOL --model MODEL",
+-        "skills/coders/scripts/coders_tool.py": "@coders_tool"
++        "skills/coders/scripts/coders_tool.py": "@coders_tool",
++        "skills/coders/scripts/trial_comparison.py": "@trial_comparison"
+       }
+@@ -368,4 +369,4 @@
+     "skills/coders/SKILL.md": {
+-      "dvtm": "cbe6d7e38e6f8a90124dd8b149eaf5ec0b92822307de832b9eed7ceb04545e5f",
+-      "dvtp": "001208aa6433a56126cf0d3b492a0aab9005e8c2b4a564fefdb1d335d931c004"
++      "dvtm": "0f87a783f6e693ae1c6e2a4f39785540e1d545d559cce8a77eb5fe36ef01a786",
++      "dvtp": "8d4106a79ada1e43b973ae6efe7ef1dbe77bfcecd0a83ecd1c82eba04af62c78"
+     },
+@@ -425,4 +426,4 @@
+     "skills/process-milestone-phase/SKILL.md": {
+-      "dvtm": "558698b3f22fa4b89ecaae3101b93afaf6673834c6c5a1f1253d067eab59c7d5",
+-      "dvtp": "4ea7855afc3de609b433f67b5cdadeab9f46d116d5536a986cf662431dfc06c0"
++      "dvtm": "d5b5c7c48a2ce922cad4090c4c357326e3d446e2f846ef2519ba35ba26a13f24",
++      "dvtp": "e791a72614fed4a98c4ffe4644982bdc6732b3eda503f92fee067e907babd322"
+     },
+@@ -457,4 +458,4 @@
+     "skills/process-phase/references/implement.md": {
+-      "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
+-      "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
++      "dvtp": "c72f5a73d7205e3d82b32bd6f6a14c05ea8e06c58dd497b6e44c86995dfacd11",
++      "dvtm": "273fbaa9df59e62cb2c4c2b0936d04f4458dd437b7759606433478cd28483533"
+     },
+@@ -516,4 +517,4 @@
+     "skills/process-roadmap-phase/references/implement.md": {
+-      "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
+-      "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
++      "dvtp": "c72f5a73d7205e3d82b32bd6f6a14c05ea8e06c58dd497b6e44c86995dfacd11",
++      "dvtm": "273fbaa9df59e62cb2c4c2b0936d04f4458dd437b7759606433478cd28483533"
+     },
+@@ -699,2 +700,18 @@
+     ],
++    "trial_comparison": [
++      [
++        true,
++        2,
++        2,
++        "test-failed",
++        1,
++        1
++      ],
++      [
++        "comparison refused: same_coder",
++        "comparison refused: missing_test",
++        "comparison refused: scope_mismatch",
++        "comparison refused: no_consent"
++      ]
++    ],
+     "usage_accounting": [
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index c7654b3d..37471739 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -31,3 +31,3 @@ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+@@ -54,3 +54,3 @@ def test_independent_cases_cover_the_verified_union():
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 180
++    assert len(paths) == len(set(paths)) == 181
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+@@ -641 +641,27 @@ def test_startup_mirrored_mutation(repo, script, original, mutation):
+         assert reason in done.stderr, done.stderr
++
++
++@pytest.mark.parametrize("provider", SIDES)
++def test_trial_comparison_controls(repo, provider):
++    done = run_probe(repo, "trial_comparison", provider)
++    assert done.returncode == 0, done.stderr
++    actual = json.loads(done.stdout)["skills/coders/scripts/trial_comparison.py"]
++    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["trial_comparison"]
++
++
++@pytest.mark.parametrize("original,replacement", [
++    ('primary["coder"] != trial["coder"]', "True"),
++    ('exits and exits.keys() == set(tests)', "True"),
++    ('not gate(changed, added, contract["paths"], contract["max_added"], literal=True)', "True"),
++    ('not (a["tokens"][k]["unknown_rows"] or b["tokens"][k]["unknown_rows"])', "True"),
++    ('rules = policy(root)', 'return'),
++])
++def test_trial_comparison_mirrored_mutation(repo, original, replacement):
++    path = repo / "skills/coders/scripts/trial_comparison.py"
++    assert path.read_text().count(original) == 1
++    path.write_text(path.read_text().replace(original, replacement))
++    rebuild(repo)
++    for side in SIDES:
++        done = run_probe(repo, "trial_comparison", side)
++        assert done.returncode == 1 and "trial_comparison.py:" in done.stderr, done.stderr
++        assert any(s in done.stderr for s in ("missing refusal", "wrong refusal", "observed")), done.stderr
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 88ffee2c..9acd0cfe 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1177,2 +1177,3 @@ def test_paired_catalog(installed, side):
+     paths["skills/commit-checks/scripts/audit.py"] = "100644"
++    paths["skills/coders/scripts/trial_comparison.py"] = "100644"
+     paths["skills/commit-checks/scripts/governed.py"] = "100644"
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 3e09f9b8..776df0a0 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -306,3 +306,3 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+@@ -558,3 +558,3 @@ def corrupt_behavior(repo, fault):
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+diff --git a/tests/test_trial_comparison.py b/tests/test_trial_comparison.py
+new file mode 100644
+index 00000000..7741bf6a
+--- /dev/null
++++ b/tests/test_trial_comparison.py
+@@ -0,0 +1,574 @@
++"""Offline comparisons through the roadmap round, trial import and report CLIs."""
++from hashlib import sha256
++import json
++import os
++import runpy
++from pathlib import Path
++import shlex
++import shutil
++import subprocess
++import sys
++import time
++from types import SimpleNamespace
++
++import pytest
++
++from test_tools import LockedUnit, ProgressProject, commit, execution_search, execution_tracks, offline_wave, wave_command
++from test_commit_install import ROOT, feature_snapshot
++from test_consumer_audit import git, isolated
++
++
++PHASE = ".planning/phases/04-quality"
++TASK = "04-01-T1"
++PRIMARY = "codex/fixture-a"
++TRIAL = "qwen/fixture-b"
++BRIEF = b"fixture-private-brief\nDouble the input, then add one.\n"
++ORIGINAL = "def score(n):\n    total = n\n    return total\n"
++FIRST = "def score(n):\n    total = n * 2\n    total += 1\n    return total\n"
++SECOND = "def score(n):\n    return 2 * n + 1\n"
++FAILED = "def score(n):\n    return 2 * abs(n) + 1\n"
++BUCKETS = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
++
++
++def digest(data):
++    return sha256(data).hexdigest()
++
++
++def encoded(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
++
++
++def cli(w, *args):
++    result = subprocess.run([sys.executable, "-I", "-B", w.script, *args], cwd=w.root,
++                            env=w.env, capture_output=True, text=True, timeout=30)
++    assert result.returncode == 0, (args[0], result.returncode, result.stderr)
++    if args[0] == "report":
++        assert not result.stderr
++        for private in ("fixture-private", str(w.box), w.base, "return 2 *", "trial.patch"):
++            assert private not in result.stdout
++    return json.loads(result.stdout)
++
++
++def project(tmp_path, side=None, rounds=1):
++    box = tmp_path.resolve()
++    root, home, tools = box / "repo", box / "home", box / "bin"
++    for folder in (root, home, tools):
++        folder.mkdir()
++    env = isolated(home)
++    env.update(PATH=str(tools) + os.pathsep + os.defpath, TMPDIR=str(box), PYTHONDONTWRITEBYTECODE="1")
++    # On macOS the system Git launcher initializes xcrun_db in TMPDIR.
++    subprocess.run(["git", "--version"], cwd=root, env=env, capture_output=True, check=True)
++    scripts = box / "delivery/skills"
++    if side:
++        shutil.copytree(ROOT / "plugins" / side, scripts.parent)
++    else:
++        shutil.copytree(ROOT / "skills/coders/scripts", scripts / "coders/scripts")
++    phase_scripts = scripts / "process-phase/scripts"
++    phase_scripts.mkdir(parents=True, exist_ok=True)
++    for name in () if side else ("coder_pool.py", "codex_gate.py"):
++        shutil.copy2(ROOT / "skills/phase/process-phase/scripts" / name, phase_scripts / name)
++    git(root, "init", "-q", "--template=", "-b", "main")
++    if side:
++        (root / ".devtools").mkdir()
++        (root / ".devtools/workflow-routing.json").write_bytes(encoded(dict(
++            version=1, workflow="phase", delivery=dict(codex="plugin", claude="plugin"),
++            providers=dict(codex=side, claude=side))))
++    (root / "answer.py").write_text(ORIGINAL)
++    (root / "brief.md").write_bytes(BRIEF)
++    test = b"from answer import score\nassert score(4) == 9\nassert score(-2) == -3\n"
++    (root / "verify.py").write_bytes(test)
++    contract = dict(version=1, task=TASK, primary=PRIMARY, brief="brief.md", brief_sha256=digest(BRIEF),
++                    requirements={"R1": "Double the input", "R2": "Add one"},
++                    tests=[dict(path="verify.py", sha256=digest(test))], paths=["answer.py"],
++                    max_added=4, max_rounds=rounds, timeout=10)
++    (root / "contract.json").write_bytes(encoded(contract))
++    (root / ".gitignore").write_text(".devtools/coders.local.toml\n**/04-EVIDENCE/trials/\n")
++    git(root, "add", ".")
++    git(root, "commit", "-qm", "Lock the exercise\n\nCoded-By: human")
++    return SimpleNamespace(box=box, root=root, tools=tools, env=env, phase=root / PHASE,
++                           script=scripts / "coders/scripts/coders_tool.py", gate=phase_scripts / "codex_gate.py",
++                           base=git(root, "rev-parse", "HEAD"), contract=digest(encoded(contract)))
++
++
++def experiment(tmp_path, *, failure=False, side=None):
++    w = project(tmp_path, side)
++    primary = shutil.copytree(w.root, w.box / "primary")
++    (w.root / ".devtools").mkdir(exist_ok=True)
++    (w.root / ".devtools/coders.local.toml").write_text(
++        '[trials]\ncoders=["qwen/fixture-b"]\nprimaries=["codex/fixture-a"]\nevery=1\nmax_runs_per_phase=1\n')
++    w.phase.mkdir(parents=True)
++    args = ["trial", "--phase-dir", PHASE, "--task", TASK, "--primary", PRIMARY]
++    gates = ["--allow", "answer.py", "--max-added", "4"]
++    verify = [sys.executable, "-B", "verify.py"]
++
++    # Use the same locked test and real scope gate on a separate primary tree.
++    assert git(primary, "rev-parse", "HEAD") == w.base
++    (primary / "answer.py").write_text(FIRST)
++    subprocess.run([sys.executable, "-B", w.gate, "--base", w.base, *gates], cwd=primary,
++                   env=w.env, capture_output=True, check=True, timeout=10)
++    primary_test = subprocess.run(verify, cwd=primary, env=w.env, check=True, timeout=10)
++    assert git(primary, "diff", "--numstat", w.base) == "2\t1\tanswer.py"
++    patch = subprocess.check_output(["git", "diff", "--binary", "--full-index", w.base, "--"],
++                                    cwd=primary, env=w.env)
++    first = cli(w, "round", "--phase-dir", PHASE, "--task", TASK, "--coder", PRIMARY,
++                "--round", "1", "--outcome", "accepted", "--scope-exit", "0", "--added", "2",
++                "--seconds", "17", "--discarded")
++
++    # The only provider on this PATH is a local test double. It checks the
++    # input, records its private working directory and writes the fixture edit.
++    fake = w.tools / "qwen"
++    code = (
++        "import sys\nfrom pathlib import Path\n"
++        "assert sys.argv[1:] == ['-m', 'fixture-b']\n"
++        f"assert sys.stdin.buffer.read() == {BRIEF!r}\n"
++        f"assert Path('answer.py').read_text() == {ORIGINAL!r}\n"
++        "print('fixture-private-log', Path.cwd())\n"
++        f"Path('answer.py').write_text({FAILED if failure else SECOND!r})\n"
++    )
++    fake.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-I", "-B", "-c", code]) + ' "$@"\n')
++    fake.chmod(0o700)
++    assert shutil.which("qwen", path=w.env["PATH"]) == str(fake)
++    before = feature_snapshot(w.box)
++    preview = cli(w, *args)
++    assert feature_snapshot(w.box) == before, "preview changed the checkout or reserved a slot"
++    assert preview["selected"] == [TRIAL]
++    directory, = preview["directories"]
++    started = time.monotonic()
++    answer = cli(w, *args, "--coder", TRIAL, "--brief", "brief.md", "--base", w.base,
++                 "--command", json.dumps(["qwen", "-m", "{model}"]), "--test", json.dumps(verify),
++                 "--one-round", "--timeout", "10", *gates)
++    elapsed = time.monotonic() - started
++    path = w.root / answer["result"]
++    assert answer["selected"] == [TRIAL] and path == w.root / directory / "result.json"
++    result = json.loads(path.read_bytes())
++    assert (result["primary"], result["base"], result["brief_sha256"]) == (PRIMARY, w.base, digest(BRIEF))
++    trial_patch = path.with_name("trial.patch")
++    assert result["patch_sha256"] == digest(trial_patch.read_bytes())
++    assert git(w.root, "apply", "--numstat", str(trial_patch)) == "1\t2\tanswer.py"
++    log = (w.root / ".git/coders-trial-logs" / directory / "round-1.log").read_bytes()
++    assert result["transcript_sha256"] == [digest(log)]
++    trial_tree = Path(log.decode().strip().removeprefix("fixture-private-log "))
++    assert trial_tree.parent == w.box and trial_tree not in (primary, w.root) and not trial_tree.exists()
++    last, = result["rounds"]
++    assert (last["cli_exit"], last["scope_exit"], last["test_exit"]) == (0, 0, int(failure))
++    assert last["outcome"] == ("test-failed" if failure else "accepted")
++    assert 0 <= last["seconds"] <= elapsed + 1
++    w.seconds = last["seconds"]  # Use the pre-import measurement, including a measured zero.
++    w.trial_exit = last["test_exit"]
++    for _ in range(2):
++        assert cli(w, "trial", "--phase-dir", PHASE, "--import-result", str(path)) == {"imported": 1}
++    ledger = (w.phase / "coders-rounds.jsonl").read_text().splitlines()
++    assert [json.loads(line) for line in ledger] == [first, last]
++    assert git(w.root, "rev-parse", "HEAD") == w.base and (w.root / "answer.py").read_text() == ORIGINAL
++    fake.write_text('#!/bin/sh\ntouch "$HOME/fixture-private-launch"\nexit 95\n')
++    w.folder, w.result = path.parent.parent, path
++    w.inputs = [(primary, first, patch, primary_test.returncode),
++                (trial_tree, last, trial_patch.read_bytes(), last["test_exit"])]
++    return w
++
++
++def evidence(w, *, partial=False, missing_test=False):
++    """Supervisor evidence for one pair. Measurements are synthetic and contain no computed scores."""
++    (w.folder / "primary.patch").write_bytes(w.inputs[0][2])
++    candidates = []
++    for tree, row, patch, test_exit in w.inputs:
++        primary = row["run"] == "primary"
++        if primary:
++            tokens = [(12, 0, 3, 5, 2), (8, 7, 1, 4, 0)]
++            review = [{"id": "F1", "class": "blocking", "reproduced": False}]
++        else:
++            tokens = [(6, 2, 0, 8, 1), (4, 1, None if partial else 0, 2, 1)]
++            review = None if partial else [
++                {"id": "F1", "class": "hardening", "reproduced": True},
++                {"id": "F2", "class": "blocking", "reproduced": True},
++                {"id": "F3", "class": "completeness", "reproduced": False},
++            ]
++        tests = [] if missing_test and not primary else [dict(path="verify.py", exit=test_exit)]
++        candidates.append(dict(run=row["run"], coder=row["coder"], base=w.base, contract_sha256=w.contract,
++                               workspace_sha256=digest(os.fsencode(tree)), patch_sha256=digest(patch),
++                               rounds_sha256=digest(encoded([row])), tests=tests, review=review,
++                               usage=[dict(zip(BUCKETS, values, strict=True)) for values in tokens]))
++    record = dict(version=1, task=TASK, contract="contract.json", candidates=candidates)
++    (w.folder / "comparison.json").write_bytes(encoded(record))
++
++
++def report(w):
++    before = feature_snapshot(w.box)
++    data = cli(w, "report", "--phase-dir", PHASE, "--json")
++    assert feature_snapshot(w.box) == before, "report changed a checkout, ledger, reservation or private evidence"
++    return data
++
++
++def test_legacy_report_and_repeat_import(tmp_path):
++    w = experiment(tmp_path)
++    data = report(w)
++    assert data["rounds"]["outcomes"] == {"accepted": 1}
++    assert data["trials"] == [dict(coder=TRIAL, runs=1, unmeasured=0, paired=1,
++                                  paired_primary_added=2, paired_trial_added=1,
++                                  success=dict(numerator=1, denominator=1, rate=1.0))]
++
++
++def comparison(w, expected):
++    data = report(w)
++    trial, = data["trials"]
++    assert trial["paired"] == trial["runs"] == 1
++    assert trial["success"]["numerator"] == int(w.trial_exit == 0)
++    assert "comparison" in data, (
++        f"report exited 0 with one legacy task match but omitted comparison. Expected {expected}")
++    result = data["comparison"]
++    assert result["version"] == 1
++    return result
++
++
++def counts(fresh, read, write, output, reasoning, *, missing_write=0):
++    return dict(fresh_input=dict(known=fresh, unknown_rows=0), cache_read=dict(known=read, unknown_rows=0),
++                cache_write=dict(known=write, unknown_rows=missing_write), output=dict(known=output, unknown_rows=0),
++                reasoning_output=dict(known=reasoning, unknown_rows=0))
++
++
++def test_matched_implementations(tmp_path):
++    w = experiment(tmp_path)
++    evidence(w)
++    result = comparison(w, "one eligible pair with measured changes, reviews and all five token buckets")
++    print(json.dumps(result, sort_keys=True))
++    assert result["coverage"] == dict(matched=1, outcome=1, added=1, deleted=1, seconds=1,
++                                      findings=1, tokens=dict.fromkeys(BUCKETS, 1))
++    pair, = result["pairs"]
++    assert pair["eligible"] is True and pair["reason"] is None
++    assert pair["primary"] == dict(coder=PRIMARY, attempts=1, outcome="accepted", test_exit=0,
++                                   added=2, deleted=1, seconds=17, tokens=counts(20, 7, 4, 9, 2),
++                                   findings=dict(blocking=0, hardening=0, completeness=0))
++    assert pair["trial"] == dict(coder=TRIAL, attempts=1, outcome="accepted", test_exit=0,
++                                 added=1, deleted=2, seconds=w.seconds, tokens=counts(10, 3, 0, 10, 2),
++                                 findings=dict(blocking=1, hardening=1, completeness=0))
++
++
++def test_failed_trial_and_partial_coverage(tmp_path):
++    w = experiment(tmp_path, failure=True)
++    evidence(w, partial=True)
++    result = comparison(w, "a measured test failure with no matched review or cache-write coverage")
++    print(json.dumps(result, sort_keys=True))
++    pair, = result["pairs"]
++    assert pair["eligible"] is True and pair["reason"] is None
++    assert pair["trial"] == dict(coder=TRIAL, attempts=1, outcome="test-failed", test_exit=1,
++                                 added=1, deleted=2, seconds=w.seconds, tokens=counts(10, 3, 0, 10, 2, missing_write=1),
++                                 findings=None)
++    assert result["coverage"] == dict(matched=1, outcome=1, added=1, deleted=1, seconds=1, findings=0,
++                                      tokens=dict(fresh_input=1, cache_read=1, cache_write=0, output=1, reasoning_output=1))
++
++
++def test_missing_locked_result_excludes_pair(tmp_path):
++    w = experiment(tmp_path)
++    evidence(w, missing_test=True)
++    result = comparison(w, "missing_test exclusion and zero matched denominators")
++    pair, = result["pairs"]
++    assert pair["eligible"] is False and pair["reason"] == "missing_test"
++    assert result["coverage"] == dict(matched=0, outcome=0, added=0, deleted=0, seconds=0,
++                                      findings=0, tokens=dict.fromkeys(BUCKETS, 0))
++
++
++def invoke(w, *args):
++    return subprocess.run([sys.executable, "-I", "-B", w.script, *args], cwd=w.root,
++                          env=w.env, capture_output=True, text=True, timeout=30)
++
++
++@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
++def test_trial_of_approved_wave(tmp_path, side):
++    p = ProgressProject(tmp_path, side, "milestone")
++    contract = execution_tracks(p, ["reader", "trial"], trials=True)
++    execution_search(p, contract)
++    unit = LockedUnit(p, execution=contract)
++    p.notes = unit.notes
++    unit.initial()
++    wave_command(p, "start", 1)
++    commit(p.root)
++    tracks = offline_wave(p, 1, texts={"reader": "answer = 42\n", "trial": "n = 40\nanswer = n + 2\n"})
++    audit = wave_command(p, "audit", 1, *tracks)
++    packet = audit["packet"]
++    folder = p.root / audit["folder"]
++    folder.mkdir(parents=True)
++    path = folder / "packet.json"
++    path.write_bytes(encoded(packet))
++    commit(p.root)
++    p.script = p.plugin / "skills/coders/scripts/coders_tool.py"
++    args = ("report", "--wave", str(path.relative_to(p.root)), "--json")
++    p.box, p.base = tmp_path, packet["base"]
++    assert cli(p, *args)["comparison"]["pairs"] == [dict(eligible=False, reason="incomplete")]
++    saved = json.loads((p.notes / "phase-1-wave-1-start.json").read_bytes())
++    observations = {}
++    for key, candidate in packet["tracks"].items():
++        tree = tmp_path / "workers 1" / key
++        results = []
++        for node in (unit.node, unit.guard):
++            file, test = node.split("::")
++            code = "import runpy; runpy.run_path(" + repr(file) + ")[" + repr(test) + "]()"
++            done = subprocess.run([sys.executable, "-B", "-c", code], cwd=tree, env=p.env, timeout=10)
++            assert done.returncode == 0
++            results.append(dict(path=node, exit=done.returncode))
++        observations[key] = dict(assignment_sha256=saved["assignments"][key]["sha256"], candidate=candidate,
++                                 workspace_sha256=digest(os.fsencode(tree.resolve())), tests=results,
++                                 seconds=12 if key == "reader" else None, usage=[], review=None)
++    note = p.root / ".git/coders-comparisons" / (packet["packet_sha256"] + ".json")
++    note.parent.mkdir()
++    note.write_bytes(encoded(observations))
++    before = feature_snapshot(tmp_path)
++    result = cli(p, *args)["comparison"]
++    pair, = result["pairs"]
++    assert pair["eligible"] and pair["primary"]["coder"] == "codex/a" and pair["trial"]["coder"] == "qwen/c"
++    assert [(pair[k]["added"], pair[k]["deleted"], pair[k]["outcome"]) for k in ("primary", "trial")] == [
++        (1, 1, "accepted"), (2, 1, "accepted")]
++    assert result["coverage"] == dict(matched=1, outcome=1, added=1, deleted=1, seconds=0, findings=0,
++                                      tokens=dict.fromkeys(BUCKETS, 0))
++    assert before == feature_snapshot(tmp_path)
++    for replacement, reason in [
++        ({"candidate": packet["tracks"]["reader"]}, "assignment_mismatch"),
++        ({"tests": results[:1]}, "missing_test"),
++        ({"workspace_sha256": observations["reader"]["workspace_sha256"]}, "isolation"),
++    ]:
++        note.write_bytes(encoded(dict(observations, trial=dict(observations["trial"], **replacement))))
++        refused = invoke(p, *args)
++        assert (refused.returncode, refused.stdout, refused.stderr.strip()) == (2, "", "coders: comparison refused: " + reason)
++    note.write_bytes(encoded(observations))
++    p.local.unlink()
++    assert "no_consent" in invoke(p, *args).stderr
++    assert not (tmp_path / "unauthorized").exists()
++
++
++@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
++def test_trial_import_comparison(tmp_path, side):
++    w = experiment(tmp_path, side=side)
++    args = ("trial", "--phase-dir", PHASE, "--import-result", str(w.result), "--primary-tree")
++    before = feature_snapshot(w.box)
++    for tree, code in ((w.root, "0"), (w.box / "primary", "1")):
++        refused = invoke(w, *args, tree, "--primary-test-exit", code)
++        assert refused.returncode == 2 and "comparison refused" in refused.stderr
++        assert feature_snapshot(w.box) == before
++    for _ in range(2):
++        assert cli(w, *args, w.box / "primary", "--primary-test-exit", "0") == {"imported": 1}
++    note = json.loads((w.folder / "comparison.json").read_bytes())
++    assert [r["coder"] for r in note["candidates"]] == [PRIMARY, TRIAL]
++    assert (w.folder / "primary.patch").read_bytes() == w.inputs[0][2]
++    result = comparison(w, "import-generated comparison")
++    assert result["coverage"] == dict(matched=1, outcome=1, added=1, deleted=1, seconds=1,
++                                      findings=0, tokens=dict.fromkeys(BUCKETS, 0))
++    pair, = result["pairs"]
++    for key, added, deleted in (("primary", 2, 1), ("trial", 1, 2)):
++        assert (pair[key]["added"], pair[key]["deleted"]) == (added, deleted)
++        assert pair[key]["tokens"] == dict.fromkeys(BUCKETS, dict(known=0, unknown_rows=1))
++    text = invoke(w, "report", "--phase-dir", PHASE)
++    assert text.returncode == 0 and "Matched comparison" in text.stdout and "fixture-private" not in text.stdout
++    assert not (w.box / "home/fixture-private-launch").exists()
++
++
++@pytest.fixture(scope="module")
++def retained(tmp_path_factory):
++    w = experiment(tmp_path_factory.mktemp("retained"))
++    evidence(w)
++    return w
++
++
++def exclusion(w, reason):
++    data = report(w)["comparison"]
++    assert data["coverage"] == dict(matched=0, outcome=0, added=0, deleted=0, seconds=0,
++                                    findings=0, tokens=dict.fromkeys(BUCKETS, 0))
++    pair, = data["pairs"]
++    assert not pair["eligible"] and pair["reason"] == reason
++
++
++@pytest.mark.parametrize("mutation,reason", [
++    (dict(coder=PRIMARY), "duplicate_identity"), (dict(run="primary"), "duplicate_identity"),
++    (dict(base="1" * 40), "base_mismatch"), (dict(contract_sha256="1" * 64), "contract_mismatch"),
++    (dict(rounds_sha256="1" * 64), "stale_rounds"), (dict(patch_sha256="1" * 64), "patch_mismatch"),
++    (dict(workspace_sha256="1" * 64), "isolation"), (dict(tests=[dict(path="verify.py", exit=1)]), "outcome_mismatch"),
++    (dict(tests=[dict(path="verify.py", exit=False)]), "invalid_test"),
++    (dict(tests=[dict(path="other.py", exit=0)]), "missing_test"),
++    (dict(tests=[dict(path="verify.py", exit=0)] * 2), "invalid_test"),
++    (dict(usage=[dict.fromkeys(BUCKETS, -1)]), "invalid_usage"),
++    (dict(review=[{"id": "F", "class": "blocking", "reproduced": True}] * 2), "invalid_evidence"),
++    (dict(prompt="fixture-private"), "invalid_evidence"),
++])
++def test_candidate_binding(retained, mutation, reason):
++    path = retained.folder / "comparison.json"
++    raw = path.read_bytes()
++    data = json.loads(raw)
++    data["candidates"][1].update(mutation)
++    try:
++        path.write_bytes(encoded(data))
++        exclusion(retained, reason)
++    finally:
++        path.write_bytes(raw)
++
++
++@pytest.mark.parametrize("change,reason", [
++    ("remove", "no_consent"), ("primary", "no_consent"), ("sampling", "no_consent"), ("capacity", "capacity"),
++    ("reservation", "not_reserved"), ("tamper", "stale_result"), ("patch", "patch_mismatch"),
++    ("prune", "incomplete"), ("link", "unsafe_path"), ("duplicate", "duplicate_key"),
++])
++def test_evidence_authority(retained, change, reason):
++    w = retained
++    local = w.root / ".devtools/coders.local.toml"
++    path = {"reservation": w.root / ".git/coders-trials.sqlite3", "tamper": w.result,
++            "patch": w.result.with_name("trial.patch"), "prune": w.folder / "comparison.json",
++            "duplicate": w.folder / "comparison.json", "link": w.folder / "comparison.json"}.get(change, local)
++    original = path.read_bytes()
++    try:
++        if change == "link":
++            path.unlink()
++            path.symlink_to(w.root / "brief.md")
++        elif change in ("reservation", "remove", "prune"):
++            path.unlink()
++        elif change == "duplicate":
++            path.write_bytes(b'{"version":1,' + original[1:])
++        elif change in ("tamper", "patch"):
++            path.write_bytes(original + b" ")
++        elif change == "primary":
++            path.write_bytes(original.replace(PRIMARY.encode(), b"claude/different"))
++        elif change == "sampling":
++            path.write_bytes(original.replace(b"every=1", b"every=0"))
++        else:
++            path.write_bytes(original.replace(b"phase=1", b"phase=0"))
++        exclusion(w, reason)
++    finally:
++        path.unlink(missing_ok=True)
++        path.write_bytes(original)
++
++
++def test_trial_refuses_before_reservation(tmp_path):
++    w = project(tmp_path)
++    w.phase.mkdir(parents=True)
++    (w.root / ".devtools").mkdir()
++    local = w.root / ".devtools/coders.local.toml"
++    trap = w.tools / "qwen"
++    trap.write_text('#!/bin/sh\ntouch "$HOME/fixture-private-launch"\nexit 95\n')
++    trap.chmod(0o700)
++    args = ["trial", "--phase-dir", PHASE, "--task", TASK, "--primary", PRIMARY, "--coder", TRIAL,
++            "--brief", "brief.md", "--base", w.base, "--command", json.dumps(["qwen", "-m", "{model}"]),
++            "--test", json.dumps([sys.executable, "-B", "verify.py"]), "--one-round", "--timeout", "10",
++            "--allow", "answer.py", "--max-added", "4", "--contract", "contract.json"]
++    assert cli(w, *args) == {"selected": []}
++    local.write_text('[trials]\ncoders=["qwen/fixture-b"]\nprimaries=["codex"]\nevery=1\nmax_runs_per_phase=1\n')
++    before = feature_snapshot(w.box)
++    for flag, value, reason in [
++        ("--max-added", "5", "budget_mismatch"), ("--allow", "other.py", "budget_mismatch"),
++        ("--timeout", "20", "budget_mismatch"), ("--brief", "answer.py", "brief_mismatch"),
++        ("--primary", "codex/other", "identity_mismatch"), ("--contract", "../contract.json", "unsafe_path"),
++        ("--test", json.dumps([sys.executable, "-B", "other.py"]), "test_mismatch"),
++    ]:
++        bad = args.copy()
++        bad[bad.index(flag) + 1] = value
++        done = invoke(w, *bad)
++        assert (done.returncode, done.stderr.strip()) == (2, "coders: comparison refused: " + reason)
++    assert feature_snapshot(w.box) == before
++
++
++def test_retry_and_exhaustion(tmp_path):
++    w = project(tmp_path, rounds=2)
++    primary = shutil.copytree(w.root, w.box / "primary")
++    (primary / "answer.py").write_text(FIRST)
++    subprocess.run([sys.executable, "-B", "verify.py"], cwd=primary, env=w.env, check=True, timeout=10)
++    (w.root / ".devtools").mkdir()
++    (w.root / ".devtools/coders.local.toml").write_text(
++        '[trials]\ncoders=["qwen/fixture-b"]\nprimaries=["codex"]\nevery=0\nmax_runs_per_phase=1\n')
++    w.phase.mkdir(parents=True)
++    cli(w, "round", "--phase-dir", PHASE, "--task", TASK, "--coder", PRIMARY, "--round", "1",
++        "--outcome", "accepted", "--scope-exit", "0", "--added", "2", "--seconds", "0", "--discarded")
++    tool = w.tools / "qwen"
++    code = ("import sys\nfrom pathlib import Path\n"
++            f"Path('answer.py').write_text({SECOND!r} if 'Focused test output' in sys.stdin.read() else {FAILED!r})")
++    tool.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-I", "-B", "-c", code]) + "\n")
++    tool.chmod(0o700)
++    args = ("trial", "--phase-dir", PHASE, "--primary", PRIMARY, "--task", TASK)
++    assert cli(w, *args) == {"selected": []}
++    result = cli(w, *args, "--request", "--coder", TRIAL, "--brief", "brief.md", "--base", w.base,
++                 "--command", json.dumps(["qwen", "-m", "{model}"]), "--contract", "contract.json",
++                 "--test", json.dumps([sys.executable, "-B", "verify.py"]), "--timeout", "10",
++                 "--allow", "answer.py", "--max-added", "4")
++    rows = json.loads((w.root / result["result"]).read_bytes())["rounds"]
++    assert [r["test_exit"] for r in rows] == [1, 0]
++    for _ in range(2):
++        assert cli(w, "trial", "--phase-dir", PHASE, "--import-result", result["result"],
++                   "--primary-tree", primary, "--primary-test-exit", "0") == {"imported": 2}
++    before = feature_snapshot(tmp_path)
++    assert cli(w, *args, "--request", "--task", "04-01-T2")["selected"] == []
++    assert feature_snapshot(tmp_path) == before
++    data = report(w)["comparison"]
++    pair, = data["pairs"]
++    assert data["coverage"]["matched"] == data["coverage"]["seconds"] == 1
++    assert pair["primary"]["seconds"] == 0 and pair["trial"]["attempts"] == 2
++    assert pair["trial"]["seconds"] == sum(row["seconds"] for row in rows)
++    assert (pair["trial"]["added"], pair["trial"]["outcome"]) == (1, "accepted")
++
++
++def test_legacy_skips_and_missing_primary(tmp_path):
++    w = project(tmp_path)
++    w.phase.mkdir(parents=True)
++    legacy = dict(version=1, task=TASK, coder=TRIAL, run="trial/" + TRIAL, round=1, added=0,
++                  outcome="failed", scope_exit=0, seconds=0, kept=False)
++    skipped = dict(legacy, task="04-01-T2", version=2, trial=True, cli_exit="not run", scope_exit="not run",
++                   test_exit="not run", outcome="coder-not-run")
++    (w.phase / "coders-rounds.jsonl").write_bytes(encoded(legacy) + b"\n" + encoded(skipped) + b"\n")
++    data = report(w)
++    assert data["trials"][0]["unmeasured"] == 1
++    assert data["comparison"]["coverage"]["matched"] == 0
++    assert data["comparison"]["pairs"] == [
++        dict(eligible=False, reason="unmeasured", outcome="failed", attempts=1),
++        dict(eligible=False, reason="incomplete", outcome="coder-not-run", attempts=1),
++    ]
++
++
++def test_committed_inputs_and_patch_replay(retained):
++    """Use the original Git evidence, including non-matching hunks with a fresh sidecar digest."""
++    w = retained
++    path = w.folder / "comparison.json"
++    patch_path = w.folder / "primary.patch"
++    original, patch = path.read_bytes(), patch_path.read_bytes()
++    try:
++        for altered in (patch.replace(b"total = n * 2", b"total = n * 3"),
++                        patch.replace(b"-    total = n", b"-    total = 2")):
++            assert altered != patch
++            data = json.loads(original)
++            data["candidates"][0]["patch_sha256"] = digest(altered)
++            path.write_bytes(encoded(data))
++            patch_path.write_bytes(altered)
++            exclusion(w, "patch_mismatch")
++    finally:
++        path.write_bytes(original)
++        patch_path.write_bytes(patch)
++
++
++@pytest.mark.parametrize("edit,reason", [
++    (dict(requirements={}), "requirements"),
++    (dict(brief_sha256="a" * 64), "input_mismatch"),
++    (dict(tests=[]), "missing_test"),
++    (dict(tests=[dict(path="verify.py", sha256="a" * 64)]), "input_mismatch"),
++    (dict(paths=["verify.py"]), "scope_mismatch"),
++    (dict(max_rounds=True), "budget_mismatch"),
++    (dict(timeout=0), "budget_mismatch"),
++])
++def test_bad_committed_contract(tmp_path, edit, reason):
++    w = project(tmp_path)
++    path = w.root / "contract.json"
++    path.write_bytes(encoded(dict(json.loads(path.read_bytes()), **edit)))
++    git(w.root, "commit", "-qam", "Change one committed input")
++    base = git(w.root, "rev-parse", "HEAD")
++    path.write_bytes(git(w.root, "show", w.base + ":contract.json").encode())
++    # Restoring the working copy cannot repair a malformed lock on the chosen base.
++    reader = runpy.run_path(str(w.script))["compare"]
++    with pytest.raises(ValueError, match="comparison refused: " + reason):
++        reader("locked", w.root, base, "contract.json", TASK, PRIMARY)
++
++
++def test_new_and_deleted_text_replay(tmp_path):
++    w = project(tmp_path)
++    (w.root / "answer.py").unlink()
++    (w.root / "replacement.py").write_bytes(b"line one\nline two")
++    git(w.root, "add", "-A")
++    patch = subprocess.check_output(["git", "diff", "--binary", "--full-index", "--no-renames", w.base],
++                                    cwd=w.root, env=w.env)
++    reader = runpy.run_path(str(w.script))["compare"]
++    spec = dict(paths=["answer.py", "replacement.py"], max_added=2)
++    assert reader("changes", w.root, w.base, patch, spec) == (2, 3)
++    with pytest.raises(ValueError, match="scope_mismatch"):
++        reader("changes", w.root, w.base, patch, dict(spec, max_added=1))
++    with pytest.raises(ValueError, match="patch_mismatch"):
++        reader("changes", w.root, w.base, patch.replace(b"+++ b/replacement.py", b"+++ b/verify.py"), spec)
