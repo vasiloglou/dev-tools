@@ -35,26 +35,27 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
 | `skill_fields(lines) -> dict` | function | 522 | Read the documented skill header subset without interpreting nested mappings. |
 | `skill_parts(data, side, path) -> tuple[dict, bytes, bytes]` | function | 565 | Read the skill header and remove exactly the injected installation note. |
 | `implicit_invocation(data) -> bool` | function | 578 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
-| `union_controls(side, files) -> list[str]` | function | 590 | Only the canonical roadmap entry may retain its original tool allowlist. |
-| `peer_payload(data) -> bytes` | function | 655 | Only the five qualified helper references may change namespace in the union. |
-| `package_errors(packages, inv) -> list[str]` | function | 661 | (no docstring) |
-| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 699 | (no docstring) |
-| `build(*, release) -> dict[Path, bytes]` | function | 719 | (no docstring) |
-| `render(release) -> dict[Path, bytes]` | function | 726 | (no docstring) |
-| `wrong_mode(path) -> bool` | function | 756 | (no docstring) |
-| `stale(wanted) -> list[str]` | function | 765 | (no docstring) |
-| `git_bytes(root, *args, data) -> bytes` | function | 772 | (no docstring) |
-| `reject_tracked_caches(root) -> None` | function | 779 | Only untracked cache files may be omitted from the installed tree. |
-| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 787 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
-| `bootstrap_inventory(packages) -> Inventory` | function | 822 | (no docstring) |
-| `verify_bootstrap(inv) -> None` | function | 831 | (no docstring) |
-| `disk_packages(candidate) -> Packages` | function | 837 | (no docstring) |
-| `minimum_errors(before, after) -> list[str]` | function | 856 | (no docstring) |
-| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 868 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
-| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 890 | Use the first complete union reachable from HEAD and descended from the trusted split. |
-| `parity_base_errors(*, base, candidate) -> list[str]` | function | 915 | Compare the candidate as data only. Never render it or import its builder. |
-| `main(argv) -> int` | function | 957 | (no docstring) |
-| `write(wanted) -> None` | function | 982 | Write exactly the render checked by preflight. |
+| `forecast_link(body) -> bool` | function | 590 | Require an inline Markdown link in ordinary skill prose. |
+| `union_controls(side, files) -> list[str]` | function | 602 | Only the canonical roadmap entry may retain its original tool allowlist. |
+| `peer_payload(data) -> bytes` | function | 667 | Only the five qualified helper references may change namespace in the union. |
+| `package_errors(packages, inv) -> list[str]` | function | 673 | (no docstring) |
+| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 711 | (no docstring) |
+| `build(*, release) -> dict[Path, bytes]` | function | 731 | (no docstring) |
+| `render(release) -> dict[Path, bytes]` | function | 738 | (no docstring) |
+| `wrong_mode(path) -> bool` | function | 768 | (no docstring) |
+| `stale(wanted) -> list[str]` | function | 777 | (no docstring) |
+| `git_bytes(root, *args, data) -> bytes` | function | 784 | (no docstring) |
+| `reject_tracked_caches(root) -> None` | function | 791 | Only untracked cache files may be omitted from the installed tree. |
+| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 799 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
+| `bootstrap_inventory(packages) -> Inventory` | function | 834 | (no docstring) |
+| `verify_bootstrap(inv) -> None` | function | 843 | (no docstring) |
+| `disk_packages(candidate) -> Packages` | function | 849 | (no docstring) |
+| `minimum_errors(before, after) -> list[str]` | function | 868 | (no docstring) |
+| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 880 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
+| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 902 | Use the first complete union reachable from HEAD and descended from the trusted split. |
+| `parity_base_errors(*, base, candidate) -> list[str]` | function | 927 | Compare the candidate as data only. Never render it or import its builder. |
+| `main(argv) -> int` | function | 969 | (no docstring) |
+| `write(wanted) -> None` | function | 994 | Write exactly the render checked by preflight. |
 
 ## devtools.from_gsd — `devtools/from_gsd.py`
 Components: migrate.from_gsd
@@ -173,21 +174,21 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.handoff(self, path)` | method | 895 | (no docstring) |
 | `Probes.disk_cleanup(self, path)` | method | 911 | (no docstring) |
 | `Probes.phase_tool(self, path)` | method | 930 | (no docstring) |
-| `Probes.partition_forecast(self, path)` | method | 1044 | Two calls agree on a direction and a separate missing role. Only the latter was repaired. |
-| `Probes.milestone_state(self, path)` | method | 1098 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 1104 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 1120 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 1133 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 1143 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 1159 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 1180 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 1192 | (no docstring) |
-| `probe_requests(cases)` | function | 1203 | (no docstring) |
-| `worker()` | function | 1208 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 1237 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 1258 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 1294 | (no docstring) |
-| `main()` | function | 1332 | (no docstring) |
+| `Probes.partition_forecast(self, path)` | method | 1044 | Score a direction separately from a repair reported with and without a pair. |
+| `Probes.milestone_state(self, path)` | method | 1111 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 1117 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 1133 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 1146 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 1156 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 1172 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 1193 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 1205 | (no docstring) |
+| `probe_requests(cases)` | function | 1216 | (no docstring) |
+| `worker()` | function | 1221 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 1250 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 1271 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 1307 | (no docstring) |
+| `main()` | function | 1345 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

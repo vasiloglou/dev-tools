@@ -142,6 +142,9 @@ cannot establish that the total is zero.
 A directory read can suggest a link without predicting the repair. A solo
 writer can miss a reader entirely. On a separate explicit request, follow
 the [shadow experiment](references/forecast.md) to measure these outcomes.
+Score directions and repairs separately. Two calls can identify the same
+repair by interface, affected role and failure mechanism even when only
+one names a pair. A missing call leaves the vote incomplete.
 Use the offline helper only with authorized local inputs. It cannot call
 a model or dispatch work. For a hidden comparison the independent operator
 keeps **both** the preview and forecasts away from the supervisor and workers.

@@ -587,6 +587,18 @@ def implicit_invocation(data: bytes) -> bool:
     return match[1] == "true"
 
 
+def forecast_link(body: bytes) -> bool:
+    """Require an inline Markdown link in ordinary skill prose."""
+    # Remove quote prefixes before checking fences inside quoted examples.
+    prose = re.sub(rb"(?m)^(?: {0,3}> ?)+", b"", body.expandtabs(4))
+    prose = re.sub(rb"(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1 *$|\Z)", b"\n", prose)
+    prose = re.sub(rb"(?is)<!--.*?(?:-->|\Z)|<(code|pre)\b[^>]*>.*?(?:</\1>|\Z)|(`+).*?\2|<[^>]*>", b" ", prose)
+    # A path in an image, escaped example or empty label gives no usable link.
+    links = re.compile(rb"(?<![!\\])\[([^][]+)\]\(references/forecast\.md\)")
+    return any(label.strip() for line in prose.splitlines() if not line.startswith(b"    ")
+               for label in links.findall(line))
+
+
 def union_controls(side: str, files: dict[str, Export]) -> list[str]:
     """Only the canonical roadmap entry may retain its original tool allowlist."""
     errors = []
@@ -604,7 +616,7 @@ def union_controls(side: str, files: dict[str, Export]) -> list[str]:
                     or not body.strip() or implicit_invocation(files[policy].data)):
                 raise ValueError("expected explicit invocation only")
             if forecast in files or reference in files or b"references/forecast.md" in body:
-                if (forecast not in files or reference not in files or b"references/forecast.md" not in body
+                if (forecast not in files or reference not in files or not forecast_link(body)
                         or b"partition_forecast.py" not in files[reference].data):
                     raise ValueError("incomplete forecast helper or instructions")
         except (KeyError, ValueError) as exc:

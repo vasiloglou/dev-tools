@@ -705,24 +705,25 @@ Prepare and evaluate a hidden partition experiment using only JSON on stdin.
 | `check_pin(value, expected)` | function | 50 | (no docstring) |
 | `hex_id(value, size)` | function | 54 | (no docstring) |
 | `text(value)` | function | 59 | (no docstring) |
-| `path(value, *, scope)` | function | 64 | (no docstring) |
-| `identifier(value)` | function | 72 | (no docstring) |
-| `validate_snapshot(snap)` | function | 77 | (no docstring) |
-| `packet(value)` | function | 113 | Bind the wave-exposure preview identity and approved context before observation. |
-| `validate_packet(pkt, expected)` | function | 123 | (no docstring) |
-| `direction(pair, roster)` | function | 131 | (no docstring) |
-| `identity(row, roster)` | function | 137 | (no docstring) |
-| `validate_call(call, packet_hash, roster, slot)` | function | 144 | (no docstring) |
-| `seal(value)` | function | 162 | Return only the digest of one numbered call bound to its packet. |
-| `bound(data, pins, name, schema)` | function | 171 | (no docstring) |
-| `rule_sets(rules, roster)` | function | 180 | (no docstring) |
-| `first_pairs(first, roster, base)` | function | 204 | (no docstring) |
-| `adjudicate(repairs, roster)` | function | 221 | (no docstring) |
-| `vote(sets)` | function | 245 | Each element of sets belongs to a different slot, including empty abstentions. |
-| `metric(predicted, actual, possible, complete, events)` | function | 251 | (no docstring) |
-| `score(value)` | function | 262 | Evaluate one pinned attempt. Pair votes and event votes are independent. |
-| `decision(value)` | function | 330 | Recompute from the registered packets. No reported total is trusted as input. |
-| `main()` | function | 377 | (no docstring) |
+| `free_text(value)` | function | 64 | (no docstring) |
+| `path(value, *, scope)` | function | 69 | (no docstring) |
+| `identifier(value)` | function | 77 | (no docstring) |
+| `validate_snapshot(snap)` | function | 82 | (no docstring) |
+| `packet(value)` | function | 121 | Bind the wave-exposure preview identity and approved context before observation. |
+| `validate_packet(pkt, expected)` | function | 131 | (no docstring) |
+| `direction(pair, roster)` | function | 139 | (no docstring) |
+| `identity(row, roster)` | function | 145 | Validate the optional pair separately from the exact repair triplet. |
+| `validate_call(call, packet_hash, roster, slot)` | function | 154 | (no docstring) |
+| `seal(value)` | function | 172 | Return only the digest of one numbered call bound to its packet. |
+| `bound(data, pins, name, schema)` | function | 181 | (no docstring) |
+| `rule_sets(rules, roster)` | function | 190 | (no docstring) |
+| `first_pairs(first, roster, base)` | function | 214 | (no docstring) |
+| `adjudicate(repairs, roster)` | function | 231 | (no docstring) |
+| `vote(sets)` | function | 255 | Each element of sets belongs to a different slot, including empty abstentions. |
+| `metric(predicted, actual, possible, complete, events)` | function | 261 | (no docstring) |
+| `score(value)` | function | 272 | Evaluate one pinned attempt. Pair votes and event votes are independent. |
+| `decision(value)` | function | 340 | Recompute from the registered packets. No reported total is trusted as input. |
+| `main()` | function | 391 | (no docstring) |
 
 ## skills.dev-handoff.scripts.handoff — `skills/dev-handoff/scripts/handoff.py`
 Components: handoff.notes

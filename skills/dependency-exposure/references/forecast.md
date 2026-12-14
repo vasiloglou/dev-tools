@@ -14,7 +14,7 @@ Synthetic cases test the measurement. Model benefit remains unproven.
    ceiling and total currency cap before any transfer. Stop on a privacy
    or budget breach. Never retry a failed call.
 2. Preselect the next ten eligible multi-plan roadmap waves in those
-   projects. Keep a stable project alias. Count only the first working
+   projects. Give each project a distinct stable alias. Count only the first working
    admission per project, phase and wave. Record exclusions, restarts and
    the original attempt even when it fails. Take at most three independent
    no-tool calls per wave, 30 total. Keep all three slots. Do not replace
@@ -95,7 +95,7 @@ python3 -I -S -B -c 'import hashlib,json,sys; print(hashlib.sha256((json.dumps(j
   only `repository`, `base`, `phase`, `wave`, `source_root` and `plans`
   from preview data in their original meaning. Each ordered plan contains
   only `id`, `path` and `sha256`. Use the original repository digest, full
-  40 or 64 digit commit ID, phase string, positive integer wave, relative
+  40 or 64 digit commit ID, canonical phase string, positive integer wave, relative
   source directory or `.`, and unique IDs and plan paths. In `files` map
   exactly those IDs to nonempty arrays of approved relative write scopes.
   Use no raw plan text. Check these manually against the plans.
@@ -119,9 +119,17 @@ python3 -I -S -B -c 'import hashlib,json,sys; print(hashlib.sha256((json.dumps(j
 ```
 
 Use two distinct original IDs in producer-to-consumer order or null for
-a missing role. Use nonempty printable text without surrounding spaces.
-Project aliases, phases and plan IDs start with an ASCII letter or digit
-and may also contain dots, dashes and underscores. An attempt also allows
+a missing role. The three matching fields `interface`, `role` and
+`mechanism` require nonempty printable text without surrounding spaces.
+Write a nonblank `reason` and suggested `partition` in printable text.
+These two fields can also contain tabs and line breaks. The seal binds
+their exact contents. The score neither quotes nor matches on them.
+
+Project aliases and plan IDs start with an ASCII letter or digit and may
+also contain dots, dashes and underscores. Copy the phase exactly as the
+preview emits it. Use one to four decimal segments separated by dots.
+Pad the first to at least two digits and omit other leading zeros.
+For example, use `01.2` instead of `1.02`. An attempt also allows
 slashes between components. Exclude double dots from attempts. Reject
 absolute paths, empty components, dot components, parent traversal,
 `.git`, backslashes and colons in paths. A directory scope may end in
@@ -141,7 +149,7 @@ or `partial`). Include the following additional fields.
 | --- | --- |
 | rules | `prerequisites` and `overlap` are arrays of original plan pairs. Keep only in-roster prerequisites. Overlap expands both ways. In `witnesses` give each preview site's `kind` (read, symbol or import), directed `pair`, `interface` (read path or target), `role` and `mechanism`. Set the last two to null together unless that specific relation supports the anticipated failure. Retain original sites separately. |
 | first | `stage` must be first. Give `candidate`, `tracks` mapping every original ID to its tip, and `pairs` from tracked first links. Use full IDs of the base's length. A solo tip is the candidate. With `unknown` coverage use null for all three. |
-| repairs | `stage` must be repair. In `events` give `pair`, `interface`, `role`, `mechanism`, a unique `evidence` SHA-256 of the documented event, `verdict` (verified, unverified or disputed) and `second` (null unless a disputed case gets a verified or unverified ruling). Keep one row per exact key. With `unknown` coverage use null for events. |
+| repairs | `stage` must be repair. In `events` give `pair` (original direction or null), `interface`, `role`, `mechanism`, a unique `evidence` SHA-256 of the documented event, `verdict` (verified, unverified or disputed) and `second` (null unless a disputed case gets a verified or unverified ruling). With `unknown` coverage use null for events. |
 
 Read `statuses` and `coverage` first. In `methods`, compare the two
 baselines, each rule, their three-rule union, each call, the forecast
@@ -149,17 +157,37 @@ vote and the union with that vote. Count each ordered pair once. A vote
 needs two different calls. Missing roles add no pairs. Compare hits,
 extra alerts and misses with the first integration only. Precision divides
 hits by alerts and recall by observed links. Null means unavailable,
-including zero denominators. Partial results are confirmed counts only.
-Keep missing or failed slots out of any claim of a complete sample.
+including zero denominators. Under partial coverage the listed pairs and
+hits show only confirmed observations. Zero confirmed hits leaves the
+total unknown. Extra alerts, misses, precision and recall require complete
+pair evidence for that method.
 
 In `ledger`, find each statement by call and position. Duplicates count
-toward statement precision. Event credit requires an exact interface,
-role, mechanism and pair (or null) match. Count each verified event once
-per method per wave. For forecast credit require two distinct calls
-matching that same event, even in the individual call event counts.
-An unresolved dispute leaves the attempt incomplete. Unmatched statements
-are unknown while repair coverage is incomplete. Subtract the rule union's events for
-`incremental_events`. A shared pair alone never verifies a repair.
+toward statement precision. A statement verifies when its interface,
+affected role and failure mechanism exactly match a verified repair.
+Register that triplet once per wave. A different pair, null pair or new
+evidence digest cannot create another event. Two calls can agree on a
+repair while only one names a pair. That gives one event and no pair vote.
+Each method counts a verified repair once. Even individual call event
+credit requires a second call to identify the same repair.
+
+For `incremental_events`, subtract the verified repairs already covered
+by the rule union. Only a specific read, symbol or import witness mapped
+in advance to that same triplet earns credit. A pair alone earns none.
+
+- A missing or failed call leaves both vote methods' pairs and scores
+  null, including `forecast_events` and `incremental_events`. Individual
+  call event counts also need a complete vote. Successful calls retain
+  their own pairs and statement verdicts.
+- Partial rules leave rule and combined event totals and
+  `incremental_events` null. Incomplete repair evidence or an unresolved
+  dispute leaves all event totals null. A missing first candidate affects
+  pair comparisons independently.
+- `verified_statements` counts confirmed positives among received
+  statements. With partial repairs, unmatched statements stay `unknown`.
+  With no repair evidence the count itself is null. Check the ledger for
+  disputed and explicitly unverified statements. Never infer a negative
+  from missing evidence.
 
 ## Decide without dispatch
 
@@ -169,6 +197,12 @@ Supply `source`, the ordered `packets` array of registered packet hashes,
 helper rechecks all inputs. Use empty arrays for an immediate stop.
 Anything short of ten distinct complete eligible waves is `inconclusive`.
 Read `issues` for sample_size, repeat, solo, restart or incomplete.
+The same pinned `input_id` always counts as a repeat. So does the same
+phase and wave in the same repository, even with a new alias, base or
+attempt. The same project alias (ignoring case), phase and wave also
+count as a repeat after moving a checkout. The repository digest identifies
+the Git directory location. Check project continuity manually if both
+the alias and the checkout change.
 The `calls` counts retain failed and missing slots. Unresolved disputes,
 missing evidence and failed calls cannot qualify. For a `measured`
 result use the combined counts.

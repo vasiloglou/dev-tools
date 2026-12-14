@@ -16,7 +16,7 @@ QUESTION = ("Which plans may need a shared primitive, or which role is missing? 
             "Give at most two risks or abstain.")
 SLOTS = [1, 2, 3]
 KINDS = ("read", "symbol", "import")
-KEY = "pair interface role mechanism"
+CLAIM_FIELDS = "pair interface role mechanism"
 
 
 class Invalid(ValueError):
@@ -61,6 +61,11 @@ def text(value):
             "expected nonempty text")
 
 
+def free_text(value):
+    require(isinstance(value, str) and value.strip()
+            and all(c.isprintable() or c in "\r\n\t" for c in value), "expected nonempty free text")
+
+
 def path(value, *, scope=False):
     text(value)
     name = value.removesuffix("/") if scope else value
@@ -88,7 +93,10 @@ def validate_snapshot(snap):
     hex_id(binding["repository"])
     require(isinstance(binding["base"], str) and len(binding["base"]) in (40, 64))
     hex_id(binding["base"], len(binding["base"]))
-    identifier(binding["phase"])
+    # Only the preview's canonical spelling can identify a phase in a pinned binding.
+    phase = binding["phase"]
+    require(isinstance(phase, str) and re.fullmatch(
+        r"(?:[0-9]{2}|[1-9][0-9]{2,})(?:\.(?:0|[1-9][0-9]*)){0,3}", phase), "invalid preview phase")
     require(type(binding["wave"]) is int and binding["wave"] > 0)
     if binding["source_root"] != ".":
         path(binding["source_root"])
@@ -135,10 +143,12 @@ def direction(pair, roster):
 
 
 def identity(row, roster):
-    pair = None if row["pair"] is None else direction(row["pair"], roster)
+    """Validate the optional pair separately from the exact repair triplet."""
+    if row["pair"] is not None:
+        direction(row["pair"], roster)
     for field in ("interface", "role", "mechanism"):
         text(row[field])
-    return pair, row["interface"], row["role"], row["mechanism"]
+    return row["interface"], row["role"], row["mechanism"]
 
 
 def validate_call(call, packet_hash, roster, slot=None):
@@ -152,9 +162,9 @@ def validate_call(call, packet_hash, roster, slot=None):
     require(status in ("ok", "failed", "missing") and len(risks) <= 2
             and (status == "ok" or not risks), "invalid status or risk count")
     for risk in risks:
-        fields(risk, KEY + " reason partition")
-        text(risk["reason"])
-        text(risk["partition"])
+        fields(risk, CLAIM_FIELDS + " reason partition")
+        free_text(risk["reason"])
+        free_text(risk["partition"])
         identity(risk, roster)
     return body
 
@@ -187,7 +197,7 @@ def rule_sets(rules, roster):
         a, b = direction(pair, roster)
         pairs["overlap"].update(((a, b), (b, a)))
     for row in rows(rules["witnesses"]):
-        fields(row, "kind " + KEY)
+        fields(row, "kind " + CLAIM_FIELDS)
         kind = row["kind"]
         require(kind in KINDS, "unknown rule")
         pair = direction(row["pair"], roster)
@@ -226,7 +236,7 @@ def adjudicate(repairs, roster):
         require(repairs["events"] is None, "missing repair evidence must be null")
         return verdicts, disputed
     for event in rows(repairs["events"]):
-        fields(event, KEY + " evidence verdict second")
+        fields(event, CLAIM_FIELDS + " evidence verdict second")
         key = identity(event, roster)
         hex_id(event["evidence"])
         require(key not in verdicts and event["evidence"] not in evidence, "duplicate event")
@@ -271,6 +281,7 @@ def score(value):
     repairs = bound(value, pins, "repairs", "stage events")
     actual = first_pairs(first, roster, snap["binding"]["base"])
     pairs, keys = rule_sets(rules, roster)
+    rule_methods = set(pairs)
     verdicts, disputed = adjudicate(repairs, roster)
     verified = {key for key, verdict in verdicts.items() if verdict == "verified"}
     events = {name: matches & verified for name, matches in keys.items()}
@@ -286,36 +297,35 @@ def score(value):
             pairs[name] = None
             continue
         guesses = [identity(row, roster) for row in body["risks"]]
-        pairs[name] = {key[0] for key in guesses if key[0] is not None}
+        pairs[name] = {tuple(row["pair"]) for row in body["risks"] if row["pair"] is not None}
         call_pairs.append(pairs[name])
         call_events[name] = set(guesses) & verified
         for position, key in enumerate(guesses, 1):
             default = "unverified" if repairs["coverage"] == "complete" else "unknown"
             ledger.append(dict(call=slot, risk=position, verdict=verdicts.get(key, default)))
 
-    pairs["forecast_vote"] = vote(call_pairs)
+    calls_ok = len(call_pairs) == len(SLOTS)
+    pairs["forecast_vote"] = vote(call_pairs) if calls_ok else None
+    pairs["forecast_and_union"] = pairs["forecast_vote"] | pairs["union"] if calls_ok else None
     events["forecast_vote"] = vote(call_events.values())
+    events["forecast_and_union"] = events["forecast_vote"] | events["union"]
     # Individual calls get statement credit even without corroboration.
     # Their event counts include only repairs another call also identified.
     for name, matches in call_events.items():
         events[name] = matches & events["forecast_vote"]
-    for table in (pairs, events):
-        table["forecast_and_union"] = table["forecast_vote"] | table["union"]
     possible = len(roster) * (len(roster) - 1)
-    calls_ok = len(call_pairs) == len(SLOTS)
     rules_ok = rules["coverage"] == "complete"
     first_ok = first["coverage"] == "complete"
     repairs_known = repairs["coverage"] != "unknown"
     repairs_ok = repairs["coverage"] == "complete" and "disputed" not in verdicts.values()
     methods = {}
     for name, predicted in pairs.items():
-        complete = first_ok
-        if name in (*KINDS, "union", "forecast_and_union"):
-            complete &= rules_ok
-        if name in ("forecast_vote", "forecast_and_union"):
-            complete &= calls_ok
-        count = len(events.get(name, ())) if predicted is not None and repairs_known else None
-        methods[name] = metric(predicted, actual, possible, complete, count)
+        # A first-candidate gap affects pair scoring only. Every forecast event
+        # count, including a single call's credit, depends on the full vote.
+        rules_available = rules_ok or (name not in rule_methods and name != "forecast_and_union")
+        events_available = repairs_ok and rules_available and (calls_ok or name in rule_methods)
+        count = len(events.get(name, ())) if events_available else None
+        methods[name] = metric(predicted, actual, possible, first_ok and rules_available, count)
     return dict(source=snap["source"], eligible=len(roster) > 1 and snap["first_attempt"],
                 complete=first_ok and rules_ok and calls_ok and repairs_ok,
                 coverage={k: value[k]["coverage"] for k in ("rules", "first", "repairs")},
@@ -324,7 +334,7 @@ def score(value):
                 verified_statements=sum(r["verdict"] == "verified" for r in ledger) if repairs_known else None,
                 rule_events=methods["union"]["events"], forecast_events=methods["forecast_vote"]["events"],
                 incremental_events=len(events["forecast_vote"] - events["union"])
-                if rules_ok and repairs_ok else None)
+                if calls_ok and rules_ok and repairs_ok else None)
 
 
 def decision(value):
@@ -346,10 +356,14 @@ def decision(value):
                 "unexpected wave or sample source")
         snap = wave["packet"]["snapshot"]
         binding = snap["binding"]
-        wave_id = (snap["project"], binding["phase"], binding["wave"])
-        if wave_id in identities:
+        # Rebinding an attempt or changing the alias must not create another wave.
+        # Keep the project check too, since a moved checkout changes the repository digest.
+        slot = binding["phase"], binding["wave"]
+        wave_ids = {("input", snap["input_id"]), ("repository", binding["repository"], slot),
+                    ("project", snap["project"].casefold(), slot)}
+        if not identities.isdisjoint(wave_ids):
             issues.add("repeat")
-        identities.add(wave_id)
+        identities.update(wave_ids)
         if len(binding["plans"]) == 1:
             issues.add("solo")
         if not snap["first_attempt"]:

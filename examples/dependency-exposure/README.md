@@ -184,6 +184,11 @@ In wave 2 two calls agree on the file, reader and failure mechanism.
 That earns one repair warning without creating a pair. Test a change to
 a saved format with its oldest supported reader before splitting the work.
 
+The interface, affected role and failure mechanism identify a repair.
+Two calls can agree on all three while naming different pairs. Count
+that repair once and score each direction separately. A missing or failed
+call leaves the vote unknown. An abstention is a completed call.
+
 These are synthetic results. The example projects the original preview
 and comparison onto the checked snapshots. It keeps original plan IDs,
 paths, byte digests and declared files. Stable content hashes stand in

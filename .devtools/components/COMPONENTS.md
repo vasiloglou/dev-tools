@@ -550,7 +550,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-13. Check that the optional forecast script ships with its reference and the explicit roadmap skill in both clients.
+- reread: 2026-12-14. forecast_link now checks for a usable inline experiment link in skill prose. A comment or example alone is insufficient.
 
 ### plugins.parity
 - does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
@@ -563,7 +563,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +8 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Both installations exercise forecast preparation, sealing, scoring and an inconclusive decision. Changed submissions and leaked answers cause refusal.
+- reread: 2026-12-14. The installed forecast probes check agreement on one repair across different pair annotations, subtraction of witnessed repairs, duplicate refusal and missing call totals.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -577,7 +577,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Release and local checks pin the forecast cases and runner. Both require 180 paths and 43 executable pairs.
+- reread: 2026-12-14. Only the reviewed runner and case hashes changed in the repair. Both callers retain the 180 path and 43 executable pair checks.
 
 ## Taking the skills into a project
 
@@ -806,6 +806,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - run_by: plugins.parity
 - tests: tests/test_partition_forecast.py, tests/test_dependency_exposure.py, tests/test_plugin_parity.py
+- reread: 2026-12-14. free_text permits multiline explanations. Repair votes use interface, affected role and mechanism. Pair direction is scored separately. Repeated waves and incomplete attempts cannot qualify.
 
 ### phase.test_selection
 - does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py) Selects an exact phase ID of up to four numeric segments using underscore-separated package names.
@@ -829,7 +830,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. The renderer checks delivery of the offline experiment. Release and local checks require the same installed observations.
+- reread: 2026-12-14. The build checks the link to the experiment instructions. The release checks bind the matching scorer probes and expected observations.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

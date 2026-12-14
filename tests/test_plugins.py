@@ -953,6 +953,33 @@ def test_paired_forecast_delivery(side, file):
     assert any("incomplete forecast" in error for error in build_plugins.union_controls(side, files))
 
 
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("replacement", [
+    b"shadow experiment <!-- references/forecast.md -->",
+    b"<!--\nLINK\n-->",
+    b"`LINK`",
+    b"\n\n```md\nLINK\n```\n",
+    b"\n\n~~~markdown\nLINK\n~~~\n",
+    b"\n\n> ~~~\n> LINK\n> ~~~\n",
+    b"\n\n    LINK\n",
+    b"<code>LINK</code>",
+    b'<div title="LINK">Example</div>',
+    b"[ ](references/forecast.md)",
+    b"!LINK",
+    b"\\LINK",
+    b"[guide](references/forecast.md.old)",
+])
+def test_paired_forecast_link(side, replacement):
+    files = build_plugins.disk_packages(ROOT)[side]
+    assert not build_plugins.union_controls(side, files)
+    path = "skills/dependency-exposure/SKILL.md"
+    link = b"[shadow experiment](references/forecast.md)"
+    before = files[path]
+    assert before.data.count(link) == 1
+    files[path] = before._replace(data=before.data.replace(link, replacement.replace(b"LINK", link)))
+    assert any("incomplete forecast" in error for error in build_plugins.union_controls(side, files))
+
+
 def mode_install(directory, side, layout):
     """Run today's shared readers with either the original or combined payload."""
     tree = directory / "delivery"

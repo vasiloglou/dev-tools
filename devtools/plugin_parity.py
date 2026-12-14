@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "1ba97a7f6bb36bce84b4dd9806203010fe91f0e0bbe31077caf49af19d6aade0"
+CASE_SHA256 = "99924917dc409afd0a49092749cb249cfe57433981a6492dd3cf457c169d3dee"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1042,7 +1042,7 @@ class Probes:
         return found, refused
 
     def partition_forecast(self, path):
-        """Two calls agree on a direction and a separate missing role. Only the latter was repaired."""
+        """Score a direction separately from a repair reported with and without a pair."""
         def pin(value):
             return digest((json.dumps(value, indent=2, sort_keys=True) + "\n").encode())
 
@@ -1068,11 +1068,13 @@ class Probes:
         checksum = pin(packet)
         observed(prepared, dict(packet=packet, packet_sha256=checksum))
         key = dict(pair=None, interface="job", role="loader", mechanism="unknown_field")
-        missing = dict(key, reason="Loading rejects the new key.", partition="Add a reader test.")
+        missing = dict(key, reason="Loading fails.\nThe reader rejects the new key.",
+                       partition="First\tadd a reader test.")
         shared = dict(pair=pair, interface="src/a.py", role="caller", mechanism="missing_export",
                       reason="A new import needs the export.", partition="Agree on its name first.")
         calls = []
-        for number, risks in enumerate(([shared, missing], [missing, shared], []), 1):
+        paired = dict(missing, pair=pair[::-1])
+        for number, risks in enumerate(([shared, missing], [paired, shared], []), 1):
             call = dict(packet_sha256=checksum, submission=dict(call=number, status="ok", risks=risks))
             observed(run("seal", dict(call, packet=packet)), dict(sha256=pin(call)))
             calls.append(call)
@@ -1088,12 +1090,23 @@ class Probes:
         vote = report["methods"]["forecast_vote"]
         decision = run("decision", dict(waves=[attempt], packets=[checksum], source="synthetic",
                                         privacy_breach=False, budget_breach=False))
+        mapped = dict(data["rules"], witnesses=[dict(key, pair=pair, kind="read")])
+        warned = run("score", dict(attempt, rules=mapped, pins=dict(attempt["pins"], rules=pin(mapped))))
+        failed = calls[:2] + [dict(calls[2], submission=dict(call=3, status="failed", risks=[]))]
+        failed_pins = dict(attempt["pins"], calls=list(map(pin, failed)))
+        partial = run("score", dict(attempt, calls=failed, pins=failed_pins))
         positive = observed([vote["pairs"], vote["hits"], vote["possible"], report["statements"],
-                             report["verified_statements"], report["forecast_events"], decision["status"]],
-                            [[pair], 1, 2, 4, 2, 1, "inconclusive"])
+                             report["verified_statements"], report["forecast_events"], report["incremental_events"],
+                             warned["rule_events"], warned["incremental_events"], decision["status"],
+                             partial["forecast_events"], partial["incremental_events"]],
+                            [[pair], 1, 2, 4, 2, 1, 1, 1, 0, "inconclusive", None, None])
+        event = data["repairs"]["events"][0]
+        duplicate = dict(data["repairs"], events=[event, dict(event, pair=pair, evidence="9" * 64)])
+        repeated = dict(attempt, repairs=duplicate, pins=dict(attempt["pins"], repairs=pin(duplicate)))
+        refusal = run("score", repeated, "duplicate event")
         calls[0]["submission"]["risks"] = [shared]
         return positive, [run("score", attempt, "digest mismatch"),
-                          run("packet", dict(request, answer=[]), "missing or unexpected fields")]
+                          run("packet", dict(request, answer=[]), "missing or unexpected fields"), refusal]
 
     def milestone_state(self, path):
         read = load(path)["record_header"]

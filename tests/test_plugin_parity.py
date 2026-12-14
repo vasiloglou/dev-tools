@@ -459,19 +459,39 @@ def test_parity_unknown_misses(repo, provider):
 
 
 @pytest.mark.parametrize("provider", SIDES)
-def test_parity_partition_forecast(repo, provider):
-    """Identical installations can quietly lose voted event credit."""
+@pytest.mark.parametrize("mutation", ["control", "lost_vote", "pair_required", "incomplete"])
+def test_parity_partition_forecast(repo, provider, mutation):
+    """Both installations must detect incorrect or unavailable event credit."""
     name = "partition_forecast"
     script = repo / "skills/dependency-exposure/scripts/partition_forecast.py"
     original = script.read_text()
     dispatch = 'if __name__ == "__main__":'
     assert original.count(dispatch) == 1
-    script.write_text(original.replace(dispatch, '''
+    change = {
+        "lost_vote": """
 _real_score = score
 def score(value):
     return dict(_real_score(value), forecast_events=0)
-
-''' + dispatch))
+""",
+        "pair_required": """
+_real_identity = identity
+def identity(row, roster):
+    return _real_identity(row, roster) + (tuple(row["pair"] or ()),)
+""",
+        "incomplete": """
+_real_score = score
+def score(value):
+    report = _real_score(value)
+    if not report["complete"]:
+        report["incremental_events"] = 0
+    return report
+""",
+    }
+    if mutation != "control":
+        script.write_text(original.replace(dispatch, change[mutation] + "\n" + dispatch))
     rebuild(repo)
     done = run_probe(repo, name, provider)
-    assert done.returncode == 1 and "partition_forecast.py:" in done.stderr and "expected" in done.stderr, done.stderr
+    if mutation == "control":
+        assert done.returncode == 0, done.stderr
+    else:
+        assert done.returncode == 1 and "partition_forecast.py:" in done.stderr and "expected" in done.stderr, done.stderr

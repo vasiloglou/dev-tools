@@ -195,6 +195,25 @@ def test_forecast_call_boundaries():
     invoke("seal", dict(call, packet_sha256="0" * 64), error=True)
 
 
+def test_forecast_free_text_is_sealed_but_never_scored_or_echoed():
+    note = dict(risk(), reason="PRIVATE Line one.\nLine two.\n",
+                partition="\tPRIVATE first group\r\n\tsecond group")
+    data = case(guesses=[[note], [risk()], []], events=[event(risk())])
+    call = data["calls"][0]
+    assert invoke("seal", dict(packet=data["packet"], **call)) == {"sha256": pin(call)}
+    report = invoke("score", data)
+    assert "PRIVATE" not in json.dumps(report)
+    assert report == invoke("score", case(guesses=[[risk()], [risk()], []], events=[event(risk())]))
+    for field in ("reason", "partition"):
+        for bad in (" \r\n\t", "PRIVATE\x00", "PRIVATE\x1b"):
+            changed = dict(note, **{field: bad})
+            invoke("seal", dict(packet=data["packet"], **call) |
+                   {"submission": dict(call["submission"], risks=[changed])}, error=True)
+    for field in ("interface", "role", "mechanism"):
+        for bad in ("PRIVATE\nname", "PRIVATE\tname", "name "):
+            invoke("score", case(guesses=[[dict(risk(), **{field: bad})], [], []]), error=True)
+
+
 def test_forecast_external_pins_and_stage_identity():
     source = case(guesses=[[risk()], [], []], witnesses=[witness(risk())], first=[AB], events=[event(risk())])
     for section, field, value in (("packet", "question", "changed"), ("rules", "witnesses", []),
@@ -286,8 +305,50 @@ def test_forecast_direction_and_vote():
     assert m["call_3"]["hits"] == 0 and result["verified_statements"] == 0
 
 
+@pytest.mark.parametrize("pair", [None, BC, ["B", "A"]])
+def test_forecast_event_identity_excludes_pair(pair):
+    a, other = risk(), risk(pair)
+    data = case(guesses=[[a], [other], []], first=[AB], events=[event(a)])
+    result = invoke("score", data)
+    assert result["verified_statements"] == 2 and result["forecast_events"] == 1
+    assert result["incremental_events"] == 1
+    assert result["methods"]["call_2"]["pairs"] == ([pair] if pair else [])
+    assert result["methods"]["forecast_vote"]["pairs"] == []
+    assert result["methods"]["forecast_vote"]["misses"] == 1
+    # Duplicate statements count separately, but a call gets only one vote.
+    guesses = [[a, other], [a, other], []]
+    result = invoke("score", case(guesses=guesses, events=[event(other)]))
+    assert result["verified_statements"] == 4 and result["forecast_events"] == 1
+    single = invoke("score", case(guesses=[[a, other], [], []], events=[event(other)]))
+    assert single["verified_statements"] == 2 and single["forecast_events"] == 0
+
+
+@pytest.mark.parametrize("pair", [None, BC])
+def test_forecast_duplicate_triplet_different_evidence(pair):
+    both = [risk(), risk(pair)]
+    events = list(map(event, both))
+    assert events[0]["evidence"] != events[1]["evidence"]
+    invoke("score", case(guesses=[both, both, []], events=events), error=True)
+
+
+def test_forecast_only_specific_witness_subtracts_voted_event():
+    a = risk(None)
+    for mapped in (risk(BC), risk(AB)):
+        result = invoke("score", case(guesses=[[a], [a], []], events=[event(a)],
+                                      witnesses=[witness(mapped), witness(mapped, "import")]))
+        assert result["rule_events"] == result["forecast_events"] == 1
+        assert result["incremental_events"] == 0
+        assert result["methods"]["union"]["pairs"] == [mapped["pair"]]
+    for unrelated in (risk(role=None, mechanism=None), risk(interface="other.py"),
+                      risk(role="writer"), risk(mechanism="other")):
+        result = invoke("score", case(guesses=[[risk()], [risk()], []], events=[event(risk())],
+                                      witnesses=[witness(unrelated)]))
+        assert result["rule_events"] == 0 and result["incremental_events"] == 1
+    invoke("score", case(witnesses=[witness(risk(role=None))]), error=True)
+
+
 def test_forecast_distinct_events_and_disputes():
-    a, b = risk(), risk(BC)
+    a, b = risk(), risk(BC, interface="index.py")
     events = [event(a), event(b)]
     single = invoke("score", case(guesses=[[a, b], [], []], events=events))
     assert single["verified_statements"] == 2 and single["forecast_events"] == 0
@@ -295,9 +356,9 @@ def test_forecast_distinct_events_and_disputes():
     repeated = invoke("score", case(guesses=[[a, a], [], []], events=events))
     assert repeated["verified_statements"] == 2 and repeated["forecast_events"] == 0
     assert repeated["methods"]["forecast_vote"]["pairs"] == []
-    for changed in (risk(BC), risk(None), risk(["B", "A"]), risk(role="writer"), risk(mechanism="other")):
-        result = invoke("score", case(guesses=[[a], [changed], []], witnesses=[witness(changed)] if
-                                     changed["pair"] else [], events=[event(a)]))
+    for changed in (risk(interface="index.py"), risk(role="writer"), risk(mechanism="other")):
+        result = invoke("score", case(guesses=[[a], [changed], []], witnesses=[witness(changed)],
+                                      events=[event(a)]))
         assert result["verified_statements"] == 1 and result["rule_events"] == result["forecast_events"] == 0
     result = invoke("score", case(guesses=[[a, b], [a, b], []], events=events,
                                   witnesses=[witness(a), witness(a, "import")]))
@@ -306,19 +367,19 @@ def test_forecast_distinct_events_and_disputes():
     assert result["methods"]["forecast_and_union"]["events"] == 2
     assert result["methods"]["call_1"]["events"] == 2
     assert result["methods"]["call_3"]["events"] == 0
-    for other in (event(a) | {"pair": BC}, event(a) | {"evidence": pin("different")}):
+    for other in (event(b) | {"evidence": event(a)["evidence"]}, event(a) | {"evidence": pin("different")}):
         invoke("score", case(events=[event(a), other]), error=True)
     for second in (None, "verified", "unverified"):
         result = invoke("score", case(guesses=[[a], [a], []], events=[event(a, "disputed", second)]))
         assert result["complete"] is (second is not None)
         assert result["disputed"] == 1
         assert result["verified_statements"] == (2 if second == "verified" else 0)
-        assert result["forecast_events"] == (1 if second == "verified" else 0)
+        assert result["forecast_events"] == {None: None, "verified": 1, "unverified": 0}[second]
         assert result["ledger"][0]["verdict"] == (second or "disputed")
 
 
-def sample(*, more=False, rule_event=True, extras=2, misses=8):
-    a, b, c = risk(), risk(BC), risk(None)
+def sample(*, more=False, rule_event=True, extras=2, misses=8, source="synthetic"):
+    a, b, c = risk(), risk(BC, interface="index.py"), risk(None, role="writer")
     witnesses = [witness(r) for r in [a, risk(CA), risk(["B", "A"])]]
     waves = []
     for i in range(10):
@@ -332,7 +393,7 @@ def sample(*, more=False, rule_event=True, extras=2, misses=8):
             guesses[0].append(c)
         events = [event(b)] + ([event(a)] if rule_event and i == 0 else [])
         rows = witnesses + ([witness(risk(BC, role="other"))] if more and i == 0 else [])
-        waves.append(case(snapshot(i + 1), guesses, rows, [BC], events))
+        waves.append(case(dict(snapshot(i + 1), source=source), guesses, rows, [BC], events))
     return waves
 
 
@@ -349,6 +410,99 @@ def test_forecast_exact_cutoffs():
     assert invoke("decision", decision(sample(misses=9)))["model"] == "drop"
     abstain = invoke("decision", decision(sample(extras=0, misses=0)))
     assert abstain["statements"] == 0 and abstain["model"] == "drop"
+
+
+@pytest.mark.parametrize("options,rules,model,recommendation", [
+    ({}, "retain", "consider", "seek_owner_review"),
+    ({"more": True}, "revise", "consider", "unproven"),
+    ({"extras": 1}, "retain", "drop", "unproven"),
+    ({"rule_event": False, "misses": 9}, "revise", "drop", "unproven"),
+])
+def test_forecast_live_label_on_synthetic_inputs(options, rules, model, recommendation):
+    # Exercise the advisory branch locally. All calls and outcomes are scripted.
+    result = invoke("decision", decision(sample(source="live", **options), source="live"))
+    assert result["status"] == "measured"
+    assert (result["rules"], result["model"], result["recommendation"]) == (rules, model, recommendation)
+
+
+@pytest.mark.parametrize("project,changes", [
+    ("sample-b", {}),
+    ("sample-b", {"base": "f" * 40}),
+    ("sample", {"repository": pin("moved checkout")}),
+    ("SAMPLE", {"repository": pin("moved checkout")}),
+])
+def test_forecast_repeated_wave(project, changes):
+    waves = sample()
+    snap = dict(snapshot(), project=project, attempt="run-1b")
+    snap["binding"].update(changes)
+    snap["input_id"] = pin(snap["binding"])
+    first = waves[0]
+    waves[-1] = case(snap, [c["submission"]["risks"] for c in first["calls"]],
+                     first["rules"]["witnesses"], [BC], first["repairs"]["events"])
+    result = invoke("decision", decision(waves))
+    assert result["status"] == "inconclusive" and "repeat" in result["issues"]
+    assert "incremental_events" not in result and result["recommendation"] == "unproven"
+
+
+def test_forecast_preview_phase_and_distinct_projects():
+    snap = snapshot()
+    for phase in ("1", "001", "01.02", "01.2.3.4.5", "phase-1"):
+        snap["binding"]["phase"] = phase
+        snap["input_id"] = pin(snap["binding"])
+        invoke("packet", request(snap), error=True)
+        invoke("decision", decision(sample()[:-1] + [case(snap)]), error=True)
+    for phase in ("01.2", "10.0.3.1", "100"):
+        snap["binding"]["phase"] = phase
+        snap["input_id"] = pin(snap["binding"])
+        assert invoke("decision", decision(sample()[:-1] + [case(snap)]))["status"] == "measured"
+    other = dict(snapshot(), project="other")
+    other["binding"]["repository"] = pin("independent checkout")
+    other["input_id"] = pin(other["binding"])
+    assert invoke("decision", decision(sample()[:-1] + [case(other)]))["status"] == "measured"
+
+
+@pytest.mark.parametrize("status", ["missing", "failed"])
+def test_forecast_incomplete_votes(status):
+    both = [risk(), risk(None, role="writer")]
+    data = case(guesses=[both, both, []], first=[AB], events=list(map(event, both)),
+                witnesses=[witness(risk())])
+    data["calls"][2]["submission"]["status"] = status
+    result = invoke("score", pinned(data))
+    assert not result["complete"] and result["verified_statements"] == 4
+    assert result["rule_events"] == 1 and result["methods"]["call_1"]["hits"] == 1
+    assert result["forecast_events"] is result["incremental_events"] is None
+    for name in ("forecast_vote", "forecast_and_union"):
+        assert all(result["methods"][name][field] is None
+                   for field in ("pairs", "hits", "extra", "misses", "precision", "recall", "events"))
+    for slot in (1, 2, 3):
+        assert result["methods"][f"call_{slot}"]["events"] is None
+
+
+def test_forecast_partial_coverage_keeps_confirmed_evidence():
+    data = case(guesses=[[risk()], [risk(), risk(None, role="writer")], []],
+                witnesses=[witness(risk())], first=[AB], events=[event(risk())])
+    for section in ("first", "rules", "repairs"):
+        changed = deepcopy(data)
+        changed[section]["coverage"] = "partial"
+        result = invoke("score", pinned(changed))
+        assert result["methods"]["union"]["hits"] == 1
+        assert result["verified_statements"] == 2
+        assert result["ledger"][-1]["verdict"] == ("unknown" if section == "repairs" else "unverified")
+        assert result["rule_events"] == (1 if section == "first" else None)
+        assert result["forecast_events"] == (None if section == "repairs" else 1)
+        assert result["incremental_events"] == (0 if section == "first" else None)
+        if section == "rules":
+            for method in ("prerequisites", "overlap", "union", "forecast_and_union"):
+                assert result["methods"][method]["misses"] is None
+            assert result["methods"]["forecast_vote"]["misses"] == 0
+
+
+def test_forecast_partial_rules_cannot_prove_baseline_misses():
+    data = case(first=[AB])
+    data["rules"]["coverage"] = "partial"
+    result = invoke("score", pinned(data))
+    for method in ("prerequisites", "overlap"):
+        assert result["methods"][method]["misses"] is None
 
 
 def test_forecast_incomplete_or_ineligible():

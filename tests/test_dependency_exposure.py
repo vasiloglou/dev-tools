@@ -703,8 +703,11 @@ def test_preview_delivery(tmp_path, delivery, harness):
     data = preview(root, base, tool=tool, harness=harness)
     assert len(data["pairs"]) == 1 and data["plans"][0]["path"].startswith("notes/phases/")
     assert "forecast" not in data
-    assert "references/forecast.md" in (skill / "SKILL.md").read_text()
-    assert "partition_forecast.py" in (skill / "references/forecast.md").read_text()
+    assert "[shadow experiment](references/forecast.md)" in (skill / "SKILL.md").read_text()
+    reference = (skill / "references/forecast.md").read_text()
+    assert 'tool="$skill/scripts/partition_forecast.py"' in reference
+    for action in ("packet", "seal", "score", "decision"):
+        assert f'python3 -I -S -B "$tool" {action} < ' in reference
     helper = skill / "scripts/partition_forecast.py"
     assert helper.is_file()
     binding = {k: data[k] for k in ("phase", "wave", "plans", "repository", "source_root", "base")}
@@ -1383,7 +1386,7 @@ def test_forecast_example_and_capture(tmp_path):
     assert done.returncode == 0 and not done.stderr and not list(tmp_path.iterdir()), done.stderr
     assert command in README.read_text() and "[forecast.py](forecast.py)" in README.read_text()
     page = Page(PAGE.read_text())
-    assert example in link_targets(PAGE, page.hrefs)
+    assert {example, ROOT / "skills/dependency-exposure/references/forecast.md"} <= link_targets(PAGE, page.hrefs)
     selector = ".//pre[@data-capture='forecast']"
     reveal = disclosure(page.root, selector)
     assert page.root.findall(".//*[@id='forecast']") == [reveal[0]]
