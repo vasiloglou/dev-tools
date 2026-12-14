@@ -1,5 +1,5 @@
 {
-  "status": "proposed",
+  "status": "delegated approval (auto=true)",
   "invariants": {
     "writes": 0,
     "verified_rows": 0,
@@ -18,7 +18,15 @@
       "id": "C2",
       "exit": 1,
       "feature": "capture",
-      "setup": "unknown"
+      "setup": "unknown",
+      "plugin": {
+        "provider": null,
+        "attribution": "unknown",
+        "action": "select_workflow"
+      },
+      "phase": {
+        "comparison": "unknown"
+      }
     },
     {
       "id": "C3",
@@ -156,6 +164,146 @@
     {
       "id": "C27",
       "exit": 0
+    },
+    {
+      "id": "C28",
+      "exit": 0,
+      "delivery": "disabled",
+      "all_rows": [
+        "declined",
+        "inapplicable",
+        "choice"
+      ]
+    },
+    {
+      "id": "C29",
+      "exit": 0,
+      "feature": "capture",
+      "setup": "configured"
+    },
+    {
+      "id": "C30",
+      "exit": 1,
+      "feature": "capture",
+      "setup": "broken"
+    },
+    {
+      "id": "C31",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "unknown",
+        "unsupported"
+      ]
+    },
+    {
+      "id": "C32",
+      "exit": 1,
+      "feature": "project_rules",
+      "row": [
+        "declined",
+        "missing",
+        "choice"
+      ]
+    },
+    {
+      "id": "C33",
+      "exit": 1,
+      "feature": "attribution",
+      "row": [
+        "undecided",
+        "missing",
+        "absent"
+      ]
     }
-  ]
+  ],
+  "baseline": [
+    {
+      "feature": "index",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "pages",
+      "action": null
+    },
+    {
+      "feature": "graph",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "graph",
+      "action": null
+    },
+    {
+      "feature": "ownership",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "required",
+      "action": null
+    },
+    {
+      "feature": "hook",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "managed",
+      "action": null
+    },
+    {
+      "feature": "project_rules",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "rules",
+      "action": null
+    },
+    {
+      "feature": "reachability",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "base",
+      "action": null
+    },
+    {
+      "feature": "capture",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "handlers",
+      "action": null
+    },
+    {
+      "feature": "attribution",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "tooling",
+      "action": null
+    },
+    {
+      "feature": "comparison",
+      "intent": "selected",
+      "setup": "configured",
+      "verification": "unverified",
+      "evidence": "trials",
+      "action": null
+    }
+  ],
+  "milestone_override": {
+    "comparison": {
+      "evidence": "track"
+    }
+  },
+  "row_order": [
+    "intent",
+    "setup",
+    "evidence"
+  ],
+  "exit_2": {
+    "stdout": "",
+    "stderr": "specific invalid input diagnostic without consumer data"
+  }
 }

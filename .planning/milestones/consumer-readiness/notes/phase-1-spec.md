@@ -1,10 +1,10 @@
 # Phase 1 · Diagnose one checkout
 
-**Awaiting owner review · 2026-12-13 · Draft only.** Blocked on independent plan review, the plan gate, selection of the approval instrument and a separate phase owner gate. No implementation authority.
+**Delegated approval (auto=true) · 2026-12-13.** Implementation awaits a fresh measured driver prompt in the linked checkout. See [ruling](phase-1-ruling.md).
 
 ## 2. Provenance
 
-Derived from [consumer-readiness](consumer-readiness-plan.md) §§0–10, draft SHA-256 `ec87d6435aea572c5c0b2f717498fb9bce5f32b6cfe379e8d3929377bce15c94`, [issue #142](https://github.com/vasiloglou/dev-tools/issues/142) and its [assessment](https://github.com/vasiloglou/dev-tools/issues/142#issuecomment-7674126447). The baseline is `f1b498de7c8d80d83f45ecbb13eaf9a70c10c516`, with the released dvtm 0.2.14 protocol. This is the first phase. There is no prior phase dependency within the milestone. See §3 for the inherited limits and [the milestone index](../README.md) for review bindings. Claude Code requested changes on draft `2ddfa5b4905340cc18a88a3507d4e991c3dcce47ce2e8ee2d46a23ad9bccd519`. The following r1 revisions of 2026-12-13 carry no prior opinion. Mark changes at their site with the review round or owner ruling and date. A later edit requires a new digest and carries no earlier opinion.
+Derived from [consumer-readiness](consumer-readiness-plan.md) §§0–10, approved SHA-256 `c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99`, [issue #142](https://github.com/vasiloglou/dev-tools/issues/142) and its [assessment](https://github.com/vasiloglou/dev-tools/issues/142#issuecomment-7674126447). The baseline is `f1b498de7c8d80d83f45ecbb13eaf9a70c10c516`, with the released dvtm 0.2.14 protocol. This is the first phase. There is no prior phase dependency within the milestone. See §3 for the inherited limits and [the milestone index](../README.md) for review bindings. Claude Code requested changes on draft `2ddfa5b4905340cc18a88a3507d4e991c3dcce47ce2e8ee2d46a23ad9bccd519`. The following r1 revisions of 2026-12-13 carry no prior opinion. Round 2 requested changes on spec `bcd28c371a69b007fac3c192544ed7799e46ba67a5b9f569fb29165025c4e18d`. The r2 and delegated changes dated 2026-12-13 have no independent review opinion. Mark changes at their site with the review round or owner ruling and date. A later edit requires a new digest and carries no earlier opinion.
 
 ## 3. Obligations
 
@@ -67,7 +67,7 @@ For one selected checkout, target and client, print all nine feature rows in a s
 `skills/commit-checks/SKILL.md` is the normative home of the new report contract. The adoption guide illustrates it. Existing policy readers remain authoritative within their own domain. Use a trusted copy of the installer, including when the inspected sync omitted it.
 
 ```text
-python3 -I -B PATH/TO/install.py --doctor --features --root PROJECT --target REF --harness codex [--inspect-local] [--delivery-root DIR] [--json]
+RELEASE/bin/dvt-python -I -B PATH/TO/install.py --doctor --features --root PROJECT --target REF --harness codex [--inspect-local] [--delivery-root DIR] [--effective-hooks-stdin] [--json]
 ```
 
 1. Extend `main()` in `skills/commit-checks/scripts/install.py`. Require `--doctor`, a nonempty target and exactly one harness from `codex` or `claude` for `--features`. Root defaults to the current directory. The new mode is always passive. Accept redundant `--passive`. Reject new-only arguments outside the mode, conflicting modes and invalid values before dispatch. Keep `install(root, *, doctor=False, passive=False, after_sync=False, prepare_manual=False, target=None)` unchanged for existing invocations. Never fall through to installation.
@@ -86,7 +86,7 @@ Proposed additions in `skills/commit-checks/scripts/install.py` (280–400 lines
 
 ```python
 # install.py
-def feature_report(root: Path, *, target: str, harness: str, inspect_local: bool = False, delivery_root: Path | None = None) -> dict: ...
+def feature_report(root: Path, *, target: str, harness: str, effective_hooks: dict | None = None, inspect_local: bool = False, delivery_root: Path | None = None) -> dict: ...
 def feature_rows(root: Path, *, context: dict, inspect_local: bool) -> list[dict]: ...
 def feature_exit(report: dict) -> int: ...
 def print_features(report: dict, *, as_json: bool) -> None: ...
@@ -113,7 +113,7 @@ Each row uses exactly these fields. Example for a fresh clone with a declared ch
 - `intent` is `selected`, `declined` or `undecided`. Report explicit selections separately from observations. A static setup can be present without a project decision. Phase 3 will bind the full dated choice format.
 - `setup` is `configured`, `declined`, `missing`, `broken` or `unknown`. Absent prerequisites are missing. A partial or internally inconsistent installation is broken. Lack of permission or an unsupported inspection is unknown. Declined requires an applicable existing explicit choice. Configuration does not authorize spending.
 - `verification` is always `unverified` in this mode. `evidence` uses the positive tokens in the table or `absent`, `partial`, `expired`, `unread`, `unsupported`, `choice`. Emit one reason per row. A refusal to inspect takes precedence over guessing absence.
-- `action` is null for configured or validly declined rows and the listed action otherwise. Render action IDs through a static map in the shared skill and CLI. For a safe existing command show a template with trusted path placeholders. For example, `install_hook` suggests `python3 RELEASE/skills/commit-checks/scripts/install.py --root PROJECT` for an absent hook. On a conflict it routes to reviewing manual wiring. No interpolated consumer text. Resolve a missing route first with the guided action `select_workflow` at report level, otherwise the report-level action is null.
+- `action` is null for configured or validly declined rows and the listed action otherwise. Render action IDs through a static map in the shared skill and CLI. For a safe existing command show a template with trusted path placeholders. For example, `install_hook` suggests `RELEASE/bin/dvt-python RELEASE/skills/commit-checks/scripts/install.py --root PROJECT` for an absent hook. On a conflict it routes to reviewing manual wiring. No interpolated consumer text. Resolve a missing route first with the guided action `select_workflow` at report level, otherwise the report-level action is null.
 - Exit 1 for an unresolved route, missing, broken or unknown row. Otherwise exit 0. A disabled optional feature may be declined. A sync exclusion or an enabled base cannot supply a new exception. Invalid syntax or unsafe input takes precedence with exit 2.
 
 | Feature in order | Required passive observation and evidence token | Action for a gap |
@@ -134,19 +134,26 @@ Without permission to inspect a local file, emit `unknown` with `unread`. (r1) I
 
 For each row set intent to selected for an explicit project declaration of that feature, declined for an applicable explicit choice and undecided otherwise. Sources in row order are component scope, graph generation selection, tracked ownership mode, selected check unit, project_rules, effective reach policy, selected handler pair, attribution settings and trial configuration. A missing tool with a retained explicit selection is broken. A missing local Git binding remains missing even when the tools are present. For ownership use the literal evidence tokens required, advisory, disabled, grace and legacy. For enabled reach use base or checkout. Evaluate expiry on the recorded UTC inspection date, exposed as `as_of` (YYYY-MM-DD) alongside the envelope keys above. Freeze that date in tests. Preserve explicit false rules and unit refusals as legacy intent, without treating them as a dated feature exception. Only valid disabled ownership and applicable reach declines count before phase 3. Expect incomplete real projects and inactive milestone tracks to return 1 in phase 2. Report PR enforcement as unverified in the text legend. JSON version 1 is limited to local setup. The audit runner owns PR evidence.
 
+### Round 2 decisions (r2 · delegated 2026-12-13)
+
+- Resolve an explicitly disabled requested client before provider discovery. Emit delivery disabled, the saved workflow, null provider and nine inapplicable rows with intent declined, evidence choice, verification unverified and no action. Exit 0 for that client only. Never use this to admit work or imply working features. This extends the enums in §6. Keep ordinary route conflicts at 1.
+- With local permission, accept optional `--effective-hooks-stdin` for a trusted client caller only. Its private JSON object contains version 1, current canonical checkout, harness, session binding and the effective submit and stop handler lists. The caller checks freshness and binds the active session. Match each definition to its selected delivery and count both inherited and local sources. Never echo the input. Absent or stale evidence in linked Codex worktrees remains unknown. One matching pair resolves configured. A duplicate or mismatched pair is broken. No automatic installation. This passive declaration cannot substitute for the live check. The fixture supplies the caller. Phase 5 owns live qualification.
+- For an out-of-root observer emit selected, unknown, unsupported without following it. Explicit false rules yield declined, missing, choice. A sync unit refusal alone leaves dependent features undecided, missing, absent when no other selection or delivery exists. Neither excuses required checks. See C28–C33 and the revised C2 for exact expected outcomes.
+- Use the trusted launcher and Python 3.11 or newer. Preflight the interpreter independently of refusal cases. T1, T2, T5 and T6 include the additional cases below.
+
 ### Packaging and documentation
 
 Extend `Probes.install(self, path)` in `devtools/plugin_parity.py` by 40–70 lines with the active case and a refusal, preserving the existing probe. Check the install cell in `tests/fixtures/plugin-parity/cells.json` and extend its expectations as needed. (r1) Refresh both locked skill document hashes in the catalog and update `CASE_SHA256`. Recompute reviewed runner and catalog pins in `devtools/ci_local.sh` and `devtools/release_plugins.py`. Check the caller workflow digest if that input changes. No workflow edit, runtime file addition or inventory export change expected. Verify `devtools/plugin_inventory.json` and both transitional maps. Regenerate both plugins from source and the component index with the project copy. Update the skill and adoption page as bound in §4.
 
 ## 7. Decisions
 
-| ID | Open owner decision | Proposed reading and cost | Alternative and cost |
+| ID | Delegated decision | Selected reading and cost | Alternative and cost |
 |---|---|---|---|
-| D1 · Q1 | What does exit 0 promise? | Structural setup or an applicable choice. A caller must still request deep verification | Require live success. A passive invocation could never return 0 |
-| D2 | Which local settings may be examined? | Explicit `--inspect-local` for project-local handlers and trial setup only. Default exit 1 when unknown | Read implicitly. Fewer prompts at the cost of inspecting private settings on every invocation |
-| D3 · Q1 | How do incomplete legacy choices count? | Honor valid scoped ownership and reachability decisions. Missing optional setup without a recorded choice exits 1. Use a guided action when consent is needed | Treat an omitted unit as a decline. This could turn an unconfigured checkout into exit 0 and hide mandatory capture gaps |
-| D4 | Which command should users learn? | Extend the existing installer, retaining one trusted delivery surface and a longer invocation | Introduce a new launcher. Shorter command, new export and packaging obligations |
-| D5 | How should the owner judge the contract? | Corpus first with blinded inputs and a separate key. Requires preparation before approval | Prose gate. Faster, with more ambiguity about mixed delivery and partial setup |
+| D1 · Q1 · delegated 2026-12-13 | What does exit 0 promise? | Structural setup or an applicable choice. A caller must still request deep verification | Require live success. A passive invocation could never return 0 |
+| D2 · delegated 2026-12-13 | Which local settings may be examined? | Explicit `--inspect-local` for project-local handlers and trial setup only. Default exit 1 when unknown | Read implicitly. Fewer prompts at the cost of inspecting private settings on every invocation |
+| D3 · Q1 · delegated 2026-12-13 | How do incomplete legacy choices count? | Honor valid scoped ownership and reachability decisions. Missing optional setup without a recorded choice exits 1. Use a guided action when consent is needed | Treat an omitted unit as a decline. This could turn an unconfigured checkout into exit 0 and hide mandatory capture gaps |
+| D4 · delegated 2026-12-13 | Which command should users learn? | Extend the existing installer, retaining one trusted delivery surface and a longer invocation | Introduce a new launcher. Shorter command, new export and packaging obligations |
+| D5 · delegated 2026-12-13 | How should the owner judge the contract? | Corpus first with blinded inputs and a separate key. Requires preparation before approval | Prose gate. Faster, with more ambiguity about mixed delivery and partial setup |
 
 ## 8. Tests and verification selection
 
@@ -165,7 +172,7 @@ Proposed test names describe new cases. Existing file and selector names in the 
 | T9 · P1C, R7 | `tests/test_plugin_parity.py` · feature_mutations, `tests/test_ci_local.py` and `tests/test_release_plugins.py` · parity cases | Suppress a row, invert a refusal, change both implementations identically and invalidate each reviewed pin. Require the offline parity runner to exit 1 for behavioral mutations and verify pin refusals at each caller. Unchanged controls exit 0 |
 | T10 · P1C, O10 | `tests/test_plugins.py` · feature_instructions and installed examples | Check both manifests, shared rewrites, invocation examples and local links in the changed guide. Examples return their stated 0 or 1. Packaging and index gates exit 0 |
 
-**Proposed selection ledger.** No prior outcomes inherited. Each V row marked run needs fresh evidence and exit 0. Commands follow in row order. Use Python 3.11 and default test selection. Keep Git target, phase start, environment and generated inputs in the record. Reconfirm the base before approval and rerun affected gates after repairs. A moved base requires re-selection before claiming evidence for the new range.
+**Selected verification ledger.** No prior outcomes inherited. Each V row marked run needs fresh evidence and exit 0. Commands follow in row order. Use Python 3.11 and default test selection. Keep Git target, phase start, environment and generated inputs in the record. Reconfirm the base before approval and rerun affected gates after repairs. A moved base requires re-selection before claiming evidence for the new range.
 
 | ID · obligation | Disposition | Input boundary | Justification and invalidation |
 |---|---|---|---|
@@ -198,7 +205,7 @@ uv run --no-project --python 3.11 python plugins/dvtm/skills/coders/scripts/code
 
 At the phase gate bind the actual phase base for the component comparison as well if it differs from the PR base. Refresh required safety and reach anchors at phase entry under the released protocol. Run V9 on the staged change and V6 and V10 only after the tested work is committed with authorization. An empty staged set or a parity run on an earlier HEAD supplies no evidence for a later diff. Retain component decisions and search receipts against the actual base. Verify counted commit attribution under the coders protocol. If the impact reaches additional callers, amend the ledger before the owner gate or obtain a scoped amendment afterward.
 
-Proposed native version 2 selection for a Codex driver. Bind exact requirement lines to the approved scope at the owner gate. No receipt or approval exists yet.
+Codex driver and cadence under the released procedural workflow. The following selection is compatible with native version 2. No native checkpoint or change to project workflow is selected.
 
 ```text
 dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"Hosted milestone-close CI on main","reason":"Each phase runs its focused selection and affected callers."}}
@@ -214,6 +221,6 @@ Estimate 350–530 authored Python lines across installer, checker and parity ru
 
 ## 11. Approval instrument
 
-Propose a corpus-first owner gate. Prepare blinded inputs and invocation instructions under `notes/phase-1-corpus/README.md` once phase preparation is selected. Keep answers separately in `notes/phase-1-answers.json` outside the corpus. Include borderline partial installs, custom hooks, independent client choices and redaction cases. These paths are proposed. No corpus, reviewer opinion or answer key is claimed here.
+(r2 · delegated 2026-12-13) Adopt corpus-first approval with [blind cases](phase-1-corpus/README.md) and the separate [answer key](phase-1-answers.json). The answer key includes the exact baseline rows and scoped overrides. No optional spec review. The first measured implementation commit must exercise the cases against the absent mode and establish a failing baseline, including diagnostic checks for exit 2. No case may succeed merely because an unrecognized flag exits 2.
 
-The owner must first rule on the independently reviewed plan. Phase execution requires its own selection, the concrete spec ruling including D1–D5, applicable admission and live capture before the first implementation turn. Check the completed measured driver run before accepting the numbered record. Require independent diff review, reproduction and disposition of findings and refactoring review. Any publication needs separate authority.
+The delegated plan ruling is in ../001-plan.md. Bind this spec and corpus in the phase ruling. Require the driver check before editing, completed observed usage, focused verification, independent diff and refactoring reviews and a numbered record before advancing.
