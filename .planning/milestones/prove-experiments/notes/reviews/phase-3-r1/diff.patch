@@ -1,0 +1,2705 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 62aa2a23..5c5ed416 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -581,7 +581,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. forecast_link now checks for a usable inline experiment link in skill prose. A comment or example alone is insufficient.
+ 
+ ### plugins.parity
+-- does: Verify both isolated plugin installations against independent export and behavior cases. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check paired claim controls and missing negative cases, wave exposure, candidate comparisons and offline forecasts. Compare client routes, guarded refusals, command outcomes and instruction coverage. Probe both invalid and valid unexecuted manifests in advisory and required modes in each installed workflow.
++- does: Verify both isolated plugin installations against independent export and behavior cases. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check paired claim controls and missing negative cases, wave exposure, candidate comparisons and offline forecasts. Compare client routes, guarded refusals, command outcomes and instruction coverage. Probe both invalid and valid unexecuted manifests in advisory and required modes in each installed workflow. Probe measured cases with a missing required variation.
+ - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.forecast, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+ - verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, probe supervisor progress, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
+ - status: canonical
+@@ -594,7 +594,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. The reviewed catalog pins both installed coders guides, including the bounded support table. The journey tests remove its recovery instruction from each installation and require refusal. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites. Compare exact local entry, sibling refusal and empty sibling listing for both capture harnesses. The installed forecast probes check agreement on one repair across different pair annotations, subtraction of witnessed repairs, duplicate refusal and missing call totals.
+ 
+ ### plugins.release
+-- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Pin the parity runner and expected observations for malformed and frozen challenges.
++- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Pin the parity runner and expected observations for malformed and frozen challenges. Bind the measured variation probe and its expected counts.
+ - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior, verify offline runner, verify committed workflow
+ - status: canonical
+ - modules: devtools/release_plugins.py
+@@ -783,7 +783,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Check claim controls against kept trial digests and paired observations, excluding indented and fenced examples and HTML comments from required evidence while preserving inline code. Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes. Validate frozen challenge identities, GND predictions and coverage per registered method. Check all methods in required mode.
++- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Check claim controls against kept trial digests and paired observations, excluding indented and fenced examples and HTML comments from required evidence while preserving inline code. Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes. Validate frozen challenge identities, GND predictions and coverage per registered method. Check all methods in required mode. Validate execution links, variation coverage and discrepancy replays.
+ - verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep, replay verified completion, wave exposure, dependency preview, import sites, declared symbols, unowned reads, shared scopes, compare first candidate, track attribution, repair manifest, new imported definitions
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/milestone_execution.py, skills/phase/process-phase/scripts/milestone_state.py, skills/phase/process-phase/scripts/milestone_tests.py, skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/phase_verification.py
+@@ -861,7 +861,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. Settlement checks the exact last reservation and records a real interruption for an open run. Qualification and implementation gaps use separate journals. Workflow recovery requires an audited gap for the pending measured unit. A diff finding opens one repair followed by affected gates.
+ 
+ ### subsystem.release
+-- does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Verify invalid evidence and unexecuted coverage against the pinned catalog.
++- does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Verify invalid evidence and unexecuted coverage against the pinned catalog. Check the installed execution reader in both deliveries.
+ - verbs: release flow, bump and rebuild plugins, paired release gate, pinned behavior checks, require reviewed workflow
+ - status: canonical
+ - components: plugins.release, plugins.build
+@@ -871,7 +871,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. Local parity and release preflight pin the same runner and catalog, including claim controls, progress, opposite-provider refusal before authorization, the bounded support table and the retained capture checks for both harnesses in both installations. The build checks the link to the experiment instructions. The release checks bind the matching scorer probes and expected observations.
+ 
+ ### subsystem.rule_check
+-- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. Use phase-local method keys to select challenge reports independently of unrelated rows before rule judgment.
++- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. Use phase-local method keys to select challenge reports independently of unrelated rows before rule judgment. Retain measured variation gaps alongside ordinary trial findings.
+ - verbs: rule check flow, judge rules over facts
+ - status: canonical
+ - components: components.rules, components.index, phase.state
+@@ -881,7 +881,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. The claim check consumes trial facts without changing GND rules. The optional candidate comparison reads the original preview without changing plan facts or rule checks.
+ 
+ ### subsystem.phase_status
+-- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Distinguish malformed generated evidence from frozen challenges with zero executions.
++- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Distinguish malformed generated evidence from frozen challenges with zero executions. Report missing observations and reduced mismatches.
+ - verbs: track cap, plan waves, coder tracks
+ - status: canonical
+ - components: phase.state, phase.coder_pool
+diff --git a/.devtools/components/decisions/5eb741e527514751ba9764d623347a43.json b/.devtools/components/decisions/5eb741e527514751ba9764d623347a43.json
+new file mode 100644
+index 00000000..f14dec01
+--- /dev/null
++++ b/.devtools/components/decisions/5eb741e527514751ba9764d623347a43.json
+@@ -0,0 +1,12 @@
++{
++  "action": "new",
++  "reason": "The existing example checks a prime-number operation. Checkout needs independently evaluated desk membership histories without access to generator decisions.",
++  "files": [
++    "examples/prove-lending/subjects.py"
++  ],
++  "receipts": [
++    "e204fdef1eb44853a4fd69f41633b762"
++  ],
++  "version": 1,
++  "id": "5eb741e527514751ba9764d623347a43"
++}
+diff --git a/.devtools/components/decisions/63c1d2680ecd4540862d3570ff7dc87a.json b/.devtools/components/decisions/63c1d2680ecd4540862d3570ff7dc87a.json
+new file mode 100644
+index 00000000..9db95818
+--- /dev/null
++++ b/.devtools/components/decisions/63c1d2680ecd4540862d3570ff7dc87a.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Reuse the C2 frozen evidence and decision table. No existing reducer preserves a checkout discrepancy under bounded event deletions.",
++  "files": [
++    "examples/prove-lending/experiment.py"
++  ],
++  "receipts": [
++    "2cd068c1cb8c4ff285e001f9198032c7"
++  ],
++  "version": 1,
++  "id": "63c1d2680ecd4540862d3570ff7dc87a"
++}
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 34b2d687..c48671d3 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -175,21 +175,21 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
+ | `Probes.handoff(self, path)` | method | 981 | (no docstring) |
+ | `Probes.disk_cleanup(self, path)` | method | 997 | (no docstring) |
+ | `Probes.phase_tool(self, path)` | method | 1016 | (no docstring) |
+-| `Probes.partition_forecast(self, path)` | method | 1226 | Score a direction separately from a repair reported with and without a pair. |
+-| `Probes.milestone_state(self, path)` | method | 1293 | (no docstring) |
+-| `Probes.coder_pool(self, path)` | method | 1299 | (no docstring) |
+-| `Probes.codex_gate(self, path)` | method | 1315 | (no docstring) |
+-| `Probes.milestone_execution(self, path)` | method | 1328 | (no docstring) |
+-| `Probes.milestone_tests(self, path)` | method | 1338 | (no docstring) |
+-| `Probes.phase_selection(self, path)` | method | 1354 | (no docstring) |
+-| `Probes.review_tool(self, path)` | method | 1375 | (no docstring) |
+-| `Probes.phase_verification(self, path)` | method | 1387 | (no docstring) |
+-| `probe_requests(cases)` | function | 1398 | (no docstring) |
+-| `worker()` | function | 1403 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+-| `installed_probes(provider, requests)` | function | 1432 | (no docstring) |
+-| `route_observations(lane, cell, result)` | function | 1453 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+-| `check()` | function | 1489 | (no docstring) |
+-| `main()` | function | 1527 | (no docstring) |
++| `Probes.partition_forecast(self, path)` | method | 1245 | Score a direction separately from a repair reported with and without a pair. |
++| `Probes.milestone_state(self, path)` | method | 1312 | (no docstring) |
++| `Probes.coder_pool(self, path)` | method | 1318 | (no docstring) |
++| `Probes.codex_gate(self, path)` | method | 1334 | (no docstring) |
++| `Probes.milestone_execution(self, path)` | method | 1347 | (no docstring) |
++| `Probes.milestone_tests(self, path)` | method | 1357 | (no docstring) |
++| `Probes.phase_selection(self, path)` | method | 1373 | (no docstring) |
++| `Probes.review_tool(self, path)` | method | 1394 | (no docstring) |
++| `Probes.phase_verification(self, path)` | method | 1406 | (no docstring) |
++| `probe_requests(cases)` | function | 1417 | (no docstring) |
++| `worker()` | function | 1422 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
++| `installed_probes(provider, requests)` | function | 1451 | (no docstring) |
++| `route_observations(lane, cell, result)` | function | 1472 | Require actual diagnostics, outcomes and effects for the selected workflow. |
++| `check()` | function | 1508 | (no docstring) |
++| `main()` | function | 1546 | (no docstring) |
+ 
+ ## devtools.release_plugins — `devtools/release_plugins.py`
+ Components: plugins.release
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 18936eb2..461faaa0 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1356,113 +1356,113 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `cmd_trial(pl, args)` | function | 2455 | (no docstring) |
+ | `method_table(text)` | function | 2541 | (no docstring) |
+ | `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 2697 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
+-| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 2826 | Report supplied evidence by default. A frozen corpus has no subject observations. |
+-| `check_prove(pl, nn, notes) -> list` | function | 2873 | (no docstring) |
+-| `audit_scope(pl, scope)` | function | 2957 | (no docstring) |
+-| `audit_definitions(data)` | function | 2969 | All definitions, including private, nested and conditional functions, with qualified names. |
+-| `audit_commit(root, rev)` | function | 2983 | (no docstring) |
+-| `audit_source_roots(pl, revision)` | function | 2991 | (no docstring) |
+-| `audit_product(pl, roots, name)` | function | 2996 | Classify a committed path consistently for audit packets and wave boundaries. |
+-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 3010 | (no docstring) |
+-| `audit_round(home, number)` | function | 3103 | (no docstring) |
+-| `audit_review_settings(helper, root)` | function | 3110 | (no docstring) |
+-| `cmd_dedup_audit(pl, args)` | function | 3117 | (no docstring) |
+-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 3151 | (no docstring) |
+-| `audit_answer(raw, parse)` | function | 3174 | (no docstring) |
+-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 3182 | (no docstring) |
+-| `cmd_wave_exposure(pl, args)` | function | 3870 | Preview or compare a committed roadmap wave without admitting it. |
+-| `wave_layout(pl, nn)` | function | 3910 | (no docstring) |
+-| `wave_home(home, plans, waves, w)` | function | 3955 | (no docstring) |
+-| `wave_attempt(home, restart)` | function | 3961 | (no docstring) |
+-| `wave_record(pl, folder, name)` | function | 3969 | (no docstring) |
+-| `wave_decision(pl, nn, base, tip, dec)` | function | 3975 | Verify the decision at the reviewed revision and permit only its own addition. |
+-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 3993 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 4013 | (no docstring) |
+-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 4038 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+-| `decision_cells(row)` | function | 4051 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+-| `ApprovalText` | class(HTMLParser) | 4087 | Keep visible text and omit the contents of HTML strikethrough elements. |
+-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 4095 | (no docstring) |
+-| `ApprovalText.handle_endtag(self, tag)` | method | 4102 | (no docstring) |
+-| `ApprovalText.handle_data(self, data)` | method | 4107 | (no docstring) |
+-| `ApprovalText.handle_comment(self, data)` | method | 4111 | (no docstring) |
+-| `approval_link_end(cell, start)` | function | 4117 | Return the end of a complete inline link target, including its optional title. |
+-| `approval_inline_text(cell, marker)` | function | 4151 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+-| `approval_markers(cell, pattern)` | function | 4193 | Recognize complete markers in visible, uncrossed text. |
+-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 4209 | (no docstring) |
+-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 4223 | (no docstring) |
+-| `wave_registration_only(before, after, *, extra_fields)` | function | 4260 | (no docstring) |
+-| `wave_supervisor_locks(pl, nn, changed)` | function | 4271 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
+-| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 4282 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
+-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 4341 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+-| `wave_evidence_blob(root, revision, path)` | function | 4375 | (no docstring) |
+-| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 4383 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
+-| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 4419 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
+-| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 4453 | Plans of the approved inventory at old whose wave has admission evidence at current. |
+-| `wave_planning_appends(pl, nn, old, current, changed)` | function | 4484 | Admit append-only edits to the phase's own planning notes between waves (#134). |
+-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 4497 | Recognize committed additions between accepted waves by their plan-set manifests. |
+-| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 4555 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
+-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 4577 | (no docstring) |
+-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 4581 | (no docstring) |
+-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 4599 | Re-derive waived findings and bind them to the integration's original result. |
+-| `WaveMoved` | class(ValueError) | 4611 | The phase branch moved after the last accepted integration; carries both commits. |
+-| `wave_moved_waivable(pl, nn, last, head)` | function | 4621 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
+-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 4645 | (no docstring) |
+-| `wave_context(pl, nn)` | function | 4666 | (no docstring) |
+-| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 4678 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+-| `require_retained_adoption(pl, nn, state)` | function | 4705 | Require the committed adoption receipt retained by the implementation gate. |
+-| `cmd_wave_adopt(pl, args)` | function | 4721 | (no docstring) |
+-| `wave_producers(pl, names, plans, head)` | function | 4738 | (no docstring) |
+-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 4774 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+-| `cmd_wave(pl, args)` | function | 4803 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 4915 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 4984 | (no docstring) |
+-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 4996 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+-| `cmd_testlock(pl, args) -> dict` | function | 5016 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 5058 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 5070 | (no docstring) |
+-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 5078 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 5162 | (no docstring) |
+-| `advance_locked(pl, args) -> dict` | function | 5169 | (no docstring) |
+-| `phase_registrations(state)` | function | 5272 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 5292 | Save the departing phase's primary registration before an enabled project advances. |
+-| `local_branch_tips(pl, base)` | function | 5301 | (no docstring) |
+-| `branch_facts(pl, nn, state, trials)` | function | 5311 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 5352 | Observe the supplied unit's paths, independently of its planning format. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 5387 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 5393 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 5401 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 5413 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 5448 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 5464 | (no docstring) |
+-| `protected_safety_tool(root, revision, directory)` | function | 5483 | Copy committed verifier modules before trusting code selected by a phase. |
+-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 5504 | Use the shared comparison at regular phase entry and completion. |
+-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 5541 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 5594 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+-| `cmd_complete(pl, args) -> dict` | function | 5606 | (no docstring) |
+-| `module_name(token)` | function | 5662 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 5672 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 5701 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 5715 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 5719 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 5732 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 5742 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 5777 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 5802 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 5881 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 5926 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 5977 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 5981 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 5985 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 6005 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 6055 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 6072 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 6097 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `native_adapter()` | function | 6154 | Keep partial syncs usable without the optional progress adapter. |
+-| `cmd_milestone(pl, args)` | function | 6162 | (no docstring) |
+-| `SingleValue` | class(argparse.Action) | 6166 | Reject conflicting unit selectors instead of silently using the last. |
+-| `build_parser() -> Parser` | function | 6186 | (no docstring) |
+-| `render_md(env) -> str` | function | 6331 | (no docstring) |
+-| `main(argv) -> int` | function | 6351 | (no docstring) |
++| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 2967 | Report supplied evidence by default. A frozen corpus has no subject observations. |
++| `check_prove(pl, nn, notes) -> list` | function | 3014 | (no docstring) |
++| `audit_scope(pl, scope)` | function | 3098 | (no docstring) |
++| `audit_definitions(data)` | function | 3110 | All definitions, including private, nested and conditional functions, with qualified names. |
++| `audit_commit(root, rev)` | function | 3124 | (no docstring) |
++| `audit_source_roots(pl, revision)` | function | 3132 | (no docstring) |
++| `audit_product(pl, roots, name)` | function | 3137 | Classify a committed path consistently for audit packets and wave boundaries. |
++| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 3151 | (no docstring) |
++| `audit_round(home, number)` | function | 3244 | (no docstring) |
++| `audit_review_settings(helper, root)` | function | 3251 | (no docstring) |
++| `cmd_dedup_audit(pl, args)` | function | 3258 | (no docstring) |
++| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 3292 | (no docstring) |
++| `audit_answer(raw, parse)` | function | 3315 | (no docstring) |
++| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 3323 | (no docstring) |
++| `cmd_wave_exposure(pl, args)` | function | 4011 | Preview or compare a committed roadmap wave without admitting it. |
++| `wave_layout(pl, nn)` | function | 4051 | (no docstring) |
++| `wave_home(home, plans, waves, w)` | function | 4096 | (no docstring) |
++| `wave_attempt(home, restart)` | function | 4102 | (no docstring) |
++| `wave_record(pl, folder, name)` | function | 4110 | (no docstring) |
++| `wave_decision(pl, nn, base, tip, dec)` | function | 4116 | Verify the decision at the reviewed revision and permit only its own addition. |
++| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 4134 | Allow an exact Markdown rename inside one other phase, away from evidence. |
++| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 4154 | (no docstring) |
++| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 4179 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
++| `decision_cells(row)` | function | 4192 | Read the cells of a decision row, preserving escaped pipes inside cells. |
++| `ApprovalText` | class(HTMLParser) | 4228 | Keep visible text and omit the contents of HTML strikethrough elements. |
++| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 4236 | (no docstring) |
++| `ApprovalText.handle_endtag(self, tag)` | method | 4243 | (no docstring) |
++| `ApprovalText.handle_data(self, data)` | method | 4248 | (no docstring) |
++| `ApprovalText.handle_comment(self, data)` | method | 4252 | (no docstring) |
++| `approval_link_end(cell, start)` | function | 4258 | Return the end of a complete inline link target, including its optional title. |
++| `approval_inline_text(cell, marker)` | function | 4292 | Protect literal code and omit Markdown link metadata before parsing HTML. |
++| `approval_markers(cell, pattern)` | function | 4334 | Recognize complete markers in visible, uncrossed text. |
++| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 4350 | (no docstring) |
++| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 4364 | (no docstring) |
++| `wave_registration_only(before, after, *, extra_fields)` | function | 4401 | (no docstring) |
++| `wave_supervisor_locks(pl, nn, changed)` | function | 4412 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
++| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 4423 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
++| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 4482 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
++| `wave_evidence_blob(root, revision, path)` | function | 4516 | (no docstring) |
++| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 4524 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
++| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 4560 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
++| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 4594 | Plans of the approved inventory at old whose wave has admission evidence at current. |
++| `wave_planning_appends(pl, nn, old, current, changed)` | function | 4625 | Admit append-only edits to the phase's own planning notes between waves (#134). |
++| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 4638 | Recognize committed additions between accepted waves by their plan-set manifests. |
++| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 4696 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
++| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 4718 | (no docstring) |
++| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 4722 | (no docstring) |
++| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 4740 | Re-derive waived findings and bind them to the integration's original result. |
++| `WaveMoved` | class(ValueError) | 4752 | The phase branch moved after the last accepted integration; carries both commits. |
++| `wave_moved_waivable(pl, nn, last, head)` | function | 4762 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
++| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 4786 | (no docstring) |
++| `wave_context(pl, nn)` | function | 4807 | (no docstring) |
++| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 4819 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
++| `require_retained_adoption(pl, nn, state)` | function | 4846 | Require the committed adoption receipt retained by the implementation gate. |
++| `cmd_wave_adopt(pl, args)` | function | 4862 | (no docstring) |
++| `wave_producers(pl, names, plans, head)` | function | 4879 | (no docstring) |
++| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 4915 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
++| `cmd_wave(pl, args)` | function | 4944 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 5056 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 5125 | (no docstring) |
++| `require_dec(pl, dec, *, hook_phase) -> str` | function | 5137 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
++| `cmd_testlock(pl, args) -> dict` | function | 5157 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 5199 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 5211 | (no docstring) |
++| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 5219 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 5303 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 5310 | (no docstring) |
++| `phase_registrations(state)` | function | 5413 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 5433 | Save the departing phase's primary registration before an enabled project advances. |
++| `local_branch_tips(pl, base)` | function | 5442 | (no docstring) |
++| `branch_facts(pl, nn, state, trials)` | function | 5452 | Observe local commits relative to the base and the phase's other registered heads. |
++| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 5493 | Observe the supplied unit's paths, independently of its planning format. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 5528 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 5534 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 5542 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 5554 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 5589 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 5605 | (no docstring) |
++| `protected_safety_tool(root, revision, directory)` | function | 5624 | Copy committed verifier modules before trusting code selected by a phase. |
++| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 5645 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 5682 | Capture the reach baseline on entry and verify it before marking completion. |
++| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 5735 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
++| `cmd_complete(pl, args) -> dict` | function | 5747 | (no docstring) |
++| `module_name(token)` | function | 5803 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 5813 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 5842 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 5856 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 5860 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 5873 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 5883 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 5918 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 5943 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 6022 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 6067 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 6118 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 6122 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 6126 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 6146 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 6196 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 6213 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 6238 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `native_adapter()` | function | 6295 | Keep partial syncs usable without the optional progress adapter. |
++| `cmd_milestone(pl, args)` | function | 6303 | (no docstring) |
++| `SingleValue` | class(argparse.Action) | 6307 | Reject conflicting unit selectors instead of silently using the last. |
++| `build_parser() -> Parser` | function | 6327 | (no docstring) |
++| `render_md(env) -> str` | function | 6472 | (no docstring) |
++| `main(argv) -> int` | function | 6492 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
+ Components: phase.state
+diff --git a/.devtools/components/receipts/2cd068c1cb8c4ff285e001f9198032c7.json b/.devtools/components/receipts/2cd068c1cb8c4ff285e001f9198032c7.json
+new file mode 100644
+index 00000000..0f9d02f6
+--- /dev/null
++++ b/.devtools/components/receipts/2cd068c1cb8c4ff285e001f9198032c7.json
+@@ -0,0 +1,71 @@
++{
++  "query": "reduction replay",
++  "time": "2026-12-14T23:10:25.970793+00:00",
++  "head": "90c9ff546f3598d212a35b0b77fd8e83a09e4fd5",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dependency-exposure/scripts/partition_forecast.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    },
++    {
++      "kind": "component",
++      "id": "coders.usage"
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "component",
++      "id": "components.reach"
++    },
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    }
++  ],
++  "version": 1,
++  "id": "2cd068c1cb8c4ff285e001f9198032c7"
++}
+diff --git a/.devtools/components/receipts/e204fdef1eb44853a4fd69f41633b762.json b/.devtools/components/receipts/e204fdef1eb44853a4fd69f41633b762.json
+new file mode 100644
+index 00000000..f6b2c742
+--- /dev/null
++++ b/.devtools/components/receipts/e204fdef1eb44853a4fd69f41633b762.json
+@@ -0,0 +1,71 @@
++{
++  "query": "transition population",
++  "time": "2026-12-14T23:10:25.802593+00:00",
++  "head": "90c9ff546f3598d212a35b0b77fd8e83a09e4fd5",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dependency-exposure/scripts/partition_forecast.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.rule_check"
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "component",
++      "id": "components.rules"
++    },
++    {
++      "kind": "component",
++      "id": "routing.prompt"
++    }
++  ],
++  "version": 1,
++  "id": "e204fdef1eb44853a4fd69f41633b762"
++}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index a25bc462..74c8dd6e 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -55454,6 +55454,23 @@
+         "stdout": ""
+       }
+     },
++    "cac542210f661235755352b9c83c2fbb804934b244e250615397f1ae434ae270": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "The build root packages both readers. The execution.json report joins challenge.json as a root. All child digests stay mandatory. test_variation_report exercises corrupted execution links, partial evidence and symlinks.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "cad15fdc88fd9efd86ab4eba61321e073fc5993aa1b7cb2c9afd144bff2a00a8": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/prove-experiments/notes/phase-3-REACH-START.json b/.planning/milestones/prove-experiments/notes/phase-3-REACH-START.json
+new file mode 100644
+index 00000000..84d1f6dc
+--- /dev/null
++++ b/.planning/milestones/prove-experiments/notes/phase-3-REACH-START.json
+@@ -0,0 +1 @@
++{"base": "378d6ef2c65a084f0ba29c4567e9121f95cb23eb", "start": "f3dfea7ad6968a954001b5187b9d7c4cb8c9aa83", "target": "codex/prove-base-378d6ef2", "target_sha": "378d6ef2c65a084f0ba29c4567e9121f95cb23eb", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/prove-experiments/notes/phase-3-corpus/README.md b/.planning/milestones/prove-experiments/notes/phase-3-corpus/README.md
+new file mode 100644
+index 00000000..3e22bad8
+--- /dev/null
++++ b/.planning/milestones/prove-experiments/notes/phase-3-corpus/README.md
+@@ -0,0 +1,7 @@
++# Two lending desks
++
++Read inputs.json before consulting the separate answers.json. Each row identifies one authored variation of an eligible checkout. Local number 7 can occur at either desk. The issuing desk and holding desk are 1. Checkout is at tick 10. The copy starts free. A grant takes effect at its tick, including tick 10. Only the member at the issuing desk can borrow. Events describe complete histories. Physical input order does not alter event time. An annotation carries no policy information.
++
++Member keys are [desk, local number]. A grant has the form ["grant", desk, local number, tick]. The applicant is identified locally at desk 1. The representation case encodes the identifier as a canonical decimal string consistently. Reject malformed identifiers. The first and last rows supply irrelevant material that the reducer may remove.
++
++These are external controls for rendering the variations. Never send the answers, variant labels, oracle observations, class labels or generator sidecars to a subject.
+diff --git a/.planning/milestones/prove-experiments/notes/phase-3-corpus/answers.json b/.planning/milestones/prove-experiments/notes/phase-3-corpus/answers.json
+new file mode 100644
+index 00000000..67d39ecf
+--- /dev/null
++++ b/.planning/milestones/prove-experiments/notes/phase-3-corpus/answers.json
+@@ -0,0 +1,9 @@
++{
++  "base": "allow",
++  "rename": "allow",
++  "decimal": "allow",
++  "at-checkout": "allow",
++  "late": "deny",
++  "permuted": "allow",
++  "other-desk": "deny"
++}
+diff --git a/.planning/milestones/prove-experiments/notes/phase-3-corpus/inputs.json b/.planning/milestones/prove-experiments/notes/phase-3-corpus/inputs.json
+new file mode 100644
+index 00000000..ba9f20d4
+--- /dev/null
++++ b/.planning/milestones/prove-experiments/notes/phase-3-corpus/inputs.json
+@@ -0,0 +1,9 @@
++{
++  "base": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,7,9]],"note":"morning"},
++  "rename": {"desk":1,"local":41,"checkout":10,"events":[["grant",1,41,9]]},
++  "decimal": {"desk":1,"local":"7","checkout":10,"events":[["grant",1,"7",9]]},
++  "at-checkout": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,7,10]]},
++  "late": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,7,11]]},
++  "permuted": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,8,12],["grant",1,7,9]]},
++  "other-desk": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,8,8],["grant",2,7,9]],"note":"morning"}
++}
+diff --git a/.planning/milestones/prove-experiments/notes/phase-3-readiness.json b/.planning/milestones/prove-experiments/notes/phase-3-readiness.json
+new file mode 100644
+index 00000000..fcfc973f
+--- /dev/null
++++ b/.planning/milestones/prove-experiments/notes/phase-3-readiness.json
+@@ -0,0 +1 @@
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "378d6ef2c65a084f0ba29c4567e9121f95cb23eb", "detail": "reachability: enabled in 378d6ef2c65a084f0ba29c4567e9121f95cb23eb"}}
+diff --git a/.planning/milestones/prove-experiments/notes/phase-3-ruling.md b/.planning/milestones/prove-experiments/notes/phase-3-ruling.md
+new file mode 100644
+index 00000000..03b85b45
+--- /dev/null
++++ b/.planning/milestones/prove-experiments/notes/phase-3-ruling.md
+@@ -0,0 +1,20 @@
++# Phase 3 ruling
++
++2026-12-14 · Delegated approval (auto=true) under the owner's prove-experiments invocation, with scope in auto-intake.md. Approve the phase 3 spec, its seven independent controls, D1–D4, harvested obligations and focused gates. Keep the reference and ignore-branch subject in dev-tools. Use existing GND only. Preserve both seeds and shared budgets. Authorize local phase commits within these bounds. No added spending, controller, external application, posting, push, release or merge.
++
++The phase 2 evidence-lane record at f3dfea7a establishes the replay prerequisite. The owner ruling in record 002 preserves the earlier native refusal. No synthetic approval or native dependency receipt is created. Continue the evidence lane with fresh capture and a completed-turn check before recording phase 3.
++
++Admission and confirmation exited 0 under the existing project ownership exception. Readiness and reach start exited 0. The seven controls have matching IDs and separate answers. No subject has run. Review the phase diff through agy using Gemini 4 Neon High on dev-tools material only. Keep both the measurement limits and the original failure when reporting a reduction.
++
++## Bound inputs
++
++- .planning/milestones/prove-experiments/002-phase-1-override.md sha256 f0412a77a11d237563a19c13f0d0e5ae224dee0ffe7b264d65706f6c617f5c7e
++- .planning/milestones/prove-experiments/003-phase-2.md sha256 08599a616e1ad4702dfa3022212b070386b0b0e61bfc3a528dede9b261821ead
++- .planning/milestones/prove-experiments/notes/auto-intake.md sha256 907eef7956ca0ae2a86e0cc701f649eb1bf2d5d196626b918b26c0399200124a
++- .planning/milestones/prove-experiments/notes/prove-experiments-plan.md sha256 3d43bdb5c656de4bf077a48c66147436d244dafacbd5b43c616c74b6c43bf1b7
++- .planning/milestones/prove-experiments/notes/phase-3-spec.md sha256 09a1d2a28dc767f96863e2dc1aae8fa0fb7321009342d56a3332b14c25f4b793
++- .planning/milestones/prove-experiments/notes/phase-3-readiness.json sha256 ba3a7d8ba2c2d0d1d1391f6d6748699c689810a60d8980fda8e3a88c0715900c
++- .planning/milestones/prove-experiments/notes/phase-3-REACH-START.json sha256 59f598566facda92c28cdca718010e24a350b8720a8f72ee627c6a20e73e47d0
++- .planning/milestones/prove-experiments/notes/phase-3-corpus/README.md sha256 4542c05a3c2460c850fdbd7ea1c26e6945aebf069c783383d21a228f2d70a7a4
++- .planning/milestones/prove-experiments/notes/phase-3-corpus/answers.json sha256 b5b201b39ce348c6b18943f6a1b69526dde4a37bea5c7c3ece305f2fb8ed848d
++- .planning/milestones/prove-experiments/notes/phase-3-corpus/inputs.json sha256 8908b3b795eff637f8cb546af5f61f1fc96c721a8f8c62d05dfce3583660cec1
+diff --git a/.planning/milestones/prove-experiments/notes/phase-3-spec.md b/.planning/milestones/prove-experiments/notes/phase-3-spec.md
+new file mode 100644
+index 00000000..3e7870e2
+--- /dev/null
++++ b/.planning/milestones/prove-experiments/notes/phase-3-spec.md
+@@ -0,0 +1,114 @@
++# Phase 3 — Variation, transitions and small failure replays
++
++Delegated approval (auto=true), 2026-12-14. Implementation requires a fresh measured prompt.
++
++## 2. Provenance
++
++Plan §§0–10 and records 001-plan.md, 002-phase-1-override.md and 003-phase-2.md at f3dfea7a. Plan-r1 findings 2, 4, 5 and 6 require independent cases, visible limits, a reference and a faulty subject before reduction, and explicit enforcement. Phase-2-r2 approved the repaired C2 diff at 9f4f4d2d. No prior opinion covers these new cases. Native replay remains unavailable under the sequencing decision. Preserve all earlier evidence in the evidence lane.
++
++## 3. Obligations
++
++| Source | Obligation | Discharge |
++|---|---|---|
++| §9 C3 | “Renaming preserves the decision, late activation changes it. A dropped required variation is visible” | T1–T4 |
++| §4 C3 and r1 | Render identifiers, representation, ownership and order. Compare every outcome. Retain each failure and its smallest replay with original IDs, transformations and recomputed expectation | D1–D3, T1–T5 |
++| §§1–3, held-by-checks Q8 | One bounded model per case. Preserve trial registration, cost decisions, frozen real baseline and timebox. Use existing GND only | T2, T6 |
++| §5, §8 and CONTRIBUTING.md | Both clients, both plugins and reference docs. Tests first. Review the shared diff independently | T6–T7, §11 |
++| §§6–7 and §10 | Seeds 17 and 29, distinct trials, 100 cases and 60 seconds combined. No extra spend. Advisory by default. Preserve dependency and scope information | D3–D4, T3–T6 |
++| 002 and 003 | Keep missing native replay visible at close. Avoid single-copy assumptions, label leakage and missing probe paths. Preserve the branch-specific discrepancy during reduction | T1–T7 |
++
++## 4. Standing rules
++
++- Independent expectations. Separate answers and the C2 table precede execution. Neither subject imports them. T1, T2 and T5.
++- Visible limits. Keep unknown, unsupported, missing, skipped, exhausted and failed observations distinct. T3 and T4.
++- Reproducibility. Use exact digest links from observations back to both frozen manifests. T3 and T5.
++- Compatibility. No change to ordinary trials, paid decisions, claim controls, locks or inherited approvals. T6.
++- A script change comes with a test. T1–T5 cover the adapter, subjects, reader and reducer. T6–T7 cover sync and installed probes.
++- The plugins are rebuilt, and released under a new version. Run release_plugins.py bump locally, rebuild both exports and check them. No publication.
++- A wording change says what prompted it. A preserved decision can hide an adapter that discarded the variation. Show the check in trials.md.
++- Shared skills stay general. Keep lending logic in examples/prove-lending and fictional tests.
++- Both agents read the same file. Exercise Codex and Claude Code sync from shared sources and both installed phase layouts.
++- Captures on the site are real output. No new capture selected.
++- The page that describes it is updated too. Explain incomplete variation coverage and small replays in docs/phase.html.
++
++## 5. Goal
++
++Both seeds must reproduce the reviewed decisions on the reference with zero mismatches. The branch-blind subject must allow the wrong-desk case. Preserve that same deny-to-allow discrepancy through reduction. Advisory check --prove exits 0 on otherwise valid trials while reporting incomplete coverage. Required mode exits 1 for malformed, incomplete or unvalidated measurements. Phase 3 cannot establish full sensitivity.
++
++## 6. Design
++
++| Capability | Search terms and inspected source | Decision |
++|---|---|---|
++| Frozen evidence | challenge manifest, trial facts, git grep _challenge_manifest and trial_facts | Reuse phase.state file checks, method keys and kept closes |
++| Render and evaluate | transition population, application operations, git grep api.transition and decide | Adapt generate.py and the explicit-operation pattern in examples/gnd-application/select_number.py. The prime example has no checkout history |
++| Small failure replay | reduction replay, minimize failure, git grep def reduce and def shrink | New example-specific bounded search. No existing reducer preserves this discrepancy |
++| Installation | installed parity, probe workflow, git grep def _challenge | Adapt plugins.parity probe and its independent expected cases |
++
++Record search receipts and decisions before adding modules. Start from the unchanged phase 2 generator. Do not edit frozen trial files. Use fresh registered trial folders for both seeds, one measured run per trial. Feed only a rendered application payload to each subject. Exclude labels, expected relations, metadata and precomputed decisions, including the C2 observations array. The adapter may expand authored abstract facts into histories. Preserve missing fields as missing. Never resolve a conflicting copy assignment by arbitrary selection. Preserve the full source and distinguish authored variations from synthesized facts.
++
++In examples/prove-lending/experiment.py (about 260 lines) use render(value: dict, *, variant: str) -> dict, reduce_failure(payload: dict, *, subject: str, expected: str, observed: str) -> dict and measure(trial: Path) -> dict. In subjects.py (about 75 lines) use checkout(payload: dict, *, ignore_branch: bool = False) -> str. These are explicit local Python calls. No loading callables or commands from evidence. Use the pinned GND synthesis already consumed by C2. Temporal policy and representation belong to the application adapter. Use only existing GND APIs for any modeled transition. Do not require GND to validate saved reports.
++
++Start from the eligible case. Make the application reconstruct availability at the checkout tick, active membership keyed by desk and local number, and the copy assignment. Compare ticks, preserving time order even if events arrive in reverse order. Values at the tick take effect first. A known blocker denies. Three confirmed conditions allow. Other cases remain unknown. The deliberate fault drops only the membership desk comparison. Prove a renamed local number reaches the subject and that an actual event time changed in the late case. Test the two-desk collision with unrelated events. Count every C2 decision case and at least the six non-base authored variations per seed. Use the separate seven-row corpus as an independent rendering control. Preserve zero-subject and unsupported gaps.
++
++Normative order lives in skills/phase/process-phase/references/trials.md. Follow existing trial and C2 checks, freeze variations and independent answers before invoking either subject, then write observations and reductions separately. In phase_tool.py (about 180 lines) extend check_challenge via _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str. Retain existing C2 outputs when execution evidence is absent. Detect partial files and report them. Do not execute any subject from the checker. The following shapes use placeholders for lowercase SHA-256 values. Keep the field spellings and case-sensitive enums.
++
++    variations.json
++    {"version":1,"manifest_sha256":"<hex>","adapter_sha256":"<hex>","inputs_sha256":"<hex>","expectations_sha256":"<hex>","required":["rename","decimal","at-checkout","late","permuted","other-desk"],"cases":[{"id":"<hex>","source":"<C2 id>","variant":"rename","input_sha256":"<hex>","relation":"preserve"}]}
++
++    execution.json
++    {"version":1,"trial":"EXP-001-trial","manifest_sha256":"<hex>","variations_sha256":"<hex>","subjects_sha256":"<hex>","observations_sha256":"<hex>","reductions_sha256":"<hex>","truncated":false,"seconds":1.0}
++
++    observations.json (one row shown)
++    {"rows":[{"id":"<hex>","subject":"reference","manifest_sha256":"<hex>","observed":"allow"}]}
++
++    reductions.json (one row shown)
++    {"rows":[{"id":"<hex>","source":"<C2 id>","original_input_sha256":"<hex>","subject":"ignore-branch","transformations":["remove-note","remove-event-0"],"reduced":{"desk":1,"local":7,"checkout":10,"events":[["grant",2,7,9]]},"expected":"deny","observed":"allow"}]}
++
++Bind variation-inputs.json and variation-expectations.json as exact ID-keyed objects and subjects.py as the frozen subject source. Hash raw files. Derive IDs from the canonical row without id, C2 manifest digest and adapter digest using C2 canonical JSON. Include one identity row per source with relation identity and variant base. Additional relations are preserve or reverse. Preserve equals the base decision. Reverse swaps allow and deny only. Compare against the original source, even if another variant fails. Observed values are allow, deny or unknown. A missing row means unexecuted. Never treat it as an unknown answer. Keep observations for both reference and ignore-branch. Validate exact sets, digests, unique keys, types and membership. Refuse duplicate or extra rows, stale links, symlinks and nonfinite numbers. Keep missing variants and missing executions visible with counts per obligation and variant. Report inadequate_measurement before product comparison while coverage or fault validation remains incomplete. Surface observed mismatches separately. A complete C3 run still awaits C4. Advisory notes preserve prior exits. Required mode cannot turn earlier issues green.
++
++For each discrepancy enumerate permitted deletions of annotations and irrelevant events from a bounded payload. Keep the issuing desk, local identity, checkout and source linkage. Choose the smallest valid replay by canonical byte length with canonical byte order breaking ties. Recompute the independent expectation from the candidate facts before replay. Require the same subject and exact ordered pair of differing outcomes. A crash, missing fact or different discrepancy never counts. Keep an unchanged original if no permitted deletion preserves the failure. Store deletions in replay order and verify they regenerate the saved bytes. Stop the search on budget exhaustion and report incomplete reduction. Charge candidate work to the shared cap, with at most 50 cases and 30 seconds per seed including generation. Count a case once across subjects. A determinism replay is a verification check only.
++
++## 7. Decisions
++
++| ID | Question and costs | Delegated ruling under auto=true, 2026-12-14 |
++|---|---|---|
++| D1 | A normalized identifier alone can hide a discarded transformation | Bind rendered bytes, preserve the original and assert the transformation reached the subject |
++| D2 | Any mismatch is cheaper to retain but can replace the original defect | Require the identical subject, recomputed answer and observed discrepancy. Minimize only within the declared finite deletion space |
++| D3 | Treating incomplete evidence as a defect misclassifies the measurement | Retain observations, report inadequate_measurement first and defer sensitivity to C4 |
++| D4 | Default enforcement changes legacy exits. Unbounded retries can bias coverage | Explicit required mode only. Preserve both fixed seeds, budgets, scopes and dependency digests. Defer imports to C6 |
++
++## 8. Verification selection
++
++Write failing cases before production edits. All local CI runs on the designated remote host with Python 3.11 and pinned GND.
++
++| ID | Test and expected observation | Gate |
++|---|---|---|
++| T1 | All seven controls agree. Rename and decimal representation change bytes while preserving decisions. A no-op transformation and a changed answer are detected | FOCUS |
++| T2 | At-tick activation allows, late activation denies, input permutations preserve outcomes, multiple copies and branch collisions select the right identity. Missing facts stay unknown. Reference has zero mismatches. Ignore-branch allows the wrong desk | FOCUS |
++| T3 | Both seeds, exact ID sets, deterministic results, subject isolation and unchanged source digests. Missing, duplicate, foreign, stale, malformed, symlinked and partial evidence fail required mode with exit 1 | FOCUS |
++| T4 | Drop a required variation or execution, exhaust either cap and retain a mismatch simultaneously. Show denominator, uncovered reason and inadequate_measurement. Advisory exits 0 and required exits 1. Earlier failures remain failures | FOCUS |
++| T5 | Remove annotation and unrelated grant, retain the wrong-desk witness. Independent exhaustive small-case comparison, unchanged minimal input, corrupted lineage, alternate mismatch, crash and changed expectation. Bad reductions refused | FOCUS |
++| T6 | C1 and C2 fixtures, ordinary trials, paid restrictions, mixed methods and both synchronized clients keep exits | FOCUS |
++| T7 | Both installed layouts observe execution counts and refusal. Mutation removes the comparison or hides a missing variation and both probes detect it. Verify inventory, catalog, pins, build, staged bytes, reach and index | PARITY, MUTATION, BUILD, INDEX |
++
++    uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q
++    uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py -k challenge -q
++    uv run --no-project --python 3.11 python devtools/build_plugins.py --check
++    uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
++    bash devtools/ci_local.sh parity
++
++Refresh shared discuss.md, trials.md, templates/PROVE.md and docs/phase.html. Inspect devtools/plugin_inventory.json and both generated layouts. Update devtools/plugin_parity.py, tests/fixtures/plugin-parity/cells.json and runner pins in devtools/ci_local.sh and devtools/release_plugins.py. Check strict changed index against f3dfea7a and merge-base exports against 378d6ef2. Run the full matrix once at milestone close.
++
++## 9. Outside phase 3
++
++No GND changes, external projects, live services, arbitrary model execution, new costs, universal mutation framework, lock promotion, imports, releases or merges. No seven-fault score or product support claim. A fictional experiment cannot establish fidelity to a real baseline.
++
++## 10. Size
++
++Estimate 515 source lines, 330 tests and 100 documentation and parity lines. Count regenerated deliveries separately.
++
++## 11. Approval instrument
++
++Corpus first. Read phase-3-corpus/README.md and inputs.json independently of answers.json. The reviewed table is separate from subject execution. Use the approved Gemini 4 Neon High through agy for the phase diff, dev-tools only, existing subscription, no additional spend. No separate spec review or controller authorized.
++
++dvt-verification {"driver":"codex","slow":{"command":"devtools/ci_local.sh","trigger":"milestone close","reason":"full platform matrix once at close"}}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index ac166155..8cf7c24c 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.24
++0.2.25
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index c5bdd7ca..30e34e66 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,8 +39,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "8d2ab7739a00c945b7da6f9d43fe995ac72e7aec1f209a958c9279e63625f52b",
+-    "tests/fixtures/plugin-parity/cells.json": "9fcc1ec25e385e0b3224b5bd976eb97212b665dfe4c2bc786466d9f2424537bc",
++    "devtools/plugin_parity.py": "2d5f38f880471e0bd8532120c08a8970e25b2a024014cbdb505e3bd6476b55bc",
++    "tests/fixtures/plugin-parity/cells.json": "3d59b4db2a18b0c8fee273304bc52a9e4c0524e7f9f12886c6804fb205d27b25",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 936995b9..e6cc747d 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "9fcc1ec25e385e0b3224b5bd976eb97212b665dfe4c2bc786466d9f2424537bc"
++CASE_SHA256 = "3d59b4db2a18b0c8fee273304bc52a9e4c0524e7f9f12886c6804fb205d27b25"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+@@ -1121,12 +1121,31 @@ class Probes:
+              inputs_sha256=save("challenge-inputs.json", {key: value}),
+              expectations_sha256=save("challenge-expectations.json", {key: "allow"})))
+         challenge()
++        self._execution_probe(save, canonical_hash, frozen, key, value, challenge, trial)
+         context.write_text(original)
+-        require(len(advisory) == 2 and advisory == enforced
++        require(len(advisory) == 3 and advisory == enforced and "2/2 executed" in advisory[2]
++                and "checkout/rename 0/1 missing" in advisory[2]
+                 and "invalid evidence" in advisory[0] and "inadequate_measurement" in advisory[1],
+                 "challenge: expected invalid evidence followed by a frozen corpus in both modes")
+         return advisory, enforced
+ 
++    def _execution_probe(self, save, canonical_hash, frozen, key, value, challenge, trial):
++        """A measured base case cannot cover a missing required variation."""
++        digest = save("manifest.json", frozen)
++        adapter = save("experiment.py", {})
++        row = dict(source=key, variant="base", relation="identity", input_sha256=canonical_hash(value))
++        ident = canonical_hash(dict(**row, adapter_sha256=adapter, manifest_sha256=digest))
++        variants = dict(version=1, manifest_sha256=digest, adapter_sha256=adapter, required=["rename"],
++                        cases=[dict(**row, id=ident)], inputs_sha256=save("variation-inputs.json", {ident: value}),
++                        expectations_sha256=save("variation-expectations.json", {ident: "allow"}))
++        rows = [dict(id=ident, subject=s, observed="allow", manifest_sha256=digest)
++                for s in ("reference", "ignore-branch")]
++        save("execution.json", dict(version=1, trial=trial, manifest_sha256=digest,
++             variations_sha256=save("variations.json", variants), subjects_sha256=save("subjects.py", {}),
++             observations_sha256=save("observations.json", dict(rows=rows)),
++             reductions_sha256=save("reductions.json", dict(rows=[])), truncated=False, seconds=1))
++        challenge()
++
+     def _exposure(self, path, project):
+         """Exercise preview and comparison in both clients on separate sibling histories."""
+         folder = project / ".planning/phases/03-sample"
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index e77b088c..2f1eb714 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "8d2ab7739a00c945b7da6f9d43fe995ac72e7aec1f209a958c9279e63625f52b",
+-        "tests/fixtures/plugin-parity/cells.json": "9fcc1ec25e385e0b3224b5bd976eb97212b665dfe4c2bc786466d9f2424537bc",
++        runner: "2d5f38f880471e0bd8532120c08a8970e25b2a024014cbdb505e3bd6476b55bc",
++        "tests/fixtures/plugin-parity/cells.json": "3d59b4db2a18b0c8fee273304bc52a9e4c0524e7f9f12886c6804fb205d27b25",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/docs/phase.html b/docs/phase.html
+index a56890c0..46ed2214 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -221,6 +221,12 @@ override: None
+       With <code>challenge: required</code>, missing or incomplete evidence
+       exits 1. A generated corpus with zero observations still reports
+       <code>inadequate_measurement</code>.</p>
++    <p>Renaming a patron should preserve the decision. Moving activation
++      past checkout should change it. Compare both subjects against frozen
++      answers and count missing variations separately from unknown outcomes.
++      Keep the original failure and the shortest replay that reproduces the
++      same wrong answer. <code>execution.json</code> links the observations
++      and reductions. Execution alone cannot establish fault sensitivity.</p>
+     <p>Write <code>inputs.json</code> and independent <code>expectations.json</code>
+       first. Record observations and both file hashes in <code>controls.json</code>.
+       <code>check --prove NN</code> requires matching allow and deny cases per claim.
+diff --git a/examples/prove-lending/experiment.py b/examples/prove-lending/experiment.py
+new file mode 100644
+index 00000000..ad7452b5
+--- /dev/null
++++ b/examples/prove-lending/experiment.py
+@@ -0,0 +1,196 @@
++"""Measure one fresh fictional trial after generate.py and before its kept close."""
++import argparse
++from copy import deepcopy
++from itertools import combinations
++import json
++from pathlib import Path
++import runpy
++import time
++
++HERE = Path(__file__).resolve().parent
++generator = runpy.run_path(str(HERE / "generate.py"))
++canonical, sha, save, decide = (generator[k] for k in ("canonical", "sha", "save", "decide"))
++checkout = runpy.run_path(str(HERE / "subjects.py"))["checkout"]
++SUBJECTS = ("reference", "ignore-branch")
++VARIANTS = ("rename", "decimal", "at-checkout", "late", "permuted", "other-desk")
++LIMIT, SECONDS = 50, 30
++
++
++def render(value: dict, *, variant: str) -> dict:
++    desk, tick = value["desk"], value["checkout"]
++    branch, member = value["member"]
++    if "held" in value:
++        if variant != "base":
++            raise ValueError("transform the eligible anchor only")
++        return dict(desk=desk, checkout=tick, local=member, held=value["held"], loan=value["loan"],
++                    copy=value["loan"]["copy"], events=[["grant", branch, member, value["activation"]]])
++    available, matched, active = value["observations"]
++    if variant not in ("base", *VARIANTS) or variant != "base" and not all(value["observations"]):
++        raise ValueError("unexpected variation")
++    local = {"rename": 41, "decimal": "7"}.get(variant, 7)
++    when = {"at-checkout": tick, "late": tick + 1}.get(variant, tick - 1 if active else tick + 1)
++    events = [["grant", 2 if variant == "other-desk" else branch, local, when]]
++    if variant == "permuted":
++        events.insert(0, ["grant", desk, 8, tick + 2])
++    if variant == "other-desk":
++        events.insert(0, ["grant", desk, 8, tick - 2])
++    data = dict(desk=desk, local=local, checkout=tick, events=events if active is not None else None)
++    if variant == "other-desk" or variant == "base" and all(value["observations"]):
++        data["note"] = "morning"
++    if matched is None:
++        data.update(copy=1, held=[])
++    if available is not True:
++        data.update(copy=1, loan=None if available is None else {"copy": 1, "end": tick + 1})
++    return data
++
++
++def oracle(payload):
++    """Judge facts independently of the subject's event processing."""
++    tick, desk = payload["checkout"], payload["desk"]
++    free = True
++    if "loan" in payload:
++        loan = payload["loan"]
++        free = None if loan is None else loan["copy"] != payload["copy"] or loan["end"] <= tick
++    matched = True
++    if "held" in payload:
++        owners = {r["branch"] for r in payload["held"] if r["copy"] == payload["copy"]}
++        matched = owners == {desk} if len(owners) == 1 else None
++    grants = payload["events"]
++    active = None if grants is None else any(
++        op == "grant" and b == desk and int(local) == int(payload["local"]) and t <= tick
++        for op, b, local, t in grants)
++    return decide(free, matched, active)
++
++
++def observe(payload, subject):
++    if subject not in SUBJECTS:
++        raise ValueError("unknown subject")
++    return checkout(deepcopy(payload), ignore_branch=subject == "ignore-branch")
++
++
++def candidates(payload):
++    events = payload["events"] or []
++    for size in range(len(events) + 1):
++        for indices in combinations(range(len(events)), size):
++            for strip in ([True, False] if "note" in payload else [False]):
++                item, steps = deepcopy(payload), []
++                if strip:
++                    del item["note"]
++                    steps.append("remove-note")
++                for i in reversed(range(len(events))):
++                    if i not in indices:
++                        item["events"].pop(i)
++                        steps.append(f"remove-event-{i}")
++                yield item, steps
++
++
++def reduce_failure(payload: dict, *, subject: str, expected: str, observed: str,
++                   charge=None) -> dict:
++    if expected == observed or oracle(payload) != expected or observe(payload, subject) != observed:
++        raise ValueError("original discrepancy did not reproduce")
++    best, changes = payload, []
++    def cost(item):
++        raw = canonical(item)
++        return len(raw), raw
++    for item, steps in candidates(payload):
++        if not steps:
++            continue
++        if charge:
++            charge()
++        if cost(item) >= cost(best) or oracle(item) != expected:
++            continue
++        if observe(item, subject) == observed:
++            best, changes = item, steps
++    return dict(subject=subject, expected=expected, observed=observed, reduced=best, transformations=changes)
++
++
++def freeze(trial, manifest, inputs, labels, digest):
++    adapter = save(trial / "experiment.py", Path(__file__).read_bytes())
++    cases, values, answers = [], {}, {}
++    for source in manifest["cases"]:
++        key = source["id"]
++        variants = VARIANTS if source["variant"] == "eligible" else ()
++        for variant in ("base", *variants):
++            value = render(inputs[key], variant=variant)
++            relation = ("identity" if variant == "base" else
++                        "reverse" if variant in ("late", "other-desk") else "preserve")
++            expected = oracle(value)
++            if expected != ("deny" if relation == "reverse" else labels[key]):
++                raise ValueError("unexpected transition")
++            row = dict(source=key, variant=variant, relation=relation, input_sha256=sha(canonical(value)))
++            ident = sha(canonical(dict(**row, manifest_sha256=digest, adapter_sha256=adapter)))
++            cases.append(dict(**row, id=ident))
++            values[ident], answers[ident] = value, expected
++    variations = dict(version=1, manifest_sha256=digest, adapter_sha256=adapter, required=VARIANTS,
++                      inputs_sha256=save(trial / "variation-inputs.json", canonical(values)),
++                      expectations_sha256=save(trial / "variation-expectations.json", canonical(answers)),
++                      cases=cases)
++    frozen = save(trial / "variations.json", canonical(variations))
++    return frozen, cases, values, answers
++
++
++def measure(trial: Path) -> dict:
++    start = time.monotonic()
++    def read(name, expected=None):
++        path = trial / (name + ".json")
++        if path.is_symlink() or not path.is_file():
++            raise ValueError("invalid input")
++        raw = path.read_bytes()
++        if expected is not None and sha(raw) != expected:
++            raise ValueError("changed frozen input")
++        return json.loads(raw)
++
++    if trial.is_symlink():
++        raise ValueError("expected trial folder")
++    files = {"experiment.py", "subjects.py", "variations.json", "variation-inputs.json",
++             "variation-expectations.json", "execution.json", "observations.json", "reductions.json"}
++    if files.intersection(p.name for p in trial.iterdir()):
++        raise FileExistsError("existing execution")
++    root, run = read("challenge"), read("run")
++    if root["trial"] != trial.name or run["truncated"]:
++        raise ValueError("wrong trial or incomplete generation")
++    digest = root["manifest_sha256"]
++    manifest = read("manifest", digest)
++    inputs = read("challenge-inputs", root["inputs_sha256"])
++    labels = read("challenge-expectations", root["expectations_sha256"])
++    frozen, cases, values, answers = freeze(trial, manifest, inputs, labels, digest)
++    subjects = save(trial / "subjects.py", (HERE / "subjects.py").read_bytes())
++    rows, reductions = [], []
++    count = run["count"]
++
++    def elapsed():
++        return run["seconds"] + time.monotonic() - start
++
++    def charge():
++        nonlocal count
++        if count >= LIMIT or elapsed() >= SECONDS:
++            raise TimeoutError
++        count += 1
++
++    truncated = False
++    try:
++        for row in cases:
++            charge()
++            ident = row["id"]
++            for subject in SUBJECTS:
++                observed = observe(values[ident], subject)
++                rows.append(dict(id=ident, subject=subject, manifest_sha256=digest, observed=observed))
++                if observed != answers[ident]:
++                    result = reduce_failure(values[ident], subject=subject, expected=answers[ident],
++                                            observed=observed, charge=charge)
++                    reductions.append(dict(id=ident, source=row["source"],
++                                           original_input_sha256=row["input_sha256"], **result))
++    except TimeoutError:
++        truncated = True
++    report = dict(version=1, trial=trial.name, manifest_sha256=digest, variations_sha256=frozen,
++                  subjects_sha256=subjects, observations_sha256=save(trial / "observations.json",
++                  canonical(dict(rows=rows))), reductions_sha256=save(trial / "reductions.json",
++                  canonical(dict(rows=reductions))), truncated=truncated or elapsed() >= SECONDS, seconds=elapsed())
++    save(trial / "execution.json", canonical(report))
++    return report
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("trial", type=Path)
++    print(json.dumps(measure(parser.parse_args().trial)))
+diff --git a/examples/prove-lending/subjects.py b/examples/prove-lending/subjects.py
+new file mode 100644
+index 00000000..28070a95
+--- /dev/null
++++ b/examples/prove-lending/subjects.py
+@@ -0,0 +1,39 @@
++"""Two fictional checkout subjects. Inputs carry histories, never oracle labels."""
++
++
++def number(value):
++    if type(value) is int or (isinstance(value, str) and value.isascii() and value.isdecimal()
++                              and str(int(value)) == value):
++        return int(value)
++    raise ValueError("invalid identifier")
++
++
++def checkout(payload: dict, *, ignore_branch: bool = False) -> str:
++    desk, member = number(payload["desk"]), number(payload["local"])
++    instant = payload["checkout"]
++    missing = False
++    if "held" in payload:
++        locations = {number(row["branch"]) for row in payload["held"]
++                     if number(row["copy"]) == number(payload["copy"])}
++        if len(locations) != 1:
++            missing = True
++        elif desk not in locations:
++            return "deny"
++    if "loan" in payload:
++        loan = payload["loan"]
++        if loan is None:
++            missing = True
++        elif number(loan["copy"]) == number(payload["copy"]) and loan["end"] > instant:
++            return "deny"
++    if payload["events"] is None:
++        return "unknown"
++    active = set()
++    for action, branch, local, tick in sorted(payload["events"], key=lambda row: row[3]):
++        if action != "grant":
++            raise ValueError("unexpected event")
++        if tick <= instant:
++            active.add((number(branch), number(local)))
++    found = any(local == member for _, local in active) if ignore_branch else (desk, member) in active
++    if not found:
++        return "deny"
++    return "unknown" if missing else "allow"
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 73438128..10800d77 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.24",
++  "version": "0.2.25",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index 9a8f93a4..037ccb52 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-4e93e77be2f2955dd31d1ea86ef4f10948e7148584132bf84a1f5ee5ae6d2615
+\ No newline at end of file
++2b880482e6b5742297a787a307d229f3b4326e15f1a1f60a7dc41dc5750d70c8
+\ No newline at end of file
+diff --git a/plugins/dvtm/skills/process-phase/references/discuss.md b/plugins/dvtm/skills/process-phase/references/discuss.md
+index 06adf4ff..1df3cf64 100644
+--- a/plugins/dvtm/skills/process-phase/references/discuss.md
++++ b/plugins/dvtm/skills/process-phase/references/discuss.md
+@@ -80,6 +80,8 @@ the artifact check.
+    For broader coverage, name the required variants and budget before
+    generation. Select `challenge: advisory` or `challenge: required` as
+    described under “Frozen challenges” in `references/trials.md`.
++   Predict which changes should preserve or reverse each decision. Keep
++   original inputs and trace each discrepancy to a smaller replay when possible.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/plugins/dvtm/skills/process-phase/references/trials.md b/plugins/dvtm/skills/process-phase/references/trials.md
+index b561c8ab..e10e35ed 100644
+--- a/plugins/dvtm/skills/process-phase/references/trials.md
++++ b/plugins/dvtm/skills/process-phase/references/trials.md
+@@ -95,6 +95,49 @@ bindings within the supplied files. It cannot detect a coordinated rewrite.
+    and kept close first, then hashes, IDs, coverage and measurement adequacy.
+    The reader never runs the generator or application.
+ 
++## Measuring variations
++
++An unchanged decision can mean that the adapter discarded the variation.
++Freeze distinct rendered bytes and the predicted relation before measuring.
++Never send an answer, an oracle observation or a class label to the subject.
++
++1. Keep the frozen challenge unchanged. In the same trial freeze
++   `experiment.py` (adapter) and `subjects.py` (subject source). Write
++   `variation-inputs.json` and independent `variation-expectations.json`
++   keyed by variation ID. Apply the frozen challenge file and digest rules.
++2. In `variations.json` record version 1, manifest_sha256, adapter_sha256,
++   inputs_sha256, expectations_sha256, required and cases. The nonempty
++   required list names the transformations per obligation. Each row has id,
++   source (original case ID), variant, relation and canonical input_sha256.
++   Use base with identity for every original, then distinct transformations
++   with preserve (same answer) or reverse (allow swaps with deny). Derive id
++   by hashing the canonical row without id plus manifest_sha256 and
++   adapter_sha256. A dropped variant remains in the denominator.
++3. Write `observations.json` with a rows array of id, subject, manifest_sha256
++   and observed (allow, deny or unknown). The first two subjects are
++   reference and ignore-branch. Count one result per case and subject.
++   Missing execution never means unknown. Count every candidate against the
++   budget. A run cut short must retain what it observed.
++4. For every mismatch preserve the original. Recompute the expectation
++   independently for each candidate. Keep the shortest canonical input
++   reproducing the same subject and expected and observed answers, breaking
++   ties by canonical bytes. Enumerate deletions of optional note and events
++   within the declared bound. A crash cannot substitute for the discrepancy.
++   Write `reductions.json` with rows containing id, source, original_input_sha256,
++   subject, transformations, reduced, expected and observed. Replay remove-note
++   and remove-event-N in sequence with zero-based indices. Keep an empty
++   sequence if the original is minimal.
++5. Write `execution.json` last with version 1, trial, manifest_sha256,
++   variations_sha256, subjects_sha256, observations_sha256, reductions_sha256,
++   truncated (boolean) and seconds including generation. Do not overwrite.
++   The checker verifies file links, identities, relations, result counts
++   and reduction lineage without executing saved files. It cannot certify
++   that a subject actually ran or that a reduction was minimal.
++6. Report inadequate_measurement before judging a product when coverage,
++   execution or fault validation is incomplete. Keep mismatches visible.
++   Execution alone still lacks fault validation. Advisory preserves prior
++   exits. Required exits 1 while any of these obligations remain.
++
+ ## Paired claim controls
+ 
+ A lending check that always allows can look right on an active member.
+diff --git a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+index 8c7afa55..1e2c139a 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+@@ -2612,7 +2612,7 @@ def _control_file(folder, name, expected):
+     if path.is_symlink() or not path.is_file():
+         raise ValueError
+     raw = path.read_bytes()
+-    if not (name == "challenge.json" and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
++    if not (name in ("challenge.json", "execution.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
+         raise ValueError
+     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+     json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
+@@ -2727,6 +2727,146 @@ def _challenge_digest(value):
+     return hashlib.sha256(raw.encode()).hexdigest()
+ 
+ 
++def _execution_require(condition):
++    if not condition:
++        raise ValueError("invalid execution evidence")
++
++
++def _execution_fields(value, keys):
++    _execution_require(isinstance(value, dict) and value.keys() == set(keys.split()))
++
++
++def _execution_source(folder, name, expected):
++    path = folder / name
++    _execution_require(path.is_file() and not path.is_symlink()
++                       and hashlib.sha256(path.read_bytes()).hexdigest() == expected)
++
++
++def _replay_deletions(value, steps):
++    """Check the saved deletion sequence without loading any subject code."""
++    _execution_require(isinstance(steps, list))
++    result = dict(value)
++    for step in steps:
++        if step == "remove-note":
++            del result["note"]
++        else:
++            match = re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)
++            _execution_require(match and isinstance(result["events"], list))
++            index = int(match[1])
++            events = result["events"]
++            _execution_require(index < len(events))
++            result["events"] = events[:index] + events[index + 1:]
++    return result
++
++
++def _execution_variants(folder, report, manifest, labels):
++    frozen = _control_file(folder, "variations.json", report["variations_sha256"])
++    _execution_fields(frozen, "version manifest_sha256 adapter_sha256 inputs_sha256 expectations_sha256 required cases")
++    digest, adapter = report["manifest_sha256"], frozen["adapter_sha256"]
++    _execution_require(type(frozen["version"]) is int and frozen["version"] == 1
++                       and frozen["manifest_sha256"] == digest)
++    _execution_source(folder, "experiment.py", adapter)
++    inputs = _control_file(folder, "variation-inputs.json", frozen["inputs_sha256"])
++    answers = _control_file(folder, "variation-expectations.json", frozen["expectations_sha256"])
++    required = frozen["required"]
++    _execution_require(isinstance(required, list) and required and "base" not in required
++                       and all(isinstance(v, str) and v.strip() for v in required)
++                       and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
++    sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
++    cases, pairs, bases = {}, set(), {}
++    for row in frozen["cases"]:
++        _execution_fields(row, "id source variant relation input_sha256")
++        key, source, variant = row["id"], row["source"], row["variant"]
++        fields = {k: v for k, v in row.items() if k != "id"}
++        identity = dict(**fields, manifest_sha256=digest, adapter_sha256=adapter)
++        _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
++                           and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
++                           and _challenge_digest(inputs[key]) == row["input_sha256"])
++        expected = labels[source]
++        if variant == "base":
++            _execution_require(row["relation"] == "identity")
++            bases[source] = row["input_sha256"]
++        else:
++            _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
++            if row["relation"] == "reverse":
++                expected = {"allow": "deny", "deny": "allow"}[expected]
++        _execution_require(answers[key] == expected)
++        cases[key] = row
++        pairs.add((source, variant))
++    _execution_require(cases.keys() == answers.keys() == inputs.keys())
++    for row in cases.values():
++        if row["variant"] != "base":
++            _execution_require(row["input_sha256"] != bases.get(row["source"]))
++    coverage = []
++    for ob in manifest["obligations"]:
++        name = ob["id"]
++        group = {k for k, v in sources.items() if v == name}
++        coverage.append(f"{name}/base {len(group & bases.keys())}/{len(group)}")
++        for variant in required:
++            count = int(any((k, variant) in pairs for k in group))
++            coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
++    return cases, inputs, answers, coverage
++
++
++def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str:
++    """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
++    artifacts = ("execution.json", "variations.json", "variation-inputs.json",
++                 "variation-expectations.json", "observations.json", "reductions.json")
++    if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
++        return "0 executed"
++    report = _control_file(folder, "execution.json", None)
++    _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
++                              "observations_sha256 reductions_sha256 truncated seconds")
++    _execution_require(type(report["version"]) is int and report["version"] == 1
++                       and report["trial"] == folder.name and type(report["truncated"]) is bool
++                       and type(report["seconds"]) in (int, float) and report["seconds"] >= 0)
++    digest = report["manifest_sha256"]
++    _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
++    _execution_source(folder, "subjects.py", report["subjects_sha256"])
++    cases, values, answers, coverage = _execution_variants(folder, report, manifest, labels)
++
++    def rows(name):
++        data = _control_file(folder, name + ".json", report[name + "_sha256"])
++        _execution_fields(data, "rows")
++        _execution_require(isinstance(data["rows"], list))
++        return data["rows"]
++
++    pairs, failures = set(), {}
++    subjects = ("reference", "ignore-branch")
++    for row in rows("observations"):
++        _execution_fields(row, "id subject manifest_sha256 observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
++                           and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
++        pairs.add(pair)
++        if row["observed"] != answers[key]:
++            failures[pair] = row["observed"]
++    reduced = set()
++    for row in rows("reductions"):
++        _execution_fields(row, "id source original_input_sha256 subject transformations reduced expected observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
++                           and row["original_input_sha256"] == cases[key]["input_sha256"]
++                           and row["expected"] == answers[key] and row["observed"] == failures[pair])
++        replay = _replay_deletions(values[key], row["transformations"])
++        _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
++        reduced.add(pair)
++    _execution_require(report["truncated"] or reduced == failures.keys())
++    total = len(subjects) * len(cases)
++    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced)} reductions"]
++    if len(pairs) < total:
++        counts.append("missing observations")
++        for key, row in cases.items():
++            for subject in subjects:
++                if (key, subject) not in pairs:
++                    counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
++    if report["truncated"]:
++        counts.append("truncated")
++    return ", ".join(counts + coverage)
++
++
+ def _challenge_manifest(folder, trial):
+     """Validate the frozen projection. No application or generator runs during prove."""
+     def require(condition):
+@@ -2818,9 +2958,10 @@ def _challenge_manifest(folder, trial):
+         missing.remove(pair)
+         gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
+     require(not missing)
++    execution = _challenge_execution(folder, manifest, inputs, labels)
+     unit = "case" if len(seen) == 1 else "cases"
+     return (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+-            f"0 executed" + "".join(", " + gap for gap in gaps))
++            + execution + "".join(", " + gap for gap in gaps))
+ 
+ 
+ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
+diff --git a/plugins/dvtm/skills/process-phase/templates/PROVE.md b/plugins/dvtm/skills/process-phase/templates/PROVE.md
+index 686f2969..416616f6 100644
+--- a/plugins/dvtm/skills/process-phase/templates/PROVE.md
++++ b/plugins/dvtm/skills/process-phase/templates/PROVE.md
+@@ -36,6 +36,10 @@ per retained goal with the SHA-256 of the trial's controls.json. See references/
+ uncovered counts and reasons. Freeze challenge.json before execution.
+ See references/trials.md. Generation alone cannot justify Go. -->
+ 
++<!-- Report executed subjects and required variations per obligation.
++Link execution.json, the original discrepancy and its smallest replay.
++Keep gaps and observed mismatches visible even when measurement is inadequate. -->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/references/discuss.md b/plugins/dvtm/skills/process-roadmap-phase/references/discuss.md
+index 06adf4ff..1df3cf64 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/references/discuss.md
++++ b/plugins/dvtm/skills/process-roadmap-phase/references/discuss.md
+@@ -80,6 +80,8 @@ the artifact check.
+    For broader coverage, name the required variants and budget before
+    generation. Select `challenge: advisory` or `challenge: required` as
+    described under “Frozen challenges” in `references/trials.md`.
++   Predict which changes should preserve or reverse each decision. Keep
++   original inputs and trace each discrepancy to a smaller replay when possible.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/references/trials.md b/plugins/dvtm/skills/process-roadmap-phase/references/trials.md
+index b561c8ab..e10e35ed 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/references/trials.md
++++ b/plugins/dvtm/skills/process-roadmap-phase/references/trials.md
+@@ -95,6 +95,49 @@ bindings within the supplied files. It cannot detect a coordinated rewrite.
+    and kept close first, then hashes, IDs, coverage and measurement adequacy.
+    The reader never runs the generator or application.
+ 
++## Measuring variations
++
++An unchanged decision can mean that the adapter discarded the variation.
++Freeze distinct rendered bytes and the predicted relation before measuring.
++Never send an answer, an oracle observation or a class label to the subject.
++
++1. Keep the frozen challenge unchanged. In the same trial freeze
++   `experiment.py` (adapter) and `subjects.py` (subject source). Write
++   `variation-inputs.json` and independent `variation-expectations.json`
++   keyed by variation ID. Apply the frozen challenge file and digest rules.
++2. In `variations.json` record version 1, manifest_sha256, adapter_sha256,
++   inputs_sha256, expectations_sha256, required and cases. The nonempty
++   required list names the transformations per obligation. Each row has id,
++   source (original case ID), variant, relation and canonical input_sha256.
++   Use base with identity for every original, then distinct transformations
++   with preserve (same answer) or reverse (allow swaps with deny). Derive id
++   by hashing the canonical row without id plus manifest_sha256 and
++   adapter_sha256. A dropped variant remains in the denominator.
++3. Write `observations.json` with a rows array of id, subject, manifest_sha256
++   and observed (allow, deny or unknown). The first two subjects are
++   reference and ignore-branch. Count one result per case and subject.
++   Missing execution never means unknown. Count every candidate against the
++   budget. A run cut short must retain what it observed.
++4. For every mismatch preserve the original. Recompute the expectation
++   independently for each candidate. Keep the shortest canonical input
++   reproducing the same subject and expected and observed answers, breaking
++   ties by canonical bytes. Enumerate deletions of optional note and events
++   within the declared bound. A crash cannot substitute for the discrepancy.
++   Write `reductions.json` with rows containing id, source, original_input_sha256,
++   subject, transformations, reduced, expected and observed. Replay remove-note
++   and remove-event-N in sequence with zero-based indices. Keep an empty
++   sequence if the original is minimal.
++5. Write `execution.json` last with version 1, trial, manifest_sha256,
++   variations_sha256, subjects_sha256, observations_sha256, reductions_sha256,
++   truncated (boolean) and seconds including generation. Do not overwrite.
++   The checker verifies file links, identities, relations, result counts
++   and reduction lineage without executing saved files. It cannot certify
++   that a subject actually ran or that a reduction was minimal.
++6. Report inadequate_measurement before judging a product when coverage,
++   execution or fault validation is incomplete. Keep mismatches visible.
++   Execution alone still lacks fault validation. Advisory preserves prior
++   exits. Required exits 1 while any of these obligations remain.
++
+ ## Paired claim controls
+ 
+ A lending check that always allows can look right on an active member.
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+index 8c7afa55..1e2c139a 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -2612,7 +2612,7 @@ def _control_file(folder, name, expected):
+     if path.is_symlink() or not path.is_file():
+         raise ValueError
+     raw = path.read_bytes()
+-    if not (name == "challenge.json" and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
++    if not (name in ("challenge.json", "execution.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
+         raise ValueError
+     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+     json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
+@@ -2727,6 +2727,146 @@ def _challenge_digest(value):
+     return hashlib.sha256(raw.encode()).hexdigest()
+ 
+ 
++def _execution_require(condition):
++    if not condition:
++        raise ValueError("invalid execution evidence")
++
++
++def _execution_fields(value, keys):
++    _execution_require(isinstance(value, dict) and value.keys() == set(keys.split()))
++
++
++def _execution_source(folder, name, expected):
++    path = folder / name
++    _execution_require(path.is_file() and not path.is_symlink()
++                       and hashlib.sha256(path.read_bytes()).hexdigest() == expected)
++
++
++def _replay_deletions(value, steps):
++    """Check the saved deletion sequence without loading any subject code."""
++    _execution_require(isinstance(steps, list))
++    result = dict(value)
++    for step in steps:
++        if step == "remove-note":
++            del result["note"]
++        else:
++            match = re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)
++            _execution_require(match and isinstance(result["events"], list))
++            index = int(match[1])
++            events = result["events"]
++            _execution_require(index < len(events))
++            result["events"] = events[:index] + events[index + 1:]
++    return result
++
++
++def _execution_variants(folder, report, manifest, labels):
++    frozen = _control_file(folder, "variations.json", report["variations_sha256"])
++    _execution_fields(frozen, "version manifest_sha256 adapter_sha256 inputs_sha256 expectations_sha256 required cases")
++    digest, adapter = report["manifest_sha256"], frozen["adapter_sha256"]
++    _execution_require(type(frozen["version"]) is int and frozen["version"] == 1
++                       and frozen["manifest_sha256"] == digest)
++    _execution_source(folder, "experiment.py", adapter)
++    inputs = _control_file(folder, "variation-inputs.json", frozen["inputs_sha256"])
++    answers = _control_file(folder, "variation-expectations.json", frozen["expectations_sha256"])
++    required = frozen["required"]
++    _execution_require(isinstance(required, list) and required and "base" not in required
++                       and all(isinstance(v, str) and v.strip() for v in required)
++                       and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
++    sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
++    cases, pairs, bases = {}, set(), {}
++    for row in frozen["cases"]:
++        _execution_fields(row, "id source variant relation input_sha256")
++        key, source, variant = row["id"], row["source"], row["variant"]
++        fields = {k: v for k, v in row.items() if k != "id"}
++        identity = dict(**fields, manifest_sha256=digest, adapter_sha256=adapter)
++        _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
++                           and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
++                           and _challenge_digest(inputs[key]) == row["input_sha256"])
++        expected = labels[source]
++        if variant == "base":
++            _execution_require(row["relation"] == "identity")
++            bases[source] = row["input_sha256"]
++        else:
++            _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
++            if row["relation"] == "reverse":
++                expected = {"allow": "deny", "deny": "allow"}[expected]
++        _execution_require(answers[key] == expected)
++        cases[key] = row
++        pairs.add((source, variant))
++    _execution_require(cases.keys() == answers.keys() == inputs.keys())
++    for row in cases.values():
++        if row["variant"] != "base":
++            _execution_require(row["input_sha256"] != bases.get(row["source"]))
++    coverage = []
++    for ob in manifest["obligations"]:
++        name = ob["id"]
++        group = {k for k, v in sources.items() if v == name}
++        coverage.append(f"{name}/base {len(group & bases.keys())}/{len(group)}")
++        for variant in required:
++            count = int(any((k, variant) in pairs for k in group))
++            coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
++    return cases, inputs, answers, coverage
++
++
++def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str:
++    """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
++    artifacts = ("execution.json", "variations.json", "variation-inputs.json",
++                 "variation-expectations.json", "observations.json", "reductions.json")
++    if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
++        return "0 executed"
++    report = _control_file(folder, "execution.json", None)
++    _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
++                              "observations_sha256 reductions_sha256 truncated seconds")
++    _execution_require(type(report["version"]) is int and report["version"] == 1
++                       and report["trial"] == folder.name and type(report["truncated"]) is bool
++                       and type(report["seconds"]) in (int, float) and report["seconds"] >= 0)
++    digest = report["manifest_sha256"]
++    _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
++    _execution_source(folder, "subjects.py", report["subjects_sha256"])
++    cases, values, answers, coverage = _execution_variants(folder, report, manifest, labels)
++
++    def rows(name):
++        data = _control_file(folder, name + ".json", report[name + "_sha256"])
++        _execution_fields(data, "rows")
++        _execution_require(isinstance(data["rows"], list))
++        return data["rows"]
++
++    pairs, failures = set(), {}
++    subjects = ("reference", "ignore-branch")
++    for row in rows("observations"):
++        _execution_fields(row, "id subject manifest_sha256 observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
++                           and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
++        pairs.add(pair)
++        if row["observed"] != answers[key]:
++            failures[pair] = row["observed"]
++    reduced = set()
++    for row in rows("reductions"):
++        _execution_fields(row, "id source original_input_sha256 subject transformations reduced expected observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
++                           and row["original_input_sha256"] == cases[key]["input_sha256"]
++                           and row["expected"] == answers[key] and row["observed"] == failures[pair])
++        replay = _replay_deletions(values[key], row["transformations"])
++        _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
++        reduced.add(pair)
++    _execution_require(report["truncated"] or reduced == failures.keys())
++    total = len(subjects) * len(cases)
++    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced)} reductions"]
++    if len(pairs) < total:
++        counts.append("missing observations")
++        for key, row in cases.items():
++            for subject in subjects:
++                if (key, subject) not in pairs:
++                    counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
++    if report["truncated"]:
++        counts.append("truncated")
++    return ", ".join(counts + coverage)
++
++
+ def _challenge_manifest(folder, trial):
+     """Validate the frozen projection. No application or generator runs during prove."""
+     def require(condition):
+@@ -2818,9 +2958,10 @@ def _challenge_manifest(folder, trial):
+         missing.remove(pair)
+         gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
+     require(not missing)
++    execution = _challenge_execution(folder, manifest, inputs, labels)
+     unit = "case" if len(seen) == 1 else "cases"
+     return (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+-            f"0 executed" + "".join(", " + gap for gap in gaps))
++            + execution + "".join(", " + gap for gap in gaps))
+ 
+ 
+ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md b/plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md
+index 686f2969..416616f6 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md
++++ b/plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md
+@@ -36,6 +36,10 @@ per retained goal with the SHA-256 of the trial's controls.json. See references/
+ uncovered counts and reasons. Freeze challenge.json before execution.
+ See references/trials.md. Generation alone cannot justify Go. -->
+ 
++<!-- Report executed subjects and required variations per obligation.
++Link execution.json, the original discrepancy and its smallest replay.
++Keep gaps and observed mismatches visible even when measurement is inadequate. -->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 268035ec..5b62f50e 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.24",
++  "version": "0.2.25",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index 9a8f93a4..037ccb52 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-4e93e77be2f2955dd31d1ea86ef4f10948e7148584132bf84a1f5ee5ae6d2615
+\ No newline at end of file
++2b880482e6b5742297a787a307d229f3b4326e15f1a1f60a7dc41dc5750d70c8
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-phase/references/discuss.md b/plugins/dvtp/skills/process-phase/references/discuss.md
+index 06adf4ff..1df3cf64 100644
+--- a/plugins/dvtp/skills/process-phase/references/discuss.md
++++ b/plugins/dvtp/skills/process-phase/references/discuss.md
+@@ -80,6 +80,8 @@ the artifact check.
+    For broader coverage, name the required variants and budget before
+    generation. Select `challenge: advisory` or `challenge: required` as
+    described under “Frozen challenges” in `references/trials.md`.
++   Predict which changes should preserve or reverse each decision. Keep
++   original inputs and trace each discrepancy to a smaller replay when possible.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/plugins/dvtp/skills/process-phase/references/trials.md b/plugins/dvtp/skills/process-phase/references/trials.md
+index b561c8ab..e10e35ed 100644
+--- a/plugins/dvtp/skills/process-phase/references/trials.md
++++ b/plugins/dvtp/skills/process-phase/references/trials.md
+@@ -95,6 +95,49 @@ bindings within the supplied files. It cannot detect a coordinated rewrite.
+    and kept close first, then hashes, IDs, coverage and measurement adequacy.
+    The reader never runs the generator or application.
+ 
++## Measuring variations
++
++An unchanged decision can mean that the adapter discarded the variation.
++Freeze distinct rendered bytes and the predicted relation before measuring.
++Never send an answer, an oracle observation or a class label to the subject.
++
++1. Keep the frozen challenge unchanged. In the same trial freeze
++   `experiment.py` (adapter) and `subjects.py` (subject source). Write
++   `variation-inputs.json` and independent `variation-expectations.json`
++   keyed by variation ID. Apply the frozen challenge file and digest rules.
++2. In `variations.json` record version 1, manifest_sha256, adapter_sha256,
++   inputs_sha256, expectations_sha256, required and cases. The nonempty
++   required list names the transformations per obligation. Each row has id,
++   source (original case ID), variant, relation and canonical input_sha256.
++   Use base with identity for every original, then distinct transformations
++   with preserve (same answer) or reverse (allow swaps with deny). Derive id
++   by hashing the canonical row without id plus manifest_sha256 and
++   adapter_sha256. A dropped variant remains in the denominator.
++3. Write `observations.json` with a rows array of id, subject, manifest_sha256
++   and observed (allow, deny or unknown). The first two subjects are
++   reference and ignore-branch. Count one result per case and subject.
++   Missing execution never means unknown. Count every candidate against the
++   budget. A run cut short must retain what it observed.
++4. For every mismatch preserve the original. Recompute the expectation
++   independently for each candidate. Keep the shortest canonical input
++   reproducing the same subject and expected and observed answers, breaking
++   ties by canonical bytes. Enumerate deletions of optional note and events
++   within the declared bound. A crash cannot substitute for the discrepancy.
++   Write `reductions.json` with rows containing id, source, original_input_sha256,
++   subject, transformations, reduced, expected and observed. Replay remove-note
++   and remove-event-N in sequence with zero-based indices. Keep an empty
++   sequence if the original is minimal.
++5. Write `execution.json` last with version 1, trial, manifest_sha256,
++   variations_sha256, subjects_sha256, observations_sha256, reductions_sha256,
++   truncated (boolean) and seconds including generation. Do not overwrite.
++   The checker verifies file links, identities, relations, result counts
++   and reduction lineage without executing saved files. It cannot certify
++   that a subject actually ran or that a reduction was minimal.
++6. Report inadequate_measurement before judging a product when coverage,
++   execution or fault validation is incomplete. Keep mismatches visible.
++   Execution alone still lacks fault validation. Advisory preserves prior
++   exits. Required exits 1 while any of these obligations remain.
++
+ ## Paired claim controls
+ 
+ A lending check that always allows can look right on an active member.
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index 8c7afa55..1e2c139a 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -2612,7 +2612,7 @@ def _control_file(folder, name, expected):
+     if path.is_symlink() or not path.is_file():
+         raise ValueError
+     raw = path.read_bytes()
+-    if not (name == "challenge.json" and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
++    if not (name in ("challenge.json", "execution.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
+         raise ValueError
+     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+     json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
+@@ -2727,6 +2727,146 @@ def _challenge_digest(value):
+     return hashlib.sha256(raw.encode()).hexdigest()
+ 
+ 
++def _execution_require(condition):
++    if not condition:
++        raise ValueError("invalid execution evidence")
++
++
++def _execution_fields(value, keys):
++    _execution_require(isinstance(value, dict) and value.keys() == set(keys.split()))
++
++
++def _execution_source(folder, name, expected):
++    path = folder / name
++    _execution_require(path.is_file() and not path.is_symlink()
++                       and hashlib.sha256(path.read_bytes()).hexdigest() == expected)
++
++
++def _replay_deletions(value, steps):
++    """Check the saved deletion sequence without loading any subject code."""
++    _execution_require(isinstance(steps, list))
++    result = dict(value)
++    for step in steps:
++        if step == "remove-note":
++            del result["note"]
++        else:
++            match = re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)
++            _execution_require(match and isinstance(result["events"], list))
++            index = int(match[1])
++            events = result["events"]
++            _execution_require(index < len(events))
++            result["events"] = events[:index] + events[index + 1:]
++    return result
++
++
++def _execution_variants(folder, report, manifest, labels):
++    frozen = _control_file(folder, "variations.json", report["variations_sha256"])
++    _execution_fields(frozen, "version manifest_sha256 adapter_sha256 inputs_sha256 expectations_sha256 required cases")
++    digest, adapter = report["manifest_sha256"], frozen["adapter_sha256"]
++    _execution_require(type(frozen["version"]) is int and frozen["version"] == 1
++                       and frozen["manifest_sha256"] == digest)
++    _execution_source(folder, "experiment.py", adapter)
++    inputs = _control_file(folder, "variation-inputs.json", frozen["inputs_sha256"])
++    answers = _control_file(folder, "variation-expectations.json", frozen["expectations_sha256"])
++    required = frozen["required"]
++    _execution_require(isinstance(required, list) and required and "base" not in required
++                       and all(isinstance(v, str) and v.strip() for v in required)
++                       and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
++    sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
++    cases, pairs, bases = {}, set(), {}
++    for row in frozen["cases"]:
++        _execution_fields(row, "id source variant relation input_sha256")
++        key, source, variant = row["id"], row["source"], row["variant"]
++        fields = {k: v for k, v in row.items() if k != "id"}
++        identity = dict(**fields, manifest_sha256=digest, adapter_sha256=adapter)
++        _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
++                           and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
++                           and _challenge_digest(inputs[key]) == row["input_sha256"])
++        expected = labels[source]
++        if variant == "base":
++            _execution_require(row["relation"] == "identity")
++            bases[source] = row["input_sha256"]
++        else:
++            _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
++            if row["relation"] == "reverse":
++                expected = {"allow": "deny", "deny": "allow"}[expected]
++        _execution_require(answers[key] == expected)
++        cases[key] = row
++        pairs.add((source, variant))
++    _execution_require(cases.keys() == answers.keys() == inputs.keys())
++    for row in cases.values():
++        if row["variant"] != "base":
++            _execution_require(row["input_sha256"] != bases.get(row["source"]))
++    coverage = []
++    for ob in manifest["obligations"]:
++        name = ob["id"]
++        group = {k for k, v in sources.items() if v == name}
++        coverage.append(f"{name}/base {len(group & bases.keys())}/{len(group)}")
++        for variant in required:
++            count = int(any((k, variant) in pairs for k in group))
++            coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
++    return cases, inputs, answers, coverage
++
++
++def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str:
++    """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
++    artifacts = ("execution.json", "variations.json", "variation-inputs.json",
++                 "variation-expectations.json", "observations.json", "reductions.json")
++    if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
++        return "0 executed"
++    report = _control_file(folder, "execution.json", None)
++    _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
++                              "observations_sha256 reductions_sha256 truncated seconds")
++    _execution_require(type(report["version"]) is int and report["version"] == 1
++                       and report["trial"] == folder.name and type(report["truncated"]) is bool
++                       and type(report["seconds"]) in (int, float) and report["seconds"] >= 0)
++    digest = report["manifest_sha256"]
++    _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
++    _execution_source(folder, "subjects.py", report["subjects_sha256"])
++    cases, values, answers, coverage = _execution_variants(folder, report, manifest, labels)
++
++    def rows(name):
++        data = _control_file(folder, name + ".json", report[name + "_sha256"])
++        _execution_fields(data, "rows")
++        _execution_require(isinstance(data["rows"], list))
++        return data["rows"]
++
++    pairs, failures = set(), {}
++    subjects = ("reference", "ignore-branch")
++    for row in rows("observations"):
++        _execution_fields(row, "id subject manifest_sha256 observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
++                           and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
++        pairs.add(pair)
++        if row["observed"] != answers[key]:
++            failures[pair] = row["observed"]
++    reduced = set()
++    for row in rows("reductions"):
++        _execution_fields(row, "id source original_input_sha256 subject transformations reduced expected observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
++                           and row["original_input_sha256"] == cases[key]["input_sha256"]
++                           and row["expected"] == answers[key] and row["observed"] == failures[pair])
++        replay = _replay_deletions(values[key], row["transformations"])
++        _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
++        reduced.add(pair)
++    _execution_require(report["truncated"] or reduced == failures.keys())
++    total = len(subjects) * len(cases)
++    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced)} reductions"]
++    if len(pairs) < total:
++        counts.append("missing observations")
++        for key, row in cases.items():
++            for subject in subjects:
++                if (key, subject) not in pairs:
++                    counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
++    if report["truncated"]:
++        counts.append("truncated")
++    return ", ".join(counts + coverage)
++
++
+ def _challenge_manifest(folder, trial):
+     """Validate the frozen projection. No application or generator runs during prove."""
+     def require(condition):
+@@ -2818,9 +2958,10 @@ def _challenge_manifest(folder, trial):
+         missing.remove(pair)
+         gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
+     require(not missing)
++    execution = _challenge_execution(folder, manifest, inputs, labels)
+     unit = "case" if len(seen) == 1 else "cases"
+     return (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+-            f"0 executed" + "".join(", " + gap for gap in gaps))
++            + execution + "".join(", " + gap for gap in gaps))
+ 
+ 
+ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
+diff --git a/plugins/dvtp/skills/process-phase/templates/PROVE.md b/plugins/dvtp/skills/process-phase/templates/PROVE.md
+index 686f2969..416616f6 100644
+--- a/plugins/dvtp/skills/process-phase/templates/PROVE.md
++++ b/plugins/dvtp/skills/process-phase/templates/PROVE.md
+@@ -36,6 +36,10 @@ per retained goal with the SHA-256 of the trial's controls.json. See references/
+ uncovered counts and reasons. Freeze challenge.json before execution.
+ See references/trials.md. Generation alone cannot justify Go. -->
+ 
++<!-- Report executed subjects and required variations per obligation.
++Link execution.json, the original discrepancy and its smallest replay.
++Keep gaps and observed mismatches visible even when measurement is inadequate. -->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/references/discuss.md b/plugins/dvtp/skills/process-roadmap-phase/references/discuss.md
+index 06adf4ff..1df3cf64 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/references/discuss.md
++++ b/plugins/dvtp/skills/process-roadmap-phase/references/discuss.md
+@@ -80,6 +80,8 @@ the artifact check.
+    For broader coverage, name the required variants and budget before
+    generation. Select `challenge: advisory` or `challenge: required` as
+    described under “Frozen challenges” in `references/trials.md`.
++   Predict which changes should preserve or reverse each decision. Keep
++   original inputs and trace each discrepancy to a smaller replay when possible.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/references/trials.md b/plugins/dvtp/skills/process-roadmap-phase/references/trials.md
+index b561c8ab..e10e35ed 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/references/trials.md
++++ b/plugins/dvtp/skills/process-roadmap-phase/references/trials.md
+@@ -95,6 +95,49 @@ bindings within the supplied files. It cannot detect a coordinated rewrite.
+    and kept close first, then hashes, IDs, coverage and measurement adequacy.
+    The reader never runs the generator or application.
+ 
++## Measuring variations
++
++An unchanged decision can mean that the adapter discarded the variation.
++Freeze distinct rendered bytes and the predicted relation before measuring.
++Never send an answer, an oracle observation or a class label to the subject.
++
++1. Keep the frozen challenge unchanged. In the same trial freeze
++   `experiment.py` (adapter) and `subjects.py` (subject source). Write
++   `variation-inputs.json` and independent `variation-expectations.json`
++   keyed by variation ID. Apply the frozen challenge file and digest rules.
++2. In `variations.json` record version 1, manifest_sha256, adapter_sha256,
++   inputs_sha256, expectations_sha256, required and cases. The nonempty
++   required list names the transformations per obligation. Each row has id,
++   source (original case ID), variant, relation and canonical input_sha256.
++   Use base with identity for every original, then distinct transformations
++   with preserve (same answer) or reverse (allow swaps with deny). Derive id
++   by hashing the canonical row without id plus manifest_sha256 and
++   adapter_sha256. A dropped variant remains in the denominator.
++3. Write `observations.json` with a rows array of id, subject, manifest_sha256
++   and observed (allow, deny or unknown). The first two subjects are
++   reference and ignore-branch. Count one result per case and subject.
++   Missing execution never means unknown. Count every candidate against the
++   budget. A run cut short must retain what it observed.
++4. For every mismatch preserve the original. Recompute the expectation
++   independently for each candidate. Keep the shortest canonical input
++   reproducing the same subject and expected and observed answers, breaking
++   ties by canonical bytes. Enumerate deletions of optional note and events
++   within the declared bound. A crash cannot substitute for the discrepancy.
++   Write `reductions.json` with rows containing id, source, original_input_sha256,
++   subject, transformations, reduced, expected and observed. Replay remove-note
++   and remove-event-N in sequence with zero-based indices. Keep an empty
++   sequence if the original is minimal.
++5. Write `execution.json` last with version 1, trial, manifest_sha256,
++   variations_sha256, subjects_sha256, observations_sha256, reductions_sha256,
++   truncated (boolean) and seconds including generation. Do not overwrite.
++   The checker verifies file links, identities, relations, result counts
++   and reduction lineage without executing saved files. It cannot certify
++   that a subject actually ran or that a reduction was minimal.
++6. Report inadequate_measurement before judging a product when coverage,
++   execution or fault validation is incomplete. Keep mismatches visible.
++   Execution alone still lacks fault validation. Advisory preserves prior
++   exits. Required exits 1 while any of these obligations remain.
++
+ ## Paired claim controls
+ 
+ A lending check that always allows can look right on an active member.
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+index 8c7afa55..1e2c139a 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -2612,7 +2612,7 @@ def _control_file(folder, name, expected):
+     if path.is_symlink() or not path.is_file():
+         raise ValueError
+     raw = path.read_bytes()
+-    if not (name == "challenge.json" and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
++    if not (name in ("challenge.json", "execution.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
+         raise ValueError
+     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+     json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
+@@ -2727,6 +2727,146 @@ def _challenge_digest(value):
+     return hashlib.sha256(raw.encode()).hexdigest()
+ 
+ 
++def _execution_require(condition):
++    if not condition:
++        raise ValueError("invalid execution evidence")
++
++
++def _execution_fields(value, keys):
++    _execution_require(isinstance(value, dict) and value.keys() == set(keys.split()))
++
++
++def _execution_source(folder, name, expected):
++    path = folder / name
++    _execution_require(path.is_file() and not path.is_symlink()
++                       and hashlib.sha256(path.read_bytes()).hexdigest() == expected)
++
++
++def _replay_deletions(value, steps):
++    """Check the saved deletion sequence without loading any subject code."""
++    _execution_require(isinstance(steps, list))
++    result = dict(value)
++    for step in steps:
++        if step == "remove-note":
++            del result["note"]
++        else:
++            match = re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)
++            _execution_require(match and isinstance(result["events"], list))
++            index = int(match[1])
++            events = result["events"]
++            _execution_require(index < len(events))
++            result["events"] = events[:index] + events[index + 1:]
++    return result
++
++
++def _execution_variants(folder, report, manifest, labels):
++    frozen = _control_file(folder, "variations.json", report["variations_sha256"])
++    _execution_fields(frozen, "version manifest_sha256 adapter_sha256 inputs_sha256 expectations_sha256 required cases")
++    digest, adapter = report["manifest_sha256"], frozen["adapter_sha256"]
++    _execution_require(type(frozen["version"]) is int and frozen["version"] == 1
++                       and frozen["manifest_sha256"] == digest)
++    _execution_source(folder, "experiment.py", adapter)
++    inputs = _control_file(folder, "variation-inputs.json", frozen["inputs_sha256"])
++    answers = _control_file(folder, "variation-expectations.json", frozen["expectations_sha256"])
++    required = frozen["required"]
++    _execution_require(isinstance(required, list) and required and "base" not in required
++                       and all(isinstance(v, str) and v.strip() for v in required)
++                       and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
++    sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
++    cases, pairs, bases = {}, set(), {}
++    for row in frozen["cases"]:
++        _execution_fields(row, "id source variant relation input_sha256")
++        key, source, variant = row["id"], row["source"], row["variant"]
++        fields = {k: v for k, v in row.items() if k != "id"}
++        identity = dict(**fields, manifest_sha256=digest, adapter_sha256=adapter)
++        _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
++                           and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
++                           and _challenge_digest(inputs[key]) == row["input_sha256"])
++        expected = labels[source]
++        if variant == "base":
++            _execution_require(row["relation"] == "identity")
++            bases[source] = row["input_sha256"]
++        else:
++            _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
++            if row["relation"] == "reverse":
++                expected = {"allow": "deny", "deny": "allow"}[expected]
++        _execution_require(answers[key] == expected)
++        cases[key] = row
++        pairs.add((source, variant))
++    _execution_require(cases.keys() == answers.keys() == inputs.keys())
++    for row in cases.values():
++        if row["variant"] != "base":
++            _execution_require(row["input_sha256"] != bases.get(row["source"]))
++    coverage = []
++    for ob in manifest["obligations"]:
++        name = ob["id"]
++        group = {k for k, v in sources.items() if v == name}
++        coverage.append(f"{name}/base {len(group & bases.keys())}/{len(group)}")
++        for variant in required:
++            count = int(any((k, variant) in pairs for k in group))
++            coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
++    return cases, inputs, answers, coverage
++
++
++def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str:
++    """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
++    artifacts = ("execution.json", "variations.json", "variation-inputs.json",
++                 "variation-expectations.json", "observations.json", "reductions.json")
++    if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
++        return "0 executed"
++    report = _control_file(folder, "execution.json", None)
++    _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
++                              "observations_sha256 reductions_sha256 truncated seconds")
++    _execution_require(type(report["version"]) is int and report["version"] == 1
++                       and report["trial"] == folder.name and type(report["truncated"]) is bool
++                       and type(report["seconds"]) in (int, float) and report["seconds"] >= 0)
++    digest = report["manifest_sha256"]
++    _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
++    _execution_source(folder, "subjects.py", report["subjects_sha256"])
++    cases, values, answers, coverage = _execution_variants(folder, report, manifest, labels)
++
++    def rows(name):
++        data = _control_file(folder, name + ".json", report[name + "_sha256"])
++        _execution_fields(data, "rows")
++        _execution_require(isinstance(data["rows"], list))
++        return data["rows"]
++
++    pairs, failures = set(), {}
++    subjects = ("reference", "ignore-branch")
++    for row in rows("observations"):
++        _execution_fields(row, "id subject manifest_sha256 observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
++                           and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
++        pairs.add(pair)
++        if row["observed"] != answers[key]:
++            failures[pair] = row["observed"]
++    reduced = set()
++    for row in rows("reductions"):
++        _execution_fields(row, "id source original_input_sha256 subject transformations reduced expected observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
++                           and row["original_input_sha256"] == cases[key]["input_sha256"]
++                           and row["expected"] == answers[key] and row["observed"] == failures[pair])
++        replay = _replay_deletions(values[key], row["transformations"])
++        _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
++        reduced.add(pair)
++    _execution_require(report["truncated"] or reduced == failures.keys())
++    total = len(subjects) * len(cases)
++    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced)} reductions"]
++    if len(pairs) < total:
++        counts.append("missing observations")
++        for key, row in cases.items():
++            for subject in subjects:
++                if (key, subject) not in pairs:
++                    counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
++    if report["truncated"]:
++        counts.append("truncated")
++    return ", ".join(counts + coverage)
++
++
+ def _challenge_manifest(folder, trial):
+     """Validate the frozen projection. No application or generator runs during prove."""
+     def require(condition):
+@@ -2818,9 +2958,10 @@ def _challenge_manifest(folder, trial):
+         missing.remove(pair)
+         gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
+     require(not missing)
++    execution = _challenge_execution(folder, manifest, inputs, labels)
+     unit = "case" if len(seen) == 1 else "cases"
+     return (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+-            f"0 executed" + "".join(", " + gap for gap in gaps))
++            + execution + "".join(", " + gap for gap in gaps))
+ 
+ 
+ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md b/plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md
+index 686f2969..416616f6 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md
++++ b/plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md
+@@ -36,6 +36,10 @@ per retained goal with the SHA-256 of the trial's controls.json. See references/
+ uncovered counts and reasons. Freeze challenge.json before execution.
+ See references/trials.md. Generation alone cannot justify Go. -->
+ 
++<!-- Report executed subjects and required variations per obligation.
++Link execution.json, the original discrepancy and its smallest replay.
++Keep gaps and observed mismatches visible even when measurement is inadequate. -->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/skills/phase/process-phase/references/discuss.md b/skills/phase/process-phase/references/discuss.md
+index 496bd492..32b14f56 100644
+--- a/skills/phase/process-phase/references/discuss.md
++++ b/skills/phase/process-phase/references/discuss.md
+@@ -80,6 +80,8 @@ the artifact check.
+    For broader coverage, name the required variants and budget before
+    generation. Select `challenge: advisory` or `challenge: required` as
+    described under “Frozen challenges” in `references/trials.md`.
++   Predict which changes should preserve or reverse each decision. Keep
++   original inputs and trace each discrepancy to a smaller replay when possible.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/skills/phase/process-phase/references/trials.md b/skills/phase/process-phase/references/trials.md
+index 9e055717..1e7bd929 100644
+--- a/skills/phase/process-phase/references/trials.md
++++ b/skills/phase/process-phase/references/trials.md
+@@ -95,6 +95,49 @@ bindings within the supplied files. It cannot detect a coordinated rewrite.
+    and kept close first, then hashes, IDs, coverage and measurement adequacy.
+    The reader never runs the generator or application.
+ 
++## Measuring variations
++
++An unchanged decision can mean that the adapter discarded the variation.
++Freeze distinct rendered bytes and the predicted relation before measuring.
++Never send an answer, an oracle observation or a class label to the subject.
++
++1. Keep the frozen challenge unchanged. In the same trial freeze
++   `experiment.py` (adapter) and `subjects.py` (subject source). Write
++   `variation-inputs.json` and independent `variation-expectations.json`
++   keyed by variation ID. Apply the frozen challenge file and digest rules.
++2. In `variations.json` record version 1, manifest_sha256, adapter_sha256,
++   inputs_sha256, expectations_sha256, required and cases. The nonempty
++   required list names the transformations per obligation. Each row has id,
++   source (original case ID), variant, relation and canonical input_sha256.
++   Use base with identity for every original, then distinct transformations
++   with preserve (same answer) or reverse (allow swaps with deny). Derive id
++   by hashing the canonical row without id plus manifest_sha256 and
++   adapter_sha256. A dropped variant remains in the denominator.
++3. Write `observations.json` with a rows array of id, subject, manifest_sha256
++   and observed (allow, deny or unknown). The first two subjects are
++   reference and ignore-branch. Count one result per case and subject.
++   Missing execution never means unknown. Count every candidate against the
++   budget. A run cut short must retain what it observed.
++4. For every mismatch preserve the original. Recompute the expectation
++   independently for each candidate. Keep the shortest canonical input
++   reproducing the same subject and expected and observed answers, breaking
++   ties by canonical bytes. Enumerate deletions of optional note and events
++   within the declared bound. A crash cannot substitute for the discrepancy.
++   Write `reductions.json` with rows containing id, source, original_input_sha256,
++   subject, transformations, reduced, expected and observed. Replay remove-note
++   and remove-event-N in sequence with zero-based indices. Keep an empty
++   sequence if the original is minimal.
++5. Write `execution.json` last with version 1, trial, manifest_sha256,
++   variations_sha256, subjects_sha256, observations_sha256, reductions_sha256,
++   truncated (boolean) and seconds including generation. Do not overwrite.
++   The checker verifies file links, identities, relations, result counts
++   and reduction lineage without executing saved files. It cannot certify
++   that a subject actually ran or that a reduction was minimal.
++6. Report inadequate_measurement before judging a product when coverage,
++   execution or fault validation is incomplete. Keep mismatches visible.
++   Execution alone still lacks fault validation. Advisory preserves prior
++   exits. Required exits 1 while any of these obligations remain.
++
+ ## Paired claim controls
+ 
+ A lending check that always allows can look right on an active member.
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 8c7afa55..1e2c139a 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -2612,7 +2612,7 @@ def _control_file(folder, name, expected):
+     if path.is_symlink() or not path.is_file():
+         raise ValueError
+     raw = path.read_bytes()
+-    if not (name == "challenge.json" and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
++    if not (name in ("challenge.json", "execution.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
+         raise ValueError
+     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+     json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
+@@ -2727,6 +2727,146 @@ def _challenge_digest(value):
+     return hashlib.sha256(raw.encode()).hexdigest()
+ 
+ 
++def _execution_require(condition):
++    if not condition:
++        raise ValueError("invalid execution evidence")
++
++
++def _execution_fields(value, keys):
++    _execution_require(isinstance(value, dict) and value.keys() == set(keys.split()))
++
++
++def _execution_source(folder, name, expected):
++    path = folder / name
++    _execution_require(path.is_file() and not path.is_symlink()
++                       and hashlib.sha256(path.read_bytes()).hexdigest() == expected)
++
++
++def _replay_deletions(value, steps):
++    """Check the saved deletion sequence without loading any subject code."""
++    _execution_require(isinstance(steps, list))
++    result = dict(value)
++    for step in steps:
++        if step == "remove-note":
++            del result["note"]
++        else:
++            match = re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)
++            _execution_require(match and isinstance(result["events"], list))
++            index = int(match[1])
++            events = result["events"]
++            _execution_require(index < len(events))
++            result["events"] = events[:index] + events[index + 1:]
++    return result
++
++
++def _execution_variants(folder, report, manifest, labels):
++    frozen = _control_file(folder, "variations.json", report["variations_sha256"])
++    _execution_fields(frozen, "version manifest_sha256 adapter_sha256 inputs_sha256 expectations_sha256 required cases")
++    digest, adapter = report["manifest_sha256"], frozen["adapter_sha256"]
++    _execution_require(type(frozen["version"]) is int and frozen["version"] == 1
++                       and frozen["manifest_sha256"] == digest)
++    _execution_source(folder, "experiment.py", adapter)
++    inputs = _control_file(folder, "variation-inputs.json", frozen["inputs_sha256"])
++    answers = _control_file(folder, "variation-expectations.json", frozen["expectations_sha256"])
++    required = frozen["required"]
++    _execution_require(isinstance(required, list) and required and "base" not in required
++                       and all(isinstance(v, str) and v.strip() for v in required)
++                       and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
++    sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
++    cases, pairs, bases = {}, set(), {}
++    for row in frozen["cases"]:
++        _execution_fields(row, "id source variant relation input_sha256")
++        key, source, variant = row["id"], row["source"], row["variant"]
++        fields = {k: v for k, v in row.items() if k != "id"}
++        identity = dict(**fields, manifest_sha256=digest, adapter_sha256=adapter)
++        _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
++                           and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
++                           and _challenge_digest(inputs[key]) == row["input_sha256"])
++        expected = labels[source]
++        if variant == "base":
++            _execution_require(row["relation"] == "identity")
++            bases[source] = row["input_sha256"]
++        else:
++            _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
++            if row["relation"] == "reverse":
++                expected = {"allow": "deny", "deny": "allow"}[expected]
++        _execution_require(answers[key] == expected)
++        cases[key] = row
++        pairs.add((source, variant))
++    _execution_require(cases.keys() == answers.keys() == inputs.keys())
++    for row in cases.values():
++        if row["variant"] != "base":
++            _execution_require(row["input_sha256"] != bases.get(row["source"]))
++    coverage = []
++    for ob in manifest["obligations"]:
++        name = ob["id"]
++        group = {k for k, v in sources.items() if v == name}
++        coverage.append(f"{name}/base {len(group & bases.keys())}/{len(group)}")
++        for variant in required:
++            count = int(any((k, variant) in pairs for k in group))
++            coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
++    return cases, inputs, answers, coverage
++
++
++def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str:
++    """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
++    artifacts = ("execution.json", "variations.json", "variation-inputs.json",
++                 "variation-expectations.json", "observations.json", "reductions.json")
++    if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
++        return "0 executed"
++    report = _control_file(folder, "execution.json", None)
++    _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
++                              "observations_sha256 reductions_sha256 truncated seconds")
++    _execution_require(type(report["version"]) is int and report["version"] == 1
++                       and report["trial"] == folder.name and type(report["truncated"]) is bool
++                       and type(report["seconds"]) in (int, float) and report["seconds"] >= 0)
++    digest = report["manifest_sha256"]
++    _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
++    _execution_source(folder, "subjects.py", report["subjects_sha256"])
++    cases, values, answers, coverage = _execution_variants(folder, report, manifest, labels)
++
++    def rows(name):
++        data = _control_file(folder, name + ".json", report[name + "_sha256"])
++        _execution_fields(data, "rows")
++        _execution_require(isinstance(data["rows"], list))
++        return data["rows"]
++
++    pairs, failures = set(), {}
++    subjects = ("reference", "ignore-branch")
++    for row in rows("observations"):
++        _execution_fields(row, "id subject manifest_sha256 observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
++                           and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
++        pairs.add(pair)
++        if row["observed"] != answers[key]:
++            failures[pair] = row["observed"]
++    reduced = set()
++    for row in rows("reductions"):
++        _execution_fields(row, "id source original_input_sha256 subject transformations reduced expected observed")
++        key = row["id"]
++        pair = key, row["subject"]
++        _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
++                           and row["original_input_sha256"] == cases[key]["input_sha256"]
++                           and row["expected"] == answers[key] and row["observed"] == failures[pair])
++        replay = _replay_deletions(values[key], row["transformations"])
++        _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
++        reduced.add(pair)
++    _execution_require(report["truncated"] or reduced == failures.keys())
++    total = len(subjects) * len(cases)
++    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced)} reductions"]
++    if len(pairs) < total:
++        counts.append("missing observations")
++        for key, row in cases.items():
++            for subject in subjects:
++                if (key, subject) not in pairs:
++                    counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
++    if report["truncated"]:
++        counts.append("truncated")
++    return ", ".join(counts + coverage)
++
++
+ def _challenge_manifest(folder, trial):
+     """Validate the frozen projection. No application or generator runs during prove."""
+     def require(condition):
+@@ -2818,9 +2958,10 @@ def _challenge_manifest(folder, trial):
+         missing.remove(pair)
+         gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
+     require(not missing)
++    execution = _challenge_execution(folder, manifest, inputs, labels)
+     unit = "case" if len(seen) == 1 else "cases"
+     return (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+-            f"0 executed" + "".join(", " + gap for gap in gaps))
++            + execution + "".join(", " + gap for gap in gaps))
+ 
+ 
+ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
+diff --git a/skills/phase/process-phase/templates/PROVE.md b/skills/phase/process-phase/templates/PROVE.md
+index 686f2969..416616f6 100644
+--- a/skills/phase/process-phase/templates/PROVE.md
++++ b/skills/phase/process-phase/templates/PROVE.md
+@@ -36,6 +36,10 @@ per retained goal with the SHA-256 of the trial's controls.json. See references/
+ uncovered counts and reasons. Freeze challenge.json before execution.
+ See references/trials.md. Generation alone cannot justify Go. -->
+ 
++<!-- Report executed subjects and required variations per obligation.
++Link execution.json, the original discrepancy and its smallest replay.
++Keep gaps and observed mismatches visible even when measurement is inadequate. -->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 8542ac1f..5408fa31 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -445,7 +445,7 @@
+     "skills/process-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+     "skills/process-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
+     "skills/process-phase/references/close.md": "fc778b2eb0e35ebfe91b39c4cb544010f0f974083796352b6bb2f6ab58e2ccd0",
+-    "skills/process-phase/references/discuss.md": "1ae7c2fc0b5bacadfbbfe40cf051abc8b3ec17c3e3d73f6ffe5ce0260d5dcb2e",
++    "skills/process-phase/references/discuss.md": "e212f628e9ab0133093f855c4766a3075004fe745c0c2bb6eec9615d55ee1e4c",
+     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
+     "skills/process-phase/references/implement.md": {
+       "dvtp": "76ed932c3598de1f3828f2be0f73b3155d9822e98730480fc9244d3249162af2",
+@@ -467,7 +467,7 @@
+       "dvtm": "ed9494aafedae941f321a4c7b49136e5ae09e15ac0d8f09fecc297c65baaadfd"
+     },
+     "skills/process-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+-    "skills/process-phase/references/trials.md": "85d333640cf816932a84254a9c4974db7c3ef128f559768e34d2a61f49f2e756",
++    "skills/process-phase/references/trials.md": "3f8921c2d46d17fd12d7bd378f5e17f79b2233c46fcec57e2ff2b2324fe715bb",
+     "skills/process-phase/references/verification-selection.md": "140a298778c977a90262e86e97833356994a32d3855357dfe700a4bc7e5e6ca6",
+     "skills/process-phase/references/verify.md": {
+       "dvtp": "3aba2e039daa8039ca75ac01635f7c0583b05a428e87bb2ae410fdcb24c53b39",
+@@ -479,7 +479,7 @@
+     "skills/process-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
+     "skills/process-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
+     "skills/process-phase/templates/PLAN.md": "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0",
+-    "skills/process-phase/templates/PROVE.md": "4e678d49cdbd8db5da9dbc8c36b6e5184ed790443ef53f850eb5fea0535d6b5a",
++    "skills/process-phase/templates/PROVE.md": "53401236bcf0415b33da2e3fa6615711549f198ad7685720574606f3c7584c98",
+     "skills/process-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
+     "skills/process-phase/templates/SUMMARY.md": "b4b3b0c63b1014d0a1b4787cb9120277a5bb71abe3c785d3f5be2dc18badb6d3",
+     "skills/process-phase/templates/TESTS.md": "f13d5a436a3ba3f1bfcd508426d5ad12c4e07b819e5fb77b55ea58de20c472c5",
+@@ -504,7 +504,7 @@
+     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+     "skills/process-roadmap-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
+     "skills/process-roadmap-phase/references/close.md": "fc778b2eb0e35ebfe91b39c4cb544010f0f974083796352b6bb2f6ab58e2ccd0",
+-    "skills/process-roadmap-phase/references/discuss.md": "1ae7c2fc0b5bacadfbbfe40cf051abc8b3ec17c3e3d73f6ffe5ce0260d5dcb2e",
++    "skills/process-roadmap-phase/references/discuss.md": "e212f628e9ab0133093f855c4766a3075004fe745c0c2bb6eec9615d55ee1e4c",
+     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
+     "skills/process-roadmap-phase/references/implement.md": {
+       "dvtp": "76ed932c3598de1f3828f2be0f73b3155d9822e98730480fc9244d3249162af2",
+@@ -519,7 +519,7 @@
+       "dvtp": "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855",
+       "dvtm": "ed9494aafedae941f321a4c7b49136e5ae09e15ac0d8f09fecc297c65baaadfd"
+     },
+-    "skills/process-roadmap-phase/references/trials.md": "85d333640cf816932a84254a9c4974db7c3ef128f559768e34d2a61f49f2e756",
++    "skills/process-roadmap-phase/references/trials.md": "3f8921c2d46d17fd12d7bd378f5e17f79b2233c46fcec57e2ff2b2324fe715bb",
+     "skills/process-roadmap-phase/references/verify.md": {
+       "dvtp": "3aba2e039daa8039ca75ac01635f7c0583b05a428e87bb2ae410fdcb24c53b39",
+       "dvtm": "88f7106a04d91cfa212854417a228151081c02b4e7b5da537005664d7484359b"
+@@ -530,7 +530,7 @@
+     "skills/process-roadmap-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
+     "skills/process-roadmap-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
+     "skills/process-roadmap-phase/templates/PLAN.md": "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0",
+-    "skills/process-roadmap-phase/templates/PROVE.md": "4e678d49cdbd8db5da9dbc8c36b6e5184ed790443ef53f850eb5fea0535d6b5a",
++    "skills/process-roadmap-phase/templates/PROVE.md": "53401236bcf0415b33da2e3fa6615711549f198ad7685720574606f3c7584c98",
+     "skills/process-roadmap-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
+     "skills/process-roadmap-phase/templates/SUMMARY.md": "b4b3b0c63b1014d0a1b4787cb9120277a5bb71abe3c785d3f5be2dc18badb6d3",
+     "skills/process-roadmap-phase/templates/TESTS.md": "f13d5a436a3ba3f1bfcd508426d5ad12c4e07b819e5fb77b55ea58de20c472c5",
+@@ -676,7 +676,7 @@
+           ]
+         },
+         ["prove"],
+-        ["challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 0 executed"]
++        ["challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 0 executed", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 2/2 executed, 0 mismatches, 0 reductions, checkout/base 1/1, checkout/rename 0/1 missing"]
+       ],
+       [
+         "UNKNOWN_PHASE",
+@@ -699,7 +699,7 @@
+           ]
+         },
+         ["Claim controls: EXP-001-trial G1 needs both allow and deny controls"],
+-        ["challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 0 executed"]
++        ["challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 0 executed", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 2/2 executed, 0 mismatches, 0 reductions, checkout/base 1/1, checkout/rename 0/1 missing"]
+       ]
+     ],
+     "milestone_state": [
+diff --git a/tests/test_phase_trials.py b/tests/test_phase_trials.py
+index 1c8f455e..5c4b405f 100644
+--- a/tests/test_phase_trials.py
++++ b/tests/test_phase_trials.py
+@@ -848,3 +848,199 @@ def test_challenge_conflict(tmp_path):
+     with pytest.raises(FileExistsError):
+         lending()["generate"](LENDING / "model.json", tmp_path, seed=17)
+     assert list(tmp_path.iterdir()) == [path] and path.read_text() == "keep"
++
++
++def experiment():
++    import runpy
++    return runpy.run_path(str(LENDING / "experiment.py"))
++
++
++def test_variation_controls():
++    import runpy
++    corpus = ROOT / ".planning/milestones/prove-experiments/notes/phase-3-corpus"
++    inputs, answers = (json.loads((corpus / name).read_text()) for name in ("inputs.json", "answers.json"))
++    api = experiment()
++    subject = runpy.run_path(str(LENDING / "subjects.py"))["checkout"]
++    eligible = dict(member=[1, 1], desk=1, checkout=10, observations=[True] * 3)
++    for variant, payload in inputs.items():
++        rendered = api["render"](eligible, variant=variant)
++        assert json.dumps(rendered, sort_keys=True) == json.dumps(payload, sort_keys=True)
++        assert subject(payload) == api["oracle"](payload) == answers[variant]
++        assert subject(payload, ignore_branch=True) == ("allow" if variant == "other-desk" else answers[variant])
++    for invalid in (True, 7.0, "07", "+7", "٧"):
++        with pytest.raises(ValueError):
++            subject(dict(inputs["base"], local=invalid))
++    assert subject(dict(inputs["base"], events=None)) == "unknown"
++    assert subject(dict(inputs["base"], held=[{"copy": 1, "branch": 1}, {"copy": 2, "branch": 2}],
++                        copy=1)) == "allow"
++    assert subject(dict(inputs["base"], held=[{"copy": 1, "branch": 1}, {"copy": 1, "branch": 2}],
++                        copy=1)) == "unknown"
++
++
++def test_variation_minimum():
++    from itertools import combinations
++    api = experiment()
++    data = dict(desk=1, local=7, checkout=10, note="noise",
++                events=[["grant", 1, 8, 8], ["grant", 2, 7, 9], ["grant", 3, 7, 4]])
++    original = json.dumps(data)
++    result = api["reduce_failure"](data, subject="ignore-branch", expected="deny", observed="allow")
++    assert json.dumps(data) == original
++    candidates = [dict(desk=1, local=7, checkout=10, events=list(rows))
++                  for n in range(4) for rows in combinations(data["events"], n)
++                  if any(r[2] == 7 for r in rows)]
++    smallest = min(candidates, key=lambda v: (len(api["canonical"](v)), api["canonical"](v)))
++    assert result["reduced"] == smallest and len(result["transformations"]) == 3
++    assert not api["reduce_failure"](smallest, subject="ignore-branch",
++                                     expected="deny", observed="allow")["transformations"]
++    for pair in [("allow", "deny"), ("deny", "unknown"), ("deny", "deny")]:
++        with pytest.raises(ValueError):
++            api["reduce_failure"](data, subject="ignore-branch", expected=pair[0], observed=pair[1])
++
++
++@pytest.fixture(scope="module")
++def executions(tmp_path_factory):
++    if not GND:
++        pytest.skip("requires GND synthesis")
++    runs = {}
++    for seed in (17, 29):
++        trial = tmp_path_factory.mktemp("execution") / "EXP-001-trial"
++        trial.mkdir()
++        lending()["generate"](LENDING / "model.json", trial, seed=seed)
++        experiment()["measure"](trial)
++        runs[seed] = trial
++    return runs
++
++
++def test_variation_replay(executions, project):
++    repo, run = project
++    for seed, trial in executions.items():
++        ident = run("trial", "--phase", "04", "--new", "--question", f"Seed {seed} checkout variations",
++                    "--asset", "fictional desk", "--rerun", f"generate.py --seed {seed} then experiment.py",
++                    plain=True)["data"]["id"]
++        replay = repo / "trials/04" / ident
++        lending()["generate"](LENDING / "model.json", replay, seed=seed)
++        before = (replay / "challenge.json").read_bytes()
++        api = experiment()
++        api["measure"](replay)
++        assert (replay / "challenge.json").read_bytes() == before
++        for name in ("variations", "variation-inputs", "variation-expectations", "observations", "reductions"):
++            assert (trial / (name + ".json")).read_bytes() == (replay / (name + ".json")).read_bytes()
++        with pytest.raises(FileExistsError):
++            api["measure"](replay)
++        inputs = json.loads((trial / "variation-inputs.json").read_text())
++        answers = json.loads((trial / "variation-expectations.json").read_text())
++        rows = json.loads((trial / "observations.json").read_text())["rows"]
++        assert len(inputs) == len(answers) == 19 and len(rows) == 38
++        assert all(not set(x).intersection({"observations", "variant", "expected", "class"}) for x in inputs.values())
++        failures = [r for r in rows if answers[r["id"]] != r["observed"]]
++        assert len(failures) == 2 and all(r["subject"] == "ignore-branch" for r in failures)
++        assert all(answers[r["id"]] == "deny" and r["observed"] == "allow" for r in failures)
++        result = json.loads((trial / "execution.json").read_text())
++        assert not result["truncated"] and result["seconds"] <= 30
++        run("trial", "--phase", "04", "--close", ident, "--result", "measured",
++            "--disposition", "kept", plain=True)
++        method(repo, ident)
++        assert "38/38 executed, 2 mismatches" in str(run("check", "--prove", "04", plain=True))
++
++
++@pytest.mark.parametrize("case", ["ok", "missing", "variation", "repeat", "foreign", "stale", "link",
++                                   "partial", "lineage", "reduced", "different", "truncated", "bad time",
++                                   "changed answer", "wrong source", "no-op", "prior", "codex", "claude"])
++def test_variation_report(project, executions, case, monkeypatch):
++    repo, run = project
++    if case in ("codex", "claude"):
++        from test_sync import mixed_example
++        skills = mixed_example(repo, "phase", case)
++        monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
++    trial = register(run, plain=True)
++    folder = repo / "trials/04" / trial
++    shutil.copytree(executions[17], folder, dirs_exist_ok=True)
++    run("trial", "--phase", "04", "--close", trial, "--result", "observed", "--disposition", "kept", plain=True)
++    method(repo, trial)
++    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
++
++    def read(name):
++        return json.loads((folder / (name + ".json")).read_text())
++
++    def write(name, obj):
++        raw = json.dumps(obj).encode()
++        (folder / (name + ".json")).write_bytes(raw)
++        return hashlib.sha256(raw).hexdigest()
++
++    report = read("execution")
++    obs, reductions, variants = (read(n) for n in ("observations", "reductions", "variations"))
++    rows = obs["rows"]
++    if case == "missing":
++        rows.pop(0)
++    if case == "variation":
++        variants["required"].append("lost")
++    if case == "repeat":
++        rows.append(rows[0])
++    if case == "foreign":
++        rows[0]["id"] = "f" * 64
++    if case == "stale":
++        rows[0]["manifest_sha256"] = "e" * 64
++    if case == "lineage":
++        reductions["rows"][0]["original_input_sha256"] = "d" * 64
++    if case == "reduced":
++        reductions["rows"][0]["reduced"]["desk"] = 7
++    if case == "different":
++        reductions["rows"][0]["expected"] = "unknown"
++    if case == "truncated":
++        report["truncated"] = True
++    if case == "bad time":
++        report["seconds"] = False
++    if case == "changed answer":
++        answers = read("variation-expectations")
++        answers[rows[0]["id"]] = "unknown"
++        variants["expectations_sha256"] = write("variation-expectations", answers)
++    if case == "wrong source":
++        variants["cases"][0]["source"] = "f" * 64
++    if case == "no-op":
++        row = next(v for v in variants["cases"] if v["variant"] == "rename")
++        base = next(v for v in variants["cases"] if v["variant"] == "base" and v["source"] == row["source"])
++        payloads = read("variation-inputs")
++        payloads[row["id"]] = payloads[base["id"]]
++        variants["inputs_sha256"] = write("variation-inputs", payloads)
++    report.update(observations_sha256=write("observations", obs), reductions_sha256=write("reductions", reductions),
++                  variations_sha256=write("variations", variants))
++    write("execution", report)
++    if case == "link":
++        path = folder / "observations.json"
++        path.symlink_to(path.rename(folder / "saved"))
++    if case == "partial":
++        (folder / "execution.json").unlink()
++    if case == "prior":
++        context.write_text(context.read_text().replace("trial_home:", "claim_controls: required\ntrial_home:"))
++    result = str(run("check", "--prove", "04", plain=True, code=int(case == "prior")))
++    context.write_text(context.read_text().replace("trial_home:", "challenge: required\ntrial_home:"))
++    required = str(run("check", "--prove", "04", plain=True, code=1))
++    for response in (result, required):
++        if case in ("ok", "missing", "variation", "truncated", "codex", "claude", "prior"):
++            assert "inadequate_measurement" in response and "2 mismatches" in response
++            assert ("37/38 executed" if case == "missing" else "38/38 executed") in response
++            if case == "variation":
++                assert "checkout/lost 0/1" in response
++            if case == "truncated":
++                assert "truncated" in response
++        else:
++            assert "invalid evidence" in response
++
++
++@pytest.mark.skipif(not GND, reason="requires GND synthesis")
++@pytest.mark.parametrize("limit,value", [("SECONDS", 0), ("LIMIT", 14), ("LIMIT", 20)])
++def test_variation_budget(tmp_path, limit, value, monkeypatch):
++    lending()["generate"](LENDING / "model.json", tmp_path, seed=17)
++    measure = experiment()["measure"]
++    monkeypatch.setitem(measure.__globals__, limit, value)
++    report = measure(tmp_path)
++    assert report["truncated"] is True
++    rows = json.loads((tmp_path / "observations.json").read_text())["rows"]
++    assert len(rows) == (0 if limit == "SECONDS" else 2 if value == 14 else 14)
++
++
++def test_variation_crash():
++    api = experiment()
++    with pytest.raises(ValueError):
++        api["reduce_failure"](dict(desk=1, checkout=10, local=7, events=[["bad", 2, 7, 8]]),
++                              subject="ignore-branch", expected="deny", observed="allow")
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index b4d6c63d..e80ef9d9 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -706,3 +706,15 @@ def test_parity_challenge_valid_manifest(repo, provider):
+     rebuild(repo)
+     done = run_probe(repo, "phase_tool", provider)
+     assert done.returncode == 1 and "challenge: expected invalid evidence" in done.stderr, done.stderr
++
++
++@pytest.mark.parametrize("provider", SIDES)
++def test_parity_challenge_execution(repo, provider):
++    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
++    anchor = "    execution = _challenge_execution(folder, manifest, inputs, labels)"
++    text = script.read_text()
++    assert text.count(anchor) == 1
++    script.write_text(text.replace(anchor, '    execution = "0 executed"'))
++    rebuild(repo)
++    done = run_probe(repo, "phase_tool", provider)
++    assert done.returncode == 1 and "challenge" in done.stderr
