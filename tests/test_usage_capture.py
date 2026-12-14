@@ -865,6 +865,14 @@ def test_entry_read_only_lookups(checkout, monkeypatch, mode):
     monkeypatch.setattr(f.capture, "_other_worktree_open",
                         lambda *a, **kw: pytest.fail("unexpected foreign lookup"), raising=False)
     args = (f.journal, f.linked, "fixture", "phase-1", f.harness, f.session)
+    if mode == "entry":
+        monkeypatch.delenv("DVT_CURRENT_TURN", raising=False)
+        with pytest.raises(ValueError, match="missing or different current turn"):
+            f.capture.check_phase(*args, None, False)
+        assert ran.count("worktree") == 1
+        assert fixture_snapshot(f.base) == before
+        ran.clear()
+        monkeypatch.setenv("DVT_CURRENT_TURN", "turn-a")
     if mode == "foreign-id":
         with pytest.raises(ValueError) as refused:
             f.capture.check_phase(*args, foreign["id"], False)
