@@ -47,6 +47,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - bind worktree phase: coders.capture
 - bind worktree state: routing.prompt
 - branch registration: phase.state
+- budget exhaustion: milestone.permissions
 - build output: cleanup.scan
 - build plugins: plugins.build
 - bump and rebuild plugins: subsystem.release
@@ -91,9 +92,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - coding assistants: phase.coder_pool
 - coding round gate: phase.codex_gate
 - command override: commits.check
+- compare alternatives: milestone.permissions
 - compare before replacing: sync.copies
 - compare planning roots: routing.setup
 - compare plugin exports: plugins.build
+- compare scope: milestone.permissions
 - compare trials: coders.attribution
 - compare workflow setup: plugins.parity
 - complete phase: phase.state
@@ -232,6 +235,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - map requirement ids: migrate.from_gsd
 - mark an entry reread: components.index
 - marketplace json: plugins.build
+- match permission terms: milestone.permissions
 - max added: phase.codex_gate
 - max tracks: phase.coder_pool
 - measure scope refusals: phase.codex_gate
@@ -239,6 +243,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
 - milestone override path: commits.check
+- milestone permissions: milestone.permissions
 - milestone phase rollup: coders.usage
 - milestone pytest selection: phase.test_selection
 - milestone testlock: phase.state
@@ -313,6 +318,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - preview installed routing: plugins.parity
 - previous release bundle: commits.install
 - private module rule: components.rules
+- probe installed milestone permission comparisons: plugins.parity
 - process working directory: cleanup.scan
 - project behind dev-tools: sync.copies
 - project commands: commits.check
@@ -357,6 +363,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - replace client provider: routing.setup
 - replay milestone acceptance: phase.state
 - replay verified completion: phase.state
+- report changed fields: milestone.permissions
 - report repairs: coders.attribution
 - report rewrites: coders.attribution
 - repository discovery: cleanup.scan
@@ -460,6 +467,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - upstream commit: sync.copies
 - uv cache clean: cleanup.scan
 - validate catalog: components.index
+- validate scope: milestone.permissions
 - verify committed phase approval: routing.prompt
 - verify committed workflow: plugins.release
 - verify isolated plugin: plugins.parity
@@ -535,16 +543,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### plugins.parity
 - does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
-- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
+- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.permissions, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, probe installed milestone permission comparisons
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
 - used_by: (none)
-- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
+- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.permissions, … +8 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites.
+- reread: 2026-12-13. Check an exact commit request and a changed branch at both installed paths in each plugin.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -558,7 +566,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Verify the reviewed runner hash, including its PR workflow assertion, on the committed preflight input.
+- reread: 2026-12-13. The release preflight still checks the committed runner and catalog. It now requires 178 paths and 44 executable pairs.
 
 ## Taking the skills into a project
 
@@ -721,6 +729,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## The milestone workflow
 
+### milestone.permissions
+- does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
+- verbs: compare scope, validate scope, milestone permissions, match permission terms, compare alternatives, report changed fields, budget exhaustion
+- status: canonical
+- modules: skills/milestone/process-phase/scripts/milestone_permissions.py
+- uses: (none)
+- used_by: (none)
+- run_by: plugins.parity
+- tests: tests/test_milestone_permissions.py, tests/test_plugin_parity.py
+- notes: The caller supplies normalized field digests and eligibility flags. The closest complete alternative determines differences before budget exhaustion is applied.
+
 ### review.rounds
 - does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest.
 - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples, raw review diff, review Git links, historical review packet
@@ -798,7 +817,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Run the independent workflow check at both local and release boundaries after a policy change.
+- reread: 2026-12-13. The two additional permission probes change the expected parity summary. The build and release order remains the same.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

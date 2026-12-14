@@ -812,6 +812,14 @@ disk_cleanup.py: say what coding agents have left on the disk, and what removing
 | `main_remove(parser, args, *, machine, probe, free) -> int` | function | 1663 | (no docstring) |
 | `main(argv, *, machine, probe, free) -> int` | function | 1689 | (no docstring) |
 
+## skills.milestone.process-phase.scripts.milestone_permissions — `skills/milestone/process-phase/scripts/milestone_permissions.py`
+Components: milestone.permissions
+Compare one milestone action with complete alternatives without granting permission.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `compare_scope(*, action, requested, alternatives, blocked, exhausted) -> tuple[str, tuple[str, ...]]` | function | 33 | Report eligibility or the ordered differences from one nearest alternative. |
+
 ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
 Components: review.rounds
 review_tool.py: the independent review of the milestone workflow (process-phase skill).

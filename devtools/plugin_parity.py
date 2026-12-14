@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
+CASE_SHA256 = "c86e1fa257b4c575f29b03bcec97d6e5d0d9671cb1cf7ee63e49075c2cb79959"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -110,6 +110,8 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+ADDITIONS |= {"skills/process-milestone-phase/scripts/milestone_permissions.py",
+              "skills/process-phase/scripts/milestone_permissions.py"}
 
 
 def require(condition, message):
@@ -940,6 +942,26 @@ class Probes:
         planning.rmdir()
         return entry["id"], denied["error"]["code"]
 
+    def milestone_permissions(self, path):
+        """Check an exact commit request and a change to just its branch."""
+        compare = load(path)["compare_scope"]
+        terms = {"branch": "a" * 64, "commit_scope": "b" * 64}
+        exact = compare(
+            action="commit",
+            requested=terms.copy(),
+            alternatives=(terms,),
+            blocked=False,
+            exhausted=False,
+        )
+        changed = compare(
+            action="commit",
+            requested=dict(terms, branch="c" * 64),
+            alternatives=(terms,),
+            blocked=False,
+            exhausted=False,
+        )
+        return observed(exact, ("matched", ())), observed(changed, ("changed", ("branch",)))
+
     def milestone_state(self, path):
         read = load(path)["record_header"]
         header = "---\nstation: phase-1\ngates:\n  - command: check\n    exit: 0\n"
@@ -1139,7 +1161,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 42, "coverage: expected 42 executable probes")
+    require(len(requests) == 44, "coverage: expected 44 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

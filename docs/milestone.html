@@ -82,6 +82,14 @@
         <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off. Auto mode alone gives no permission to publish or merge.</li>
         <li>It covers this milestone only and ends when you revoke it. In a new chat that cannot verify your earlier external choices, work resumes local-only. You can restate those choices to restore them.</li>
       </ul>
+      <h3>What a permission comparison tells you</h3>
+      <p>Both plugins include an internal helper that compares a request for one
+        action with complete sets of terms. For example, if only the branch
+        changes, the helper reports <code>branch</code>. It never combines a
+        branch from one alternative with a commit scope from another.</p>
+      <p>A match grants no permission and triggers no action. The workflow
+        still asks for your choices for each milestone. Standing consent
+        across milestones is unavailable.</p>
     </div>
   </div>
 </div></section>
