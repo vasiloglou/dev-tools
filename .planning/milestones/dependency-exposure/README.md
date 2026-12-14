@@ -7,8 +7,8 @@
 | Phase | Demonstration | Readiness |
 |---|---|---|
 | 1 | A book import reaches its spending limit. Predict which plans share a helper, then see a reader reject a new field. | [Completed](002-phase-1.md) · [review](notes/reviews/phase-1-r1/FINDINGS.md) · [browser](notes/phase-1/layout.md). |
-| 2 | Use the optional dependency-exposure skill before a roadmap wave. | Ready for the phase 2 gate. |
-| 3 | Compare the first integrated code with the repaired candidate. | Requires phase 2. |
+| 2 | Use the optional dependency-exposure skill before a roadmap wave. | [Completed](003-phase-2.md) · [spec](notes/phase-2-spec.md) · [review](notes/reviews/phase-2-r1/FINDINGS.md) · [browser](notes/phase-2/layout.md). |
+| 3 | Compare the first integrated code with the repaired candidate. | Ready for the phase 3 gate. |
 | 4 | Score hidden work partition forecasts against deterministic checks. | Requires phase 3. Offline evidence is mandatory. |
 
 ## Independent plan review
@@ -18,6 +18,6 @@ The owner approved the revised scope with anonymous publication. The two indepen
 | Round | Seats | Per-seat counts | Self-inflicted / total | Blocking / total | Severity ceiling | Verdicts |
 |---|---|---|---|---|---|---|
 | 1 | Claude Code | 7 | 0/7 | 2/7 | blocking | CHANGES_REQUESTED |
-| 2 | Claude Code | 5 | 3/5 | 0/5 | hardening | APPROVE |
+| 2 | Claude Code | [Completed](003-phase-2.md) · [spec](notes/phase-2-spec.md) · [review](notes/reviews/phase-2-r1/FINDINGS.md) · [browser](notes/phase-2/layout.md). |
 
 The first review had two completeness findings out of seven. There is no earlier repair or same-seat trend. Round 2 findings F1, F3 and F5 arose from the changed matching rule, corpus extensions and verification row. F2 and F4 apply to existing text. The repair share exceeds half and the two-round budget is exhausted. The remaining details belong at the named gates.

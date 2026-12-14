@@ -171,3 +171,11 @@ Estimate 250–480 lines in the command family, 50–130 skill and site lines, 2
 ## 11. Approval instrument
 
 Corpus first. Bind all inputs under `tests/fixtures/dependency-exposure-phase-2` by SHA-256 before implementation. Keep the expected answers separate from product logic. The coordinator checks scope and approvals before committing the failing tests. Retain any corrections as dated additions.
+
+## Implementation findings · 2026-12-13
+
+The original command was absent and the old installed probe accepted a mutation dropping all preview pairs. The new baseline produced 30 failing preview cases. Initial controls also exposed a repeated plan field that could mask a path, a redirected settings file, two declarations of one symbol and an unsupported encoding. The preview validates fields separately and uses partial coverage for unresolved sites. The implementation reuses milestone_state.route for the selected delivery. The read-only exception there is scoped to this roadmap preview, including verified synced routing files.
+
+The documented command produced one pair with import and read witnesses. A second, solo wave produced none. This does not settle the missing reader. The independently authorized inputs remain unchanged.
+
+The [diff review](reviews/phase-2-r1/review.md) refuted the assumption that an exact identifier could safely match all text. At 5bb5a4e9, title created an extra pair with Covers from a field label. A read of a committed directory without the trailing slash also disappeared. The corrected command in bac0f40c matches meaningful task fields and preserves a directory read with either spelling. See [all seven dispositions](reviews/phase-2-r1/FINDINGS.md). Aliased imports and unresolved package re-exports remain qualified as described in the skill.
