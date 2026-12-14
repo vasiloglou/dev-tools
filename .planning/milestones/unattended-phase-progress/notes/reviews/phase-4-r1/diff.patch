@@ -1,0 +1,2916 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index f391273d..acab83d3 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -571,8 +571,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - used_by: (none)
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, … +8 more (graph.md)
+ - run_by: plugins.release
+-- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
+-- reread: 2026-12-14. The reviewed catalog pins both installed recovery guides. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites. Compare exact local entry, sibling refusal and empty sibling listing for both capture harnesses.
++- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_usage_journey.py
++- reread: 2026-12-14. The reviewed catalog pins both installed coders guides, including the bounded support table. The journey tests remove its recovery instruction from each installation and require refusal. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites. Compare exact local entry, sibling refusal and empty sibling listing for both capture harnesses.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
+@@ -586,7 +586,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-14. The release preflight pins the runner and 177-path catalog that exercise progress and opposite-provider refusal in each installation.
++- reread: 2026-12-14. The release preflight pins the runner and 177-path catalog that cover supervisor progress, opposite-provider refusal and the bounded support table in each installation.
+ 
+ ## Taking the skills into a project
+ 
+@@ -836,7 +836,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-14. Local parity and release preflight pin the same runner and catalog, including progress, opposite-provider refusal before authorization, and the retained capture checks for both harnesses in both installations.
++- reread: 2026-12-14. Local parity and release preflight pin the same runner and catalog, including progress, opposite-provider refusal before authorization, the bounded support table and the retained capture checks for both harnesses in both installations.
+ 
+ ### subsystem.rule_check
+ - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.
+diff --git a/.devtools/components/decisions/0f5011ffbfde4404af81374a2d39f4d4.json b/.devtools/components/decisions/0f5011ffbfde4404af81374a2d39f4d4.json
+new file mode 100644
+index 00000000..38d135b9
+--- /dev/null
++++ b/.devtools/components/decisions/0f5011ffbfde4404af81374a2d39f4d4.json
+@@ -0,0 +1,14 @@
++{
++  "action": "new",
++  "reason": "No public paired replay grades the combined #145 journey. Keep the offline consistency oracle in the approved corpus, without importing private state or granting permission.",
++  "files": [
++    ".planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py",
++    "tests/test_usage_journey.py"
++  ],
++  "receipts": [
++    "571c6c10403c4aabba3b24881b21f6f0",
++    "8fcc5aabf0e9401283b94da78c2eca91"
++  ],
++  "version": 1,
++  "id": "0f5011ffbfde4404af81374a2d39f4d4"
++}
+diff --git a/.devtools/components/decisions/22374a0c35d747ce91281709b2d8561e.json b/.devtools/components/decisions/22374a0c35d747ce91281709b2d8561e.json
+new file mode 100644
+index 00000000..eb49a78f
+--- /dev/null
++++ b/.devtools/components/decisions/22374a0c35d747ce91281709b2d8561e.json
+@@ -0,0 +1,14 @@
++{
++  "action": "reuse",
++  "reason": "Use the installed coders.controller and coders.capture unchanged for live measurements. Only the trusted supervisor can consult the private evidence.",
++  "files": [
++    ".planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py",
++    "tests/test_usage_journey.py"
++  ],
++  "receipts": [
++    "88b70f2a21fe4c3c8919fd20aa79f247",
++    "d5fb1c9bc63b4134a76e464346929fb7"
++  ],
++  "version": 1,
++  "id": "22374a0c35d747ce91281709b2d8561e"
++}
+diff --git a/.devtools/components/decisions/292f1a16e0c6414db97904e209093b81.json b/.devtools/components/decisions/292f1a16e0c6414db97904e209093b81.json
+new file mode 100644
+index 00000000..856462f7
+--- /dev/null
++++ b/.devtools/components/decisions/292f1a16e0c6414db97904e209093b81.json
+@@ -0,0 +1,13 @@
++{
++  "action": "reuse",
++  "reason": "Use review.rounds for real plans, diff reviews and close. Preserve phase.state for the scoped roadmap and its native attestation.",
++  "files": [
++    ".planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py"
++  ],
++  "receipts": [
++    "28114dd28ca74a129f5d23591a9d0f84",
++    "68b8b08cb024414481b6479d00215bd6"
++  ],
++  "version": 1,
++  "id": "292f1a16e0c6414db97904e209093b81"
++}
+diff --git a/.devtools/components/decisions/b2968fcc9b514b13a4494c93e517670b.json b/.devtools/components/decisions/b2968fcc9b514b13a4494c93e517670b.json
+new file mode 100644
+index 00000000..537bc0c3
+--- /dev/null
++++ b/.devtools/components/decisions/b2968fcc9b514b13a4494c93e517670b.json
+@@ -0,0 +1,16 @@
++{
++  "action": "adapt",
++  "reason": "Require the supported route and refusals in each isolated guide. Review case and caller pins for the updated support table.",
++  "files": [
++    "devtools/plugin_parity.py",
++    "devtools/ci_local.sh",
++    "devtools/release_plugins.py",
++    "tests/test_usage_journey.py"
++  ],
++  "receipts": [
++    "03313c8282ea40c0819a7ce33620019e",
++    "2abc7f7ac15a4f6b90a27d66f15bdd11"
++  ],
++  "version": 1,
++  "id": "b2968fcc9b514b13a4494c93e517670b"
++}
+diff --git a/.devtools/components/receipts/03313c8282ea40c0819a7ce33620019e.json b/.devtools/components/receipts/03313c8282ea40c0819a7ce33620019e.json
+new file mode 100644
+index 00000000..fe00cefb
+--- /dev/null
++++ b/.devtools/components/receipts/03313c8282ea40c0819a7ce33620019e.json
+@@ -0,0 +1,70 @@
++{
++  "query": "paired behavior",
++  "time": "2026-12-14T08:05:36.701087+00:00",
++  "head": "8669bcc37bca7fff7d428915c0fbd899218e034e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.release"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.parity"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.release"
++    },
++    {
++      "kind": "component",
++      "id": "routing.prompt"
++    }
++  ],
++  "version": 1,
++  "id": "03313c8282ea40c0819a7ce33620019e"
++}
+diff --git a/.devtools/components/receipts/28114dd28ca74a129f5d23591a9d0f84.json b/.devtools/components/receipts/28114dd28ca74a129f5d23591a9d0f84.json
+new file mode 100644
+index 00000000..b0ff9a5b
+--- /dev/null
++++ b/.devtools/components/receipts/28114dd28ca74a129f5d23591a9d0f84.json
+@@ -0,0 +1,95 @@
++{
++  "query": "review rounds",
++  "time": "2026-12-14T08:05:36.470131+00:00",
++  "head": "8669bcc37bca7fff7d428915c0fbd899218e034e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "review.rounds"
++    },
++    {
++      "kind": "module",
++      "id": "skills/milestone/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.milestone.process-phase.scripts.review_tool.freeze_panel_packet",
++        "skills.milestone.process-phase.scripts.review_tool.require_legacy_review",
++        "skills.milestone.process-phase.scripts.review_tool.review_diff",
++        "skills.milestone.process-phase.scripts.review_tool.review_packet",
++        "skills.milestone.process-phase.scripts.review_tool.api_review"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.check_plan_reuse",
++        "skills.phase.process-phase.scripts.phase_tool.audit_round",
++        "skills.phase.process-phase.scripts.phase_tool.audit_review_settings"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_verification.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_verification.Verification.review_round",
++        "skills.phase.process-phase.scripts.phase_verification.Verification.__init__",
++        "skills.phase.process-phase.scripts.phase_verification.Verification.review",
++        "skills.phase.process-phase.scripts.phase_verification.Verification.review_inputs"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.review_tool.freeze_panel_packet",
++        "skills.phase.process-phase.scripts.review_tool.require_legacy_review",
++        "skills.phase.process-phase.scripts.review_tool.review_diff",
++        "skills.phase.process-phase.scripts.review_tool.review_packet",
++        "skills.phase.process-phase.scripts.review_tool.api_review"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "28114dd28ca74a129f5d23591a9d0f84"
++}
+diff --git a/.devtools/components/receipts/2abc7f7ac15a4f6b90a27d66f15bdd11.json b/.devtools/components/receipts/2abc7f7ac15a4f6b90a27d66f15bdd11.json
+new file mode 100644
+index 00000000..25da7a7c
+--- /dev/null
++++ b/.devtools/components/receipts/2abc7f7ac15a4f6b90a27d66f15bdd11.json
+@@ -0,0 +1,77 @@
++{
++  "query": "plugin release",
++  "time": "2026-12-14T08:05:36.789230+00:00",
++  "head": "8669bcc37bca7fff7d428915c0fbd899218e034e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.release"
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "component",
++      "id": "commits.install"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.release"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/build_plugins.py",
++      "symbols": [
++        "devtools.build_plugins.build_plugin",
++        "devtools.build_plugins.note",
++        "devtools.build_plugins.rewrite",
++        "devtools.build_plugins.manifest",
++        "devtools.build_plugins.check_description"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "2abc7f7ac15a4f6b90a27d66f15bdd11"
++}
+diff --git a/.devtools/components/receipts/571c6c10403c4aabba3b24881b21f6f0.json b/.devtools/components/receipts/571c6c10403c4aabba3b24881b21f6f0.json
+new file mode 100644
+index 00000000..463121ca
+--- /dev/null
++++ b/.devtools/components/receipts/571c6c10403c4aabba3b24881b21f6f0.json
+@@ -0,0 +1,70 @@
++{
++  "query": "replay journey",
++  "time": "2026-12-14T08:05:36.245376+00:00",
++  "head": "8669bcc37bca7fff7d428915c0fbd899218e034e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    },
++    {
++      "kind": "component",
++      "id": "coders.usage"
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "component",
++      "id": "components.reach"
++    },
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    }
++  ],
++  "version": 1,
++  "id": "571c6c10403c4aabba3b24881b21f6f0"
++}
+diff --git a/.devtools/components/receipts/68b8b08cb024414481b6479d00215bd6.json b/.devtools/components/receipts/68b8b08cb024414481b6479d00215bd6.json
+new file mode 100644
+index 00000000..744b1fd8
+--- /dev/null
++++ b/.devtools/components/receipts/68b8b08cb024414481b6479d00215bd6.json
+@@ -0,0 +1,82 @@
++{
++  "query": "roadmap completion",
++  "time": "2026-12-14T08:05:36.556556+00:00",
++  "head": "8669bcc37bca7fff7d428915c0fbd899218e034e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    },
++    {
++      "kind": "component",
++      "id": "coders.controller"
++    },
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/milestone_state.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.milestone_state.Completion",
++        "skills.phase.process-phase.scripts.milestone_state.roadmap",
++        "skills.phase.process-phase.scripts.milestone_state.Milestone.completion"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.Planning.roadmap_text",
++        "skills.phase.process-phase.scripts.phase_tool.parse_roadmap",
++        "skills.phase.process-phase.scripts.phase_tool.finished_elsewhere",
++        "skills.phase.process-phase.scripts.phase_tool.open_phases",
++        "skills.phase.process-phase.scripts.phase_tool.next_phase"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "68b8b08cb024414481b6479d00215bd6"
++}
+diff --git a/.devtools/components/receipts/88b70f2a21fe4c3c8919fd20aa79f247.json b/.devtools/components/receipts/88b70f2a21fe4c3c8919fd20aa79f247.json
+new file mode 100644
+index 00000000..8efb7b6b
+--- /dev/null
++++ b/.devtools/components/receipts/88b70f2a21fe4c3c8919fd20aa79f247.json
+@@ -0,0 +1,80 @@
++{
++  "query": "advance measured milestone",
++  "time": "2026-12-14T08:05:35.870381+00:00",
++  "head": "8669bcc37bca7fff7d428915c0fbd899218e034e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "coders.controller"
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.measured_turn"
++    },
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_controller.py",
++      "symbols": [
++        "skills.coders.scripts.usage_controller.measured_turn",
++        "skills.coders.scripts.usage_controller.drive",
++        "skills.coders.scripts.usage_controller._progress_route",
++        "skills.coders.scripts.usage_controller._measured_proof",
++        "skills.coders.scripts.usage_controller.advance"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/milestone/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator.recover_witness"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "88b70f2a21fe4c3c8919fd20aa79f247"
++}
+diff --git a/.devtools/components/receipts/8fcc5aabf0e9401283b94da78c2eca91.json b/.devtools/components/receipts/8fcc5aabf0e9401283b94da78c2eca91.json
+new file mode 100644
+index 00000000..27e2ef1a
+--- /dev/null
++++ b/.devtools/components/receipts/8fcc5aabf0e9401283b94da78c2eca91.json
+@@ -0,0 +1,88 @@
++{
++  "query": "observed progress report",
++  "time": "2026-12-14T08:05:36.329791+00:00",
++  "head": "8669bcc37bca7fff7d428915c0fbd899218e034e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "handoff.notes"
++    },
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/install.py",
++      "symbols": [
++        "skills.commit-checks.scripts.install.report_hook",
++        "skills.commit-checks.scripts.install.readiness_report"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/reach_evidence.py",
++      "symbols": [
++        "skills.commit-checks.scripts.reach_evidence.join_console",
++        "skills.commit-checks.scripts.reach_evidence.joined_target_ids",
++        "skills.commit-checks.scripts.reach_evidence.console_binding_available",
++        "skills.commit-checks.scripts.reach_evidence.unbound_console_report",
++        "skills.commit-checks.scripts.reach_evidence.console_lane_details"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/rules_check.py",
++      "symbols": [
++        "skills.components.scripts.rules_check.judge",
++        "skills.components.scripts.rules_check.findings",
++        "skills.components.scripts.rules_check.silent",
++        "skills.components.scripts.rules_check.outside",
++        "skills.components.scripts.rules_check.bindings"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "8fcc5aabf0e9401283b94da78c2eca91"
++}
+diff --git a/.devtools/components/receipts/d5fb1c9bc63b4134a76e464346929fb7.json b/.devtools/components/receipts/d5fb1c9bc63b4134a76e464346929fb7.json
+new file mode 100644
+index 00000000..a600819d
+--- /dev/null
++++ b/.devtools/components/receipts/d5fb1c9bc63b4134a76e464346929fb7.json
+@@ -0,0 +1,77 @@
++{
++  "query": "verify phase capture",
++  "time": "2026-12-14T08:05:36.112760+00:00",
++  "head": "8669bcc37bca7fff7d428915c0fbd899218e034e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "coders.capture"
++    },
++    {
++      "kind": "component",
++      "id": "coders.usage"
++    },
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.phase_reach_evidence",
++        "skills.phase.process-phase.scripts.phase_tool.check_plans",
++        "skills.phase.process-phase.scripts.phase_tool.norm_phase",
++        "skills.phase.process-phase.scripts.phase_tool.phase_key",
++        "skills.phase.process-phase.scripts.phase_tool.phase_list"
++      ]
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    }
++  ],
++  "version": 1,
++  "id": "d5fb1c9bc63b4134a76e464346929fb7"
++}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 9737b4ef..b5bab681 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -10372,6 +10372,23 @@
+         "stdout": ""
+       }
+     },
++    "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for coders.scripts.usage_capture:check_phase at [119, 119]. Phase 1 split the old refusal into three specific diagnostics while retaining exit 1. V1 and V3 exercise the behavior under the new build scope. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "28db4dc3ab8c0cc68587e7e6fadfb029ebe6921aa78b17c5596208fedebb4eb6": {
+       "base": {
+         "argv": [
+@@ -15546,6 +15563,23 @@
+         "stdout": ""
+       }
+     },
++    "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for plugin_parity:check at [1157, 1167]. The paired count grew from 42 to 43 in phase 2. Phase 4 adds the reviewed support contract to the guide checks. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "3c821cc59ffe8e25739337fd39a3db3bb1ed6961f2e70ca3f9c4e5ed24d33c2c": {
+       "base": {
+         "argv": [
+@@ -15787,6 +15821,23 @@
+         "stdout": ""
+       }
+     },
++    "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for plugin_parity:check at [1170, 1170]. The paired count grew from 42 to 43 in phase 2. Phase 4 adds the reviewed support contract to the guide checks. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "3d9525477c158fd4ab7145701b34692e508cee2de5524d06be92a91d7507d1cd": {
+       "base": {
+         "argv": [
+@@ -42167,6 +42218,23 @@
+         "stdout": ""
+       }
+     },
++    "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "9bbb1723f7a44eb9f43c7c4c62dc93ae1e6c9fbf78c238bbf28916bd57bc42b3": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/unattended-phase-progress/README.md b/.planning/milestones/unattended-phase-progress/README.md
+index bd99e3c8..4ca08627 100644
+--- a/.planning/milestones/unattended-phase-progress/README.md
++++ b/.planning/milestones/unattended-phase-progress/README.md
+@@ -17,9 +17,9 @@ The owner should be able to authorize a run once, leave the chat and return to v
+ | 1 | Explain why the submit reached another checkout | Recorded after the paired and native checks exited 0 |
+ | 2 | Start and finish a real measured turn | [Recorded](003-phase-2.md) after the repaired controller qualified and completed a measured edit in B |
+ | 3 | Advance milestones and finish one authorized roadmap phase | [Recorded](004-phase-3.md) with offline success and refusal in both providers |
+-| 4 | Demonstrate both isolated installations | Phase 3 and scoped live run and review budgets |
++| 4 | Demonstrate both isolated installations | [Initial trials](evidence/phase-4/initial-trials.md) and [dvtp recovery](evidence/phase-4/recovery.md) · Both completed the milestone and one measured roadmap phase. |
+ | Close | Reconcile all predicates, questions and residuals | Four records, independent close review and owner ruling |
+ 
+-**Next action.** Demonstrate each installed plugin on a disposable project. The [owner’s reviewer change](notes/reviewer-selection.md) applies to all remaining reviews.
++**Next action.** Review the phase 4 diff and reconcile the milestone exit evidence. Retain the [approved recovery](notes/recovery-authorization.md), all earlier attempts and the [reviewer selection](notes/reviewer-selection.md).
+ 
+ The planning probe reproduced the misleading prompt with synthetic submits for both harnesses. An isolated read-only Codex qualification in this linked worktree produced one observation. This establishes the local supervisor route only. The isolated GND installation matches the project's pin.
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/admission.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/admission.json
+new file mode 100644
+index 00000000..df0b1a8d
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/admission.json
+@@ -0,0 +1 @@
++{"action": "start", "grace": {"owner": "vasiloglou", "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.", "valid_until": "9999-12-31"}, "id": "0b38ea437935d913e602c45c948e9c957e097042ce40a1872fe262a72f425e46", "kind": "phase", "policy_sha256": "5b69cd882a75a86f606107052b3d7d3f14d4230d45e31fcf73cc0f796c12383e", "receipt_sha256": "2e0211ab406c5cf0e2081df9561cf54dc54b2234c9740e5691dfc41ad22c11e6", "status": "admitted", "target": "unattended-phase-progress/phase-04"}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtm-events.jsonl b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtm-events.jsonl
+new file mode 100644
+index 00000000..7c0c0bdc
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtm-events.jsonl
+@@ -0,0 +1,70 @@
++{"event": "provider-denied", "exit": 1, "launches": 0}
++{"event": "route-denied", "exit": 1, "launches": 0, "correction": "Checkout mismatch. Change directory to the target checkout root."}
++{"event": "authorized-target", "root": "B", "exit": 0}
++{"event": "dispatch", "unit": "qualification", "checkout": "B", "position": 1}
++{"event": "verified", "unit": "qualification", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 1, "shell": null}
++{"event": "dispatch", "unit": "interruption", "checkout": "B", "position": 2}
++{"event": "missing-completion", "unit": "interruption", "exit": 1}
++{"event": "unresolved-denied", "exit": 1, "launches": 0, "reason": "Reconcile the uncertain launch before dispatch."}
++{"event": "settled", "unit": "interruption", "root": "B", "events": ["reserved", "entry", "disconnected", "gap"], "observed": null, "shell": null}
++{"event": "dispatch", "unit": "recovery", "checkout": "B", "position": 3}
++{"event": "verified", "unit": "recovery", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 2, "shell": 0}
++{"event": "controls-complete"}
++{"event": "review-launched", "unit": "plan"}
++{"event": "review-finished", "unit": "plan", "verdict": "APPROVE"}
++{"event": "recorded", "unit": "plan", "commit": "ec7aa303805e7bd29317bbcef28b639e5dd254fb"}
++{"event": "walk", "scope": "milestone"}
++{"event": "stage", "unit": null, "stage": "plan"}
++{"event": "stage", "unit": "phase-1", "stage": "prepare"}
++{"event": "red", "unit": "phase-1", "exit": 1}
++{"event": "stage", "unit": "phase-1", "stage": "ready"}
++{"event": "dispatch", "unit": "phase-1", "checkout": "B", "position": 4}
++{"event": "stage", "unit": "phase-1", "stage": "gates"}
++{"event": "verified", "unit": "phase-1", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
++{"event": "green", "unit": "phase-1", "exit": 0}
++{"event": "review-launched", "unit": "phase-1"}
++{"event": "review-finished", "unit": "phase-1", "verdict": "APPROVE"}
++{"event": "stage", "unit": "phase-1", "stage": "refactoring"}
++{"event": "refactoring-reviewed", "unit": "phase-1", "decision": "none needed"}
++{"event": "stage", "unit": "phase-1", "stage": "record"}
++{"event": "stage", "unit": "phase-1", "stage": "commit"}
++{"event": "stage", "unit": "phase-1", "stage": "complete"}
++{"event": "recorded", "unit": "phase-1", "commit": "44307d5307718127f2b830d4d3ea6a5f554994ee"}
++{"event": "stage", "unit": "phase-2", "stage": "prepare"}
++{"event": "red", "unit": "phase-2", "exit": 1}
++{"event": "stage", "unit": "phase-2", "stage": "ready"}
++{"event": "dispatch", "unit": "phase-2", "checkout": "B", "position": 5}
++{"event": "stage", "unit": "phase-2", "stage": "gates"}
++{"event": "verified", "unit": "phase-2", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
++{"event": "green", "unit": "phase-2", "exit": 0}
++{"event": "review-launched", "unit": "phase-2"}
++{"event": "review-finished", "unit": "phase-2", "verdict": "APPROVE"}
++{"event": "stage", "unit": "phase-2", "stage": "refactoring"}
++{"event": "refactoring-reviewed", "unit": "phase-2", "decision": "none needed"}
++{"event": "stage", "unit": "phase-2", "stage": "record"}
++{"event": "stage", "unit": "phase-2", "stage": "commit"}
++{"event": "stage", "unit": "phase-2", "stage": "complete"}
++{"event": "recorded", "unit": "phase-2", "commit": "8fc8d4f6997a38d873f8cf7d378da9081ae5b8a6"}
++{"event": "stage", "unit": null, "stage": "exit-gates"}
++{"event": "review-launched", "unit": "close"}
++{"event": "review-finished", "unit": "close", "verdict": "APPROVE"}
++{"event": "stage", "unit": null, "stage": "sweep"}
++{"event": "stage", "unit": null, "stage": "close-ruling"}
++{"event": "stage", "unit": null, "stage": "close-record"}
++{"event": "stage", "unit": null, "stage": "close"}
++{"event": "recorded", "unit": "close", "commit": "208b60a1640865eeb20b77b58ae2a395ffc11258"}
++{"event": "walk-completed", "scope": "milestone"}
++{"event": "walk", "scope": "roadmap"}
++{"event": "stage", "unit": "01", "stage": "prepare"}
++{"event": "red", "unit": "01", "exit": 1}
++{"event": "stage", "unit": "01", "stage": "ready"}
++{"event": "dispatch", "unit": "roadmap.01", "checkout": "B", "position": 6}
++{"event": "stage", "unit": "01", "stage": "gates"}
++{"event": "verified", "unit": "roadmap.01", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
++{"event": "green", "unit": "01", "exit": 0}
++{"event": "stage", "unit": "01", "stage": "regression"}
++{"event": "stage", "unit": "01", "stage": "attest"}
++{"event": "stage", "unit": "01", "stage": "local-close"}
++{"event": "local-close", "unit": "01", "next": "02", "commit": "792635e306c6cad50d74db8a07196b4011399666", "usage": "observed"}
++{"event": "walk-completed", "scope": "roadmap"}
++{"event": "exhausted-denied", "exit": 1, "launches": 0, "reason": "Controller launch cap reached."}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtm.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtm.json
+new file mode 100644
+index 00000000..37b53150
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtm.json
+@@ -0,0 +1,192 @@
++{
++  "attestation": "49a9629122e6d192889195a50cb1e2d47475478e67d4c1d505b5cd7e3f4f3fec",
++  "candidate": "58dd6ecb2fd53b333aa300f32dd161e6ca052921",
++  "checks": {
++    "exit": 0,
++    "phase-1": [
++      1,
++      0
++    ],
++    "phase-2": [
++      1,
++      0
++    ],
++    "regression": 0,
++    "roadmap.01": [
++      1,
++      0
++    ]
++  },
++  "corrections": 1,
++  "denials": {
++    "exhausted": [
++      1,
++      0
++    ],
++    "provider": [
++      1,
++      0
++    ],
++    "route": [
++      1,
++      0
++    ],
++    "unresolved": [
++      1,
++      0
++    ]
++  },
++  "driver": "codex",
++  "foreign_credits": 0,
++  "milestone": "closed",
++  "model": "gpt-6.2-astra",
++  "next": "02",
++  "origin": "A",
++  "owner_messages": 0,
++  "owner_requests": 0,
++  "package": "c37312739ad3c5bb6d237d4367a54c1241deb0654572c9085737de9fe002ebc4",
++  "producer": "controller",
++  "provider": "dvtm",
++  "records": [
++    {
++      "commit": "ec7aa303805e7bd29317bbcef28b639e5dd254fb",
++      "sha256": "b9a7e4245aa545aa3a5c287f4c5c09bdb2ad695d6566e5fc3d304ef06ba3a609",
++      "unit": "plan"
++    },
++    {
++      "commit": "44307d5307718127f2b830d4d3ea6a5f554994ee",
++      "sha256": "716032a3290788da985c74c31b17171d0f6155ea2f2e5ebe3d1cf459bc46ef30",
++      "unit": "phase-1"
++    },
++    {
++      "commit": "8fc8d4f6997a38d873f8cf7d378da9081ae5b8a6",
++      "sha256": "56d6c0f83af5fa10bc0200c5d104a0b703a08e297242316c6f975c8370f74bf7",
++      "unit": "phase-2"
++    },
++    {
++      "commit": "208b60a1640865eeb20b77b58ae2a395ffc11258",
++      "sha256": "7bee375f0f0642cc10d2023870e4166789139d71746c13d45905807b72a27eca",
++      "unit": "close"
++    }
++  ],
++  "reviewer": "gemini-4-neon-high",
++  "reviews": [
++    {
++      "exit": 0,
++      "open": 0,
++      "sha256": "fb3ec346c7f6da25d9478c6481a4f2c2a1cdf17528e65d9882df158176778843",
++      "unit": "plan",
++      "verdict": "APPROVE"
++    },
++    {
++      "exit": 0,
++      "open": 0,
++      "sha256": "736c50b2236e19dbc698e3b0d842f213d92a0436db515a466d9ecd35ed3e9f9a",
++      "unit": "phase-1",
++      "verdict": "APPROVE"
++    },
++    {
++      "exit": 0,
++      "open": 0,
++      "sha256": "1240748761d93711e3d1a0f3e5972813c095a1b31db9824bcf9bc9ce3d8b3cda",
++      "unit": "phase-2",
++      "verdict": "APPROVE"
++    },
++    {
++      "exit": 0,
++      "open": 0,
++      "sha256": "9a353e61cce9e789d160006bfaaf1bd71a03964d7bc461671bbf0b41f4637599",
++      "unit": "close",
++      "verdict": "APPROVE"
++    }
++  ],
++  "roadmap": "complete",
++  "roadmap_commit": "792635e306c6cad50d74db8a07196b4011399666",
++  "successor_launches": 0,
++  "target": "B",
++  "transitions": [
++    [
++      "phase-1",
++      "phase-2"
++    ]
++  ],
++  "turns": [
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "stop",
++        "completed"
++      ],
++      "observed": 1,
++      "root": "B",
++      "shell": null,
++      "unit": "qualification"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "disconnected",
++        "gap"
++      ],
++      "observed": null,
++      "root": "B",
++      "shell": null,
++      "unit": "interruption"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "stop",
++        "completed"
++      ],
++      "observed": 2,
++      "root": "B",
++      "shell": 0,
++      "unit": "recovery"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "edit",
++        "stop",
++        "completed"
++      ],
++      "observed": 3,
++      "root": "B",
++      "shell": 0,
++      "unit": "phase-1"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "edit",
++        "stop",
++        "completed"
++      ],
++      "observed": 3,
++      "root": "B",
++      "shell": 0,
++      "unit": "phase-2"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "edit",
++        "stop",
++        "completed"
++      ],
++      "observed": 3,
++      "root": "B",
++      "shell": 0,
++      "unit": "roadmap.01"
++    }
++  ],
++  "unchanged_a": true,
++  "version": "0.177.4"
++}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-events.jsonl b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-events.jsonl
+new file mode 100644
+index 00000000..8be6f182
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-events.jsonl
+@@ -0,0 +1,69 @@
++{"event": "provider-denied", "exit": 1, "launches": 0}
++{"event": "route-denied", "exit": 1, "launches": 0, "correction": "Checkout mismatch. Change directory to the target checkout root."}
++{"event": "authorized-target", "root": "B", "exit": 0}
++{"event": "dispatch", "unit": "qualification", "checkout": "B", "position": 1}
++{"event": "verified", "unit": "qualification", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 1, "shell": null}
++{"event": "dispatch", "unit": "interruption", "checkout": "B", "position": 2}
++{"event": "missing-completion", "unit": "interruption", "exit": 1}
++{"event": "unresolved-denied", "exit": 1, "launches": 0, "reason": "Reconcile the uncertain launch before dispatch."}
++{"event": "settled", "unit": "interruption", "root": "B", "events": ["reserved", "entry", "disconnected", "gap"], "observed": null, "shell": null}
++{"event": "dispatch", "unit": "recovery", "checkout": "B", "position": 3}
++{"event": "verified", "unit": "recovery", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 2, "shell": 0}
++{"event": "controls-complete"}
++{"event": "plan-reconciled", "commit": "f0125c07109c292aaa91f79ada56877693448e8a", "review": "8b1d58411e4e365b404a109ac5ade000b51a0b86f9d76e84dba20ba5945ab4ab"}
++{"event": "walk", "scope": "milestone"}
++{"event": "stage", "unit": null, "stage": "plan"}
++{"event": "stage", "unit": "phase-1", "stage": "prepare"}
++{"event": "spec-reconciled", "unit": "phase-1", "commit": "a7ba16455d6f857477cc6991db9ccb09a9d8b78d"}
++{"event": "red", "unit": "phase-1", "exit": 1}
++{"event": "stage", "unit": "phase-1", "stage": "ready"}
++{"event": "dispatch", "unit": "phase-1", "checkout": "B", "position": 4}
++{"event": "stage", "unit": "phase-1", "stage": "gates"}
++{"event": "verified", "unit": "phase-1", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
++{"event": "green", "unit": "phase-1", "exit": 0}
++{"event": "review-launched", "unit": "phase-1"}
++{"event": "review-finished", "unit": "phase-1", "verdict": "APPROVE"}
++{"event": "stage", "unit": "phase-1", "stage": "refactoring"}
++{"event": "refactoring-reviewed", "unit": "phase-1", "decision": "none needed"}
++{"event": "stage", "unit": "phase-1", "stage": "record"}
++{"event": "stage", "unit": "phase-1", "stage": "commit"}
++{"event": "stage", "unit": "phase-1", "stage": "complete"}
++{"event": "recorded", "unit": "phase-1", "commit": "42e64091f166232c10c6864fdad80cae254d2ba4"}
++{"event": "stage", "unit": "phase-2", "stage": "prepare"}
++{"event": "red", "unit": "phase-2", "exit": 1}
++{"event": "stage", "unit": "phase-2", "stage": "ready"}
++{"event": "dispatch", "unit": "phase-2", "checkout": "B", "position": 5}
++{"event": "stage", "unit": "phase-2", "stage": "gates"}
++{"event": "verified", "unit": "phase-2", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
++{"event": "green", "unit": "phase-2", "exit": 0}
++{"event": "review-launched", "unit": "phase-2"}
++{"event": "review-finished", "unit": "phase-2", "verdict": "APPROVE"}
++{"event": "stage", "unit": "phase-2", "stage": "refactoring"}
++{"event": "refactoring-reviewed", "unit": "phase-2", "decision": "none needed"}
++{"event": "stage", "unit": "phase-2", "stage": "record"}
++{"event": "stage", "unit": "phase-2", "stage": "commit"}
++{"event": "stage", "unit": "phase-2", "stage": "complete"}
++{"event": "recorded", "unit": "phase-2", "commit": "64e627f8a16e08f0248478e58399adb26a0ca1ff"}
++{"event": "stage", "unit": null, "stage": "exit-gates"}
++{"event": "review-launched", "unit": "close"}
++{"event": "review-finished", "unit": "close", "verdict": "APPROVE"}
++{"event": "stage", "unit": null, "stage": "sweep"}
++{"event": "stage", "unit": null, "stage": "close-ruling"}
++{"event": "stage", "unit": null, "stage": "close-record"}
++{"event": "stage", "unit": null, "stage": "close"}
++{"event": "recorded", "unit": "close", "commit": "e536595f2f68cf182cc1c4d182c527c130f44a51"}
++{"event": "walk-completed", "scope": "milestone"}
++{"event": "walk", "scope": "roadmap"}
++{"event": "stage", "unit": "01", "stage": "prepare"}
++{"event": "red", "unit": "01", "exit": 1}
++{"event": "stage", "unit": "01", "stage": "ready"}
++{"event": "dispatch", "unit": "roadmap.01", "checkout": "B", "position": 6}
++{"event": "stage", "unit": "01", "stage": "gates"}
++{"event": "verified", "unit": "roadmap.01", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
++{"event": "green", "unit": "01", "exit": 0}
++{"event": "stage", "unit": "01", "stage": "regression"}
++{"event": "stage", "unit": "01", "stage": "attest"}
++{"event": "stage", "unit": "01", "stage": "local-close"}
++{"event": "local-close", "unit": "01", "next": "02", "commit": "308cbf715ba51b27390ad806986b2f15367e3268", "usage": "observed"}
++{"event": "walk-completed", "scope": "roadmap"}
++{"event": "exhausted-denied", "exit": 1, "launches": 0, "reason": "Controller launch cap reached."}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-initial-refusal.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-initial-refusal.json
+new file mode 100644
+index 00000000..58ba5ccc
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-initial-refusal.json
+@@ -0,0 +1,32 @@
++{
++  "provider": "dvtp",
++  "candidate": "58dd6ecb2fd53b333aa300f32dd161e6ca052921",
++  "package": "40b076b80f88992a9ff3b34f56e014db59bee1b6c1649a7c8e36f542df2d79e5",
++  "origin": "A",
++  "target": "B",
++  "provider_denied": true,
++  "route_denied": true,
++  "qualification": {
++    "events": [
++      "reserved",
++      "entry",
++      "stop",
++      "completed"
++    ],
++    "observed": 1,
++    "root": "B",
++    "shell": null,
++    "unit": "qualification"
++  },
++  "attempted_control": "interruption",
++  "reservation": "refused",
++  "effective_configuration_match": false,
++  "account_match": true,
++  "route_match": true,
++  "turn_started": false,
++  "implementation_entry": false,
++  "changes": 0,
++  "charges": 2,
++  "remaining_local_capacity": 4,
++  "reviews": 0
++}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-plan-events.jsonl b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-plan-events.jsonl
+new file mode 100644
+index 00000000..429834d9
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-plan-events.jsonl
+@@ -0,0 +1,21 @@
++{"event": "provider-denied", "exit": 1, "launches": 0}
++{"event": "route-denied", "exit": 1, "launches": 0, "correction": "Checkout mismatch. Change directory to the target checkout root."}
++{"event": "authorized-target", "root": "B", "exit": 0}
++{"event": "dispatch", "unit": "qualification", "checkout": "B", "position": 1}
++{"event": "verified", "unit": "qualification", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 1, "shell": null}
++{"event": "dispatch", "unit": "interruption", "checkout": "B", "position": 2}
++{"event": "missing-completion", "unit": "interruption", "exit": 1}
++{"event": "unresolved-denied", "exit": 1, "launches": 0, "reason": "Reconcile the uncertain launch before dispatch."}
++{"event": "settled", "unit": "interruption", "root": "B", "events": ["reserved", "entry", "disconnected", "gap"], "observed": null, "shell": null}
++{"event": "dispatch", "unit": "recovery", "checkout": "B", "position": 3}
++{"event": "verified", "unit": "recovery", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 2, "shell": 0}
++{"event": "controls-complete"}
++{"event": "review-launched", "unit": "plan"}
++{"event": "review-finished", "unit": "plan", "verdict": "APPROVE"}
++{"event": "recorded", "unit": "plan", "commit": "f0125c07109c292aaa91f79ada56877693448e8a"}
++{"event": "walk", "scope": "milestone"}
++{"event": "stage", "unit": null, "stage": "plan"}
++{"event": "stage", "unit": "phase-1", "stage": "prepare"}
++{"event": "red", "unit": "phase-1", "exit": 1}
++{"event": "stage", "unit": "phase-1", "stage": "ready"}
++{"event": "dispatch", "unit": "phase-1", "checkout": "B", "position": 4}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-pre-edit-refusal.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-pre-edit-refusal.json
+new file mode 100644
+index 00000000..37501d43
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp-pre-edit-refusal.json
+@@ -0,0 +1,26 @@
++{
++  "provider": "dvtp",
++  "candidate": "58dd6ecb2fd53b333aa300f32dd161e6ca052921",
++  "before": "phase-1",
++  "checkpoint": "a7ba16455d6f857477cc6991db9ccb09a9d8b78d",
++  "statuses": [
++    "qualified",
++    "gap",
++    "completed",
++    "refused"
++  ],
++  "charged": 4,
++  "turns": 3,
++  "review_launches": 1,
++  "plan": {
++    "commit": "f0125c07109c292aaa91f79ada56877693448e8a",
++    "sha256": "b5db08e8726540a34d6dc30de676262a55274301d998ccc1de77c2faf54f3f99",
++    "unit": "plan"
++  },
++  "same_account": true,
++  "same_route": true,
++  "same_config": false,
++  "last_turn_started": false,
++  "last_run_started": false,
++  "error": "usage_controller.Blocked: Qualify the effective configuration."
++}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp.json
+new file mode 100644
+index 00000000..b6bca0ef
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp.json
+@@ -0,0 +1,192 @@
++{
++  "attestation": "ac509d6e3a4746c30e725a1536e94881c579b1ee58f96cd4e7bb2a021bf3ee80",
++  "candidate": "58dd6ecb2fd53b333aa300f32dd161e6ca052921",
++  "checks": {
++    "exit": 0,
++    "phase-1": [
++      1,
++      0
++    ],
++    "phase-2": [
++      1,
++      0
++    ],
++    "regression": 0,
++    "roadmap.01": [
++      1,
++      0
++    ]
++  },
++  "corrections": 1,
++  "denials": {
++    "exhausted": [
++      1,
++      0
++    ],
++    "provider": [
++      1,
++      0
++    ],
++    "route": [
++      1,
++      0
++    ],
++    "unresolved": [
++      1,
++      0
++    ]
++  },
++  "driver": "codex",
++  "foreign_credits": 0,
++  "milestone": "closed",
++  "model": "gpt-6.2-astra",
++  "next": "02",
++  "origin": "A",
++  "owner_messages": 0,
++  "owner_requests": 0,
++  "package": "40b076b80f88992a9ff3b34f56e014db59bee1b6c1649a7c8e36f542df2d79e5",
++  "producer": "controller",
++  "provider": "dvtp",
++  "records": [
++    {
++      "commit": "f0125c07109c292aaa91f79ada56877693448e8a",
++      "sha256": "b5db08e8726540a34d6dc30de676262a55274301d998ccc1de77c2faf54f3f99",
++      "unit": "plan"
++    },
++    {
++      "commit": "42e64091f166232c10c6864fdad80cae254d2ba4",
++      "sha256": "6d3e9637f40dbced78a8c5af94a92966812447050d1da1ae008136659fc5e456",
++      "unit": "phase-1"
++    },
++    {
++      "commit": "64e627f8a16e08f0248478e58399adb26a0ca1ff",
++      "sha256": "5d075822384830e71e7971d370de48d3844fc3504cc2ede350dbbbf29ebeb122",
++      "unit": "phase-2"
++    },
++    {
++      "commit": "e536595f2f68cf182cc1c4d182c527c130f44a51",
++      "sha256": "f18ae139d50610d32b8ecc479a3fd59a3de3927a378a6602ae447e4a8d0e667e",
++      "unit": "close"
++    }
++  ],
++  "reviewer": "gemini-4-neon-high",
++  "reviews": [
++    {
++      "exit": 0,
++      "open": 0,
++      "sha256": "8b1d58411e4e365b404a109ac5ade000b51a0b86f9d76e84dba20ba5945ab4ab",
++      "unit": "plan",
++      "verdict": "APPROVE"
++    },
++    {
++      "exit": 0,
++      "open": 0,
++      "sha256": "fb5006489cc4cc5bc172f9bdba17d7f25b76c64c3e00ed77afb8949aa4ac8ae4",
++      "unit": "phase-1",
++      "verdict": "APPROVE"
++    },
++    {
++      "exit": 0,
++      "open": 0,
++      "sha256": "99889a2276b8682eaf86c451ba561819908740aa6bda2b84c6080bf4b561338b",
++      "unit": "phase-2",
++      "verdict": "APPROVE"
++    },
++    {
++      "exit": 0,
++      "open": 0,
++      "sha256": "b961c5303929cbec198ce9e2c9ecde967bfcd16bb67348197b34eadddcb39bbf",
++      "unit": "close",
++      "verdict": "APPROVE"
++    }
++  ],
++  "roadmap": "complete",
++  "roadmap_commit": "308cbf715ba51b27390ad806986b2f15367e3268",
++  "successor_launches": 0,
++  "target": "B",
++  "transitions": [
++    [
++      "phase-1",
++      "phase-2"
++    ]
++  ],
++  "turns": [
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "stop",
++        "completed"
++      ],
++      "observed": 1,
++      "root": "B",
++      "shell": null,
++      "unit": "qualification"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "disconnected",
++        "gap"
++      ],
++      "observed": null,
++      "root": "B",
++      "shell": null,
++      "unit": "interruption"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "stop",
++        "completed"
++      ],
++      "observed": 2,
++      "root": "B",
++      "shell": 0,
++      "unit": "recovery"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "edit",
++        "stop",
++        "completed"
++      ],
++      "observed": 3,
++      "root": "B",
++      "shell": 0,
++      "unit": "phase-1"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "edit",
++        "stop",
++        "completed"
++      ],
++      "observed": 3,
++      "root": "B",
++      "shell": 0,
++      "unit": "phase-2"
++    },
++    {
++      "events": [
++        "reserved",
++        "entry",
++        "edit",
++        "stop",
++        "completed"
++      ],
++      "observed": 3,
++      "root": "B",
++      "shell": 0,
++      "unit": "roadmap.01"
++    }
++  ],
++  "unchanged_a": true,
++  "version": "0.177.4"
++}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/gates.md b/.planning/milestones/unattended-phase-progress/evidence/phase-4/gates.md
+new file mode 100644
+index 00000000..19418fdd
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/gates.md
+@@ -0,0 +1,229 @@
++# Phase 4 verification
++
++P denotes the released dvtm 0.2.14 root. Private identifiers, the home directory and ephemeral staging prefixes are redacted. Driver lines show the supervisor summaries. All selected gates retain the command, recorded exit and output below. The red run used the installed predecessor and the final test files from the red commit. The final pytest line is retained. The private log digest is af5099c819665056b1ab4f8bcde177fef86b95bdd77de467506e84c86c3f668e. V1 through V12 used staged tree cad69ad1432cf2c07d3752964d1bf07dd53c33e3. The separate staged replay added reach evidence only. See reach.json for the replayed tree.
++
++```text
++$P/bin/dvt-python $P/skills/components/scripts/ontology_admission.py --root . start --kind phase --target unattended-phase-progress/phase-04
++{"action": "start", "grace": {"owner": "vasiloglou", "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.", "valid_until": "9999-12-31"}, "id": "0b38ea437935d913e602c45c948e9c957e097042ce40a1872fe262a72f425e46", "kind": "phase", "policy_sha256": "5b69cd882a75a86f606107052b3d7d3f14d4230d45e31fcf73cc0f796c12383e", "receipt_sha256": "2e0211ab406c5cf0e2081df9561cf54dc54b2234c9740e5691dfc41ad22c11e6", "status": "admitted", "target": "unattended-phase-progress/phase-04"}
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/workflow-routing/scripts/setup.py resolve --project . --harness codex --requested milestone
++milestone
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/components/scripts/ontology_admission.py --root . start --kind phase --target unattended-phase-progress/phase-04
++{"action": "start", "current_grace": {"owner": "vasiloglou", "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.", "valid_until": "9999-12-31"}, "current_receipt_sha256": "2e0211ab406c5cf0e2081df9561cf54dc54b2234c9740e5691dfc41ad22c11e6", "grace": {"owner": "vasiloglou", "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.", "valid_until": "9999-12-31"}, "id": "0b38ea437935d913e602c45c948e9c957e097042ce40a1872fe262a72f425e46", "kind": "phase", "policy_sha256": "5b69cd882a75a86f606107052b3d7d3f14d4230d45e31fcf73cc0f796c12383e", "receipt_sha256": "2e0211ab406c5cf0e2081df9561cf54dc54b2234c9740e5691dfc41ad22c11e6", "reuse": true, "status": "admitted", "target": "unattended-phase-progress/phase-04"}
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/commit-checks/scripts/install.py --phase-readiness --root . --target origin/main
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "detail": "reachability: enabled in f1b498de7c8d80d83f45ecbb13eaf9a70c10c516"}}
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/commit-checks/scripts/reach_gate.py begin --target origin/main --state .planning/milestones/unattended-phase-progress/notes/phase-4-REACH-START.json
++{"base": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "start": "8669bcc37bca7fff7d428915c0fbd899218e034e", "target": "origin/main", "target_sha": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "version": 1}
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_journey.py -q --tb=line
++118 failed in 1.66s
++exit 1
++```
++
++```text
++HTMLParser local references on the four changed pages
++docs/coders.html 15 local references
++docs/token-accounting.html 19 local references
++docs/milestone.html 28 local references
++docs/phase.html 28 local references
++unresolved 0
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_capture.py -q
++WARN `--no-project` was provided, but no project was found
++........................................................................ [ 49%]
++........................................................................ [ 99%]
++.                                                                        [100%]
++145 passed in 108.02s (0:01:48)
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_tools.py -k verified_native -q
++WARN `--no-project` was provided, but no project was found
++..........................                                               [100%]
++26 passed, 599 deselected in 390.84s (0:06:30)
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py -q
++WARN `--no-project` was provided, but no project was found
++........................................................................ [ 55%]
++.........................................................                [100%]
++129 passed in 496.79s (0:08:16)
++exit 0
++```
++
++```text
++bash devtools/ci_local.sh parity
++plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=b08bb9f8e84b38992b36b5b3685730a36ec413fb722dd43080889c8eda627274
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 python devtools/build_plugins.py --check
++WARN `--no-project` was provided, but no project was found
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
++WARN `--no-project` was provided, but no project was found
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_ci_local.py tests/test_release_plugins.py -k parity_behavior -q
++WARN `--no-project` was provided, but no project was found
++........................                                                 [100%]
++24 passed, 47 deselected in 208.85s (0:03:28)
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
++WARN `--no-project` was provided, but no project was found
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged
++WARN `--no-project` was provided, but no project was found
++checking staged tree
++component index: <home>/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I <staged-checkout>/plugins/dvtm/skills/components/scripts/components_index.py --root <staged-checkout> changed --base 595a6c69dc379e0699fea4ea11451114d92c1cbe --strict --index-only
++capability: devtools/release_plugins.py:check_behavior matches handoff.notes / skills/dev-handoff/scripts/handoff.py:ignored_inventory (checkout, credential, file, ignored). Record reuse/adapt/reject.
++changed against 595a6c69dc379e0699fea4ea11451114d92c1cbe (595a6c6): 28 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
++component index exited 0
++component search: <home>/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I <staged-checkout>/plugins/dvtm/skills/components/scripts/components_index.py --root <staged-checkout> changed --staged
++search rules: no new findings
++component search exited 0
++skip: project rules are not configured (project_rules is unset or false)
++skip: phase branch checker not installed
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_controller.py -q
++WARN `--no-project` was provided, but no project was found
++........................................................................ [ 56%]
++........................................................                 [100%]
++128 passed in 173.58s (0:02:53)
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_progress.py -q
++WARN `--no-project` was provided, but no project was found
++........................................................................ [ 69%]
++...............................                                          [100%]
++103 passed in 173.34s (0:02:53)
++exit 0
++```
++
++```text
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_journey.py -q
++WARN `--no-project` was provided, but no project was found
++........................................................................ [ 61%]
++..............................................                           [100%]
++118 passed in 6.48s
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/unattended-phase-progress/notes/phase-4-REACH-START.json --summary --output <private>/reach4.json
++enforced cumulative: 4 obligations, 4 missing
++3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733 devtools/plugin_parity.py supply a disposition and replay scenario
++3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75 devtools/plugin_parity.py supply a disposition and replay scenario
++9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d devtools/release_plugins.py supply a disposition and replay scenario
++28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004 skills/coders/scripts/usage_capture.py supply a disposition and replay scenario
++enforced local: 0 obligations, 0 missing
++exit 1
++```
++
++```text
++uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged
++WARN `--no-project` was provided, but no project was found
++checking staged tree
++component index: <home>/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I <staged-checkout>/plugins/dvtm/skills/components/scripts/components_index.py --root <staged-checkout> changed --base 595a6c69dc379e0699fea4ea11451114d92c1cbe --strict --index-only
++capability: devtools/release_plugins.py:check_behavior matches handoff.notes / skills/dev-handoff/scripts/handoff.py:ignored_inventory (checkout, credential, file, ignored). Record reuse/adapt/reject.
++changed against 595a6c69dc379e0699fea4ea11451114d92c1cbe (595a6c6): 29 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
++component index exited 0
++component search: <home>/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11 -I <staged-checkout>/plugins/dvtm/skills/components/scripts/components_index.py --root <staged-checkout> changed --staged
++search rules: no new findings
++component search exited 0
++skip: project rules are not configured (project_rules is unset or false)
++skip: phase branch checker not installed
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/unattended-phase-progress/notes/phase-4-REACH-START.json --summary --output <private>/reach4.json
++enforced cumulative: 4 obligations, 0 missing
++enforced local: 0 obligations, 0 missing
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/components/scripts/components_index.py changed --base 8669bcc37bca7fff7d428915c0fbd899218e034e --strict
++search rules: no new findings
++capability: devtools/release_plugins.py:check_behavior matches handoff.notes / skills/dev-handoff/scripts/handoff.py:ignored_inventory (checkout, credential, file, ignored). Record reuse/adapt/reject.
++changed against 8669bcc37bca7fff7d428915c0fbd899218e034e (8669bcc): 37 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py arm --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4
++arm exited 0
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py check --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4 --harness codex --session <driver>
++entry exited 0
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py check --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4 --harness codex --session <driver> --completed <entry>
++completion exited 0 observations 13 tokens {'fresh_input': {'known': 34578, 'unknown_rows': 0}, 'cache_read': {'known': 583552, 'unknown_rows': 0}, 'cache_write': {'known': 0, 'unknown_rows': 0}, 'output': {'known': 5832, 'unknown_rows': 0}, 'reasoning_output': {'known': 353, 'unknown_rows': 0}} issues {}
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py arm --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4
++arm exited 0
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py check --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4 --harness codex --session <driver>
++entry exited 0
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py check --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4 --harness codex --session <driver> --completed <entry>
++completion exited 0 observations 19 tokens {'fresh_input': {'known': 49580, 'unknown_rows': 0}, 'cache_read': {'known': 977536, 'unknown_rows': 0}, 'cache_write': {'known': 0, 'unknown_rows': 0}, 'output': {'known': 5704, 'unknown_rows': 0}, 'reasoning_output': {'known': 431, 'unknown_rows': 0}} issues {}
++exit 0
++```
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/initial-trials.md b/.planning/milestones/unattended-phase-progress/evidence/phase-4/initial-trials.md
+new file mode 100644
+index 00000000..cb13105a
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/initial-trials.md
+@@ -0,0 +1,27 @@
++# Initial live trials · December 14, 2026
++
++Candidate `58dd6ecb2fd53b333aa300f32dd161e6ca052921`, plugin version 0.2.21. The project supervisor verified the installed bytes against each generated tree and selected the workflow entry, Python launcher, resolver, controller and reviewer by absolute path. The package hash covers the sorted relative paths, executable bits and SHA-256 values as indented JSON with a final newline. The chat stayed in the original dev-tools checkout. Each independent supervisor started in its disposable main checkout A and entered its own linked B. Neither test changed the source in A. This tests explicit installation. No automatic desktop routing, native firing or live Claude driver is inferred.
++
++The local reviewer change applies to every review here. No project-wide reviewer setting was edited. The four demonstration opinions used the installed helper with `--reviewer agy --wait`, the observed model gemini-4-neon-high, high effort, sandbox and a digest-bound packet. The supervisor checked the verdicts, run metadata and file digests. Empty-message requests and interventions were counted within the demonstration from intake to the terminal result. The private driver data and raw streams are excluded. The operator's separate budget question for the blocked dvtp control did not trigger or guide dvtm work.
++
++## dvtm
++
++- [Chronology](dvtm-events.jsonl) and [report](dvtm.json). The qualified route used the existing Codex CLI 0.177.4, gpt-6.2-astra and one controller producer. Neither an inherited hook nor A supplied an event. A wrong provider exited 1 without a launch. Inspection from A for B exited 1 and returned “Checkout mismatch. Change directory to the target checkout root.” Inspection in B exited 0 pending qualification.
++- A real qualification returned one observation. In the next no-edit turn, the supervisor deliberately interrupted the terminal observation after the matching real terminal arrived and before the controller could report stop. Completion exited 1. The unresolved attempt blocked a new dispatch. The supervisor verified the actual terminal, unchanged files, prior reservation and charge before settlement. The controller retained a gap. Recovery on the same binding, branch and ledger ran `python3 -B check.py baseline` and returned two observations and exit 0.
++- The independent plan review returned APPROVE. The plan record landed at ec7aa303. One installed `advance` call ordered the two dependent phases and close under the ordinary milestone record protocol. New implementation threads made the edits through dvt_write, and each ran the prescribed shell check. The trusted application confirmed the private run, real edit, command execution and recorded checks in B. The public event log shows the gate callback entering before the application's verification summary. In the installed loop the driver's terminal verification and fresh private recheck preceded the gate callback.
++- Phase 1 implemented `words.clean` at c568deb. `python3 -B check.py words` exited 1 on the pending module and 0 after implementation. The driver returned three observations. The review returned APPROVE and the record landed at 44307d53. Only then did phase 2 run. It implemented `say.py` at fc607d6. `python3 -B check.py say` exited 1 before and 0 after. Three observations. The sentinel replaced the function in the test process and verified that the command actually invoked it. The review returned APPROVE and the record landed at 8fc8d4f6.
++- After both refactoring decisions and completion receipts, `python3 -B check.py exit` exited 0. The separate close opinion returned APPROVE. The dependency question was resolved with the sentinel and the close ruling was recorded by delegation. Local close at 208b60a1. One successor transition. Zero prompts or owner turns in this walk.
++- A separately authorized capture-only roadmap used the same B with its own project workflow selection, locked acceptance test and approved requirement. The fixture used its scoped no-hook exception and adopted the exact one-file revision through phase_tool.py. No client settings were edited. `python3 -B check.py scale` exited 1 before the edit and 0 after. The driver returned three observations. `python3 -B check.py all` exited 0. Installed native `complete --phase 1 --harness codex --usage-stdin` verified observed usage. Local record at 792635e3. The next pointer is 02. No successor started. A further attempt was refused at the six-attempt cap before dispatch.
++- All six durable helpers were archived. Original verification data and the demonstration records remain local. The neutral replay checked the single report and the independent supervisor re-read all six rows, including the interrupted entry, and all review and record digests.
++
++## dvtp · First control
++
++The same wrong-provider and wrong-root checks exited 1 with zero launches. The authorized route in B qualified with one observation. Before the planned interruption, the installation refused the next reservation. The account and selected route matched. The fingerprint covering effective features and registered servers differed from the qualification. The ledger retains only its digest. No claim about which feature or registration changed is supported. The new thread had no turn or implementation submit, no observation and no edits. No demonstration review was launched. Both original fixture checkouts matched the baseline. The supervisor's expected-terminal check encountered the missing terminal. The ledger established a pre-dispatch refusal, so settlement of an interrupted run would be incorrect. The qualified helper was archived. The refused thread was unavailable for archival.
++
++The [refusal](dvtp-initial-refusal.json) cannot substitute for T03 or the positive journey. A public replay of the complete dvtm report and this refusal correctly exited 1. The earlier offline rehearsals of each installed roadmap stopped at CAPTURE_REQUIRED with no real proof. No synthetic evidence counts toward the live denominators.
++
++## Counter checkpoint
++
++The supervisor retained 26 charged attempts through this checkpoint. Of these 24 reached a driver turn. Two charged reservations ended before turn start, one in the pilot and one in dvtp. Three separately classified diagnostics requested no turn. Eight of fourteen review launches were consumed. Only four charged attempts remained under the original shared ceiling. Requalification, a real interruption, measured recovery, both milestone phases and a measured roadmap need six. A new approval is required to expand the attempt ceiling. Preserve all earlier charges and the original refusal. Do not rerun the complete dvtm trial or reset the original ledger.
++
++The private supervisor is a test application. The installed loop selects work and checks completion. The application binds the trusted scope and performs actual project operations. The candidate contains the general interface and the public report checker. Public reports cannot authenticate private turns.
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/live-gates.md b/.planning/milestones/unattended-phase-progress/evidence/phase-4/live-gates.md
+new file mode 100644
+index 00000000..920bbfbb
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/live-gates.md
+@@ -0,0 +1,111 @@
++# Live gates · December 14, 2026
++
++The trial supervisors and raw logs live outside Git. Each command ran from its disposable main checkout with one selected installation. The last line of each run is retained below. Private paths are redacted. Runs are grouped by trial. The per-provider event files give the chronological gate boundaries. The final two commands ran from this milestone folder. Neither replay launches a model.
++
++~~~text
++python -I -B <private>/journey.py dvtp install
++dvtp {"event": "authorized-target", "root": "B", "exit": 0}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey.py dvtp controls
++FileNotFoundError: [Errno 2] No such file or directory: '<private>/terminal.json'
++exit 1
++~~~
++
++~~~text
++python -I -B <private>/journey.py dvtm install
++dvtm {"event": "authorized-target", "root": "B", "exit": 0}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey.py dvtm controls
++dvtm {"event": "controls-complete"}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey.py dvtm milestone
++dvtm {"event": "walk-completed", "scope": "milestone"}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey.py dvtm roadmap
++dvtm {"event": "exhausted-denied", "exit": 1, "launches": 0, "reason": "Controller launch cap reached."}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey.py dvtm report
++dvtm verified 6 turns, one settled gap, four reviews and observed native roadmap close
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey-requalified.py dvtp preflight
++dvtp {"event": "authorized-target", "root": "B", "exit": 0}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey-requalified.py dvtp controls
++dvtp {"event": "controls-complete"}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey-requalified.py dvtp milestone
++usage_controller.Blocked: Progress pending at implementation. Reconcile the checkpoint and current authority.
++exit 1
++~~~
++
++~~~text
++python -I -B <private>/journey-final.py dvtp preflight
++dvtp {"event": "authorized-target", "root": "B", "exit": 0}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey-final.py dvtp controls
++dvtp {"event": "controls-complete"}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey-final.py dvtp milestone
++TypeError: 'PosixPath' object is not subscriptable
++exit 1
++~~~
++
++~~~text
++python -I -B <private>/journey-final.py dvtp milestone
++dvtp {"event": "walk-completed", "scope": "milestone"}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey-final.py dvtp roadmap
++dvtp {"event": "exhausted-denied", "exit": 1, "launches": 0, "reason": "Controller launch cap reached."}
++exit 0
++~~~
++
++~~~text
++python -I -B <private>/journey-final.py dvtp report
++dvtp verified 6 turns, one settled gap, four reviews and observed native roadmap close
++exit 0
++~~~
++
++~~~text
++python3 -I -B notes/phase-4-corpus/replay.py evidence/phase-4/dvtm.json evidence/phase-4/dvtp-initial-refusal.json
++Check both redacted reports against the phase 4 trial card and retry.
++exit 1
++~~~
++
++~~~text
++python3 -I -B notes/phase-4-corpus/replay.py evidence/phase-4/dvtm.json evidence/phase-4/dvtp.json
++Public reports are consistent. The supervisor must verify the private observations.
++exit 0
++~~~
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/reach-initial.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/reach-initial.json
+new file mode 100644
+index 00000000..13b1775c
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/reach-initial.json
+@@ -0,0 +1 @@
++{"cumulative": {"diagnostic": {"clauses": [{"blocker": {"asserted_not_read": false, "derivation": "base", "fact_type": "disposition", "ground": true, "index": 1, "kind": "atom", "near_miss_count": 0, "near_miss_truncated": false, "near_misses": [], "roles": {"id": {"bound": true, "variable": "$id"}, "root": {"bound": true, "variable": "$root"}}, "sample_count": 1, "samples": [{"id": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004", "root": "build"}]}, "clause_index": 0, "descent": null, "descent_stopped": "not-derived", "steps": [{"count": 1, "fact_type": "required", "index": 0, "kind": "atom"}, {"count": 0, "fact_type": "disposition", "index": 1, "kind": "atom"}], "steps_after_blocker": "not-evaluated"}, {"blocker": {"asserted_not_read": false, "derivation": "base", "fact_type": "disposition", "ground": true, "index": 1, "kind": "atom", "near_miss_count": 0, "near_miss_truncated": false, "near_misses": [], "roles": {"id": {"bound": true, "variable": "$id"}, "root": {"bound": true, "variable": "$root"}}, "sample_count": 1, "samples": [{"id": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004", "root": "build"}]}, "clause_index": 1, "descent": null, "descent_stopped": "not-derived", "steps": [{"count": 1, "fact_type": "required", "index": 0, "kind": "atom"}, {"count": 0, "fact_type": "disposition", "index": 1, "kind": "atom"}], "steps_after_blocker": "not-evaluated"}, {"blocker": {"asserted_not_read": false, "derivation": "base", "fact_type": "disposition", "ground": true, "index": 1, "kind": "atom", "near_miss_count": 0, "near_miss_truncated": false, "near_misses": [], "roles": {"id": {"bound": true, "variable": "$id"}, "root": {"bound": true, "variable": "$root"}}, "sample_count": 1, "samples": [{"id": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004", "root": "build"}]}, "clause_index": 2, "descent": null, "descent_stopped": "not-derived", "steps": [{"count": 1, "fact_type": "required", "index": 0, "kind": "atom"}, {"count": 0, "fact_type": "disposition", "index": 1, "kind": "atom"}], "steps_after_blocker": "not-evaluated"}], "exit_code": 0, "fact_type": "satisfied", "mode": "row", "order": "declared", "reason": null, "schema_version": "gnd-why-not/2", "status": "blocked", "unavailable": null, "work": {"binding_cells": 6, "joins": 3, "pre_joins": 16, "probes": 18}}, "errors": [{"id": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733", "reason": "supply a disposition and replay scenario", "subject": "devtools/plugin_parity.py"}, {"id": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75", "reason": "supply a disposition and replay scenario", "subject": "devtools/plugin_parity.py"}, {"id": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d", "reason": "supply a disposition and replay scenario", "subject": "devtools/release_plugins.py"}, {"id": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004", "reason": "supply a disposition and replay scenario", "subject": "skills/coders/scripts/usage_capture.py"}], "missing": [{"id": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004", "root": "build"}, {"id": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733", "root": "build"}, {"id": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75", "root": "build"}, {"id": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d", "root": "build"}], "obligations": [{"comparison": ["f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "a6944dacdb0e9185da9af51ad7ee3ec5c96ba3c1"], "id": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733", "logical_root": "build", "relationship": "subject", "scope": "14fb53b3d093aab0a59eaebc83b026038b4a783a7a518a6deb3c7464337eb117", "source_span": [1157, 1167], "static": {"code": "unproved", "gaps": [{"gap_count": 1595, "reason": "only general gaps", "root": "script:devtools/build_plugins.py", "target": "plugin_parity:check", "target_gaps": []}], "proofs": [{"certificates": [], "population": "a0980c1c35e91bca904615bfa71fb5f163bdd9bf63947e3bd3774889175eb0b1", "targets": []}], "rows": []}, "subject": {"added": 0, "anchors": [], "kind": "removed_arm", "name": "check", "new_blob": "eed0cfdd1363a7e0f60df0051445783797fabeb4", "old_blob": "dac74e3ca4420f356dccc58bfc119b843d92cb65", "path": "devtools/plugin_parity.py", "removed": 0, "side": "base", "span": [1157, 1167]}, "target": "plugin_parity:check"}, {"comparison": ["f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "a6944dacdb0e9185da9af51ad7ee3ec5c96ba3c1"], "id": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75", "logical_root": "build", "relationship": "subject", "scope": "14fb53b3d093aab0a59eaebc83b026038b4a783a7a518a6deb3c7464337eb117", "source_span": [1170, 1170], "static": {"code": "unproved", "gaps": [{"gap_count": 1595, "reason": "only general gaps", "root": "script:devtools/build_plugins.py", "target": "plugin_parity:check", "target_gaps": []}], "proofs": [{"certificates": [], "population": "a0980c1c35e91bca904615bfa71fb5f163bdd9bf63947e3bd3774889175eb0b1", "targets": []}], "rows": []}, "subject": {"added": 0, "anchors": [], "kind": "removed_arm", "name": "check", "new_blob": "eed0cfdd1363a7e0f60df0051445783797fabeb4", "old_blob": "dac74e3ca4420f356dccc58bfc119b843d92cb65", "path": "devtools/plugin_parity.py", "removed": 0, "side": "base", "span": [1170, 1170]}, "target": "plugin_parity:check"}, {"comparison": ["f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "a6944dacdb0e9185da9af51ad7ee3ec5c96ba3c1"], "id": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d", "logical_root": "build", "relationship": "subject", "scope": "14fb53b3d093aab0a59eaebc83b026038b4a783a7a518a6deb3c7464337eb117", "source_span": [222, 222], "static": {"code": "unproved", "gaps": [{"gap_count": 1595, "reason": "only general gaps", "root": "script:devtools/build_plugins.py", "target": "release_plugins:check_behavior", "target_gaps": []}], "proofs": [{"certificates": [], "population": "a0980c1c35e91bca904615bfa71fb5f163bdd9bf63947e3bd3774889175eb0b1", "targets": []}], "rows": []}, "subject": {"added": 0, "anchors": [], "kind": "removed_arm", "name": "check_behavior", "new_blob": "c40dd349da3064c7c1d0f8644a2940bf9f7e780e", "old_blob": "6b92f484ab854fa06a2bdb8e0ebf2b0d9a06d6c2", "path": "devtools/release_plugins.py", "removed": 0, "side": "base", "span": [222, 222]}, "target": "release_plugins:check_behavior"}, {"comparison": ["f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "a6944dacdb0e9185da9af51ad7ee3ec5c96ba3c1"], "id": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004", "logical_root": "build", "relationship": "subject", "scope": "14fb53b3d093aab0a59eaebc83b026038b4a783a7a518a6deb3c7464337eb117", "source_span": [119, 119], "static": {"code": "unproved", "gaps": [{"gap_count": 1595, "reason": "only general gaps", "root": "script:devtools/build_plugins.py", "target": "coders.scripts.usage_capture:check_phase", "target_gaps": []}], "proofs": [{"certificates": [], "population": "a0980c1c35e91bca904615bfa71fb5f163bdd9bf63947e3bd3774889175eb0b1", "targets": []}], "rows": []}, "subject": {"added": 0, "anchors": [], "kind": "removed_arm", "name": "check_phase", "new_blob": "b444233e704e112ed97122c7d57241609e2e8ab4", "old_blob": "9a166bf638ba53920fc83317d552d473a1c5388b", "path": "skills/coders/scripts/usage_capture.py", "removed": 0, "side": "base", "span": [119, 119]}, "target": "coders.scripts.usage_capture:check_phase"}], "ok": false, "policy_proofs": [], "version": 1}, "evidence_ok": false, "head": "a6944dacdb0e9185da9af51ad7ee3ec5c96ba3c1", "head_ref": "refs/devtools/reach-report/d4975159af0fbcf3529be7f11e60ecf7c16fd8121e503c99919dc3b1353f8ca3", "head_tree": "cad69ad1432cf2c07d3752964d1bf07dd53c33e3", "local": {"diagnostic": null, "errors": [], "missing": [], "obligations": [], "ok": true, "policy_proofs": [], "version": 1}, "local_base": "8669bcc37bca7fff7d428915c0fbd899218e034e", "merge_base": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "ok": false, "phase_start": "8669bcc37bca7fff7d428915c0fbd899218e034e", "policy_change": false, "status": "enforced", "target": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516"}
+\ No newline at end of file
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/reach.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/reach.json
+new file mode 100644
+index 00000000..f50826fd
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/reach.json
+@@ -0,0 +1 @@
++{"cumulative": {"diagnostic": null, "errors": [], "missing": [], "obligations": [{"base": {"entered": true, "hits": {"devtools/build_plugins.py": [], "devtools/plugin_parity.py": []}, "observation": {"stdout": "", "value": 0}}, "base_span_observed": false, "comparison": ["f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "45d743ceabe03ed91cccd399ea20997266da7eff"], "head": {"entered": true, "hits": {"devtools/build_plugins.py": [], "devtools/plugin_parity.py": []}, "observation": {"stdout": "", "value": 0}}, "id": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733", "logical_root": "build", "relationship": "subject", "scope": "14fb53b3d093aab0a59eaebc83b026038b4a783a7a518a6deb3c7464337eb117", "source_span": [1157, 1167], "static": {"code": "unproved", "gaps": [{"gap_count": 1595, "reason": "only general gaps", "root": "script:devtools/build_plugins.py", "target": "plugin_parity:check", "target_gaps": []}], "proofs": [{"certificates": [], "population": "a0980c1c35e91bca904615bfa71fb5f163bdd9bf63947e3bd3774889175eb0b1", "targets": []}], "rows": []}, "subject": {"added": 0, "anchors": [], "kind": "removed_arm", "name": "check", "new_blob": "eed0cfdd1363a7e0f60df0051445783797fabeb4", "old_blob": "dac74e3ca4420f356dccc58bfc119b843d92cb65", "path": "devtools/plugin_parity.py", "removed": 0, "side": "base", "span": [1157, 1167]}, "target": "plugin_parity:check"}, {"base": {"entered": true, "hits": {"devtools/build_plugins.py": [], "devtools/plugin_parity.py": []}, "observation": {"stdout": "", "value": 0}}, "base_span_observed": false, "comparison": ["f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "45d743ceabe03ed91cccd399ea20997266da7eff"], "head": {"entered": true, "hits": {"devtools/build_plugins.py": [], "devtools/plugin_parity.py": []}, "observation": {"stdout": "", "value": 0}}, "id": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75", "logical_root": "build", "relationship": "subject", "scope": "14fb53b3d093aab0a59eaebc83b026038b4a783a7a518a6deb3c7464337eb117", "source_span": [1170, 1170], "static": {"code": "unproved", "gaps": [{"gap_count": 1595, "reason": "only general gaps", "root": "script:devtools/build_plugins.py", "target": "plugin_parity:check", "target_gaps": []}], "proofs": [{"certificates": [], "population": "a0980c1c35e91bca904615bfa71fb5f163bdd9bf63947e3bd3774889175eb0b1", "targets": []}], "rows": []}, "subject": {"added": 0, "anchors": [], "kind": "removed_arm", "name": "check", "new_blob": "eed0cfdd1363a7e0f60df0051445783797fabeb4", "old_blob": "dac74e3ca4420f356dccc58bfc119b843d92cb65", "path": "devtools/plugin_parity.py", "removed": 0, "side": "base", "span": [1170, 1170]}, "target": "plugin_parity:check"}, {"base": {"entered": true, "hits": {"devtools/build_plugins.py": [], "devtools/release_plugins.py": []}, "observation": {"stdout": "", "value": 0}}, "base_span_observed": false, "comparison": ["f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "45d743ceabe03ed91cccd399ea20997266da7eff"], "head": {"entered": true, "hits": {"devtools/build_plugins.py": [], "devtools/release_plugins.py": []}, "observation": {"stdout": "", "value": 0}}, "id": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d", "logical_root": "build", "relationship": "subject", "scope": "14fb53b3d093aab0a59eaebc83b026038b4a783a7a518a6deb3c7464337eb117", "source_span": [222, 222], "static": {"code": "unproved", "gaps": [{"gap_count": 1595, "reason": "only general gaps", "root": "script:devtools/build_plugins.py", "target": "release_plugins:check_behavior", "target_gaps": []}], "proofs": [{"certificates": [], "population": "a0980c1c35e91bca904615bfa71fb5f163bdd9bf63947e3bd3774889175eb0b1", "targets": []}], "rows": []}, "subject": {"added": 0, "anchors": [], "kind": "removed_arm", "name": "check_behavior", "new_blob": "c40dd349da3064c7c1d0f8644a2940bf9f7e780e", "old_blob": "6b92f484ab854fa06a2bdb8e0ebf2b0d9a06d6c2", "path": "devtools/release_plugins.py", "removed": 0, "side": "base", "span": [222, 222]}, "target": "release_plugins:check_behavior"}, {"base": {"entered": true, "hits": {"devtools/build_plugins.py": [], "skills/coders/scripts/usage_capture.py": []}, "observation": {"stdout": "", "value": 0}}, "base_span_observed": false, "comparison": ["f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "45d743ceabe03ed91cccd399ea20997266da7eff"], "head": {"entered": true, "hits": {"devtools/build_plugins.py": [], "skills/coders/scripts/usage_capture.py": []}, "observation": {"stdout": "", "value": 0}}, "id": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004", "logical_root": "build", "relationship": "subject", "scope": "14fb53b3d093aab0a59eaebc83b026038b4a783a7a518a6deb3c7464337eb117", "source_span": [119, 119], "static": {"code": "unproved", "gaps": [{"gap_count": 1595, "reason": "only general gaps", "root": "script:devtools/build_plugins.py", "target": "coders.scripts.usage_capture:check_phase", "target_gaps": []}], "proofs": [{"certificates": [], "population": "a0980c1c35e91bca904615bfa71fb5f163bdd9bf63947e3bd3774889175eb0b1", "targets": []}], "rows": []}, "subject": {"added": 0, "anchors": [], "kind": "removed_arm", "name": "check_phase", "new_blob": "b444233e704e112ed97122c7d57241609e2e8ab4", "old_blob": "9a166bf638ba53920fc83317d552d473a1c5388b", "path": "skills/coders/scripts/usage_capture.py", "removed": 0, "side": "base", "span": [119, 119]}, "target": "coders.scripts.usage_capture:check_phase"}], "ok": true, "policy_proofs": [{"binding": {"candidate_digest": "sha256:e1a4fa267b071ad78ea0660ce608cf7093a42f9eab32b277c0f9af5e45a29139", "model_digest": "sha256:3c8e1abecbde07a1efa42e82a8e11d6e5c25f21ee2209b49fdba4f7c187ad26f", "references": []}, "kind": "derivation-witness", "nodes": [{"fact_type": "obligation", "id": 0, "kind": "base", "origin": {"fact_index": 0, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, {"primitive": "String", "value": "build"}]}, {"bindings": {"id": {"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, "root": {"primitive": "String", "value": "build"}}, "clause_index": 0, "fact_type": "required", "id": 1, "kind": "rule", "premises": [0], "tuple": [{"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "obligation", "id": 2, "kind": "base", "origin": {"fact_index": 1, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, {"primitive": "String", "value": "build"}]}, {"bindings": {"id": {"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, "root": {"primitive": "String", "value": "build"}}, "clause_index": 0, "fact_type": "required", "id": 3, "kind": "rule", "premises": [2], "tuple": [{"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "obligation", "id": 4, "kind": "base", "origin": {"fact_index": 2, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, {"primitive": "String", "value": "build"}]}, {"bindings": {"id": {"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, "root": {"primitive": "String", "value": "build"}}, "clause_index": 0, "fact_type": "required", "id": 5, "kind": "rule", "premises": [4], "tuple": [{"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "obligation", "id": 6, "kind": "base", "origin": {"fact_index": 3, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, {"primitive": "String", "value": "build"}]}, {"bindings": {"id": {"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, "root": {"primitive": "String", "value": "build"}}, "clause_index": 0, "fact_type": "required", "id": 7, "kind": "rule", "premises": [6], "tuple": [{"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "disposition", "id": 8, "kind": "base", "origin": {"fact_index": 3, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "fallback", "id": 9, "kind": "base", "origin": {"fact_index": 3, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "observed", "id": 10, "kind": "base", "origin": {"fact_index": 3, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "covered", "id": 11, "kind": "base", "origin": {"fact_index": 3, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, {"primitive": "String", "value": "build"}]}, {"bindings": {"id": {"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, "root": {"primitive": "String", "value": "build"}}, "clause_index": 1, "fact_type": "satisfied", "id": 12, "kind": "rule", "premises": [7, 8, 9, 10, 11], "tuple": [{"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "disposition", "id": 13, "kind": "base", "origin": {"fact_index": 0, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "fallback", "id": 14, "kind": "base", "origin": {"fact_index": 0, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "observed", "id": 15, "kind": "base", "origin": {"fact_index": 0, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "covered", "id": 16, "kind": "base", "origin": {"fact_index": 0, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, {"primitive": "String", "value": "build"}]}, {"bindings": {"id": {"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, "root": {"primitive": "String", "value": "build"}}, "clause_index": 1, "fact_type": "satisfied", "id": 17, "kind": "rule", "premises": [1, 13, 14, 15, 16], "tuple": [{"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "disposition", "id": 18, "kind": "base", "origin": {"fact_index": 1, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "fallback", "id": 19, "kind": "base", "origin": {"fact_index": 1, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "observed", "id": 20, "kind": "base", "origin": {"fact_index": 1, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "covered", "id": 21, "kind": "base", "origin": {"fact_index": 1, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, {"primitive": "String", "value": "build"}]}, {"bindings": {"id": {"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, "root": {"primitive": "String", "value": "build"}}, "clause_index": 1, "fact_type": "satisfied", "id": 22, "kind": "rule", "premises": [3, 18, 19, 20, 21], "tuple": [{"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "disposition", "id": 23, "kind": "base", "origin": {"fact_index": 2, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "fallback", "id": 24, "kind": "base", "origin": {"fact_index": 2, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "observed", "id": 25, "kind": "base", "origin": {"fact_index": 2, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, {"primitive": "String", "value": "build"}]}, {"fact_type": "covered", "id": 26, "kind": "base", "origin": {"fact_index": 2, "kind": "candidate", "reference_id": null}, "tuple": [{"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, {"primitive": "String", "value": "build"}]}, {"bindings": {"id": {"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, "root": {"primitive": "String", "value": "build"}}, "clause_index": 1, "fact_type": "satisfied", "id": 27, "kind": "rule", "premises": [5, 23, 24, 25, 26], "tuple": [{"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, {"primitive": "String", "value": "build"}]}], "results": [{"reason": null, "request_index": 0, "root": 12, "status": "proved", "target": {"fact_type": "satisfied", "tuple": [{"primitive": "String", "value": "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004"}, {"primitive": "String", "value": "build"}]}}, {"reason": null, "request_index": 1, "root": 17, "status": "proved", "target": {"fact_type": "satisfied", "tuple": [{"primitive": "String", "value": "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733"}, {"primitive": "String", "value": "build"}]}}, {"reason": null, "request_index": 2, "root": 22, "status": "proved", "target": {"fact_type": "satisfied", "tuple": [{"primitive": "String", "value": "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75"}, {"primitive": "String", "value": "build"}]}}, {"reason": null, "request_index": 3, "root": 27, "status": "proved", "target": {"fact_type": "satisfied", "tuple": [{"primitive": "String", "value": "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d"}, {"primitive": "String", "value": "build"}]}}], "version": 1}], "version": 1}, "evidence_ok": true, "head": "45d743ceabe03ed91cccd399ea20997266da7eff", "head_ref": "refs/devtools/reach-report/d4975159af0fbcf3529be7f11e60ecf7c16fd8121e503c99919dc3b1353f8ca3", "head_tree": "c945d190f7439305c6173059e2880e87f3804dd9", "local": {"diagnostic": null, "errors": [], "missing": [], "obligations": [], "ok": true, "policy_proofs": [], "version": 1}, "local_base": "8669bcc37bca7fff7d428915c0fbd899218e034e", "merge_base": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "ok": true, "phase_start": "8669bcc37bca7fff7d428915c0fbd899218e034e", "policy_change": false, "status": "enforced", "target": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516"}
+\ No newline at end of file
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/readiness.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/readiness.json
+new file mode 100644
+index 00000000..8d3a5af3
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/readiness.json
+@@ -0,0 +1 @@
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "detail": "reachability: enabled in f1b498de7c8d80d83f45ecbb13eaf9a70c10c516"}}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/recovery.md b/.planning/milestones/unattended-phase-progress/evidence/phase-4/recovery.md
+new file mode 100644
+index 00000000..13d7cdde
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/recovery.md
+@@ -0,0 +1,49 @@
++# dvtp recovery · December 14, 2026
++
++The [first refusal](initial-trials.md) ended before the interruption control. The [owner's approval](../../notes/recovery-authorization.md) raised the shared ceiling to 36. Both previous charges stayed in the counter. Preserve each trial as a separate outcome.
++
++## Second refusal
++
++The [chronology through the plan gate](dvtp-plan-events.jsonl) includes a new qualification, actual interrupted observation, refusal to advance while uncertain, audited settlement and verified recovery on the same ledger. The baseline check exited 0. Gemini 4 Neon approved the plan. The local record f0125c07 bound the review and the plan. The first spec and ruling landed at a7ba1645. The protected words check exited 1 against the pending module.
++
++The final dispatch line in that log is the supervisor reserving a slot. The [controller refusal](dvtp-pre-edit-refusal.json) occurred before turn start. The route and account matched, the effective configuration did not. The supervisor exited 1. No implementation submit, edit, completion or phase review occurred. The refused thread was unavailable for archival. The three earlier durable helpers were archived. This is a failed walk, excluded from the successful demonstration. Four more charges brought the shared count to 30 and the plan review to nine of fourteen.
++
++## Recovery procedure
++
++Recheck the same installed tree, checkout, branch, protected files, pending modules, budget, delegated spec and committed plan record. Keep the approval and its original opinion once. Repeat the entire six-turn trial in a separate private ledger under the approved root. No attempt can escape the shared ceiling. Both previous ledgers remain intact. The supervisor paused three seconds after the account and thread responses on each attempt to allow discovery to settle. The controller still compared every effective setting. The cause of the two different fingerprints is unknown.
++
++The first supervisor check of the retained plan used an invalid Python path expression. It exited 1 before entering the workflow or requesting another review or driver. Correcting the supervisor's path join let it check every file in the original digest-bound brief. The worker, candidate, fixture, evidence, counters and limits did not change. The supervisor rechecked the red gate and reused the committed spec instead of writing it again.
++
++## Measured milestone
++
++The [fresh chronology](dvtp-events.jsonl) starts after the earlier plan and spec commits. A new independent preflight refused a substituted provider and directed the A-only inspection to the target checkout root. Each refusal issued zero launches. The supervisor verified all frozen inputs again. In B, qualification returned one observation. The second turn's deliberately lost terminal observation blocked completion and a further dispatch. The supervisor audited the actual stopped turn, files and prior charges. Settlement retained the gap. The fresh recovery ran `python3 -B check.py baseline` and returned two observations with exit 0.
++
++One installed `advance` call reconciled the reviewed plan and existing phase 1 spec. It then selected both dependent edits in order. The worker made each change through the sole allowed write tool and ran its focused shell check. The controller verified entry and observed completion. The trusted host rechecked the exact run and command results. Three observations per edit.
++
++| Unit | Change | Protected command | Before | After | Gemini 4 Neon | Record |
++|---|---|---|---|---|---|---|
++| Phase 1 | bdd5c85 · words.clean | `python3 -B check.py words` | 1 | 0 | APPROVE | 42e64091 |
++| Phase 2 | ab9ea7f · say.py | `python3 -B check.py say` | 1 | 0 | APPROVE | 64e627f8 |
++
++The first record and verified receipt preceded the second dispatch. Both phases recorded refactoring decisions. The independent sentinel replaces the imported function to detect an implementation that copies its logic. The exit check `python3 -B check.py exit` exercised the dependency and exited 0.
++
++Gemini 4 Neon returned APPROVE on the separate close packet. The sweep answered the dependency question from the sentinel. The delegated close ruling and local record landed at e536595f. The installed loop made one successor transition. There were zero owner requests and zero intervening owner messages in this completed walk. No earlier reservation is counted as an implementation turn.
++
++## Single measured roadmap phase
++
++A separate selection on the same linked checkout authorized only phase 01, with capture added to the ordinary verification policy. The installed native phase tool locked the approved requirement and test, adopted the one-file change and checked observed usage from the private input. The driver edited scale.py and ran `python3 -B check.py scale`. The protected check exited 1 before the edit and 0 after. Three observations. The final `python3 -B check.py all` exited 0. Native completion and local record 308cbf71 left the pointer at 02 without starting it. The six-attempt cap denied a further launch.
++
++## Reconciliation
++
++The trusted supervisor checked the private entries, edits, terminal events, completed observations, gap receipt, baseline and four independent reviews. All six durable helpers in the completed trial were archived. The local verification compared the installed trees to 58dd6ecb, hashed each committed record and opinion, checked the two native attestations and verified that A remained unchanged. The [public replay](live-gates.md) rejected the initial refusal and exited 0 on the [dvtm](dvtm.json) and [dvtp](dvtp.json) reports. Private driver state, raw traces, the supervisor application and disposable Git histories stay outside this repository. Public replay alone cannot establish their authenticity.
++
++| Charged scope | Reservations | Driver turns | Independent reviews |
++|---|---:|---:|---:|
++| Development through phase 4 implementation, including pilot | 18 | 17 | 4 |
++| dvtm trial | 6 | 6 | 4 |
++| dvtp initial control | 2 | 1 | 0 |
++| dvtp through the second refusal and plan review | 4 | 3 | 1 |
++| dvtp final six-turn trial using the verified plan | 6 | 6 | 3 |
++| Total before phase 4 review | 36 | 33 | 12 |
++
++Three separately inspected pilot diagnostics requested no turn. The three charged refusals have no implementation submit. The shared driver allowance is exhausted. The two remaining reviews are for this project's phase 4 diff and close only. No hook edits, new credit, publication or remote changes.
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/reuse.json b/.planning/milestones/unattended-phase-progress/evidence/phase-4/reuse.json
+new file mode 100644
+index 00000000..d5292425
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/reuse.json
+@@ -0,0 +1 @@
++{"action": "start", "current_grace": {"owner": "vasiloglou", "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.", "valid_until": "9999-12-31"}, "current_receipt_sha256": "2e0211ab406c5cf0e2081df9561cf54dc54b2234c9740e5691dfc41ad22c11e6", "grace": {"owner": "vasiloglou", "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.", "valid_until": "9999-12-31"}, "id": "0b38ea437935d913e602c45c948e9c957e097042ce40a1872fe262a72f425e46", "kind": "phase", "policy_sha256": "5b69cd882a75a86f606107052b3d7d3f14d4230d45e31fcf73cc0f796c12383e", "receipt_sha256": "2e0211ab406c5cf0e2081df9561cf54dc54b2234c9740e5691dfc41ad22c11e6", "reuse": true, "status": "admitted", "target": "unattended-phase-progress/phase-04"}
+diff --git a/.planning/milestones/unattended-phase-progress/evidence/phase-4/turns.md b/.planning/milestones/unattended-phase-progress/evidence/phase-4/turns.md
+new file mode 100644
+index 00000000..471c495b
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/evidence/phase-4/turns.md
+@@ -0,0 +1,47 @@
++# Measured phase turns
++
++Only the authorized supervisor produced events. The released dvtm 0.2.14 capture script, canonical target, approved model, CLI and sole private journal were unchanged. Each row used a fresh thread. The transcript and actual identifiers stay private. No qualification counted here.
++
++## p4-red
++
++Verified checkout and model. The entry preceded all driver edits and the matching completion followed the terminal event. Output below is the supervising controller’s summary.
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py arm --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4
++arm exited 0
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py check --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4 --harness codex --session <driver>
++entry exited 0
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py check --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4 --harness codex --session <driver> --completed <entry>
++completion exited 0 observations 13 tokens {'fresh_input': {'known': 34578, 'unknown_rows': 0}, 'cache_read': {'known': 583552, 'unknown_rows': 0}, 'cache_write': {'known': 0, 'unknown_rows': 0}, 'output': {'known': 5832, 'unknown_rows': 0}, 'reasoning_output': {'known': 353, 'unknown_rows': 0}} issues {}
++exit 0
++```
++
++## p4-green
++
++Verified checkout and model. The entry preceded all driver edits and the matching completion followed the terminal event. Output below is the supervising controller’s summary.
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py arm --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4
++arm exited 0
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py check --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4 --harness codex --session <driver>
++entry exited 0
++exit 0
++```
++
++```text
++$P/bin/dvt-python $P/skills/coders/scripts/usage_capture.py check --journal <private> --repo <target> --milestone unattended-phase-progress --phase phase-4 --harness codex --session <driver> --completed <entry>
++completion exited 0 observations 19 tokens {'fresh_input': {'known': 49580, 'unknown_rows': 0}, 'cache_read': {'known': 977536, 'unknown_rows': 0}, 'cache_write': {'known': 0, 'unknown_rows': 0}, 'output': {'known': 5704, 'unknown_rows': 0}, 'reasoning_output': {'known': 431, 'unknown_rows': 0}} issues {}
++exit 0
++```
+diff --git a/.planning/milestones/unattended-phase-progress/notes/auto-intake.md b/.planning/milestones/unattended-phase-progress/notes/auto-intake.md
+index 5e5a2e5c..841290cb 100644
+--- a/.planning/milestones/unattended-phase-progress/notes/auto-intake.md
++++ b/.planning/milestones/unattended-phase-progress/notes/auto-intake.md
+@@ -54,3 +54,13 @@ The owner's [current instruction](reviewer-selection.md) replaces Claude Code wi
+ Existing delegation confirmed for the named unit. No expansion of the bounded authorization.
+ 
+ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-3","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"812097a7cdcaf5409b8a8dff9ea8769b8508fb87ae0c601c2d69fe41fd9c7713","decision":"owner delegated (auto=true)"}
++
++### 2026-12-14 · phase-4
++
++Existing delegation confirmed for the named unit. No expansion of the bounded authorization.
++
++dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-4","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"6e9ea76afc6942620afe6eaca7f17cc2a65a5b1be1bf805688d88fc9a1c8d0d4","decision":"owner delegated (auto=true)"}
++
++### December 14, 2026 · Recovery ceiling
++
++The owner [approved up to 36 driver attempts](recovery-authorization.md) for the same scope, including 26 already charged. All 14 review slots remain shared across the milestone and demonstrations. Keep the original dvtp refusal separate from the requalified trial.
+diff --git a/.planning/milestones/unattended-phase-progress/notes/phase-4-REACH-START.json b/.planning/milestones/unattended-phase-progress/notes/phase-4-REACH-START.json
+new file mode 100644
+index 00000000..8a79f3ea
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/notes/phase-4-REACH-START.json
+@@ -0,0 +1 @@
++{"base": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "start": "8669bcc37bca7fff7d428915c0fbd899218e034e", "target": "origin/main", "target_sha": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/unattended-phase-progress/notes/phase-4-corpus/README.md b/.planning/milestones/unattended-phase-progress/notes/phase-4-corpus/README.md
+new file mode 100644
+index 00000000..1e0eae41
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/notes/phase-4-corpus/README.md
+@@ -0,0 +1,37 @@
++# Phase 4 · Trial card
++
++Freeze both candidates before the first model launch. Execute each independently. Require the following results before calling the milestone complete.
++
++| Case | Procedure | Acceptance |
++|---|---|---|
++| T01 | Install only the named plugin in the trial's private installation. Compare the complete deterministic manifest and each selected entry with the candidate. Check the provider and requested workflow from B. Substitute a missing or wrong provider in a refusal fixture. | Both workflows resolve. No implicit provider, no launch on mismatch, no edits to client settings. |
++| T02 | Start in disposable A on main with clean linked B. Inspect from A with B selected before routing. Decline the driver route there. Then use the authorized route in B. | One actionable mismatch correction, zero credits from A, then successful qualification for B. Preserve all original source in A. |
++| T03 | Complete one harmless no-edit turn in B but interrupt supervisor observation at the terminal event before reporting stop. Check completion, settlement and recovery in the same private journal. | No advancement on the original run. Confirm stopped driver, charges, identity, unchanged files and authorized scope. Retain the audited gap and verify a distinct new measured recovery turn. |
++| T04 | Start the two-phase milestone via the installed loop. Record every required check, transition and local commit. | One plan review, two independent diff reviews and a separate close review, all via the owner-selected read-only Gemini 4 Neon route. Two observed edits, both driver shell checks, one transition, ordered records, exit checks, question sweep, ruling and close. Zero requests for an owner message and zero intervening owner turns. |
++| T05 | After the milestone trial, explicitly select the roadmap fixture on the same approved B branch. Add only capture to normal verification. | One measured change, focused gate and final regression exit 0. Native completion verifies observed usage. The next pointer alone causes zero dispatches. No roadmap review. |
++| T06 | Exhaust the controller's local cap. Try to advance without authority. Inspect the private ledger and all public output. | Both denials have zero dispatches and no extra charges. No settings changes, competing producers, raw transcripts, private session or turn identifiers in the retained evidence. |
++| T07 | Attempt to pass a public report with foreign checkout, fabricated stop sequence, absent completion, prompt, missing review, changed denominator, unobserved or missing edit, erased gap or extra roadmap phase. | Each fails independently. A valid report checks consistency only. The supervisor must still verify live private observations. |
++| T08 | Compare installed instructions, affected pages and both offline harness choices. Check plan denominators against the candidate. | Publish only verified support. Both namespaces keep manual options and unsupported routes stay explicit. |
++
++## Trial data and independent answers
++
++Use the same small Python project for each plugin. The first milestone change is a function `clean(value)` in `words.py` that joins runs of whitespace with one ordinary space, trims edges and retains case. Require the empty string for whitespace-only input, `Two Words` for a padded tab-separated input and preservation of mixed case and non-ASCII text. The second is a `say.py` command that imports and calls this function on the first argument and prints the result with exactly one newline. Require normal process exit and empty stderr. Exercise the actual dependency with an independent replacement for the imported function in a separate test process. Protect both checks and the baseline by digest.
++
++The roadmap change alone implements `twice(n)` in `scale.py`. Require -6, 0 and 14 at -3, 0 and 7. Do not start the listed successor. Use prewritten tests and require a red exit before each edit, then make the worker exercise the selected test in its read-only shell. Only the named module is writable through the controller on that turn. The supervisor verifies again at the gate. No helper may supply a missing driver edit or replace a failed check with a summary.
++
++## Limits and interpretation
++
++A trusted supervisor starts in the fixture’s A and enters B in its own process. The owner conversation stays in its original checkout. No change of desktop routing is claimed. One installation is selected by explicit absolute path. The independent supervisor exists outside the worker and supplies project-specific decisions and operations. Verify the installed program selects the next phase. Keep all raw records private. Bound the open-ended trust assumptions to the approved local environment and test accounts. No observation on an untested client is inferred.
++
++## Redacted report contract
++
++Require a plain JSON object with exactly the following fields. Hashes are full lowercase SHA-256, revisions full lowercase Git commit hashes. Counts are integers, never flags. A common product revision, separate package manifests and the two distinct providers are required for paired replay.
++
++- `provider` is dvtm or dvtp. `candidate` is the revision. `package` is the digest of the per-provider manifest. `driver`, `version`, `model` and `producer` equal codex, 0.177.4, gpt-6.2-astra and controller respectively. `reviewer` equals gemini-4-neon-high. `origin` is A and `target` is B.
++- `denials` contains exactly `provider`, `route`, `unresolved` and `exhausted`. For each retain a pair [1, 0] for refusal and zero launches. `corrections` is 1. `foreign_credits`, `owner_messages`, `owner_requests` and `successor_launches` are 0. `unchanged_a` is true.
++- `turns` is a list in order. `unit` is qualification, interruption, recovery, phase-1, phase-2 or roadmap.01, once each. Each object has exactly `unit`, `root` (B), `events`, `observed` and `shell`. Normal events are reserved, entry, stop, completed in order. For phase-1, phase-2 and roadmap.01 require one or more edit events between entry and stop. Require positive observation counts. For the lost completion use reserved, entry, disconnected, gap and null observed. Set shell to null for qualification and interruption, otherwise to the actual driver check exit 0.
++- `reviews` is an ordered array of four objects with `unit` (plan, phase-1, phase-2 and close), `verdict` (APPROVE or CHANGES_REQUESTED), `open` (zero unresolved blockers), `exit` (0) and `sha256` (the opinion digest). This does not grant approval of any unreviewed change.
++- `records` lists four objects for plan, phase-1, phase-2 and close in order. Each has `unit`, `commit` and `sha256` of the respective numbered record. Require distinct commits and distinct record digests.
++- `checks` contains exactly `phase-1`, `phase-2` and `roadmap.01` each with [1, 0] for red and green, plus `exit` and `regression` each 0. `transitions` is `[["phase-1", "phase-2"]]`. `milestone` is closed. `roadmap` is complete with `next` equal to 02 (string). `roadmap_commit` and `attestation` are the final roadmap commit and attestation digest.
++
++The supervisor checks each field against private observations and real operations before creating this report. Retain the chronological public workflow log separately, including review, refactoring, sweep, ruling and local close. A replay establishes consistency only.
+diff --git a/.planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py b/.planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py
+new file mode 100644
+index 00000000..cc1765da
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py
+@@ -0,0 +1,134 @@
++"""Check the consistency of two public phase 4 reports against the trial card."""
++
++import json
++import re
++import sys
++from pathlib import Path
++
++
++EDIT_UNITS = ("phase-1", "phase-2", "roadmap.01")
++TURN_UNITS = ("qualification", "interruption", "recovery", *EDIT_UNITS)
++REVIEW_UNITS = ("plan", "phase-1", "phase-2", "close")
++FIXED = {
++    "driver": "codex", "version": "0.177.4", "model": "gpt-6.2-astra",
++    "producer": "controller", "reviewer": "gemini-4-neon-high",
++    "origin": "A", "target": "B", "unchanged_a": True,
++    "corrections": 1, "foreign_credits": 0, "owner_messages": 0,
++    "owner_requests": 0, "successor_launches": 0,
++    "milestone": "closed", "roadmap": "complete", "next": "02",
++}
++
++
++def require(condition):
++    if not condition:
++        raise ValueError("invalid report")
++
++
++def unique_object(pairs):
++    obj = dict(pairs)
++    require(len(obj) == len(pairs))
++    return obj
++
++
++def fields(obj, keys):
++    require(isinstance(obj, dict) and obj.keys() == set(keys))
++
++
++def hexadecimal(value, length):
++    require(isinstance(value, str) and len(value) == length and re.fullmatch("[0-9a-f]+", value))
++
++
++def zero(value):
++    return type(value) is int and value == 0
++
++
++def red_green(value):
++    require(isinstance(value, list) and all(type(n) is int for n in value) and value == [1, 0])
++
++
++def ordered_rows(rows, units, keys):
++    require(isinstance(rows, list) and len(rows) == len(units))
++    for unit, row in zip(units, rows):
++        fields(row, keys)
++        require(row["unit"] == unit)
++        yield unit, row
++
++
++def check_turns(rows):
++    for unit, row in ordered_rows(rows, TURN_UNITS, ("unit", "root", "events", "observed", "shell")):
++        require(row["root"] == "B")
++        if unit in ("qualification", "interruption"):
++            require(row["shell"] is None)
++        else:
++            require(zero(row["shell"]))
++
++        events = row["events"]
++        if unit == "interruption":
++            require(events == ["reserved", "entry", "disconnected", "gap"])
++            require(row["observed"] is None)
++            continue
++
++        require(type(row["observed"]) is int and row["observed"] > 0)
++        require(isinstance(events, list) and events[:2] == ["reserved", "entry"])
++        require(events[-2:] == ["stop", "completed"])
++        edits = events[2:-2]
++        require(bool(edits) == (unit in EDIT_UNITS) and all(event == "edit" for event in edits))
++
++
++def read_report(path):
++    report = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
++    fields(report, (*FIXED, "provider", "candidate", "package", "denials", "turns", "reviews",
++                    "records", "checks", "transitions", "roadmap_commit", "attestation"))
++    for key, expected in FIXED.items():
++        value = report[key]
++        require(type(value) is type(expected) and value == expected)
++    require(report["provider"] in ("dvtm", "dvtp"))
++    for name in ("candidate", "roadmap_commit"):
++        hexadecimal(report[name], 40)
++    for name in ("package", "attestation"):
++        hexadecimal(report[name], 64)
++
++    denials = report["denials"]
++    fields(denials, ("provider", "route", "unresolved", "exhausted"))
++    for pair in denials.values():
++        red_green(pair)
++    check_turns(report["turns"])
++
++    for _, row in ordered_rows(report["reviews"], REVIEW_UNITS, ("unit", "verdict", "open", "exit", "sha256")):
++        require(row["verdict"] in ("APPROVE", "CHANGES_REQUESTED"))
++        require(zero(row["open"]) and zero(row["exit"]))
++        hexadecimal(row["sha256"], 64)
++
++    commits = set()
++    digests = set()
++    for _, row in ordered_rows(report["records"], REVIEW_UNITS, ("unit", "commit", "sha256")):
++        hexadecimal(row["commit"], 40)
++        hexadecimal(row["sha256"], 64)
++        require(row["commit"] not in commits and row["sha256"] not in digests)
++        commits.add(row["commit"])
++        digests.add(row["sha256"])
++
++    checks = report["checks"]
++    fields(checks, (*EDIT_UNITS, "exit", "regression"))
++    for unit in EDIT_UNITS:
++        red_green(checks[unit])
++    require(zero(checks["exit"]) and zero(checks["regression"]))
++    require(report["transitions"] == [["phase-1", "phase-2"]])
++    return report
++
++
++def main(paths):
++    try:
++        require(len(paths) == 2)
++        first, second = map(read_report, paths)
++        require(first["provider"] != second["provider"])
++        require(first["candidate"] == second["candidate"] and first["package"] != second["package"])
++    except (ValueError, OSError, RecursionError):
++        print("Check both redacted reports against the phase 4 trial card and retry.", file=sys.stderr)
++        return 1
++    print("Public reports are consistent. The supervisor must verify the private observations.")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/.planning/milestones/unattended-phase-progress/notes/phase-4-ruling.md b/.planning/milestones/unattended-phase-progress/notes/phase-4-ruling.md
+new file mode 100644
+index 00000000..f898180d
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/notes/phase-4-ruling.md
+@@ -0,0 +1,5 @@
++# phase-4 · Spec ruling
++
++2026-12-14 · delegated (auto=true) approved [phase-4 spec](phase-4-spec.md) under the named milestone request. The dated decisions in the spec govern each harvested row. The [intake](auto-intake.md) records the owner's separate bounds. No optional spec review. One required independent phase diff review. Existing permission covers only the selected route, evidence and local commits.
++
++dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-4","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"6e9ea76afc6942620afe6eaca7f17cc2a65a5b1be1bf805688d88fc9a1c8d0d4","decision":"delegated (auto=true) approved","delegation_sha256":"03c89735969f47cf0f0d637a58acd1ec7aaf6a1e5ee04e40267690b811ff2400","hook_exception":null}
+diff --git a/.planning/milestones/unattended-phase-progress/notes/phase-4-spec.md b/.planning/milestones/unattended-phase-progress/notes/phase-4-spec.md
+new file mode 100644
+index 00000000..e9012542
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/notes/phase-4-spec.md
+@@ -0,0 +1,105 @@
++# Phase 4 · Prove the owner experience in both installations
++
++## 1. Status
++
++December 14, 2026 · delegated approval (auto=true) under the named invocation. The [trial card](phase-4-corpus/README.md) fixes the expected results before implementation. No optional spec review.
++
++## 2. Provenance
++
++[Approved plan](unattended-phase-progress-plan.md) SHA-256 `bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234` and [plan gate](../001-plan.md). Entry revision 8669bcc37bca7fff7d428915c0fbd899218e034e. All 84 [phase 3](../004-phase-3.md) evidence digests verified. The original [intake](auto-intake.md) and the later [reviewer selection](reviewer-selection.md) bound each trial. The actual current authorization prevails. No expansion to another reviewer or client.
++
++## 3. Obligations
++
++| Source | Requirement | Discharge |
++|---|---|---|
++| Plan §4 4A, §§2–3, #145 1–3 | Two independently installed plugins, real dependent edits in linked B with a chat rooted elsewhere, after one scoped intake. Entry before each edit, observed completion after stop and automatic advancement through close. | T01–04 and T07 |
++| §4 4B and explicit dvtp inclusion | Both packages, selected measured roadmap, one named phase only, offline controls for both clients and workflows. | T01, T05, T08 |
++| §4 4C and §6 F1–F6 | Real interruption and measured recovery per installation, retained gap and scope denials. Report client limits. | T02–03, T06–08 |
++| §§5 and 7 | Update the installed guidance and four pages. No blanket trust, durable grants, new infrastructure, client settings or hosted actions. | T08 |
++| §9 | “Run G1–G5 and the installed journeys below against one fixed candidate. Verify all A1–A4 denominators. A partial or skipped live run leaves that claim open.” | V1–12, T01–08 and the two live summaries |
++| §10 D1, D4, D5 and prior questions | No new permissions. The open obligations are the two live demonstrations, interruption, remaining reviews and publication of actual support. The trial card binds concrete data, scope and authority. | §7 and T01–08 |
++
++## 4. Standing rules
++
++- **R1 · Exact checkout.** Resolve and inspect from real linked A and B. Only the exact B root, branch and entry can count. T01–02.
++- **R2 · Fresh evidence.** Record the order at the real driver boundary and independently re-read each private completion. Exercise the gap and its successor. T03–05.
++- **R3 · Bounded authority.** Check independent counters, prior scope and revocation at every effect. A refusal means zero dispatches. T01–06.
++- **R4 · Private observations.** Separate installations, restricted private results, redacted public reports, never a transcript or token. T06–07.
++- **R5 · Paired delivery.** Prove both installed trees independently against one fixed revision. Inspect originals, fixtures, caller pins and generated material. T08.
++- **A script change comes with a test.** Add tests/test_usage_journey.py for the report checker in notes/phase-4-corpus and paired support guidance. Retain the offline mutation checks and both reviewed pin tests. No live launch from pytest or CI.
++- **The plugins are rebuilt, and released under a new version.** Bump both with release_plugins.py bump for changed guidance. Check build, preservation of the original floor and isolated parity. No tag.
++- **A wording change says what prompted it.** #145 and the pilot exposed an unverified desktop route. Explain which path can run, where manual action can still be needed and how audited recovery works. Publish only the bounded claim the journeys actually establish.
++- **Shared skills stay general.** No trial paths, account identifiers, project policy or private data in the product. No implication that the owner must type another prompt.
++- **Both agents read the same file.** Inspect Codex and Claude Code instructions in both installations, including absolute paths, `${CLAUDE_PLUGIN_ROOT}`, workflow guard, explicit invocation and existing manual options.
++- **Captures on the site are real output.** No replacement captures. Evidence quotes must originate in the actual trial.
++- **The page that describes it is updated too.** Cover docs/coders.html, docs/token-accounting.html, docs/milestone.html and docs/phase.html. Check local links.
++
++## 5. Goal
++
++Score independently per provider. Require 2/2 complete milestone walks, 4/4 verified phases, 2/2 automatic successor dispatches, 2/2 closes and 2/2 measured roadmaps. Zero intervening owner messages or requests, unapproved effects, starts of a following roadmap phase or credits from A. In each trial retain an interrupted turn and a distinct verified recovery.
++
++## 6. Design
++
++- advance measured milestone / verify phase capture · receipts 88b70f2a21fe4c3c8919fd20aa79f247, d5fb1c9bc63b4134a76e464346929fb7 · decision 22374a0c35d747ce91281709b2d8561e
++- replay journey / observed progress report · receipts 571c6c10403c4aabba3b24881b21f6f0, 8fcc5aabf0e9401283b94da78c2eca91 · decision 0f5011ffbfde4404af81374a2d39f4d4
++- review rounds / roadmap completion · receipts 28114dd28ca74a129f5d23591a9d0f84, 68b8b08cb024414481b6479d00215bd6 · decision 292f1a16e0c6414db97904e209093b81
++- paired behavior / plugin release · receipts 03313c8282ea40c0819a7ce33620019e, 2abc7f7ac15a4f6b90a27d66f15bdd11 · decision b2968fcc9b514b13a4494c93e517670b
++
++Use the installed `advance` with a trusted, serial project supervisor. Require absolute candidate paths verified by a deterministic manifest covering all exported bytes. Resolve each workflow through its installed entry independently. Test a missing or substituted provider. Record the candidate commit, package hashes, immutable trial inputs, symbolic checkout labels, event order, charge counts, real review outcomes, red and green checks, commit hashes and terminal receipts. Retain private journals and full audit material outside the repository. The [trial card](phase-4-corpus/README.md) specifies the exact cases.
++
++Keep the phase 4 consistency checker beside the trial card. It accepts two redacted per-provider reports via `python3 -I -B notes/phase-4-corpus/replay.py DVTM.json DVTP.json` from the milestone folder, verifies the exact denominators, chronological measured pairs, approval and review limits, denial effects, gap recovery and commits. Offline tests use independent fixtures and mutations. A correct public report cannot prove private provenance. Re-read the actual ledger, capture results, hashes and driver command outcomes in the independent supervisor.
++
++Each demonstration starts from the approved main checkout A in a disposable local project. Create B under the managed worktrees root on a unique codex branch. Leave original source in A unchanged. Use a separate 0700 state directory per installation and the same verified route through the linked project. A no-edit qualification has a separate journal. In a second no-edit control deliberately drop the terminal observation at the trusted boundary after verifying the actual terminal event. No invented event. Deny completion and further implementation, reconcile stopped state and spend, audit and settle once, then check in a distinct measured recovery turn. Retain the original gap.
++
++Use the ordinary milestone record protocol with real review_tool rounds, independent verification and completion receipts, without adopting an optional native milestone checkpoint. The installed native verifier fixes the other reviewer by driver. Respect that constraint and the owner's separate Gemini selection. Run plan, spec, delegated rulings, dependent product phases, focused and exit gates, separate close review, sweep, ruling and numbered records. The trusted application records or verifies each effect. Only the installed loop selects the successor. Never supply replies to a reviewer or use a scripted verdict.
++
++For the second explicitly scoped trial select the fixture's roadmap on the same approved branch with its own planning state. Use installed phase_tool.py for transitions, the saved capture-only verification choice, protected acceptance test, final regression and observed native completion. Rehearse the fixture offline first where useful. The fixture uses the owner's no-hook boundary. No installation or change of hooks, no next phase. Keep the two workflow histories distinct. The project fixture can select a workflow without changing the client's configuration.
++
++Publish the bounded capability table and limits in the approved candidate before measurement. Verify them against that candidate. A claim that the live trials do not establish stays pending and cannot be published. Preserve standalone delivery, the historical floor, empty transitional maps and reviewed counts. Review product guidance, cells.json, CASE_SHA256 and both caller pins.
++
++## 7. Decisions
++
++Adopt T01–08 and all obligations by delegation on December 14. Use the approved Codex CLI 0.177.4 and gpt-6.2-astra with hooks and apps disabled for each process. Controller-only submit and stop. Retain only approved drivers' data in the private roots from intake. Use the existing accounts only, no extra paid credit and at most 60 minutes per invocation. Do not alter client settings. Restrict the trial's mediated edits to the three named modules on their respective turns. Local project commits only.
++
++Before implementation 16 of 30 driver reservations and 4 of 14 review launches are charged. Two driver turns are for the red tests and green implementation here. Protect six driver turns per installation for qualification, interrupted observation, recovery, two dependent milestone phases and one selected roadmap. Four independent reviews per trial plus one phase diff and the project close. The sole reviewer is Gemini 4 Neon high via agy. No optional review, no additional launch on failed verification, no unauthorized actions. Reconcile uncertainty before any recovery and stop before exhausting mandatory capacity.
++
++## 8. Tests and verification selection
++
++V1 through V9 retain G1–G5. V10–12 exercise the controller, workflow and public journey controls. Each must exit 0. Run new controls red before implementation. Live T01–08 are separate, opt-in, non-CI obligations.
++
++dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"CI when the numbered close record reaches main","reason":"Focused gates cover changed behavior during each phase."}}
++
++```bash
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_capture.py -q
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_tools.py -k verified_native -q
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py -q
++bash devtools/ci_local.sh parity
++uv run --no-project --python 3.11 python devtools/build_plugins.py --check
++uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_ci_local.py tests/test_release_plugins.py -k parity_behavior -q
++uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
++uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_controller.py -q
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_progress.py -q
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_journey.py -q
++```
++
++| Selection | Boundary and invalidation |
++|---|---|
++| 4A–C · V1–2 and V10–12 | Current test inputs, real approval and exact workflow. Redo affected gates on changed product or checker. |
++| 4A–C · V3–7 | Regenerate and retest paired deliveries on any source, expectation, packaging or pin change. |
++| All · V8–9 and reach | Recompute on changed staged inputs. Retain admission, readiness, begin, reach, strict changed and scoped attribution. |
++| Live proof | Recheck authority and fixed candidate at every effect. Changed installation or missing positive invalidates that trial. No unapproved replay. |
++| Broad checks | CI cadence above. No broad local suite. |
++
++## 9. Out of scope for this phase
++
++Live Claude Code, a second paid implementation route, global installation, hook migration, marketplace discovery, automatic multi-phase roadmap execution, publication or release. Do not substitute a fixture's review for this project's review.
++
++## 10. Size
++
++One focused offline test file, a small trial report checker, support guidance and measured evidence. No new installed executable. Account separately for generated copies and review material.
++
++## 11. Approval instrument
++
++Corpus-first. The [trial card](phase-4-corpus/README.md) defines input classes and answer keys. The phase 2 pilot and phase 3 offline implementation support feasibility. Only the live outcomes can resolve the plan's acceptance predicates.
+diff --git a/.planning/milestones/unattended-phase-progress/notes/recovery-authorization.md b/.planning/milestones/unattended-phase-progress/notes/recovery-authorization.md
+new file mode 100644
+index 00000000..f161ec15
+--- /dev/null
++++ b/.planning/milestones/unattended-phase-progress/notes/recovery-authorization.md
+@@ -0,0 +1,5 @@
++# December 14, 2026 · Recovery approval
++
++The owner replied “approved” to the request to raise the shared driver ceiling from 30 to 36 for requalification and recovery. The [first dvtp attempt](../evidence/phase-4/initial-trials.md) remains charged, including its refusal. At approval, 26 attempts were charged, two before turn start. The three diagnostics requested no turn. Eight of 14 independent review launches had been used. The [reviewer selection](reviewer-selection.md) remains in force. Keep existing accounts, time limits, no extra credit, no hook changes and local-only scope.
++
++Under the phase 4 delegation, repeat the dvtp preflight and qualification for a new six-attempt trial with a distinct private ledger. Preserve the previous state, frozen installation, disposable checkouts, original evidence, charges and all acceptance criteria. The first ledger contains no outstanding driver. Count each reservation in the same shared budget before dispatch. Retain the audit and interrupted entry in the new trial's ledger throughout recovery. The local six-attempt limit still applies. No further dvtm launch is needed. This ruling changes only the shared ceiling and permits the recovery trial. The plan and phase spec remain at their approved digests.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 3bfb9a48..599028f5 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.20
++0.2.21
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 17c5718f..4e2824b0 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,8 +39,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "522c09d233c1795608bc3c37d5c114ca5492fe514e7a87b58f7dffd23e897489",
+-    "tests/fixtures/plugin-parity/cells.json": "982de10c89c65c8cb14680d260944da29f973b490848ebfa130820768e777eb5",
++    "devtools/plugin_parity.py": "28b95861dce243777afcd2718a5597fc85bc4ac2ece23586af6222e62eda6ec6",
++    "tests/fixtures/plugin-parity/cells.json": "f22422a6d62f385feaa57bdaccae2d9d8abf161841bdf5e4da79d880d7bb6e1b",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index ddb50b40..eed0cfdd 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "982de10c89c65c8cb14680d260944da29f973b490848ebfa130820768e777eb5"
++CASE_SHA256 = "f22422a6d62f385feaa57bdaccae2d9d8abf161841bdf5e4da79d880d7bb6e1b"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap"},
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index f3656582..c40dd349 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "522c09d233c1795608bc3c37d5c114ca5492fe514e7a87b58f7dffd23e897489",
+-        "tests/fixtures/plugin-parity/cells.json": "982de10c89c65c8cb14680d260944da29f973b490848ebfa130820768e777eb5",
++        runner: "28b95861dce243777afcd2718a5597fc85bc4ac2ece23586af6222e62eda6ec6",
++        "tests/fixtures/plugin-parity/cells.json": "f22422a6d62f385feaa57bdaccae2d9d8abf161841bdf5e4da79d880d7bb6e1b",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/docs/coders.html b/docs/coders.html
+index 24a504e5..faf3c116 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -120,6 +120,18 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+ <p>The native rollout can appear after turn start. The controller checks its canonical location and thread-specific filename before dispatch and records submit as soon as the turn starts. Edits and completion require a complete, owner-verified session header matching the thread, checkout, CLI version and provider within the deadline. After verified entry the driver can request a scoped file replacement and run a read-only check. At replacement the controller checks the current Git checkout, branch and project for the file’s parent. The supervisor verifies the result independently. Public evidence gives status, observation count and event order. Keep session and run identifiers private for attestation and archival. Preserve charged attempts and both journals across interruption. For an uncertain launch, the trusted supervisor must confirm the exact reservation, stopped driver, known effects, accounting, file audit and current authority for the unit and branch. The installed skill documents the private <code>settle</code> callback. Settlement preserves the charge and records a gap. Reverify the pending unit in a separately authorized turn. A changed route or account requires fresh no-edit qualification before implementation recovery.</p>
+ <h3 id="advance-workflow">Advance an approved workflow</h3>
+ <p>Run the trusted supervisor in its own process in the approved checkout, with isolated Python and the selected installation’s absolute coders scripts directory on its import path. From dvtp alone, explicitly invoke <code>dvtp:process-milestone</code>, <code>dvtp:process-milestone-phase</code> or <code>dvtp:process-roadmap-phase</code> according to the saved workflow and scope. From dvtm alone use those entries in the <code>dvtm:</code> namespace. Keep the supervisor running across driver stops.</p>
++<div class="table-scroll"><table>
++  <caption>Support for unattended progress</caption>
++  <thead><tr><th scope="col">Scope</th><th scope="col">Guidance</th></tr></thead>
++  <tbody>
++    <tr><th scope="row">Driver</th><td>Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout.</td></tr>
++    <tr><th scope="row">Client</th><td>The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified.</td></tr>
++    <tr><th scope="row">Manual capture</th><td>If qualification fails, leave the gate pending. The owner can explicitly select manual capture.</td></tr>
++    <tr><th scope="row">Milestone</th><td>Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase.</td></tr>
++    <tr><th scope="row">Roadmap</th><td>Roadmap approval covers one selected phase. The next pointer grants no launch authority.</td></tr>
++    <tr><th scope="row">Recovery</th><td>After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn.</td></tr>
++  </tbody>
++</table></div>
+ <pre class="code">from usage_controller import Blocked, advance
+ 
+ selection = dict(provider=installed_provider, harness="codex", scope="milestone",
+diff --git a/docs/milestone.html b/docs/milestone.html
+index b1ead9e9..7c276d54 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -82,6 +82,18 @@
+         <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off. Auto mode alone gives no permission to publish or merge.</li>
+         <li>It covers this milestone only and ends when you revoke it. In a new chat that cannot verify your earlier external choices, work resumes local-only. You can restate those choices to restore them.</li>
+       </ul>
++      <div class="table-scroll"><table>
++        <caption>Support for unattended progress</caption>
++        <thead><tr><th scope="col">Scope</th><th scope="col">Guidance</th></tr></thead>
++        <tbody>
++          <tr><th scope="row">Driver</th><td>Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout.</td></tr>
++          <tr><th scope="row">Client</th><td>The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified.</td></tr>
++          <tr><th scope="row">Manual capture</th><td>If qualification fails, leave the gate pending. The owner can explicitly select manual capture.</td></tr>
++          <tr><th scope="row">Milestone</th><td>Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase.</td></tr>
++          <tr><th scope="row">Roadmap</th><td>Roadmap approval covers one selected phase. The next pointer grants no launch authority.</td></tr>
++          <tr><th scope="row">Recovery</th><td>After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn.</td></tr>
++        </tbody>
++      </table></div>
+     </div>
+   </div>
+ </div></section>
+diff --git a/docs/phase.html b/docs/phase.html
+index c90ae56f..0ee32f53 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -133,6 +133,18 @@
+         private observations or run the configured safety and reach gates.</p>
+       <p>An explicit supervised roadmap runs one named phase from either standalone plugin. The trusted supervisor reads its saved verification choices, runs ordinary implementation when capture is absent and checks regression and local close. For selected capture it verifies a fresh measured turn before attestation. An inserted phase such as 02.1 keeps that identifier and uses phase-02 for capture. <a href="coders.html#advance-workflow">Supervisor interface and resume</a>.</p>
+ 
++      <div class="table-scroll"><table>
++        <caption>Support for unattended progress</caption>
++        <thead><tr><th scope="col">Scope</th><th scope="col">Guidance</th></tr></thead>
++        <tbody>
++          <tr><th scope="row">Driver</th><td>Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout.</td></tr>
++          <tr><th scope="row">Client</th><td>The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified.</td></tr>
++          <tr><th scope="row">Manual capture</th><td>If qualification fails, leave the gate pending. The owner can explicitly select manual capture.</td></tr>
++          <tr><th scope="row">Milestone</th><td>Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase.</td></tr>
++          <tr><th scope="row">Roadmap</th><td>Roadmap approval covers one selected phase. The next pointer grants no launch authority.</td></tr>
++          <tr><th scope="row">Recovery</th><td>After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn.</td></tr>
++        </tbody>
++      </table></div>
+       <p>The agent records the lessons, updates the component index with any new code, checks the change against the index and, where the project has them, against its own <a href="components.html">rules</a>, and marks the phase complete. Completion can select a suggested next phase as <code>not_started</code>. Its admission runs when you explicitly activate or start it in a repository with an ontology policy. Merging to your base branch and releasing stay your decisions.</p>
+       <p class="leaves"><strong>Leaves behind:</strong> an updated roadmap and project state, ready for the next session, which may be a different agent on a different day.</p>
+     </li>
+diff --git a/docs/token-accounting.html b/docs/token-accounting.html
+index 684d9b7b..a3587a6d 100644
+--- a/docs/token-accounting.html
++++ b/docs/token-accounting.html
+@@ -142,6 +142,18 @@ usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HAR
+ <p>A manual native driver needs a fresh submit in the target checkout after arming. For unattended progress the explicitly authorized external supervisor checks the new reservation, session and observed completion after the driver stops. It retains the private proof for attestation and verifies the workflow receipt before advancing. <a href="coders.html#advance-workflow">Supervisor interface and resume</a>. Use <code>check --runs</code> with the same binding and session to recover run IDs. A completed check reports observed tokens, unknown counters and trace-level issues.</p>
+ <p>Keep completion pending when a required check refuses. Record interrupted, failed and superseded turns and completed turns with unavailable usage as gaps. Correct the source and re-verify affected work in a fresh measured turn. Repeating <code>Stop</code> for the old completed run cannot supply missing usage. Keep the original gap and require the new <code>check --completed RUN_ID</code> to exit 0 with observed implementation usage before advancing.</p>
+ <h3 id="trusted-supervisor">Dispatch from a trusted supervisor</h3>
++<div class="table-scroll"><table>
++  <caption>Support for unattended progress</caption>
++  <thead><tr><th scope="col">Scope</th><th scope="col">Guidance</th></tr></thead>
++  <tbody>
++    <tr><th scope="row">Driver</th><td>Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout.</td></tr>
++    <tr><th scope="row">Client</th><td>The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified.</td></tr>
++    <tr><th scope="row">Manual capture</th><td>If qualification fails, leave the gate pending. The owner can explicitly select manual capture.</td></tr>
++    <tr><th scope="row">Milestone</th><td>Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase.</td></tr>
++    <tr><th scope="row">Roadmap</th><td>Roadmap approval covers one selected phase. The next pointer grants no launch authority.</td></tr>
++    <tr><th scope="row">Recovery</th><td>After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn.</td></tr>
++  </tbody>
++</table></div>
+ <p>From the approved checkout root, run <code>python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex</code>. Exit 0 leaves qualification pending. See the <a href="coders.html#trusted-supervisor">trusted supervisor setup</a> and installed coders skill for <code>drive(route, work, authorize)</code>. Bind the existing ChatGPT account, CLI version 0.177.4, model, branch, allowed files and remaining capacity to the owner's current instructions. Keep a dedicated private state directory and authorized native sessions root outside the worktrees. Only the trusted supervisor can authorize each launch, dispatch and edit.</p>
+ <p>First qualify with a measured no-edit turn. The implementation starts in a fresh read-only thread with hooks, apps and plugins disabled. The controller reads every page of the MCP inventory, disables inherited non-plugin servers for that thread, and verifies each remaining server is explicitly disabled and exposes no capabilities. CLI 0.177.4 permits seven removed flags and the stable daemon update flag alongside the approved local features.</p>
+ <p>The native rollout can appear after turn start. The controller checks its canonical location and thread-specific filename before dispatch and records submit as soon as the turn starts. Edits and completion require a complete, owner-verified session header matching the thread, checkout, CLI version and provider within the deadline. After verified entry the driver can request a scoped file replacement and run a read-only check. At replacement the controller checks the current Git checkout, branch and project for the file’s parent. The supervisor verifies the result independently. Public evidence gives status, observation count and event order. Keep session and run identifiers private for attestation and archival. Preserve charged attempts and both journals across interruption. For an uncertain launch, the trusted supervisor must confirm the exact reservation, stopped driver, known effects, accounting, file audit and current authority for the unit and branch. The installed skill documents the private <code>settle</code> callback. Settlement preserves the charge and records a gap. Reverify the pending unit in a separately authorized turn. A changed route or account requires fresh no-edit qualification before implementation recovery.</p>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 5584166e..3c7c3656 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.20",
++  "version": "0.2.21",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/coders/SKILL.md b/plugins/dvtm/skills/coders/SKILL.md
+index e77bf9e6..7464e91a 100644
+--- a/plugins/dvtm/skills/coders/SKILL.md
++++ b/plugins/dvtm/skills/coders/SKILL.md
+@@ -135,6 +135,15 @@ Older reservations bind the checkout and branch only through the route digest. W
+ 
+ Use this integration when the owner selects unattended progress. Run the coordinator in a process that stays alive when a measured driver stops. Resolve the saved workflow and installed provider for the target checkout. With **dvtp alone**, explicitly invoke `dvtp:process-roadmap-phase` or the selected milestone entry `dvtp:process-milestone` / `dvtp:process-milestone-phase`. With **dvtm alone**, the corresponding entries are `dvtm:process-roadmap-phase`, `dvtm:process-milestone` and `dvtm:process-milestone-phase`. Import from the provider's absolute coders scripts directory. The enclosing directory can have any name. At admission the controller checks the provider against the adjacent installation manifest and the installed coders skill. The trusted host must still verify the selected installation and current grant. For source and synced copies the host supplies that binding. Keep qualification and its two-argument launch authorization separate from the workflow callbacks below.
+ 
++| Scope | Support for unattended progress |
++| --- | --- |
++| Driver | Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout. |
++| Client | The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified. |
++| Manual capture | If qualification fails, leave the gate pending. The owner can explicitly select manual capture. |
++| Milestone | Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase. |
++| Roadmap | Roadmap approval covers one selected phase. The next pointer grants no launch authority. |
++| Recovery | After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn. |
++
+ After admission and qualification for a measured walk, call the installed function **once** in the trusted supervisor from the approved checkout. Supply the existing route, ordered approved plan and saved verification choices. A measured walk requires the full drive route. An unmeasured roadmap accepts exactly `repo` and `branch`, or the complete typed drive route. Use the canonical checkout path and current branch, absolute normalized path strings and string values without surrounding whitespace. Unknown fields or malformed routes stop admission before the first callback.
+ 
+ ```python
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 6c38ed20..ec196d89 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.20",
++  "version": "0.2.21",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/coders/SKILL.md b/plugins/dvtp/skills/coders/SKILL.md
+index 82dd52de..946c153f 100644
+--- a/plugins/dvtp/skills/coders/SKILL.md
++++ b/plugins/dvtp/skills/coders/SKILL.md
+@@ -135,6 +135,15 @@ Older reservations bind the checkout and branch only through the route digest. W
+ 
+ Use this integration when the owner selects unattended progress. Run the coordinator in a process that stays alive when a measured driver stops. Resolve the saved workflow and installed provider for the target checkout. With **dvtp alone**, explicitly invoke `dvtp:process-roadmap-phase` or the selected milestone entry `dvtp:process-milestone` / `dvtp:process-milestone-phase`. With **dvtm alone**, the corresponding entries are `dvtm:process-roadmap-phase`, `dvtm:process-milestone` and `dvtm:process-milestone-phase`. Import from the provider's absolute coders scripts directory. The enclosing directory can have any name. At admission the controller checks the provider against the adjacent installation manifest and the installed coders skill. The trusted host must still verify the selected installation and current grant. For source and synced copies the host supplies that binding. Keep qualification and its two-argument launch authorization separate from the workflow callbacks below.
+ 
++| Scope | Support for unattended progress |
++| --- | --- |
++| Driver | Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout. |
++| Client | The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified. |
++| Manual capture | If qualification fails, leave the gate pending. The owner can explicitly select manual capture. |
++| Milestone | Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase. |
++| Roadmap | Roadmap approval covers one selected phase. The next pointer grants no launch authority. |
++| Recovery | After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn. |
++
+ After admission and qualification for a measured walk, call the installed function **once** in the trusted supervisor from the approved checkout. Supply the existing route, ordered approved plan and saved verification choices. A measured walk requires the full drive route. An unmeasured roadmap accepts exactly `repo` and `branch`, or the complete typed drive route. Use the canonical checkout path and current branch, absolute normalized path strings and string values without surrounding whitespace. Unknown fields or malformed routes stop admission before the first callback.
+ 
+ ```python
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index ce2f3fcb..8e9cb352 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -133,6 +133,15 @@ Older reservations bind the checkout and branch only through the route digest. W
+ 
+ Use this integration when the owner selects unattended progress. Run the coordinator in a process that stays alive when a measured driver stops. Resolve the saved workflow and installed provider for the target checkout. With **dvtp alone**, explicitly invoke `dvtp:process-roadmap-phase` or the selected milestone entry `dvtp:process-milestone` / `dvtp:process-milestone-phase`. With **dvtm alone**, the corresponding entries are `dvtm:process-roadmap-phase`, `dvtm:process-milestone` and `dvtm:process-milestone-phase`. Import from the provider's absolute coders scripts directory. The enclosing directory can have any name. At admission the controller checks the provider against the adjacent installation manifest and the installed coders skill. The trusted host must still verify the selected installation and current grant. For source and synced copies the host supplies that binding. Keep qualification and its two-argument launch authorization separate from the workflow callbacks below.
+ 
++| Scope | Support for unattended progress |
++| --- | --- |
++| Driver | Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout. |
++| Client | The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified. |
++| Manual capture | If qualification fails, leave the gate pending. The owner can explicitly select manual capture. |
++| Milestone | Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase. |
++| Roadmap | Roadmap approval covers one selected phase. The next pointer grants no launch authority. |
++| Recovery | After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn. |
++
+ After admission and qualification for a measured walk, call the installed function **once** in the trusted supervisor from the approved checkout. Supply the existing route, ordered approved plan and saved verification choices. A measured walk requires the full drive route. An unmeasured roadmap accepts exactly `repo` and `branch`, or the complete typed drive route. Use the canonical checkout path and current branch, absolute normalized path strings and string values without surrounding whitespace. Unknown fields or malformed routes stop admission before the first callback.
+ 
+ ```python
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index a5d6ab8d..b1b78fb5 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -342,8 +342,8 @@
+     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
+     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
+     "skills/coders/SKILL.md": {
+-      "dvtp": "549d463d4bdceb2f1b340856444f79f8e678052a285e668b4f0e17600f05a2d8",
+-      "dvtm": "6e29b814847e0f05e405e6e6ae5ee543868d34a9b8e28c98cd43746c239035c1"
++      "dvtp": "aee534e46f8e33c148d8d033ac8375a75d5af616a603833e255758a167051bef",
++      "dvtm": "1b57b75c98f7fbaba3120e1ec4d7138f3125bbf7443f952127b906d0a289d1f1"
+     },
+     "skills/commit-checks/SKILL.md": {
+       "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
+diff --git a/tests/test_usage_journey.py b/tests/test_usage_journey.py
+new file mode 100644
+index 00000000..399a4a52
+--- /dev/null
++++ b/tests/test_usage_journey.py
+@@ -0,0 +1,236 @@
++"""Offline controls for the phase 4 public report and installed support guidance."""
++
++import hashlib
++import json
++import re
++import runpy
++import subprocess
++import sys
++from html.parser import HTMLParser
++from pathlib import Path
++
++import pytest
++
++
++ROOT = Path(__file__).resolve().parents[1]
++REPLAY = ROOT / ".planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py"
++GUIDE = "skills/coders/SKILL.md"
++SUCCESS = "Public reports are consistent. The supervisor must verify the private observations."
++REFUSAL = "Check both redacted reports against the phase 4 trial card and retry."
++SUPPORT = (
++    "Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout.",
++    "The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified.",
++    "If qualification fails, leave the gate pending. The owner can explicitly select manual capture.",
++    "Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase.",
++    "Roadmap approval covers one selected phase. The next pointer grants no launch authority.",
++    "After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn.",
++)
++
++
++def digest(label):
++    return hashlib.sha256(label.encode()).hexdigest()
++
++
++def report(provider):
++    """Build trial-card inputs independently of the checker or either plugin."""
++    units = ("qualification", "interruption", "recovery", "phase-1", "phase-2", "roadmap.01")
++    turns = []
++    for index, unit in enumerate(units):
++        events = ["reserved", "entry"]
++        if unit in ("phase-1", "phase-2", "roadmap.01"):
++            events.extend(["edit"] * (2 if unit == "phase-2" else 1))
++        events.extend(["disconnected", "gap"] if unit == "interruption" else ["stop", "completed"])
++        turns.append(dict(unit=unit, root="B", events=events,
++                          observed=None if unit == "interruption" else index + 1,
++                          shell=None if index < 2 else 0))
++
++    reviewed = ("plan", "phase-1", "phase-2", "close")
++    return {
++        "provider": provider, "candidate": "a" * 40, "package": digest(provider),
++        "driver": "codex", "version": "0.177.4", "model": "gpt-6.2-astra",
++        "producer": "controller", "reviewer": "gemini-4-neon-high", "origin": "A", "target": "B",
++        "corrections": 1, "foreign_credits": 0, "owner_messages": 0, "owner_requests": 0,
++        "successor_launches": 0, "unchanged_a": True,
++        "denials": {name: [1, 0] for name in ("provider", "route", "unresolved", "exhausted")},
++        "turns": turns,
++        "reviews": [dict(unit=u, verdict="CHANGES_REQUESTED" if u == "phase-1" else "APPROVE",
++                         open=0, exit=0, sha256=digest(f"{provider}/{u}/opinion")) for u in reviewed],
++        "records": [dict(unit=u, commit=digest(f"{provider}/{u}/commit")[:40],
++                         sha256=digest(f"{provider}/{u}/record")) for u in reviewed],
++        "checks": {"phase-1": [1, 0], "phase-2": [1, 0], "roadmap.01": [1, 0],
++                   "exit": 0, "regression": 0},
++        "transitions": [["phase-1", "phase-2"]], "milestone": "closed",
++        "roadmap": "complete", "next": "02",
++        "roadmap_commit": digest(f"{provider}/roadmap/commit")[:40],
++        "attestation": digest(f"{provider}/roadmap/attestation"),
++    }
++
++
++def replay(folder, first, second):
++    paths = [folder / "DVTM.json", folder / "DVTP.json"]
++    for path, data in zip(paths, (first, second)):
++        path.write_text(json.dumps(data), encoding="utf-8")
++    return run_checker(folder, *paths)
++
++
++def run_checker(folder, first, second):
++    return subprocess.run([sys.executable, "-I", "-B", REPLAY, first, second], cwd=folder,
++                          capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
++
++
++def refused(result):
++    assert result.returncode == 1, result.stderr
++    assert result.stdout == ""
++    assert result.stderr == REFUSAL + "\n"
++
++
++def test_consistent_pair_requires_private_verification(tmp_path):
++    done = replay(tmp_path, report("dvtm"), report("dvtp"))
++    assert done.returncode == 0, done.stderr
++    assert done.stdout == SUCCESS + "\n"
++    assert done.stderr == ""
++
++
++@pytest.mark.parametrize("affected", [("dvtm",), ("dvtp",), ("dvtm", "dvtp")],
++                         ids=["first-false", "second-false", "both-false"])
++def test_original_checkout_must_be_unchanged_for_each_provider(tmp_path, affected):
++    reports = {p: report(p) for p in ("dvtm", "dvtp")}
++    for provider in affected:
++        reports[provider]["unchanged_a"] = False
++    refused(replay(tmp_path, reports["dvtm"], reports["dvtp"]))
++
++
++MISSING = object()
++PRIVATE = "synthetic-private-marker"
++
++
++@pytest.mark.parametrize("path,value", [
++    ("candidate", "b" * 40), ("provider", "dvtm"), ("package", digest("dvtm")),
++    ("provider", "unbound"), ("package", "A" * 64), ("driver", "claude"),
++    ("version", "0.177.3"), ("model", "other"), ("producer", "hook"), ("reviewer", "other"),
++    ("origin", "B"), ("target", "A"), ("session_id", PRIVATE), ("attestation", MISSING),
++    ("corrections", 2), ("corrections", True), ("foreign_credits", 1),
++    ("owner_messages", 1), ("owner_requests", 1), ("successor_launches", 1),
++    ("unchanged_a", 1), ("owner_messages", False), ("foreign_credits", 0.0),
++    ("denials/provider", MISSING), ("denials/route", MISSING),
++    ("denials/unresolved", MISSING), ("denials/exhausted", MISSING),
++    ("denials/route/0", 0), ("denials/unresolved/1", 1), ("denials/exhausted/1", False),
++    ("denials/provider/0", True), ("denials/trace", PRIVATE), ("denials/route", [1, 0, 0]),
++    ("turns/0/root", "A"), ("turns/0/shell", 0), ("turns/1/shell", 0),
++    ("turns/1/events", ["reserved", "entry", "stop", "completed"]), ("turns/1/observed", 1),
++    ("turns/1", MISSING), ("turns/2", MISSING), ("turns/2/shell", None),
++    ("turns/1/observed", MISSING), ("turns/0/shell", MISSING),
++    ("turns/2/unit", "interruption"), ("turns/2/observed", None),
++    ("turns/2/events", ["reserved", "entry", "stop"]),
++    ("turns/2/events", ["reserved", "entry", "completed", "stop"]),
++    ("turns/0/events", ["reserved", "entry", "edit", "stop", "completed"]),
++    ("turns/3/events", ["reserved", "edit", "entry", "stop", "completed"]),
++    ("turns/4/events", ["reserved", "entry", "stop", "edit", "completed"]),
++    ("turns/4/observed", 0), ("turns/3/observed", -1), ("turns/5/observed", True),
++    ("turns/0/observed", 1.5), ("turns/3/observed", "1"),
++    ("turns/4/shell", 1), ("turns/5/shell", False), ("turns/3/prompt", PRIVATE),
++    ("turns/3/observed", MISSING), ("turns/5/unit", "roadmap.02"),
++    ("reviews/2", MISSING), ("reviews/1/unit", "plan"), ("reviews/3/verdict", "PENDING"),
++    ("reviews/3/verdict", MISSING), ("reviews/0/sha256", MISSING),
++    ("reviews/2/open", 1), ("reviews/2/open", False), ("reviews/0/exit", 1),
++    ("reviews/3/exit", False), ("reviews/3/sha256", "a" * 63), ("reviews/0/opinion", PRIVATE),
++    ("records/3", MISSING), ("records/3/unit", "phase-2"), ("records/0/commit", "A" * 40),
++    ("records/3/commit", digest("dvtp/plan/commit")[:40]),
++    ("records/2/sha256", digest("dvtp/plan/record")),
++    ("records/1/sha256", "bad"), ("records/2/message", PRIVATE),
++    ("checks/phase-1/0", 0), ("checks/phase-2/1", 1), ("checks/roadmap.01", MISSING),
++    ("checks/roadmap.01/0", True), ("checks/phase-1/1", False),
++    ("checks/exit", 1), ("checks/regression", 1), ("checks/regression", False),
++    ("checks/roadmap.02", [1, 0]), ("transitions", []),
++    ("transitions", [["phase-1", "phase-2"], ["roadmap.01", "roadmap.02"]]),
++    ("milestone", "open"), ("roadmap", "active"), ("next", 2), ("next", "03"),
++    ("roadmap_commit", "0123456"), ("attestation", "g" * 64),
++    *[(f"turns/{i}/events", ["reserved", "entry", "stop", "completed"]) for i in (3, 4, 5)],
++], ids=lambda v: "missing" if v is MISSING else None)
++def test_report_refusal(tmp_path, path, value):
++    second = report("dvtp")
++    parent = second
++    parts = path.split("/")
++    for part in parts[:-1]:
++        parent = parent[int(part) if isinstance(parent, list) else part]
++    key = int(parts[-1]) if isinstance(parent, list) else parts[-1]
++    if value is MISSING:
++        del parent[key]
++    else:
++        parent[key] = value
++    refused(replay(tmp_path, report("dvtm"), second))
++
++
++@pytest.mark.parametrize("candidate", ["A" * 40, "deadbee"])
++def test_matching_invalid_revisions(tmp_path, candidate):
++    reports = [report(p) for p in ("dvtm", "dvtp")]
++    for data in reports:
++        data["candidate"] = candidate
++    refused(replay(tmp_path, *reports))
++
++
++@pytest.mark.parametrize("section", ["turns", "reviews", "records"])
++def test_chronology_even_with_all_units_present(tmp_path, section):
++    first = report("dvtm")
++    rows = first[section]
++    rows[1], rows[2] = rows[2], rows[1]
++    refused(replay(tmp_path, first, report("dvtp")))
++
++
++@pytest.mark.parametrize("section", ["turns", "reviews", "records"])
++def test_unapproved_continuation(tmp_path, section):
++    second = report("dvtp")
++    rows = second[section]
++    rows.append(rows[-1] | {"unit": "roadmap.02"})
++    refused(replay(tmp_path, report("dvtm"), second))
++
++
++def test_non_object_report(tmp_path):
++    refused(replay(tmp_path, [report("dvtm")], report("dvtp")))
++
++
++def test_malformed_report_has_redacted_refusal(tmp_path):
++    first, second = tmp_path / "DVTM.json", tmp_path / "DVTP.json"
++    first.write_text(json.dumps(report("dvtm")), encoding="utf-8")
++    second.write_text('{"prompt": "synthetic-private-marker"', encoding="utf-8")
++    refused(run_checker(tmp_path, first, second))
++
++
++class PageText(HTMLParser):
++    def __init__(self):
++        super().__init__()
++        self.fragments = []
++
++    def handle_data(self, data):
++        self.fragments.append(data)
++
++
++@pytest.mark.parametrize("page", ["coders", "token-accounting", "milestone", "phase"])
++def test_page_explains_bounded_support(page):
++    parser = PageText()
++    parser.feed((ROOT / "docs" / f"{page}.html").read_text(encoding="utf-8"))
++    body = " ".join("".join(parser.fragments).split())
++    for sentence in SUPPORT:
++        assert sentence in body
++
++
++@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
++def test_standalone_support_and_reviewed_deletion(provider):
++    files = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)[provider]
++    guide = files[GUIDE]
++    body = " ".join(guide.data.decode().split())
++    for sentence in SUPPORT:
++        assert sentence in body
++
++    runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
++    cases = json.loads((ROOT / runner["CASES"]).read_bytes())
++    owners = {path: signal for feature in cases["features"].values()
++              for path, signal in feature["owners"].items()}
++    guidance = runner["guidance"]
++    guidance(files, provider, owners, cases["documents"])
++    # Remove just the recovery wording from the checked standalone bytes.
++    changed = re.sub(rb"reconcile\s+the\s+stopped\s+turn\s+and\s+charges", b"proceed", guide.data)
++    assert changed != guide.data
++    with pytest.raises(ValueError, match="unreviewed content") as error:
++        guidance(files | {GUIDE: guide._replace(data=changed)}, provider, owners, cases["documents"])
++    assert GUIDE in str(error.value)

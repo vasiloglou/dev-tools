@@ -1,0 +1,9 @@
+# Findings ledger · phase-4-r1
+
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+|---|---|---|---|---|---|---|
+| F1 | Reviewer saw a truncated packet | yes | completeness | deferred | n/a | The opinion identifies its cutoff in the dvtp guide. The local packet contains the missing diff tail. The unchanged plan and reviewer selection were outside the phase diff. The supervisor verified all 55 digests, the omitted guide and caller pins, and reran 118 tests. The owner can address packet sizing at the next review-tool milestone. No second review of this phase is authorized. No claim of full independent coverage. |
+| F2 | Missing independent T06 refusal without authority | yes | blocking | fixed | 3d5efa49 | Both reports and replay cover exhaustion only for this case. The supplemental authority-denials.json and review-checks.md bind both completed reports to four actual advance calls. Each refused at admission with zero effects, dispatches or charges, including an ordinary route without a launch cap. These checks are separate from replay. |
+| F3 | Configuration changes during qualification and unproven effect of a pause | yes | hardening | deferred | n/a | Two real refusals and the supervisor pause are documented in recovery.md. The controller never dispatched the changed configuration. A causal dependency on the pause is unproven. The current guides require qualification and leave failed gates pending. See the additional retry boundary in review-checks.md. The owner can evaluate client discovery stability and a symptom-specific troubleshooting note at the next Codex adapter qualification. No automatic retry or repeatability guarantee. |
+
+One Gemini 4 Neon opinion on a55ce9dd. Its verdict is CHANGES_REQUESTED. The supplemental evidence has no second phase opinion. No product or approved checker change followed the trial.
