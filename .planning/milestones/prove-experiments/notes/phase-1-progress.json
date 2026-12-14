@@ -1,10 +1,10 @@
 {
-  "action": "start",
-  "approval_sha256": "5bb561c9e2965ea2a33f321f3664229360f120fdc3df800e10b09ecb4f49a3ef",
-  "head": "85dd74ec755ad591a90de8b9f6ed5fd792cc0379",
+  "action": "amend",
+  "approval_sha256": "0d94b6d82c33d148bb7884e023bbf635245f134acd39c18c22fffd89691695c3",
+  "head": "78ec64ecf9219ebcd595effda5b2dc994d9d4c26",
   "milestone": "prove-experiments",
   "phase": "phase-1",
   "planning_dir": ".planning",
-  "previous": null,
+  "previous": "2a692d68c3e93bcbbb872ef2892f811e056616de84498bcbdc5bb25231ff86f5",
   "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
 }
