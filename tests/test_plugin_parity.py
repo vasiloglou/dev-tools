@@ -226,6 +226,79 @@ print(json.dumps(gate['installed_probes']('dvtp', requests)))
                           cwd=repo, capture_output=True, text=True)
 
 
+@pytest.mark.parametrize("sides", [(SIDES[0],), (SIDES[1],), SIDES], ids=["dvtp", "dvtm", "both"])
+@pytest.mark.parametrize("mutation", ["generic", "foreign-success", "foreign-listing", "wrong-local-id"])
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_capture_checkout_mutations(repo, sides, mutation, harness):
+    """A defect confined to either client or package must change its own probe result."""
+    path = "skills/coders/scripts/usage_capture.py"
+    wrapper = f"""
+original_check = check_phase
+
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs):
+    try:
+        answer = original_check(location, repo, milestone, phase, harness, session, completed, list_runs)
+    except ValueError as exc:
+        if harness == {harness!r} and str(exc).startswith("This driver has an open run in another worktree."):
+            if {mutation!r} == "generic":
+                raise ValueError("start a fresh driver prompt after arming; verify the submit hook and journal path")
+            if {mutation!r} == "foreign-success":
+                return "foreign-id"
+        raise
+    if harness == {harness!r} and completed is None:
+        if {mutation!r} == "wrong-local-id" and not list_runs:
+            return "wrong-local-id"
+        if {mutation!r} == "foreign-listing" and list_runs and json.loads(answer) == []:
+            return json.dumps([{{"id": "foreign-id"}}])
+    return answer
+"""
+    for side in sides:
+        script = repo / "plugins" / side / path
+        body, marker, tail = script.read_text().rpartition('if __name__ == "__main__":')
+        assert marker
+        script.write_text(body + wrapper + marker + tail)
+
+    # catalog() also checks package equality. Select the installed probe directly
+    # so a one-sided change has to be detected by the actual CLI observation.
+    cases = json.loads((repo / CELLS).read_bytes())
+    expected = cases["observations"]["usage_capture"]
+    for side in SIDES:
+        done = run_capture_probe(repo, side, path, expected)
+        if side in sides:
+            assert done.returncode == 1 and path in done.stderr, (side, done.stdout, done.stderr)
+        else:
+            assert done.returncode == 0, done.stderr
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout and path in done.stderr, done.stderr
+
+
+def test_capture_checkout_observation_control(repo):
+    # Disconnect the checkout observations while keeping the older coverage and
+    # wrong-phase signals intact. Both installed probes now agree on the loss.
+    path = "skills/coders/scripts/usage_capture.py"
+    previous = [[1, 12], "usage capture: arm the implementation worktree for this milestone "
+                         "and phase before its next prompt"]
+    runner = repo / RUNNER
+    body = runner.read_text()
+    line = "            pair = getattr(probes, probe)(path)"
+    assert body.count(line) == 1
+    runner.write_text(body.replace(line, line + f'\n            if probe == "usage_capture": pair = {previous!r}'))
+    done = gate(repo)
+    assert done.returncode == 1 and path in done.stderr and "observation" in done.stderr, done.stderr
+
+
+def run_capture_probe(repo, side, path, expected):
+    script = """
+import json, runpy, sys
+gate = runpy.run_path(sys.argv[1])
+side, path, expected = sys.argv[2:]
+actual = gate["installed_probes"](side, {path: ["usage_capture", "both"]})[path]
+gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected observation {actual!r}")
+"""
+    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
+                           json.dumps(expected)], cwd=repo, capture_output=True, text=True, timeout=120)
+
+
 def test_parity_git_warning(repo):
     # Apple Git can warn on stderr before the snapshot tool reports its own refusal.
     name = "skills/components/scripts/ontology_snapshot.py"
