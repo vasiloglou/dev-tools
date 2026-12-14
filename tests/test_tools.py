@@ -8947,8 +8947,8 @@ def test_mvp_first_compatibility_refusal(mvp, defect):
         base = git_in(p.root, "commit-tree", "HEAD^{tree}", "-m", "Same files, unrelated history")
     pin_legacy(p, base)
     if defect == "fresh":
-        p.prepare("fresh")
-        p.refuse("setup", "legacy|dvt-mvp|base", name="fresh")
+        p.prepare("fresh", close=CLOSE)
+        p.refuse("setup", "legacy|dvt-mvp|pin", name="fresh")
         return
     if defect == "pin":
         pin_legacy(p, git_in(p.root, "rev-parse", "HEAD"))
@@ -8958,7 +8958,7 @@ def test_mvp_first_compatibility_refusal(mvp, defect):
         if defect == "downgrade":
             p.plan.write_text(p.plan.read_text().replace("dvt-mvp " + json.dumps(MVP) + "\n", ""))
         p.rule(2)
-    p.refuse("setup", "legacy|dvt-mvp|base|ancestor")
+    p.refuse("setup", "legacy|dvt-mvp|pin|ancestor")
 
 
 def test_verified_native_floor(native_progress):
