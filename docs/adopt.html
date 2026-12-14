@@ -74,9 +74,17 @@
     <p>Without permission to read local settings, expect unknown rows and exit 1.
     With the owner’s permission, add <code>--inspect-local</code>. For a plugin
     also add <code>--delivery-root "$DELIVERY"</code>, using the absolute path
-    of the installation enabled for that client. It may differ from the inspector.
+    of the installation enabled for that client, with no symlinked parents.
+    It may differ from the inspector.
     Exit 0 means setup is complete or an existing choice applies, including a
     disabled client. Exit 2 means invalid input and produces no report.</p>
+    <p>The index check expects a page for each source group. A hook in the
+    default Git directory can still show as unknown when the checkout has no
+    explicit binding. The doctor leaves global Git and client settings alone.</p>
+    <p>With permission, the doctor checks both Claude Code project settings
+    files for capture declarations. Reconcile duplicate producers and inspect
+    unsupported commands before changing any handler. Never add a second
+    producer to clear an unknown result.</p>
     <p>All rows remain unverified. Check index freshness, PR enforcement and
     <a href="coders.html#capture-usage-by-phase">actual capture</a> separately.
     After a plugin upgrade, review both handler paths and trust before changing

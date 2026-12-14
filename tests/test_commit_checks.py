@@ -597,6 +597,10 @@ def test_feature_effective_checks(repo):
     hook = put(repo, ".git/hooks/pre-commit", "#!/bin/sh\n" + line + "\n")
     hook.chmod(0o755)
     commit(repo, "manual dispatch", bypass=True)
+    # The feature doctor cannot establish an implicit path without global Git settings.
+    implicit = json.loads(run(repo, *command, *flags, code=1))["features"][3]
+    assert (implicit["setup"], implicit["evidence"]) == ("unknown", "unsupported")
+    git(repo, "config", "--local", "core.hooksPath", ".git/hooks")
     put(repo, ".devtools/reachability.json", {"version": 1})
     put(repo, ".devtools/ontology-policy.json", {"format": "devtools-ontology-policy/2", "mode": "disabled"})
     readiness = json.loads(run(repo, *command, "--phase-readiness", "--target", "main"))
@@ -627,6 +631,7 @@ def test_feature_isolation(repo):
 
     for option in ("--json", "--inspect-local", "--effective-hooks-stdin"):
         refuse(option)
+    refuse("--feat", "--h", "private-marker")
     refuse(*flags, "--harness", "codex")
     refuse(*flags, "--phase-readiness")
     refuse(*flags, "--effective-hooks-stdin")
@@ -693,6 +698,8 @@ def test_feature_capture_home_literals(repo, tmp_path_factory):
     observe(old, old, "handlers_disabled", enabled=False)
     observe(repaired, old, "partial")
     observe(repaired, repaired, "handlers", "configured")
+    split = repaired.replace(" hook --journal", " hook\n--journal")
+    observe(split, split, "unsupported", "unknown")
     for invalid in (old.replace('"', "'"), old.replace('"', ''), old.replace('$HOME', r'\$HOME'),
                     old.replace("$HOME", "$OTHER"), old.replace("/.local", "/../.local"),
                     old.replace("/opt/homebrew/bin/python3.12", '"$HOME/bin/python3.12"'),

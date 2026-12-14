@@ -145,50 +145,51 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `load(path, **shared)` | function | 549 | (no docstring) |
 | `command(path, *args, **kwargs)` | function | 553 | (no docstring) |
 | `feature_project(home, plugin, installer)` | function | 559 | Prepare a second, disposable checkout with all nine features selected. |
-| `Probes` | class | 593 | One isolated interpreter and Git fixture per installed provider. |
-| `Probes.dvt_python(self, path)` | method | 613 | (no docstring) |
-| `Probes.setup(self, path)` | method | 620 | (no docstring) |
-| `Probes.hook_setup(self, path)` | method | 630 | (no docstring) |
-| `Probes.prompt(self, path)` | method | 635 | (no docstring) |
-| `Probes.save_route(self, mode)` | method | 646 | (no docstring) |
-| `Probes.modes(self, reader)` | method | 651 | (no docstring) |
-| `Probes.coders_tool(self, path)` | method | 661 | (no docstring) |
-| `Probes.usage_accounting(self, path)` | method | 669 | (no docstring) |
-| `Probes.usage_capture(self, path)` | method | 687 | (no docstring) |
-| `Probes.check(self, path)` | method | 708 | (no docstring) |
-| `Probes.pre_commit(self, path)` | method | 721 | (no docstring) |
-| `Probes.worktree(self)` | method | 741 | (no docstring) |
-| `Probes.install(self, path)` | method | 746 | (no docstring) |
-| `Probes.python_contracts(self, path)` | method | 833 | (no docstring) |
-| `Probes.reach_adopt(self, path)` | method | 847 | (no docstring) |
-| `Probes.reach_upgrade(self, path)` | method | 858 | (no docstring) |
-| `Probes.reach_changes(self, path)` | method | 874 | (no docstring) |
-| `Probes.reach_evidence(self, path)` | method | 884 | (no docstring) |
-| `Probes.reach_gate(self, path)` | method | 904 | (no docstring) |
-| `Probes.reach_probe(self, path)` | method | 914 | (no docstring) |
-| `Probes.python_reach(self, path)` | method | 924 | (no docstring) |
-| `Probes.ontology_snapshot(self, path)` | method | 933 | (no docstring) |
-| `Probes.ontology_admission(self, path)` | method | 955 | (no docstring) |
-| `Probes.components_index(self, path)` | method | 964 | (no docstring) |
-| `Probes.rules_check(self, path)` | method | 977 | (no docstring) |
-| `Probes.handoff(self, path)` | method | 995 | (no docstring) |
-| `Probes.disk_cleanup(self, path)` | method | 1011 | (no docstring) |
-| `Probes.phase_tool(self, path)` | method | 1030 | (no docstring) |
-| `Probes.milestone_state(self, path)` | method | 1046 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 1052 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 1068 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 1081 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 1091 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 1107 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 1128 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 1140 | (no docstring) |
-| `preview_install(provider)` | function | 1151 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
-| `probe_requests(cases)` | function | 1171 | (no docstring) |
-| `worker()` | function | 1176 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 1205 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 1226 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 1262 | (no docstring) |
-| `main()` | function | 1300 | (no docstring) |
+| `sync_feature_tools(project, plugin)` | function | 593 | Retain the installed checks and select a native phase sync for Codex. |
+| `Probes` | class | 612 | One isolated interpreter and Git fixture per installed provider. |
+| `Probes.dvt_python(self, path)` | method | 632 | (no docstring) |
+| `Probes.setup(self, path)` | method | 639 | (no docstring) |
+| `Probes.hook_setup(self, path)` | method | 649 | (no docstring) |
+| `Probes.prompt(self, path)` | method | 654 | (no docstring) |
+| `Probes.save_route(self, mode)` | method | 665 | (no docstring) |
+| `Probes.modes(self, reader)` | method | 670 | (no docstring) |
+| `Probes.coders_tool(self, path)` | method | 680 | (no docstring) |
+| `Probes.usage_accounting(self, path)` | method | 688 | (no docstring) |
+| `Probes.usage_capture(self, path)` | method | 706 | (no docstring) |
+| `Probes.check(self, path)` | method | 727 | (no docstring) |
+| `Probes.pre_commit(self, path)` | method | 740 | (no docstring) |
+| `Probes.worktree(self)` | method | 760 | (no docstring) |
+| `Probes.install(self, path)` | method | 765 | (no docstring) |
+| `Probes.python_contracts(self, path)` | method | 896 | (no docstring) |
+| `Probes.reach_adopt(self, path)` | method | 910 | (no docstring) |
+| `Probes.reach_upgrade(self, path)` | method | 921 | (no docstring) |
+| `Probes.reach_changes(self, path)` | method | 937 | (no docstring) |
+| `Probes.reach_evidence(self, path)` | method | 947 | (no docstring) |
+| `Probes.reach_gate(self, path)` | method | 967 | (no docstring) |
+| `Probes.reach_probe(self, path)` | method | 977 | (no docstring) |
+| `Probes.python_reach(self, path)` | method | 987 | (no docstring) |
+| `Probes.ontology_snapshot(self, path)` | method | 996 | (no docstring) |
+| `Probes.ontology_admission(self, path)` | method | 1018 | (no docstring) |
+| `Probes.components_index(self, path)` | method | 1027 | (no docstring) |
+| `Probes.rules_check(self, path)` | method | 1040 | (no docstring) |
+| `Probes.handoff(self, path)` | method | 1058 | (no docstring) |
+| `Probes.disk_cleanup(self, path)` | method | 1074 | (no docstring) |
+| `Probes.phase_tool(self, path)` | method | 1093 | (no docstring) |
+| `Probes.milestone_state(self, path)` | method | 1109 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 1115 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 1131 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 1144 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 1154 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 1170 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 1191 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 1203 | (no docstring) |
+| `preview_install(provider)` | function | 1214 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+| `probe_requests(cases)` | function | 1234 | (no docstring) |
+| `worker()` | function | 1239 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 1268 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 1289 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 1325 | (no docstring) |
+| `main()` | function | 1363 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

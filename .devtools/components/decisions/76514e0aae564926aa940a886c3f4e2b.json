@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Adapt passive observation in commits.install to count both Claude declaration sources, distinguish unknown syntax from partial pairs, and match phase.coder_pool role filtering and phase.state progress names without executing tools.",
+  "files": [
+    "skills/commit-checks/scripts/install.py"
+  ],
+  "receipts": [
+    "46fc3e35eb724187a490356a99b4f333",
+    "fe004e9b0edd4143b2c887ea871c1e42",
+    "eb2fd51f059246e5bf7056b25e051706",
+    "e6b7e1f2ca954fed9c6eaf1d54a4e7a8"
+  ],
+  "version": 1,
+  "id": "76514e0aae564926aa940a886c3f4e2b"
+}

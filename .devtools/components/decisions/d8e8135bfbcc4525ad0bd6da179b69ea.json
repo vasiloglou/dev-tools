@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend plugins.parity installed doctor probes to cover text, both clients, and unresolved routes independently. Retain plugins.release preflight and refresh its reviewed pins.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "266af98ef94840d6921f598f405c63a2",
+    "220ab73e4117477cad47e094a5f2a37e"
+  ],
+  "version": 1,
+  "id": "d8e8135bfbcc4525ad0bd6da179b69ea"
+}

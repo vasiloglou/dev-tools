@@ -556,7 +556,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites. Preserve legacy diagnosis alongside nine feature rows, capture gaps and an invalid target.
+- reread: 2026-12-13. Check nine unverified rows in both text and JSON for each client. Exercise duplicate Claude declarations and a missing sync route with all tools configured, alongside the existing refusals and PR workflow checks.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -570,7 +570,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Verify the reviewed runner and catalog hashes, including the feature doctor cases, on the committed preflight input. Preserve the PR workflow assertion.
+- reread: 2026-12-13. Preflight pins the reviewed runner and catalog for both clients and renderers. The committed input and PR workflow checks remain in force.
 
 ## Taking the skills into a project
 
@@ -635,7 +635,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.install, plugins.parity, sync.copies
 - also_runs: components.index, components.rules, phase.state, routing.setup
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py
-- reread: 2026-12-12. Keep the selected planning directory for milestone override decisions even when the roadmap helper is disabled.
+- reread: 2026-12-13. Validate shared client skill links within the checkout while keeping plugin paths strict. Preserve legacy discovery of the default component catalog and the milestone planning directory.
 
 ### commits.install
 - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Report nine passive feature observations for one checkout and client, separating intent, setup, evidence, verification limits and safe next actions.
@@ -648,7 +648,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: handoff.notes, plugins.parity
 - also_runs: components.index
 - tests: tests/test_commit_install.py, tests/test_commit_checks.py, tests/test_reach_upgrade.py
-- reread: 2026-12-13. Map the original long plugin names to the selected provider for prior-bundle checks. Keep explicit external provenance for provider changes and pinned historical hashes for same-provider upgrades.
+- reread: 2026-12-13. Check generator module groups and explicit hook bindings. Combine consented capture declarations, distinguish unsupported commands from broken pairs, check exact progress filenames and redact invalid feature arguments.
 
 ### components.index
 - does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker. Dispatches selected-root advisory safety queries through the same isolated Python worker. Explicit ontology lookup resolves exact identifiers against active source-backed reviewed assertions on the current Git view and omits withdrawn mappings. Its reuse receipt binds the consulted snapshot bytes and mapping IDs. Recheck the cited source locators and catalogue in each receipt view, including non-Python evidence.
@@ -810,7 +810,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Both local and release checks pin the runner and catalog for the feature doctor. The independent workflow check still applies at both boundaries.
+- reread: 2026-12-13. Local and release checks pin both installed client reports and the route refusal. The independent workflow check still applies at both boundaries.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

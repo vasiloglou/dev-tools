@@ -293,6 +293,7 @@ MISSING = ("missing", "absent", "undecided")
 PARTIAL = ("broken", "partial", "selected")
 UNREAD = ("unknown", "unread", "undecided")
 UNKNOWN = ("unknown", "unsupported", "undecided")
+UNSUPPORTED_COMMAND = object()
 
 
 def feature_git(root, *args, optional=False):
@@ -336,6 +337,31 @@ def tracked_document(root, head, name):
     return document, hashlib.sha256(raw).hexdigest()
 
 
+def module_pages(root, context, catalog):
+    """Mirror components_index.module_inventory groups using filenames alone."""
+    settings = context["index_settings"]
+    package = settings.get("package_dir", "src")
+    extras = settings.get("extra_source_dirs", [])
+    if not isinstance(extras, list):
+        raise ValueError("invalid extra source directories")
+    pages = set(re.findall(r"\]\((?:\./)?(modules/[^)\n]+\.md)(?:#[^)\n]*)?\)", catalog))
+    for directory in [package, *extras]:
+        if not isinstance(directory, str) or not directory:
+            raise ValueError("invalid source directory")
+        source = root if directory == "." else context["path"](root, directory, directory=True)
+        if not source.is_dir():
+            continue
+        for parent, dirs, files in os.walk(source):
+            dirs[:] = [d for d in dirs if d not in (".git", ".codex", ".claude", "tests", "fixtures", "__pycache__")
+                       and not d.startswith("fake_")]
+            if not any(f.endswith(".py") and not f.startswith("fake_") for f in files):
+                continue
+            parts = Path(parent).relative_to(source).parts
+            group = (parts[0] if parts else "_root") if directory == package else directory
+            pages.add(f"modules/{group}.md")
+    return pages
+
+
 def component_pages(root, context):
     path = context["path"]
     docs = path(root, context["index_settings"].get("docs_dir", "docs/components"), directory=True)
@@ -345,11 +371,7 @@ def component_pages(root, context):
     graph_result = ("configured", "graph", intent) if graph.is_file() and graph.read_bytes().strip() else (
         "missing", "absent", intent)
     text = catalog.read_text(encoding="utf-8") if catalog.is_file() else ""
-    links = re.findall(r"\]\(([^)\n]*?\.md)\)", text)
-    pages = [path(docs, link) for link in links if "modules" in Path(link).parts]
-    if not pages and text.strip():
-        folder = path(docs, "modules", directory=True)
-        pages = [path(folder, page.name) for page in folder.glob("*.md")]
+    pages = [path(docs, name) for name in module_pages(root, context, text)]
     if not context["index"].is_file():
         index = PARTIAL if intent == "selected" else MISSING
     elif not text.strip():
@@ -419,11 +441,20 @@ def hook_setup(root, context):
     configured = git_text(root, "config", "--get", "core.hooksPath", optional=True)
     active = Path(git_text(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
     managed = configured is not None and active == unit / "hooks"
-    if configured is None:
-        common = Path(git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
-        hook = path(common, "hooks/pre-commit")
+    common = Path(git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    if configured is None or active == common / "hooks":
+        folder = path(common, "hooks", directory=True)
+        hook = folder / "pre-commit"
+        # With global and system configuration deliberately excluded, an implicit
+        # default hook cannot prove which directory Git will actually use.
+        if hook.is_symlink() or (configured is None and hook.exists()):
+            return "unknown", "unsupported", intent
+        hook = path(folder, "pre-commit")
     elif active.is_relative_to(root) and ".." not in active.parts:
-        hook = path(root, active.relative_to(root) / "pre-commit")
+        folder = root if active == root else path(root, active.relative_to(root), directory=True)
+        if not managed and (folder / "pre-commit").is_symlink():
+            return "unknown", "unsupported", intent
+        hook = path(folder, "pre-commit")
     else:
         return "unknown", "unsupported", intent
     if not hook.is_file():
@@ -461,10 +492,10 @@ def reach_setup(root, context):
 def capture_words(command, delivery_root):
     """Match the quoted home prefix lexically, only for a selected plugin under this home."""
     words = shlex.split(command)
-    if "$" not in command:
+    if "$" not in command or not delivery_root:
         return words
     home = Path(os.environ.get("HOME", ""))
-    if (not delivery_root or not home.is_absolute() or home == home.parent or ".." in home.parts
+    if (not home.is_absolute() or home == home.parent or ".." in home.parts
             or not delivery_root.is_relative_to(home) or re.search(r"[\\\r\n]", command)):
         return []
     # POSIX splitting alone loses the distinction between literal and double-quoted dollars.
@@ -477,6 +508,10 @@ def capture_words(command, delivery_root):
         path_argument = i > 0 and (words[i - 1] in ("--journal", "--trace-root")
                                    or words[i + 1:i + 2] == ["hook"])
         if not path_argument or token != f'"{word}"' or not word.startswith("$HOME/"):
+            # Leave an opaque observer expression unresolved. A malformed private
+            # scope on an otherwise identifiable plugin command is still a defect.
+            if i > 0 and words[i + 1:i + 2] == ["hook"]:
+                continue
             return []
         suffix = word.removeprefix("$HOME/")
         if not suffix or "$" in suffix or Path(suffix).is_absolute() or ".." in Path(suffix).parts:
@@ -501,18 +536,34 @@ def capture_command(handler, harness, *, effective, delivery_root=None):
         raise ValueError("invalid handler command")
     if "usage_capture.py" not in command:
         return None
-    words = capture_words(command, delivery_root)
-    if (len(words) < 3 or not Path(words[0]).is_absolute()
+    # shlex would otherwise turn a command boundary into ordinary whitespace.
+    if "\n" in command.strip() or "\r" in command.strip():
+        return UNSUPPORTED_COMMAND
+    try:
+        words = capture_words(command, delivery_root)
+    except ValueError:  # Not a simple shell word list.
+        return UNSUPPORTED_COMMAND
+    if not words:
+        return ()
+    if (not Path(words[0]).is_absolute()
             or not re.fullmatch(r"python(?:3(?:\.[0-9]+)?)?", Path(words[0]).name)
-            or any(re.search(r"[\x00\r\n$\x60;|&<>]", word) for word in words)):
-        return ()
+            or any(re.search(r"[\x00\r\n$\x60;|&<>*?\[\]]", word) for word in words)):
+        return UNSUPPORTED_COMMAND
     args = words[1:]
-    while args and args[0] in ("-I", "-B"):
+    while args and args[0] in ("-I", "-B", "-u"):
         args.pop(0)
-    if len(args) < 2 or args[1] != "hook" or len(args) % 2 or not Path(args[0]).is_absolute():
-        return ()
-    flags = unique_fields(list(zip(args[2::2], args[3::2])))
-    if flags.get("--harness") != harness or flags.keys() - {"--harness", "--trace-root", "--journal"}:
+    if len(args) < 2 or args[1] != "hook" or not Path(args[0]).is_absolute():
+        return UNSUPPORTED_COMMAND
+    flags = {}
+    options = iter(args[2:])
+    for option in options:
+        key, equals, value = option.partition("=")
+        if key not in ("--harness", "--trace-root", "--journal"):
+            return UNSUPPORTED_COMMAND
+        if key in flags:
+            return ()
+        flags[key] = value if equals else next(options, "")
+    if flags.get("--harness") != harness:
         return ()
     if any(not Path(v).is_absolute() or ".." in Path(v).parts for k, v in flags.items() if k != "--harness"):
         return ()
@@ -535,8 +586,6 @@ def capture_setup(root, context, inspect_local):
     if not inspect_local:
         return UNREAD
     harness = context["harness"]
-    name = ".codex/hooks.json" if harness == "codex" else ".claude/settings.local.json"
-    settings = context["read_object"](context["path"](root, name, local=True))
     effective = context["effective_hooks"]
     linked = harness == "codex" and (root / ".git").is_file()
     if effective is not None:
@@ -547,23 +596,40 @@ def capture_setup(root, context, inspect_local):
         if (effective.get("checkout") != str(root) or effective.get("harness") != harness
                 or effective.get("fresh", True) is not True):
             return UNREAD
-    hooks = effective["hooks"] if effective is not None else settings.get("hooks", {})
+        sources = [effective["hooks"]]
+    else:
+        names = (".codex/hooks.json",) if harness == "codex" else (
+            ".claude/settings.json", ".claude/settings.local.json")
+        sources = [context["read_object"](context["path"](root, name, local=True)).get("hooks", {})
+                   for name in names]
     pair = []
     other = False
     for event in ("UserPromptSubmit", "Stop"):
-        groups = hooks.get(event, [])
-        if not isinstance(groups, list):
-            raise ValueError("invalid hook list")
-        handlers = groups if effective is not None else [h for group in groups for h in group["hooks"]]
+        handlers = []
+        for hooks in sources:
+            groups = hooks.get(event, [])
+            if not isinstance(groups, list):
+                raise ValueError("invalid hook list")
+            if effective is not None:
+                handlers.extend(groups)
+            else:
+                for group in groups:
+                    if not isinstance(group["hooks"], list):
+                        raise ValueError("invalid handler list")
+                    handlers.extend(group["hooks"])
         definitions = [capture_command(handler, harness, effective=effective is not None,
                                        delivery_root=context["delivery_root"]) for handler in handlers]
         other |= None in definitions
         pair.append([value for value in definitions if value is not None])
-    if linked and (effective is None or not hooks):
+    if linked and (effective is None or not effective["hooks"]):
         return "unknown", "unread", "selected" if any(pair) else "undecided"
     if not any(pair):
         return UNKNOWN if other else MISSING
-    if any(len(event) != 1 for event in pair) or pair[0] != pair[1] or not pair[0][0]:
+    if any(len(event) != 1 for event in pair):
+        return PARTIAL
+    if any(event[0] is UNSUPPORTED_COMMAND for event in pair):
+        return "unknown", "unsupported", "selected"
+    if pair[0] != pair[1] or not pair[0][0]:
         return PARTIAL
     target, _, _, enabled = pair[0][0]
     if not enabled:
@@ -619,10 +685,18 @@ def local_trials(root, context, inspect_local):
     if (trials.keys() - {"coders", "primaries", "every", "max_runs_per_phase"}
             or any(type(trials.get(k, 0)) is not int or trials.get(k, 0) < 0 for k in ("every", "max_runs_per_phase"))):
         raise ValueError("invalid trial settings")
+    # coder_pool.resolve drops unknown role candidates. Its trial policy is strict.
+    tools = ("claude", "codex", "agy", "qwen", "kimi")
+    if not isinstance(choices, list) or not all(isinstance(c, str) for c in choices):
+        raise ValueError("invalid coder pool")
+    choices = [c for c in choices if c.partition("/")[0] in tools]
     for names in (choices, secondary, primary):
-        if not isinstance(names, list) or not all(re.fullmatch(
-                r"(claude|codex|agy|qwen|kimi)(/[a-zA-Z0-9][a-zA-Z0-9._:/-]*)?", n) for n in names):
+        if not isinstance(names, list):
             raise ValueError("invalid trial coders")
+        for name in names:
+            tool, slash, model = name.partition("/")
+            if tool not in tools or slash and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]*", model):
+                raise ValueError("invalid trial coder")
     if context["delivery"] == "plugin" and not context["delivery_root"]:
         return "unknown", "unread", "selected"
     if (not context["pool"] or not context["pool"].is_file() or not trials.get("max_runs_per_phase", 3)
@@ -638,7 +712,7 @@ def milestone_trials(root, context):
         return UNKNOWN
     folder = context["path"](root, context["planning"], directory=True).relative_to(root) / "milestones"
     names = set(os.fsdecode(feature_git(root, "ls-tree", "-rz", "--name-only", head, "--", str(folder))).split("\0"))
-    pattern = re.escape(str(folder)) + r"/([a-zA-Z0-9_.-]+)/notes/(phase-[0-9]+[a-z]?)-progress.json"
+    pattern = re.escape(str(folder)) + r"/([a-zA-Z0-9_.-]+)/notes/(phase-[0-9]+[a-z]?)-progress\.json"
     active = []
     for name in names:
         match = re.fullmatch(pattern, name)
@@ -738,7 +812,7 @@ def feature_report(root: Path, *, target: str, harness: str, effective_hooks: di
     context = checker["feature_context"](root, harness=harness, inspect_local=inspect_local,
                                          delivery_root=delivery_root)
     today = datetime.now(timezone.utc).date()
-    context.update(head=head, bases=bases, today=today, path=checker["feature_path"],
+    context.update(head=head, bases=bases, today=today, path=checker["project_path"],
                    read_object=checker["read_object"], reachability_status=checker["reachability_status"],
                    effective_hooks=effective_hooks)
     manifest = UNIT.parents[1] / ".claude-plugin/plugin.json"
@@ -820,7 +894,13 @@ def feature_cli(args):
 def main():
     feature_options = {"--features", "--json", "--harness", "--delivery-root", "--inspect-local",
                        "--effective-hooks-stdin"}
-    features = any(arg.partition("=")[0] in feature_options for arg in sys.argv[1:])
+    # Reserve existing abbreviations before the new options can shadow them.
+    legacy = {"--d": "--doctor", "--h": "--help"}
+    argv = sys.argv[1:]
+    prefixes = {arg.partition("=")[0] for arg in argv if arg.startswith("--") and arg not in legacy}
+    features = any(option.startswith(prefix) for prefix in prefixes for option in feature_options)
+    if not features:
+        argv = [legacy.get(arg, arg) for arg in argv]
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=not features)
     if features:
         # argparse's ordinary errors can include raw options and their values.
@@ -839,7 +919,7 @@ def main():
     mode.add_argument("--phase-readiness", action="store_true", help="report effective phase checks as JSON")
     parser.add_argument("--target", help="target Git ref for --phase-readiness or --features")
     parser.add_argument("--passive", action="store_true", help="inspect without starting a custom GND command")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.features:
         return feature_cli(args)
     if args.harness or args.inspect_local or args.delivery_root or args.effective_hooks_stdin or args.json:

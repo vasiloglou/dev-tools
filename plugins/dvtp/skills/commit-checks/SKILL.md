@@ -46,8 +46,9 @@ The default reads public selections and local Git evidence. Expect exit 1
 when local choices are unread. Only with the owner's permission for this
 checkout add `--inspect-local` to inspect the selected client's project
 settings, lifecycle handlers and local trial declarations. For a plugin also
-pass `--delivery-root DIR` with the selected provider's absolute installation
-directory. The inspector alone establishes no project selection. A sync uses
+pass `--delivery-root DIR` with the selected provider's canonical absolute
+installation directory. Use a path with no symbolic links, including its
+parents. The inspector alone establishes no project selection. A sync uses
 its receipt and mapping. If the inspector lacks the resolver, rerun from a
 complete release. Use `--target origin/main` to inspect protected merge-base
 policy when that ref exists locally. A matching unborn branch has no commit IDs.
@@ -63,10 +64,10 @@ selection first. Other reports have a null top-level action.
 
 | feature | Observed setup | Action for a gap |
 |---|---|---|
-| index | Tool, catalog and module pages | `inspect_index` checks scope and generation |
+| index | Tool, catalog and module pages for the package and extra source directories | `inspect_index` checks scope and generation |
 | graph | Graph page in the same docs directory | `inspect_graph` checks graph generation |
 | ownership | Policy tracked at HEAD, including UTC grace expiry | `review_policy` checks mode and renewal |
-| hook | Executable managed dispatch or exact manual invocation | `install_hook` installs a missing hook or reviews existing wiring |
+| hook | Locally bound executable managed dispatch or exact manual invocation | `install_hook` installs a missing hook or reviews existing wiring |
 | project_rules | Explicit setting and installed reader | `review_rules` checks the project choice |
 | reachability | Protected base, then checkout, then applicable decline | `inspect_reach` runs the inspection described below |
 | capture | Matching submit and stop declarations and observer | `review_capture` checks effective sources and trust |
@@ -82,12 +83,25 @@ unknown setup or a route conflict. A unit exclusion or false rules setting
 does not waive a gap. Exit 2 means invalid arguments, malformed input or an
 unsafe path. It emits a diagnostic on stderr and no report.
 
+The doctor checks the module pages named by the generator's source groups
+even when the catalog has no links. It checks filenames and page presence
+without running the generator. A missing local hook binding and an empty
+default location give `missing`. If a hook exists there without an explicit
+local binding, its use is `unknown`. Global and system Git settings are
+outside the inspection. Check the effective hook path before changing it.
+
 ### Capture limits
 
 Every verification is `unverified`. This passive command never installs,
 reads private journals or transcripts, arms capture, runs a hook or starts a
 trial. Verify actual turns with the coders skill. Check freshness, attribution
 history and PR enforcement separately. No result grants authority to proceed.
+
+With permission, the doctor counts Claude Code declarations in both
+`.claude/settings.json` and `.claude/settings.local.json`. A submit and stop
+pair may span the two files. Duplicate producers are broken. Codex uses
+`.codex/hooks.json`. A trusted effective view takes precedence over the
+project files. Global client settings are never read.
 
 In linked Codex worktrees, inherited handlers may be invisible. A trusted
 caller with local inspection permission can pass `--effective-hooks-stdin`
@@ -103,6 +117,9 @@ For a selected plugin under the inspector's home, the doctor recognizes a
 double-quoted `"$HOME/..."` path for the observer, journal or trace root.
 It compares path components without running the command or opening the old
 location. Single quotes, escapes and other variables supply no such evidence.
+Literal Python commands can use `-u` and `--flag=value` arguments. Unsupported
+command structures such as shell wrappers and redirections leave capture
+unknown. Check effective declarations before taking any action.
 
 For `stale_reference`, replace both old version paths with the selected
 observer and review trust. For `observer_missing`, inspect or repair that

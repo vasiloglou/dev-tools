@@ -268,8 +268,8 @@
     },
     "commits": {
       "mode": "both",
-      "positive": "Exercise the standalone hook, passive installer diagnosis, nine configured feature rows, GND requirements and safety comparison",
-      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check capture gaps, missing milestone trials and sync exclusion of plugin companions",
+      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison",
+      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone",
       "owners": {
         "skills/commit-checks/SKILL.md": "--staged",
         "skills/commit-checks/scripts/check.py": "@check",
@@ -345,8 +345,8 @@
       "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "a879809492799bb35995435db5ef0b5d3a8ecabf500165d335fd7b19d087567a",
-      "dvtm": "e071306c4235474955aeee44c9d7523b07bfcafaf48d3111e88bac5e6fa9b13f"
+      "dvtp": "c60c442bdd4987140eabc5fd6e0020e3832c499f9939d3af14503161ef320daa",
+      "dvtm": "4a9e945073523719bfdd4b5ad33b5d49d06c5398d58a970bf45f939058c1a9dc"
     },
     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
@@ -751,17 +751,23 @@
           "capture handlers",
           "attribution tooling",
           "comparison trials"
+        ],
+        [
+          "codex text 9",
+          "claude text 9"
         ]
       ],
       [
         "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
         [
+          "claude duplicate partial",
           "capture unknown stale_reference",
           "capture broken partial",
           "capture broken handlers_disabled",
           "capture unknown unsupported",
           "comparison unknown unsupported",
-          "capture broken observer_missing"
+          "capture broken observer_missing",
+          "sync select_workflow"
         ],
         "commit checks: invalid target or checkout revision"
       ]

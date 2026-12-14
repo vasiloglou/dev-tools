@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "fa92592981e8baa820dc073152e1e61a99c1b6b660aec82def6aab5cd2d3a11c"
+CASE_SHA256 = "313562e37cbde93d2ae2869134e0f87f2cc1a2c41fb8cffa3b18b613f4ace0e5"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -590,6 +590,25 @@ def feature_project(home, plugin, installer):
     return project, delivery
 
 
+def sync_feature_tools(project, plugin):
+    """Retain the installed checks and select a native phase sync for Codex."""
+    (project / CONFIG).write_text(json.dumps(dict(
+        version=1, workflow="phase", delivery={"codex": "sync", "claude": "disabled"})))
+    (project / ".devtools.toml").write_text(
+        '[[sync]]\nsource="skills/phase/process-phase"\ndest=".agents/skills/process-phase"\n'
+        '[[sync]]\nsource="skills/coders"\ndest=".agents/skills/coders"\n')
+    skills = project / ".agents/skills"
+    for unit in ("coders", "process-phase"):
+        shutil.copytree(plugin / "skills" / unit, skills / unit)
+    shutil.copyfile(project / ".devtools/coders_tool.settings.json",
+                    skills / "coders/scripts/coders_tool.settings.json")
+    line = shlex.join(["/usr/bin/python3", str(skills / "coders/scripts/usage_capture.py"),
+                       "hook", "--harness", "codex"])
+    hooks = {event: [{"hooks": [{"command": line}]}] for event in ("UserPromptSubmit", "Stop")}
+    (project / ".codex/hooks.json").write_text(json.dumps(dict(hooks=hooks)))
+    return skills / "process-phase/SKILL.md"
+
+
 class Probes:
     """One isolated interpreter and Git fixture per installed provider.
 
@@ -765,12 +784,15 @@ class Probes:
             project, delivery = feature_project(home, self.plugin, path)
             head = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
             provider, version = self.plugin.name, delivery.name
-            args = ["--doctor", "--features", "--json", "--root", project, "--harness", "codex",
-                    "--inspect-local", "--delivery-root", delivery, "--target"]
 
-            def diagnose(target, code):
+            def diagnose(target, code, client="codex", *, text=False, sync=False):
+                args = ["--doctor", "--features", "--root", project, "--harness", client, "--inspect-local"]
+                if not sync:
+                    args.extend(["--delivery-root", delivery])
+                if not text:
+                    args.append("--json")
                 before = _snapshot(home)
-                out, diagnostic = command(path, *args, target, code=code, env=environment(home))
+                out, diagnostic = command(path, *args, "--target", target, code=code, env=environment(home))
                 require(_snapshot(home) == before, "feature doctor changed checkout or delivery")
                 require(str(home) not in out + diagnostic and "$HOME" not in out + diagnostic, "private path")
                 if code == 2:
@@ -778,14 +800,22 @@ class Probes:
                             "wrong feature refusal")
                     return diagnostic.strip()
                 require(not diagnostic, "unexpected feature diagnostic")
-                return json.loads(out)
+                if not text:
+                    return json.loads(out)
+                header, legend, columns, *lines = out.splitlines()
+                require(f"harness={client}" in header and "unverified" in legend, "wrong feature text header")
+                fields = ["feature", "intent", "setup", "verification", "evidence", "action"]
+                require(columns.split() == fields, "wrong feature columns")
+                require([line.split() for line in lines] == [[row[k] or "-" for k in fields] for row in expected],
+                        "wrong feature rows in text")
+                return f"{client} text {len(lines)}"
 
             expected = [dict(feature=name, setup="configured", intent="selected", verification="unverified",
                              evidence=evidence, action=None) for name, evidence in (
                 ("index", "pages"), ("graph", "graph"), ("ownership", "required"), ("hook", "managed"),
                 ("project_rules", "rules"), ("reachability", "base"), ("capture", "handlers"),
                 ("attribution", "tooling"), ("comparison", "trials"))]
-            positive, gaps = [], []
+            positive, gaps, renderings = [], [], []
             old = "0.1.87"
             for workflow, submit, stop, enabled, setup, evidence in (
                 ("phase", version, version, True, "configured", "handlers"),
@@ -824,11 +854,44 @@ class Probes:
                 require(report["features"] == rows, f"wrong feature rows for {workflow}/{evidence}")
                 if setup == "configured":
                     positive = [f"{r['feature']} {r['evidence']}" for r in report["features"]]
+                    renderings.append(diagnose("HEAD", 0, text=True))
+                    claude = project / ".claude"
+                    claude.mkdir()
+                    (project / CONFIG).write_text(json.dumps(dict(
+                        version=1, workflow="phase", providers={"claude": provider},
+                        delivery={"codex": "disabled", "claude": "plugin"})))
+                    shared = {"enabledPlugins": {f"{provider}@dvt": True}}
+                    (claude / "settings.json").write_text(json.dumps(shared))
+                    for groups in hooks.values():
+                        handler = groups[0]["hooks"][0]
+                        handler["command"] = handler["command"].replace("--harness codex", "--harness claude")
+                    (claude / "settings.local.json").write_text(json.dumps(dict(hooks=hooks)))
+                    local = diagnose("HEAD", 0, "claude")
+                    require(local["harness"] == "claude" and local["provider"] == provider
+                            and local["action"] is None and local["features"] == expected, "wrong Claude feature rows")
+                    renderings.append(diagnose("HEAD", 0, "claude", text=True))
+                    (claude / "settings.json").write_text(json.dumps(dict(shared, hooks=hooks)))
+                    duplicate = diagnose("HEAD", 1, "claude")
+                    broken = expected.copy()
+                    broken[6] = dict(expected[6], setup="broken", evidence="partial", action="review_capture")
+                    require(duplicate["action"] is None and duplicate["features"] == broken, "wrong duplicate feature rows")
+                    gaps.append("claude duplicate " + duplicate["features"][6]["evidence"])
                 else:
                     gap = report["features"][index]
                     gaps.append(f"{gap['feature']} {gap['setup']} {gap['evidence']}")
             invalid = diagnose("absent-revision", 2)
-        return [legacy, positive], [err.strip(), gaps, invalid]
+
+            # Drop only the synced workflow entry. All nine tool observations must
+            # remain configured so the route action alone determines the exit.
+            workflow_entry = sync_feature_tools(project, self.plugin)
+            for code, action in ((0, None), (1, "select_workflow")):
+                if code:
+                    workflow_entry.unlink()
+                synced = diagnose("HEAD", code, sync=True)
+                require(synced["delivery"] == "sync" and synced["action"] == action and synced["features"] == expected,
+                        "wrong sync route or feature rows")
+            gaps.append("sync " + synced["action"])
+        return [legacy, positive, renderings], [err.strip(), gaps, invalid]
 
     def python_contracts(self, path):
         parse = load(path)["policy"]

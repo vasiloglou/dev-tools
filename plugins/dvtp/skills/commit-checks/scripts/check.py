@@ -60,7 +60,7 @@ def git(root, *args, env=None, data=None):
     return proc.stdout
 
 
-def feature_path(root, name, *, directory=False, local=False):
+def feature_path(root, name, *, directory=False, local=False, skill_links=False):
     """Validate each component before looking below it, including missing leaves."""
     relative = Path(name)
     if not relative.parts or relative.is_absolute() or ".." in relative.parts or ".git" in relative.parts:
@@ -75,10 +75,23 @@ def feature_path(root, name, *, directory=False, local=False):
             mode = path.lstat().st_mode
         except FileNotFoundError:
             break
+        if (skill_links and stat.S_ISLNK(mode) and path in (root / ".claude/skills", root / ".codex/skills")):
+            # Clients can share the checkout's public skill tree. Validate the target
+            # from the root again, without following further links or private paths.
+            target = path.readlink()
+            if target not in (Path("../.agents/skills"), root / ".agents/skills"):
+                raise ValueError("unsafe skill link")
+            feature_path(root, Path(".agents/skills", *relative.parts[2:]), directory=directory)
+            break
         expected = stat.S_ISDIR if directory or path != root / relative else stat.S_ISREG
         if not expected(mode):
             raise ValueError("unsafe feature path")
     return root / relative
+
+
+def project_path(root, name, **options):
+    """Allow the shared skills convention only inside the inspected checkout."""
+    return feature_path(root, name, skill_links=True, **options)
 
 
 def feature_sources(root):
@@ -168,7 +181,7 @@ def feature_context(root: Path, *, harness: str, inspect_local: bool = False,
         destinations = {Path(dest) if src.endswith("/SKILL.md") else Path(dest) / "SKILL.md"
                         for src, dest in origins if re.fullmatch(r"skills/(phase|milestone)/process-phase(/SKILL.md)?", src)
                         and any(Path(dest).is_relative_to(p) for p in prefix)}
-        if len(destinations) != 1 or not feature_path(root, next(iter(destinations))).is_file():
+        if len(destinations) != 1 or not project_path(root, next(iter(destinations))).is_file():
             route["action"] = "select_workflow"
     if route["delivery"] == "plugin" and delivery_root is not None:
         manifest = feature_path(delivery_root, ".claude-plugin/plugin.json")
@@ -232,7 +245,7 @@ def locations(root, *, route=None):
     """Find installed tools from the sync map, plugin settings or conventional destinations."""
     sources = {INDEX: "scripts/components_index.py", RULES: ".claude/skills/components/scripts/rules_check.py",
                PHASE: ".claude/skills/process-phase/scripts/phase_tool.py"}
-    locate = inside if route is None else feature_path
+    locate = inside if route is None else project_path
     if route is not None:
         if route["delivery"] == "source":
             sources.update({key: key for key in (INDEX, RULES, PHASE)})
@@ -299,7 +312,11 @@ def locations(root, *, route=None):
         return locate(root, manifest.relative_to(root)).is_file()
 
     equipment = bundle if bundled else None
-    if INDEX not in selected and (plugin_config.is_file() or (bundled and locate(root, "docs/components/COMPONENTS.md").is_file())):
+    def default_catalog():
+        name = "docs/components/COMPONENTS.md"
+        return (root / name if route is None else locate(root, name)).is_file()
+
+    if INDEX not in selected and (plugin_config.is_file() or (bundled and default_catalog())):
         label = read_object(plugin_config).get("script_path")
         # A plugin's script_path is a display label; its original cache location
         # may not exist on this machine. Prefer a versioned project copy if named.
