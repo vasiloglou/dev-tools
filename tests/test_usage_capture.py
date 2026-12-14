@@ -650,6 +650,33 @@ def test_entry_without_reliable_location_fields(checkout, row_edit, binding_edit
     check_entry(f, error=NO_MATCH)
 
 
+@pytest.mark.parametrize("field,value", [
+    ("worktree", []), ("worktree", {}), ("binding", None), ("binding", ["project"]),
+])
+def test_malformed_sibling(checkout, field, value):
+    f = checkout
+    foreign = submit(f, f.repo)
+    state = f.state()
+    if field == "worktree":
+        state["runs"][0]["worktree"] = value
+    else:
+        state["worktrees"][foreign["worktree"]] = value
+    f.journal.write_text(json.dumps(state))
+    check_entry(f, error=NO_MATCH)
+
+
+def test_unencodable_root(checkout, monkeypatch):
+    f = checkout
+    submit(f, f.repo)
+    history = f.capture.history
+    roots = history.worktree_roots(f.linked)
+    invalid = f.base / "caf\udce9"
+    monkeypatch.setattr(history, "worktree_roots", lambda _: [invalid, *roots])
+    with pytest.raises(ValueError) as exc:
+        f.capture.check_phase(f.journal, f.linked, "fixture", "phase-1", f.harness, f.session, None, False)
+    assert str(exc.value) == MISMATCH
+
+
 def test_non_object_foreign_row(checkout):
     f = checkout
     state = f.state()

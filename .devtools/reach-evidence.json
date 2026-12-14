@@ -62193,6 +62193,23 @@
         "stdout": ""
       }
     },
+    "e80fe3a7e69ebc972dad442501de7aa2e06c6d0a10f5985857f371c02b9fc596": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 1. The old check_phase refusal at line 119 grouped missing and ambiguous entry. The new branches keep exit 1 and distinguish M, N and L. Replay the configured build root at both endpoints. It packages these bytes and does not exercise the CLI. C01 to C14 exercise the diagnostic and privacy contract separately. Recheck after the sibling validation repairs in phase-1-r1, F1 and F2.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e81fd18dbb78895050776ce3a5bf0482004984bc88fc05e668bf5badfcfc6dd3": {
       "base": {
         "argv": [

@@ -99,8 +99,10 @@ def _other_worktree_open(state, *, worktree, project, harness, identity) -> bool
         if not isinstance(run, dict) or any(run.get(k) != v for k, v in expected.items()):
             continue
         key = run.get("worktree")
-        binding = state["worktrees"].get(key, {})
-        if key != local_key and run.get("activation") and all(
+        if not isinstance(key, str) or key == local_key:
+            continue
+        binding = state["worktrees"].get(key)
+        if isinstance(binding, dict) and run.get("activation") and all(
                 k in binding and k in run and binding[k] == run[k]
                 for k in ("project", "milestone", "phase", "role", "activation")):
             rows[key] += 1
@@ -110,7 +112,11 @@ def _other_worktree_open(state, *, worktree, project, harness, identity) -> bool
     matches = 0
     try:
         for root in history.worktree_roots(worktree):
-            count = rows[history.digest(str(root))]
+            try:
+                key = history.digest(str(root))
+            except UnicodeEncodeError:
+                continue  # This path cannot have a journal key.
+            count = rows[key]
             if not count or not root.is_dir():
                 continue
             owner = history.git_owner(root)
