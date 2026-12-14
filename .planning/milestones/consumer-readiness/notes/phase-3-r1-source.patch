@@ -1,0 +1,2141 @@
+diff --git a/README.md b/README.md
+index fcea6021..3811bdcd 100644
+--- a/README.md
++++ b/README.md
+@@ -101,2 +101,6 @@ uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py chec
+   `declined = ["skills/milestone/review-pr"]`; a folder covers every unit under it.
++- A keep-only sync can still lack `skills/commit-checks` or `skills/coders`.
++  Review the workflow dependency warning even for previously declined bundles.
++  [Reconcile feature choices per client](docs/adopt.html#feature-choices) after
++  upgrades. Receipt checks and sync never acknowledge a release for the owner.
+ - The sync reads the latest dev-tools. Before it reads the checkout, `apply` (and
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 6bf5ecb6..3bfb9a48 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.19
++0.2.20
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index cf3107f2..29a56be9 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -41,4 +41,4 @@ import sys
+ for name, expected in {
+-    "devtools/plugin_parity.py": "93a39244aa1753fbd3c695ecec28c5031a543d7e15d02969d149b984b9b6032f",
+-    "tests/fixtures/plugin-parity/cells.json": "be1b96d4f5832726f0280375272827441648f38b9a6d799cd758c2a4e7a8b0c7",
++    "devtools/plugin_parity.py": "0b1233ace6c7c4836d73ad9aae7351a2a060ac76f5ae2b938ed69e484d55d6d5",
++    "tests/fixtures/plugin-parity/cells.json": "ddfc67f599434ed6c731a151e93164355f1479bd8751a3021e5c41c573c81a42",
+ }.items():
+@@ -48,3 +48,3 @@ for name, expected in {
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index 551a9ae2..bbb80cc3 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -17,2 +17,3 @@
+     "skills/commit-checks/references/components-check.yml",
++    "skills/commit-checks/references/feature-inventory.json",
+     "skills/commit-checks/references/phase_tool.sha256",
+@@ -22,2 +23,3 @@
+     "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/feature_choices.py",
+     "skills/commit-checks/scripts/install.py",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 48b6c030..0fcb27b8 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -93,3 +93,3 @@ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "be1b96d4f5832726f0280375272827441648f38b9a6d799cd758c2a4e7a8b0c7"
++CASE_SHA256 = "ddfc67f599434ed6c731a151e93164355f1479bd8751a3021e5c41c573c81a42"
+ CLIENTS = ("codex", "claude")
+@@ -99,3 +99,3 @@ MODES = {
+     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
+-             "components", "ownership", "audit", "commits", "reach", "upgrade", "handoff", "cleanup"},
++             "components", "ownership", "audit", "choices", "commits", "reach", "upgrade", "handoff", "cleanup"},
+ }
+@@ -112,3 +112,4 @@ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
+              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+-ADDITIONS.add("skills/commit-checks/scripts/audit.py")
++ADDITIONS.update({"skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
++                  "skills/commit-checks/references/feature-inventory.json"})
+ 
+@@ -765,2 +766,73 @@ class Probes:
+ 
++    def feature_choices(self, path):
++        """Compare actual installed decisions, persisted rows and independently scoped refusals."""
++        with tempfile.TemporaryDirectory() as folder:
++            work = Path(folder).resolve()
++            project = project_at(work)
++            invoke(project, "git", "add", ".devtools/project.md")
++            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
++                   "-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-qm", "Feature policy")
++            release = json.loads((self.plugin / ".claude-plugin/plugin.json").read_bytes())["version"]
++            document = project / ".devtools/feature-choices.json"
++            proposal = work / "proposal.json"
++            names = ("index", "graph", "ownership", "hook", "project_rules", "reachability",
++                     "capture", "attribution", "comparison")
++            positive, negative = [], []
++
++            def run(script, *args, code=0, writes=False):
++                before = _snapshot(work)
++                out, err = invoke(project, sys.executable, "-I", "-S", "-B", script, *args, code=code)
++                after = _snapshot(work)
++                if writes:
++                    after.pop(document.relative_to(work))
++                observed(after == before, True)
++                if code == 2:
++                    observed(out, "")
++                    return err.strip()
++                observed(err, "")
++                return json.loads(out)
++
++            for mode, client in (("phase", "claude"), ("milestone", "codex")):
++                (project / CONFIG).write_text(json.dumps(dict(version=1, workflow=mode,
++                    delivery=dict.fromkeys(CLIENTS, "plugin"), providers=dict.fromkeys(CLIENTS, self.plugin.name))))
++                rows = [dict(workflow=mode, client=client, feature=name, owner="Owner", reason="Trial policy",
++                             date="2025-01-01", requirement=1, decision="decline" if name == "comparison" else "enable")
++                        for name in names]
++                args = ["--project", project, "--target", "HEAD", "--client", client, "--workflow", mode,
++                        "--release-root", self.plugin, "--proposal", proposal]
++                proposal.write_text(json.dumps(dict(version=1, choices=rows)))
++                preview = run(path, "preview", *args)
++                observed([preview["eligible"], preview["acknowledged"], preview["live"]], [True, False, "unverified"])
++                observed({r["feature"]: (r["decision"], r["state"]) for r in preview["features"]},
++                         {r["feature"]: (r["decision"], "current") for r in rows})
++                token = preview["preview_sha256"]
++                require(re.fullmatch("[0-9a-f]{64}", token), "missing preview digest")
++                done = run(path, "apply", *args, "--approve", token, writes=True)
++                observed([done["acknowledged"], done["action"]], [True, None])
++                saved = json.loads(document.read_bytes())
++                observed(saved, dict(version=1, choices=rows, acknowledgements=[dict(workflow=mode, client=client,
++                         delivery="plugin", provider=self.plugin.name, release=release, inventory=1)]))
++                positive.extend([mode, client, saved["choices"][-1]["decision"], done["live"]])
++                if mode == "phase":
++                    result = run(path.with_name("reach_upgrade.py"), "inspect", "--workflow", mode,
++                                 "--target", "HEAD", "--codex-root", self.plugin, "--claude-root", self.plugin, code=1)
++                    clients = result["clients"]
++                    observed([clients["claude"]["acknowledged"], clients["codex"]["eligible"]], [True, False])
++                    observed({r["state"] for r in clients["codex"]["features"]}, {"missing"})
++                    negative.append("missing")
++                else:
++                    next(r for r in rows if r["feature"] == "capture")["decision"] = "decline"
++                    proposal.write_text(json.dumps(dict(version=1, choices=rows)))
++                    refusal = run(path, "preview", *args, code=1)
++                    observed(refusal["eligible"], False)
++                    capture, = [r for r in refusal["features"] if r["feature"] == "capture"]
++                    negative.append(observed(capture["state"], "conflicting"))
++                    negative.append(observed(run(path, "apply", *args, "--approve", token, code=2),
++                                             "feature choices: stale preview"))
++                    proposal.write_text('{"version":1,"version":1,"choices":[]}')
++                    negative.append(observed(run(path, "preview", *args, code=2),
++                                             "feature choices: invalid proposal"))
++                document.unlink()
++            return positive, negative
++
+     def audit(self, path):
+@@ -1449,3 +1521,3 @@ def check():
+     requests = probe_requests(cases)
+-    require(len(requests) == 43, "coverage: expected 43 executable probes")
++    require(len(requests) == 44, "coverage: expected 44 executable probes")
+     with ThreadPoolExecutor(max_workers=4) as pool:
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 32dac967..1820d523 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -195,4 +195,4 @@ def check_behavior(head: str) -> None:
+     reviewed = {
+-        runner: "93a39244aa1753fbd3c695ecec28c5031a543d7e15d02969d149b984b9b6032f",
+-        "tests/fixtures/plugin-parity/cells.json": "be1b96d4f5832726f0280375272827441648f38b9a6d799cd758c2a4e7a8b0c7",
++        runner: "0b1233ace6c7c4836d73ad9aae7351a2a060ac76f5ae2b938ed69e484d55d6d5",
++        "tests/fixtures/plugin-parity/cells.json": "ddfc67f599434ed6c731a151e93164355f1479bd8751a3021e5c41c573c81a42",
+     }
+@@ -219,3 +219,3 @@ def check_behavior(head: str) -> None:
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+diff --git a/devtools/sync.py b/devtools/sync.py
+index ece2b3e1..d615194d 100644
+--- a/devtools/sync.py
++++ b/devtools/sync.py
+@@ -603,2 +603,34 @@ def advise_reachability(project: Path, source_root: Path) -> None:
+ 
++def advise_choices(source_root: Path, wanted: dict) -> None:
++    """A shipped-but-omitted unit is invisible to both the file plan and the new-unit list."""
++    clients = {}
++    for dest, item in wanted.items():
++        prefix = Path(dest).parts[:2]
++        client = ("claude" if prefix == (".claude", "skills") else "codex"
++                  if prefix in ((".agents", "skills"), (".codex", "skills")) else None)
++        clients.setdefault(client, set()).add(item["origin"])
++    inventory = source_root / "skills/commit-checks/references/feature-inventory.json"
++    if not (clients.keys() & {"codex", "claude"}):
++        return
++    try:
++        if inventory.resolve() != inventory or not inventory.is_file():
++            return  # Older sources have no release inventory.
++        features = read_json(inventory)["features"]
++        for client in ("claude", "codex"):
++            active = clients.get(client, set())
++            delivered = active | clients.get(None, set())
++            for workflow in ("phase", "milestone"):
++                if f"skills/{workflow}/process-phase/SKILL.md" not in active:
++                    continue
++                units = {unit for spec in features.values() if spec["workflows"][workflow] != "inapplicable"
++                         for unit in spec["units"]}
++                missing = sorted(unit for unit in units if f"{unit}/SKILL.md" not in delivered)
++                if missing:
++                    print(f"Feature choices ({client}, {workflow}): omitted {', '.join(missing)}. "
++                          f"Review {CONFIG} and run reach_upgrade.py inspect --workflow {workflow} "
++                          f"--{client}-root <source> --target HEAD --project .")
++    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
++        print("Feature inventory unavailable. Inspect the trusted source before acknowledging this release.")
++
++
+ def cmd_apply(args) -> int:
+@@ -629,2 +661,3 @@ def cmd_apply(args) -> int:
+         print_report(report)
++        advise_choices(source_root, wanted)
+         warn_if_ignored(project, config, wanted)
+@@ -650,2 +683,3 @@ def cmd_apply(args) -> int:
+     print_report(report)
++    advise_choices(source_root, wanted)
+     warn_if_ignored(project, config, wanted)
+@@ -704,2 +738,3 @@ def cmd_check(args) -> int:
+             print_report(report, behind)
++            advise_choices(source_root, wanted)
+             noted = bool(behind or report["named"] or report["new"] or report["unlisted"])
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 9e147688..7a82bf50 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -104,2 +104,27 @@
+ 
++<section class="band"><div class="wrap">
++  <div class="section-head" id="feature-choices"><h2>Reconcile feature choices after an upgrade</h2></div>
++  <div class="prose">
++    <p>A sync can keep every file while missing both <code>skills/commit-checks</code> and
++    <code>skills/coders</code>. Restore the missing mappings first. For each enabled
++    client, compare the trusted release, desired destinations, installed bytes and receipt.
++    Use an external plugin for the commands below. Replace <code>RELEASE</code> with its
++    absolute root and <code>SOURCE</code> with the trusted source of the synced client.</p>
++    <pre class="code">RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --workflow milestone --target origin/main --codex-root RELEASE --claude-root SOURCE --json</pre>
++    <p>Inspect one or both deliveries. Select <code>phase</code> for a roadmap.
++    For a proposal, use the schema in the installed commit-checks skill. Keep existing
++    scoped decisions and supply only the changes requested by the owner.</p>
++    <pre class="code">RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/feature_choices.py preview --project . --workflow milestone --client codex --target origin/main --release-root RELEASE --proposal proposal.json</pre>
++    <p>Resolve missing, expired, incompatible or conflicting choices and stale or
++    moved files. After explicit owner approval change <code>preview</code> to
++    <code>apply</code> and append <code>--approve</code> with the exact
++    <code>preview_sha256</code>. Preview again if inputs change. Only a complete
++    reconciliation writes the client acknowledgement to
++    <code>.devtools/feature-choices.json</code>. Keep the
++    <a href="ontology.html#policy">ownership policy</a>, enabled target checks,
++    scoped hook exceptions and mandatory milestone capture in force. Optional trials
++    may be declined. Verify live setup separately.</p>
++  </div>
++</div></section>
++
+ <section class="band"><div class="wrap">
+@@ -163,3 +188,3 @@ dest   = "scripts/components_index.py"</pre>
+           <p>A second command checks, at any time, that the copies are still what was delivered. Run from a dev-tools checkout, it also says whether dev-tools has moved on since your sync. With <code>--receipt-only</code> it needs only your project, so it can run in your automated checks.</p>
+-          <p>Both name a shared piece you do not take when one of your synced files mentions it, and a piece that is new since your last sync, until the next update. To stop hearing of one, list it under <code>declined</code>.</p>
++          <p>Both name a shared piece you do not take when one of your synced files mentions it, and a piece that is new since your last sync, until the next update. List optional units under <code>declined</code> to suppress these reminders. A <a href="#feature-choices">workflow dependency warning</a> remains visible on a keep-only sync.</p>
+         </div>
+@@ -311,3 +336,3 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one,
+         <tr><td>A shared piece is new since your last sync</td><td>Names it on every check until your next update, and in that update</td></tr>
+-        <tr><td>You leave a piece out on purpose</td><td>List it under <code>declined</code>; it is not named again. A workflow you take nothing from is never named</td></tr>
++        <tr><td>You leave a piece out on purpose</td><td>List it under <code>declined</code> to silence optional reminders. Required workflow units still appear. A workflow you take nothing from is never named</td></tr>
+         <tr><td>Your automated checks should fail on any of these</td><td><code>check --strict</code> exits 5 while there is something to report; a changed file still exits 1</td></tr>
+@@ -785,2 +810,3 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+   <h3 id="provider-upgrade">Upgrade or switch a provider</h3>
++  <p>After switching, <a href="#feature-choices">review the changed delivery</a> before acknowledging it for that client.</p>
+   <p>Keep the project's existing workflow even when the new package has another
+diff --git a/docs/ontology.html b/docs/ontology.html
+index 2fdaa605..67b06379 100644
+--- a/docs/ontology.html
++++ b/docs/ontology.html
+@@ -46,2 +46,3 @@
+   <p>Each mode requires a committed policy with a nonblank repository, owner and reason and exactly one explicit mode. A top-level expiry or duplicate field is invalid. Control errors such as malformed policy or evidence, a dirty tracked checkout or a failed exporter keep the request pending. Check the exit code. A state write failure can also terminate the command with an error. Every mode keeps the workflow&rsquo;s owner gates and component-search requirements.</p>
++  <p>When you <a href="adopt.html#feature-choices">reconcile feature choices</a>, the committed mode still governs admission. A client acknowledgement cannot waive required coverage, renew expired grace or turn an advisory result into verification.</p>
+   <p>Change the committed mode to disable or restore enforcement. Keep the scope and evidence in place. Only verified ownership creates a snapshot or updates the local verified cache. A warning or skip leaves earlier verified evidence at its original revision.</p>
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index 47d9304c..7a6ae45d 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -247,2 +247,75 @@ checkout and base-runner selection. Review the workflow diff and rerun the PR ch
+ 
++## Reconcile feature choices
++
++A sync can keep every managed file and still omit `skills/commit-checks`
++and `skills/coders`. The receipt lists what shipped, including units never
++installed. Check the selected workflow, actual destinations and release
++inventory before treating an upgrade as reconciled.
++
++Use a trusted complete plugin or dev-tools source outside the project. Set
++`RELEASE` to the absolute plugin directory. For sync, pass the trusted
++dev-tools checkout as `--release-root` while running the same external
++inspector. Use the saved workflow and inspect each enabled client separately.
++Use an explicit integration target. `HEAD` diagnoses a local checkout only.
++
++```bash
++"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/feature_choices.py" preview --project . --workflow phase --client claude --target origin/main --release-root "${CLAUDE_PLUGIN_ROOT}"
++RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/feature_choices.py preview --project . --workflow milestone --client codex --target origin/main --release-root RELEASE --proposal proposal.json
++RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/feature_choices.py apply --project . --workflow milestone --client codex --target origin/main --release-root RELEASE --proposal proposal.json --approve REVIEWED_SHA256
++```
++
++For an upgrade, inspect both clients in one read-only invocation. Each root
++is its installed package or the trusted source of its sync. Omit a client
++flag to inspect just the other delivery. Without these client options,
++`inspect` retains the Python reachability report.
++
++```bash
++RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --workflow milestone --target origin/main --codex-root RELEASE --claude-root SOURCE --json
++```
++
++The inventory in `references/feature-inventory.json` maps nine stable IDs to
++workflow applicability, required units and a positive requirement revision.
++A missing, expired, conflicting or incompatible decision needs attention.
++A disabled client is inapplicable. Review `features`, `units`, `action`,
++`eligible` and `acknowledged`. Exit 0 means resolved or a complete proposal
++ready for approval, 1 means unresolved, and 2 means invalid or unsafe input.
++`live` stays `unverified`. An acknowledgement proves no installation trust,
++hook execution, token capture, trial result or authority to spend.
++
++Use a public JSON proposal with one choice per named feature in this scope.
++For example, an owner may decline comparison trials.
++
++```json
++{"version":1,"choices":[{"workflow":"milestone","client":"codex","feature":"comparison","decision":"decline","owner":"Project owner","date":"2026-12-14","reason":"No trial this quarter","requirement":1,"expires":"2027-03-31"}]}
++```
++
++Use `enable` or `decline`, an ISO calendar date, an owner and a reason.
++An optional `expires` day is inclusive in UTC. Name only the rows being
++changed. A complete proposal can reuse current choices. Use
++`{"version":1,"choices":[]}` to review just a release change. Never supply
++acknowledgements in a proposal. After the owner approves the exact proposal
++and preview, substitute its `preview_sha256` for `REVIEWED_SHA256`. A changed
++input requires a new preview. Apply atomically updates only
++`.devtools/feature-choices.json`. Repeating the reconciliation preserves the
++bytes. The following example shows the file shape for partial adoption.
++
++```json
++{"version":1,"choices":[{"workflow":"phase","client":"claude","feature":"index","decision":"enable","owner":"Project owner","date":"2026-12-14","reason":"Maintain the component map","requirement":1}],"acknowledgements":[]}
++```
++
++Only complete reconciliation adds a row such as
++`{"workflow":"phase","client":"claude","delivery":"plugin","provider":"dvtp","release":"0.2.20","inventory":1}`.
++For sync, `delivery` is `sync` and `provider` is null. A provider switch,
++new requirement, changed release or re-enabled feature needs reconciliation.
++Downgrades and unresolved delivery gaps block acknowledgement.
++
++Preserve the original ownership policy, project rules and reachability
++preferences. Enabled target reachability survives local removal. A sync
++omission or declined agents bundle grants no feature exception. Milestone
++implementation still requires capture. For a roadmap hook exception, supply
++`--phase 01 --allow-missing-hook DEC-002` only for the exact approved phase
++and decision. A blanket hook decline is invalid. Native milestone exceptions
++remain subject to the milestone ruling and receipt checks. This command
++neither grants exceptions nor changes policy, routing, settings or journals.
++
+ ## Reachability evidence
+diff --git a/skills/commit-checks/references/feature-inventory.json b/skills/commit-checks/references/feature-inventory.json
+new file mode 100644
+index 00000000..cfb962ca
+--- /dev/null
++++ b/skills/commit-checks/references/feature-inventory.json
+@@ -0,0 +1,14 @@
++{
++  "version": 1,
++  "features": {
++    "index":         {"requirement": 1, "workflows": {"phase": "required", "milestone": "required"}, "units": ["skills/components"]},
++    "graph":         {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/components"]},
++    "ownership":     {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/components"]},
++    "hook":          {"requirement": 1, "workflows": {"phase": "required", "milestone": "required"}, "units": ["skills/commit-checks"]},
++    "project_rules": {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/commit-checks", "skills/components"]},
++    "reachability":  {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/commit-checks", "skills/components"]},
++    "capture":       {"requirement": 1, "workflows": {"phase": "optional", "milestone": "required"}, "units": ["skills/coders"]},
++    "attribution":   {"requirement": 1, "workflows": {"phase": "required", "milestone": "required"}, "units": ["skills/coders"]},
++    "comparison":    {"requirement": 1, "workflows": {"phase": "optional", "milestone": "optional"}, "units": ["skills/coders"]}
++  }
++}
+diff --git a/skills/commit-checks/scripts/feature_choices.py b/skills/commit-checks/scripts/feature_choices.py
+new file mode 100644
+index 00000000..9618930f
+--- /dev/null
++++ b/skills/commit-checks/scripts/feature_choices.py
+@@ -0,0 +1,656 @@
++"""Resolve project choices against one explicitly selected release. Only apply writes."""
++
++import argparse
++from datetime import date, datetime, timezone
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import stat
++import subprocess
++import sys
++import tempfile
++import tomllib
++
++
++HERE = Path(__file__).resolve().parent
++SKILLS = HERE.parents[1]
++AUDIT = runpy.run_path(str(HERE / "audit.py"))
++ROUTING = runpy.run_path(str(SKILLS / "workflow-routing/scripts/setup.py"))
++GIT = AUDIT["git"]
++CLIENTS = ("codex", "claude")
++WORKFLOWS = ("phase", "milestone")
++PROVIDERS = ("dvtm", "dvtp")
++CHOICES = ".devtools/feature-choices.json"
++INVENTORY = "skills/commit-checks/references/feature-inventory.json"
++OWNERSHIP = ".devtools/ontology-policy.json"
++REACH = ".devtools/reachability.json"
++PREFERENCE = ".devtools/reach-upgrade.json"
++RULES = ".devtools/commit-checks.settings.json"
++RECEIPT = ".devtools-receipt.json"
++SCOPE = ("workflow", "client")
++PRIVATE = AUDIT["PRIVATE"] | {".local", "settings.local.json", "hooks.json", "config.toml"}
++UNITS = {
++    "skills/components": ("scripts/components_index.py",),
++    "skills/commit-checks": ("scripts/check.py", "scripts/install.py", "scripts/feature_choices.py",
++                             "references/feature-inventory.json"),
++    "skills/coders": ("scripts/coders_tool.py", "scripts/usage_capture.py"),
++    "skills/workflow-routing": ("scripts/setup.py",),
++    "skills/phase/process-phase": ("scripts/phase_tool.py",),
++    "skills/milestone/process-phase": (),
++}
++
++
++class Refusal(ValueError):
++    """Only fixed diagnostics may reach the terminal."""
++
++
++def require(ok, message="invalid input"):
++    if not ok:
++        raise Refusal(message)
++
++
++def fingerprint(data):
++    return sha256(data).hexdigest()
++
++
++def encoded(value):
++    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
++
++
++def read_json(data, error="invalid input"):
++    try:
++        value = json.loads(data, object_pairs_hook=AUDIT["unique"], parse_constant=reject_constant)
++        require(isinstance(value, dict), error)
++        return value
++    except (ValueError, RecursionError):
++        raise Refusal(error) from None
++
++
++def reject_constant(_):
++    raise ValueError
++
++
++def version(text):
++    require(isinstance(text, str) and re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", text, re.ASCII))
++    return tuple(map(int, text.split(".")))
++
++
++def canonical_day(value):
++    day = date.fromisoformat(value)
++    require(day.isoformat() == value)
++    return day
++
++
++def positive(value):
++    return type(value) is int and value > 0
++
++
++def scoped(item):
++    require(item["workflow"] in WORKFLOWS and item["client"] in CLIENTS)
++    return tuple(item[key] for key in SCOPE)
++
++
++def validate(data, *, proposal_for=None):
++    """Validate the whole file before selecting a scope, even for a disabled client."""
++    error = "invalid proposal" if proposal_for else "invalid choices"
++    try:
++        doc = read_json(data)
++        keys = {"version", "choices"} if proposal_for else {"version", "choices", "acknowledgements"}
++        require(doc.keys() == keys and type(doc["version"]) is int and doc["version"] == 1)
++        require(isinstance(doc["choices"], list) and isinstance(doc.get("acknowledgements", []), list))
++        seen = set()
++        for row in doc["choices"]:
++            AUDIT["fields"](row, {*SCOPE, "feature", "decision", "owner", "date", "reason", "requirement"},
++                            {"expires"})
++            scope = scoped(row)
++            require(not proposal_for or scope == proposal_for)
++            require(row["feature"] in AUDIT["FEATURES"] and row["decision"] in ("enable", "decline"))
++            require(positive(row["requirement"]) and scope + (row["feature"],) not in seen)
++            seen.add(scope + (row["feature"],))
++            for key in ("reason", "owner"):
++                AUDIT["label"](row[key])
++            start = canonical_day(row["date"])
++            if "expires" in row:
++                require(canonical_day(row["expires"]) >= start)
++        for row in doc.get("acknowledgements", []):
++            AUDIT["fields"](row, {*SCOPE, "delivery", "provider", "release", "inventory"})
++            scope = scoped(row)
++            require(scope not in seen and positive(row["inventory"]))
++            seen.add(scope)
++            require((row["delivery"] == "plugin" and row["provider"] in PROVIDERS)
++                    or (row["delivery"] == "sync" and row["provider"] is None))
++            version(row["release"])
++        return doc
++    except (KeyError, TypeError, ValueError, OverflowError):
++        raise Refusal(error) from None
++
++
++def path_at(root, name, *, directory=False, optional=True):
++    try:
++        return AUDIT["checked"](root, name, directory=directory, optional=optional)
++    except (ValueError, OSError):
++        raise Refusal("unsafe path") from None
++
++
++def absolute(path, *, directory=True):
++    name = Path(path).absolute()
++    blocked = PRIVATE - {".codex", ".claude", ".local"}
++    require(".." not in name.parts and not blocked.intersection(part.casefold() for part in name.parts),
++            "unsafe path")
++    return path_at(Path("/"), name.relative_to("/"), directory=directory, optional=False)
++
++
++def public(name, *, skills=False):
++    path = Path(name)
++    parts = tuple(p.casefold() for p in path.parts)
++    require(parts and not path.is_absolute() and ".." not in parts, "unsafe path")
++    if skills and parts[:2] in ((".claude", "skills"), (".codex", "skills")):
++        parts = parts[2:]
++    require(not PRIVATE.intersection(parts), "unsafe path")
++    return path
++
++
++def load_inventory(release):
++    data = path_at(release, INVENTORY, optional=False).read_bytes()
++    inventory = read_json(data)
++    require(inventory.keys() == {"version", "features"} and positive(inventory["version"]))
++    features = inventory["features"]
++    require(features.keys() == set(AUDIT["FEATURES"]))
++    for spec in features.values():
++        require(spec.keys() == {"requirement", "workflows", "units"} and positive(spec["requirement"]))
++        require(spec["workflows"].keys() == set(WORKFLOWS)
++                and set(spec["workflows"].values()) <= {"required", "optional", "inapplicable"})
++        units = spec["units"]
++        require(isinstance(units, list) and units and len(set(units)) == len(units) and set(units) <= UNITS.keys())
++    for workflow in WORKFLOWS:
++        mandatory = {"hook", "attribution", "index"}
++        if workflow == "milestone":
++            mandatory.add("capture")
++        for name in mandatory:
++            require(features[name]["workflows"][workflow] == "required")
++    return inventory
++
++
++def release_identity(release):
++    manifest = path_at(release, ".claude-plugin/plugin.json")
++    if manifest:
++        doc = read_json(manifest.read_bytes())
++        name = ROUTING["verified_provider"](doc)
++        require(name in PROVIDERS)
++        return "plugin", name, doc["version"]
++    text = path_at(release, "devtools/PLUGIN_VERSION", optional=False).read_text().strip()
++    version(text)
++    return "sync", None, text
++
++
++def dependencies(inventory, workflow):
++    units = {unit for spec in inventory["features"].values()
++             if spec["workflows"][workflow] != "inapplicable" for unit in spec["units"]}
++    units.update(("skills/workflow-routing", f"skills/{workflow}/process-phase"))
++    require({"skills/coders", "skills/commit-checks"} <= units)
++    return sorted(units)
++
++
++def planning_folder(root):
++    """Permit one relative planning alias to a real public directory in this checkout."""
++    settings = path_at(root, ".devtools/phase_tool.settings.json")
++    config = read_json(settings.read_bytes()) if settings else {}
++    name = public(config.get("planning_dir", ".planning"))
++    if name.parent != Path("."):
++        path_at(root, name.parent, directory=True)
++    folder = root / name
++    if folder.is_symlink():
++        link = Path(os.readlink(folder))
++        if link.is_absolute():
++            require(link.is_relative_to(root), "unsafe path")
++            link = link.relative_to(root)
++        else:
++            link = name.parent / link
++        folder = path_at(root, public(link), directory=True, optional=False)
++    else:
++        path_at(root, name, directory=True)
++    for leaf in ("STATE.md", "ROADMAP.md", "phases", "milestones"):
++        path_at(folder, leaf, directory=leaf in ("phases", "milestones"))
++    return folder
++
++
++def route(root, workflow, client, delivery, provider):
++    """Read only project routing evidence. Client settings cannot establish a binding here."""
++    for name in (".devtools/workflow-routing.json", ".devtools/workflow-routing/hooks.json",
++                 ".devtools.toml", RECEIPT):
++        path_at(root, name)
++    try:
++        saved, _ = ROUTING["saved_route"](root)
++        if saved and saved["delivery"][client] == "disabled":
++            return "disabled"
++        mode = ROUTING["project_workflow"](root, saved)
++        if mode and mode != workflow:
++            return "workflow"
++        if saved:
++            if delivery != saved["delivery"][client]:
++                return "delivery"
++            if provider and provider != ROUTING["plugin_owner"](saved, client):
++                return "provider"
++    except ROUTING["Conflict"]:
++        return "workflow"
++    return None
++
++
++def installed_unit(release, name):
++    folder = {"skills/phase/process-phase": "skills/process-roadmap-phase",
++              "skills/milestone/process-phase": "skills/process-phase"}.get(name, name)
++    for leaf in ("SKILL.md", *UNITS[name]):
++        path = path_at(release, Path(folder) / leaf)
++        if path is None or not path.stat().st_size:
++            return "missing"
++    return "current"
++
++
++def client_for(dest):
++    prefix = Path(dest).parts[:2]
++    if prefix in ((".agents", "skills"), (".codex", "skills")):
++        return "codex"
++    if prefix == (".claude", "skills"):
++        return "claude"
++    return None
++
++
++def desired(origins, entries, client):
++    """Project sync's directory, split-file and template rules onto just these origins.
++
++    The release is data. Never import its renderer or follow arbitrary source paths
++    from the checkout. A split component script can live outside discovery.
++    """
++    files = {}
++    for entry in entries:
++        source = Path(entry["source"])
++        dest = Path(entry["dest"])
++        require(not source.is_absolute() and ".." not in source.parts and source.parts)
++        if client_for(dest) not in (client, None):
++            continue
++        for origin in origins:
++            if not origin.is_relative_to(source):
++                continue
++            tail = origin.relative_to(source)
++            if tail.as_posix() in entry.get("exclude", []):
++                continue
++            target = public(dest / tail, skills=True)
++            require(target not in files)
++            # Match sync.desired_files, including a whole skills tree.
++            parent = dest
++            for _ in source.parts[2 if source.parts[1:2] in (("phase",), ("milestone",)) else 1:]:
++                parent = parent.parent
++            root = str(parent) if client_for(parent) else ".claude/skills"
++            whole_tree = source == Path("skills") and "skill_root" not in entry.get("values", {})
++            files[target] = origin, {"skill_root": root, **entry.get("values", {})}, whole_tree
++    return files
++
++
++def unit_files(release, name):
++    base = path_at(release, name, directory=True, optional=False)
++    for parent, dirs, files in os.walk(base, onerror=AUDIT["raise_error"]):
++        if "__pycache__" in dirs:
++            dirs.remove("__pycache__")
++        for item in dirs + files:
++            relative = public((Path(parent) / item).relative_to(release))
++            path_at(release, relative, directory=item in dirs, optional=False)
++            if item in files:
++                yield relative
++
++
++def rendered(release, origin, values, whole_tree):
++    data = (release / origin).read_bytes()
++    try:
++        text = data.decode()
++    except UnicodeDecodeError:
++        return data
++    workflow = origin.parts[1]
++    if whole_tree and workflow in WORKFLOWS:
++        # Workflow peers keep their subdirectory in a whole-tree sync.
++        siblings = {p.name for p in (release / "skills" / workflow).iterdir()
++                    if not p.is_symlink() and p.is_dir()}
++        text = re.sub(r"(\{\{devtools:skill_root\}\}/)([\w-]+)",
++                      lambda m: m[1] + workflow + "/" + m[2] if m[2] in siblings
++                      else m[0], text)
++    return re.sub(r"\{\{devtools:([a-z_]+)\}\}", lambda m: str(values[m[1]]), text).encode()
++
++
++def sync_unit(root, release, client, name, entries, receipt):
++    files = desired(list(unit_files(release, name)), entries, client)
++    recorded = {Path(dest): row for dest, row in receipt.items()
++                if client_for(dest) in (None, client) and Path(row["origin"]).is_relative_to(name)}
++    if not files:
++        return "omitted"
++    origins = {origin for origin, _, _ in files.values()}
++    if any(Path(name) / key not in origins for key in ("SKILL.md", *UNITS[name])):
++        return "missing"
++    for dest, (origin, values, whole_tree) in files.items():
++        row = recorded.get(dest)
++        if not row and any(r["origin"] == str(origin) for r in recorded.values()):
++            return "moved"
++        actual = path_at(root, dest)
++        if not actual:
++            return "missing"
++        expected = rendered(release, origin, values, whole_tree)
++        mode = stat.S_IMODE((release / origin).stat().st_mode)
++        if (not row or row.get("origin") != str(origin) or row.get("mode") != oct(mode)
++                or row.get("sha256") != fingerprint(expected)
++                or stat.S_IMODE(actual.stat().st_mode) != mode or actual.read_bytes() != expected):
++            return "stale"
++    return "current" if recorded.keys() == files.keys() else "stale"
++
++
++def inspect_units(root, release, workflow, client, delivery, inventory):
++    names = dependencies(inventory, workflow)
++    if delivery == "plugin":
++        return [dict(source=name, state=installed_unit(release, name)) for name in names]
++    config = path_at(root, ".devtools.toml")
++    receipt = path_at(root, RECEIPT)
++    entries = tomllib.loads(config.read_text()).get("sync", []) if config else []
++    files = read_json(receipt.read_bytes())["files"] if receipt else {}
++    require(isinstance(files, dict) and isinstance(entries, list))
++    return [dict(source=name, state=sync_unit(root, release, client, name, entries, files)) for name in names]
++
++
++def tracked(root, revision, name):
++    entry = GIT(root, "ls-tree", revision, "--", name)
++    if not entry:
++        return None
++    require(entry.startswith(("100644 blob ", "100755 blob ")))
++    return read_json(GIT(root, "cat-file", "blob", entry.split()[2]))
++
++
++def verify_policy(policy, today):
++    """Use the actual mode validator without importing project settings or starting admission."""
++    kind = policy["format"]
++    AUDIT["label"](policy["repository"])
++    if kind != "devtools-ontology-admission/1":
++        AUDIT["label"](policy["owner"])
++        AUDIT["label"](policy["reason"])
++    if kind == "devtools-ontology-policy/2":
++        scripts = SKILLS / "components/scripts"
++        result = subprocess.run([sys.executable, "-I", "-B", "-c",
++                                 "import sys,json;sys.path.insert(0,sys.argv[1]);"
++                                 "from ontology_admission import validate_policy;"
++                                 "validate_policy(json.load(sys.stdin))", scripts],
++                                cwd=scripts, input=encoded(policy), capture_output=True,
++                                env=AUDIT["environment"](), timeout=10)
++        require(result.returncode == 0)
++        return policy["mode"]
++    require(kind in ("devtools-ontology-grace/1", "devtools-ontology-admission/1"))
++    if kind == "devtools-ontology-grace/1" or "valid_until" in policy:
++        return "expired" if canonical_day(policy["valid_until"]) < today else "grace"
++    return "required"
++
++
++def hook_exception(root, folder, phase, decision):
++    """Only the native decision reader can recognize a visible phase-scoped exception."""
++    if not path_at(folder, "DECISIONS.md"):
++        return False
++    tool = SKILLS / "process-roadmap-phase/scripts/phase_tool.py"
++    if not tool.exists():
++        tool = SKILLS / "phase/process-phase/scripts/phase_tool.py"
++    require(tool.is_file() and not tool.is_symlink())
++    code = """
++import runpy, sys
++from pathlib import Path
++from types import SimpleNamespace
++tool = runpy.run_path(sys.argv[1])
++try:
++    tool["require_dec"](SimpleNamespace(dir=Path(sys.argv[2])), sys.argv[3], hook_phase=sys.argv[4])
++except tool["ToolError"]:
++    sys.exit(1)
++"""
++    done = subprocess.run([sys.executable, "-I", "-B", "-c", code, tool, folder, decision, phase],
++                          cwd=root, stdin=subprocess.DEVNULL, capture_output=True, timeout=10,
++                          env=AUDIT["environment"]())
++    return done.returncode == 0
++
++
++def authorities(root, head, target, workflow, folder, phase, exception, today):
++    """Project decisions cannot cancel a requirement effective on the integration base."""
++    facts = {}
++    bases = GIT(root, "merge-base", "--all", target, head).splitlines()
++    revisions = list(dict.fromkeys([target, *bases, head]))
++    policies = [tracked(root, rev, OWNERSHIP) for rev in revisions]
++    modes = [verify_policy(policy, today) for policy in policies if policy]
++    if modes:
++        mode = modes[-1]
++        state = "expired" if mode == "expired" else "current"
++        if not policies[-1] or ("required" in modes and mode != "required"):
++            state = "conflicting"
++        facts["ownership"] = dict(source=OWNERSHIP, mode=mode, state=state,
++                                  decision="decline" if mode == "disabled" else "enable")
++    rules = path_at(root, RULES)
++    if rules:
++        config = read_json(rules.read_bytes())
++        if "project_rules" in config:
++            require(type(config["project_rules"]) is bool)
++            facts["project_rules"] = dict(source=RULES, decision="enable" if config["project_rules"] else "decline")
++    pref = path_at(root, PREFERENCE)
++    preferences = read_json(pref.read_bytes()) if pref else {}
++    require(all(type(preferences.get(key, False)) is bool for key in ("declined", "standalone")))
++    path = path_at(root, REACH)
++    working = read_json(path.read_bytes()) if path else None
++    policies = [tracked(root, rev, REACH) for rev in revisions]
++    for policy in [working, *policies]:
++        if policy is not None:
++            require(type(policy["version"]) is int and policy["version"] == 1)
++    if any(policies) or working:
++        facts["reachability"] = dict(source="target" if any(policies) else REACH, decision="enable",
++                                     state="conflicting" if not working or preferences.get("declined") else "current")
++    elif preferences.get("declined"):
++        facts["reachability"] = dict(source=PREFERENCE, decision="decline")
++    if exception:
++        require(workflow == "phase" and phase and re.fullmatch(r"DEC-\d{3}", exception))
++        if hook_exception(root, folder, phase, exception):
++            facts["hook"] = dict(source=exception, decision="decline", phase=phase)
++        else:
++            facts["hook"] = dict(source=exception, state="conflicting", decision=None)
++    return facts
++
++
++def decision_row(name, spec, workflow, choice, authority, today):
++    applicability = spec["workflows"][workflow]
++    row = dict(feature=name, applicability=applicability, requirement=spec["requirement"],
++               decision=None, state="missing", source=None)
++    if applicability == "inapplicable":
++        return dict(row, state="inapplicable")
++    if authority:
++        row.update({"state": "current", **authority})
++    if choice:
++        if not authority:
++            row.update(decision=choice["decision"], source=CHOICES, state="current")
++        if authority and choice["decision"] != authority["decision"]:
++            row["state"] = "conflicting"
++        elif choice["requirement"] != spec["requirement"] or canonical_day(choice["date"]) > today:
++            row["state"] = "incompatible"
++        elif "expires" in choice and canonical_day(choice["expires"]) < today:
++            row["state"] = "expired"
++    if (applicability == "required" and row["decision"] == "decline" and row["state"] == "current"
++            and not (name == "hook" and authority and authority.get("phase") and not choice)):
++        row["state"] = "conflicting"
++    return row
++
++
++def merge(doc, updates, acknowledgement=None):
++    """A proposal replaces only named choices. Empty proposals reconcile a release."""
++    choices = {scoped(row) + (row["feature"],): row for row in doc["choices"]}
++    before = choices.copy()
++    for row in updates:
++        choices[scoped(row) + (row["feature"],)] = row
++    acks = {scoped(row): row for row in doc["acknowledgements"]}
++    if acknowledgement:
++        acks[scoped(acknowledgement)] = acknowledgement
++    return dict(version=1, choices=list(choices.values()), acknowledgements=list(acks.values())), choices != before
++
++
++def preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception):
++    """Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state."""
++    documents = {}
++    for name in (".devtools.toml", RECEIPT, ".devtools/workflow-routing.json",
++                 ".devtools/workflow-routing/hooks.json", ".devtools/phase_tool.settings.json",
++                 REACH, PREFERENCE, RULES):
++        path = path_at(root, name)
++        documents[name] = fingerprint(path.read_bytes()) if path else None
++    inputs = [str(root), str(release), scope, phase, exception, fingerprint(raw) if raw else None,
++              fingerprint(proposal), inventory, documents, report]
++    return fingerprint(encoded(inputs))
++
++
++def evaluate(project, workflow, client, target, release, *, proposal=None, phase=None, exception=None):
++    scope = workflow, client
++    require(workflow in WORKFLOWS and client in CLIENTS)
++    require(not phase or re.fullmatch(r"\d{2,}(?:\.\d+){0,3}", phase))
++    root, release = absolute(project), absolute(release)
++    require(not release.is_relative_to(root) or release == root, "unsafe path")
++    chosen = path_at(root, CHOICES)
++    raw = chosen.read_bytes() if chosen else None
++    doc = validate(raw) if raw is not None else dict(version=1, choices=[], acknowledgements=[])
++    proposal_bytes = None
++    updates = []
++    if proposal is not None:
++        file = absolute(proposal, directory=False)
++        public(file.relative_to("/"))
++        require(file != root / CHOICES, "invalid proposal")
++        proposal_bytes = file.read_bytes()
++        updates = validate(proposal_bytes, proposal_for=scope)["choices"]
++    AUDIT["validate_target"](target)
++    AUDIT["metadata"](root)
++    head = AUDIT["revision"](root, "HEAD")
++    revision = AUDIT["revision"](root, target)
++    folder = planning_folder(root)
++    inventory = load_inventory(release)
++    delivery, provider, number = release_identity(release)
++    problem = route(root, workflow, client, delivery, provider)
++    ack = dict(workflow=workflow, client=client, provider=provider, delivery=delivery,
++               release=number, inventory=inventory["version"])
++    report = dict(version=1, **ack, head=head, target=revision, acknowledged=False,
++                  eligible=False, live="unverified", action=None, units=[], features=[])
++    if problem == "disabled":
++        report.update(delivery="disabled", provider=None, release=None,
++                      features=[dict(feature=name, state="inapplicable", decision=None, source=None)
++                                for name in inventory["features"]])
++        if proposal is not None:
++            report["action"] = "Reconcile an enabled client."
++    else:
++        merged, changed = merge(doc, updates)
++        previous = next((row for row in doc["acknowledgements"] if scoped(row) == scope), None)
++        downgrade = previous and (version(previous["release"]) > version(number)
++                                  or previous["inventory"] > inventory["version"])
++        rows = {row["feature"]: row for row in merged["choices"] if scoped(row) == scope}
++        today = datetime.now(timezone.utc).date()
++        facts = authorities(root, head, revision, workflow, folder, phase, exception, today)
++        report["features"] = [decision_row(name, spec, workflow, rows.get(name), facts.get(name), today)
++                              for name, spec in inventory["features"].items()]
++        report["units"] = inspect_units(root, release, workflow, client, delivery, inventory)
++        gaps = [r["feature"] for r in report["features"] if r["state"] not in ("current", "inapplicable")]
++        drift = [r["source"] for r in report["units"] if r["state"] != "current"]
++        if problem:
++            report["action"] = f"Reconcile the {client} {problem} with the saved project route."
++        elif downgrade:
++            report["action"] = "Refuse downgrade. Select the acknowledged release or a newer one."
++        elif drift:
++            report["action"] = f"Restore the {client} delivery of {', '.join(drift)} and preview again."
++        elif gaps:
++            report["action"] = f"Review {', '.join(gaps)} for {workflow} on {client} and preview a proposal."
++        else:
++            report["acknowledged"] = previous == ack and not changed
++            report["eligible"] = report["acknowledged"] or proposal is not None
++            if not report["eligible"]:
++                report["action"] = f"Preview an empty choices proposal to acknowledge {client} {number}."
++    if proposal is not None:
++        report["preview_sha256"] = preview_key(root, release, scope, raw, proposal_bytes, inventory,
++                                               report, phase, exception)
++    result, _ = merge(doc, updates, ack if report["eligible"] else None)
++    return report, raw, result
++
++
++def resolve(project, workflow, client, target, release, **options):
++    """Return the same read-only observations as preview. No local setup or live claims."""
++    return evaluate(project, workflow, client, target, release, **options)[0]
++
++
++def publish(root, prior, result):
++    import fcntl
++    parent = root / ".devtools"
++    dest = root / CHOICES
++    temporary = None
++    try:
++        parent.mkdir(exist_ok=True)
++        directory = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++        try:
++            fcntl.flock(directory, fcntl.LOCK_EX)
++            old = path_at(root, CHOICES)
++            require((old.read_bytes() if old else None) == prior, "stale preview")
++            if prior and read_json(prior) == result:
++                return
++            with tempfile.NamedTemporaryFile(dir=parent, delete=False) as out:
++                temporary = Path(out.name)
++                out.write(encoded(result))
++                out.flush()
++                os.fchmod(out.fileno(), stat.S_IMODE(old.stat().st_mode) if old else 0o644)
++                os.fsync(out.fileno())
++            os.replace(temporary, dest)
++        finally:
++            os.close(directory)
++    except OSError:
++        raise Refusal("write failed") from None
++    finally:
++        if temporary:
++            temporary.unlink(missing_ok=True)
++
++
++def inspect_upgrade(project, workflow, target, releases):
++    """Inspect each explicitly named delivery independently without minting an acknowledgement."""
++    require(releases and set(releases) <= set(CLIENTS))
++    rows = {client: resolve(project, workflow, client, target, root) for client, root in releases.items()}
++    return dict(version=1, clients=rows, ok=all(row["action"] is None for row in rows.values()))
++
++
++class Parser(argparse.ArgumentParser):
++    def error(self, message):
++        raise Refusal("invalid arguments")
++
++
++def main():
++    parser = Parser(description=__doc__, allow_abbrev=False)
++    parser.add_argument("command", choices=("preview", "apply"))
++    parser.add_argument("--project", type=Path, default=Path.cwd())
++    parser.add_argument("--workflow", choices=WORKFLOWS, required=True)
++    parser.add_argument("--client", choices=CLIENTS, required=True)
++    parser.add_argument("--target", required=True)
++    parser.add_argument("--release-root", type=Path, required=True)
++    parser.add_argument("--proposal", type=Path)
++    parser.add_argument("--approve")
++    parser.add_argument("--phase")
++    parser.add_argument("--allow-missing-hook")
++    try:
++        args = parser.parse_args()
++        apply = args.command == "apply"
++        if apply:
++            require(args.proposal and args.approve, "approval required")
++        else:
++            require(args.approve is None, "invalid arguments")
++        report, prior, result = evaluate(args.project, args.workflow, args.client, args.target,
++                                         args.release_root, proposal=args.proposal, phase=args.phase,
++                                         exception=args.allow_missing_hook)
++        if apply:
++            require(args.approve == report["preview_sha256"], "stale preview")
++            if report["eligible"]:
++                publish(absolute(args.project), prior, result)
++                report.update(acknowledged=True, action=None)
++        print(json.dumps(report))
++        return int(report["action"] is not None)
++    except Refusal as exc:
++        print(f"feature choices: {exc}", file=sys.stderr)
++    except AUDIT["ERRORS"]:
++        print("feature choices: invalid input", file=sys.stderr)
++    return 2
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/skills/commit-checks/scripts/reach_upgrade.py b/skills/commit-checks/scripts/reach_upgrade.py
+index 92d8c95e..cfb07450 100644
+--- a/skills/commit-checks/scripts/reach_upgrade.py
++++ b/skills/commit-checks/scripts/reach_upgrade.py
+@@ -372,2 +372,5 @@ def main():
+     parser.add_argument("--target")
++    parser.add_argument("--workflow", choices=("phase", "milestone"), help="inspect selected client releases")
++    parser.add_argument("--codex-root", type=Path, help="trusted Codex plugin or dev-tools source")
++    parser.add_argument("--claude-root", type=Path, help="trusted Claude plugin or dev-tools source")
+     parser.add_argument("--dispatch-root", metavar="COMMAND", help="suggest dispatch context for a selected committed root")
+@@ -386,2 +389,16 @@ def main():
+         parser.error("--reference-release applies only to advice")
++    releases = {key: path for key, path in (("codex", args.codex_root), ("claude", args.claude_root))
++                if path is not None}
++    if args.workflow or releases:
++        if (args.command != "inspect" or not args.workflow or not args.target or not releases
++                or args.dispatch_root is not None or args.root or args.include_path or args.previous_release):
++            parser.error("client inspection requires inspect, a workflow, a target and selected release roots")
++        # Separate, read-only mode. Never resolve a project command or run dispatch probes.
++        import feature_choices
++        try:
++            report = feature_choices.inspect_upgrade(args.project, args.workflow, args.target, releases)
++        except feature_choices.AUDIT["ERRORS"]:
++            parser.exit(2, "upgrade refused: invalid feature input or unsafe path\n")
++        print(json.dumps(report, indent=2))
++        return 0 if report["ok"] else 1
+     from reach_adopt import SelectionRequired, enable, preference, set_declined
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 925e95d8..661ededc 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -335,2 +335,11 @@
+       }
++    },
++    "choices": {
++      "mode": "both",
++      "positive": "Approve a dated trial decline for phase and milestone in separate clients. Compare the exact per-client release acknowledgement and unverified live state with the reviewed choices.",
++      "negative": "Keep the other client pending on upgrade. Block mandatory capture decline, stale approval and duplicate proposal keys without writes.",
++      "owners": {
++        "skills/commit-checks/scripts/feature_choices.py": "@feature_choices",
++        "skills/commit-checks/references/feature-inventory.json": "\"requirement\": 1"
++      }
+     }
+@@ -355,4 +364,4 @@
+     "skills/commit-checks/SKILL.md": {
+-      "dvtp": "c81eeb6099a58abd1c18b679dbdb791a098b1860ff7b5f29fc313e1a682e26ac",
+-      "dvtm": "670265d7a0b7781a29e60c60a61fc506c424750d608a82a113b3afb466b15eb7"
++      "dvtp": "27b2e80c2ab5ca04ee4de02424db17784ed97952b0808ee0136bc71e734b86c4",
++      "dvtm": "b9817b52d15e64dbf6c23e2c7513776b2780bbfdd36e22970410aca6dd6aef74"
+     },
+@@ -560,3 +569,4 @@
+       "dvtm": "4cf6b808349ff72b75e21e065c15801fa175ef70fcdd849ab465a78050007029"
+-    }
++    },
++    "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
+   },
+@@ -881,2 +891,20 @@
+       "disk_cleanup.py remove: scan.json: not a version 1 report of scan"
++    ],
++    "feature_choices": [
++      [
++        "phase",
++        "claude",
++        "decline",
++        "unverified",
++        "milestone",
++        "codex",
++        "decline",
++        "unverified"
++      ],
++      [
++        "missing",
++        "conflicting",
++        "feature choices: stale preview",
++        "feature choices: invalid proposal"
++      ]
+     ]
+diff --git a/tests/test_feature_choices.py b/tests/test_feature_choices.py
+new file mode 100644
+index 00000000..3de9eb01
+--- /dev/null
++++ b/tests/test_feature_choices.py
+@@ -0,0 +1,841 @@
++"""Phase 3 choices and delivery drift. All projects, homes and releases are disposable."""
++
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import subprocess
++import sys
++import tomllib
++from types import SimpleNamespace
++
++import pytest
++
++from test_commit_install import FEATURE_COMMAND, ROOT, feature_snapshot, put_json
++from test_consumer_audit import GUARD, alias_project, commit, git, inspector, isolated, trusted
++
++
++COMMAND = FEATURE_COMMAND.with_name("feature_choices.py")
++UPGRADE = FEATURE_COMMAND.with_name("reach_upgrade.py")
++MANIFEST = ".claude-plugin/plugin.json"
++INVENTORY = "skills/commit-checks/references/feature-inventory.json"
++CHOICES = ".devtools/feature-choices.json"
++ROUTE = ".devtools/workflow-routing.json"
++RECEIPT = ".devtools-receipt.json"
++OWNERSHIP = ".devtools/ontology-policy.json"
++REACH = ".devtools/reachability.json"
++PREFERENCE = ".devtools/reach-upgrade.json"
++RULES = ".devtools/commit-checks.settings.json"
++UNITS = ("skills/commit-checks", "skills/coders")
++FEATURES = ("index", "graph", "ownership", "hook", "project_rules", "reachability",
++            "capture", "attribution", "comparison")
++CLIENTS = ("codex", "claude")
++WORKFLOWS = ("phase", "milestone")
++PROVIDERS = ("dvtp", "dvtm")
++
++
++def read(path):
++    return json.loads(path.read_bytes())
++
++
++@pytest.fixture(scope="module")
++def copies(tmp_path_factory):
++    base = tmp_path_factory.mktemp("deliveries").resolve()
++    for name in (*PROVIDERS, "skills", "agents", "examples", "devtools"):
++        src = ROOT / "plugins" / name if name in PROVIDERS else ROOT / name
++        dest = base / name if name in PROVIDERS else base / "source" / name
++        shutil.copytree(src, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
++    before = feature_snapshot(base)
++    yield base
++    assert feature_snapshot(base) == before
++
++
++def route(w, workflow="phase", codex="dvtm", claude="disabled"):
++    clients = dict(codex=codex, claude=claude)
++    providers = {k: v for k, v in clients.items() if v in PROVIDERS}
++    delivery = {k: "plugin" if k in providers else v for k, v in clients.items()}
++    put_json(w.root / ROUTE, dict(version=1, workflow=workflow, delivery=delivery, providers=providers))
++
++
++@pytest.fixture
++def w(tmp_path, copies):
++    box = tmp_path.resolve()
++    root, home = box / "project", box / "home"
++    root.mkdir()
++    home.mkdir()
++    git(root, "init", "-q", "--template=", "-b", "main")
++    entry = root / "src/demo/cli.py"
++    entry.parent.mkdir(parents=True)
++    entry.write_text('raise RuntimeError("never import a consumer")\ndef main(): pass\n')
++    (root / "pyproject.toml").write_text('[project.scripts]\ndemo = "demo.cli:main"\n')
++    world = SimpleNamespace(box=box, root=root, home=home, package=copies / "dvtm",
++                            source=copies / "source", copies=copies, path=root / CHOICES,
++                            proposal=box / "proposal.json", env=isolated(home))
++    route(world)
++    commit(root)
++    return world
++
++
++def sync(w, *args):
++    result = subprocess.run([sys.executable, "-I", "-B", w.source / "devtools/sync.py",
++                             *args, "--project", w.root], env=w.env, cwd=w.root,
++                            capture_output=True, text=True, timeout=30)
++    assert result.returncode == 0, (result.stdout, result.stderr)
++    return result.stdout
++
++
++def deliver(w, workflow="phase", omit=(), decline_agents=False):
++    """Take the example's real destinations, settings and templates, without any post-apply command."""
++    route(w, workflow, codex="dvtm", claude="sync")
++    example = (w.source / f"examples/{workflow}-project.devtools.toml").read_text()
++    blocks = []
++    for block in example.split("\n[[sync]]")[1:]:
++        source = tomllib.loads(block)["source"]
++        if source not in omit and not (decline_agents and source == "agents"):
++            blocks.append("[[sync]]" + block)
++    config = ('declined = ["agents"]\n' if decline_agents else "") + "\n".join(blocks)
++    assert "after_apply" not in tomllib.loads(config)
++    (w.root / ".devtools.toml").write_text(config)
++    sync(w, "apply", "--source", w.source, "--as-is")
++    receipt = read(w.root / RECEIPT)
++    assert set(UNITS) <= set(receipt["shipped"])
++    for unit in UNITS:
++        origins = [row["origin"] for row in receipt["files"].values()]
++        assert (f"{unit}/SKILL.md" in origins) == (unit not in omit)
++    assert not w.path.exists()
++    return receipt
++
++
++def noop(w, receipt):
++    before = feature_snapshot(w.box)
++    count = len(receipt["files"])
++    assert count > 0
++    assert f"{count} managed file(s), 0 problem(s)" in sync(w, "check", "--receipt-only")
++    dry = sync(w, "apply", "--source", w.source, "--as-is", "--dry-run")
++    line, = [line for line in dry.splitlines() if line.startswith("dry run: ")]
++    assert json.loads(line.removeprefix("dry run: ")) == {"keep": count}
++    assert feature_snapshot(w.box) == before
++
++
++def legacy_doctor(w, package, target="HEAD"):
++    return trusted(package, w.root, FEATURE_COMMAND, "--doctor", "--features", "--root", w.root,
++                   "--target", target, "--harness", "codex", "--json")
++
++
++def legacy_declines(w):
++    result = trusted(w.package, w.root, UPGRADE, "decline", "--project", w.root, "--json")
++    assert result.returncode == 0 and read(w.root / PREFERENCE) == {"declined": True}
++    put_json(w.root / RULES, {"project_rules": False})
++    assert not w.path.exists()
++
++
++def policy(w, mode):
++    put_json(w.root / OWNERSHIP, dict(format="devtools-ontology-policy/2", mode=mode,
++                                      repository="fixture", owner="Owner", reason="Pilot policy"))
++    commit(w.root)
++
++
++def hook_row(w, decision="Proceed without the hook (hook-exception 01).", reason="Pilot"):
++    plans = w.root / ".planning"
++    plans.mkdir(exist_ok=True)
++    (plans / "DECISIONS.md").write_text(f"| DEC-002 | 2025-01-01 | {decision} | {reason} | Owner |\n")
++
++
++def enabled_base(w):
++    path = w.root / REACH
++    put_json(path, dict(version=1, runtime=True, source_dirs=["src"],
++                        roots={"demo": {"path": "src/demo/cli.py", "name": "main"}}))
++    target = commit(w.root)
++    path.unlink()
++    legacy_declines(w)
++    commit(w.root)
++    return target
++
++
++@pytest.mark.parametrize("workflow", WORKFLOWS)
++def test_legacy_noop_and_upgrade_without_either_dependency(w, workflow):
++    receipt = deliver(w, workflow, omit=UNITS, decline_agents=True)
++    assert all(not row["origin"].startswith("agents/") for row in receipt["files"].values())
++    head = commit(w.root)
++    noop(w, receipt)
++    before = feature_snapshot(w.box)
++    result = trusted(w.package, w.root, UPGRADE, "inspect", "--project", w.root,
++                     "--target", head, "--json")
++    assert result.returncode == 0, result.stderr
++    report = json.loads(result.stdout)
++    assert report["state"] == "partial" and report["declined"] == ["agents"]
++    checks = {row["name"]: row["state"] for row in report["checks"]}
++    assert (checks["worker"], checks["verifier"]) == ("present", "missing")
++    assert not w.path.exists() and feature_snapshot(w.box) == before
++
++
++@pytest.mark.parametrize("mode", ["required", "advisory", "disabled"])
++def test_legacy_authorities(w, mode):
++    legacy_declines(w)
++    policy(w, mode)
++    before = feature_snapshot(w.box)
++    result = legacy_doctor(w, w.package)
++    assert result.returncode == 1 and not result.stderr, result.stderr
++    rows = {row["feature"]: row for row in json.loads(result.stdout)["features"]}
++    assert {k for k, row in rows.items() if row["intent"] == "declined"} == (
++        {"project_rules", "reachability"} | ({"ownership"} if mode == "disabled" else set()))
++    assert rows["ownership"]["evidence"] == mode
++    assert not w.path.exists() and feature_snapshot(w.box) == before
++
++
++def test_legacy_target_wins(w):
++    target = enabled_base(w)
++    before = feature_snapshot(w.box)
++    result = legacy_doctor(w, w.package, target)
++    assert result.returncode == 1 and not result.stderr, result.stderr
++    reach, = [row for row in json.loads(result.stdout)["features"] if row["feature"] == "reachability"]
++    assert (reach["intent"], reach["evidence"], reach["setup"]) == ("selected", "base", "broken")
++    assert not w.path.exists() and feature_snapshot(w.box) == before
++
++
++def test_legacy_hook_scope(w):
++    hook_row(w)
++    before = feature_snapshot(w.box)
++    code = """
++import runpy, sys
++from types import SimpleNamespace
++from pathlib import Path
++tool = runpy.run_path(sys.argv[1])
++for phase in ("01", "02"):
++    try:
++        print(tool["require_dec"](SimpleNamespace(dir=Path(".planning")), "DEC-002", hook_phase=phase))
++    except tool["ToolError"] as error:
++        print(error.code)
++"""
++    tool = w.package / "skills/process-roadmap-phase/scripts/phase_tool.py"
++    result = subprocess.run([sys.executable, "-I", "-B", "-c", code, tool], env=w.env, cwd=w.root,
++                            capture_output=True, text=True, timeout=30)
++    assert result.returncode == 0, result.stderr
++    assert result.stdout.splitlines() == ["DEC-002", "HOOK_EXCEPTION_SCOPE"]
++    assert feature_snapshot(w.box) == before
++
++
++def planning_alias(w):
++    alias_project(w.root)
++    (w.root / "plans/phases").mkdir()
++
++
++def test_legacy_pinned_alias_refusal(w, inspector):
++    planning_alias(w)
++    before = feature_snapshot(w.box)
++    result = legacy_doctor(w, inspector)
++    assert result.returncode == 2 and not result.stdout
++    assert result.stderr == "commit checks: invalid feature input or unsafe path\n"
++    assert feature_snapshot(w.box) == before
++
++
++# Independent v1 examples. An acknowledgement identifies one delivery, never an observed
++# hook, a trial authorization or proof of capture. A proposal cannot supply acknowledgements.
++def choices(workflow="phase", client="codex", omit=(), **decisions):
++    assert set(decisions) | set(omit) <= set(FEATURES)
++    return [dict(workflow=workflow, client=client, feature=name, decision=decisions.get(name, "enable"),
++                 owner="Fixture owner", date="2025-02-03", reason="Synthetic adoption", requirement=1)
++            for name in FEATURES if name not in omit]
++
++
++def release_version(release):
++    if (release / MANIFEST).is_file():
++        return read(release / MANIFEST)["version"]
++    return (release / "devtools/PLUGIN_VERSION").read_text().strip()
++
++
++def ack(root, workflow="phase", client="codex", **updates):
++    provider = read(root / MANIFEST)["name"] if (root / MANIFEST).is_file() else None
++    value = dict(workflow=workflow, client=client, delivery="plugin" if provider else "sync",
++                 provider=provider, release=release_version(root), inventory=1)
++    return {**value, **updates}
++
++
++def save(w, rows, *acks):
++    put_json(w.path, dict(version=1, choices=rows, acknowledgements=list(acks)))
++
++
++def propose(w, rows):
++    put_json(w.proposal, dict(version=1, choices=rows))
++    return w.proposal
++
++
++def feature(report, name):
++    row, = [r for r in report["features"] if r["feature"] == name]
++    return row
++
++
++def unit(report, source):
++    row, = [r for r in report["units"] if r["source"] == source]
++    return row
++
++
++def preserve(w, before, *, writing=False, interrupted=False):
++    after = feature_snapshot(w.box)
++    if writing or interrupted:
++        # A sibling temporary file can change only this directory's timestamp.
++        for snapshot in (before, after):
++            mode, _, payload = snapshot["project/.devtools"]
++            snapshot["project/.devtools"] = mode, None, payload
++            if writing:
++                snapshot.pop("project/" + CHOICES, None)
++    assert after == before
++
++
++def invoke(w, code, *, workflow="phase", client="codex", target="HEAD", release=None,
++           proposal=None, apply=False, approve=None, extra=(), diagnostic=None, guard="", api=False):
++    release = release or w.package
++    package = release if (release / MANIFEST).is_file() else w.package
++    script = package / COMMAND
++    args = ["apply" if apply else "preview", "--project", w.root, "--workflow", workflow,
++            "--client", client, "--target", target, "--release-root", release, *extra]
++    if proposal is not None:
++        args.extend(["--proposal", proposal])
++    if approve is not None:
++        args.extend(["--approve", approve])
++    if api:
++        guard = """
++import json, runpy, sys
++from pathlib import Path
++script, project, workflow, client, target, release = sys.argv[1:]
++resolve = runpy.run_path(script)["resolve"]
++print(json.dumps(resolve(Path(project), workflow, client, target, Path(release))))
++"""
++        args = [w.root, workflow, client, target, release]
++    before = feature_snapshot(w.box)
++    cmd = [package / "bin/dvt-python", "-I", "-B"]
++    if guard and script.is_file():
++        cmd.extend(["-c", guard])
++    result = subprocess.run([*cmd, script, *args], env=w.env, cwd=w.root, capture_output=True,
++                            text=True, timeout=30)
++    preserve(w, before, writing=apply and code == 0 and result.returncode == 0,
++             interrupted=diagnostic == "write failed")
++    if not script.is_file():
++        assert result.returncode == 2 and not result.stdout and "can't open file" in result.stderr
++        assert "feature_choices.py" in result.stderr and "No such file" in result.stderr
++        pytest.fail(f"{package.name} has no {COMMAND} (launcher exited 2)", pytrace=False)
++    assert result.returncode == code, (result.returncode, result.stdout, result.stderr)
++    if code == 2:
++        assert diagnostic and not result.stdout
++        assert result.stderr == f"feature choices: {diagnostic}\n"
++        return
++    assert not result.stderr
++    report = json.loads(result.stdout)
++    assert (report["version"], report["workflow"], report["client"]) == (1, workflow, client)
++    assert report["live"] == "unverified"
++    assert len(report["features"]) == len(FEATURES)
++    assert {r["feature"] for r in report["features"]} == set(FEATURES)
++    assert type(report["acknowledged"]) is bool and type(report["eligible"]) is bool
++    if code == 1:
++        assert not report["eligible"]
++        assert isinstance(report["action"], str) and report["action"].strip()
++    if proposal is not None and not apply:
++        assert re.fullmatch("[0-9a-f]{64}", report["preview_sha256"])
++    return report
++
++
++def approve(w, rows, **scope):
++    proposal = propose(w, rows)
++    preview = invoke(w, 0, proposal=proposal, **scope)
++    assert preview["eligible"] and not preview["acknowledged"]
++    done = invoke(w, 0, proposal=proposal, apply=True, approve=preview["preview_sha256"], **scope)
++    assert done["eligible"] and done["acknowledged"]
++    return done
++
++
++@pytest.mark.parametrize("workflow", WORKFLOWS)
++@pytest.mark.parametrize("client", CLIENTS)
++@pytest.mark.parametrize("provider", PROVIDERS)
++def test_t1_complete_and_missing(w, workflow, client, provider):
++    release = w.copies / provider
++    route(w, workflow, **{client: provider})
++    scope = dict(workflow=workflow, client=client, release=release)
++    rows = choices(workflow, client)
++    saved = ack(release, workflow, client)
++    save(w, rows[:-1], saved)
++    pending = invoke(w, 1, **scope)
++    assert feature(pending, "comparison")["state"] == "missing"
++    assert not pending["acknowledged"]
++    save(w, rows, saved)
++    done = invoke(w, 0, **scope)
++    assert (done["delivery"], done["provider"], done["release"]) == ("plugin", provider, saved["release"])
++    assert done["eligible"] and done["acknowledged"] and done["action"] is None
++    assert all((r["state"], r["decision"]) == ("current", "enable") for r in done["features"])
++
++
++def test_t1_reusable_resolver_matches_cli(w):
++    save(w, choices(comparison="decline"), ack(w.package))
++    cli = invoke(w, 0)
++    assert invoke(w, 0, api=True) == cli
++
++
++def test_t1_disabled_does_not_inherit_or_acknowledge(w):
++    save(w, choices(), ack(w.package))
++    disabled = invoke(w, 0, client="claude")
++    assert disabled["delivery"] == "disabled" and not disabled["acknowledged"]
++    assert not disabled["eligible"] and {r["state"] for r in disabled["features"]} == {"inapplicable"}
++    route(w, claude="dvtm")
++    enabled = invoke(w, 1, client="claude")
++    assert all(r["state"] == "missing" for r in enabled["features"])
++    assert invoke(w, 0)["acknowledged"]
++
++
++@pytest.mark.parametrize("other", ["client", "workflow"])
++def test_t2_scope_never_falls_back(w, other):
++    rows = choices(comparison="decline")
++    rows[-1][other] = {"client": "claude", "workflow": "milestone"}[other]
++    save(w, rows, ack(w.package))
++    row = feature(invoke(w, 1), "comparison")
++    assert (row["state"], row["decision"]) == ("missing", None)
++
++
++@pytest.mark.parametrize("change,state", [
++    ({"expires": "2025-03-01"}, "expired"), ({"requirement": 2}, "incompatible"),
++])
++def test_t2_unusable_decline(w, change, state):
++    rows = choices(comparison="decline")
++    rows[-1].update(change)
++    save(w, rows, ack(w.package))
++    report = invoke(w, 1)
++    assert feature(report, "comparison")["state"] == state and not report["acknowledged"]
++
++
++def test_t2_optional_decline_survives_replay(w):
++    rows = choices(comparison="decline")
++    rows[-1]["expires"] = "2999-01-01"
++    approve(w, rows)
++    assert read(w.path)["acknowledgements"] == [ack(w.package)]
++    for _ in range(2):
++        report = invoke(w, 0)
++        row = feature(report, "comparison")
++        assert (row["state"], row["decision"]) == ("current", "decline")
++        assert report["acknowledged"] and report["action"] is None
++
++
++@pytest.mark.parametrize("fault", [
++    "unexpected", "duplicate-key", "duplicate-nested", "duplicate-choice", "duplicate-ack",
++    "bad-version", "bad-ack", "missing-owner", "empty-reason", "bad-date", "bad-expiry",
++    "bad-requirement", "unknown-feature", "unknown-client", "unknown-workflow", "unknown-decision",
++])
++def test_t2_invalid_document(w, fault):
++    save(w, choices(), ack(w.package))
++    doc = read(w.path)
++    row = doc["choices"][0]
++    if fault == "unexpected":
++        row["trusted"] = True
++    elif fault == "duplicate-choice":
++        doc["choices"].append(row.copy())
++    elif fault == "duplicate-ack":
++        doc["acknowledgements"] *= 2
++    elif fault == "bad-version":
++        doc["version"] = True
++    elif fault == "bad-ack":
++        doc["acknowledgements"][0]["release"] = "latest"
++    elif fault == "missing-owner":
++        row.pop("owner")
++    elif fault == "empty-reason":
++        row["reason"] = "  "
++    elif fault == "bad-date":
++        row["date"] = "2025-02-29"
++    elif fault == "bad-expiry":
++        row["expires"] = "tomorrow"
++    elif fault == "bad-requirement":
++        row["requirement"] = True
++    elif fault.startswith("unknown-"):
++        row[fault.removeprefix("unknown-")] = "unknown"
++    raw = json.dumps(doc)
++    if fault in ("duplicate-key", "duplicate-nested"):
++        key = "version" if fault == "duplicate-key" else "reason"
++        raw = raw.replace(f'"{key}":', f'"{key}": "shadow", "{key}":', 1)
++    w.path.write_text(raw)
++    invoke(w, 2, diagnostic="invalid choices")
++
++
++@pytest.mark.parametrize("fault", ["forged-ack", "foreign-client", "duplicate", "unapproved"])
++def test_t2_no_implicit_approval(w, fault):
++    proposal = propose(w, choices())
++    doc = read(proposal)
++    if fault == "unapproved":
++        invoke(w, 2, proposal=proposal, apply=True, diagnostic="approval required")
++        return
++    if fault == "forged-ack":
++        doc["acknowledgements"] = [ack(w.package)]
++    elif fault == "foreign-client":
++        doc["choices"][0]["client"] = "claude"
++    else:
++        doc["choices"].append(doc["choices"][0])
++    put_json(proposal, doc)
++    invoke(w, 2, proposal=proposal, diagnostic="invalid proposal")
++
++
++def test_t3_legacy_declines_keep_source_and_scope(w):
++    legacy_declines(w)
++    save(w, choices(omit=("reachability", "project_rules", "comparison")))
++    report = invoke(w, 1)
++    for name, source in (("reachability", PREFERENCE), ("project_rules", RULES)):
++        row = feature(report, name)
++        assert (row["state"], row["decision"], row["source"]) == ("current", "decline", source)
++    assert feature(report, "comparison")["state"] == "missing"
++    approve(w, choices(omit=("reachability", "project_rules"), comparison="decline"))
++    assert not ({"reachability", "project_rules"} & {r["feature"] for r in read(w.path)["choices"]})
++    (w.root / PREFERENCE).unlink()
++    assert feature(invoke(w, 1), "reachability")["state"] == "missing"
++
++
++def test_t3_conflict_with_explicit_project_decline(w):
++    legacy_declines(w)
++    save(w, choices(omit=("project_rules",)), ack(w.package))
++    report = invoke(w, 1)
++    assert feature(report, "reachability")["state"] == "conflicting"
++    assert not report["acknowledged"]
++
++
++def test_t3_milestone_capture_cannot_be_declined_even_with_approval(w):
++    route(w, "milestone")
++    proposal = propose(w, choices("milestone", capture="decline", comparison="decline"))
++    pending = invoke(w, 1, workflow="milestone", proposal=proposal)
++    assert feature(pending, "capture")["state"] == "conflicting"
++    assert feature(pending, "comparison")["state"] == "current"
++    result = invoke(w, 1, workflow="milestone", proposal=proposal, apply=True,
++                    approve=pending["preview_sha256"])
++    assert not result["acknowledged"] and not w.path.exists()
++
++
++def test_t3_target_reach_beats_both_declines(w):
++    target = enabled_base(w)
++    save(w, choices(omit=("project_rules",), reachability="decline"), ack(w.package))
++    row = feature(invoke(w, 1, target=target), "reachability")
++    assert (row["state"], row["source"]) == ("conflicting", "target")
++
++
++@pytest.mark.parametrize("mode", ["required", "advisory", "disabled"])
++def test_t3_respect_ownership_mode(w, mode):
++    policy(w, mode)
++    save(w, choices(omit=("ownership",)), ack(w.package))
++    row = feature(invoke(w, 0), "ownership")
++    assert (row["state"], row["source"], row["mode"]) == ("current", OWNERSHIP, mode)
++    assert row["decision"] == ("decline" if mode == "disabled" else "enable")
++    contrary = "enable" if mode == "disabled" else "decline"
++    save(w, choices(ownership=contrary), ack(w.package))
++    assert feature(invoke(w, 1), "ownership")["state"] == "conflicting"
++
++
++def test_t3_expired_ownership_grace_is_not_authority(w):
++    put_json(w.root / OWNERSHIP, dict(format="devtools-ontology-grace/1", repository="fixture",
++                                      owner="Owner", reason="Transition", valid_until="2025-01-01"))
++    commit(w.root)
++    save(w, choices(ownership="decline"), ack(w.package))
++    assert feature(invoke(w, 1), "ownership")["state"] in {"expired", "conflicting"}
++
++
++def test_t3_hook_exception_only_for_named_phase_and_decision(w):
++    hook_row(w)
++    save(w, choices(omit=("hook",)), ack(w.package))
++    scope = ("--phase", "01", "--allow-missing-hook", "DEC-002")
++    row = feature(invoke(w, 0, extra=scope), "hook")
++    assert (row["state"], row["source"]) == ("current", "DEC-002")
++    for args in [(), ("--phase", "01"), ("--phase", "02", *scope[2:])]:
++        assert feature(invoke(w, 1, extra=args), "hook")["state"] != "current"
++    hook_row(w, decision="Discuss the hook.", reason="hook-exception 01")
++    assert feature(invoke(w, 1, extra=scope), "hook")["state"] != "current"
++
++
++@pytest.mark.parametrize("workflow", WORKFLOWS)
++def test_t3_no_blanket_hook_decline(w, workflow):
++    route(w, workflow)
++    hook_row(w)
++    if workflow == "milestone":
++        # Neither a roadmap DEC nor a fragment without the bound receipt is a native exception.
++        note = w.root / ".planning/milestones/demo/notes/phase-1-ruling.md"
++        note.parent.mkdir(parents=True)
++        note.write_text('dvt-decision {"hook_exception":"owner approved"}\n')
++    save(w, choices(workflow, hook="decline"), ack(w.package, workflow))
++    assert feature(invoke(w, 1, workflow=workflow), "hook")["state"] == "conflicting"
++
++
++@pytest.mark.parametrize("workflow", WORKFLOWS)
++def test_t4_both_omissions_survive_noop_and_agents_decline(w, workflow):
++    receipt = deliver(w, workflow, omit=UNITS, decline_agents=True)
++    prior = ack(w.source, workflow, "claude")
++    rows = choices(workflow, "claude", project_rules="decline", omit=("attribution", "capture"))
++    save(w, rows, prior)
++    # Change only the trusted release metadata, outside the managed destinations.
++    w.source = shutil.copytree(w.source, w.box / "updated")
++    (w.source / "devtools/PLUGIN_VERSION").write_text(next_patch(prior["release"]) + "\n")
++    noop(w, receipt)
++    scope = dict(workflow=workflow, client="claude", release=w.source)
++    report = invoke(w, 1, **scope)
++    assert report["release"] == release_version(w.source) != prior["release"]
++    assert not report["acknowledged"]
++    for name in ("attribution", "capture"):
++        row = feature(report, name)
++        assert (row["state"], row["decision"]) == ("missing", None)
++    for name in UNITS:
++        assert unit(report, name)["state"] == "omitted"
++    # A newly mandatory choice in the omitted inventory cannot be hidden by a keep-only sync.
++    inventory = read(w.source / INVENTORY)
++    rules = inventory["features"]["project_rules"]
++    assert rules["workflows"][workflow] == "optional"
++    assert feature(report, "project_rules")["state"] == "current"
++    rules["workflows"][workflow] = "required"
++    rules["requirement"] += 1
++    inventory["version"] += 1
++    put_json(w.source / INVENTORY, inventory)
++    noop(w, receipt)
++    revised = invoke(w, 1, **scope)
++    assert revised["inventory"] == inventory["version"]
++    assert feature(revised, "project_rules")["state"] == "incompatible"
++    updated = choices(workflow, "claude")
++    next(r for r in updated if r["feature"] == "project_rules")["requirement"] = rules["requirement"]
++    proposal = propose(w, updated)
++    blocked = invoke(w, 1, proposal=proposal, **scope)
++    assert all(r["state"] == "current" for r in blocked["features"])
++    assert all(unit(blocked, name)["state"] == "omitted" for name in UNITS)
++    invoke(w, 1, apply=True, proposal=proposal, approve=blocked["preview_sha256"], **scope)
++
++
++@pytest.mark.parametrize("fault,state", [
++    ("moved", "moved"), ("receipt", "stale"), ("missing", "missing"), ("contents", "stale"),
++])
++def test_t4_sync_drift_is_client_specific(w, fault, state):
++    receipt = deliver(w)
++    save(w, choices() + choices(client="claude"), ack(w.package), ack(w.source, client="claude"))
++    scope = dict(client="claude", release=w.source)
++    ready = invoke(w, 0, **scope)
++    assert ready["delivery"] == "sync" and ready["acknowledged"]
++    assert all(unit(ready, name)["state"] == "current" for name in UNITS)
++    name = "skills/coders"
++    dest, = [d for d, item in receipt["files"].items() if item["origin"] == name + "/SKILL.md"]
++    path = w.root / dest
++    if fault == "moved":
++        config = w.root / ".devtools.toml"
++        old = str(Path(dest).parent)
++        new = ".claude/skills/relocated/coders"
++        config.write_text(config.read_text().replace(f'dest = "{old}"', f'dest = "{new}"'))
++        assert not (w.root / new).exists() and path.is_file()
++        assert any(s["dest"] == new for s in tomllib.loads(config.read_text())["sync"])
++    elif fault == "missing":
++        path.unlink()
++    else:
++        if fault == "contents":
++            # Actual bytes and receipt agree, but the trusted source renders different bytes.
++            path.write_text("substituted skill\n")
++        receipt["files"][dest]["sha256"] = sha256(b"substituted skill\n").hexdigest()
++        put_json(w.root / RECEIPT, receipt)
++    pending = invoke(w, 1, **scope)
++    assert not pending["acknowledged"] and unit(pending, name)["state"] == state
++    assert unit(pending, "skills/commit-checks")["state"] == "current"
++    assert invoke(w, 0)["acknowledged"]
++
++
++def test_t4_provider_change_requires_its_own_approval(w):
++    route(w, claude="dvtm")
++    previous = ack(w.package, client="claude")
++    save(w, choices() + choices(client="claude"), ack(w.package), previous)
++    assert invoke(w, 0)["acknowledged"]
++    route(w, codex="dvtp", claude="dvtm")
++    replacement = w.copies / "dvtp"
++    report = invoke(w, 1, release=replacement)
++    assert report["provider"] == "dvtp" and not report["acknowledged"]
++    assert invoke(w, 0, client="claude")["acknowledged"]
++    approve(w, [], release=replacement)
++    assert sorted(read(w.path)["acknowledgements"], key=lambda a: a["client"]) == [previous, ack(replacement)]
++
++
++def next_patch(version):
++    major, minor, patch = map(int, version.split("."))
++    return f"{major}.{minor}.{patch + 1}"
++
++
++def newer_package(w):
++    release = shutil.copytree(w.package, w.box / "next" / "dvtm")
++    manifest = read(release / MANIFEST)
++    put_json(release / MANIFEST, dict(manifest, version=next_patch(manifest["version"])))
++    return release
++
++
++def test_t4_inventory_addition_and_revision_are_independent_of_version_ack(w):
++    route(w, "milestone")
++    # Partial adoption has no acknowledgement. A new capture decision must preserve the trial decline.
++    save(w, choices("milestone", omit=("capture",), comparison="decline"))
++    report = invoke(w, 1, workflow="milestone")
++    assert feature(report, "capture")["state"] == "missing"
++    assert feature(report, "comparison")["state"] == "current"
++    assert not report["acknowledged"]
++    approve(w, choices("milestone", omit=set(FEATURES) - {"capture"}), workflow="milestone")
++    new = newer_package(w)
++    inventory = read(new / INVENTORY)
++    assert inventory["version"] == 1 and set(inventory["features"]) == set(FEATURES)
++    capture = inventory["features"]["capture"]
++    assert capture["workflows"]["milestone"] == "required" and "skills/coders" in capture["units"]
++    assert capture["requirement"] == 1
++    capture["requirement"] = 2
++    inventory["version"] = 2
++    put_json(new / INVENTORY, inventory)
++    revised = invoke(w, 1, workflow="milestone", release=new)
++    assert revised["inventory"] == 2 and not revised["acknowledged"]
++    assert feature(revised, "capture")["state"] == "incompatible"
++    assert feature(revised, "comparison")["decision"] == "decline"
++
++
++def test_t5_release_advance_and_downgrade(w):
++    save(w, choices(comparison="decline"), ack(w.package))
++    new = newer_package(w)
++    pending = invoke(w, 1, release=new)
++    assert not pending["acknowledged"] and pending["release"] == release_version(new)
++    assert feature(pending, "comparison")["state"] == "current"
++    approve(w, [], release=new)
++    assert read(w.path)["acknowledgements"] == [ack(new)]
++    proposal = propose(w, [])
++    old = invoke(w, 1, proposal=proposal)
++    assert "downgrade" in old["action"].lower() and not old["acknowledged"]
++    invoke(w, 1, apply=True, proposal=proposal, approve=old["preview_sha256"])
++
++
++def test_t5_reenable_requires_reconciliation(w):
++    save(w, choices(comparison="decline"), ack(w.package))
++    assert invoke(w, 0)["acknowledged"]
++    rows = choices(omit=set(FEATURES) - {"comparison"})
++    rows[0].update(date="2025-04-01", reason="Reconsider trial")
++    approve(w, rows)
++    assert feature(invoke(w, 0), "comparison")["decision"] == "enable"
++    assert len(read(w.path)["choices"]) == len(FEATURES)
++
++
++@pytest.mark.parametrize("change", ["proposal", "choices", "target", "release", "route"])
++def test_t5_stale_preview_cannot_authorize_apply(w, change):
++    proposal = propose(w, choices())
++    preview = invoke(w, 0, proposal=proposal)
++    release = w.package
++    if change == "proposal":
++        propose(w, choices(comparison="decline"))
++    elif change == "choices":
++        save(w, choices(comparison="decline"))
++    elif change == "target":
++        (w.root / "new.txt").write_text("updated checkout\n")
++        commit(w.root)
++    elif change == "release":
++        release = newer_package(w)
++    else:
++        route(w, codex="dvtp")
++        release = w.copies / "dvtp"
++    invoke(w, 2, proposal=proposal, apply=True, approve=preview["preview_sha256"],
++           release=release, diagnostic="stale preview")
++
++
++def test_t5_planning_alias_inside_checkout(w):
++    planning_alias(w)
++    save(w, choices(), ack(w.package))
++    assert invoke(w, 0)["acknowledged"]
++    (w.root / "plans/phases").rmdir()
++    (w.root / "plans/milestones").mkdir()
++    assert not invoke(w, 1)["eligible"]
++
++
++@pytest.mark.parametrize("kind", ["escape", "private", "missing", "cycle"])
++def test_t5_refuse_unsafe_planning_alias(w, kind):
++    (w.root / ROUTE).unlink()
++    link = w.root / ".planning"
++    target = {"escape": "../elsewhere", "private": ".codex/sessions",
++              "missing": "absent", "cycle": "loop"}[kind]
++    path = w.root / target
++    if kind == "cycle":
++        path.symlink_to(".planning")
++    elif kind != "missing":
++        (path / "phases").mkdir(parents=True)
++    link.symlink_to(target, target_is_directory=True)
++    w.env["AUDIT_DENIED"] = os.path.abspath(path)
++    invoke(w, 2, diagnostic="unsafe path", guard=GUARD)
++
++
++@pytest.mark.parametrize("kind", ["choices", "parent", "proposal"])
++def test_t5_no_redirected_write_or_read(w, kind):
++    save(w, choices(omit=("comparison",)))
++    proposal = propose(w, choices())
++    token = invoke(w, 0, proposal=proposal)["preview_sha256"]
++    path = {"choices": w.path, "parent": w.path.parent, "proposal": proposal}[kind]
++    remote = w.box / "outside"
++    path.rename(remote)
++    path.symlink_to(remote, target_is_directory=remote.is_dir())
++    w.env["AUDIT_DENIED"] = str(remote)
++    invoke(w, 2, apply=True, proposal=proposal, approve=token, diagnostic="unsafe path", guard=GUARD)
++
++
++# The child observes the real replacement boundary. Fail if the guard did not run,
++# prior bytes changed early or the replacement was not a complete JSON document.
++INTERRUPT = """
++import atexit, hashlib, json, os, sys
++from pathlib import Path
++dest = Path(os.environ.pop("CHOICE_DEST"))
++prior = os.environ.pop("CHOICE_PRIOR")
++seen = []
++def at_replace(event, args):
++    if event == "os.rename" and Path(args[1]).name == dest.name:
++        if hashlib.sha256(dest.read_bytes()).hexdigest() != prior:
++            os._exit(95)
++        source = Path(args[0])
++        if not source.is_absolute() and args[2] != -1:
++            source = dest.parent / source
++        if source.resolve().parent != dest.parent or not json.loads(source.read_bytes())["acknowledgements"]:
++            os._exit(96)
++        seen.append(True)
++        raise OSError("synthetic write interruption")
++sys.addaudithook(at_replace)
++atexit.register(lambda: None if seen == [True] else os._exit(98))
++"""
++
++
++def test_t6_interruption_control(w):
++    save(w, choices(omit=("comparison",)))
++    prior = w.path.read_bytes()
++    temp = w.path.with_name(".new")
++    put_json(temp, dict(version=1, choices=choices(), acknowledgements=[ack(w.package)]))
++    env = dict(w.env, CHOICE_DEST=str(w.path), CHOICE_PRIOR=sha256(prior).hexdigest())
++    code = """
++try:
++    os.replace(dest.with_name(".new"), dest)
++except OSError as exc:
++    print(str(exc))
++"""
++    result = subprocess.run([sys.executable, "-I", "-B", "-c", INTERRUPT + code],
++                            cwd=w.root, env=env, text=True, capture_output=True, timeout=10)
++    assert result.returncode == 0 and result.stdout == "synthetic write interruption\n"
++    assert w.path.read_bytes() == prior and temp.exists()
++
++
++def test_t6_atomic_restart_scoped_preservation_and_idempotence(w):
++    route(w, claude="dvtp")
++    other = choices(client="claude", comparison="decline")
++    previous = ack(w.copies / "dvtp", client="claude")
++    save(w, other, previous)
++    prior = w.path.read_bytes()
++    denied = [w.root / name for name in (".codex/config.toml", ".codex/hooks.json",
++              ".claude/settings.json", ".claude/settings.local.json", ".devtools/coders.local.toml")]
++    denied += [w.home / name for name in (".codex/sessions/private.jsonl", ".gitconfig",
++               ".local/state/dev-tools-usage/journal.json")]
++    for path in denied:
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_text("synthetic-private")
++    w.env.update(AUDIT_DENIED=os.pathsep.join(map(str, denied)), CHOICE_DEST=str(w.path),
++                 CHOICE_PRIOR=sha256(prior).hexdigest())
++    rows = choices()
++    proposal = propose(w, rows)
++    preview = invoke(w, 0, proposal=proposal, guard=GUARD)
++    options = dict(proposal=proposal, apply=True, approve=preview["preview_sha256"])
++    invoke(w, 2, **options, guard=INTERRUPT + GUARD, diagnostic="write failed")
++    assert w.path.read_bytes() == prior
++    assert invoke(w, 0, **options, guard=GUARD)["acknowledged"]
++    doc = read(w.path)
++    assert set(doc) == {"version", "choices", "acknowledgements"} and doc["version"] == 1
++    assert sorted(doc["choices"], key=lambda r: (r["client"], r["feature"])) == sorted(
++        other + rows, key=lambda r: (r["client"], r["feature"]))
++    assert sorted(doc["acknowledgements"], key=lambda r: r["client"]) == [previous, ack(w.package)]
++    data = w.path.read_bytes()
++    before = feature_snapshot(w.box)
++    repeat = invoke(w, 0, proposal=proposal, guard=GUARD)
++    assert repeat["acknowledged"]
++    assert invoke(w, 0, apply=True, proposal=proposal, approve=repeat["preview_sha256"],
++                  guard=GUARD)["acknowledged"]
++    assert w.path.read_bytes() == data and feature_snapshot(w.box) == before
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 5689f3fd..a8c217d3 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -23,4 +23,6 @@ def gate(root):
+                CODEX_HOME=str(ROOT), PYTEST_ADDOPTS="--collect-only")
++    # The installed probes run before both routing matrices. The complete gate
++    # took 146 seconds locally with 44 executable pairs. Keep each worker's own limit.
+     return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
+-                          capture_output=True, text=True, env=env, timeout=120)
++                          capture_output=True, text=True, env=env, timeout=240)
+ 
+@@ -29,3 +31,3 @@ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+@@ -52,3 +54,3 @@ def test_independent_cases_cover_the_verified_union():
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 177
++    assert len(paths) == len(set(paths)) == 179
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+@@ -195,3 +197,3 @@ def test_parity_refusal_cannot_write(repo):
+     "review_tool", "handoff", "coders_tool", "prompt", "setup",
+-    "reach_changes", "reach_evidence", "python_reach", "reach_probe",
++    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices",
+ ])
+@@ -540 +542,30 @@ def test_parity_qualified_skill_is_not_an_agent(repo):
+     check_summary(gate(repo))
++
++
++@pytest.mark.parametrize("provider", SIDES)
++def test_choice_install(repo, provider):
++    done = run_probe(repo, "feature_choices", provider)
++    assert done.returncode == 0, done.stderr
++    pair = json.loads(done.stdout)["skills/commit-checks/scripts/feature_choices.py"]
++    assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["feature_choices"]
++    assert pair[0] == ["phase", "claude", "decline", "unverified", "milestone", "codex", "decline", "unverified"]
++    assert pair[1] == ["missing", "conflicting", "feature choices: stale preview", "feature choices: invalid proposal"]
++
++
++@pytest.mark.parametrize("old,new,reason", [
++    ('live="unverified"', 'live="verified"', "unverified"),
++    ('require(args.approve == report["preview_sha256"], "stale preview")', 'pass', "expected exit 2"),
++], ids=["false-live", "stale-approval"])
++def test_choice_mirrored_mutation(repo, old, new, reason):
++    path = Path("skills/commit-checks/scripts/feature_choices.py")
++    source = repo / path
++    text = source.read_text()
++    assert text.count(old) == 1
++    source.write_text(text.replace(old, new))
++    rebuild(repo)
++    before = output_state(repo)
++    for provider in SIDES:
++        assert (repo / "plugins" / provider / path).read_bytes() == source.read_bytes()
++        done = run_probe(repo, "feature_choices", provider)
++        assert done.returncode == 1 and "feature_choices.py:" in done.stderr and reason in done.stderr, done.stderr
++    assert output_state(repo) == before
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index cbc780af..a7edd3e0 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -54,2 +54,34 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
+ 
++@pytest.mark.parametrize("plugin", PLUGINS)
++def test_choice_instructions_and_feature_inventory(installed, plugin):
++    from test_feature_choices import COMMAND, FEATURES, INVENTORY as FEATURES_FILE, UPGRADE
++
++    release, project = installed(plugin)
++    skill = Path("skills/commit-checks/SKILL.md")
++    text = (release / skill).read_text().split("## Reconcile feature choices\n")[1].split("## Reachability")[0]
++    assert text in (ROOT / skill).read_text()
++    examples = [shlex.split(line) for line in text.splitlines() if "/bin/dvt-python" in line]
++    assert len(examples) == 4
++    for argv, prefix, script, mode in zip(examples, ("${CLAUDE_PLUGIN_ROOT}", "RELEASE", "RELEASE", "RELEASE"),
++                                          (COMMAND, COMMAND, COMMAND, UPGRADE),
++                                          ("preview", "preview", "apply", "inspect"), strict=True):
++        assert argv[:5] == [prefix + "/bin/dvt-python", "-I", "-B", prefix + "/" + str(script), mode]
++        assert argv[5:8] == ["--project", ".", "--workflow"] and "--target" in argv
++        if script == COMMAND:
++            assert argv[argv.index("--release-root") + 1] == prefix
++            assert argv[argv.index("--client") + 1] == ("claude" if prefix.startswith("$") else "codex")
++    assert examples[2][-4:] == ["--proposal", "proposal.json", "--approve", "REVIEWED_SHA256"]
++    assert examples[3][-5:] == ["--codex-root", "RELEASE", "--claude-root", "SOURCE", "--json"]
++    assert "preview_sha256" in text and "unverified" in text and "owner approves" in text
++    assert (release / FEATURES_FILE).read_bytes() == (ROOT / FEATURES_FILE).read_bytes()
++    inventory = json.loads((release / FEATURES_FILE).read_bytes())
++    assert inventory["version"] == 1 and tuple(inventory["features"]) == FEATURES
++    assert inventory["features"]["capture"]["workflows"]["milestone"] == "required"
++    assert set(inventory["features"]["comparison"]["workflows"].values()) == {"optional"}
++    assert 'id="feature-choices"' in (ROOT / "docs/adopt.html").read_text()
++    assert 'href="adopt.html#feature-choices"' in (ROOT / "docs/ontology.html").read_text()
++    help_text = run(project, release / COMMAND, "--help")
++    assert help_text.returncode == 0 and "--approve" in help_text.stdout and "--proposal" in help_text.stdout
++
++
+ @pytest.mark.parametrize("plugin", PLUGINS)
+@@ -1125,2 +1157,4 @@ def test_paired_catalog(installed, side):
+     paths["skills/commit-checks/scripts/audit.py"] = "100644"
++    paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
++    paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
+     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
+diff --git a/tests/test_reach_upgrade.py b/tests/test_reach_upgrade.py
+index a76517ca..d93cec8c 100644
+--- a/tests/test_reach_upgrade.py
++++ b/tests/test_reach_upgrade.py
+@@ -845 +845,33 @@ def test_paired_mode_reach(project, tmp_path, monkeypatch, side, layout):
+     assert git(repo, "status", "--porcelain") == before
++
++
++@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
++def test_choice_upgrade_inspect_selected_clients(project, tmp_path, provider):
++    from test_commit_install import feature_snapshot, put_json
++    from test_feature_choices import ack, choices
++
++    root, base = project
++    package = shutil.copytree(ROOT / "plugins" / provider, tmp_path / provider)
++    put_json(root / ".devtools/workflow-routing.json", dict(
++        version=1, workflow="milestone", delivery={"codex": "plugin", "claude": "plugin"},
++        providers={"codex": provider, "claude": provider}))
++    put_json(root / ".devtools/feature-choices.json", dict(
++        version=1, choices=choices("milestone", "codex"), acknowledgements=[ack(package, "milestone")]))
++    cmd = [sys.executable, "-I", "-B", package / "skills/commit-checks/scripts/reach_upgrade.py",
++           "inspect", "--project", root, "--workflow", "milestone", "--target", base, "--json"]
++    before = feature_snapshot(tmp_path)
++    one = subprocess.run([*cmd, "--codex-root", package], cwd=root, capture_output=True, text=True)
++    assert one.returncode == 0 and not one.stderr
++    current = json.loads(one.stdout)["clients"]
++    assert list(current) == ["codex"] and current["codex"]["acknowledged"]
++    both = subprocess.run([*cmd, "--codex-root", package, "--claude-root", package],
++                          cwd=root, capture_output=True, text=True)
++    assert both.returncode == 1 and not both.stderr
++    report = json.loads(both.stdout)
++    assert not report["ok"] and report["clients"]["codex"] == current["codex"]
++    pending = report["clients"]["claude"]
++    assert not pending["eligible"] and {r["state"] for r in pending["features"]} == {"missing"}
++    bad = subprocess.run([*cmd, "--claude-root", root / "absent"], cwd=root, capture_output=True, text=True)
++    assert bad.returncode == 2 and not bad.stdout
++    assert bad.stderr == "upgrade refused: invalid feature input or unsafe path\n"
++    assert feature_snapshot(tmp_path) == before
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 52740d1a..ec8d2421 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -306,3 +306,3 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+@@ -558,3 +558,3 @@ def corrupt_behavior(repo, fault):
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+diff --git a/tests/test_sync.py b/tests/test_sync.py
+index e728df0c..dc26cbb7 100644
+--- a/tests/test_sync.py
++++ b/tests/test_sync.py
+@@ -1979 +1979,30 @@ def test_pr135_sync_roots(tmp_path, source_path, destination):
+             assert b"`.agents/skills/milestone/process-phase`" in manual
++
++
++@pytest.mark.parametrize("client,folder", [("codex", ".agents"), ("claude", ".claude")])
++def test_sync_noop_reports_both_omitted_choice_dependencies(source, project, capsys, client, folder):
++    """The receipt already knows the units. Even an explicit bundle decline cannot waive them."""
++    for unit in ("phase/process-phase", "commit-checks", "coders", "components"):
++        directory = source / "skills" / unit
++        directory.mkdir(parents=True)
++        (directory / "SKILL.md").write_text("Synthetic skill\n")
++    name = "skills/commit-checks/references/feature-inventory.json"
++    (source / name).parent.mkdir()
++    (source / name).write_bytes((sync.SOURCE_ROOT / name).read_bytes())
++    (project / ".devtools.toml").write_text(
++        'declined = ["skills/coders"]\n[[sync]]\nsource = "skills/phase/process-phase"\n'
++        f'dest = "{folder}/skills/process-phase"\n')
++    assert apply(source, project, "--as-is") == 0
++    capsys.readouterr()
++    receipt = (project / sync.RECEIPT).read_bytes()
++    assert apply(source, project, "--as-is") == 0
++    out = capsys.readouterr().out
++    assert 'applied: {"keep": 1}' in out
++    hint = f"Feature choices ({client}, phase): omitted skills/coders, skills/commit-checks"
++    assert hint in out and f"--{client}-root <source>" in out
++    assert run("check", "--project", project, "--source", source, "--as-is") == 0
++    assert hint in capsys.readouterr().out
++    assert run("check", "--project", project, "--receipt-only") == 0
++    assert "Feature choices" not in capsys.readouterr().out
++    assert (project / sync.RECEIPT).read_bytes() == receipt
++    assert not (project / ".devtools/feature-choices.json").exists()

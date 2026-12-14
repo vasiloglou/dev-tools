@@ -1,0 +1,1038 @@
+diff --git a/README.md b/README.md
+index 3811bdcd..569179b4 100644
+--- a/README.md
++++ b/README.md
+@@ -102,3 +102,5 @@ uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py chec
+ - A keep-only sync can still lack `skills/commit-checks` or `skills/coders`.
+-  Review the workflow dependency warning even for previously declined bundles.
++  Check the saved sync client's workflow entry and `skills/workflow-routing`
++  even for custom destinations. With a source, `check --strict` exits 5 for
++  missing required units even when they appear under `declined`.
+   [Reconcile feature choices per client](docs/adopt.html#feature-choices) after
+@@ -112,4 +114,4 @@ uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py chec
+ - Exits: `check` exits 1 when a synced file differs from the receipt. `check --strict`
+-  also exits 5 when the project is not current, a unit is named or new, or the comparison
+-  with dev-tools could not be made, for a CI job that should fail on any of them.
++  also exits 5 when the project is not current, a required unit is missing, a unit is named
++  or new, or the comparison with dev-tools could not be made.
+ 
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 3bfb9a48..599028f5 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.20
++0.2.21
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 29a56be9..49ebde50 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -41,4 +41,4 @@ import sys
+ for name, expected in {
+-    "devtools/plugin_parity.py": "0b1233ace6c7c4836d73ad9aae7351a2a060ac76f5ae2b938ed69e484d55d6d5",
+-    "tests/fixtures/plugin-parity/cells.json": "ddfc67f599434ed6c731a151e93164355f1479bd8751a3021e5c41c573c81a42",
++    "devtools/plugin_parity.py": "11e56b54a38b0ea4f9c2d8914c8b21b1ae30147bc978d867f5e89da4be9c2e28",
++    "tests/fixtures/plugin-parity/cells.json": "f456c390b36c52e6365019ec8239ef311e058c212eb950446e98a4101eaab534",
+ }.items():
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 0fcb27b8..fc514967 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -93,3 +93,3 @@ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "ddfc67f599434ed6c731a151e93164355f1479bd8751a3021e5c41c573c81a42"
++CASE_SHA256 = "f456c390b36c52e6365019ec8239ef311e058c212eb950446e98a4101eaab534"
+ CLIENTS = ("codex", "claude")
+@@ -822,2 +822,4 @@ class Probes:
+                     negative.append("missing")
++                    phase_route = (project / CONFIG).read_bytes()
++                    phase_choices = saved
+                 else:
+@@ -835,4 +837,65 @@ class Probes:
+                 document.unlink()
++            (project / CONFIG).write_bytes(phase_route)
++            self.choice_authority(project, path, run, phase_choices)
+             return positive, negative
+ 
++    def choice_authority(self, project, path, run, saved):
++        """Check scoped exceptions and drift after reconciling an installed phase client."""
++        target = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
++        settings = project / ".devtools"
++        args = ["--project", project, "--target", target, "--workflow", "phase", "--client", "claude"]
++        release = project.parent / "upgrade"
++        manifest = release / ".claude-plugin/plugin.json"
++        manifest.parent.mkdir(parents=True)
++        identity = json.loads((self.plugin / ".claude-plugin/plugin.json").read_bytes())
++        manifest.write_text(json.dumps(dict(identity, version="0.02.20")))
++        refused("invalid input", load(path)["release_identity"], release)
++
++        (project / "docs").mkdir()
++        (project / "plans").mkdir()
++        (project / "docs/history").symlink_to("../plans", target_is_directory=True)
++        (settings / "phase_tool.settings.json").write_text('{"planning_dir":"docs/history"}')
++        (project / "plans/DECISIONS.md").write_text(
++            "| DEC-002 | 2025-01-01 | Proceed without the hook (hook-exception 01). | Pilot | Owner |\n")
++        policy = settings / "ontology-policy.json"
++        policy.write_text(json.dumps(dict(format="devtools-ontology-policy/2", mode="required",
++                                          repository="fixture", owner="Owner", reason="Adoption")))
++        reach = settings / "reachability.json"
++        (project / "src").mkdir()
++        entry = project / "src/demo.py"
++        entry.write_text("def main(): return 0\n")
++        reach.write_text(json.dumps(dict(version=1, runtime=True, source_dirs=["src"],
++                                         roots={"demo": {"path": "src/demo.py", "name": "main"}})))
++        invoke(project, "git", "add", policy, reach, entry)
++        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
++               "-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-qm", "Local policy")
++        document = settings / "feature-choices.json"
++        document.write_text(json.dumps(saved))
++        report = run(path, "preview", *args, "--release-root", self.plugin,
++                     "--phase", "01", "--allow-missing-hook", "DEC-002")
++        rows = {row["feature"]: row for row in report["features"]}
++        observed([report["acknowledged"], rows["hook"]["source"], rows["hook"]["phase"],
++                  rows["ownership"]["mode"], rows["reachability"]["source"]],
++                 [True, "DEC-002", "01", "required", ".devtools/reachability.json"])
++
++        # Two independent reasons to block an empty acknowledgement. Check both
++        # rows so a mirror that misses one cannot hide behind the other's exit.
++        shutil.copytree(self.plugin / "skills", release / "skills")
++        manifest.write_text(json.dumps(identity))
++        inventory = release / "skills/commit-checks/references/feature-inventory.json"
++        spec = json.loads(inventory.read_bytes())
++        spec["version"] += 1
++        spec["features"]["project_rules"]["requirement"] = 2
++        inventory.write_text(json.dumps(spec))
++        policy.unlink()
++        (settings / "commit-checks.settings.json").write_text('{"project_rules":false}')
++        saved["choices"] = [row for row in saved["choices"] if row["feature"] != "project_rules"]
++        document.write_text(json.dumps(saved))
++        proposal = project.parent / "proposal.json"
++        proposal.write_text('{"version":1,"choices":[]}')
++        pending = run(path, "preview", *args, "--release-root", release, "--proposal", proposal, code=1)
++        observed([pending["eligible"], pending["acknowledged"]], [False, False])
++        observed({r["feature"]: r["state"] for r in pending["features"] if r["state"] != "current"},
++                 {"ownership": "conflicting", "project_rules": "incompatible"})
++
+     def audit(self, path):
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 1820d523..11247262 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -195,4 +195,4 @@ def check_behavior(head: str) -> None:
+     reviewed = {
+-        runner: "0b1233ace6c7c4836d73ad9aae7351a2a060ac76f5ae2b938ed69e484d55d6d5",
+-        "tests/fixtures/plugin-parity/cells.json": "ddfc67f599434ed6c731a151e93164355f1479bd8751a3021e5c41c573c81a42",
++        runner: "11e56b54a38b0ea4f9c2d8914c8b21b1ae30147bc978d867f5e89da4be9c2e28",
++        "tests/fixtures/plugin-parity/cells.json": "f456c390b36c52e6365019ec8239ef311e058c212eb950446e98a4101eaab534",
+     }
+diff --git a/devtools/sync.py b/devtools/sync.py
+index d615194d..3fdcbf31 100644
+--- a/devtools/sync.py
++++ b/devtools/sync.py
+@@ -31,4 +31,5 @@ and which units it does not take. ``--receipt-only`` does the first part alone a
+ project. ``apply`` reports the same units. A unit is reported when a file the project has names it,
+-and, until the next apply, when it is new since the last one; ``declined`` ends both, and a workflow folder the
+-config takes nothing from (``skills/phase``, ``skills/milestone``) is never reported.
++and, until the next apply, when it is new since the last one. ``declined`` ends both, and a workflow folder the
++config takes nothing from is omitted from these reminders. Required units for a selected workflow
++are reported independently, even if every managed file is current.
+ 
+@@ -603,4 +604,49 @@ def advise_reachability(project: Path, source_root: Path) -> None:
+ 
+-def advise_choices(source_root: Path, wanted: dict) -> None:
+-    """A shipped-but-omitted unit is invisible to both the file plan and the new-unit list."""
++def advice_document(root: Path, relative: str) -> dict | None:
++    """Read optional public routing or inventory data without following links."""
++    def unique(pairs):
++        data = dict(pairs)
++        if len(data) != len(pairs):
++            raise ValueError("duplicate key")
++        return data
++
++    path = root
++    for part in Path(relative).parts:
++        path /= part
++        try:
++            mode = path.lstat().st_mode
++        except FileNotFoundError:
++            return None
++        if not (stat.S_ISREG(mode) if path == root / relative else stat.S_ISDIR(mode)):
++            raise ValueError("unsafe advisory input")
++    data = json.loads(path.read_bytes(), object_pairs_hook=unique)
++    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] < 1:
++        raise ValueError("invalid advisory input")
++    return data
++
++
++def sync_scopes(project: Path, clients: dict) -> set[tuple[str, str]]:
++    """Use public bindings for nonstandard destinations. Never load Python from a sync source."""
++    route = advice_document(project, ".devtools/workflow-routing.json")
++    receipt = advice_document(project, ".devtools/workflow-routing/hooks.json")
++    if receipt:
++        saved = receipt["current"]["config"]
++        if (receipt["version"] != 1 or "previous" in receipt or not isinstance(saved, dict)
++                or type(saved.get("version")) is not int or (route and saved != route)):
++            raise ValueError("inconsistent routing")
++        route = saved
++    workflows = ("phase", "milestone")
++    if route is not None:
++        delivery = route["delivery"]
++        if (route["version"] != 1 or route["workflow"] not in workflows
++                or delivery.keys() != {"codex", "claude"}
++                or any(value not in ("sync", "plugin", "disabled") for value in delivery.values())):
++            raise ValueError("invalid routing")
++        return {(client, route["workflow"]) for client in delivery if delivery[client] == "sync"}
++    return {(client, workflow) for client in ("claude", "codex") for workflow in workflows
++            if f"skills/{workflow}/process-phase/SKILL.md" in clients.get(client, set())}
++
++
++def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
++    """Report omitted requirements separately from optional unit reminders and file drift."""
+     clients = {}
+@@ -611,24 +657,22 @@ def advise_choices(source_root: Path, wanted: dict) -> None:
+         clients.setdefault(client, set()).add(item["origin"])
+-    inventory = source_root / "skills/commit-checks/references/feature-inventory.json"
+-    if not (clients.keys() & {"codex", "claude"}):
+-        return
++    noted = False
+     try:
+-        if inventory.resolve() != inventory or not inventory.is_file():
+-            return  # Older sources have no release inventory.
+-        features = read_json(inventory)["features"]
+-        for client in ("claude", "codex"):
+-            active = clients.get(client, set())
+-            delivered = active | clients.get(None, set())
+-            for workflow in ("phase", "milestone"):
+-                if f"skills/{workflow}/process-phase/SKILL.md" not in active:
+-                    continue
+-                units = {unit for spec in features.values() if spec["workflows"][workflow] != "inapplicable"
+-                         for unit in spec["units"]}
+-                missing = sorted(unit for unit in units if f"{unit}/SKILL.md" not in delivered)
+-                if missing:
+-                    print(f"Feature choices ({client}, {workflow}): omitted {', '.join(missing)}. "
+-                          f"Review {CONFIG} and run reach_upgrade.py inspect --workflow {workflow} "
+-                          f"--{client}-root <source> --target HEAD --project .")
++        inventory = advice_document(source_root, "skills/commit-checks/references/feature-inventory.json")
++        if inventory is None:
++            return False  # Older sources have no release inventory.
++        for client, workflow in sorted(sync_scopes(project, clients)):
++            delivered = clients.get(client, set()) | clients.get(None, set())
++            units = {unit for spec in inventory["features"].values()
++                     if spec["workflows"][workflow] != "inapplicable" for unit in spec["units"]}
++            units.update(("skills/workflow-routing", f"skills/{workflow}/process-phase"))
++            missing = sorted(unit for unit in units if f"{unit}/SKILL.md" not in delivered)
++            if missing:
++                noted = True
++                print(f"Feature choices ({client}, {workflow}): omitted {', '.join(missing)}. "
++                      f"Review {CONFIG} and run reach_upgrade.py inspect --workflow {workflow} "
++                      f"--{client}-root <source> --target <integration-ref> --project .")
+     except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
+-        print("Feature inventory unavailable. Inspect the trusted source before acknowledging this release.")
++        print("Feature inventory or workflow routing unavailable. Inspect both before acknowledging this release.")
++        return True
++    return noted
+ 
+@@ -661,3 +705,3 @@ def cmd_apply(args) -> int:
+         print_report(report)
+-        advise_choices(source_root, wanted)
++        advise_choices(project, source_root, wanted)
+         warn_if_ignored(project, config, wanted)
+@@ -683,3 +727,3 @@ def cmd_apply(args) -> int:
+     print_report(report)
+-    advise_choices(source_root, wanted)
++    advise_choices(project, source_root, wanted)
+     warn_if_ignored(project, config, wanted)
+@@ -738,4 +782,4 @@ def cmd_check(args) -> int:
+             print_report(report, behind)
+-            advise_choices(source_root, wanted)
+-            noted = bool(behind or report["named"] or report["new"] or report["unlisted"])
++            omissions = advise_choices(project, source_root, wanted)
++            noted = bool(omissions or behind or report["named"] or report["new"] or report["unlisted"])
+     if problems:
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 7a82bf50..daf921b8 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -111,3 +111,6 @@
+     Use an external plugin for the commands below. Replace <code>RELEASE</code> with its
+-    absolute root and <code>SOURCE</code> with the trusted source of the synced client.</p>
++    absolute root and <code>SOURCE</code> with the trusted source of the synced client.
++    Use canonical project, release and proposal paths without symlinked ancestors.
++    On macOS this can mean using <code>/private/tmp</code> in place of <code>/tmp</code>.
++    Use the integration ref for review. <code>HEAD</code> is a local diagnostic.</p>
+     <pre class="code">RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --workflow milestone --target origin/main --codex-root RELEASE --claude-root SOURCE --json</pre>
+@@ -125,3 +128,6 @@
+     scoped hook exceptions and mandatory milestone capture in force. Optional trials
+-    may be declined. Verify live setup separately.</p>
++    may be declined. A scoped exception leaves the normal hook choice in effect
++    in other phases. Legacy rules and reachability preferences cover requirement
++    revision 1. Review a revised requirement explicitly, even when it remains
++    optional. Verify live setup separately.</p>
+   </div>
+@@ -336,3 +342,3 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one,
+         <tr><td>A shared piece is new since your last sync</td><td>Names it on every check until your next update, and in that update</td></tr>
+-        <tr><td>You leave a piece out on purpose</td><td>List it under <code>declined</code> to silence optional reminders. Required workflow units still appear. A workflow you take nothing from is never named</td></tr>
++        <tr><td>You leave a piece out on purpose</td><td>List it under <code>declined</code> to silence optional reminders. Required workflow units still appear. A saved sync binding also covers custom destinations and an omitted workflow entry. Include <code>skills/workflow-routing</code> with that entry</td></tr>
+         <tr><td>Your automated checks should fail on any of these</td><td><code>check --strict</code> exits 5 while there is something to report; a changed file still exits 1</td></tr>
+diff --git a/docs/ontology.html b/docs/ontology.html
+index 67b06379..88558a8c 100644
+--- a/docs/ontology.html
++++ b/docs/ontology.html
+@@ -46,3 +46,3 @@
+   <p>Each mode requires a committed policy with a nonblank repository, owner and reason and exactly one explicit mode. A top-level expiry or duplicate field is invalid. Control errors such as malformed policy or evidence, a dirty tracked checkout or a failed exporter keep the request pending. Check the exit code. A state write failure can also terminate the command with an error. Every mode keeps the workflow&rsquo;s owner gates and component-search requirements.</p>
+-  <p>When you <a href="adopt.html#feature-choices">reconcile feature choices</a>, the committed mode still governs admission. A client acknowledgement cannot waive required coverage, renew expired grace or turn an advisory result into verification.</p>
++  <p>When you <a href="adopt.html#feature-choices">reconcile feature choices</a>, the committed mode still governs admission. The working policy must match the committed bytes. If it is missing or edited, restore it or commit the reviewed policy and preview again. An untracked file supplies no mode. A client acknowledgement cannot waive required coverage, renew expired grace or turn an advisory result into verification.</p>
+   <p>Change the committed mode to disable or restore enforcement. Keep the scope and evidence in place. Only verified ownership creates a snapshot or updates the local verified cache. A warning or skip leaves earlier verified evidence at its original revision.</p>
+diff --git a/examples/milestone-project.devtools.toml b/examples/milestone-project.devtools.toml
+index d2d2f562..e69baac4 100644
+--- a/examples/milestone-project.devtools.toml
++++ b/examples/milestone-project.devtools.toml
+@@ -3,2 +3,5 @@
+ #   python3 <dev-tools>/devtools/sync.py apply --project .
++# Check required units even when every managed file is current:
++#   python3 <dev-tools>/devtools/sync.py check --project . --source <dev-tools> --strict
++# Use the integration ref for upgrade inspection. HEAD checks only the local checkout.
+ # To opt into routing and its project prompt hook, preview and apply using:
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index aa016802..0d9e9183 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -3,2 +3,5 @@
+ #   python3 <dev-tools>/devtools/sync.py apply --project .
++# Check required units even when every managed file is current:
++#   python3 <dev-tools>/devtools/sync.py check --project . --source <dev-tools> --strict
++# Use the integration ref for upgrade inspection. HEAD checks only the local checkout.
+ # To opt into routing and its project prompt hook, preview and apply using:
+diff --git a/skills/adopt-devtools/SKILL.md b/skills/adopt-devtools/SKILL.md
+index 26a58e6e..70545b64 100644
+--- a/skills/adopt-devtools/SKILL.md
++++ b/skills/adopt-devtools/SKILL.md
+@@ -173,5 +173,9 @@ own copies had written into them, so every setting is a decision about this proj
+   and, until the next `apply`, one that is new in dev-tools; a path in `declined` ends
+-  both. Put a unit there
+-  only when the user chose to leave it out: a unit the shipped text names and the
+-  project lacks is usually one it needs.
++  both optional reminders. Only list units the owner chose to leave out.
++  A keep-only sync can still omit required units. With a saved sync binding,
++  check the selected workflow even if its entry uses a custom destination or
++  is missing. Restore its process-phase entry, workflow-routing, components,
++  commit-checks and coders. A source-backed `check --strict` exits 5 for
++  missing requirements. Inspect the client against the integration ref in
++  the commit-checks skill before acknowledging a release.
+ - **A command to run after a sync.** If a synced script generates files (the component
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index 7a6ae45d..b80078f7 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -258,3 +258,13 @@ dev-tools checkout as `--release-root` while running the same external
+ inspector. Use the saved workflow and inspect each enabled client separately.
++Pass canonical paths for the project, release and proposal. A symlink in
++any ancestor is refused. For example, on macOS use the physical path under
++`/private/tmp` when `/tmp` is a link. Within the checkout the configured
++planning directory may be a single link to a public directory. A link
++from `docs/planning` to `../plans` can use the verified parent. A link
++that crosses the project boundary, even temporarily, is refused.
++
+ Use an explicit integration target. `HEAD` diagnoses a local checkout only.
++Reachability with source `target` comes from that revision or a merge base.
++A policy present only on the current branch has the project file as its source.
++Removing either policy locally leaves reconciliation pending.
+ 
+@@ -306,9 +316,20 @@ bytes. The following example shows the file shape for partial adoption.
+ Only complete reconciliation adds a row such as
+-`{"workflow":"phase","client":"claude","delivery":"plugin","provider":"dvtp","release":"0.2.20","inventory":1}`.
++`{"workflow":"phase","client":"claude","delivery":"plugin","provider":"dvtp","release":"0.2.21","inventory":1}`.
+ For sync, `delivery` is `sync` and `provider` is null. A provider switch,
+ new requirement, changed release or re-enabled feature needs reconciliation.
+-Downgrades and unresolved delivery gaps block acknowledgement.
++Downgrades and unresolved delivery gaps block acknowledgement. A saved sync
++binding identifies required units even for a custom skill destination.
++Check the workflow entry and `skills/workflow-routing` alongside the inventory
++units. A source comparison with `check --strict` exits 5 for omissions on a
++keep-only sync. Use the integration ref in the suggested inspection command.
++
++A legacy rules or reachability preference covers requirement 1. If that
++feature's requirement changes, review the new terms and propose the dated
++choice at the new revision. An empty proposal cannot renew it. A change to
++the inventory version alone preserves a compatible decision.
+ 
+ Preserve the original ownership policy, project rules and reachability
+-preferences. Enabled target reachability survives local removal. A sync
++preferences. Compare the ownership file byte for byte with its committed
++copy before approval. Restore or commit a reviewed change and preview again
++if they differ. A missing working copy cannot remove target obligations. A sync
+ omission or declined agents bundle grants no feature exception. Milestone
+@@ -316,3 +337,5 @@ implementation still requires capture. For a roadmap hook exception, supply
+ `--phase 01 --allow-missing-hook DEC-002` only for the exact approved phase
+-and decision. A blanket hook decline is invalid. Native milestone exceptions
++and decision. The exception leaves a current `enable` choice in place for
++other phases. Preview again if the decision file changes. A blanket hook
++decline is invalid. Native milestone exceptions
+ remain subject to the milestone ruling and receipt checks. This command
+diff --git a/skills/commit-checks/scripts/feature_choices.py b/skills/commit-checks/scripts/feature_choices.py
+index 9618930f..21ace9f4 100644
+--- a/skills/commit-checks/scripts/feature_choices.py
++++ b/skills/commit-checks/scripts/feature_choices.py
+@@ -4,3 +4,3 @@ import argparse
+ from datetime import date, datetime, timezone
+-from hashlib import sha256
++from hashlib import sha1, sha256
+ import json
+@@ -182,2 +182,3 @@ def release_identity(release):
+         require(name in PROVIDERS)
++        version(doc["version"])
+         return "plugin", name, doc["version"]
+@@ -205,8 +206,9 @@ def planning_folder(root):
+     if folder.is_symlink():
+-        link = Path(os.readlink(folder))
+-        if link.is_absolute():
+-            require(link.is_relative_to(root), "unsafe path")
+-            link = link.relative_to(root)
+-        else:
+-            link = name.parent / link
++        # Only cancel leading parents against the already checked directory.
++        # Collapsing an arbitrary name/.. could hide an intermediate link.
++        reader = runpy.run_path(str(HERE / "check.py"))
++        try:
++            link = reader["skill_target"](root, folder)
++        except (ValueError, OSError):
++            raise Refusal("unsafe path") from None
+         folder = path_at(root, public(link), directory=True, optional=False)
+@@ -358,7 +360,9 @@ def inspect_units(root, release, workflow, client, delivery, inventory):
+ def tracked(root, revision, name):
++    """Return the regular blob identity and policy, distinguishing absence from empty JSON."""
+     entry = GIT(root, "ls-tree", revision, "--", name)
+     if not entry:
+-        return None
++        return None, None
+     require(entry.startswith(("100644 blob ", "100755 blob ")))
+-    return read_json(GIT(root, "cat-file", "blob", entry.split()[2]))
++    oid = entry.split()[2]
++    return oid, read_json(GIT(root, "cat-file", "blob", oid))
+ 
+@@ -388,2 +392,31 @@ def verify_policy(policy, today):
+ 
++def ownership_authority(root, head, revisions, today):
++    """A working copy must match HEAD exactly. Only commits can supply a mode."""
++    policies = {rev: tracked(root, rev, OWNERSHIP) for rev in revisions}
++    modes = {}
++    for oid, policy in policies.values():
++        if oid is not None and oid not in modes:
++            modes[oid] = verify_policy(policy, today)
++    head_oid, _ = policies[head]
++    path = path_at(root, OWNERSHIP)
++    matches = False
++    if path:
++        data = path.read_bytes()
++        # Compare actual bytes, including trailing whitespace, in either Git object format.
++        digest = sha256 if head_oid and len(head_oid) == 64 else sha1
++        matches = digest(f"blob {len(data)}\0".encode() + data).hexdigest() == head_oid
++        if not matches:
++            verify_policy(read_json(data), today)
++    if not modes:
++        if path:
++            return dict(source=OWNERSHIP, state="conflicting", decision=None)
++        return None
++    mode = modes[head_oid] if head_oid else next(iter(modes.values()))
++    state = "expired" if mode == "expired" else "current"
++    if not matches or ("required" in modes.values() and mode != "required"):
++        state = "conflicting"
++    return dict(source=OWNERSHIP, mode=mode, state=state,
++                decision="decline" if mode == "disabled" else "enable")
++
++
+ def hook_exception(root, folder, phase, decision):
+@@ -416,12 +449,7 @@ def authorities(root, head, target, workflow, folder, phase, exception, today):
+     bases = GIT(root, "merge-base", "--all", target, head).splitlines()
++    protected = {target, *bases}
+     revisions = list(dict.fromkeys([target, *bases, head]))
+-    policies = [tracked(root, rev, OWNERSHIP) for rev in revisions]
+-    modes = [verify_policy(policy, today) for policy in policies if policy]
+-    if modes:
+-        mode = modes[-1]
+-        state = "expired" if mode == "expired" else "current"
+-        if not policies[-1] or ("required" in modes and mode != "required"):
+-            state = "conflicting"
+-        facts["ownership"] = dict(source=OWNERSHIP, mode=mode, state=state,
+-                                  decision="decline" if mode == "disabled" else "enable")
++    ownership = ownership_authority(root, head, revisions, today)
++    if ownership:
++        facts["ownership"] = ownership
+     rules = path_at(root, RULES)
+@@ -437,8 +465,9 @@ def authorities(root, head, target, workflow, folder, phase, exception, today):
+     working = read_json(path.read_bytes()) if path else None
+-    policies = [tracked(root, rev, REACH) for rev in revisions]
+-    for policy in [working, *policies]:
++    policies = {rev: tracked(root, rev, REACH)[1] for rev in revisions}
++    for policy in [working, *policies.values()]:
+         if policy is not None:
+             require(type(policy["version"]) is int and policy["version"] == 1)
+-    if any(policies) or working:
+-        facts["reachability"] = dict(source="target" if any(policies) else REACH, decision="enable",
++    if any(policies.values()) or working:
++        inherited = any(policies[rev] for rev in protected)
++        facts["reachability"] = dict(source="target" if inherited else REACH, decision="enable",
+                                      state="conflicting" if not working or preferences.get("declined") else "current")
+@@ -461,4 +490,8 @@ def decision_row(name, spec, workflow, choice, authority, today):
+         return dict(row, state="inapplicable")
++    exception = name == "hook" and authority and authority.get("phase")
+     if authority:
+         row.update({"state": "current", **authority})
++        # Unversioned preferences attest only to the original requirement.
++        if not choice and authority["source"] in (RULES, PREFERENCE) and spec["requirement"] != 1:
++            row["state"] = "incompatible"
+     if choice:
+@@ -466,3 +499,3 @@ def decision_row(name, spec, workflow, choice, authority, today):
+             row.update(decision=choice["decision"], source=CHOICES, state="current")
+-        if authority and choice["decision"] != authority["decision"]:
++        if authority and choice["decision"] != authority["decision"] and not exception:
+             row["state"] = "conflicting"
+@@ -473,3 +506,3 @@ def decision_row(name, spec, workflow, choice, authority, today):
+     if (applicability == "required" and row["decision"] == "decline" and row["state"] == "current"
+-            and not (name == "hook" and authority and authority.get("phase") and not choice)):
++            and not (exception and (not choice or choice["decision"] == "enable"))):
+         row["state"] = "conflicting"
+@@ -490,3 +523,3 @@ def merge(doc, updates, acknowledgement=None):
+ 
+-def preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception):
++def preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception, folder):
+     """Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state."""
+@@ -495,5 +528,8 @@ def preview_key(root, release, scope, raw, proposal, inventory, report, phase, e
+                  ".devtools/workflow-routing/hooks.json", ".devtools/phase_tool.settings.json",
+-                 REACH, PREFERENCE, RULES):
++                 OWNERSHIP, REACH, PREFERENCE, RULES):
+         path = path_at(root, name)
+         documents[name] = fingerprint(path.read_bytes()) if path else None
++    if exception:
++        decision = path_at(folder, "DECISIONS.md")
++        documents["decision"] = fingerprint(decision.read_bytes()) if decision else None
+     inputs = [str(root), str(release), scope, phase, exception, fingerprint(raw) if raw else None,
+@@ -566,3 +602,3 @@ def evaluate(project, workflow, client, target, release, *, proposal=None, phase
+         report["preview_sha256"] = preview_key(root, release, scope, raw, proposal_bytes, inventory,
+-                                               report, phase, exception)
++                                               report, phase, exception, folder)
+     result, _ = merge(doc, updates, ack if report["eligible"] else None)
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 661ededc..c904a571 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -338,4 +338,4 @@
+       "mode": "both",
+-      "positive": "Approve a dated trial decline for phase and milestone in separate clients. Compare the exact per-client release acknowledgement and unverified live state with the reviewed choices.",
+-      "negative": "Keep the other client pending on upgrade. Block mandatory capture decline, stale approval and duplicate proposal keys without writes.",
++      "positive": "Approve a dated trial decline for both workflows and compare scoped acknowledgements and unverified live state. Apply an exact phase exception through an internal planning link and distinguish local reachability from target policy.",
++      "negative": "Keep the other client pending. Refuse a noncanonical release, mandatory capture decline, stale approval and duplicate proposal keys. Detect both a deleted ownership policy and a revised legacy requirement without writing.",
+       "owners": {
+@@ -364,4 +364,4 @@
+     "skills/commit-checks/SKILL.md": {
+-      "dvtp": "27b2e80c2ab5ca04ee4de02424db17784ed97952b0808ee0136bc71e734b86c4",
+-      "dvtm": "b9817b52d15e64dbf6c23e2c7513776b2780bbfdd36e22970410aca6dd6aef74"
++      "dvtp": "a2cef933e68c879a7d4a34c6c928c6757b8ae8bd6d342213d821674b30f56736",
++      "dvtm": "2fe4c8b63e51d2e278f38459f0a85c5f1e5b0ffdc6df2e7ef3b4e404c84cd88b"
+     },
+diff --git a/tests/test_feature_choices.py b/tests/test_feature_choices.py
+index 3de9eb01..f9c8549f 100644
+--- a/tests/test_feature_choices.py
++++ b/tests/test_feature_choices.py
+@@ -841 +841,422 @@ def test_t6_atomic_restart_scoped_preservation_and_idempotence(w):
+     assert w.path.read_bytes() == data and feature_snapshot(w.box) == before
++
++
++# Round 1. Exercise the installed CLI with the same isolated homes, Git histories
++# and read/write snapshots as the original decision and delivery cases.
++PHASE_SETTINGS = ".devtools/phase_tool.settings.json"
++EXCEPTION = ("--phase", "01", "--allow-missing-hook", "DEC-002")
++
++
++def test_r1_f1_reconciled_hook_exception(w):
++    approve(w, choices())
++    original = w.path.read_bytes()
++    hook_row(w)
++    for phase, decision in (("02", "DEC-002"), ("01", "DEC-003")):
++        report = invoke(w, 1, extra=("--phase", phase, "--allow-missing-hook", decision))
++        assert feature(report, "hook")["state"] == "conflicting" and not report["acknowledged"]
++    report = invoke(w, 0, extra=EXCEPTION)
++    row = feature(report, "hook")
++    assert (row["state"], row["source"], row["phase"]) == ("current", "DEC-002", "01")
++    assert report["acknowledged"] and report["eligible"]
++    # The exception must neither replace the normal choice nor leak into the next phase.
++    normal = feature(invoke(w, 0, extra=("--phase", "02")), "hook")
++    assert (normal["state"], normal["source"], normal["decision"]) == ("current", CHOICES, "enable")
++    assert w.path.read_bytes() == original
++
++
++@pytest.mark.parametrize("change", [{"decision": "decline"}, {"requirement": 2}, {"expires": "2025-03-01"}],
++                         ids=["blanket", "wrong-revision", "expired"])
++def test_r1_f1_scoped_exception_cannot_validate_bad_choice(w, change):
++    hook_row(w)
++    rows = choices()
++    next(row for row in rows if row["feature"] == "hook").update(change)
++    save(w, rows, ack(w.package))
++    report = invoke(w, 1, extra=EXCEPTION)
++    assert feature(report, "hook")["state"] in {"conflicting", "incompatible", "expired"}
++    assert not report["acknowledged"]
++
++
++# GUARD covers opens and directory listings. Workflow discovery also uses is_dir()
++# and is_file(), which do not emit Python audit events.
++HISTORY_STAT = """
++import os
++real_stat = os.stat
++def checked_stat(path, *args, **kwargs):
++    if isinstance(path, (str, bytes, os.PathLike)) and kwargs.get("follow_symlinks", True):
++        actual = os.path.realpath(os.fsdecode(path))
++        if actual == forbidden or actual.startswith(forbidden + os.sep):
++            os._exit(96)
++    return real_stat(path, *args, **kwargs)
++forbidden = os.environ["AUDIT_DENIED"]
++os.stat = checked_stat
++"""
++
++
++def test_r1_f2_override_ignores_unused_planning_link(w):
++    put_json(w.root / PHASE_SETTINGS, {"planning_dir": "safe"})
++    safe = w.root / "safe"
++    safe.mkdir()
++    outside = w.box / "elsewhere"
++    (outside / "phases").mkdir(parents=True)
++    (outside / "ROADMAP.md").write_text("## Phase 01: Outside\n")
++    (w.root / ".planning").symlink_to("../elsewhere", target_is_directory=True)
++    w.env["AUDIT_DENIED"] = str(outside)
++    control = HISTORY_STAT + '\nfrom pathlib import Path\nPath(".planning/phases").is_dir()'
++    probe = subprocess.run([sys.executable, "-I", "-B", "-c", control], cwd=w.root,
++                           env=w.env, capture_output=True, timeout=10)
++    assert probe.returncode == 96
++    guard = HISTORY_STAT + GUARD
++    save(w, choices(), ack(w.package))
++    assert invoke(w, 0, guard=guard)["acknowledged"]
++    # Force history discovery. Only the selected directory may establish the workflow.
++    (w.root / ROUTE).unlink()
++    (safe / "milestones").mkdir()
++    assert "workflow" in invoke(w, 1, guard=guard)["action"].lower()
++    (safe / "milestones").rmdir()
++    (safe / "phases").mkdir()
++    assert invoke(w, 0, guard=guard)["acknowledged"]
++
++
++def test_r1_f3_relative_planning_link_uses_selected_history_and_decision(w):
++    (w.root / ROUTE).unlink()
++    put_json(w.root / PHASE_SETTINGS, {"planning_dir": "docs/planning"})
++    (w.root / "docs").mkdir()
++    (w.root / "docs/planning").symlink_to("../plans", target_is_directory=True)
++    hook_row(w)
++    (w.root / ".planning").rename(w.root / "plans")
++    (w.root / "plans/phases").mkdir()
++    save(w, choices(omit=("hook",)), ack(w.package))
++    row = feature(invoke(w, 0, extra=EXCEPTION), "hook")
++    assert (row["state"], row["source"], row["phase"]) == ("current", "DEC-002", "01")
++    (w.root / "plans/phases").rmdir()
++    (w.root / "plans/milestones").mkdir()
++    assert "workflow" in invoke(w, 1, extra=EXCEPTION)["action"].lower()
++
++
++@pytest.mark.parametrize("target", ["../../elsewhere", "../.codex/sessions", "redirect/../plans",
++                                    "../../project/plans", "../absent", "../docs/planning"])
++def test_r1_f3_no_escape_or_unsafe_cancellation(w, target):
++    (w.root / ROUTE).unlink()
++    put_json(w.root / PHASE_SETTINGS, {"planning_dir": "docs/planning"})
++    docs = w.root / "docs"
++    docs.mkdir()
++    outside = w.box / "elsewhere"
++    private = w.root / ".codex/sessions"
++    for directory in (outside, private, w.root / "plans", docs / "plans"):
++        (directory / "phases").mkdir(parents=True)
++    (outside / "nested").mkdir()
++    (docs / "redirect").symlink_to(outside / "nested", target_is_directory=True)
++    (docs / "planning").symlink_to(target, target_is_directory=True)
++    w.env["AUDIT_DENIED"] = os.pathsep.join(map(str, (outside, private)))
++    invoke(w, 2, diagnostic="unsafe path", guard=GUARD)
++
++
++@pytest.mark.parametrize("change", ["deleted", "disabled", "staged", "reason", "malformed", "redirected"])
++def test_r1_f4_working_ownership_cannot_hide_drift(w, change):
++    policy(w, "required")
++    approve(w, choices())
++    path = w.root / OWNERSHIP
++    original = read(path)
++    assert feature(invoke(w, 0), "ownership")["mode"] == "required"
++    if change == "redirected":
++        outside = w.box / "external-policy"
++        path.rename(outside)
++        path.symlink_to(outside)
++        w.env["AUDIT_DENIED"] = str(outside)
++        invoke(w, 2, diagnostic="unsafe path", guard=GUARD)
++    elif change == "malformed":
++        path.write_text("{")
++        invoke(w, 2, diagnostic="invalid input")
++    else:
++        if change == "deleted":
++            path.unlink()
++        elif change in ("disabled", "staged"):
++            put_json(path, dict(original, mode="disabled"))
++            if change == "staged":
++                git(w.root, "add", OWNERSHIP)
++        else:
++            put_json(path, dict(original, reason="Pending owner update"))
++        report = invoke(w, 1)
++        row = feature(report, "ownership")
++        assert (row["state"], row["source"]) == ("conflicting", OWNERSHIP)
++        assert not report["acknowledged"] and "ownership" in report["action"]
++
++
++def test_r1_f4_ownership_bytes_bind_approval(w):
++    policy(w, "required")
++    proposal = propose(w, choices())
++    token = invoke(w, 0, proposal=proposal)["preview_sha256"]
++    path = w.root / OWNERSHIP
++    path.write_bytes(path.read_bytes() + b"\n")
++    invoke(w, 2, proposal=proposal, apply=True, approve=token, diagnostic="stale preview")
++    assert not w.path.exists()
++
++
++@pytest.mark.parametrize("change", ["removed", "restored-untracked", "weakened"])
++def test_r1_f4_protected_ownership_survives_head_change(w, change):
++    policy(w, "required")
++    target = git(w.root, "rev-parse", "HEAD")
++    path = w.root / OWNERSHIP
++    data = path.read_bytes()
++    if change == "weakened":
++        policy(w, "disabled")
++    else:
++        path.unlink()
++        commit(w.root)
++        if change == "restored-untracked":
++            path.write_bytes(data)
++    save(w, choices(ownership="decline" if change == "weakened" else "enable"), ack(w.package))
++    report = invoke(w, 1, target=target)
++    assert feature(report, "ownership")["state"] == "conflicting"
++    assert not report["acknowledged"]
++
++
++def test_r1_f4_missing_policy_is_not_a_decision(w):
++    save(w, choices(omit=("ownership",)), ack(w.package))
++    row = feature(invoke(w, 1), "ownership")
++    assert (row["state"], row["decision"], row["source"]) == ("missing", None, None)
++    save(w, choices(), ack(w.package))
++    assert feature(invoke(w, 0), "ownership")["source"] == CHOICES
++    save(w, choices(omit=("ownership",)), ack(w.package))
++    put_json(w.root / OWNERSHIP, dict(format="devtools-ontology-policy/2", repository="fixture",
++                                      owner="Owner", reason="Uncommitted", mode="disabled"))
++    assert feature(invoke(w, 1), "ownership")["state"] != "current"
++
++
++def test_r1_f4_empty_tracked_policy_is_invalid(w):
++    save(w, choices(), ack(w.package))
++    put_json(w.root / OWNERSHIP, {})
++    commit(w.root)
++    invoke(w, 2, diagnostic="invalid input")
++
++
++@pytest.mark.parametrize("version", ["latest", "0.02.20", "０.２.２０"], ids=["label", "leading-zero", "unicode"])
++def test_r1_g1_first_ack_requires_canonical_version(w, version):
++    release = newer_package(w)
++    put_json(release / MANIFEST, dict(read(release / MANIFEST), version=version))
++    invoke(w, 2, release=release, proposal=propose(w, choices()), diagnostic="invalid input")
++    assert not w.path.exists()
++
++
++@pytest.mark.parametrize("fault", ["features", "workflows", "planning", "receipt", "sync", "reach", "ownership"])
++def test_r1_g2_bad_inputs_refuse_cleanly(w, fault):
++    release = newer_package(w)
++    client = "codex"
++    if fault in ("features", "workflows"):
++        inventory = read(release / INVENTORY)
++        if fault == "features":
++            inventory["features"] = []
++        else:
++            inventory["features"]["hook"]["workflows"] = None
++        put_json(release / INVENTORY, inventory)
++    elif fault == "planning":
++        put_json(w.root / PHASE_SETTINGS, {"planning_dir": 123})
++    elif fault in ("receipt", "sync"):
++        route(w, claude="sync")
++        client, release = "claude", w.source
++        if fault == "receipt":
++            put_json(w.root / RECEIPT, {"files": {"tool": {}}})
++        else:
++            (w.root / ".devtools.toml").write_text('[[sync]]\nsource = "skills/coders"\n')
++    else:
++        put_json(w.root / (REACH if fault == "reach" else OWNERSHIP), {"other": True})
++        commit(w.root)
++    invoke(w, 2, release=release, client=client, diagnostic="invalid input")
++
++
++def test_r1_g3_unknown_inventory_id_cannot_be_acknowledged(w):
++    # This inspector knows the nine v1 IDs. Exercise a newer sync source as data.
++    release = shutil.copytree(w.source, w.box / "next-source")
++    route(w, claude="sync")
++    inventory = read(release / INVENTORY)
++    inventory["version"] += 1
++    inventory["features"]["new_gate"] = dict(inventory["features"]["index"])
++    put_json(release / INVENTORY, inventory)
++    invoke(w, 2, release=release, client="claude", proposal=propose(w, []), diagnostic="invalid input")
++    assert not w.path.exists()
++
++
++@pytest.mark.parametrize("name,source", [("project_rules", RULES), ("reachability", PREFERENCE)])
++def test_r1_g4_legacy_decline_needs_new_requirement_review(w, name, source):
++    legacy_declines(w)
++    approve(w, choices(omit=("project_rules", "reachability")))
++    release = newer_package(w)
++    inventory = read(release / INVENTORY)
++    inventory["version"] += 1
++    spec = inventory["features"][name]
++    assert spec["workflows"]["phase"] == "optional"
++    spec["requirement"] += 1
++    put_json(release / INVENTORY, inventory)
++    proposal = propose(w, [])
++    report = invoke(w, 1, release=release, proposal=proposal)
++    row = feature(report, name)
++    assert (row["decision"], row["source"], row["requirement"]) == ("decline", source, 2)
++    assert row["state"] == "incompatible" and not report["acknowledged"]
++    unchanged = "reachability" if name == "project_rules" else "project_rules"
++    assert feature(report, unchanged)["state"] == "current"
++    invoke(w, 1, release=release, proposal=proposal, apply=True, approve=report["preview_sha256"])
++    reviewed = choices(omit=set(FEATURES) - {name}, **{name: "decline"})
++    reviewed[0]["requirement"] = 2
++    approve(w, reviewed, release=release)
++    assert feature(invoke(w, 0, release=release), name)["state"] == "current"
++
++
++def test_r1_g4_legacy_revision_and_applicability_are_independent(w):
++    legacy_declines(w)
++    approve(w, choices(omit=("project_rules", "reachability")))
++    release = newer_package(w)
++    inventory = read(release / INVENTORY)
++    inventory["version"] += 1
++    put_json(release / INVENTORY, inventory)
++    proposal = propose(w, [])
++    same = invoke(w, 0, release=release, proposal=proposal)
++    assert feature(same, "reachability")["state"] == "current"
++    inventory["features"]["reachability"]["workflows"]["phase"] = "required"
++    put_json(release / INVENTORY, inventory)
++    changed = invoke(w, 1, release=release, proposal=proposal)
++    assert feature(changed, "reachability")["state"] == "conflicting"
++
++
++def test_r1_g6_require_canonical_project_ancestors(w):
++    save(w, choices(), ack(w.package))
++    parent = w.box / "real"
++    parent.mkdir()
++    alias = w.box / "alias"
++    alias.symlink_to(parent, target_is_directory=True)
++    w.root.rename(parent / "project")
++    w.root = alias / "project"
++    invoke(w, 2, diagnostic="unsafe path")
++    w.root = w.root.resolve()
++    assert invoke(w, 0)["acknowledged"]
++
++
++def test_r1_g7_head_only_reach_provenance(w):
++    target = git(w.root, "rev-parse", "HEAD")
++    put_json(w.root / REACH, dict(version=1, runtime=True, source_dirs=["src"],
++                                  roots={"demo": {"path": "src/demo/cli.py", "name": "main"}}))
++    save(w, choices(), ack(w.package))
++    assert feature(invoke(w, 0, target=target), "reachability")["source"] == REACH
++    head = commit(w.root)
++    assert git(w.root, "merge-base", head, target) == target
++    assert not git(w.root, "ls-tree", target, "--", REACH)
++    assert feature(invoke(w, 0), "reachability")["source"] == "target"
++    row = feature(invoke(w, 0, target=target), "reachability")
++    assert (row["source"], row["decision"], row["state"]) == (REACH, "enable", "current")
++    (w.root / REACH).unlink()
++    assert feature(invoke(w, 1, target=target), "reachability")["state"] == "conflicting"
++
++
++def test_r1_g8_disabled_client_is_inapplicable_across_workflows(w):
++    save(w, choices(), ack(w.package))
++    scope = dict(workflow="milestone", client="claude")
++    report = invoke(w, 0, **scope)
++    assert report["delivery"] == "disabled" and not report["eligible"] and not report["acknowledged"]
++    assert not report["units"] and all(row["state"] == "inapplicable" for row in report["features"])
++    proposal = propose(w, choices("milestone", "claude"))
++    blocked = invoke(w, 1, **scope, proposal=proposal)
++    invoke(w, 1, **scope, proposal=proposal, apply=True, approve=blocked["preview_sha256"])
++    assert "workflow" in invoke(w, 1, workflow="milestone")["action"].lower()
++
++
++def choice_sync_check(w, *, source=None, strict=False):
++    args = ["check", "--project", w.root, "--source", source or w.source, "--as-is"]
++    if strict:
++        args.append("--strict")
++    before = feature_snapshot(w.box)
++    result = subprocess.run([sys.executable, "-I", "-B", w.source / "devtools/sync.py", *args],
++                            env=w.env, cwd=w.root, text=True, capture_output=True, timeout=30)
++    preserve(w, before)
++    assert "0 problem(s)" in result.stdout and "not compared" not in result.stderr
++    assert not w.path.exists()
++    return result
++
++
++def sync_without(w, omit, *, custom=False):
++    """Silence optional reminders so no unrelated report can account for strict exit 5."""
++    # Components also ships split scripts. Omit those mappings with their parent.
++    config_data = tomllib.loads((w.source / "examples/phase-project.devtools.toml").read_text())
++    sources = {item["source"] for item in config_data["sync"]
++               if any(Path(item["source"]).is_relative_to(name) for name in omit)}
++    deliver(w, omit=sources)
++    config = w.root / ".devtools.toml"
++    contents = config.read_text()
++    if custom:
++        contents = contents.replace('dest = ".claude/skills/process-phase"', 'dest = "tooling/process-phase"')
++    config.write_text(f"declined = {json.dumps(omit)}\n" + contents)
++    sync(w, "apply", "--source", w.source, "--as-is")
++    receipt = read(w.root / RECEIPT)
++    if custom:
++        assert receipt["files"]["tooling/process-phase/SKILL.md"]["origin"] == "skills/phase/process-phase/SKILL.md"
++    noop(w, receipt)
++    report = invoke(w, 1, client="claude", release=w.source)
++    assert {r["source"]: r["state"] for r in report["units"] if r["state"] != "current"} == {
++        name: "omitted" for name in omit}
++    assert not report["acknowledged"]
++
++
++@pytest.mark.parametrize("omit", [(*UNITS, "skills/components"), ("skills/workflow-routing",)],
++                         ids=["declined", "routing"])
++def test_r1_f5_sync_noop_strict_counts_required_omissions(w, omit):
++    sync_without(w, omit)
++    plain = choice_sync_check(w)
++    strict = choice_sync_check(w, strict=True)
++    assert plain.returncode == 0 and plain.stdout == strict.stdout
++    assert not any(text in strict.stdout for text in ("not current:", "not taken", "new in dev-tools"))
++    assert "Feature choices (claude, phase): omitted " in strict.stdout
++    assert all(name in strict.stdout for name in omit)
++    assert "--claude-root" in strict.stdout and "--workflow phase" in strict.stdout
++    assert strict.returncode == 5
++
++
++def test_r1_f5_sync_noop_complete_strict(w):
++    receipt = deliver(w)
++    noop(w, receipt)
++    strict = choice_sync_check(w, strict=True)
++    assert strict.returncode == 0 and "Feature choices" not in strict.stdout
++
++
++def test_r1_g5_relative_source_keeps_notice(w):
++    (w.root / "source").symlink_to(w.source, target_is_directory=True)
++    deliver(w, omit=UNITS)
++    dry = sync(w, "apply", "--source", "source", "--as-is", "--dry-run")
++    check = choice_sync_check(w, source="source")
++    assert check.returncode == 0
++    for text in (dry, check.stdout):
++        assert "Feature choices (claude, phase): omitted skills/coders, skills/commit-checks" in text
++
++
++@pytest.mark.parametrize("custom", [False, True], ids=["no-process-phase", "custom-destination"])
++def test_r1_g9_explicit_sync_scope(w, custom):
++    # The saved route explicitly binds Claude to phase sync and Codex to a plugin.
++    omitted = "skills/coders" if custom else "skills/phase/process-phase"
++    sync_without(w, (omitted,), custom=custom)
++    plain = choice_sync_check(w)
++    assert plain.returncode == 0 and "Feature choices (codex" not in plain.stdout
++    assert "Feature choices (claude, phase)" in plain.stdout and omitted in plain.stdout
++    assert choice_sync_check(w, strict=True).returncode == 5
++
++
++def test_r1_g9_sync_hint_marks_local_target(w):
++    deliver(w, omit=UNITS)
++    checked = choice_sync_check(w)
++    assert checked.returncode == 0
++    hint, = [line for line in checked.stdout.splitlines() if "Feature choices (claude, phase)" in line]
++    assert "inspect" in hint and "--target " in hint
++    if "--target HEAD" in hint:
++        assert "local" in checked.stdout.lower()
++
++
++def test_r1_f1_approval_tracks_the_scoped_decision_bytes(w):
++    hook_row(w)
++    proposal = propose(w, choices())
++    preview = invoke(w, 0, extra=EXCEPTION, proposal=proposal)
++    assert feature(preview, "hook")["source"] == "DEC-002"
++    hook_row(w, reason="Owner revised the reason for this phase")
++    revised = invoke(w, 0, extra=EXCEPTION, proposal=proposal)
++    assert revised["preview_sha256"] != preview["preview_sha256"]
++    invoke(w, 2, extra=EXCEPTION, proposal=proposal, apply=True,
++           approve=preview["preview_sha256"], diagnostic="stale preview")
++    assert not w.path.exists()
++    invoke(w, 0, extra=EXCEPTION, proposal=proposal, apply=True, approve=revised["preview_sha256"])
++    assert read(w.path)["choices"] == choices()
++    assert feature(invoke(w, 0), "hook")["decision"] == "enable"
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index a8c217d3..01feb7b6 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -557,3 +557,11 @@ def test_choice_install(repo, provider):
+     ('require(args.approve == report["preview_sha256"], "stale preview")', 'pass', "expected exit 2"),
+-], ids=["false-live", "stale-approval"])
++    ('        version(doc["version"])', '        pass', "missing refusal: invalid input"),
++    ('choice["decision"] != authority["decision"] and not exception', 'choice["decision"] != authority["decision"]',
++     "expected exit 0"),
++    ('reader["skill_target"](root, folder)', 'name.parent / folder.readlink()', "expected exit 0"),
++    ('if not matches or ("required" in modes.values()', 'if ("required" in modes.values()', "conflicting"),
++    ('(RULES, PREFERENCE) and spec["requirement"] != 1', '(RULES, PREFERENCE) and False', "incompatible"),
++    ('source="target" if inherited else REACH', 'source="target"', ".devtools/reachability.json"),
++], ids=["false-live", "stale-approval", "release-version", "scoped-hook", "planning-link", "policy-removal",
++        "legacy-revision", "reach-source"])
+ def test_choice_mirrored_mutation(repo, old, new, reason):
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index a7edd3e0..54bb2bfe 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -75,2 +75,5 @@ def test_choice_instructions_and_feature_inventory(installed, plugin):
+     assert "preview_sha256" in text and "unverified" in text and "owner approves" in text
++    for phrase in ("canonical paths", "/private/tmp", "requirement 1", "integration target",
++                   "workflow-routing", "committed", "--allow-missing-hook DEC-002"):
++        assert phrase in text
+     assert (release / FEATURES_FILE).read_bytes() == (ROOT / FEATURES_FILE).read_bytes()
+diff --git a/tests/test_sync.py b/tests/test_sync.py
+index dc26cbb7..711a9960 100644
+--- a/tests/test_sync.py
++++ b/tests/test_sync.py
+@@ -2008 +2008,47 @@ def test_sync_noop_reports_both_omitted_choice_dependencies(source, project, cap
+     assert not (project / ".devtools/feature-choices.json").exists()
++
++
++@pytest.mark.parametrize("case", ["unbound", "plugin", "receipt", "interrupted", "no-config", "redirect", "duplicate"])
++def test_choice_sync_noop_routing_evidence(source, project, capsys, case):
++    """A shared script alone cannot select a client. Read only public, unambiguous bindings."""
++    name = "skills/commit-checks/references/feature-inventory.json"
++    (source / name).parent.mkdir(parents=True)
++    (source / name).write_bytes((sync.SOURCE_ROOT / name).read_bytes())
++    assert apply(source, project, "--as-is") == 0
++    capsys.readouterr()
++    route = project / ".devtools/workflow-routing.json"
++    route.parent.mkdir(exist_ok=True)
++    config = dict(version=1, workflow="milestone", delivery={"claude": "disabled", "codex": "sync"})
++    if case == "plugin":
++        config["delivery"]["codex"] = "plugin"
++        route.write_text(json.dumps(config))
++    elif case in ("receipt", "interrupted", "no-config"):
++        receipt = project / ".devtools/workflow-routing/hooks.json"
++        receipt.parent.mkdir()
++        saved = dict(version=1, current=dict(config=config, planning_dir=".planning",
++                                             sha256="0" * 64, handlers={}))
++        if case == "interrupted":
++            saved["previous"] = None
++        if case == "no-config":
++            saved["current"]["config"] = None
++        receipt.write_text(json.dumps(saved))
++    elif case == "redirect":
++        outside = project.parent / "outside.json"
++        outside.write_text(json.dumps(config))
++        route.symlink_to(outside)
++    elif case == "duplicate":
++        route.write_text('{"workflow":"phase",' + json.dumps(config)[1:])
++    before = (project / sync.RECEIPT).read_bytes()
++    code = run("check", "--source", source, "--project", project, "--as-is", "--strict")
++    out = capsys.readouterr().out
++    assert "0 problem(s)" in out
++    if case == "receipt":
++        assert code == 5 and "Feature choices (codex, milestone)" in out
++        assert "skills/milestone/process-phase" in out and "Feature choices (claude" not in out
++    elif case in ("interrupted", "no-config", "redirect", "duplicate"):
++        assert code == 5 and "routing unavailable" in out and "Feature choices (" not in out
++    else:
++        assert code == 0 and "Feature choices (" not in out
++    assert run("check", "--project", project, "--receipt-only") == 0
++    assert "Feature" not in capsys.readouterr().out
++    assert (project / sync.RECEIPT).read_bytes() == before
