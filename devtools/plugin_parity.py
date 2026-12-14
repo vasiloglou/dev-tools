@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "1326edc4639da2073e2e301d29945f5db4ef8fca61eaaaa1071833ea1d055b0c"
+CASE_SHA256 = "982de10c89c65c8cb14680d260944da29f973b490848ebfa130820768e777eb5"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -561,9 +561,11 @@ class _RoadmapProbe:
 
     def __init__(self, denied):
         self.denied = denied
+        self.decisions = []
         self.stages = []
 
     def authorize(self, route, selected, unit, stage, work=None):
+        self.decisions.append(stage)
         return stage != self.denied
 
     def state(self):
@@ -717,7 +719,12 @@ class Probes:
             positive = observed(host.stages, stages)
             host = _RoadmapProbe("local-close")
             refused("local-close", tool["advance"], route, selected, host, error=tool["Blocked"])
-            walks[harness] = [positive, observed(host.stages, stages[:-1])]
+            revoked = observed(host.stages, stages[:-1])
+            host = _RoadmapProbe(None)
+            opposite = "dvtm" if self.plugin.name == "dvtp" else "dvtp"
+            refused("admission", tool["advance"], route, selected | {"provider": opposite}, host,
+                    error=tool["Blocked"])
+            walks[harness] = [positive, revoked, observed([host.decisions, host.stages], [[], []])]
         require(self.worktree() == before, "progress probe changed the checkout")
         return [out.strip(), walks], err.strip()
 

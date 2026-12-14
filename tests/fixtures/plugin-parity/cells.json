@@ -217,7 +217,7 @@
     "usage": {
       "mode": "both",
       "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness.",
-      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness.",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness.",
       "owners": {
         "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
         "skills/coders/scripts/usage_capture.py": "@usage_capture",
@@ -342,8 +342,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "c0b2646c2047b117936f56b0508d7db61108e35d3651248717f504e544f2403b",
-      "dvtm": "51d7e2932de3a54e626c895f46201338a2ddc41ddc1aef33027f12a28be4088f"
+      "dvtp": "549d463d4bdceb2f1b340856444f79f8e678052a285e668b4f0e17600f05a2d8",
+      "dvtm": "6e29b814847e0f05e405e6e6ae5ee543868d34a9b8e28c98cd43746c239035c1"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "948a575f2fe8a9b5d704921ab02861fc6d51e559947bcdc35c2c4a7eea669d1f",
@@ -874,6 +874,10 @@
               "ordinary",
               "gates",
               "regression"
+            ],
+            [
+              [],
+              []
             ]
           ],
           "claude": [
@@ -891,6 +895,10 @@
               "ordinary",
               "gates",
               "regression"
+            ],
+            [
+              [],
+              []
             ]
           ]
         }

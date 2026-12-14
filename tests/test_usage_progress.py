@@ -509,3 +509,150 @@ def test_ordinary_record_rechecks_binding_after_review(case, monkeypatch):
         walk()
     assert supervisor.effects[-1] == (PHASES[0], "refactoring")
     assert not supervisor.receipts
+
+
+@pytest.mark.parametrize("checkpoint", ["closed", "direct-complete", "plan", "both", "ordinary-recovery"])
+def test_review3_pending_flags_before_first_effect(case, monkeypatch, checkpoint):
+    selected = selection("direct", PHASES[0]) if checkpoint == "direct-complete" else selection()
+    if checkpoint == "ordinary-recovery":
+        selected = selection("roadmap", "02.1", capture=False)
+    driver = case.controller.drive
+    host, walk = setup_walk(case, monkeypatch, selected, qualified=checkpoint in {"plan", "both"})
+    if checkpoint in {"closed", "direct-complete"}:
+        host.completed = selected["phases"].copy()
+        host.receipts.update(host.completed)
+        if checkpoint == "closed":
+            host.closed = True
+            host.receipts.add(None)
+    host.recovery = checkpoint in {"both", "ordinary-recovery"}
+    host.repair = checkpoint != "ordinary-recovery"
+    if checkpoint == "both":
+        case.fault = "interrupted"
+        with pytest.raises(case.controller.Blocked):
+            driver(case.route, host.work(PHASES[0], "implementation"), lambda *_: True)
+        case.fault = ""
+    launches = len(case.events("launch"))
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert not host.effects
+    assert len(case.events("launch")) == launches
+
+
+@pytest.mark.parametrize("callback,flag", [
+    ("diff", "both"), ("refactoring", "repair"), ("regression", "repair"),
+    ("authorize", "repair"), ("receipt", "repair"), ("close-review", "repair"),
+])
+def test_review3_findings_stop_dependent_effect(case, monkeypatch, callback, flag):
+    close = callback == "close-review"
+    selected = selection() if close else selection("roadmap", "02.1", capture=False,
+                                                  review=callback in {"diff", "refactoring"})
+    host, walk = setup_walk(case, monkeypatch, selected, qualified=False)
+    if close:
+        host.completed = PHASES.copy()
+        host.receipts.update(PHASES)
+    name = ("review" if callback in {"diff", "close-review"} else callback
+            if callback in {"authorize", "receipt"} else "stage")
+    original = getattr(host, name)
+    at_change = []
+
+    def changed(*args):
+        result = original(*args)
+        if not at_change and (args[0] == callback or callback == "authorize" and args[3] == "ordinary"
+                              or callback == "receipt" and args[0] is None and host.completed):
+            host.repair = True
+            host.recovery = flag == "both"
+            at_change.append(host.effects.copy())
+        return result
+
+    monkeypatch.setattr(host, name, changed)
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert at_change == [host.effects]
+    assert not case.events("launch") and not host.closed
+
+
+@pytest.mark.parametrize("capture,damage", [
+    (True, "extra"), (True, "partial"), (True, "wrong-type"), (True, "padded"),
+    (True, "noncanonical"), (False, "extra"), (False, "partial"), (False, "wrong-type"),
+    (False, "noncanonical"), (False, "minimal-extra"),
+])
+def test_review3_route_rejected_before_callbacks(case, monkeypatch, capture, damage):
+    selected = selection("roadmap", "02.1", capture=capture)
+    host, walk = setup_walk(case, monkeypatch, selected, qualified=False)
+    route = case.route
+    if damage in {"partial", "minimal-extra"}:
+        for key in list(route.keys() - {"repo", "branch", "version"}):
+            del route[key]
+    if damage in {"extra", "minimal-extra"}:
+        route["unexpected"] = True
+    elif damage == "wrong-type":
+        route["reviews"] = True
+    elif damage == "padded":
+        route["state"] += " "
+    elif damage == "noncanonical":
+        route["repo"] += "/."
+    calls = []
+
+    def callback(*args):
+        calls.append(True)
+        return True
+
+    for name in ("authorize", "state", "work", "reconcile", "stage", "review", "receipt"):
+        monkeypatch.setattr(host, name, callback)
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert not calls and not list(case.state.iterdir()) and not case.events("launch")
+
+
+def test_review3_unknown_state_field(case, monkeypatch):
+    host, walk = setup_walk(case, monkeypatch, selection("roadmap", "01", capture=False), qualified=False)
+    read = host.state
+    host.state = lambda: read() | {"finding": True}
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert not host.effects and not case.events("launch")
+
+
+@pytest.mark.parametrize("checkpoint", ["new", "phases-complete", "closed"])
+def test_review3_close_reconciliation_boundary(case, monkeypatch, checkpoint):
+    host, walk = setup_walk(case, monkeypatch, selection(), qualified=checkpoint == "new")
+    if checkpoint == "closed":
+        host.closed = True
+        host.receipts.add(None)
+    if checkpoint != "new":
+        host.completed = PHASES.copy()
+        host.receipts.update(PHASES)
+    host.reconcile = lambda unit: unit is not None
+    with pytest.raises(case.controller.Blocked, match="close-reconciliation"):
+        walk()
+    assert host.completed == PHASES and host.closed is (checkpoint == "closed")
+    assert not any(stage in CLOSE_STAGES for _, stage in host.effects)
+
+
+@pytest.mark.parametrize("damage", ["opposite", "missing", "swapped", "foreign-repository", "symlink"])
+def test_review3_installed_manifest_even_at_renamed_root(case, monkeypatch, damage):
+    import shutil
+
+    root = Path(__file__).resolve().parents[1] / "plugins"
+    install = case.base / "explicit installation"
+    shutil.copytree(root / "dvtm", install)
+    manifest = install / ".claude-plugin/plugin.json"
+    selected = selection("roadmap", "02.1", capture=False)
+    host, walk = setup_walk(case, monkeypatch, selected, qualified=False)
+    monkeypatch.setattr(case.controller, "__file__", str(install / "skills/coders/scripts/usage_controller.py"))
+    assert walk() == {"status": "completed"}
+    before = host.decisions.copy()
+    if damage in {"opposite", "swapped"}:
+        selected["provider"] = "dvtp"
+    if damage == "swapped":
+        shutil.copyfile(root / "dvtp/.claude-plugin/plugin.json", manifest)
+    elif damage == "missing":
+        manifest.unlink()
+    elif damage == "symlink":
+        manifest.unlink()
+        manifest.symlink_to(root / "dvtm/.claude-plugin/plugin.json")
+    elif damage == "foreign-repository":
+        manifest.write_text(json.dumps(json.loads(manifest.read_bytes()) | {"repository": "foreign"}))
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert host.decisions == before and not case.events("launch")

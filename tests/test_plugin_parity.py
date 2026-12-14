@@ -565,3 +565,21 @@ def test_progress_installed_invocation_is_reviewed(side):
         with pytest.raises(ValueError) as refused:
             runner["guidance"](files | {name: entry._replace(data=changed)}, side, owners, cases["documents"])
         assert name in str(refused.value)
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_review3_opposite_provider_mutation(repo, side, harness):
+    path = "skills/coders/scripts/usage_controller.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
+    for installed in SIDES:
+        target = repo / "plugins" / installed / path
+        target.write_text(target.read_text() + f"""
+_bound_advance = advance
+def advance(route, selection, supervisor):
+    if selection["harness"] == {harness!r} and selection["provider"] != {installed!r}:
+        return dict(status="completed")
+    return _bound_advance(route, selection, supervisor)
+""")
+    done = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert done.returncode == 1 and path in done.stderr, (done.stdout, done.stderr)

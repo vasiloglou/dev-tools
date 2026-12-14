@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import secrets
 import select
 import signal
@@ -734,6 +735,41 @@ def drive(route, work, authorize, *, prior_route=None):
         raise Blocked("Inspect private controller state and the approved route.") from None
 
 
+def _verify_provider(provider):
+    # Resolve from this script, independent of cwd, environment and install folder name.
+    script = Path(__file__).absolute()
+    root = script.parents[3].resolve()
+    manifest = root / ".claude-plugin/plugin.json"
+    skill = script.parents[1] / "SKILL.md"
+    marker = "> **Installed from the `"
+    body = skill.read_text(encoding="utf-8").partition("\n---\n")[2].lstrip() if skill.is_file() else ""
+    if not body.startswith(marker) and not os.path.lexists(manifest):
+        return  # Source and sync deliveries obtain live authority from the host.
+    resolver = root / "skills/workflow-routing/scripts/setup.py"
+    require(script.resolve(strict=True) == root / "skills/coders/scripts/usage_controller.py"
+            and skill.resolve(strict=True) == root / "skills/coders/SKILL.md"
+            and manifest.resolve(strict=True) == manifest and resolver.resolve(strict=True) == resolver
+            and body.startswith(f"{marker}{provider}` plugin.**"), "Restore the selected installation.")
+    routing = runpy.run_path(str(resolver))
+    require(routing["verified_provider"](routing["read_object"](manifest)) == provider,
+            "Verify the provider manifest.")
+
+
+def _progress_route(route, measured):
+    paths = ("repo",)
+    if measured or type(route) is not dict or route.keys() != {"repo", "branch"}:
+        _route_fields(route)
+        paths = ("repo", "state", "trace_root", "executable")
+    require(all(type(value) is str and value and value == value.strip() and "\0" not in value
+                for key, value in route.items() if key not in {"reviews", "max_turns", "timeout"})
+            and all(Path(route[k]).is_absolute() and str(Path(route[k])) == route[k]
+                    and ".." not in Path(route[k]).parts for k in paths),
+            "Supply canonical route strings.")
+    if measured:
+        require(all(str(Path(route[k]).resolve(strict=True)) == route[k] for k in ("repo", "state", "trace_root")),
+                "Select canonical directory strings.")
+
+
 def _verify_selection(selected):
     fields = {"scope", "phase", "phases", "milestone", "verification", "provider", "harness"}
     require(type(selected) is dict and selected.keys() == fields
@@ -795,13 +831,16 @@ class _Progress:
         self.route, self.selection = deepcopy(self.sources)
         self.approved = history.serialize(self.sources)
         _verify_selection(self.selection)
+        _verify_provider(self.selection["provider"])
+        self.verify = self.selection["verification"]
+        _progress_route(self.route, self.verify["capture"])
+        self.expected_recovery = None if self.verify["capture"] else False
         self.host = host
         require(all(callable(getattr(host, name, None)) for name in
                     ("authorize", "state", "receipt", "reconcile", "work", "stage", "review")),
                 "Supply the trusted supervisor operations.")
         self.project = at_checkout(Path(self.route["repo"]), self.route["branch"])
         self.phases = self.selection["phases"]
-        self.verify = self.selection["verification"]
         self.roadmap = self.selection["scope"] == "roadmap"
         self.boundary = "admission"
 
@@ -820,24 +859,31 @@ class _Progress:
                 f"Renew current authority for {stage}.")
         return True
 
-    def state(self):
+    def state(self, *, repair=False):
         state = deepcopy(self.host.state())
+        require(type(state) is dict and state.keys() == {"completed", "closed", "repair", "recovery"},
+                "Restore the checkpoint fields.")
         done = state["completed"]
         require(type(done) is list and done == self.phases[:len(done)]
                 and all(type(state[k]) is bool for k in ("closed", "repair", "recovery"))
+                and (self.expected_recovery is None or state["recovery"] is self.expected_recovery)
+                and not (state["recovery"] and state["repair"])
+                and (repair is None or state["repair"] is repair)
                 and (not state["closed"] or not self.roadmap and done == self.phases),
                 "Reconcile the ordered workflow checkpoint.")
         for unit in self.phases:
             require(self.host.receipt(unit) is (unit in done), "Verify the current phase receipts.")
         require(self.host.receipt(None) is state["closed"], "Verify the close receipt.")
+        require(history.serialize(self.host.state()) == history.serialize(state),
+                "Reconcile the checkpoint changed during receipt verification.")
         self.current()
+        if not state["recovery"]:
+            self.expected_recovery = False
         return state
 
     def effect(self, unit, stage, evidence=None):
-        self.boundary = stage
-        state = self.state()
-        require(state["completed"] == self.prefix and not state["closed"], "Reconcile changed eligibility.")
         self.authorize(unit, stage)
+        self.eligible(repair=None if stage == "affected-gates" else stage == "repair")
         # A review, repair or host checkpoint may have invalidated the original proof.
         proof = _measured_proof(*evidence) if evidence else None
         if stage in {"diff", "close-review"}:
@@ -849,6 +895,18 @@ class _Progress:
             require(supplied == expected, "Restore the verified completion proof.")
         self.current()
         require(ok is True, f"Reconcile the {stage} checkpoint.")
+
+        if stage in {"complete", "local-close"}:
+            self.prefix.append(unit)
+        saved = self.state(repair=None if stage in {"diff", "repair"} else False)
+        require(saved["completed"] == self.prefix and saved["closed"] is (stage == "close"),
+                "Verify the expected workflow receipt.")
+        return saved
+
+    def eligible(self, *, repair=False):
+        state = self.state(repair=repair)
+        require(state["completed"] == self.prefix and not state["closed"], "Reconcile changed eligibility.")
+        return state
 
     def runway(self, unit, recovery):
         route = self.route
@@ -877,7 +935,7 @@ class _Progress:
 
     def worker(self, unit, stage):
         if not self.verify["capture"]:
-            self.effect(unit, "repair" if stage == "repair" else "ordinary")
+            self.effect(unit, {"implementation": "ordinary", "repair": "repair"}[stage])
             return None
         self.boundary = stage
         work = deepcopy(self.host.work(unit, stage))
@@ -888,16 +946,21 @@ class _Progress:
 
         def authorized(route, proposed):
             require(route == self.route and proposed == work, "Restore the authorized measured work.")
-            return self.authorize(unit, stage, work)
+            self.authorize(unit, stage, work)
+            self.eligible(repair=stage == "repair")
+            return True
 
         authorized(self.route, work)
-        require(self.host.reconcile(unit) is True and self.state()["completed"] == self.prefix,
-                "Reconcile the workflow before dispatch.")
+        require(self.host.reconcile(unit) is True, "Reconcile the workflow before dispatch.")
+        self.eligible(repair=stage == "repair")
         before = self.runway(unit, stage == "recovery")
         result = drive(deepcopy(self.route), deepcopy(work), authorized)
         self.current()
         evidence = self.route, work, self.project, before, result
         _measured_proof(*evidence)
+        if stage == "recovery":
+            self.expected_recovery = None  # The verified gap can now be cleared by the host.
+        self.eligible(repair=None if stage == "repair" else False)
         return evidence
 
     def phase(self, unit):
@@ -905,12 +968,10 @@ class _Progress:
             self.effect(unit, stage)
         evidence = self.worker(unit, "recovery" if self.state()["recovery"] else "implementation")
         self.effect(unit, "gates")
-        if self.verify["review"]:
-            self.effect(unit, "diff")
-            if self.state()["repair"]:
-                evidence = self.worker(unit, "repair")
-                self.effect(unit, "affected-gates")
-                require(not self.state()["repair"], "Resolve the independent review findings.")
+        if self.verify["review"] and self.effect(unit, "diff")["repair"]:
+            evidence = self.worker(unit, "repair")
+            self.effect(unit, "affected-gates")
+
         if self.verify["refactoring"]:
             self.effect(unit, "refactoring")
         if self.roadmap:
@@ -919,19 +980,20 @@ class _Progress:
             self.effect(unit, "attest", evidence)
         for stage in (("local-close",) if self.roadmap else ("record", "commit", "complete")):
             self.effect(unit, stage, evidence)
-        self.prefix.append(unit)
-        saved = self.state()
-        require(saved["completed"] == self.prefix and not saved["closed"], "Verify the new completion receipt.")
+        self.expected_recovery = False
 
     def run(self):
         self.authorize(None, "admission")
-        if self.verify["capture"]:
-            _route_fields(self.route)
         checkpoint = self.state()
         self.prefix = checkpoint["completed"]
+        self.expected_recovery = checkpoint["recovery"]
         direct = self.selection["scope"] == "direct"
         target = self.selection["phase"]
+        require(not checkpoint["recovery"] or self.prefix != self.phases and target not in self.prefix,
+                "Reconcile recovery at the completed boundary.")
         if checkpoint["closed"] or target in self.prefix:
+            if target is None:
+                self.boundary = "close-reconciliation"
             require(self.host.reconcile(target) is True, "Reconcile the completed workflow boundary.")
             require(self.state() == checkpoint, "Verify the reconciled completion receipt.")
             return
@@ -942,18 +1004,20 @@ class _Progress:
         for index, unit in enumerate(remaining):
             self.authorize(unit, "admission")
             require(self.host.reconcile(unit) is True, "Reconcile the pending workflow effects.")
+            pending = self.eligible()
             if self.verify["capture"]:
-                self.runway(unit, self.state()["recovery"])
+                self.runway(unit, pending["recovery"])
             if index == 0 and not self.roadmap:
                 self.effect(None, "plan")
             self.phase(unit)
         if not self.roadmap and not direct:
+            self.boundary = "close-reconciliation"
             require(self.host.reconcile(None) is True, "Reconcile the close checkpoint.")
+            self.eligible()
             if not remaining:
                 self.effect(None, "plan")
             for stage in ("exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close"):
                 self.effect(None, stage)
-            require(self.state()["closed"], "Verify the new close receipt.")
 
 
 def advance(route, selection, supervisor):
