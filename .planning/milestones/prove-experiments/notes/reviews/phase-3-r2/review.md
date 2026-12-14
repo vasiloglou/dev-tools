@@ -1,0 +1,38 @@
+### Findings
+
+No findings. All seven round-1 repairs hold under inspection, and no concrete input in the supplied shared source and tests refutes C3 or T1–T7.
+
+*(Two non-blocking notes, neither refuting C3/T1–T7: (1) `tests/test_phase_trials.py` tests `incomplete: true` reduction creation in `test_variation_budget`, but `test_variation_report` does not also exercise `phase_tool.py` on valid `incomplete: true` / invalid `incomplete: false` / `incomplete: true` with `truncated: false`; (2) on a malformed future event such as `["grant", 1, "07", 12]` at `checkout=10`, `experiment.py:oracle` raises `ValueError` while `subjects.py:checkout` skips `tick > instant` before calling `number()`.)*
+
+---
+
+### What I verified
+
+1. **Seven round-1 repairs:**
+   - **Missing base and no-op:** `skills/phase/process-phase/scripts/phase_tool.py` (`_execution_variants`, lines 2762–2809) verifies `row["source"] in bases and row["input_sha256"] != bases[row["source"]]` for every non-base variation regardless of row order, and reports missing base rows per obligation (`{name}/base {covered}/{len(group)} missing`). Tested by `"no-op"` and `"unbased"` in `tests/test_phase_trials.py` (`test_variation_report`, lines 997–1025).
+   - **Stale test bindings:** In `tests/test_phase_trials.py` (`test_variation_report`, lines 993–1025), `"changed answer"`, `"wrong source"`, `"no-op"`, and `"unbased"` recompute the variation ID and update `variation-inputs.json`, `variation-expectations.json`, `observations.json`, `variations.json`, and `execution.json` digests so each case isolates the target check rather than failing on a stale digest.
+   - **Partial source evidence:** `skills/phase/process-phase/scripts/phase_tool.py` (`_challenge_execution`, lines 2814–2817) includes `"experiment.py"` and `"subjects.py"` in `artifacts` with `.exists() or .is_symlink()`, rejecting partial leftovers including dangling symlinks. Tested by `"adapter only"` and `"subject only"` in `test_variation_report` (lines 1029–1033).
+   - **Budget-limited reduction retention:** `examples/prove-lending/experiment.py` (`reduce_failure`, lines 124–129; `measure`, lines 211–227) catches `TimeoutError` from `charge()`, retains the observation and best reduction so far with `incomplete=True`, and sets `truncated=True`. `skills/phase/process-phase/scripts/phase_tool.py` (`_challenge_execution`, lines 2847–2869) accepts `incomplete: true` only when `report["truncated"]` is `True`, validates replay lineage, and reports `incomplete reductions` separately from completed `reductions`. Documented in `skills/phase/process-phase/references/trials.md` (lines 128–131) and exercised in `test_variation_budget` (`LIMIT=20`, lines 1043–1050).
+   - **Crashing deletion candidate:** `examples/prove-lending/experiment.py` (`reduce_failure`, lines 131–136) catches candidate evaluation exceptions and continues searching while still raising if the original payload crashes (`test_variation_crash` and `test_variation_crashing_candidate`, lines 1054–1068).
+   - **Comparison mutations:** `devtools/plugin_parity.py` (`_execution_probe`, lines 1134–1161) probes valid execution with mismatch/reduction counts and missing required variant (`checkout/rename 0/1 missing`), an isolated invalid expectation (`answer="deny"` with matching observations), and an altered `reduced` payload (`{"active": False}`). `tests/test_plugin_parity.py` (`test_parity_challenge_execution` and `test_parity_challenge_comparison`, lines 711–737) verifies both `codex` and `claude` probes catch mutating execution wiring, mismatch detection, expectation comparison, reduction replay comparison, and variant coverage reporting.
+   - **Rendering for unfamiliar identifiers and partial data:** `examples/prove-lending/experiment.py` (`render`, lines 18–53; `oracle`, lines 56–89) derives `local`/`other`/`branch` from `member` and `desk`, handles `matched is False and active is None` by emitting `held=[{"copy": 1, "branch": branch}]`, and checks reverse transitions for both `"allow"` and `"deny"` (`freeze`, line 151). Traced all 27 `(available, matched, active)` triples and unfamiliar inputs (`desk=2, member=[2, 5]`, `observations=[True, False, None]`, `[None, False, True]`, `[True, False, False]`, and decimal string `desk`/`local`/`branch`/`copy`) across `render`, `oracle`, and `subjects.py:checkout`; all 7 controls in `.planning/milestones/prove-experiments/notes/phase-3-corpus/inputs.json` and `answers.json` match `render(eligible, variant=...)`, `oracle`, and `checkout`.
+
+2. **Stable IDs, replay minimization, budgets, compatibility, and malformed inputs:**
+   - `freeze()` writes `experiment.py`, `variation-inputs.json`, `variation-expectations.json`, and `variations.json` before subject invocation; `subjects.py` has no imports of generator/oracle/labels; `observe()` deep-copies payloads.
+   - `candidates()` deletes events in descending index order (`reversed(range(len(events)))`) so `_replay_deletions()` regenerates exact bytes in sequence; tie-breaking uses `(len(canonical(item)), canonical(item))`.
+   - `measure()` includes `run["count"]` and `run["seconds"]` in the 50-case / 30-second per-seed cap (counting each case once across both subjects), refuses existing execution files (`FileExistsError`), and leaves frozen C2 files unchanged.
+   - `_challenge_execution` preserves C2 output (`0 executed`) when no execution artifacts exist, keeps `inadequate_measurement` visible before phase 4 fault validation, preserves advisory exit behavior and prior failures (`prior`), and rejects duplicate/extra/missing keys, stale digests, non-finite numbers, boolean `seconds`, symlinks, and bad deletion replays.
+   - Reference docs (`discuss.md`, `trials.md`, `PROVE.md`) and `.devtools/components/*` / `.devtools/reach-evidence.json` entries visible in `diff.patch` match the implementation.
+
+3. **Standing check (matchers tested against legal/edge inputs):**
+   - `examples/prove-lending/experiment.py:61` (`re.fullmatch(r"0|[1-9][0-9]*", raw)`) and `examples/prove-lending/subjects.py:5-6` (`type(value) is int or (isinstance(value, str) and value.isascii() and value.isdecimal() and str(int(value)) == value)`): tested with `0`, `7`, `-1`, `"0"`, `"7"`, `"07"`, `"00"`, `"+7"`, `"-1"`, `"٧"`, `"7\n"`, `"1_000"`, `""`, `True`, `False`, `7.0` — both accept canonical non-negative decimal strings and ints and reject all malformed forms identically.
+   - `skills/phase/process-phase/scripts/phase_tool.py:2753` (`re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)`): tested with `"remove-event-0"`, `"remove-event-12"`, `"remove-event-01"`, `"remove-event-00"`, `"remove-event--1"`, `"remove-event-0\n"`, `"remove-event-٠"`, `"remove-note"`, `123` — accepts only canonical zero-based event deletion tokens and rejects leading zeros, negatives, trailing newlines, Unicode digits, and non-strings.
+
+---
+
+### What I could not verify
+
+- **Test and gate execution:** No shell/execution tools were available in this review environment, so I could not run `pytest`, `devtools/build_plugins.py --check`, `components_index.py --check --strict`, `devtools/ci_local.sh parity`, or live GND 0.7.1 synthesis for seeds 17 and 29.
+- **Truncated patch contents:** `.planning/milestones/prove-experiments/notes/reviews/phase-3-r2/diff.patch` was truncated after ~6.3 MB, so I could not inspect `docs/phase.html`, `devtools/plugin_inventory.json`, `tests/fixtures/plugin-parity/cells.json`, `devtools/ci_local.sh`, `devtools/release_plugins.py`, `examples/prove-lending/{model,inputs,answers}.json`, or the regenerated exports under `plugins/dvtm/` and `plugins/dvtp/`.
+
+VERDICT: APPROVE

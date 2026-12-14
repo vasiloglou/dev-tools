@@ -1,0 +1,136 @@
+[
+  {
+    "trial": "EXP-001-trial",
+    "seed": 17,
+    "execution_sha256": "33f8bfe0b4d956b7a68e2594d1a15c6bffb539f3057d3f4296d55586ff32db01",
+    "report": {
+      "manifest_sha256": "d941d4cd13caa4bc2a175ad5070c9ca718822c8d5ebb6eba976969f7f9edd611",
+      "observations_sha256": "3b27dbc925bf26b560fe5cd113aa1938a351dafb39b6926bd3cc88caa7c95258",
+      "reductions_sha256": "b68e56cf0452b4178b3c3cd37d32dda2bdb5df1055eb851ad88e22fb43bf0dc9",
+      "seconds": 0.802623750641942,
+      "subjects_sha256": "a93af2e4f3dba34d8e8aa3178156b6a2803d43562d570931cbb008fd4dfda4bb",
+      "trial": "EXP-001-trial",
+      "truncated": false,
+      "variations_sha256": "eb64bfab9b6d51006615a6e2ff19a47f923cc65426fc2c9f2d40cc3172b334ef",
+      "version": 1
+    },
+    "executed": 38,
+    "mismatch_count": 2,
+    "reductions": [
+      {
+        "expected": "deny",
+        "id": "653f54ccfc12465544d66d4042991099238e82ead12eecb8eefcbe110a66e235",
+        "observed": "allow",
+        "original_input_sha256": "518eea334244e4bc6b91245a6276e5e8683f3659e97bfb909b564e04675483bd",
+        "reduced": {
+          "checkout": 10,
+          "desk": 1,
+          "events": [
+            [
+              "grant",
+              2,
+              7,
+              9
+            ]
+          ],
+          "local": 7
+        },
+        "source": "ff2ed2d54c28199ef1545be1fb2254095c1065d5d1feadc96a3ff71067a44aba",
+        "subject": "ignore-branch",
+        "transformations": [
+          "remove-note",
+          "remove-event-0"
+        ]
+      },
+      {
+        "expected": "deny",
+        "id": "419e74f8ac3d34a751cc3507babbfaf113828689b31d3fb75fc4c22c1bdb2200",
+        "observed": "allow",
+        "original_input_sha256": "671db402403b0cc3a3870cd27e29e79df9cc9cde22fa08df10214ea844ebee40",
+        "reduced": {
+          "checkout": 10,
+          "desk": 1,
+          "events": [
+            [
+              "grant",
+              2,
+              7,
+              9
+            ]
+          ],
+          "local": 7
+        },
+        "source": "daea60c6a7dc7f9ae6d4a693be9ec0653146e065eed2f0fbcea36dc33ddcade1",
+        "subject": "ignore-branch",
+        "transformations": []
+      }
+    ]
+  },
+  {
+    "trial": "EXP-002-trial",
+    "seed": 29,
+    "execution_sha256": "f3fccfd940c9b8b0fce08ad98fcca34ac99ed7ea44d942a85d2c704e18962ee7",
+    "report": {
+      "manifest_sha256": "bf43b6df0271fb1062fd6ba7af19ce1a18aea10d8a65a4ee354715c7e2b30c30",
+      "observations_sha256": "212b818300b7af22d1b7f30ba2df5b6ef0d4b5849693a3c48d16ea45a84bc939",
+      "reductions_sha256": "b979d4c6437f43a7270624c4a63a6bc59fb6d85a91e0353ee9884744f42a273a",
+      "seconds": 0.8389988336712122,
+      "subjects_sha256": "a93af2e4f3dba34d8e8aa3178156b6a2803d43562d570931cbb008fd4dfda4bb",
+      "trial": "EXP-002-trial",
+      "truncated": false,
+      "variations_sha256": "8dab6a705e1a8ad2f1b6e9730ffe93ea0c03efd9d9c45031241a2e70ccf01a13",
+      "version": 1
+    },
+    "executed": 38,
+    "mismatch_count": 2,
+    "reductions": [
+      {
+        "expected": "deny",
+        "id": "36cc9ff2ac98823221e8d9cc354c015e62791ca66751fe94d8a4c8cc7d48c873",
+        "observed": "allow",
+        "original_input_sha256": "518eea334244e4bc6b91245a6276e5e8683f3659e97bfb909b564e04675483bd",
+        "reduced": {
+          "checkout": 10,
+          "desk": 1,
+          "events": [
+            [
+              "grant",
+              2,
+              7,
+              9
+            ]
+          ],
+          "local": 7
+        },
+        "source": "51fa06022b4fa57fd0d40799f02ccfdc188d54924e8728af679de95f725eb5ad",
+        "subject": "ignore-branch",
+        "transformations": [
+          "remove-note",
+          "remove-event-0"
+        ]
+      },
+      {
+        "expected": "deny",
+        "id": "b02dc89fdfc87fe61d9b6a7afc36da5c934b62da06d0744eaff3d1b195f1be49",
+        "observed": "allow",
+        "original_input_sha256": "671db402403b0cc3a3870cd27e29e79df9cc9cde22fa08df10214ea844ebee40",
+        "reduced": {
+          "checkout": 10,
+          "desk": 1,
+          "events": [
+            [
+              "grant",
+              2,
+              7,
+              9
+            ]
+          ],
+          "local": 7
+        },
+        "source": "7ad6e09175b6d8a82eff7c18e27c558811aaf51214cb19f94a55605f512c4878",
+        "subject": "ignore-branch",
+        "transformations": []
+      }
+    ]
+  }
+]
