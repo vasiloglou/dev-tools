@@ -180,6 +180,23 @@
         "stdout": ""
       }
     },
+    "00cfb65c6271253c55579c404908bff6ca414ded8d89625b91b879ed6646ff15": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1661. The workflow digest now covers the routing rehearsal prerequisites, extended CI time limit and verbose test command from main. The installed checks still require all 189 paths and 52 pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "00d203a92ac2f66bbde2001a641ed42c10f73b0cc6dece474db41dd68626012d": {
       "base": {
         "argv": [
@@ -3722,6 +3739,23 @@
         "stdout": ""
       }
     },
+    "0a952af967cd8f837173524512bb8d0131812243caca34c2c1dc253dbfa3a734": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the same merged parity runner as the local check. It keeps the 189-path catalog and refuses incomplete output. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0ac1322b44dbb1e90829807d7494663b4af04b1007fc8a88022fbdcac92cbf29": {
       "base": {
         "argv": [
@@ -6195,6 +6229,23 @@
         "stdout": ""
       },
       "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "139b176791cd89294d455ec1de1770e2759a6426e468c00cdb61a40366fb2067": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1554. The isolated worker retains the private interpreter, permission checks and snapshot comparisons from PR 147. Only the reviewed workflow digest changed in the runner since the prior integration. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -14308,6 +14359,23 @@
         "stdout": ""
       }
     },
+    "2d9b37c28e03cb834cbac7b410d1e37c02031b6dfeb039aae13b38e4168fa24d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1554. The isolated worker retains the private interpreter, permission checks and snapshot comparisons from PR 147. Only the reviewed workflow digest changed in the runner since the prior integration. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2db057a6a8036f379b626b633e552e8f044f21c31f4b9d4eaecc2d5c64d75e9b": {
       "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -16582,6 +16650,23 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages selected_scope without executing it. In test_ontology_admission.py, test_mode_ownership_diagnostics checks scope conflicts and omissions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "34704bdcad80adfab40132cdaa251ae303034021fe89eea65283f8266b33601c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1551. The isolated worker retains the private interpreter, permission checks and snapshot comparisons from PR 147. Only the reviewed workflow digest changed in the runner since the prior integration. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -22378,6 +22463,23 @@
         "stdout": ""
       }
     },
+    "46f819435ba4b576538c9032b02dfdec8e4fda482c16b59f47b2d248e8c38352": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1562. The isolated worker retains the private interpreter, permission checks and snapshot comparisons from PR 147. Only the reviewed workflow digest changed in the runner since the prior integration. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "470cad8f761057b305ced9719c719d9d42a75dc11666b0b62959eb6e358738cc": {
       "base": {
         "argv": [
@@ -26968,6 +27070,23 @@
         "stdout": ""
       },
       "disposition": "Phase 3. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1101. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "54a00fa0b50ab2879913f8633155b95f39347081314a54e5af9c608bddfc4983": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1648. The workflow digest now covers the routing rehearsal prerequisites, extended CI time limit and verbose test command from main. The installed checks still require all 189 paths and 52 pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -46737,6 +46856,23 @@
         "stdout": ""
       }
     },
+    "8f893d5d8ab31401dc2b3256c3db5020684f19a7061eb1609909eacc836eb85f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1186. The one-time CLI route and plan review conditions remain identical to bc731798. Updating the reviewed workflow digest adds no reviewer authority. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8f8a29d77097d9bbf19e79500d10d8e54b1246d3f7deded8241925ee96b4f6c4": {
       "base": {
         "argv": [
@@ -49827,6 +49963,23 @@
         "stdout": ""
       },
       "disposition": "Dependency exposure phase 2. devtools/plugin_parity.py guidance at base line 254. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "98561d421b9e9dd992a4f7f7152b3f99fabec156277363cd325672779c1b18bc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1562. The isolated worker retains the private interpreter, permission checks and snapshot comparisons from PR 147. Only the reviewed workflow digest changed in the runner since the prior integration. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -56778,6 +56931,23 @@
         "stdout": ""
       }
     },
+    "acfcf31ff90a8ed1339007f61b7ac60f7db487970eda6a7769041aa707072a33": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1648. The workflow digest now covers the routing rehearsal prerequisites, extended CI time limit and verbose test command from main. The installed checks still require all 189 paths and 52 pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ad26a9523c112bca1b16a054e90eaefddf55b003c468b61cbd453e01158ff836": {
       "base": {
         "argv": [
@@ -58487,6 +58657,23 @@
         "stdout": ""
       }
     },
+    "b2a6fc3ffbfef26fcfa13627a69b50089e6e0d24b170d8a2f4ac30f9b2b2377c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1175. The one-time CLI route and plan review conditions remain identical to bc731798. Updating the reviewed workflow digest adds no reviewer authority. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b2ab0fd21d61f610ac4dd82668d45330ce3df8f9d8349c164f433013bb586cb9": {
       "base": {
         "argv": [
@@ -59805,6 +59992,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b6dc0548a50f673dc8d8dae3abfa7806184f5f92ae7fff009476536a33aa9f25": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1175. The one-time CLI route and plan review conditions remain identical to bc731798. Updating the reviewed workflow digest adds no reviewer authority. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -67641,6 +67845,23 @@
         "stdout": ""
       }
     },
+    "cfc20e6f9263eaf6f8fd09300560cff4eeb2714aabd14f1c77b30796e63c585d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1186. The one-time CLI route and plan review conditions remain identical to bc731798. Updating the reviewed workflow digest adds no reviewer authority. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cfe6d458b734d2f7d7face97d8b8e87d00219752c20543081306f9417dbc9a9d": {
       "base": {
         "argv": [
@@ -68983,6 +69204,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d3599d1f7034bccbabe51ee4e3965bacd49a7f6b45438cd3a049d8e19a7442e3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1551. The isolated worker retains the private interpreter, permission checks and snapshot comparisons from PR 147. Only the reviewed workflow digest changed in the runner since the prior integration. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -77614,6 +77852,23 @@
         "stdout": ""
       }
     },
+    "eedcaa31ee96d943fab1eca8d7e1a4bd8c6f0dd2559bb77924e3134d44f53b52": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1661. The workflow digest now covers the routing rehearsal prerequisites, extended CI time limit and verbose test command from main. The installed checks still require all 189 paths and 52 pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "eefe6d953db6e52eb748f20db938965b6357315e0df9e5c74c0fc85803bdc722": {
       "base": {
         "argv": [
@@ -78975,6 +79230,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f3ebf593696dae5825fc6d1cd681f580839069499dc7850c7d4546ffedc856ad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the same merged parity runner as the local check. It keeps the 189-path catalog and refuses incomplete output. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
