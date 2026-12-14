@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the paired runner and grant-specific negative controls on both installed names.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "86ca91c898084412bceebfda658c7606",
+    "e6c74d0c62854dd4941ec679a3f872a2"
+  ],
+  "version": 1,
+  "id": "ad7cff41fd1e44d595adf6e3a197b698"
+}

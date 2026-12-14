@@ -812,6 +812,77 @@ disk_cleanup.py: say what coding agents have left on the disk, and what removing
 | `main_remove(parser, args, *, machine, probe, free) -> int` | function | 1663 | (no docstring) |
 | `main(argv, *, machine, probe, free) -> int` | function | 1689 | (no docstring) |
 
+## skills.milestone.process-phase.scripts.milestone_grants — `skills/milestone/process-phase/scripts/milestone_grants.py`
+Components: milestone.grants
+Private, installed-only milestone grants. No action, signing or automatic bootstrap.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `require(condition)` | function | 44 | (no docstring) |
+| `canonical(value)` | function | 49 | (no docstring) |
+| `digest(raw)` | function | 54 | (no docstring) |
+| `unique(pairs)` | function | 58 | (no docstring) |
+| `decode(raw, limit, *, exact)` | function | 64 | (no docstring) |
+| `fields(value, keys)` | function | 71 | (no docstring) |
+| `number(value, minimum, maximum)` | function | 75 | (no docstring) |
+| `version(value)` | function | 79 | (no docstring) |
+| `hex_id(value)` | function | 83 | (no docstring) |
+| `text(value, limit)` | function | 87 | (no docstring) |
+| `name(value)` | function | 93 | (no docstring) |
+| `scope(value)` | function | 97 | (no docstring) |
+| `items(values, *, empty, distinct)` | function | 101 | (no docstring) |
+| `denials(values)` | function | 108 | (no docstring) |
+| `path_value(value, *, relative)` | function | 113 | (no docstring) |
+| `identity(value)` | function | 122 | (no docstring) |
+| `tree_map(values)` | function | 129 | (no docstring) |
+| `executable(value)` | function | 147 | (no docstring) |
+| `counts(value)` | function | 153 | (no docstring) |
+| `validate_terms(terms)` | function | 159 | Validate every alternative, including those unrelated to the current request. |
+| `safe_mode(info, *, private, directory)` | function | 218 | (no docstring) |
+| `directory(path, *, private)` | function | 226 | (no docstring) |
+| `exists(path)` | function | 238 | (no docstring) |
+| `outside_git(path)` | function | 246 | (no docstring) |
+| `separate(path, roots)` | function | 253 | (no docstring) |
+| `reader(path, *, private, checked_parent)` | function | 259 | (no docstring) |
+| `read(path, limit, *, private)` | function | 274 | (no docstring) |
+| `pinned_binary(pin, forbidden)` | function | 281 | (no docstring) |
+| `installation(pin, provider, forbidden)` | function | 291 | Authenticate the complete clean installation before loading its resolver. |
+| `run(argv, data)` | function | 327 | (no docstring) |
+| `live_identity(pin)` | function | 337 | (no docstring) |
+| `git_config(git, common)` | function | 344 | Feed bytes to Git's parser. Never execute Git in or against the checkout. |
+| `membership(tree, common)` | function | 362 | (no docstring) |
+| `attached(git, common, admin, approved)` | function | 376 | Support the files ref backend. A symbolic but unborn branch is insufficient. |
+| `local_denials(root)` | function | 391 | (no docstring) |
+| `route(router, plugin, provider, root, client)` | function | 402 | Use only the pinned resolver's data reader. Do not invoke its setup CLI. |
+| `temporary(parent, value)` | function | 418 | (no docstring) |
+| `signature_bytes(value)` | function | 431 | (no docstring) |
+| `Host` | class | 437 | Single independently provisioned account and clone, with no discovery fallback. |
+| `Host.signer(self)` | method | 474 | (no docstring) |
+| `Host.verify(self, document, signature)` | method | 490 | (no docstring) |
+| `Host.producers(self, terms)` | method | 496 | (no docstring) |
+| `Host.live(self, terms, repo, action)` | method | 519 | Check all identities and sources, and the current tree's exact attached pair at use. |
+| `proposal(raw)` | function | 544 | (no docstring) |
+| `marker(row)` | function | 566 | (no docstring) |
+| `validate_ledger(state, host)` | function | 574 | Check structure even for inspection, negative transitions and recovery. |
+| `operation(state)` | function | 623 | (no docstring) |
+| `remaining(state, terms)` | function | 629 | (no docstring) |
+| `sync_dir(path)` | function | 643 | (no docstring) |
+| `publish(path, data)` | function | 651 | (no docstring) |
+| `head(raw, revision)` | function | 657 | (no docstring) |
+| `Transaction` | class | 661 | Keep both anchors and any interruption intent under the state directory lock. |
+| `Transaction.save(self)` | method | 693 | (no docstring) |
+| `Transaction.proof(self)` | method | 717 | (no docstring) |
+| `locked(*, recovery)` | function | 725 | Resolve no host paths at import time. Filter all boundary failures here. |
+| `pending_for(document, signed)` | function | 750 | (no docstring) |
+| `GrantStore` | class | 755 | Owner administration and internal read-only eligibility. No effect is dispatched. |
+| `GrantStore.prepare(self, terms, *, recovery, restore) -> bytes` | method | 758 | (no docstring) |
+| `GrantStore.apply(self, document, signature) -> None` | method | 781 | (no docstring) |
+| `GrantStore.inspect(self) -> dict` | method | 803 | (no docstring) |
+| `GrantStore.revoke(self, *, uncertain) -> None` | method | 821 | (no docstring) |
+| `GrantStore.restrict(self, milestone, choice, denied) -> None` | method | 832 | Record a fresh delegated start or tighten its marker. Resume only calls check. |
+| `GrantStore.check(self, *, repo, client, milestone, action) -> dict` | method | 856 | Return private terms for comparison only. The caller must recheck at each effect. |
+| `main(argv) -> int` | function | 874 | (no docstring) |
+
 ## skills.milestone.process-phase.scripts.milestone_permissions — `skills/milestone/process-phase/scripts/milestone_permissions.py`
 Components: milestone.permissions
 Compare one milestone action with complete alternatives without granting permission.

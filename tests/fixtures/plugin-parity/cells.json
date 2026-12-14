@@ -138,11 +138,13 @@
     "milestone": {
       "mode": "milestone",
       "positive": "Resolve the two coordinators, read the gate of a native numbered record and match an exact commit scope",
-      "negative": "Refuse duplicate record fields and missing spec or ruling instructions. Report a changed branch as a scope difference",
+      "negative": "Refuse duplicate record fields, missing spec or ruling instructions and an unsigned grant. Report a changed branch as a scope difference",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
         "skills/process-milestone-phase/SKILL.md": "milestone-phase/2",
+        "skills/process-phase/scripts/milestone_grants.py": "@milestone_grants",
+        "skills/process-milestone-phase/scripts/milestone_grants.py": "@milestone_grants",
         "skills/process-phase/scripts/milestone_permissions.py": "@milestone_permissions",
         "skills/process-milestone-phase/scripts/milestone_permissions.py": "@milestone_permissions",
         "skills/process-phase/scripts/milestone_state.py": "@milestone_state",
@@ -581,6 +583,10 @@
     "phase_tool": [
       "01",
       "UNKNOWN_PHASE"
+    ],
+    "milestone_grants": [
+      2,
+      "milestone grant refused"
     ],
     "milestone_permissions": [
       [

@@ -148,14 +148,14 @@ def test_the_index_shows_which_script_runs_which():
     installed_targets = [
         "cleanup.scan", "coders.attribution", "coders.capture", "coders.usage", "commits.check", "commits.install",
         "components.index", "components.ontology", "components.reach", "components.rules", "handoff.notes",
-        "milestone.permissions", "phase.coder_pool", "phase.codex_gate", "phase.state", "phase.test_selection",
+        "milestone.grants", "milestone.permissions", "phase.coder_pool", "phase.codex_gate", "phase.state", "phase.test_selection",
         "review.rounds", "routing.prompt", "routing.setup",
     ]
     parity = entry("plugins.parity")
     assert f"- also_runs: {', '.join(installed_targets)}\n" in parity
     # The catalog abbreviates the parity worker's runs. The graph lists every target.
     parity_targets = sorted([*installed_targets, "plugins.build"])
-    assert f"- runs: {', '.join(parity_targets[:12])}, … +8 more (graph.md)\n" in parity
+    assert f"- runs: {', '.join(parity_targets[:12])}, … +9 more (graph.md)\n" in parity
     graph = (ROOT / INDEX / "graph.md").read_text()
     assert re.findall(r"^#### plugins\.parity => (\S+) \(runs\)$", graph, re.MULTILINE) == parity_targets
     release = entry("plugins.release")
@@ -163,7 +163,7 @@ def test_the_index_shows_which_script_runs_which():
     assert "- also_runs: plugins.parity\n" in release
     assert reverse_edges("plugins.build") == ["plugins.parity", "plugins.release"]
     assert reverse_edges("plugins.parity") == ["plugins.release"]
-    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.permissions",
+    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.grants", "milestone.permissions",
                    "phase.test_selection", "routing.prompt"):
         assert reverse_edges(target) == ["plugins.parity"]
     assert reverse_edges("commits.check") == ["commits.install", "plugins.parity", "sync.copies"]
@@ -199,17 +199,22 @@ def test_the_index_shows_which_script_runs_which():
     assert "- runs: coders.usage, components.index, components.rules, phase.state, routing.setup\n" in checks
     assert "- also_runs: components.index, components.rules, phase.state, routing.setup\n" in checks
     assert reverse_edges("routing.setup") == [
-        "coders.attribution", "commits.check", "components.rules", "phase.state", "plugins.parity"]
+        "coders.attribution", "commits.check", "components.rules", "milestone.grants", "phase.state", "plugins.parity"]
     assert "- runs: commits.install, components.rules\n" in entry("handoff.notes")
     assert reverse_edges("components.rules") == [
         "commits.check", "components.index", "handoff.notes", "phase.codex_gate", "phase.state", "plugins.parity"]
     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
+    grant_script = "skills/milestone/process-phase/scripts/milestone_grants.py"
+    assert f"- modules: {grant_script}\n" in entry("milestone.grants")
+    for field in ("runs", "also_runs"):
+        assert f"- {field}: routing.setup\n" in entry("milestone.grants")
     result = index(ROOT, "review", "--all")
     assert result.returncode == 0, result.stderr
     review = result.stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
-    assert "## Run-time loads an entry states and the code does not show (40)\n" in review
+    assert "## Run-time loads an entry states and the code does not show (42)\n" in review
+    assert "milestone.grants: also_runs routing.setup\n" in review
     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
         f"phase.state: also_runs {target}" for target in state_targets
         if target not in ("phase.coder_pool", "review.rounds")]
@@ -218,7 +223,7 @@ def test_the_index_shows_which_script_runs_which():
         f"plugins.parity: also_runs {target}" for target in installed_targets if target != "routing.setup"]
     assert [row for row in review.splitlines() if row.startswith("plugins.release: also_runs ")] == [
         "plugins.release: also_runs plugins.parity"]
-    assert "## Run-time loads the script cannot read (a setting, a computed path) (29)\n" in review
+    assert "## Run-time loads the script cannot read (a setting, a computed path) (30)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script = "skills/components/scripts/rules_check.py"
     parity_script = "devtools/plugin_parity.py"
@@ -233,6 +238,8 @@ def test_the_index_shows_which_script_runs_which():
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
         if path == parity_script:
             assert "runpy.run_path(str(path), init_globals=shared)" in call
+        if path == grant_script:
+            assert "runpy.run_path(str(self.plugin / ROUTER))" in call
         if path == release_script:
             assert 'subprocess.run([sys.executable, "-I", "-S", "-B", runner]' in call
         if path == milestone_script:
@@ -249,6 +256,7 @@ def test_the_index_shows_which_script_runs_which():
     assert sum("runpy.run_path(" in call for call in verification_calls) == 1
     assert sum("subprocess.run([sys.executable," in call and '"status"' in call for call in verification_calls) == 1
     assert sorted(found) == sorted([(parity_script, "(plugins.parity)", "runs", False, True),
+                                    (grant_script, "(milestone.grants)", "runs", False, True),
                                     (release_script, "(plugins.release)", "runs", False, True),
                                     ("skills/components/scripts/ontology_admission.py", "(components.ontology)", "runs", False, False),
                                     ("skills/components/scripts/ontology_snapshot.py", "(components.ontology)", "runs", False, False),

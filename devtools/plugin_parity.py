@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "c86e1fa257b4c575f29b03bcec97d6e5d0d9671cb1cf7ee63e49075c2cb79959"
+CASE_SHA256 = "671cff21cfe61449ca33d4f02695c1cd4548ece6c5b2a2fc95d358982d813de6"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -110,8 +110,9 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
-ADDITIONS |= {"skills/process-milestone-phase/scripts/milestone_permissions.py",
-              "skills/process-phase/scripts/milestone_permissions.py"}
+ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
+              for entry in ("process-phase", "process-milestone-phase")
+              for name in ("milestone_permissions", "milestone_grants")}
 
 
 def require(condition, message):
@@ -942,6 +943,23 @@ class Probes:
         planning.rmdir()
         return entry["id"], denied["error"]["code"]
 
+    def milestone_grants(self, path):
+        """An installed owner CLI must refuse missing proof without touching a real account."""
+        harness = """
+import os, pwd, runpy, sys
+home = sys.argv.pop(1)
+pwd.getpwuid = lambda uid: pwd.struct_passwd(("fixture", "x", uid, os.getgid(), "", home, "/bin/false"))
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+        request = json.dumps({"document": '{"version":1}', "signature": ""}, separators=(",", ":"))
+        with tempfile.TemporaryDirectory(dir=self.plugin.parent) as private:
+            out, error = invoke(self.root, sys.executable, "-I", "-S", "-B", "-c", harness,
+                                private, path, "apply", code=2, stdin=request)
+            require(not out and not list(Path(private).iterdir()), "unsigned apply produced output or state")
+            observed(error, "milestone grant refused\n")
+            return 2, error.strip()
+
     def milestone_permissions(self, path):
         """Check commit and review refusals while returning the published branch pair."""
         compare = load(path)["compare_scope"]
@@ -1181,7 +1199,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 44, "coverage: expected 44 executable probes")
+    require(len(requests) == 46, "coverage: expected 46 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

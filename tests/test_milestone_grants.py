@@ -37,10 +37,12 @@ from pathlib import Path
 _, home, now, fault, script, *args = sys.argv
 pwd.getpwuid = lambda uid: pwd.struct_passwd(("fixture", "x", uid, os.getgid(), "", home, "/bin/false"))
 time.time = lambda: int(now)
-if fault == "interrupt":
+if fault in ("interrupt", "after-rename"):
     replace = os.replace
     def publish(source, target, *args, **kwargs):
         if Path(target).name == "head.json":
+            if fault == "after-rename":
+                replace(source, target, *args, **kwargs)
             raise OSError("private-canary-interrupted")
         return replace(source, target, *args, **kwargs)
     os.replace = publish
@@ -662,3 +664,201 @@ def test_t8_cli_privacy_missing_proof_and_untrusted_delivery(sandbox, provider, 
     assert lab.inspect()["active"] is False
     lab.apply(document, signature)
     assert lab.inspect()["terms"] == lab.terms
+
+
+def test_t2_saved_binding_and_stricter_policy_win_across_trees(lab):
+    lab.enroll()
+    route = lab.a / ROUTE
+    saved = json.loads(route.read_bytes())
+    for config in (dict(saved, providers={}), dict(saved, delivery=dict(codex="sync", claude="plugin"),
+                                                 providers={"claude": "dvtm"})):
+        route.write_bytes(canonical(config))
+        lab.check(refuse=True)
+    route.write_bytes(canonical(saved))
+    flags = lab.a / ".codex/config.toml"
+    flags.parent.mkdir()
+    flags.write_text('[plugins."dvtm@dvt"]\nenabled = false\n')
+    lab.check(refuse=True)
+    flags.unlink()
+    receipt = lab.a / ".devtools/workflow-routing/hooks.json"
+    receipt.parent.mkdir()
+    receipt.write_bytes(b'{"previous":{}}')
+    lab.check(refuse=True)
+    receipt.unlink()
+    policy = lab.b / ".devtools/milestone-grants.json"
+    policy.write_bytes(canonical(dict(version=1, denied=["review"])))
+    lab.check("review", refuse=True)
+    lab.check("capture")
+    policy.write_bytes(canonical(dict(version=1, denied=[], allow=["review"])))
+    lab.check(refuse=True)
+    policy.unlink()
+    lab.check("review")
+
+
+def test_t2_checkout_code_is_neither_a_binary_pin_nor_a_resolver(lab):
+    lab.enroll()
+    trap = lab.a / "git"
+    signal = lab.base / "executed"
+    trap.write_text(f'#!/bin/sh\ntouch "{signal}"\nexit 0\n')
+    trap.chmod(0o700)
+    (lab.a / "json.py").write_text(f'open({str(signal)!r}, "w").close()')
+    (lab.a / "setup.py").write_text(f'open({str(signal)!r}, "w").close()')
+    lab.check(cwd=lab.a, env={"PATH": str(lab.a), "PYTHONPATH": str(lab.a), "GIT_EXEC_PATH": str(lab.a)})
+    for role in ("git", "verifier"):
+        private(lab.host, canonical(dict(lab.pins, **{role: executable(trap)})))
+        lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    private(lab.host, canonical(lab.pins))
+    config = lab.main / ".git/config"
+    raw = config.read_bytes()
+    config.write_bytes(raw + b'\n[core]\n\tworktree = /\n')
+    lab.check(refuse=True)
+    config.write_bytes(raw + b'\n[include]\n\tpath = /dev/null\n')
+    lab.check(refuse=True)
+    assert not signal.exists()
+
+
+def test_t3_all_signed_producers_and_terms_stay_in_scope(lab):
+    producer = lab.home / "controller"
+    producer.write_bytes(b"#!/bin/sh\nexit 86\n")
+    producer.chmod(0o700)
+    controller = dict(lab.terms["actions"]["capture"][0], budget=deepcopy(BUDGET),
+                      commands=[dict(executable=executable(producer), argv=["observe", "usage"])])
+    lab.terms["actions"]["controller"] = [controller]
+    lab.enroll()
+    lab.check("controller")
+    producer.chmod(0o600)
+    lab.check("commit", refuse=True)
+    producer.chmod(0o700)
+    producer.write_bytes(b"#!/bin/sh\nexit 87\n")
+    lab.check("review", refuse=True)
+    controller["commands"][0]["executable"] = executable(producer)
+    for field, value in (("commands", []), ("commands", [dict(controller["commands"][0], argv=["*"])]),
+                         ("budget", dict(BUDGET, cumulative=dict(calls=11, micro_usd=2000))),
+                         ("data", dict(controller["data"], private_paths=[str(lab.state)])),
+                         ("data", dict(controller["data"], send=["transcript"]))):
+        invalid = deepcopy(lab.terms)
+        invalid["actions"]["controller"][0][field] = value
+        lab.run("prepare", data=canonical(invalid), refuse=True)
+    lab.check("capture", refuse=True)
+
+
+def test_t3_simultaneous_apply_consumes_one_challenge(lab):
+    from concurrent.futures import ThreadPoolExecutor
+
+    document = lab.prepare()
+    data = canonical(dict(document=document.decode(), signature=lab.sign(document).decode()))
+    before = snapshot(lab.projects)
+    command = [sys.executable, "-I", "-S", "-B", "-c", HARNESS, lab.home, str(NOW), "-", lab.script, "apply"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = [pool.submit(subprocess.run, command, env=lab.env, cwd=lab.base,
+                            input=data, capture_output=True, timeout=15) for _ in range(2)]
+    results = [job.result() for job in jobs]
+    assert sorted((p.returncode, p.stdout, p.stderr) for p in results) == [(0, b"", b""), (2, b"", REFUSAL)]
+    assert lab.inspect()["generation"] == 1
+    assert snapshot(lab.projects) == before
+
+
+def test_t4_only_signed_targeted_change_relaxes_markers(lab):
+    lab.enroll()
+    lab.run("restrict", "first", "declined", "capture")
+    lab.run("restrict", "first", "declined", "commit")
+    lab.run("restrict", "other", "never")
+    amendment = lab.prepare("amend")
+    lab.apply(amendment, lab.sign(amendment))
+    lab.check(refuse=True)
+    assert lab.inspect()["opt_out"]
+    for selected in ("@repository", "first"):
+        document = lab.run("prepare", "--restore", selected, data=canonical(lab.terms))
+        assert json.loads(document)["restore"] == selected
+        lab.apply(document, lab.sign(document, "other"), refuse=True)
+        lab.check(refuse=True)
+        lab.apply(document, lab.sign(document))
+        lab.check("review")
+        if selected == "@repository":
+            lab.check(refuse=True)
+            lab.check("commit", refuse=True)
+    lab.check()
+    lab.check("commit")
+    lab.check(milestone="other", refuse=True)
+
+
+def test_t5_revoke_without_grant_and_without_live_tools(lab):
+    lab.run("revoke")
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    recovery = lab.prepare("recover")
+    lab.apply(recovery, lab.sign(recovery))
+    lab.run("restrict", "first", "standing")
+    lab.check()
+    lab.projects.rename(lab.base / "offline")
+    lab.signers.unlink()
+    missing = dict(path=str(lab.base / CANARY), sha256="f" * 64)
+    private(lab.host, canonical(dict(lab.pins, git=missing, verifier=missing)))
+    assert not lab.inspect()["active"]
+    lab.run("revoke")
+    assert lab.inspect()["revoked"]
+
+
+def test_t6_an_interruption_after_witness_rename_still_blocks(lab):
+    lab.enroll()
+    document = lab.prepare("amend")
+    proof = lab.sign(document)
+    lab.apply(document, proof, fault="after-rename", refuse=True)
+    assert json.loads(lab.head.read_bytes())["sha256"] == digest(lab.ledger.read_bytes())
+    lab.check(refuse=True)
+    lab.apply(document, proof, refuse=True)
+    recovery = lab.prepare("recover")
+    lab.check(refuse=True)
+    lab.apply(recovery, lab.sign(recovery))
+    lab.check()
+    lab.check("review", refuse=True)
+    amendment = lab.prepare("amend")
+    lab.apply(amendment, lab.sign(amendment))
+    lab.check("review", refuse=True)
+
+
+def test_t6_known_joint_restore_disables_prior_scope_and_balances(lab):
+    lab.enroll()
+    lab.run("revoke", "--uncertain")
+    lab.check(refuse=True)
+    recovery = lab.prepare("recover")
+    lab.apply(recovery, lab.sign(recovery))
+    lab.check(refuse=True)
+    assert lab.inspect()["uncertain"]
+    assert lab.inspect()["remaining"]["cumulative"] == {"calls": 0, "micro_usd": 0}
+
+
+def test_t7_reject_unsafe_ancestors_and_hidden_payloads(lab):
+    lab.enroll()
+    for path in (lab.plugin.parent, lab.script.parent, lab.home, lab.projects):
+        before = path.stat().st_mode
+        path.chmod(0o777)
+        lab.check(refuse=True)
+        path.chmod(before)
+    added = lab.plugin / "surprise.py"
+    added.write_text("raise SystemExit(0)")
+    lab.check(refuse=True)
+    added.unlink()
+    lab.check()
+
+
+def test_t3_exact_installed_launcher_and_non_executing_producer(lab):
+    launcher = lab.plugin / "bin/dvt-python"
+    row = dict(lab.terms["actions"]["capture"][0],
+               commands=[dict(executable=executable(launcher), argv=["-I", "-S", "-B", "observe"])])
+    lab.terms["actions"] = {"setup": [row]}
+    lab.enroll()
+    lab.check("setup")
+    launcher.chmod(0o644)
+    lab.check("setup", refuse=True)
+
+
+def test_t6_no_repair_from_a_replaced_or_lost_publication_intent(lab):
+    lab.enroll()
+    lab.run("restrict", "second", "local-only", fault="interrupt", refuse=True)
+    intent = lab.head.with_name("publishing.json")
+    record = json.loads(intent.read_bytes())
+    private(intent, canonical(dict(record, after="e" * 64)))
+    lab.run("prepare", "--recovery", data=canonical(lab.terms), refuse=True)
+    intent.unlink()
+    lab.run("prepare", "--recovery", data=canonical(lab.terms), refuse=True)
+    lab.check(refuse=True)

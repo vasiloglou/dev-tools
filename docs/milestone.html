@@ -88,10 +88,175 @@
         changes, the helper reports <code>branch</code>. It never combines a
         branch from one alternative with a commit scope from another.</p>
       <p>A match grants no permission and triggers no action. The workflow
-        still asks for your choices for each milestone. Standing consent
-        across milestones is unavailable.</p>
+        still asks for your choices for each milestone. The optional <a href="#grants">private grant helper</a>
+        checks signed terms separately.</p>
     </div>
   </div>
+</div></section>
+
+<section id="grants"><div class="wrap">
+  <div class="section-head">
+    <h2>Manage a private milestone grant</h2>
+    <p>Both plugins can check signed terms across registered worktrees. This optional helper
+      does not install hooks, collect data, launch a controller or review, debit a balance,
+      commit, or authorize publication. The workflow still asks for your choices.
+      Installation alone creates no grant.</p>
+  </div>
+  <h3>Establish trust before running the helper</h3>
+  <p>Use a trusted POSIX account and clock, protected local storage with file locks,
+    atomic rename and directory synchronization, Python 3.11+ and OpenSSH with detached
+    signatures. Keep the signing key and signing agent on a separate owner system.
+    Keep untrusted processes out of the helper account. Arbitrary code running as that
+    account, a privileged clock change or rolling both stores back together defeats
+    these checks. Use one clone per account. Keep the witness out of ledger backups.</p>
+  <p>Independently authenticate the interpreter, Git, ssh-keygen, the owner public key,
+    each checkout and a clean release installation before taking any digests. Compare
+    the entire package to a trusted release. A self-hash cannot establish trust.
+    Use absolute physical paths with protected ancestors, outside repositories for the
+    tools, private data, installation and both stores. Avoid links, extra files, caches
+    and group or public write access. Private directories require mode 0700 and files 0600.</p>
+  <p>For Claude Code verify the installation identified by <code>${CLAUDE_PLUGIN_ROOT}</code>.
+    For Codex verify the absolute root containing the invoking skill. Both <code>dvtp</code>
+    and <code>dvtm</code> ship the paths below. The equivalent stable path is
+    <code>skills/process-phase/scripts/milestone_grants.py</code>. Source and sync copies
+    cannot enroll. Set <code>P</code> to the verified installation and <code>CLIENT</code>
+    to <code>codex</code> or <code>claude</code>. Run the installed workflow resolver
+    first as the normal workflow client in each worktree, outside the owner terminal.
+    Require <code>milestone</code>, exit 0, plugin delivery and an explicit saved
+    provider for this client. Resolve receipt or client conflicts before proceeding.</p>
+  <pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" resolve \
+  --project . --harness "$CLIENT" --requested milestone</pre>
+
+  <h3>Provision once, outside every checkout</h3>
+  <p>In a fresh private directory in an owner terminal, set <code>PY</code>, <code>P</code>,
+    <code>GIT</code>, <code>VERIFY</code> and <code>PUBLIC</code> to the verified Python,
+    installation directory, Git, ssh-keygen and single Ed25519 public key file.
+    Set <code>PROVIDER</code> to the installed name, <code>CLIENT</code> to <code>codex</code>
+    or <code>claude</code>, and <code>EXPIRES</code> to a future integer UTC epoch second.
+    Set <code>COMMON</code> to the main checkout's <code>.git</code> directory,
+    <code>TREE</code> to an existing trusted worktree, <code>ADMIN</code> to its registered
+    Git directory and <code>REF</code> to its exact topic ref, such as <code>refs/heads/topic-a</code>.
+    For the main tree use the common directory as its admin. For a linked tree verify both
+    links under <code>worktrees</code>. Use ordinary Git format 0, SHA-1 files refs,
+    absolute worktree links and no config includes or worktree overrides.</p>
+  <p>Only on a known first use, run this provisioning example after reviewing the sample
+    commit scope. Never recreate a lost store with it. It refuses existing directories.
+    The public signer list maps the exact principal <code>owner</code> to the verified key.
+    Stop on any error. In subsequent sessions set <code>GRANT</code> again without
+    repeating provisioning.</p>
+  <pre class="code">umask 077
+GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
+"$PY" -I -S -B - "$P" "$GIT" "$VERIFY" "$PUBLIC" "$COMMON" "$TREE" "$ADMIN" \
+  "$PROVIDER" "$CLIENT" "$REF" "$EXPIRES" &lt;&lt;'PY'
+import hashlib, json, os, pwd, secrets, sys
+from pathlib import Path
+plugin, git, verify, public, common, tree, admin = map(Path, sys.argv[1:8])
+provider, client, ref, expires = sys.argv[8:]
+home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+store, witness = home / ".devtools-grants", home / ".devtools-grant-witness"
+def encode(obj):
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+def binary(path):
+    return dict(path=str(path), sha256=sha(path))
+def identity(path):
+    s = path.stat()
+    return dict(path=str(path), device=s.st_dev, inode=s.st_ino)
+def create(path, data):
+    with path.open("xb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+trees = [dict(root=identity(tree), admin=identity(admin), refs=[ref])]
+payload = {str(p.relative_to(plugin)): sha(p) for p in plugin.rglob("*") if p.is_file()}
+store.mkdir(mode=0o700)
+witness.mkdir(mode=0o700)
+create(store / "allowed_signers", b"owner " + public.read_bytes())
+host = dict(version=1, principal="owner", signers_sha256=sha(store / "allowed_signers"),
+            git=binary(git), verifier=binary(verify), clone=identity(common), provider=provider,
+            installation=dict(root=str(plugin), payload=payload), worktrees=trees, denied=[])
+zero = dict(calls=0, micro_usd=0)
+seed = dict(version=1, lineage=secrets.token_hex(32), revision=0, generation=0, grant=None,
+            revoked=False, pending=None, restrictions={}, opt_out=False,
+            spent=dict(cumulative=zero, milestones={}))
+create(store / "host.json", encode(host))
+create(store / "ledger.json", encode(seed))
+create(witness / "head.json", encode(dict(version=1, revision=0, sha256=sha(store / "ledger.json"))))
+commit = dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/item.py"]))
+create(Path("terms.json"), encode(dict(client=client, worktrees=trees, expires=int(expires),
+                                      actions=dict(commit=[commit]))))
+PY</pre>
+  <p>For another tree add a separate identity pair and its own refs. Future topic refs
+    can be listed in advance. Use requires a live attached pair. Authenticate changes
+    to <code>host.json</code> independently, including upgrades. Preserve both stores.
+    Narrow the host list with <code>denied</code>. A checkout may only restrict the
+    grant through <code>.devtools/milestone-grants.json</code>, for example
+    <code>{"version":1,"denied":["review"]}</code>. Denials in any signed tree or
+    the main checkout apply across the grant.</p>
+
+  <h3>Choose complete terms and sign each change</h3>
+  <p>Keep private JSON in sorted compact UTF-8 as produced by <code>encode</code> above,
+    without a trailing newline. Limit a proposal to 1 MiB. Include only selected actions,
+    each with 1–128 complete alternatives. Use exact names and paths without patterns.
+    The commit example covers a literal repository-relative path on one branch.
+    For other actions build each row from these fields.</p>
+  <ul>
+    <li><code>capture</code> requires <code>source</code> with a named <code>kind</code>
+      and <code>executable</code> from <code>binary</code>, plus <code>data</code> with
+      a nonempty <code>read</code> list, a <code>send</code> subset, existing private
+      absolute <code>private_paths</code> and integer <code>retention_days</code> (0–36500).</li>
+    <li><code>setup</code> adds <code>commands</code>, a list of objects with a pinned
+      <code>executable</code> and exact <code>argv</code> argument list.
+      <code>controller</code> requires those same fields plus <code>budget</code>.</li>
+    <li><code>review</code> requires <code>data</code>, <code>budget</code> and a
+      <code>reviewer</code> with exact <code>route</code>, <code>recipient</code>,
+      <code>model</code>, <code>effort</code> and nonempty <code>subjects</code> list.</li>
+    <li>Use the same budget for every review and controller alternative. Both
+      <code>milestone</code> and <code>cumulative</code> need nonnegative integer
+      <code>calls</code> and <code>micro_usd</code> ceilings for incremental cost.
+      Exhausting either unit blocks use. These ceilings do not enforce provider billing.</li>
+  </ul>
+  <pre class="code">"$PY" -I -S -B "$GRANT" prepare &lt; terms.json &gt; proposal.json</pre>
+  <p>Transfer the exact file privately to the independent owner system. Read the full
+    proposal there. Check the installation, identities, terms, operation, revision,
+    restrictions being restored and deadline. Sign only those approved bytes with
+    the trusted signer and return the detached signature privately. Keep all files
+    and command output out of transcripts, shared logs and version control.</p>
+  <pre class="code">"$SIGNER" -Y sign -n dev-tools-milestone-grant -f "$OWNER_KEY" proposal.json</pre>
+  <p>Back in the private helper directory, apply once before the earlier of ten minutes
+    and grant expiry. A new proposal, restriction or revocation cancels the challenge.</p>
+  <pre class="code">"$PY" -I -S -B - &lt;&lt;'PY' | "$PY" -I -S -B "$GRANT" apply
+import json, sys
+from pathlib import Path
+request = dict(document=Path("proposal.json").read_bytes().decode(),
+               signature=Path("proposal.json.sig").read_bytes().decode())
+sys.stdout.buffer.write(json.dumps(request, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+PY
+"$PY" -I -S -B "$GRANT" inspect</pre>
+  <p>Inspection reports the private terms, expiry, balances and restrictions. Active
+    status concerns the signed grant alone. Every use must recheck the current installation,
+    signer, policy, client, worktree and branch. A check produces no reusable credential.
+    To amend, repeat preparation and signing for the entire replacement. Existing spending
+    follows the lineage. Include unchanged terms explicitly.</p>
+  <h3>Restrict, revoke or recover</h3>
+  <p>Applying terms alone opens no milestone. The internal <code>GrantStore.restrict</code>
+    operation records a marker at a fresh, independently delegated start. Only
+    <code>check</code> reads eligibility on resume. Never create a fresh marker to
+    repair missing evidence. In that case stay local-only. A one-time choice carries
+    no saved approval. A decline blocks the listed
+    actions across trees. Never remember blocks repository reuse while leaving separate
+    one-time choices available. Only a new signature on <code>prepare --restore @repository</code>
+    can lift that opt-out. A separate <code>prepare --restore MILESTONE</code> can reopen
+    a named scope. An ordinary amendment preserves both.</p>
+  <pre class="code">"$PY" -I -S -B "$GRANT" revoke</pre>
+  <p>Inspection and revocation work away from the checkout. After revocation or a witnessed
+    interruption use <code>prepare --recovery</code> with the terms and repeat the signing
+    and apply commands. Uncertain balances stay exhausted across amendments. If an anchor is
+    missing or the surviving evidence cannot prove the last state, leave reuse disabled.
+    After a known joint restore run <code>revoke --uncertain</code> before any use.
+    Confirm independently and sign <code>prepare --recovery --restore @repository</code>
+    to reopen the repository. Prior scopes remain local-only until explicitly restored.</p>
 </div></section>
 
 <section><div class="wrap">
