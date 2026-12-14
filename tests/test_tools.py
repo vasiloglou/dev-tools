@@ -10979,3 +10979,86 @@ def test_estimate_actual_prose_revisions(tmp_path):
     assert cost["categories"]["source"]["ratio"] == 3
     cost = planning_observation(p, milestone=True, base=revisions[3], candidate=candidate)
     assert cost["reason"] and cost["categories"]["source"]["ratio"] is None and not cost["questions"]
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_planning_growth_r1_regression_reactivated(planning_draft):
+    p, milestone, folder = planning_draft
+    plan = folder / ("reader-plan.md" if milestone else "01-01-PLAN.md")
+    producer, consumer = ("phase-1", "phase-2") if milestone else ("01", "02")
+    active = dict(producer=producer, consumer=consumer)
+    for count in (0, 2, 3):
+        rows = [dict(id=key, **(active if i < count else {"defer": "export"}))
+                for i, key in enumerate(("csv", "pdf", "txt"))]
+        plan.write_text("".join("dvt-obligation " + json.dumps(row) + "\n" for row in rows))
+        if count < 3:
+            commit(p.root)
+    view = planning_observation(p, milestone=milestone)
+    assert view["changes"]["initial"]["transfers"] == dict(csv=active, pdf=active, txt=active)
+    assert view["changes"]["previous"]["transfers"] == dict(txt=active)
+    assert view["transfer_warnings"] == [producer] and not view["owner_required"]
+
+
+@pytest.mark.parametrize("case", ["rejected", "retained", "fenced", "example", "subsection", "appendix", "misplaced"])
+def test_estimate_actual_r1_regression_prose(native_progress, case):
+    p = native_progress
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    plan, spec = notes / "reader-plan.md", notes / "phase-1-spec.md"
+    plan.write_text("# Reader\n")
+    decision = "Adopt §7, the verification scope and estimates on these bytes."
+    if case == "rejected":
+        decision += " REJECTED"
+    elif case == "retained":
+        decision += " Continue with the failing cases after measured entry."
+    detail = {"fenced": "  ~~~~text\n~~~\n# 11 items\n  ~~~~~\n",
+              "example": "```text\n" + estimate_line(1, 100, source=50) + "```\n",
+              "subsection": "### 1. Detail\n", "appendix": "## Appendix\n"}.get(case, "")
+    heading = "## 9. Scope\n### 10. Detail\n" if case == "misplaced" else "## 10. Size\n"
+    spec.write_text("# Read\n" + heading + detail + estimate_line(1, 2))
+    (notes / "phase-1-gate.md").write_text(
+        "2026-12-14 · delegated approval (auto=true), under 001-plan.md and auto-intake.md.\n\n"
+        f"{decision}\n\n## Bound inputs (SHA-256)\n\n"
+        f"    {progress_digest(plan)}  {plan.name}\n    {progress_digest(spec)}  {spec.name}\n")
+    base = cost_commit(p)
+    (p.root / "reader.py").write_text("x = 1\n" * 6)
+    cost = planning_observation(p, milestone=True, base=base, candidate=cost_commit(p))
+    row = cost["categories"]["source"]
+    assert row["added"] == 6
+    if case in ("rejected", "appendix", "misplaced"):
+        assert row["ratio"] is None and cost["reason"] and not cost["questions"]
+    else:
+        assert cost["estimate_sha256"] == progress_digest(spec) and row["ratio"] == 3
+
+
+def test_planning_growth_r1_regression_sections(native_progress):
+    p = native_progress
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    section = ("### Phase 1 · Read\r\n### 1. Detail\r\n## Verification\r\n"
+               "   ````md\r\n```\r\n### Phase 9\r\n- **Verify:** example\r\n"
+               'dvt-obligation {"id":"example","defer":"later"}\r\n# comment\r\n  `````\r\n'
+               "| Case |\r\n|---|\r\n| Read |\r\n| List |\r\n").encode()
+    plan = notes / "reader-plan.md"
+    plan.write_bytes(b"## 4. Phases\r\n" + section + b"## Appendix\r\nExtra\r\n")
+    items = planning_observation(p, milestone=True)["items"]
+    assert "phase-9" not in items
+    first = items["phase-1"]["current"]
+    assert first["sha256"] == hashlib.sha256(section).hexdigest() and first["words"] == len(section.split())
+    for row in (first, items["plan"]["current"]):
+        assert (row["gates"], row["obligations"]) == (2, 0)
+
+
+@pytest.mark.parametrize("ending", ["## Verification\n", " ~~~md\ndvt-obligation example only\n"],
+                         ids=["verification", "open-fence"])
+def test_planning_growth_r1_regression_roadmap_files(roadmap_scan, ending):
+    p = roadmap_scan
+    folder = p.planning / "phases/01-scan"
+    folder.mkdir(parents=True, exist_ok=True)
+    first, second = folder / "01-01-PLAN.md", folder / "01-02-PLAN.md"
+    first.write_text(ending)
+    second.write_text('| Name |\n|---|\n| Reader |\ndvt-obligation {"id":"csv","defer":"later"}\n')
+    total = planning_observation(p)["items"]["plan"]["current"]
+    assert (total["sha256"], total["obligations"], total["gates"]) == (plan_set_digest(first, second), 1, 0)
+    first.write_text('dvt-obligation {"id":"csv","defer":"elsewhere"}\n')
+    p.run("status", "--planning", "--phase", "01", error="PLANNING", code=0, message="distinct obligation")

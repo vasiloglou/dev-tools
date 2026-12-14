@@ -125,9 +125,16 @@ bytes), `previous` (last distinct version on first-parent history) and
 `current` (worktree) by revision and SHA-256. Keep new, empty, missing
 or unknown baselines explicit. Count whitespace-separated words including
 Markdown, distinct IDs, verify lines and gate table rows including those
-under Verification, Validation or Gates. Compare `changes` against both
-baselines for additions, cuts, deferral targets and transfers. Explain
-each `early` producer or move its work to its first consumer.
+under Verification, Validation or Gates. Count each file separately and
+sum the results. Include fenced examples in word counts and digests.
+Ignore headings, gates and declarations inside backtick or tilde fences.
+Start a declaration in column one with `dvt-obligation` or `dvt-estimate`,
+a space and one JSON object. Reserve those prefixes for declarations.
+Keep IDs unique across files.
+
+Compare `changes` against both baselines for additions, cuts, deferral
+targets and transfers. Assigning a deferred ID to a producer counts as a
+transfer. Explain each `early` producer or move its work to its first consumer.
 
 Inspect word growth above 25% from a positive baseline and three or more
 distinct transfers to a phase. For 200 → 225 → 250 words neither comparison

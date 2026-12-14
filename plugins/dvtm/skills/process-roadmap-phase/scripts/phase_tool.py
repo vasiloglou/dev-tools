@@ -680,9 +680,25 @@ def planning_fields(pairs):
     return fields
 
 
+def unfenced_lines(text):
+    """Yield one entry per physical line, using None for fences and their contents."""
+    fence = None
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = None
+        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+            fence = marker[1]
+        else:
+            yield line
+            continue
+        yield None
+
+
 def planning_rows(text, marker):
-    for line in text.splitlines():
-        if line.startswith(marker + " "):
+    for line in unfenced_lines(text):
+        if line and line.startswith(marker + " "):
             row = json.loads(line[len(marker):], object_pairs_hook=planning_fields)
             if not isinstance(row, dict):
                 raise ValueError(f"expected an object after {marker}")
@@ -705,15 +721,27 @@ def outside_scope(rows):
     return sorted(key for key, row in rows.items() if row.get("scope") == "outside")
 
 
+def planning_headings(data):
+    """Locate real headings in the original bytes, including CRLF and non-ASCII text."""
+    offset = 0
+    for raw, line in zip(data.splitlines(keepends=True), unfenced_lines(data.decode())):
+        heading = re.match(r" {0,3}(#{1,3})[ \t]+(.+)", line or "")
+        if heading:
+            yield offset, len(heading[1]), heading[2].strip()
+        offset += len(raw)
+
+
 def phase_sections(data):
-    """Slice the original bytes at phase and enclosing section boundaries."""
-    boundary = rb"(?im)^#{1,3}[ \t]+(?:(?:4[.)][ \t]+)?phase[ \t-]+([1-9]\d*[a-z]?)\b|\d+[.)][ \t]+)"
+    """Level-three details and unnumbered verification headings stay in the phase."""
     section = None
-    for match in re.finditer(boundary, data):
+    for offset, level, title in planning_headings(data):
+        phase = re.match(r"(?:4[.)][ \t]+)?phase[ \t-]+([1-9][0-9]*[a-z]?)\b", title, re.I)
+        if not phase and (level == 3 or level == 2 and title.lower() in ("verification", "validation", "gates")):
+            continue
         if section:
-            yield section, data[start:match.start()]
-        section = "phase-" + match[1].decode().lower() if match[1] else None
-        start = match.start()
+            yield section, data[start:offset]
+        section = "phase-" + phase[1].lower() if phase else None
+        start = offset
     if section:
         yield section, data[start:]
 
@@ -724,9 +752,10 @@ def roadmap_identity(files):
 
 
 def gate_count(text):
+    text = "\n".join(line or "" for line in unfenced_lines(text))
     verification, lines = False, set()
     for i, line in enumerate(text.splitlines(), 1):
-        if line.startswith("#"):
+        if re.match(r" {0,3}#{1,6}(?:[ \t]|$)", line):
             verification = bool(re.search(r"\b(verification|gates|validation)\b", line, re.I))
         if verification:
             lines.add(i)
@@ -748,23 +777,31 @@ def measure_draft(files, milestone, revision):
                 if key in parts:
                     raise ValueError(f"duplicate phase heading {key}")
                 parts[key] = section
-    elif parts:
-        parts["plan"] = b"\n".join(parts.values())
     snapshot = {}
     for key, raw in parts.items():
         text = raw.decode()
-        digest = roadmap_identity(files)[0] if not milestone and key == "plan" else dedup_digest(raw)
         rows = obligation_map(text)
-        snapshot[key] = dict(sha256=digest, words=len(text.split()), gates=gate_count(text),
+        snapshot[key] = dict(sha256=dedup_digest(raw), words=len(text.split()), gates=gate_count(text),
                              obligations=len(rows), revision=revision, declarations=rows)
+    if not milestone and snapshot:
+        # A heading, table or unclosed fence ends at its own file boundary.
+        rows = {}
+        for item in snapshot.values():
+            if rows.keys() & item["declarations"].keys():
+                raise ValueError("expected distinct obligation IDs across roadmap plans")
+            rows.update(item["declarations"])
+        snapshot["plan"] = dict(sha256=roadmap_identity(files)[0], revision=revision,
+                                words=sum(item["words"] for item in snapshot.values()),
+                                gates=sum(item["gates"] for item in snapshot.values()),
+                                obligations=len(rows), declarations=rows)
     return snapshot
 
 
 def obligation_changes(old, current):
     common = old.keys() & current.keys()
     moved = {key: {field: current[key][field] for field in ("producer", "consumer")}
-             for key in sorted(common) if "producer" in old[key] and "producer" in current[key]
-             and old[key]["producer"] != current[key]["producer"]}
+             for key in sorted(common) if "producer" in current[key]
+             and old[key].get("producer") != current[key]["producer"]}
     deferred = {key: row["defer"] for key, row in current.items()
                 if "defer" in row and old.get(key, {}).get("defer") != row["defer"]}
     return dict(added=sorted(current.keys() - old.keys()), removed=sorted(old.keys() - current.keys()),
@@ -845,12 +882,19 @@ COST_CATEGORIES = ("source", "tests", "fixtures", "generated")
 
 
 def estimate_ranges(data, spec):
-    text = data.decode()
     if spec:
-        sections = re.split(r"(?m)^#{1,3}[ \t]+(\d+)[.)]?(?=[ \t\r\n]|$)", text)
-        sizes = [body for number, body in zip(sections[1::2], sections[2::2]) if number == "10"]
-        text = sizes[0] if len(sizes) == 1 else ""
-    estimates = list(planning_rows(text, "dvt-estimate"))
+        # Only the outermost numbered headings identify spec sections.
+        headings = list(planning_headings(data))
+        numbered = [(offset, level, number[1]) for offset, level, title in headings
+                    if (number := re.match(r"([0-9]+)[.)]?(?:[ \t]|$)", title))]
+        depth = min((level for _, level, _ in numbered), default=None)
+        sizes = [offset for offset, level, number in numbered if level == depth and number == "10"]
+        if len(sizes) != 1:
+            return {}
+        start, = sizes
+        end = next((offset for offset, level, _ in headings if offset > start and level <= depth), len(data))
+        data = data[start:end]
+    estimates = list(planning_rows(data.decode(), "dvt-estimate"))
     if len(estimates) != 1:
         return {}
     row, = estimates
@@ -897,13 +941,15 @@ def prose_decision(ruling):
     if final in ("Owner approved the spec and estimates on these bytes.",
                  "Delegated (auto=true) approved the spec and estimates on these bytes."):
         return True
-    delegated = re.search(r"(?m)^\d{4}-\d\d-\d\d · delegated approval \(auto=true\)[.,]", ruling)
-    return bool(delegated and re.match(r"Adopt §\d+, the verification scope and estimates on these bytes\.", final))
+    delegated = re.search(r"(?m)^[0-9]{4}-[0-9]{2}-[0-9]{2} · delegated approval \(auto=true\)[.,]", ruling)
+    adoption = "Adopt §7, the verification scope and estimates on these bytes."
+    return bool(delegated and final in (adoption, adoption + " Continue with the failing cases.",
+                                       adoption + " Continue with the failing cases after measured entry."))
 
 
 def prose_estimate(files, folder, milestone, phase, revision):
     plan, spec = f"{milestone}-plan.md", f"{phase}-spec.md"
-    gate = files.get(f"{folder}/{phase}-gate.md", b"").decode().replace("\r\n", "\n")
+    gate = "\n".join(line or "" for line in unfenced_lines(files.get(f"{folder}/{phase}-gate.md", b"").decode()))
     ruling, _, inputs = gate.partition("\n## Bound inputs (SHA-256)\n")
     if not prose_decision(ruling) or gate.count("## Bound inputs (SHA-256)") != 1:
         return None
@@ -2064,19 +2110,7 @@ def plan_reuse_fields(text: str, *, legacy: bool = False) -> dict:
     approvals before PR #133 did, fenced lines included; check_plan_reuse uses it only to replay
     their evidence."""
     if not legacy:
-        lines, fence = [], None
-        # A fence opener of 3+ backticks or tildes (indented at most 3 spaces) closes only on a
-        # line of the same character, at least as long, with nothing after it but spaces.
-        for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-            marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
-            if fence is None and marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
-                fence = marker[1]
-            elif fence is not None:
-                if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not line[marker.end():].strip():
-                    fence = None
-            else:
-                lines.append(line)
-        text = "\n".join(lines)
+        text = "\n".join(line for line in unfenced_lines(text) if line is not None)
     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
     body = reuse[1] if reuse else ""
     fields = {}

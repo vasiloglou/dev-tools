@@ -647,14 +647,17 @@ warnings: []</pre></div>
   <p>At every retained draft, review and amendment run
     <code>phase_tool.py status --planning --phase 01 --format json</code>.
     Check <code>ok</code>, then <code>data.planning_growth.items</code> for
-    each plan and the total. Compare words, gates and obligations with the
-    first and previous distinct versions. Report missing history.
+    each plan and the total. The reader counts each file separately.
+    Fenced examples count toward words and digests only. Keep actual
+    declarations and gates outside fences. Compare words, gates and obligations
+    with the first and previous distinct versions. Report missing history.
     Growth above 25% and three transfers into one phase prompt a discussion.
     Neither changes plan approval or dispatch.</p>
   <p>Keep a stable ID such as
     <code>dvt-obligation {"id":"list","producer":"01","consumer":"02"}</code>.
     Explain why an earlier phase must produce it. Preserve its ID if deferred
-    and name the destination. Mark work beyond the grant with
+    and name the destination. Assigning a deferred ID to a producer counts
+    as a transfer. Mark work beyond the grant with
     <code>"scope":"outside"</code> and take it to the owner at any size.</p>
   <p>Before approval give each plan one line such as
     <code>dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[0,0],"generated":[0,0]}</code>.

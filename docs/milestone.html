@@ -175,16 +175,22 @@
     The first retained version and the last distinct version show different
     risks. At 200, 225 and 250 words there is no warning. One more word
     triggers a warning against the initial draft alone.</p>
+  <p>Start each phase with <code>### Phase N</code>. Numbered details at
+    that level and <code>## Verification</code> stay in the phase.
+    A new phase or a section such as <code>## Appendix</code> ends it.
+    Fenced examples count toward words and digests only. Put declarations
+    outside the fences.</p>
   <p>Use one line such as
     <code>dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-2"}</code>.
-    Keep that ID through moves and deferrals. Explain early work and inspect
+    Keep that ID through moves and deferrals. Assigning a deferred ID to a
+    producer counts as a transfer. Explain early work and inspect
     three transfers into one phase. Mark work beyond the grant with
     <code>"scope":"outside"</code> and seek an owner ruling even for a small
     addition. The reader reports declared scope. A warning changes no gate.</p>
   <p>Before approval put a line such as
     <code>dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[2000,2700],"generated":[0,0]}</code>
     in spec §10. Bind the spec in the native approval or, for prose cost
-    reporting, retain the exact decision and both plan and spec digests in
+    reporting, retain the standalone decision and lowercase plan and spec digests in
     <code>notes/phase-1-gate.md</code> as the spec guide describes.</p>
   <p>For the phase record add <code>--base BASE --candidate TIP</code>
     using the full approved and tested commit IDs. In <code>data.estimate_actual</code>

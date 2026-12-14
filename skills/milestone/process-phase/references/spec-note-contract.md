@@ -141,6 +141,9 @@ later repeat.
 ### 10. Size
 
 Under `## 10. Size`, give one added-line estimate before approval.
+Write it outside code fences. Use the same heading level for all numbered
+sections. The reader takes the outermost numbered headings as sections.
+Deeper headings stay inside §10 until the next heading at its level or above.
 Use integer [low, high] ranges independent of time budgets and coding caps.
 For example,
 
@@ -151,7 +154,8 @@ dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[2000,2700],"generated
 Omit an unknown category. Zero means you expect no additions. Freeze
 the spec in the native approval chain or retain an explicit prose ruling
 in `notes/phase-N-gate.md`. In prose, use the actual authorized decision
-on a line just before the bound inputs. Replace both hashes and filenames.
+on a line just before the bound inputs. Use the literal heading below,
+lowercase SHA-256 digests and the actual filenames.
 
 ```text
 Owner approved the spec and estimates on these bytes.
@@ -164,6 +168,17 @@ Owner approved the spec and estimates on these bytes.
 
 For a delegated approval within the grant, use
 `Delegated (auto=true) approved the spec and estimates on these bytes.`
+For retained dated rulings the reader also recognizes an earlier line
+beginning `YYYY-MM-DD · delegated approval (auto=true)` followed by a
+comma or period. The last nonblank line before the bound inputs must then
+be exactly one of these three lines, with no other suffix.
+
+```text
+Adopt §7, the verification scope and estimates on these bytes.
+Adopt §7, the verification scope and estimates on these bytes. Continue with the failing cases.
+Adopt §7, the verification scope and estimates on these bytes. Continue with the failing cases after measured entry.
+```
+
 Retain the delegation and the plan gate. This binds a cost comparison only.
 Preserve previous approvals on amendments. Record a 3× result as an open
 question, as for every result strictly above twice a positive upper estimate.

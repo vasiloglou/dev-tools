@@ -21,15 +21,23 @@ Check `ok` even on exit 0. Without this reader use the same comparison by hand.
 - `plan` covers the whole milestone plan or every roadmap plan in the phase.
   The roadmap digest hashes the sorted filename-to-SHA-256 map as Python
   JSON with default spacing. Read each file or milestone phase separately.
-  Phase sections start with a Phase N heading and end before the next
-  phase or numbered section. Specs have their own totals.
+  Start each phase with `### Phase N`. Keep numbered details such as
+  `### 1. Detail` inside it. The next phase or a level-one or level-two
+  heading ends it, including `## Appendix`. The unnumbered headings
+  `## Verification`, `## Validation` and `## Gates` stay in the phase.
+  Specs have their own totals.
 - Count whitespace-separated words including Markdown, unique
   `dvt-obligation` IDs and gates. Count task verify lines and table body
   rows under Verification, Validation or Gates or with a Gate, Command,
-  Verification, Verify or Exit column. A row counts once.
+  Verification, Verify or Exit column. A row counts once. Include fenced
+  examples in word counts and digests. Ignore headings, gates and
+  declarations inside backtick or tilde fences. Start a declaration in
+  column one with `dvt-obligation` or `dvt-estimate`, a space and one JSON
+  object. Reserve those prefixes for declarations.
 - Compare `changes.initial` and `changes.previous` for additions, removals,
-  deferral destinations and transfers. Inspect `early` producers with their
-  first consumers. Explain why they must start early or move them later.
+  deferral destinations and transfers. Assigning a deferred ID to a producer
+  counts as a transfer. Inspect `early` producers with their first consumers.
+  Explain why they must start early or move them later.
   Check `growth_warnings` above 25% word growth from a positive baseline
   and `transfer_warnings` at three distinct transfers to one phase against
   either baseline. For 200 → 225 → 250 words there is no warning. At 251
