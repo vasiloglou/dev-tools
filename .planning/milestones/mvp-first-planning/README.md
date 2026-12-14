@@ -32,3 +32,5 @@ The three operational issues are [outside this milestone](notes/mvp-first-planni
 [Phase 4 spec](notes/phase-4-spec.md) · [Delegated ruling](notes/phase-4-gate.md) · [Verification](notes/phase-4/verification.md) · [Record](005-phase-4.md)
 
 [Phase 5 spec](notes/phase-5-spec.md) · [Delegated ruling](notes/phase-5-gate.md) · [Verification](notes/phase-5/verification.md) · [Record](006-phase-5.md)
+
+**[Local close](007-close.md) · December 14, 2026.** [Exit checks and question sweep](notes/close/verification.md) · [Additional evidence](notes/close/review-supplement.md) · [Independent close review](notes/reviews/close-r2/review.md) · [Delegated ruling](notes/close-ruling.md)
