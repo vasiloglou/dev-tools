@@ -10372,6 +10372,23 @@
         "stdout": ""
       }
     },
+    "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for coders.scripts.usage_capture:check_phase at [119, 119]. Phase 1 split the old refusal into three specific diagnostics while retaining exit 1. V1 and V3 exercise the behavior under the new build scope. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "28db4dc3ab8c0cc68587e7e6fadfb029ebe6921aa78b17c5596208fedebb4eb6": {
       "base": {
         "argv": [
@@ -15546,6 +15563,23 @@
         "stdout": ""
       }
     },
+    "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for plugin_parity:check at [1157, 1167]. The paired count grew from 42 to 43 in phase 2. Phase 4 adds the reviewed support contract to the guide checks. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3c821cc59ffe8e25739337fd39a3db3bb1ed6961f2e70ca3f9c4e5ed24d33c2c": {
       "base": {
         "argv": [
@@ -15784,6 +15818,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for plugin_parity:check at [1170, 1170]. The paired count grew from 42 to 43 in phase 2. Phase 4 adds the reviewed support contract to the guide checks. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -42164,6 +42215,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
