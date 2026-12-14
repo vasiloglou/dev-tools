@@ -1,0 +1,77 @@
+{
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "prove-experiments",
+  "phase": "phase-1",
+  "plan_sha256": "3d43bdb5c656de4bf077a48c66147436d244dafacbd5b43c616c74b6c43bf1b7",
+  "spec_sha256": "6fc2f6e42a3220fe447216e8bc0e4a59d2145d8bb2826c4f5c03682d5931763b",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "3096b8acadc76ce807aaf9da0dbc24fb2f70a8ea539c8624da45f9f210be5bbb",
+  "hook_exception": null,
+  "format": "milestone-phase/2",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "480f08f90cac9868831968cf5d870eb3e2b740d2c709b12237d08caa113fdc97",
+  "ruling_sha256": "7798a8ce704226674454927ce38bb81fcb89f55031b0ee2d9ea96839563e42af",
+  "branch": "codex/prove-experiments",
+  "base_branch": "codex/prove-base-378d6ef2",
+  "previous": null,
+  "dependencies": {},
+  "paths": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/references/trials.md",
+    "skills/phase/process-phase/references/discuss.md",
+    "skills/phase/process-phase/templates/PROVE.md",
+    "tests/test_phase_trials.py",
+    "tests/test_phase_trial_rules.py",
+    "devtools/plugin_inventory.json",
+    "tests/fixtures/plugin-parity/cells.json",
+    "docs/phase.html",
+    "plugins/dvtp",
+    "plugins/dvtm",
+    ".devtools/components"
+  ],
+  "obligations": {
+    "C1": [
+      "FOCUS",
+      "BUILD",
+      "INDEX",
+      "PARITY"
+    ],
+    "T1": [
+      "FOCUS"
+    ],
+    "T2": [
+      "FOCUS"
+    ],
+    "T3": [
+      "FOCUS"
+    ],
+    "T4": [
+      "FOCUS"
+    ],
+    "T5": [
+      "FOCUS"
+    ],
+    "T6": [
+      "FOCUS"
+    ],
+    "T7": [
+      "PARITY"
+    ]
+  },
+  "requirements": {
+    "FOCUS": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+    "BUILD": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "INDEX": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+    "PARITY": "bash devtools/ci_local.sh parity"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "devtools/ci_local.sh",
+      "trigger": "milestone close",
+      "reason": "full platform matrix once at close"
+    }
+  }
+}

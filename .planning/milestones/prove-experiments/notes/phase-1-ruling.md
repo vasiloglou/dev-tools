@@ -1,0 +1,5 @@
+# Phase 1 ruling
+
+2026-12-14 · Delegated approval (auto=true) under the owner’s prove-experiments invocation. Approve the prose instrument, D1 required opt-in, D2 binary controls, T1–T7 and the remote focused selection. No separate spec round or additional spend. Review the implementation through Gemini 4 Neon High. The existing registration and close checks supply local trial identity. Separate expectation and observation files permit a controlled mismatch. Earlier narrative evidence remains readable. Unknown facts and broader reuse belong to later challenge reports. The plan review only covered the initial draft.
+
+dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_dir": ".planning", "milestone": "prove-experiments", "phase": "phase-1", "plan_sha256": "3d43bdb5c656de4bf077a48c66147436d244dafacbd5b43c616c74b6c43bf1b7", "spec_sha256": "6fc2f6e42a3220fe447216e8bc0e4a59d2145d8bb2826c4f5c03682d5931763b", "scope": "spec", "decision": "delegated (auto=true) approved", "delegation_sha256": "3096b8acadc76ce807aaf9da0dbc24fb2f70a8ea539c8624da45f9f210be5bbb", "hook_exception": null}

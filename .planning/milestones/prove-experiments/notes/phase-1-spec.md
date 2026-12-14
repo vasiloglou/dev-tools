@@ -1,10 +1,10 @@
 # Phase 1 — A claim and its controls
 
-Awaiting owner review. Blocked on plan review, plan ruling and the phase spec gate.
+Delegated approval (auto=true), 2026-12-14. Implementation awaits verified entry.
 
 ## 2. Provenance
 
-[Plan](prove-experiments-plan.md) §§0–4 and 9, draft SHA-256 bb91ab08fef0f24ffbfe172172b23598519d9ba5c0c9f72954ea4c19b65ee269. Repository baseline 378d6ef2. Gemini reviewed this initial draft alongside the plan. The following (r1) amendments follow the revised plan 3d43bdb5c656de4bf077a48c66147436d244dafacbd5b43c616c74b6c43bf1b7. Approval pending.
+[Plan](prove-experiments-plan.md) §§0–4 and 9, draft SHA-256 bb91ab08fef0f24ffbfe172172b23598519d9ba5c0c9f72954ea4c19b65ee269. Repository baseline 378d6ef2. Gemini reviewed this initial draft alongside the plan. The following (r1) amendments follow the revised plan 3d43bdb5c656de4bf077a48c66147436d244dafacbd5b43c616c74b6c43bf1b7. Plan record 001-plan.md binds the amendment.
 
 ## 3. Obligations
 
@@ -68,8 +68,8 @@ Normative behavior belongs in skills/phase/process-phase/references/trials.md. A
 
 | ID | Options and cost | Ruling |
 |---|---|---|
-| D1 | Explicit required mode refuses incomplete evidence with exit 1. Default enforcement would break existing trial consumers. | Open |
-| D2 | Binary controls permit paired checks now. Rich outcomes require a later schema and new refusal tests. | Open |
+| D1 | Explicit required mode refuses incomplete evidence with exit 1. Default enforcement would break existing trial consumers. | Delegated 2026-12-14, first option |
+| D2 | Binary controls permit paired checks now. Rich outcomes require a later schema and new refusal tests. | Delegated 2026-12-14, first option |
 
 ## 8. Tests
 
@@ -94,6 +94,12 @@ bash devtools/ci_local.sh parity
 
 Record driver, private token capture, focused gates, slow cadence, acceptance selection and any required search receipts at the phase gate. Full matrix at milestone close.
 
+### Verification selection, delegated 2026-12-14
+
+C1 uses FOCUS for T1–T6 through the public command and trial rules. T7 uses PARITY for installed paths. BUILD checks generated copies and INDEX checks strict coverage. Run these commands on the remote CI host. Broader historical suites remain at milestone close. Retain readiness exit 0 after worktree hook setup in phase-1-readiness.json. The initial inspection exited 1 for missing hooks. Reachability is enabled.
+
+dvt-verification {"driver": "codex", "slow": {"command": "devtools/ci_local.sh", "trigger": "milestone close", "reason": "full platform matrix once at close"}}
+
 ## 9. Outside phase 1
 
 No synthetic generation, fault injection, automatic promotion, claims about authentic execution, or change to any existing lock.
@@ -104,4 +110,4 @@ Estimate 120 Python lines, 190 test lines and 60 guidance and fixture lines, exc
 
 ## 11. Approval instrument
 
-This prose and its example. A plan ruling does not approve this spec.
+Delegated 2026-12-14. Use prose with the concrete file triplet and T1–T7. The change judges the binding between mutable trial directories, close records and byte digests. A static answer corpus alone cannot exercise that lifecycle. Generate each state with existing public trial fixtures in focused tests before changing the checker. No separate spec review requested. The independent phase diff review remains required.
