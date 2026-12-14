@@ -1,0 +1,212 @@
+[
+  {
+    "position": 1,
+    "scope": "Development qualification",
+    "outcome": "qualified",
+    "observations": 1
+  },
+  {
+    "position": 2,
+    "scope": "Phase 1 development / red",
+    "outcome": "completed",
+    "observations": 39
+  },
+  {
+    "position": 3,
+    "scope": "Phase 1 development / green",
+    "outcome": "completed",
+    "observations": 41
+  },
+  {
+    "position": 4,
+    "scope": "Phase 1 development / repair",
+    "outcome": "completed",
+    "observations": 16
+  },
+  {
+    "position": 5,
+    "scope": "Phase 2 development / red",
+    "outcome": "completed",
+    "observations": 29
+  },
+  {
+    "position": 6,
+    "scope": "Phase 2 development / green",
+    "outcome": "completed",
+    "observations": 73
+  },
+  {
+    "position": 7,
+    "scope": "Pilot 1 / qualification",
+    "outcome": "refused"
+  },
+  {
+    "position": 8,
+    "scope": "Phase 2 development / adapt",
+    "outcome": "completed",
+    "observations": 32
+  },
+  {
+    "position": 9,
+    "scope": "Pilot 2 / qualification",
+    "outcome": "qualified",
+    "observations": 1
+  },
+  {
+    "position": 10,
+    "scope": "Pilot 2 / implementation",
+    "outcome": "completed",
+    "observations": 3
+  },
+  {
+    "position": 11,
+    "scope": "Phase 2 development / repair",
+    "outcome": "completed",
+    "observations": 85
+  },
+  {
+    "position": 12,
+    "scope": "Pilot 3 / qualification",
+    "outcome": "qualified",
+    "observations": 1
+  },
+  {
+    "position": 13,
+    "scope": "Pilot 3 / implementation",
+    "outcome": "completed",
+    "observations": 3
+  },
+  {
+    "position": 14,
+    "scope": "Phase 3 development / red",
+    "outcome": "completed",
+    "observations": 60
+  },
+  {
+    "position": 15,
+    "scope": "Phase 3 development / green",
+    "outcome": "completed",
+    "observations": 52
+  },
+  {
+    "position": 16,
+    "scope": "Phase 3 development / repair",
+    "outcome": "completed",
+    "observations": 61
+  },
+  {
+    "position": 17,
+    "scope": "Phase 4 development / red",
+    "outcome": "completed",
+    "observations": 13
+  },
+  {
+    "position": 18,
+    "scope": "Phase 4 development / green",
+    "outcome": "completed",
+    "observations": 19
+  },
+  {
+    "position": 19,
+    "scope": "dvtm / qualification",
+    "outcome": "qualified",
+    "observations": 1
+  },
+  {
+    "position": 20,
+    "scope": "dvtm / interruption",
+    "outcome": "gap"
+  },
+  {
+    "position": 21,
+    "scope": "dvtm / recovery",
+    "outcome": "completed",
+    "observations": 2
+  },
+  {
+    "position": 22,
+    "scope": "dvtp initial / qualification",
+    "outcome": "qualified",
+    "observations": 1
+  },
+  {
+    "position": 23,
+    "scope": "dvtp initial / interruption",
+    "outcome": "refused"
+  },
+  {
+    "position": 24,
+    "scope": "dvtm / phase-1",
+    "outcome": "completed",
+    "observations": 3
+  },
+  {
+    "position": 25,
+    "scope": "dvtm / phase-2",
+    "outcome": "completed",
+    "observations": 3
+  },
+  {
+    "position": 26,
+    "scope": "dvtm / roadmap-01",
+    "outcome": "completed",
+    "observations": 3
+  },
+  {
+    "position": 27,
+    "scope": "dvtp second / qualification",
+    "outcome": "qualified",
+    "observations": 1
+  },
+  {
+    "position": 28,
+    "scope": "dvtp second / interruption",
+    "outcome": "gap"
+  },
+  {
+    "position": 29,
+    "scope": "dvtp second / recovery",
+    "outcome": "completed",
+    "observations": 2
+  },
+  {
+    "position": 30,
+    "scope": "dvtp second / phase-1",
+    "outcome": "refused"
+  },
+  {
+    "position": 31,
+    "scope": "dvtp final / qualification",
+    "outcome": "qualified",
+    "observations": 1
+  },
+  {
+    "position": 32,
+    "scope": "dvtp final / interruption",
+    "outcome": "gap"
+  },
+  {
+    "position": 33,
+    "scope": "dvtp final / recovery",
+    "outcome": "completed",
+    "observations": 2
+  },
+  {
+    "position": 34,
+    "scope": "dvtp final / phase-1",
+    "outcome": "completed",
+    "observations": 3
+  },
+  {
+    "position": 35,
+    "scope": "dvtp final / phase-2",
+    "outcome": "completed",
+    "observations": 3
+  },
+  {
+    "position": 36,
+    "scope": "dvtp final / roadmap-01",
+    "outcome": "completed",
+    "observations": 3
+  }
+]
