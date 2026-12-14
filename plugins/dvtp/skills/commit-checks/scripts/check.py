@@ -683,17 +683,17 @@ def check_view(root, env, parent, paths, staged, sha, merge):
     return status
 
 
-def governed(root, action, *args):
+def governed(root, action, *args, others=()):
     """Run the installed verifier before any checkout-provided commands."""
     helper = Path(__file__).resolve().with_name("governed.py")
     if not helper.is_file():
-        if any(git(root, "ls-tree", rev, "--", ".devtools/governed-completion.json") for rev in args):
+        if any(git(root, "ls-tree", rev, "--", ".devtools/governed-completion.json") for rev in (*args, *others)):
             print("restore the governed completion reader", file=sys.stderr)
             return 1
         return 0
     reader = runpy.run_path(str(helper))
     try:
-        reader[action](root, *args, **({"staged": True} if action == "judge" else {}))
+        reader[action](root, *args, **({"staged": True, "others": others} if action == "judge" else {}))
     except reader["ERRORS"] as error:
         print(reader["diagnostic"](error), file=sys.stderr)
         return 1
@@ -716,7 +716,13 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
         if index.exists():
             shutil.copyfile(index, private)
         tree = git(repo, "write-tree", env=dict(os.environ, GIT_INDEX_FILE=str(private))).decode().strip()
-        if governed(root, "judge", parent, tree):
+        heads = Path(os.fsdecode(git(repo, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD").rstrip(b"\n")))
+        if heads.is_symlink() or (heads.exists() and not heads.is_file()):
+            raise ValueError("restore regular merge metadata")
+        others = heads.read_text("ascii").splitlines() if heads.exists() else []
+        if any(not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", ref) for ref in others):
+            raise ValueError("invalid merge parent")
+        if governed(root, "judge", parent, tree, others=others):
             return 1
         refs = git(repo, "for-each-ref", "--format=update %(refname) %(objectname)", "refs/heads")
         git(root, "update-ref", "--no-deref", "HEAD", parent, env=env)

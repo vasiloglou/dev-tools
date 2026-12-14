@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "7a229fa720f1a2f52fc58dde19bb599f925a538b71262bcb758318682e168a40"
+CASE_SHA256 = "5b5d817041865fcd9dab63ad8d228358a29d1f070936a09e96dd454eddc108c0"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -735,12 +735,15 @@ class Probes:
             def commit():
                 invoke(root, "git", "add", ".")
                 invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
-                       "commit", "-qm", "phase evidence")
+                       "commit", "-qm", "phase evidence\n\nCoded-By: human")
             (root / ".devtools/governed-completion.json").write_text('{"version": 1}')
             commit()
             unit = root / ".planning/milestones/fixture"
             unit.mkdir(parents=True)
             (unit / "001-plan.md").write_text("# Plan")
+            example = root / "docs/examples/01-DVT-COMPLETION.json"
+            example.parent.mkdir(parents=True)
+            example.write_text("{}")
             commit()
             pr = [sys.executable, "-I", "-B", path, "pr", "--range", "HEAD^..HEAD"]
             out, _ = invoke(root, *pr)

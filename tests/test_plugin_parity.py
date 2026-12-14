@@ -579,11 +579,15 @@ def test_choice_mirrored_mutation(repo, old, new, reason):
     assert output_state(repo) == before
 
 
-@pytest.mark.parametrize("fault", ["governed", "usage_capture"])
+@pytest.mark.parametrize("fault", ["governed", "usage_capture", "planning-scope"])
 def test_governed_paired_mutation(repo, fault):
-    if fault == "governed":
+    if fault == "planning-scope":
         path = "skills/commit-checks/scripts/governed.py"
-        old = "judge(root, parent, commit, [target, *bases, *others])"
+        old = 'claims = {p for p in after.files if p.startswith(folder + "/") and'
+        replacement = 'claims = {p for p in after.files if'
+    elif fault == "governed":
+        path = "skills/commit-checks/scripts/governed.py"
+        old = "judge(root, parent, commit, [target, *bases], others=others)"
         replacement = "pass"
     else:
         path = "skills/coders/scripts/usage_capture.py"
@@ -595,7 +599,8 @@ def test_governed_paired_mutation(repo, fault):
     rebuild(repo)
     for provider in SIDES:
         done = run_probe(repo, "governed", provider)
-        assert done.returncode == 1 and "governed.py:" in done.stderr and "expected exit 1" in done.stderr
+        expected = "expected exit 0" if fault == "planning-scope" else "expected exit 1"
+        assert done.returncode == 1 and "governed.py:" in done.stderr and expected in done.stderr
 
 
 @pytest.mark.parametrize("provider", SIDES)

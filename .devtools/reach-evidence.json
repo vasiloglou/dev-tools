@@ -193,6 +193,16 @@
         "stdout": ""
       }
     },
+    "00987c70296d9da818e7346836c9c16a7181fa9d374dc2f15f0fe4dec54a1d21": {
+      "disposition": "locations at 341, locate(root, label).is_file. Check whether the relative script label identifies an existing project file before preferring it to a bundle. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0099c133ec08cac1c3ddd3bf813bfa75271afc92e1066dee32f6c36623cc281e": {
       "disposition": "Probes.install at 968, dict. Combine both Claude command groups with a local false value that overrides the project disable flag. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -300,6 +310,16 @@
         "stdout": ""
       },
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "00face05059257c2407342737f2e1b6de5913f9bc07dcd1e6081ac4c75a1bf67": {
+      "disposition": "Probes.install at 1172, diagnose. Check the healthy Claude text table independently of its JSON output, including absence of unexpected guidance. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -1196,6 +1216,23 @@
         "stdout": ""
       }
     },
+    "036742b01fd0184bdc1136157075b56797342b58263120349b8f810ab0cc545a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "devtools/plugin_parity.py check at origin/main 1157-1167, now at 1644-1654. The solo and dual route loop still checks every returned cell and compares providers for each client and workflow. The probe count grows from 42 to 45. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "036df8c366022819e53f4bb230e8fd9ae8721204f11dade6a914ce4348974b40": {
       "base": {
         "argv": [
@@ -2066,6 +2103,16 @@
         "stdout": ""
       }
     },
+    "060cb6192a0613c2258e01dd332c90b02e93378c699e71ef8b56995661e9f811": {
+      "disposition": "Probes.install at 1113, hook.unlink. Remove the synthetic implicit hook after the no-consent observation so subsequent checks use the original wiring. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "06201c374dc9b4a954a882ec4291581c7760bf7e44a2a56a999fb3bbd5339597": {
       "base": {
         "argv": [
@@ -2679,6 +2726,16 @@
         "stdout": ""
       }
     },
+    "07d52cc81fd3e3a30de70ed3a7a5bc319186b56784ab0f2e93c7433c56ff0d17": {
+      "disposition": "Probes.install at 1064, diagnostic.strip. Return the verified refusal text without its trailing newline for the catalog comparison. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "07d9f032725f4c636968da7aa80a3c93cc423cc4ef8229a220089c9d75f54988": {
       "base": {
         "argv": [
@@ -2913,6 +2970,16 @@
         "stdout": ""
       }
     },
+    "086437b5477e826eeb53f3074a6fbfe8ea1cf72346524594e77aa45a27ffe52b": {
+      "disposition": "Probes.install at 1079, ' '.join. Return the checked client, text format, table size and expected action sequence for comparison with the installed case catalog. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "086925c1179232a8a1667807ebc70f9461552b522384d1457c90dd2ccc52eb05": {
       "base": {
         "argv": [
@@ -2981,6 +3048,23 @@
         "stdout": ""
       }
     },
+    "086e461f78148402a343f543860d40af21c8ed9e99c310ae14b30c5b58b3b24e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 135, now at 360. Ordinary checks still reject a provider mismatch after the bundle fallback. Passive discovery requests workflow selection for a mismatch. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "08736064ce6cf0660afd19765a7a8a2e4306adb5132d2daf6a2f13d4fd5ea0e8": {
       "base": {
         "argv": [
@@ -3024,6 +3108,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "088bab0f1a8b41bd342a29ffad9320f05c5f75452e61174e32b98df914666936": {
+      "disposition": "Probes.install at 1168, dict. Combine both Claude command groups with a local false value that overrides the project disable flag. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -4252,6 +4346,16 @@
         "stdout": ""
       }
     },
+    "0d541e27d89796e40439c5ddd91196163de02029ff22bcfd391ea99e2ecd3fdd": {
+      "disposition": "Probes.install at 1167, handler['command'].replace. Change the harness argument in each synthetic command while preserving the observer and private scope arguments. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0d5a3362a5a57eb00e8d6f142c81291bf989d24ecf877a44c3c7d3e5dd4253a7": {
       "base": {
         "argv": [
@@ -4293,6 +4397,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0d6dfc3cbdb1f954678188250155fc7f0fff89b3936677cc1f62686a157aa041": {
+      "disposition": "Probes.install at 1054, args.extend. Supply the isolated versioned delivery only for an authorized plugin check. Sync and withheld-consent invocations omit it. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -4342,6 +4456,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0dc3ea88723a5610be02b702f9b5cd8b9fc62c506ce31dfea49e010b5da0612b": {
+      "disposition": "Probes.install at 1175, diagnose. Require exit 1 after duplicating Claude handlers and compare the report with a single broken capture row. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -4452,6 +4576,23 @@
         "stdout": ""
       }
     },
+    "0e1f02480f1747475f60992260452e6b199c30769ab709ccbfee69a001d77dd4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/dev-handoff/scripts/handoff.py main at phase 4 start 1605-1609, now at 1640-1644. The optional safety summary still renders a one-line reason or status and the next command or action if supplied. An unsuccessful requested entry exits before rendering. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0e2650e1a8108343734ecb831fe7072ee38c5940547ffaa31142d3c03337cb2a": {
       "disposition": "locations at 345, locate. Locate the chosen index script before inspecting its ancestors for plugin equipment. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -4510,6 +4651,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0e4cbc9050baa7c322e7577e9e4ceb601bd749cd709f8b36a4e25ef9c77dd98f": {
+      "disposition": "Probes.install at 1044, Path(folder).resolve. Resolve the temporary home before constructing absolute delivery and observer paths. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -5117,6 +5268,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "10ab008f377dcc12cf55eb5c98a9c6b49b50bedb8ae2c096cfc1e8af3b4ec044": {
+      "disposition": "locations at 364, locate. Resolve the unselected phase script through the project locator before the workflow-specific fallback. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -6181,6 +6342,16 @@
         "stdout": ""
       }
     },
+    "14a904d6a97f9c90244ea2a7487522eff50c20e959ecefef18e7cbec74bf4117": {
+      "disposition": "locations at 304, other_client. Filter receipt destinations by client before applying the unit and script origins. This follows the same selection rule as the sync map. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "14ab3ac59709dc3d87ed6b6a678f4b101ad1fce7e58ca29ae4c63e9d137acb30": {
       "base": {
         "argv": [
@@ -6205,6 +6376,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "14cad3a5b66ea91fecff44a6e4ea5dcdcd9967683c029bccb69e50f25611db95": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at phase 4 start 1022, now at 1025. Start still begins the verification record with the approved receipt after readiness and driver checks. The earlier governed entry does not replace this begin call. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -6542,6 +6730,16 @@
         "stdout": ""
       }
     },
+    "16685da425c6bca4d33383c1055de28e79d4772578aa050559426a6fd45aabd3": {
+      "disposition": "Probes.install at 1043, tempfile.TemporaryDirectory. Create a separate temporary home for the feature checkout and selected delivery. Cleanup belongs to the temporary directory context. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1676f69e6dfab0e2a14aefbbad50d6d3edda327177096f8b1ce1dbc366562f91": {
       "base": {
         "argv": [
@@ -6590,6 +6788,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "16a4af8ea291cbc68ea9e235cf95ee9d46cd8e94f64df6496ad82baf1bb02507": {
+      "disposition": "Probes.install at 1078, line.partition(' ')[2].strip. Trim the portion after the action identifier so whitespace alone cannot supply an explanation. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -7468,6 +7676,16 @@
         "stdout": ""
       }
     },
+    "190ba5f83d3f69f2034776ff069d2bc2a31df52850376c5a349f0e6d07a65355": {
+      "disposition": "Probes.install at 1137, dict. Build a command handler with the chosen observer revision and enabled flag for each lifecycle event. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "190e09c2a8b0a9560302c781f699926927b35e4fa7702eb0b581c21deeb5dde6": {
       "base": {
         "argv": [
@@ -8156,6 +8374,16 @@
         "stdout": ""
       }
     },
+    "1b04bca38663636befe79443bbfa9891deaac76089da67074fe9c8c1587d9d91": {
+      "disposition": "Probes.install at 1182, gaps.append. Retain the actual feature, setup and evidence for each verified capture or milestone gap in catalog order. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1b056aae7f63eb6baa407112c1aab4fac06716de1e067e5c47f53d94c29f8e07": {
       "base": {
         "argv": [],
@@ -8243,6 +8471,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1b43684a41c5548118d2fd9edabb7c65ce8c0f147470d4331702544a1a41a921": {
+      "disposition": "Probes.install at 1057, _snapshot. Snapshot checkout and delivery contents and modes immediately before each feature invocation. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -9466,6 +9704,16 @@
         "stdout": ""
       }
     },
+    "1fbb3a2e7b639b3b2859126b20fee0273dd4e2a099e08f5a190f02ff2fed9c38": {
+      "disposition": "locations at 313, is_file. Require a manifest file under the selected unit before treating the bundle as available. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1fd6337b0ba02c58c12f9f5c074c269627930cf934aad138c236546d0f17ff93": {
       "base": {
         "argv": [
@@ -10544,6 +10792,16 @@
         "stdout": ""
       }
     },
+    "236b8590307b31b3c53a650eb3daaffe6ec5c633efd33b1125850ef2cc5e6330": {
+      "disposition": "locations at 329, manifest.relative_to. Express the checked manifest candidate relative to the project for validation after excluding out-of-root and discovery parents. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "237668e12360e33cbeb8a4cf5a0ece4524410f2ed09d4fb92f880584709849df": {
       "base": {
         "argv": [
@@ -11462,6 +11720,16 @@
         "stdout": ""
       }
     },
+    "26db7ed8aadfaeb33a883519fd2bbe9f601e3650dfe985dc95184b7b2a5b8d87": {
+      "disposition": "Probes.install at 1160-1162, (project / CONFIG).write_text. Save the Claude-only phase route before checking the second client against the same plugin. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "26f395b594f7b5dff7d0bc4cf42c0623d427d4a11e90cb5613c670a85611c4fb": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 235). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -11614,6 +11882,16 @@
         "stdout": ""
       }
     },
+    "27470a6ed6baa2f1ed5b96892f55d55ec124c00c4777724c6fa427b66e0170f2": {
+      "disposition": "locations at 285, other_client. Skip sync entries for the other client before assigning unit paths, tool destinations or adjacent settings. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2749ff925e6eefabf5abb9e98304ba75d5c5b000d0f3df4b02fa77d293ca0439": {
       "base": {
         "argv": [
@@ -11706,6 +11984,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "27a75b18e83e5d7755830d2260e14aa825481e3fd3b71cdbbb39df1a0c119786": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 946-948, now at 949-951. Waves still require selected execution, an active unrecorded phase and no close record. Wave start and resume now request governed entry before those checks. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -13027,6 +13322,16 @@
         "stdout": ""
       }
     },
+    "2b5c41b1ba88f8f396975d9b578303cc69b370112895629c7c9359f77b731588": {
+      "disposition": "Probes.install at 1139, json.dumps. Serialize both Codex event groups as one project hooks document. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2b6be6bc65338fab4733fd05bc2dfa6172f72e8854e8badb2c190d08ca6449aa": {
       "disposition": "Probes.install at 1074, line.partition. Read the leading identifier of each guidance line to compare route and feature actions in order. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -13238,6 +13543,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "2c18651993df4bf6f0d1f3089175d6c13c9d45483d6ea43b1fa41220df11672d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/phase_tool.py advance_locked at phase 4 start 4171, now at 4175. The initial roadmap transition still requires ontology admission. The plan_approved transition first requests governed entry against the resolved base branch. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -13708,6 +14030,16 @@
     },
     "2d549e5921d553240b65056f016a735c79c2c738ef047cabf4d60f2ff5e42526": {
       "disposition": "Probes.install at 1110, hook.unlink. Remove the synthetic implicit hook after the no-consent observation so subsequent checks use the original wiring. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2d5f577fc5b0161d50c1aa76b7869f5fbb31d4e936a86b042e5260e23c088966": {
+      "disposition": "locations at 377, locate. Convert all retained logical scripts into project paths with the selected locator before choosing their settings. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
         "argv": [
           "--check"
@@ -14368,6 +14700,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2fc7b368b76d55b86cb857a348fc26c6a8722fad4f07a8a421685d0dcbc347d2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "devtools/release_plugins.py check_behavior at origin/main 222, now at 222. The release check still refuses a failing runner or an incomplete summary. The refreshed pins cover a credited documentation example outside the protected planning folder. The pinned runner and catalog now require 180 paths and 45 executable pairs, up from 176 paths and 42 pairs, with eight solo cells, twelve dual cells and zero skips. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -16368,6 +16717,23 @@
         "stdout": ""
       }
     },
+    "35b9910e6f477e55d602f8fb5bc5a1523588d65776feda81dea9468bf374ae91": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py project_route at origin/main 66, now from line 245. routing_reader retains the bundled resolver as a fallback. project_route delegates to it and still refuses a recognized bundle with no resolver. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "35bea9cc26dafe04cd83945b53fdd390d6f0867a795d515bfda56321926db8de": {
       "base": {
         "argv": [
@@ -16839,6 +17205,16 @@
         "stdout": ""
       }
     },
+    "36e0bb869bafb57881253f3b88a59fb5b37b1013d8e7dcb76ba4f5ba7c30859a": {
+      "disposition": "Probes.install at 1157, diagnose. Invoke the Codex text renderer for the healthy case and compare all six fields of each expected row. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "36e3ac50dd3da8efb8c6a1d7ce68d08a4da2f992e7b9a5c64e24f023701f8d49": {
       "base": {
         "argv": [
@@ -17086,6 +17462,16 @@
         "stdout": ""
       }
     },
+    "37e2ca4ba3ea3fd0586e290cccf32e060f7ef51cd797f30406235d4e58f7b519": {
+      "disposition": "Probes.install at 1194, gaps.append. Retain the sync routing action after removing the workflow entry while all nine tool rows remain configured. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "37ebc969f5075f24a8ae956e5e74253d29de629fcdc8c4e4b7b9a63e048be77d": {
       "base": {
         "argv": [
@@ -17258,6 +17644,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3854e704a342adbb337618489deaad09e9b8c91c43ea4190a268b37a6827ad45": {
+      "disposition": "Probes.install at 1059, _snapshot. Compare the full post-invocation snapshot with the original to detect changes to the project or selected delivery. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -17994,6 +18390,16 @@
         "stdout": ""
       }
     },
+    "3aaf57422ea6ded3874ea7f8c352bb8ab4a95265abd79741f213f18b56746853": {
+      "disposition": "Probes.install at 1159, claude.mkdir. Create the Claude project directory only within the temporary feature checkout. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3ad8fd95410cb600eb6d22cf8733a4a1ca50eecf57029afe4352ee228b52e3e5": {
       "disposition": "locations at 364, locate(root, sources[PHASE]).is_file. Check for the native phase tool before inferring a bundled phase path from the workflow or provider. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
@@ -18306,6 +18712,16 @@
         "stdout": ""
       }
     },
+    "3bbd515538028a8543b8a14a31c8e6a446858b5a9d29aeb3cc682abecda91bf1": {
+      "disposition": "Probes.install at 1101-1102, hook.write_text. Write the exact manual pre-commit dispatch line into the disposable default hook without executing it. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3bdacb54a3bb5c962d5914c4572c2888ae8f837707795b160cf588c118e0f7cf": {
       "base": {
         "argv": [
@@ -18320,6 +18736,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "3beea7518060f51f9b691396e338e45738f93ea7650ad966ab82ede0ed18477c": {
+      "disposition": "locations at 281, locate. Validate the sync configuration path using the ordinary or passive locator before reading any mappings. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -19597,6 +20023,16 @@
         "stdout": ""
       }
     },
+    "3ff488d99d97402f22dd0a0802db826de7903c048602c85c241e36d58844656d": {
+      "disposition": "Probes.install at 1160-1162, json.dumps. Encode the Claude phase route and explicit provider binding as JSON for the client switch. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3ffe239dbb4c580749e4c9632a4ca7626f1f502f54daaf0f845a08304c16bb31": {
       "base": {
         "argv": [
@@ -20231,6 +20667,23 @@
         "stdout": ""
       }
     },
+    "41fbedd78d6f1100500f207245d1a53c9bcbbb4c3d25354f148f5968e232985e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 114-124, now from line 336. Index discovery still prefers a selected destination. The default catalog test now uses default_catalog, with path checks for passive inspection and plugin_at for equipment discovery. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "41fcfcb311a06f4ae08ef519909e2c234c1d38d481401a662d8e939445181d80": {
       "base": {
         "argv": [
@@ -20294,6 +20747,81 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "425aaf7f1169d8e06663190e1f241647698681babb75f07ff1af57f5fad14b20": {
+      "disposition": "Probes.install at 1026-1195. The dvtp preview_install scenario checks the legacy doctor and its refusal, then opens a second disposable checkout at 1043. It expects nine configured features in text and JSON for both clients, ordered guidance without consent, duplicate and stale handler reports, a missing observer, a milestone comparison gap, an invalid target refusal and a sync route gap. The build checks packaging separately.",
+      "focus": {
+        "entry": {
+          "name": "preview_install",
+          "path": "devtools/plugin_parity.py"
+        },
+        "head": {
+          "args": [
+            "dvtp"
+          ],
+          "expect": {
+            "check": [
+              [
+                [
+                  true,
+                  false
+                ],
+                {
+                  "required": false
+                }
+              ],
+              "commit checks could not run: project_rules must be true or false"
+            ],
+            "install": [
+              [
+                [
+                  "commit hook",
+                  false,
+                  "not installed in this clone"
+                ],
+                [
+                  "index pages",
+                  "graph graph",
+                  "ownership required",
+                  "hook managed",
+                  "project_rules rules",
+                  "reachability base",
+                  "capture handlers",
+                  "attribution tooling",
+                  "comparison trials"
+                ],
+                [
+                  "codex text 9",
+                  "claude text 9"
+                ]
+              ],
+              [
+                "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
+                [
+                  "claude text 9 select_workflow inspect_index install_hook review_capture inspect_coders review_trials",
+                  "claude duplicate partial",
+                  "capture unknown stale_reference",
+                  "capture broken partial",
+                  "capture broken handlers_disabled",
+                  "capture unknown unsupported",
+                  "comparison unknown unsupported",
+                  "capture broken observer_missing",
+                  "sync select_workflow"
+                ],
+                "commit checks: invalid target or checkout revision"
+              ]
+            ]
+          },
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -20973,6 +21501,16 @@
         "stdout": ""
       }
     },
+    "4482755a74ce6f76f41d56f1d01323b02b973cdd6f248c2047c5989a9f21e0a2": {
+      "disposition": "Probes.install at 1056, args.append. Request JSON only for structured checks. Text probes exercise the default renderer. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "449222c67d63f05d751e98cd24377dd47e0a74e7a9dc53d45bb6505007851a59": {
       "base": {
         "argv": [
@@ -21386,6 +21924,16 @@
     },
     "45d9fe8c4a53a9545bbc609d02249bed44403b88bb94484277590cf49eac0646": {
       "disposition": "Probes.install at 1140-1142, items. Iterate through the expected envelope so the check includes the checkout revision and route fields alongside client and version. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "45e18d0406d94a2aeebc63bf79b04b71780dcb1e8552bc3b0faf36d6dd37c0ae": {
+      "disposition": "Probes.install at 1143-1145, all. Require every selected envelope field to match the checkout, client, workflow, provider and version expectations. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -21960,6 +22508,16 @@
         "stdout": ""
       }
     },
+    "471f8a402f03b759b319df6662683ed9984581ec3e46c325c9106d6280942981": {
+      "disposition": "Probes.install at 1147, expected.copy. Start each Codex case from a fresh list of healthy rows so later cases do not inherit a gap. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "47244d51473ee6a86bb81aafccb5c1d0e70aec5f40a29b8136538426c85099ae": {
       "base": {
         "argv": [
@@ -22390,6 +22948,23 @@
     },
     "4828b3c9d87363b6d1ab54542a31b9402bffbf80cee7af65785a6fdc21a6cd38": {
       "disposition": "Probes.install at 937, Path(folder).resolve. Resolve the temporary home before constructing absolute delivery and observer paths. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "482d4f0d242efec993b83bce11c026c664734dcf7fac867e6e2cacd67c8f4c76": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/dev-handoff/scripts/handoff.py main at phase 4 start 1600-1602, now at 1635-1637. Takeover still inspects the requested Python safety state with the selected target, checkpoint and interpreter. Takeover now resolves the protected base before admission. A failed explicit entry returns before this report. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -23245,6 +23820,16 @@
         "stdout": ""
       }
     },
+    "4a9d7b9b5c17c7b45a0c5d1d7ccc17c18eb1c28f163eb3c7e5fa76c2706e18ef": {
+      "disposition": "locations at 370, column offset 80, locate. Validate the conventional Claude index path only after the unselected primary candidate is missing. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4aaeab26b88a94d7965c654fe7762e46426c1a5a856deb9595139888feb86843": {
       "base": {
         "argv": [
@@ -23739,6 +24324,16 @@
         "stdout": ""
       }
     },
+    "4c9b3f18fcebfab6a30084ad340669b01daf60889640730128da3620c96efeb6": {
+      "disposition": "Probes.install at 1071, columns.split. Check column names and order independently of table spacing. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4caaef7009908bbbe8bc155d9456ab64b3295101a7abb1ffbba75f09322f9e28": {
       "disposition": "Probes.install at 997, expected.copy. Copy the configured expectations before changing the duplicate case so subsequent checks retain the healthy baseline. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -23921,6 +24516,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks both plugin snapshots. Tests cover all nine GitHub-filtered HTML tags, raw HTML attribute whitespace, and the end-to-end owner approval paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4d59c89e0e3ef43e66e317452f249dcf5915629dd12d6367160485fb46068d61": {
+      "disposition": "Probes.install at 1131, json.dumps. Serialize the explicit fixture workflow, client delivery and provider selection as routing JSON. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -24948,6 +25553,16 @@
         "stdout": ""
       }
     },
+    "508e3570d3e5e07fcda53152e13fe6699ec3a012f1647743bc2ecf54f7e84a76": {
+      "disposition": "locations at 361, locate(root, sources[RULES]).is_file. Check for the native rules script before using the equipment fallback. An explicit sync selection bypasses this fallback. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "509606c067762a24a0425166c0a656bf71b03f49707f8e3f4468b4bdef8d479d": {
       "base": {
         "argv": [
@@ -25016,6 +25631,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "50fc17fde2a819e3b5c5621aca77c49566b583f1173f99ce548611aa6b05ef40": {
+      "disposition": "Probes.install at 1046, invoke. Ask Git for the synthetic checkout's HEAD to bind the report to the actual fixture revision. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -25640,6 +26265,23 @@
         "stdout": ""
       }
     },
+    "53174c99c81208de3862345ce0202b450a1aa73d66a7047952454d7a70c754cb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at phase 4 start 1013-1016, now at 1016-1019. Start still requires an approved verification selection and the matching implementation harness. Governed entry leaves both requirements in place. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "53271a5dfc51b946f2d3735b7cde2facee4c32bd020fdedd991793af2179e0fc": {
       "base": {
         "argv": [
@@ -25701,6 +26343,16 @@
         "stdout": ""
       }
     },
+    "535596e691af1392d608ab8d68f9ac7f921e2c48d04945cb90622efc0b12f4ff": {
+      "disposition": "Probes.install at 1111, dict. Replace only the selected row's intent, setup, evidence and action while retaining its feature and verification state. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "53589571b26aec67bd2dd68bf220d55de16216e111d7ec0d044eae80d68215d4": {
       "base": {
         "argv": [
@@ -25749,6 +26401,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "536bde57cda6d87e5e38e0c2047ff282a423239f3f80b5b2aac4983f6650c0b1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py project_route at origin/main 64, now from line 243. routing_reader loads the sibling resolver for a checker under skills. project_route then calls its project_route function. Passive discovery also checks the resolver location and companion. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -27089,6 +27758,16 @@
         "stdout": ""
       }
     },
+    "5742b0e13768cfabc31cb096280650a0ab74163d9c2458684e1e28dce70e1cac": {
+      "disposition": "Probes.install at 1176, expected.copy. Copy the configured expectations before changing the duplicate case so subsequent checks retain the healthy baseline. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "57499f43945a97a82c6cdf2d56dbe49d9aa186d775e7a1146f7653888dca7e87": {
       "base": {
         "argv": [
@@ -27350,6 +28029,23 @@
         "stdout": ""
       }
     },
+    "57bf6e4ea3b3bd82a9304da090d862d7d1bd72958a7c7fe37bacc8b269004173": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py reachability_status at origin/main 300, now at 538. The selected reader still rejects a non-object policy or a version other than 1 before reporting reachability enabled. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "57c3a49509ea286cc1dbe78a42b80ea48c6310c2db8be394e695d8e7a4c896cf": {
       "disposition": "Probes.install at 962, unlink. Delete only the authorized copy of the capture observer to distinguish missing delivery from an unrelated outside path. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -27394,6 +28090,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "57e28e2233eb3e3dd1f31c41a0e8d05babb535f46991d60284bd45faea56f033": {
+      "disposition": "locations at 325, script.parents[3].is_relative_to. Reject plugin discovery above the checkout root before considering a manifest in the script's ancestor directory. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -27993,6 +28699,16 @@
         "stdout": ""
       }
     },
+    "5a4dc50eb80d998f418ef0074ca74fcf998cd2e642527d359945cf5f8312fe0f": {
+      "disposition": "Probes.install at 1081-1082, dict. Construct the nine configured, selected and unverified expectations with explicit evidence and no corrective actions. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5a548adaafdc7c1f755cdb29e5e1e3ac42da99c29e9462f00e65c673257ea27e": {
       "base": {
         "argv": [
@@ -28019,6 +28735,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave-acceptance fixtures separately verify visible approval and refusal of markers in HTML comments, HTML strikethrough, or Markdown strikethrough.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5a5f032e33c0c03e2589888bfb4d5a5070454652848335d81bb2d21ac8975f55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at phase 4 start 946-948, now at 949-951. Waves still require selected execution, an active unrecorded phase and no close record. Wave start and resume now request governed entry before those checks. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -29521,6 +30254,16 @@
         "stdout": ""
       }
     },
+    "5eb90f5aec34be7c399f3f6b887d9d7ddf34805ca9dddbbbd803125d1c5c5c01": {
+      "disposition": "locations at 346, plugin_at. Use plugin_at to recognize the plugin enclosing a selected index. Retain the existing equipment if no applicable manifest exists. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5ebb405fbcfc9dd987e6e406549474353bfa12ff0720da36e9ec80ae04966802": {
       "base": {
         "argv": [
@@ -29535,6 +30278,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5ebcf7f6d9b41be814f105dd3140f08101b679798596700872a4af19a0c52196": {
+      "disposition": "Probes.install at 1100, hook.parent.mkdir. Create the disposable Git hooks directory if necessary for the implicit-hook control. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -30441,6 +31194,16 @@
         "stdout": ""
       }
     },
+    "61b9fe6906395fd224b3311a809fd34d65b407fd31df8a80b13229a8ef0945e7": {
+      "disposition": "Probes.install at 1168, json.dumps. Serialize the local hook pair with the explicit false override as a JSON boolean. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "61cca011fbfecd679a6ee5996e325c0fbee180267985417c4b9cb9343284625b": {
       "base": {
         "argv": [
@@ -30821,6 +31584,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "628d11b2b4ee13602f5539b03060af73f16eb59896c615e861ae2f2605f94838": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/phase_tool.py advance_locked at phase 4 start 4192-4200, now at 4196-4204. The initial transition still refuses readiness errors, requires a phase-specific decision for a missing hook and starts reach evidence. Governed entry leaves those checks in place. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -31258,6 +32038,16 @@
         "stdout": ""
       }
     },
+    "63c9d96cf7fa13a15926160ff1d1ee6d1e63a13d8e0f236223275b68847a33a6": {
+      "disposition": "Probes.install at 1157, renderings.append. Keep the verified Codex table observation alongside the configured JSON evidence. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "63cdd31db21c8c9e502af4bfcbae1c041cf877be510d4eec4093a35ec7b9e6ad": {
       "base": {
         "argv": [
@@ -31284,6 +32074,16 @@
         "stdout": ""
       },
       "disposition": "skills/phase/process-phase/scripts/phase_tool.py advance_locked at origin/main 4192-4200, now at 4196-4204. The initial transition still refuses readiness errors, requires a phase-specific decision for a missing hook and starts reach evidence. Governed entry leaves those checks in place. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "63d6ecd65521b495a22929f42c4f9b74a455b3ccab2eb3ca33bb6265b69d3b21": {
+      "disposition": "Probes.install at 1076, actions.extend. Append the expected nonempty row actions in table order after the workflow action when present. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -31360,6 +32160,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "640acee893ada00a7dab24cadbbd77bacd082b100ba049c118f8ae8b75e26d7d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 1013-1016, now at 1016-1019. Start still requires an approved verification selection and the matching implementation harness. Governed entry leaves both requirements in place. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -31739,6 +32556,33 @@
         "stdout": ""
       }
     },
+    "64c1712f18592d9cfd9856015b6abae52f375c21e84e0070034724374003ff2d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "devtools/sync.py cmd_apply at origin/main 636-640, now at 713-717. After the journal is written, the action loop still writes creates and updates atomically and unlinks deletions. Choice guidance follows the receipt and leaves the write plan intact. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "64c8889bbf4a1c3c3c2168b085fd2f57324f0761f3af41a2bb220f8357211452": {
+      "disposition": "Probes.install at 1142, diagnose. Run the installed JSON doctor for each Codex setup and require the exit implied by the independent expectation. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "64d0f8127bc4adba466961a65f344f374b2963acf69678ad1415044b6a9387cb": {
       "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 234). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -31932,6 +32776,16 @@
         "stdout": ""
       }
     },
+    "6550434713174f9fa3a6c3ad720e9a71062afc3b5acf1d02a6463b66736cb666": {
+      "disposition": "Probes.install at 1190, workflow_entry.unlink. Remove only the sync workflow entry for the second invocation. The nine configured rows isolate the route action as the cause of exit 1. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "655a5744af91fc0b6df8195ee4fa5e6bcce00eeb517f5bc7df9c740539a06cda": {
       "base": {
         "argv": [
@@ -31941,6 +32795,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6579e9842304035eda4a280601eebeced5e45d4d9012c76df3852dd89bb74c56": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "devtools/plugin_parity.py check at phase 4 start 1613, now at 1657. Both lane matrices still count missing cells after executable coverage. A missing observation still prevents a zero-skip summary. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -31975,6 +32846,16 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected script into both plugins. Its artifact check replays the packaging invocation. The focused capture fixtures exercise phase and milestone-only bindings, plus unrelated-worktree isolation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "65a4f89a94e0d5f5294c5e806e722901f445ba6bbe47b1a455a45e22ed81e5df": {
+      "disposition": "Probes.install at 1169, diagnose. Require the consented Claude JSON doctor to accept the local override, selected provider and nine configured rows. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -33864,6 +34745,23 @@
         "stdout": ""
       }
     },
+    "6bb8628e6ab9aed96ea22848f4c91e9cbf036016b44f509fd9662e51fe2e6216": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 146, now at 371. The conventional Claude index still requires an unselected and absent primary index and an existing fallback. Both file tests now use the route's locator. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6bcd6e0ebda6805ec33f38dfdd5e7ab8d511ab3836c05f88cda828be4f7adae3": {
       "base": {
         "argv": [
@@ -34663,6 +35561,16 @@
         "stdout": ""
       }
     },
+    "6e0d1587ce1ecb2161c0ae4f16042f618dfb23180a1b1ae19c9df80d3e8f4e76": {
+      "disposition": "Probes.install at 1095, local.write_text. Put invalid JSON in the synthetic Claude local file so parsing it without permission would break the expected text report. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6e325ea720ff923a99308f23beb499a8b83bc531120c9aad145c5f72833e6c77": {
       "base": {
         "argv": [
@@ -35087,6 +35995,16 @@
         "stdout": ""
       }
     },
+    "6f66571fe6cbbaae99d9c591051637b8f0473dbfa9975feebc6d754115397f26": {
+      "disposition": "Probes.install at 1139, write_text. Replace the fixture's Codex declarations for each scenario, keeping submission and stop in the same document. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6f6baaf5d680b916c36e3988865c39b6d164b4e36c80ae514a9b1f03cca18f8d": {
       "base": {
         "argv": [
@@ -35155,6 +36073,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6fb8ecf168b4bebe92f786756e213ed5929d2d06c52776046f5ba8a2181c7b9c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 119, now at 342. A relative script label still selects the index if the candidate exists or there is no bundle. The selected locator validates the candidate path. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -35843,6 +36778,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "72ac98e585cedb51d4274ca50d4f724d5e9737215588df0c28888479b9b7b628": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 990-994, now at 993-997. Test actions still call the milestone test runner, replay on verify with pytest requested and remove the token before returning. The new governance call leaves this dispatch intact. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -37140,6 +38092,23 @@
         "stdout": ""
       }
     },
+    "760c119f2e4cd0d29622bfa9cc6f5a288e6caa9230e14a0068ac04819a435b3a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "devtools/plugin_parity.py check at origin/main 1170, now at 1657. The second loop still adds absent route cells to the skipped count. Any unobserved path or cell prevents a parity summary. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7624d670541428bb7890ca2c092b9d16afa5512c47915a4d310e30d010115efd": {
       "base": {
         "argv": [
@@ -37508,6 +38477,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "76f29ed342d749355019a357c6f8431373207de8799efc3208260306b6d686bb": {
+      "disposition": "Probes.install at 1160-1162, dict. Construct a phase route that enables the installed provider for Claude and disables Codex. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -38487,6 +39466,16 @@
         "stdout": ""
       }
     },
+    "799007d91130bb8fe1c403c6131d4ad1262f67f44f42027d9b300cc332a2b7e5": {
+      "disposition": "Probes.install at 1116, file.write_bytes. Restore each saved file byte for byte before the duplicate-handler check. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "799106bc25124dbe15ee2e83aff67a0ed7bf16a13a8b8a7a0df15ddee0cda8fc": {
       "base": {
         "argv": [
@@ -38643,6 +39632,16 @@
         "stdout": ""
       }
     },
+    "7a413a91c229a7940dd070d2e311558b2042d66cc6c370cdf3518d9bd420caa7": {
+      "disposition": "locations at 341, locate. Run a relative script label through the locator before accepting it. Absolute and plugin placeholder labels bypass this branch. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7a4183abeff9f4a0bca19cf1d13e81cbd17b7f0779e071c6f396761b42a1bac3": {
       "base": {
         "argv": [
@@ -38713,6 +39712,16 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7a8790cdd6a5cac9f42a047a3b51083e3ddabc6093e687714df55c866a7338ad": {
+      "disposition": "locations at 268, sources.update. For source delivery, use the repository paths of the index, rules reader and phase tool as initial candidates. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
         "argv": [
           "--check"
@@ -39667,6 +40676,16 @@
         "stdout": ""
       }
     },
+    "7dd56c69c81db8ff727f33dc9d427920f48e6d9340074ecff18cf1bb25df4922": {
+      "disposition": "Probes.install at 1098, invoke. Unset the fixture's explicit local hooks path so the default hook cannot be treated as confirmed wiring. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7dd92a9c6cf6abb0983998354f23d0148d3b5116d1b317f71c3e451a6468d23a": {
       "base": {
         "argv": [
@@ -40227,6 +41246,16 @@
         "stdout": ""
       }
     },
+    "7f5c721a35c74a56358e61d8a382c398f74fd0e8664a26cced8fb6944ee5cc16": {
+      "disposition": "Probes.install at 1078, all. Require a nonempty explanation for every guidance identifier, including select_workflow. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7f704ca18392f9212188c1370461e06e1dcddea141a7708730feb5a421e82c08": {
       "base": {
         "argv": [
@@ -40346,6 +41375,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "80405977456be352d9e702b9135dbc4628d06dbd4ac469b8b14f764935d81346": {
+      "disposition": "Probes.install at 1164, (claude / 'settings.json').write_text. Write project plugin enablement and a true disableAllHooks value for the local false override control. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -40828,6 +41867,16 @@
         "stdout": ""
       }
     },
+    "8178f280584a04f65020d9e25bae63c971794f0a0e9a23e84b42520783d82b0b": {
+      "disposition": "Probes.install at 1174, (claude / 'settings.json').write_text. Add the same pair to the project file while retaining local declarations to create duplicates across visible sources. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "817b2964a5e7c045c35436ba42cfcdea17650d0d9e0375908dc5a6f7dbba0dfb": {
       "disposition": "Probes.install at 1061, json.dumps. Serialize the local hook pair with the explicit false override as a JSON boolean. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -41008,6 +42057,23 @@
         "stdout": ""
       },
       "disposition": "locations at base 135. The ordinary checker still rejects a provider mismatch after the bundle fallback. For a feature report the mismatch requests select_workflow so the remaining observations can be shown. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "821f9bd175b3fd8aac7c414a8e5e65d2257f02fde90e86babf50a56a3378f3ed": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at phase 4 start 950-951, now at 953-954. Test actions still require locked acceptance and an active unrecorded phase. The new entry and attestation call leaves those preconditions intact. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -41942,6 +43008,16 @@
         "stdout": ""
       }
     },
+    "848d0487aac9f8b3448f04e420ba34bb7e4a0872d7cf98fb9d72d43bc1668016": {
+      "disposition": "locations at 278, any. Check the other client's discovery prefixes only for a sync route. Leave ordinary lookup and plugin routes unaffected. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "84a739596c23e5376f8719dd597e542fe94deceb15eb2fc640beb1c96d85eb45": {
       "base": {
         "argv": [
@@ -42183,6 +43259,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "853ae897d46d1d500e4c013be182672aff23a20947d51094ab938879f502f0a7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 142-143, now at 367-368. Phase mode still selects the packaged phase script and records its selection. An explicit sync destination retains priority. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -43007,6 +44100,16 @@
         "stdout": ""
       }
     },
+    "876274a7edb6ee3a607020402c1e450ad712b5320e30bdff52d7ba23283e7160": {
+      "disposition": "Probes.install at 1168, write_text. Write the matching Claude pair and the local false override to the disposable local settings file. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "878580cbefa444b4cf1917ec666e8f31e55ad69413080989330db33aca03bbb9": {
       "base": {
         "argv": [
@@ -43050,6 +44153,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "87b01d4b8733acd59dcec7653a087b4e09ea5dff04bc23043d6156084b35ae96": {
+      "disposition": "Probes.install at 1131, (project / CONFIG).write_text. Write the current Codex route to the disposable project before setting up its lifecycle handlers. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -43638,6 +44751,23 @@
         "stdout": ""
       },
       "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. Setup accepts the existing version-one routing config and its optional guard opt-in. C1 covers default setup, preview and removal of the option.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "89e0ba1ce48367fc58ae4bca1ba74f5c08a10fc49e50f532f5f6b2dca180fe68": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 1022, now at 1025. Start still begins the verification record with the approved receipt after readiness and driver checks. The earlier governed entry does not replace this begin call. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -44527,6 +45657,16 @@
         "stdout": ""
       }
     },
+    "8c57aab8222b9fcfcb5c35c7c42f9aa5a171609ffa899da3f4d70e948266c481": {
+      "disposition": "Probes.install at 1139, dict. Wrap the two event groups under the hooks key consumed by the Codex reader. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8c5961313a52d6fff9db2672069571220f948c00df433db8c21d1f8184193598": {
       "base": {
         "argv": [
@@ -44536,6 +45676,23 @@
         "stdout": ""
       },
       "disposition": "skills/commit-checks/scripts/install.py readiness_report at origin/main 123\u2013126. The unborn checkout branch now lives in readiness_target. It accepts HEAD and current branch spellings and returns no revision or bases. Both build checks compare package output. They do not trace this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8c712c9bf53fbc24772d6cc8ee133ac57531ca17cd87ad8471e031dd6e07be7f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 950-951, now at 953-954. Test actions still require locked acceptance and an active unrecorded phase. The new entry and attestation call leaves those preconditions intact. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -44908,6 +46065,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8dc5e4d5dee3110d4f7d6e7447e37ca09b6f106299cd7f7eaba365ee2f96d56d": {
+      "disposition": "Probes.install at 1187, sync_feature_tools. Switch the disposable project to a native phase sync with Codex handlers and return the workflow entry for the route-only refusal. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -45543,6 +46710,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8f68ee18cfbe1a88cab49ede1f352322c1a01a3ef69a2a322adb763c5f4f8768": {
+      "disposition": "locations at 336, default_catalog. Consult default_catalog only for bundled tooling when the index is unselected and the explicit settings file is absent. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -46367,6 +47544,16 @@
         "stdout": ""
       }
     },
+    "91648018af085806c93de57dbbf80acadb627b17070873f59e1202a92e976bda": {
+      "disposition": "Probes.install at 1077, line.partition. Read the leading identifier of each guidance line to compare route and feature actions in order. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9166965adac2a6dd1b5d5ac77995e5881d4367cde589d3f536655f394a0a5d85": {
       "base": {
         "argv": [
@@ -46713,6 +47900,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "92935558fe5fc5f46d83ac75ce0e9e9c214cd9fceb492ecefd46c1892f9c447e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at phase 4 start 978-986, now at 981-989. Wave start and resume still check the installed inspector and hook readiness or approved exception before execution. Governed entry is an additional check. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -47303,6 +48507,16 @@
         "stdout": ""
       }
     },
+    "9465ee17e555a628ec29ef397e563a146bc257d48492f75e239e729bcab9a1a3": {
+      "disposition": "Probes.install at 1172, renderings.append. Retain the verified Claude text observation in the positive rendering results. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "94789b305a54712857038e4d2df8ed721ac59587c6c2962358f1c5682c7f0080": {
       "base": {
         "argv": [
@@ -47312,6 +48526,16 @@
         "stdout": ""
       },
       "disposition": "Phase 4 refreshes the cumulative source binding. The configured build root verifies packaged artifacts at both revisions. The phase\u2019s focused tests cover the actual changed CLI behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "947da237098a9627063789dd250c5d4fe01ce4997ae88284eaa9389c286bc382": {
+      "disposition": "Probes.install at 1191, diagnose. Diagnose the native sync without a plugin delivery root before and after the workflow entry is removed. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -47527,6 +48751,16 @@
         "stdout": ""
       }
     },
+    "94f1722747cf2b2d31cd6bdb3149c888eb58752fbc05876c464a33a41dd43088": {
+      "disposition": "Probes.install at 1142, int. Map the expected configured setup to exit 0 and each expected gap to exit 1 independently of the observed rows. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "94f745fd989e4d016b41a6d4237c3467395e4f232570708c22a344bf898f9252": {
       "base": {
         "argv": [
@@ -47604,6 +48838,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "955037e3ad26f5bba42000b69ecb61fedc1af26700820d729e5605b2a99834b5": {
+      "disposition": "Probes.install at 1183, diagnose. Send an absent revision through the installed CLI. Require exit 2, no report and the fixed target diagnostic. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -48303,6 +49547,23 @@
         "stdout": ""
       }
     },
+    "97af39b1a087f1d5bf2f55426bed0f1058a954e8f787c827c7eddce064f9d7aa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "devtools/sync.py cmd_apply at origin/main 618, now at 694. The first action loop still counts each planned operation before refusals or dry runs. The feature advice follows the summary and leaves the counts intact. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "97b05aa9f4a90d05aca94022161b2806361cc6137465b4502637fdaa6010c185": {
       "base": {
         "argv": [
@@ -48632,6 +49893,16 @@
         "stdout": ""
       }
     },
+    "989fbc2430e8ab4b86469cb00714a70345a0422597cf1a20aad78f3294581bb9": {
+      "disposition": "Probes.install at 1112, diagnose. Run the Claude text case without local consent or a delivery grant. Require exit 1, nine rows, route guidance and the five row actions. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "98a471b2a45b55f7675ec69b092347adc61980683ad0ff55794077ece9c4f813": {
       "base": {
         "argv": [
@@ -48914,6 +50185,16 @@
         "stdout": ""
       }
     },
+    "997cf811979c5aa67c0fd370746270ec30638fad70042a34130fb037f9899da4": {
+      "disposition": "Probes.install at 1046, strip. Strip the trailing newline from the fixture revision for exact head and target comparisons. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "99835c03f31943fbbcf65d48b1ebb366d88e45f501a1cfcae2a6de1ddad53ef8": {
       "base": {
         "argv": [
@@ -48957,6 +50238,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:prepare directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "99b8e2c9fd21bbae182112bc5c3140b6ec5dd6dc8ce0475071d83cf1f4a49c22": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 978-986, now at 981-989. Wave start and resume still check the installed inspector and hook readiness or approved exception before execution. Governed entry is an additional check. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -50026,6 +51324,16 @@
         "stdout": ""
       }
     },
+    "9c7b2f19219014046217331e7910fc0ca81a0ada79107fa1ac6d9bf7ab2b8129": {
+      "disposition": "locations at 334, locate. Use the validated project path for the default catalog in feature mode. Ordinary checks retain their direct lookup. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9c7fa96b62a29d46a046978eb551a5953bb92480899b392054c8f8d13dc6c667": {
       "disposition": "Probes.install at 812, line.split. Tokenize each displayed row for ordered field comparison, including setup and the action or dash. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -50460,6 +51768,16 @@
         "stdout": ""
       }
     },
+    "9e1aa7dd1ffd6f4a06d6b457a6b76d730a78e43cbf1c32239ec02f607db656cb": {
+      "disposition": "locations at 301, get. Read the validated receipt and take its files mapping, defaulting to an empty mapping when the receipt is absent. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9e3469e9c4f3855e7a7e97a71c7cdf552b74c0465d201ae4c1253d0b60df1920": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 251). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -50715,6 +52033,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9f0d15635bcfcc84c30a0769faa0377a7e7a3f2167b299b154d2c50a54b17020": {
+      "disposition": "Probes.install at 1177, dict. Expect broken capture with partial evidence and review_capture while preserving the selected intent and unverified status. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -51450,6 +52778,23 @@
         "stdout": ""
       }
     },
+    "a1775ddbc79c52781be6961252c589cc95cd50f5c3461ccc840c20ab7b31604c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py reachability_status at origin/main 298-302, now from line 530. A committed policy still takes priority. The passive reader checks the file mode and reads the blob, while ordinary checks use Git show. Both require version 1 before reporting enabled. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a18d37cf70b700dca14d923aa9f0bd70745ca5c98a2ddbe5b9071e93ceed8c73": {
       "base": {
         "argv": [
@@ -51584,6 +52929,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a1fedf307d145394b0cb1204a57c1cbdd9a368ec7fdb00445ba205b1a091026e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at phase 4 start 990-994, now at 993-997. Test actions still call the milestone test runner, replay on verify with pytest requested and remove the token before returning. The new governance call leaves this dispatch intact. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -53923,6 +55285,26 @@
     },
     "a841c2ae3d40527715ff308d454573f3b8220785182f885ca956e18d69dff4f9": {
       "disposition": "locations at 370, locate(root, sources[INDEX]).is_file. Test the current index candidate first. An existing file prevents fallback to the conventional Claude location. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a8478282610ee4fb592d23686ca04fbceac261eb53a62f5e4105a4f13d53e23b": {
+      "disposition": "Probes.install at 1173, gaps.append. Include the no-consent text observation and its ordered guidance in the gap evidence. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a8576847c90f2ba3a938236c63d08a361c91a79cd8ecd5fd3d72cfd3075ced0d": {
+      "disposition": "locations at 329, is_file. Confirm the candidate manifest is a file after validating its path. This identifies plugin equipment and the source of settings. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
         "argv": [
           "--check"
@@ -56368,6 +57750,16 @@
         "stdout": ""
       }
     },
+    "b084c2a8423598961b5dac477d6a74e3afa71c32258ce8ce6ebc5515f576af59": {
+      "disposition": "locations at 370, locate(root, sources[INDEX]).is_file. Test the current index candidate first. An existing file prevents fallback to the conventional Claude location. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b09deef9723a195bd6583ea2b6ecfada305da4d9102b5b6f888e2f38cab50731": {
       "base": {
         "argv": [
@@ -57427,6 +58819,16 @@
         "stdout": ""
       }
     },
+    "b4095823076cbfdef87191effd911d1ec444c50ac24af931f1a7c6cb7d34c408": {
+      "disposition": "locations at 376, sources.pop. Remove unselected coder, observer and pool defaults from a sync route so omitted tools cannot supply positive evidence. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b43acc0d5c68f183edb557d7da810b8b456db67890803ba482c8a9366b7faf4b": {
       "base": {
         "argv": [
@@ -58255,6 +59657,23 @@
         "stdout": ""
       }
     },
+    "b6689bb69e4c63f56dac673331d0433b8820f9f52fb94a5d54ea44501f58e127": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/install.py readiness_report at origin/main 123-126, now from line 125. readiness_target now handles an unborn checkout for readiness_report. It accepts HEAD or the current symbolic branch and returns no target commit or merge bases. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b671817908db5a10cff6bf9401aeae34750e133afc11e3a5e09ac7d364b33db1": {
       "base": {
         "argv": [
@@ -58281,6 +59700,16 @@
         "stdout": ""
       },
       "disposition": "skills/commit-checks/scripts/install.py readiness_report at origin/main 128\u2013129. The committed checkout path moved into readiness_target. It resolves the target commit and all merge bases before readiness_report checks policy. Both build checks compare package output. They do not trace this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b67c1e18528b0fbd1976513a496dfe42a308796894db1dbbfc6f99ecf0daf67d": {
+      "disposition": "Probes.install at 1174, dict. Preserve the project controls while adding hooks already declared locally for the duplicate refusal. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -58605,6 +60034,16 @@
         "stdout": ""
       }
     },
+    "b76b397a7cb9bbd70e5133250214ae9e41357cd57b08ab93c0059cded3616e1a": {
+      "disposition": "locations at 270, sources.update. Add attribution, observer and coder pool scripts to source and sync discovery. Authorized plugin files are resolved separately. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b77f52c94871e6729421cff7c1d0f00537efd95ee1e98360ae4233e145e59cac": {
       "base": {
         "argv": [
@@ -58704,6 +60143,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b7b5d50d49897064155c65a43b0e6169e49a6e885713821cdf2e9fba5a26b6b1": {
+      "disposition": "Probes.install at 1078, line.partition. Separate each guidance identifier from its explanatory text before testing that text for content. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -58860,6 +60309,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b86950c0311f33fd33a8eb9b286c4683bc85a005f82a31e2a71e959232da18c4": {
+      "disposition": "Probes.install at 1094, p.read_bytes. Save the original bytes of both local files and the module page before changing the private fixture. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -59364,6 +60823,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b9f13c5bdaad9ac60ba1fe0ce8945b63d81fbb71584744c4be270eac552085e2": {
+      "disposition": "Probes.install at 1104, expected.copy. Copy the configured row list before replacing the five expectations specific to the private inspection control. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -60146,6 +61615,16 @@
         "stdout": ""
       },
       "disposition": "Replay the configured plugin build for both tree versions. test_versioned_current_writer_rows_retain_usage_and_replay also exercises the changed importer and report behavior with versioned rows.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bcbd1e4a31b2e22536ad3cde6d5af639c63b889fb827d1c2cba748611fc9df6d": {
+      "disposition": "Probes.install at 1062, diagnostic.strip. Normalize surrounding diagnostic whitespace before comparing the invalid-target refusal to its fixed wording. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -61027,6 +62506,16 @@
         "stdout": ""
       }
     },
+    "bfb0fb02a5eab0530c1432629657cc1b577d8f7cab76b1c6f1158241318e91c7": {
+      "disposition": "locations at 349, locate. Locate the equipment manifest within the project before checking its name against the selected provider. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bfbc18c7f3433cb9767af3e25282dee8f7598ad485d39175a5ec3e4365ba1d62": {
       "base": {
         "argv": [
@@ -61307,6 +62796,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c0d168c8e13fa9a7b8f7ea6fb5b4b90fd92cd6f4dcc73d5197eba4372d968c5c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 140-143, now at 365-368. The workflow or provider still determines the phase fallback when an unselected native tool is missing. Milestone mode still clears the phase tool. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -61651,6 +63157,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c1c2c124d6b2afc5f99cf23d1084ac61c8ecb00358e2a78620df430f98bae217": {
+      "disposition": "Probes.install at 1115, saved.items. Iterate over the saved local declarations and module page to restore all three original files. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -62081,6 +63597,23 @@
         "stdout": ""
       }
     },
+    "c31905bfe60e64bc88e73f7f91fd32397b459bef0acc59f3727b040b42de9594": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "devtools/release_plugins.py check_behavior at phase 4 start 222, now at 222. The release check still refuses a failing runner or an incomplete summary. The refreshed pins cover a credited documentation example outside the protected planning folder. The pinned runner and catalog now require 180 paths and 45 executable pairs, up from 179 paths and 44 pairs, with eight solo cells, twelve dual cells and zero skips. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c319880ad5d436184059d910495f3dc3da8ef1733236cd013976858ff5953394": {
       "base": {
         "argv": [
@@ -62253,6 +63786,16 @@
         "stdout": ""
       },
       "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 114-124, now from line 336. Index discovery still prefers a selected destination. The default catalog test now uses default_catalog, with path checks for passive inspection and plugin_at for equipment discovery. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c38dac02ef165c180bac023457fe1fa671bc114e3261f7eace5acce38853b0a9": {
+      "disposition": "locations at 311, locate. Locate the project index settings before considering a script label or bundled index. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
         "argv": [
           "--check"
@@ -62843,6 +64386,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c5a57c2ce02044153609dab390218971c3d1628ab775f7366c99e2e0c6e7656e": {
+      "disposition": "Probes.install at 1143-1145, items. Iterate through the expected envelope so the check includes the checkout revision and route fields alongside client and version. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -63667,6 +65220,23 @@
         "stdout": ""
       }
     },
+    "c8352968f426ddf6f9dfbc0ccbd97ee896298e655ba2de89a63011f373066648": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 137, now at 362. The equipment rules script remains a fallback when no native rules file or explicit selection exists. The active locator checks the candidate. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c836a574d61830198d3e1c2094d0f7ec5ea1f5effab4f152dd67a4304aed4c7a": {
       "base": {
         "argv": [
@@ -63681,6 +65251,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c84fb80950c5a42812cdf119f4cc6c2eeb6c2bde9c60986e4623298bdeb467ab": {
+      "disposition": "Probes.install at 1103, hook.chmod. Mark the manual hook executable to isolate the absence of an explicit binding from an execution-permission defect. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -63908,6 +65488,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c8e4d95b5a94f6bdc35e8871a9eccd2458456cae719a80e694e1cd52820f4b6f": {
+      "disposition": "locations at 313, locate. Build the manifest path from the resolved check unit and validate it before the bundle file test. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -64468,6 +66058,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ca508541cb53ab0cee1b4295ac03457c085a1bc1e14e5d2db3a93050ecb5b7d8": {
+      "disposition": "locations at 301, locate. Resolve the receipt under the checkout using the active path policy before reading its files table. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -65126,6 +66726,16 @@
         "stdout": ""
       }
     },
+    "cc58ee33959119ea1dc13f48c773de4aeedd9da0ac5266689fd4c6023dcb5db3": {
+      "disposition": "Probes.install at 1096, trials.write_text. Put invalid TOML in local trial settings so an unauthorized parse would turn an unresolved report into a refusal. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cc5f849903b7e95c82a9f8813c8ea5a51f1fc99f8f1bae1720aceb10360a0cf4": {
       "base": {
         "argv": [
@@ -65405,6 +67015,16 @@
     },
     "cd46c0fff70e84ea14c1e9962d7a6259b012a688c07d4393ddd0287fc8b42b7c": {
       "disposition": "Probes.install at 1005, diagnose. Run the Claude text case without local consent or a delivery grant. Require exit 1, nine rows, route guidance and the five row actions. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cd488d090fd84388883792d1ca376ec5b834ff0c3ca3502303102016f08ea1f4": {
+      "disposition": "locations at 278, Path(dest).is_relative_to. Compare each destination to the other client's path prefixes by path components. Similar directory names do not count as descendants. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
         "argv": [
           "--check"
@@ -66158,6 +67778,16 @@
         "stdout": ""
       }
     },
+    "cf7d9d81dcb8ad708eba546583d363c656ca05f19193801e63cef2804353c54c": {
+      "disposition": "Probes.install at 1174, json.dumps. Serialize the project-level duplicate pair with the existing provider and disable setting intact. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cf8ba35330ea626587114b2d1eb3f657449ea23b59efef219a7571704f532520": {
       "disposition": "Phase 5. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -66594,6 +68224,16 @@
     },
     "d0883758fa29356eda699572f0c5c9b0d52f93539c481317ebad3b9f2cfc52c7": {
       "disposition": "locations at 268, sources.update. For source delivery, use the repository paths of the index, rules reader and phase tool as initial candidates. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d08c9ed9e5ae314ebbc603f5d27ce6919b7e31427748e7810462fd2dd8ab1484": {
+      "disposition": "Probes.install at 1141, unlink. Delete only the authorized copy of the capture observer to distinguish missing delivery from an unrelated outside path. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -67053,6 +68693,16 @@
         "stdout": ""
       }
     },
+    "d18b156eb67556dcfff44de6b9583d25c7c1b287bbfc06fed254524a80679f57": {
+      "disposition": "Probes.install at 1143-1145, dict. Construct the independent envelope fields from the fixture revision, provider, workflow and delivery, with no route action. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d1906a66a4584d1116593f92f7ac176f1ff997de85fb8808682319b01467ed40": {
       "base": {
         "argv": [
@@ -67306,6 +68956,23 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d27702e36a7f0fa69fce41b8f158a052c8b52b440b002d3697edf11e3bd87c8f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/install.py readiness_report at origin/main 125, now at 127. readiness_target retains the refusal when an unborn checkout lacks a symbolic branch or the requested target does not identify that branch. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -68638,6 +70305,16 @@
         "stdout": ""
       }
     },
+    "d77ca31fd5d38a834b99c36bc63eba66630d87574e44b9e02b06f1236aab18ec": {
+      "disposition": "Probes.install at 1151-1153, dict. Replace the comparison row for a milestone gap or the capture row for a handler gap, with the corresponding intent and action. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d78a8d0d89ac22caf0a468871011eb67d3c0a975ce8833163f76f94c0aee1fa3": {
       "base": {
         "argv": [
@@ -69701,6 +71378,16 @@
         "stdout": ""
       }
     },
+    "dae1a3ecc3038ab8ad0648efa0d7a9e0bf561ef53528de806345c8b1a92024ab": {
+      "disposition": "Probes.install at 1045, feature_project. Build a synthetic repository with installed checks, tracked policy, module pages and local trials, plus a versioned copy of the selected plugin. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "daeb228926b2d9734a709e5c76423a6d24105edaec0b56df02fe84c5338c689c": {
       "base": {
         "argv": [
@@ -70241,6 +71928,16 @@
         "stdout": ""
       }
     },
+    "dc62ffd5da184ff805b5a0a7b94327d6882c975ce510f0ea65882fd2689f7c91": {
+      "disposition": "Probes.install at 1072, column offset 64, len. Use the same row count as the start of guidance so missing or extra action lines are visible. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dc73c992f7cac535d72631274f1625bafb549a5651e3aeabf049ea658091fbf4": {
       "base": {
         "argv": [
@@ -70373,6 +72070,16 @@
         "stdout": ""
       }
     },
+    "dd2331ad200d9610a3c9b7d1e4e2caeff4466f7e4065c50b546aace1d485033f": {
+      "disposition": "Probes.install at 1068, out.splitlines. Separate the text header, verification legend, column names and remaining lines for independent comparisons. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dd24d359f36d74607664007c01ac5c1d4a321a65397d706423832e1e3fa652bd": {
       "base": {
         "argv": [
@@ -70492,6 +72199,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "dd8991ffc18293c58703f5360e0fd267cf1b2738995864fa8ce1b0f81aaae91e": {
+      "disposition": "locations at 334, is_file. Test for the conventional component catalog when a bundle exists without explicit project index settings. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -70828,6 +72545,23 @@
         "stdout": ""
       }
     },
+    "de797083aaf7899c1ea1a03cbb4e77f3e6489dc1d2d935cc5cb6ec243913f74d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "devtools/plugin_parity.py check at phase 4 start 1600-1610, now at 1644-1654. Both lanes still collect route observations and compare provider results by client and workflow. The additional governed probe raises the executable count from 44 to 45. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "de7ac6e5975bdbee4e0603666292412dee1be8576f00c1694ac0fb7ea5e1d879": {
       "disposition": "Probes.install line 764, Path.resolve. Canonicalize the fixture home before authorizing its versioned delivery. The build checks the packages. The installed preview exercises the parity probe independently.",
       "head": {
@@ -71031,6 +72765,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "df3b5af1560f94a6bf53b1bd11561db91671ed5093266109f72f5029c4981be7": {
+      "disposition": "Probes.install at 1164, json.dumps. Serialize project enablement and the project-wide disable flag before writing Claude settings. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -71398,6 +73142,16 @@
         "stdout": ""
       }
     },
+    "e07ffcbcb946f85ec5f5b959a3e562f9bef8256ba53eaf3918e93de426cbe229": {
+      "disposition": "locations at 345, locate. Locate the chosen index script before inspecting its ancestors for plugin equipment. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e0947cafd48a2b6331efaaff7e073ec6eaaa95434844b31aa045388c94ba5bd3": {
       "disposition": "locations at 370, locate. Resolve the current index candidate with the mode-specific locator before checking if a fallback is needed. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -71629,6 +73383,16 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1855. Restore ordinary argument parsing and checkout errors without conditional pilot handling. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e16cd8a8aeee7b5255722ca97d892fa139061df56b7f6308abcce3f344fe5f1c": {
+      "disposition": "locations at 370, locate(root, conventional).is_file. Require the conventional Claude index file to exist before using it as a fallback. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
         "argv": [
           "--check"
@@ -72513,6 +74277,81 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e38ed64144d752ee6ebea455ffd44ca14774c405b8f1975f954392bfa6a34acd": {
+      "disposition": "locations at 261-403. The dvtm preview_install scenario calls the shared and installed checkers for both workflows. The locator at 265 selects ordinary or passive path handling. Expect the phase tool only for phase mode, a passive GND result and rejection of invalid project_rules. The doctor also checks plugin and sync fixtures. The build checks packaging separately.",
+      "focus": {
+        "entry": {
+          "name": "preview_install",
+          "path": "devtools/plugin_parity.py"
+        },
+        "head": {
+          "args": [
+            "dvtm"
+          ],
+          "expect": {
+            "check": [
+              [
+                [
+                  true,
+                  false
+                ],
+                {
+                  "required": false
+                }
+              ],
+              "commit checks could not run: project_rules must be true or false"
+            ],
+            "install": [
+              [
+                [
+                  "commit hook",
+                  false,
+                  "not installed in this clone"
+                ],
+                [
+                  "index pages",
+                  "graph graph",
+                  "ownership required",
+                  "hook managed",
+                  "project_rules rules",
+                  "reachability base",
+                  "capture handlers",
+                  "attribution tooling",
+                  "comparison trials"
+                ],
+                [
+                  "codex text 9",
+                  "claude text 9"
+                ]
+              ],
+              [
+                "commit checks: the commit-checks unit must be a directory inside the project without symbolic links",
+                [
+                  "claude text 9 select_workflow inspect_index install_hook review_capture inspect_coders review_trials",
+                  "claude duplicate partial",
+                  "capture unknown stale_reference",
+                  "capture broken partial",
+                  "capture broken handlers_disabled",
+                  "capture unknown unsupported",
+                  "comparison unknown unsupported",
+                  "capture broken observer_missing",
+                  "sync select_workflow"
+                ],
+                "commit checks: invalid target or checkout revision"
+              ]
+            ]
+          },
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -73779,6 +75618,23 @@
         "stdout": ""
       }
     },
+    "e763e5c64ff2a484dbc59dbc71d01cca7d86f19f8b374a6747a2bd5e7798bff6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 120-121, now at 343-344. The bundle fallback still applies when an unselected index has no usable relative project label. Passive lookup checks the manifest inside the project. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e7642b2715f69e229b40aa173841f0c99bdca6cf90ff2383c5c220029f6b1c46": {
       "base": {
         "argv": [
@@ -74242,6 +76098,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e8ec16ea62d14eb36e44a1cbf0bd5aaec16906c60468317c1c03dad423b64bda": {
+      "disposition": "Probes.install at 1079, len. Include the verified number of table rows in the returned observation without counting guidance as rows. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -74779,6 +76645,16 @@
         "stdout": ""
       }
     },
+    "eab0fa5159c9d5421abbd9165133b0196136fec953eafbec954760f8cd0cc54d": {
+      "disposition": "Probes.install at 1073, line.split. Tokenize each displayed row for ordered field comparison, including setup and the action or dash. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ead98d94017de2549dab88ba8735b4d95b8583ab23bb12e1a59e4c780237c856": {
       "base": {
         "argv": [
@@ -75161,6 +77037,16 @@
         "stdout": ""
       }
     },
+    "ec1ac932aa5c085e651758ffb294b34280d04a3c49f34531a49dd214d8d38ad3": {
+      "disposition": "Probes.install at 1058, environment. Use the private fixture home, controlled interpreter and isolated Git configuration for the installed doctor. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ec276068991728fc798a3f2dc4e3f92c189e0021633e5c4a00dc7b060f8baafa": {
       "base": {
         "argv": [
@@ -75442,6 +77328,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ecafefc32b1405bff879467bead07d3a9282efa00806c141b699b235c93349a3": {
+      "disposition": "Probes.install at 1179, gaps.append. Record the duplicate handler evidence after checking the complete Claude report. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -76058,6 +77954,16 @@
         "stdout": ""
       }
     },
+    "ee6f4ec9dc297c1d97bea14fc2241e6030322750a858675968ab80c25aca090e": {
+      "disposition": "Probes.install at 1097, page.unlink. Remove the required root module page and keep its reference and source. The index must report partial setup. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ee72fc7360e518fc6632f6c1bdf130cc327289d20ba36f7d49e080a6b289509d": {
       "base": {
         "argv": [
@@ -76067,6 +77973,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ee9c15d69142774a2368be45c25d6f1a8f1f5cb58130efd3e7193bd09774aed2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 121, now at 344. The bundled index path is still relative to the project root. It replaces a missing or unusable label only when the bundle is present. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -76603,6 +78526,16 @@
         "stdout": ""
       }
     },
+    "f060df9669d388743ba626ed0aa6d680a4ef79db8d2f0ecfdcfeab42a1f04200": {
+      "disposition": "locations at 364, locate(root, sources[PHASE]).is_file. Check for the native phase tool before inferring a bundled phase path from the workflow or provider. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f06b4073b372919d09ee8dff42af6f6a1d3453aea3556f397d34082fdae92ae4": {
       "base": {
         "argv": [
@@ -76685,6 +78618,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f0bb53b60d8bd4733742d34dfdaed7b119ab745778aef8926cc8f135c3fca04e": {
+      "disposition": "locations at 329, locate. Validate the candidate manifest under the project root before inspecting it in passive mode. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -77030,6 +78973,23 @@
         "stdout": ""
       }
     },
+    "f21277953217a06ffae10559e0de16d534078a1ebca397feaa550ca0c4ffca41": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/install.py readiness_report at origin/main 128-129, now from line 130. readiness_target resolves the requested commit with the end of options marked and returns every merge base with HEAD. readiness_report uses those bases for policy inspection. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f216379c77099f12714dcda76e11fed17fdd93c6692ef0c0f8889df0a88830fb": {
       "base": {
         "argv": [
@@ -77135,6 +79095,16 @@
         "stdout": ""
       }
     },
+    "f282c56f97d17f83cb17c7135ce3b67ea30749e3b3ce14b0539e13c093238d84": {
+      "disposition": "locations at 370, column offset 37, locate. Resolve the current index candidate with the mode-specific locator before checking if a fallback is needed. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f283c3bc0e35147bc5cc8efe788b8f8259049ada767927a56587aa36f99a2a0e": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -77164,6 +79134,16 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f29a9abd35bdbb40401ca512915c4c3e7ac8db9c26215b3c5bbe1582adb7079d": {
+      "disposition": "locations at 361, locate. Locate the rules candidate under the current path policy before testing for native tooling. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
         "argv": [
           "--check"
@@ -77379,6 +79359,16 @@
         "stdout": ""
       }
     },
+    "f36913e92191893d076fa45c4d3f564775c173d1063319aa703ea54f604171b7": {
+      "disposition": "Probes.install at 1114, invoke. Restore the fixture's local managed hooks path before testing duplicates and remaining cases. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f36b82f60f52560959b5e0b3026befd6722be264718fc86fb77c1a6402d2fe7c": {
       "base": {
         "argv": [
@@ -77422,6 +79412,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f39b5fbf5025f010fe85d005dacf8e5efaf6539e0d5e52d858b97eafe447044a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/dev-handoff/scripts/handoff.py main at origin/main 1605-1609, now at 1640-1644. The optional safety summary still renders a one-line reason or status and the next command or action if supplied. An unsuccessful requested entry exits before rendering. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -78416,6 +80423,33 @@
         "stdout": ""
       }
     },
+    "f64a2aac98a73172846826312f3577ba6e3ede402b79495ec89023882f2422c6": {
+      "disposition": "Probes.install at 1052, args.append. Include the inspection flag only for consented runs. The private text case must omit it. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f64bdd1157ef75c2781a94f33c65080c42282a621907da27b7c7fbeec40b5d54": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/phase_tool.py advance_locked at origin/main 4192-4200, now at 4196-4204. The initial transition still refuses readiness errors, requires a phase-specific decision for a missing hook and starts reach evidence. Governed entry leaves those checks in place. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f65095d2ba0ec58fd57552076ceab62630a0c9533dacc89978ea62ad03d13dd3": {
       "base": {
         "argv": [
@@ -78904,6 +80938,23 @@
         "stdout": ""
       }
     },
+    "f802280d0e92bff32768e741a7916b05e4a7099d3c8b76c4c2387043c539394c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py locations at origin/main 124, now at 347. plugin_at now qualifies the index ancestor before assigning equipment. Passive inspection excludes ancestors outside the project and client discovery directories. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f8046d16d0002748570fbfae5973b2250750a6dfe8e8f15741bfe2baf7edb90d": {
       "base": {
         "argv": [
@@ -79136,6 +81187,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged hand-off inspector in both snapshots. The hand-off fixtures exercise hook discovery separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f8b91ef98ea38ce6bf9722f5a838954d11bdb1212313545061369c1fa0beec56": {
+      "disposition": "Probes.install at 1173, private_gaps. Exercise the missing page, implicit hook and withheld private declarations together, with a distinct expected row for each gap. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -79443,6 +81504,33 @@
     },
     "f98de406585ebd9ac99401d7be27fe1ab5c700473c6a1194117f62cc1afb44f9": {
       "disposition": "Probes.install at 867, invoke. Ask Git for the synthetic checkout's HEAD to bind the report to the actual fixture revision. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f9909b3af22778808b3952f001020b0c1e5646b6a5b429bce7592cc0777ef1d9": {
+      "disposition": "Probes.install at 1129-1130, dict. Bind the current workflow and provider to Codex with Claude disabled for each plugin scenario. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f99bc93baca2d80b15fb54ddf36200f6c3695a656df0c3fd048cc8483063cdfd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/dev-handoff/scripts/handoff.py main at origin/main 1600-1602, now at 1635-1637. Takeover still inspects the requested Python safety state with the selected target, checkpoint and interpreter. Takeover now resolves the protected base before admission. A failed explicit entry returns before this report. Both build checks compare package output without tracing this branch.",
       "head": {
         "argv": [
           "--check"
@@ -80095,6 +82183,16 @@
         "stdout": ""
       },
       "disposition": "The build copies the installer without applying hooks. Managed hooks, manual custom-path hooks and an unsupported legacy interpreter use real Git fixtures.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fb49c1c307eaed7ac584fa1b012ebaeb0421c7330a1921fa29848f0aabb68d7d": {
+      "disposition": "Probes.install at 1072, column offset 41, len. Use the expected row count as the exclusive end of the feature table. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
         "argv": [
           "--check"
@@ -81442,6 +83540,23 @@
         "stdout": ""
       }
     },
+    "fe3a3179f989b04fa6ecd225e64df5dab59045fe4aff408093843b3af16d5ae8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/phase_tool.py advance_locked at origin/main 4171, now at 4175. The initial roadmap transition still requires ontology admission. The plan_approved transition first requests governed entry against the resolved base branch. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "fe3f5c140b52eddfb103b1ab1a0f2fd0edb88d1fd8f753c1d01ee12869143933": {
       "base": {
         "argv": [
@@ -81568,6 +83683,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ff62727d38ce9a6d5295d3a1c41e75ea2bf7120baf6512e3e18bce7ca9ae75db": {
+      "disposition": "Probes.install at 1165, hooks.values. Visit both event groups to change the command harness consistently from Codex to Claude. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

@@ -345,7 +345,7 @@
     },
     "governance": {
       "mode": "both",
-      "positive": "Accept the protected plan and fresh launcher turns on both clients.",
+      "positive": "Accept the protected plan, an unrelated documentation example and fresh launcher turns on both clients.",
       "negative": "Reject a handwritten phase record and a missed turn boundary on both clients.",
       "owners": {
         "skills/commit-checks/scripts/governed.py": "@governed"
@@ -366,12 +366,12 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtm": "e36c1b7b1aea51a30606ef6d6e81f595380218db843e2ed8d1e632d3255ae89a",
-      "dvtp": "9a6abd3c3bc45fb866e715d74e1bb3aed2aa31be2e7e6c3124c33439b635bc4f"
+      "dvtm": "3b345aa6d101698e23aaef7b8eec1c28617f046bef3f0c40625f3493c2253874",
+      "dvtp": "d2f23c6febc1e696ce91f2b2ae0c2307dbf13e8c0929bfe7f60aeffe7f37edab"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtm": "a092a1784a5a831be58ca99caa4234eefde4e1de74e5f0307d5aefa1560e1e0e",
-      "dvtp": "c417e772acdffec94810a6baf0dab0269a9833dd527fd90fcf24118aa435d59a"
+      "dvtm": "be2bda8a28a87d2d010b71d18fddb8a17351e0339485269d0af80dbadbee2b16",
+      "dvtp": "08476f6081ac3be626999f0363974159e0a8f5edd8dbf83b746403138bdd1216"
     },
     "skills/commit-checks/references/components-check.yml": "b0c7fa976482264e4c4d4b692bc0db9614e5e8415ad3fb377a2e724e3c0f6a62",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
@@ -398,8 +398,8 @@
     "skills/dev-handoff/references/handoff.md": "cb617247bde6520cc80833af5a5d5e0c5fb38266ce873119a77fa9b08235f5d5",
     "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
     "skills/dev-takeover/SKILL.md": {
-      "dvtm": "1cf5ec127edb268bc16aa15f302fe8c210bac64f5fd3f0d9d8c47789083c3402",
-      "dvtp": "63b76eb2cfb0467e3e9e4b426c90d51b2eaf4ffd9cecc8c97f3028acdfe10daa"
+      "dvtm": "a8c3d27d2afe96ce17e9301c984fa742f2ba42893be81009bde251920c369fba",
+      "dvtp": "5f1dd46149ae101b5534068a730ebe1a417357f618274e4dfc08da8d201d4334"
     },
     "skills/disk-cleanup/SKILL.md": {
       "dvtp": "6ba0d7cc1e4b2d5613df8b5ecdb50e28547d3ce2c37897152454621bde303364",
@@ -505,8 +505,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtm": "9468dcfe4e792427ecb59d5acf5ccb932b012ae7362a35df51c1a369b2175e42",
-      "dvtp": "0ddfc02e2f82d9a6918df04143d9e9a56ad9548d19ed71736a4ae2673d62dc95"
+      "dvtm": "649e9dba92a8785debe4771e9e48fc78c8b795b92a1fa78045d54e6677523e5c",
+      "dvtp": "94d9d462f776f6f14d5da25d7003d637da5767c4cd62652adbefc43f62fc0ced"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",

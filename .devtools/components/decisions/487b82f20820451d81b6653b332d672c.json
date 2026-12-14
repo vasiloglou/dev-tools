@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Enforce protected target replay and admitted measurements on native verification",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "f5167732d02c4e93bdc4b692991cb377"
+  ],
+  "version": 1,
+  "id": "487b82f20820451d81b6653b332d672c"
+}

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Check inherited evidence against every proposed merge parent in the staged view",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "cc58a44d0f97422cac047e9928aa65d4"
+  ],
+  "version": 1,
+  "id": "719acfab26574cc29dd46434d371463d"
+}

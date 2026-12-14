@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Exercise governed replay scope through both installed deliveries",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "400d552b5e5847f289ba41c855b7da8b"
+  ],
+  "version": 1,
+  "id": "2ed835eeb93e4f26bb9d4c82d7b77121"
+}

@@ -635,6 +635,14 @@ def test_r1_measured_turn_and_later_prompt(tmp_path, later):
     if replaced:
         review_refusals([confirmed, written])
         assert not (root / folder / "completion.json").exists()
+        ok(cli(root, observer, *check, "--completed", entered))
+        if later == "takeover":
+            # Older journals kept two admissions without a replacement marker.
+            journal = Path(binding["journal"])
+            state = json.loads(journal.read_bytes())
+            state["runs"][0].pop("replaced", None)
+            journal.write_text(json.dumps(state))
+            review_refusals([cli(root, gate, "confirm", *args, data=measured)])
     else:
         assert [confirmed.returncode, written.returncode] == [0, 0]
         assert json.loads((root / written.stdout.strip()).read_bytes())["usage"] == {
@@ -644,6 +652,8 @@ def test_r1_measured_turn_and_later_prompt(tmp_path, later):
 @pytest.mark.parametrize("scenario", ["concurrent", "inherited", "credit", "novel", "drop"])
 def test_r1_merge_parents(tmp_path, scenario):
     """F2. Distinguish historical target evidence from a new claim or a merge resolution."""
+    # These paths count for attribution. Keep them outside the indexed src package
+    # so introducing a module does not independently require a catalog change.
     if scenario in ("concurrent", "inherited", "drop"):
         root, gate, record, companion = candidate(tmp_path.resolve())
         save(root)
@@ -651,16 +661,22 @@ def test_r1_merge_parents(tmp_path, scenario):
     else:
         root, package, *_ = procedural(tmp_path.resolve())
         gate = review_gate(package)
-        put(root, "src/main.py", "value = 1\n")
+        put(root, "product/main.py", "value = 1\n")
         save(root)
     git(root, "switch", "-qc", "feature", "main^" if scenario in ("inherited", "drop") else "target")
-    put(root, "src/feature.py", "other = 2\n")
+    put(root, "product/feature.py", "other = 2\n")
     save(root)
     git(root, "merge", "--no-ff", "--no-commit", "main")
     if scenario == "drop":
         git(root, "rm", "-qf", companion)
     elif scenario == "novel":
-        put(root, "src/resolution.py", "combined = 3\n")
+        put(root, "product/resolution.py", "combined = 3\n")
+    if scenario in ("inherited", "drop"):
+        staged = cli(root, CHECK, "--staged")
+        if scenario == "drop":
+            refused(staged, "retain prior")
+        else:
+            ok(staged)
     save(root, "Merge target", credit=False)
     assert git(root, "rev-parse", "HEAD^2") == git(root, "rev-parse", "main")
     # First-parent range isolates the merge from target-only history on the earlier feature commit.
@@ -1006,6 +1022,8 @@ def test_r1_native_review_and_capture(review_project):
     gate = review_gate(p.plugin)
     ok(cli(p.root, gate, "enter", "--target", "main", *args, data=binding, turn="turn-a"))
     completed = stop(p.root, observer, binding, *events)
+    event, hook, _ = events
+    ok(cli(p.root, observer, *hook, data=dict(event, turn_id="administrative")))
     result = p.run("complete", *args, private=completed)
     assert result["verification"]["usage"] == "observed"
     attestation = json.loads((checks.parent / "attestation.json").read_bytes())

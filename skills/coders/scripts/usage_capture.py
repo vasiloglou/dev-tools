@@ -90,7 +90,24 @@ def driver_coverage(run):
             "trace_issues": {key: count for key, count in run.get("issues", {}).items() if count}}
 
 
-def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs):
+def peers(state, run):
+    """Other sessions can take over only within the same implementation activation."""
+    keys = ("project", "worktree", "milestone", "phase", "activation", "role")
+    return (other for other in state["runs"] if other is not run
+            and not other.get("replaced") and all(other.get(k) == run[k] for k in keys))
+
+
+def admit(state, run, scope, revision):
+    """Replace the implementation admission, even on a change of driver session."""
+    if run.get("replaced"):
+        raise ValueError("start a fresh implementation turn after takeover")
+    for other in peers(state, run):
+        if "governed" in other or other["status"] == "open":
+            other["replaced"] = True
+    run["governed"] = dict(scope=scope, revision=revision)
+
+
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final=None):
     worktree = history.git_owner(repo.resolve())
     if worktree is None:
         raise ValueError("phase check requires a Git worktree")
@@ -124,6 +141,13 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
         return active[0]["id"]
     for run in candidates:
         if run["id"] == completed:
+            # Historical --completed reads remain available. Native legacy finalization
+            # still requires the latest prompt, governed finalization the admitted one.
+            if final == "governed" and (not run.get("governed") or run.get("replaced")
+                                        or any("governed" in other for other in peers(state, run))):
+                raise ValueError("use the current admitted implementation run")
+            if final == "legacy" and run is not candidates[-1]:
+                raise ValueError("stale driver run")
             if (run["status"] == "completed" and run["measurement"] == "observed"
                     and any(row.get("role") == "implementation" for row in run["observations"])):
                 return json.dumps(driver_coverage(run))

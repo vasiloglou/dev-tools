@@ -157,43 +157,43 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.usage_accounting(self, path)` | method | 691 | (no docstring) |
 | `Probes.usage_capture(self, path)` | method | 709 | (no docstring) |
 | `Probes.governed(self, path)` | method | 730 | Exercise one protected PR and both clients without client hooks or settings. |
-| `Probes.check(self, path)` | method | 770 | (no docstring) |
-| `Probes.pre_commit(self, path)` | method | 783 | (no docstring) |
-| `Probes.worktree(self)` | method | 803 | (no docstring) |
-| `Probes.feature_choices(self, path)` | method | 808 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
-| `Probes.choice_authority(self, project, path, run, saved)` | method | 883 | Check scoped exceptions and drift after reconciling an installed phase client. |
-| `Probes.audit(self, path)` | method | 942 | Judge the public projection independently of the private row generator. |
-| `Probes.install(self, path)` | method | 1023 | (no docstring) |
-| `Probes.python_contracts(self, path)` | method | 1194 | (no docstring) |
-| `Probes.reach_adopt(self, path)` | method | 1208 | (no docstring) |
-| `Probes.reach_upgrade(self, path)` | method | 1219 | (no docstring) |
-| `Probes.reach_changes(self, path)` | method | 1235 | (no docstring) |
-| `Probes.reach_evidence(self, path)` | method | 1245 | (no docstring) |
-| `Probes.reach_gate(self, path)` | method | 1265 | (no docstring) |
-| `Probes.reach_probe(self, path)` | method | 1275 | (no docstring) |
-| `Probes.python_reach(self, path)` | method | 1285 | (no docstring) |
-| `Probes.ontology_snapshot(self, path)` | method | 1294 | (no docstring) |
-| `Probes.ontology_admission(self, path)` | method | 1316 | (no docstring) |
-| `Probes.components_index(self, path)` | method | 1325 | (no docstring) |
-| `Probes.rules_check(self, path)` | method | 1338 | (no docstring) |
-| `Probes.handoff(self, path)` | method | 1356 | (no docstring) |
-| `Probes.disk_cleanup(self, path)` | method | 1372 | (no docstring) |
-| `Probes.phase_tool(self, path)` | method | 1391 | (no docstring) |
-| `Probes.milestone_state(self, path)` | method | 1407 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 1413 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 1429 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 1442 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 1452 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 1468 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 1489 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 1501 | (no docstring) |
-| `preview_install(provider)` | function | 1512 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
-| `probe_requests(cases)` | function | 1532 | (no docstring) |
-| `worker()` | function | 1537 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 1566 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 1587 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 1623 | (no docstring) |
-| `main()` | function | 1661 | (no docstring) |
+| `Probes.check(self, path)` | method | 773 | (no docstring) |
+| `Probes.pre_commit(self, path)` | method | 786 | (no docstring) |
+| `Probes.worktree(self)` | method | 806 | (no docstring) |
+| `Probes.feature_choices(self, path)` | method | 811 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
+| `Probes.choice_authority(self, project, path, run, saved)` | method | 886 | Check scoped exceptions and drift after reconciling an installed phase client. |
+| `Probes.audit(self, path)` | method | 945 | Judge the public projection independently of the private row generator. |
+| `Probes.install(self, path)` | method | 1026 | (no docstring) |
+| `Probes.python_contracts(self, path)` | method | 1197 | (no docstring) |
+| `Probes.reach_adopt(self, path)` | method | 1211 | (no docstring) |
+| `Probes.reach_upgrade(self, path)` | method | 1222 | (no docstring) |
+| `Probes.reach_changes(self, path)` | method | 1238 | (no docstring) |
+| `Probes.reach_evidence(self, path)` | method | 1248 | (no docstring) |
+| `Probes.reach_gate(self, path)` | method | 1268 | (no docstring) |
+| `Probes.reach_probe(self, path)` | method | 1278 | (no docstring) |
+| `Probes.python_reach(self, path)` | method | 1288 | (no docstring) |
+| `Probes.ontology_snapshot(self, path)` | method | 1297 | (no docstring) |
+| `Probes.ontology_admission(self, path)` | method | 1319 | (no docstring) |
+| `Probes.components_index(self, path)` | method | 1328 | (no docstring) |
+| `Probes.rules_check(self, path)` | method | 1341 | (no docstring) |
+| `Probes.handoff(self, path)` | method | 1359 | (no docstring) |
+| `Probes.disk_cleanup(self, path)` | method | 1375 | (no docstring) |
+| `Probes.phase_tool(self, path)` | method | 1394 | (no docstring) |
+| `Probes.milestone_state(self, path)` | method | 1410 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 1416 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 1432 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 1445 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 1455 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 1471 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 1492 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 1504 | (no docstring) |
+| `preview_install(provider)` | function | 1515 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+| `probe_requests(cases)` | function | 1535 | (no docstring) |
+| `worker()` | function | 1540 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 1569 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 1590 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 1626 | (no docstring) |
+| `main()` | function | 1664 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

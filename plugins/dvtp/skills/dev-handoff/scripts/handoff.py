@@ -1329,7 +1329,7 @@ def _handoff_rules(root: Path, entries: list[dict], prose: dict) -> tuple[list[s
         return [], _redact(str(exc))
 
 
-def takeover(root: Path, *, home: Path | None = None, enter=None) -> dict:
+def takeover(root: Path, *, home: Path | None = None, base: str | None = None, enter=None) -> dict:
     """Everything the receiving side checks before continuing, in one report.
 
     Finds the branch's note, compares its snapshot with this checkout (head, ignored
@@ -1398,8 +1398,13 @@ def takeover(root: Path, *, home: Path | None = None, enter=None) -> dict:
     report["blocking"] = [r["name"] for r in rows if not r["ok"] and (
         r["name"] in SETTINGS["tools"] or r["name"].startswith("environment: ")
         or (r["name"] == "git remote" and not same_machine))]
-    if _git(root, "ls-tree", "HEAD", "--", ".devtools/governed-completion.json"):
-        report["entered"] = bool(enter and report["head"] == "ok" and enter())
+    base = base or default_base(root)
+    target = next((tip for ref in ("origin/" + base, base)
+                   if (tip := _git(root, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                                   ref + "^{commit}"))), "")
+    if any(ref and _git(root, "ls-tree", ref, "--", ".devtools/governed-completion.json")
+           for ref in ("HEAD", target)):
+        report["entered"] = bool(enter and target and report["head"] == "ok" and enter(target))
         if not report["entered"]:
             report["blocking"].append("run governed.py enter for a fresh implementation turn after takeover")
     report["ready"] = (
@@ -1608,11 +1613,11 @@ def main(argv: list[str] | None = None) -> int:
         notes = available(root)
         return out(notes, _render_available(notes))
     if args.command == "takeover":
-        def fresh_entry():
+        def fresh_entry(target):
             release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
             script = release / "skills/commit-checks/scripts/governed.py"
             command = [sys.executable, "-I", "-B", script, "enter", "--phase", args.enter_phase,
-                       "--harness", args.harness, "--target", args.base]
+                       "--harness", args.harness, "--target", target]
             if args.milestone:
                 command.extend(["--milestone", args.milestone])
             if args.hook_decision:
@@ -1622,7 +1627,7 @@ def main(argv: list[str] | None = None) -> int:
             return script.is_absolute() and script.is_file() and not subprocess.run(
                 command, input=private, cwd=root, capture_output=True).returncode
 
-        report = takeover(root, enter=fresh_entry if args.enter_phase else None)
+        report = takeover(root, base=args.base, enter=fresh_entry if args.enter_phase else None)
         if args.enter_phase and not report.get("entered"):
             print("takeover: verify the note and enter a fresh governed turn", file=sys.stderr)
             return 1

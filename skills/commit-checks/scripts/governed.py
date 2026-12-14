@@ -125,6 +125,7 @@ class Tree:
     def credited(self, start):
         """Check prior messages even if the current invocation sees only the staged record."""
         for row in git(self.root, "rev-list", "--parents", start + ".." + self.rev).decode().splitlines():
+            need(" " in row, "cannot verify unrelated root history")
             commit, parent, *others = row.split()
             if not git(self.root, "ls-tree", parent, "--", POLICY):
                 continue
@@ -146,18 +147,34 @@ class Tree:
         return True
 
 
+def phase_id(value):
+    """Use the native roadmap's numeric identity, including inserted phases."""
+    need(re.fullmatch(r"\d+(?:\.\d+){0,3}", value), "invalid roadmap phase")
+    major, *parts = value.split(".")
+    return ".".join([f"{int(major):02d}", *(str(int(p)) for p in parts)])
+
+
 def completed(tree, folder):
     path = folder + "/STATE.md"
     if path not in tree.files and path not in tree.overlay:
         return set()
     text = tree.read(path).decode().replace("\r\n", "\n")
-    fields = text.partition("\n---\n")[0]
-    rows = re.findall(r"^completed_phases\s*:(.*)$", fields, re.M)
-    need(len(rows) <= 1, "ambiguous completed phases")
-    phases = {key.zfill(2) for key in re.findall(r"\d+(?:\.\d+)*", rows[0] if rows else "")}
-    if re.search(r"""^phase_status:\s*['"]?complete['"]?\s*$""", fields, re.M):
-        number = re.search(r"""^current_phase:\s*['"]?([\d.]+)""", fields, re.M)
-        need(number and number[1].zfill(2) in phases, "complete roadmap status needs a completed phase")
+    fields, separator, _ = (text + "\n").partition("\n---\n")
+    need(fields.startswith("---\n") and separator, "restore roadmap STATE frontmatter")
+    values = {}
+    for line in fields.splitlines()[1:]:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        need(not line[0].isspace() and not line.startswith("-"), "use scalar roadmap fields")
+        key, _, value = line.partition(":")
+        key = key.strip()
+        if key in ("completed_phases", "phase_status", "current_phase"):
+            need(key not in values, "ambiguous roadmap state")
+            values[key] = value.strip().strip('"').strip("'")
+    raw = values.get("completed_phases", "")
+    phases = {phase_id(part.strip()) for part in raw.split(",")} if raw else set()
+    if values.get("phase_status") == "complete":
+        need(phase_id(values.get("current_phase", "")) in phases, "complete roadmap status needs a completed phase")
     return phases
 
 
@@ -166,7 +183,7 @@ def roadmap_done(tree, folder):
     if path not in tree.files:
         return set()
     rows = re.split(r"^##\s+Phase\s+([\d.]+)\s*:", tree.read(path).decode(), flags=re.M)
-    return {phase.zfill(2) for phase, body in zip(rows[1::2], rows[2::2])
+    return {phase_id(phase) for phase, body in zip(rows[1::2], rows[2::2])
             if re.search(r"^\s*-\s*\*\*Status:\*\*\s*complete\s*$", body, re.M)}
 
 
@@ -189,7 +206,8 @@ def decision_map(tree, workflow, client, day, exception):
              and ("expires" not in row or day <= date.fromisoformat(row["expires"])), "unresolved choices")
         selected[name] = row["decision"]
     ack, = [r for r in choices["acknowledgements"] if (r["workflow"], r["client"]) == (workflow, client)]
-    need(ack["inventory"] == 1 and ack["delivery"] in ("plugin", "sync"), "acknowledge the release")
+    need(type(ack["inventory"]) is int and ack["inventory"] == 1
+         and ack["delivery"] in ("plugin", "sync"), "acknowledge the release")
     if ROUTE in tree.files:
         need(ack["delivery"] == route["delivery"][client] and
              route.get("providers", {}).get(client, ack["provider"]) == ack["provider"])
@@ -239,6 +257,13 @@ def attribution(tree, commit, paths):
          "counted commit needs valid Coded-By attribution")
 
 
+def exception_row(tree, folder, key):
+    rows = [line for line in tree.read(folder + "/DECISIONS.md").decode().splitlines()
+            if line.startswith("|") and line.split("|")[1].strip() == key]
+    need(re.fullmatch(r"DEC-\d{3}", key) and len(rows) == 1, "unauthorized hook exception")
+    return rows[0]
+
+
 class Unit:
     """Derive scope and paths from the protected layout, never from the companion."""
 
@@ -250,6 +275,7 @@ class Unit:
             need(re.fullmatch(SLUG, milestone) and re.fullmatch(PHASE, phase))
             home = f"{folder}/milestones/{milestone}"
             self.approval = f"{home}/notes/{phase}-approval.json"
+            self.ruling = f"{home}/notes/{phase}-ruling.md"
             self.spec = f"{home}/notes/{phase}-spec.md"
             self.progress = f"{home}/notes/{phase}-progress.json"
             self.evidence = f"{home}/evidence/{phase}"
@@ -286,9 +312,8 @@ class Unit:
         elif self.milestone:
             need(data["format"] == "milestone-phase/2" and data["spec_sha256"] == spec)
             client = data["verification"]["driver"]
-            ruling = self.approval.removesuffix("approval.json") + "ruling.md"
-            self.inputs.append(ruling)
-            decision = tree.read(ruling)
+            self.inputs.append(self.ruling)
+            decision = tree.read(self.ruling)
             need(data["ruling_sha256"] == digest(decision))
             declared = document(decision.rstrip().split(b"\n")[-1].removeprefix(b"dvt-decision "))
             need(declared["spec_sha256"] == spec and declared["phase"] == self.phase
@@ -301,19 +326,19 @@ class Unit:
             base = revision(tree.root, history[0].decode() + "^") if history else tree.rev
         else:
             need(data["format"] == "roadmap-verification/1" and data["context_sha256"] == spec)
+            need("regression" not in required and isinstance(data["regression"], str)
+                 and data["regression"].strip() and data["regression"] not in required.values(),
+                 "select a separate roadmap regression command")
             required["regression"] = data["regression"]
             base, client = data["base"], data["driver"]
         if exception:
             if self.milestone:
                 need(not self.procedural and data.get("hook_exception") == exception == "owner approved")
             else:
-                decisions = self.folder + "/DECISIONS.md"
-                self.inputs.append(decisions)
-                rows = [row.split("|") for row in tree.read(decisions).decode().splitlines()
-                        if row.startswith("|") and row.split("|")[1].strip() == exception]
-                need(re.fullmatch(r"DEC-\d{3}", exception) and len(rows) == 1 and len(rows[0]) >= 6
-                     and re.findall(r"hook-exception ([\d.]+)", rows[0][3]) == [self.phase]
-                     and not re.search(r"~~|<|>", rows[0][3]) and "owner" in rows[0][-2].lower(),
+                self.inputs.append(self.folder + "/DECISIONS.md")
+                row = exception_row(tree, self.folder, exception).split("|")
+                need(len(row) >= 6 and re.findall(r"hook-exception ([\d.]+)", row[3]) == [self.phase]
+                     and not re.search(r"~~|<|>", row[3]) and "owner" in row[-2].lower(),
                      "unauthorized hook exception")
         need(client in ("codex", "claude"))
         ancestor(tree.root, base, tree.rev)
@@ -405,13 +430,17 @@ class Unit:
         scope = self.scope(day, proof["scope"]["exception"])
         expected = self.proof(after, record, scope, proof["usage"], day)
         need(encoded(expected) == raw, f"{record} has stale or malformed attestation bindings")
-        allowed = {record, self.companion}
+        need(changes(self.tree, after) <= self.outputs(record) | {self.companion},
+             "commit the completion separately on the reviewed parent")
+        return self.companion
+
+    def outputs(self, record):
+        allowed = {record}
         if not self.procedural:
             allowed.add(self.native)
         if not self.milestone:
             allowed.update(self.folder + "/" + n for n in ("ROADMAP.md", "REQUIREMENTS.md"))
-        need(changes(self.tree, after) <= allowed, "commit the completion separately on the reviewed parent")
-        return self.companion
+        return allowed
 
 
 def changes(before, after):
@@ -419,58 +448,88 @@ def changes(before, after):
 
 
 def companion(name):
-    return bool(re.fullmatch(rf".+/(?:milestones/{SLUG}/evidence/{PHASE}/completion|{NUMBER}-DVT-COMPLETION)\.json", name))
+    return bool(re.fullmatch(
+        rf".+/(?:milestones/{SLUG}/evidence/{PHASE}/completion|{NUMBER}-DVT-COMPLETION)\.json", name))
 
 
-def judge(root, previous, proposed, protected=(), *, staged=False):
-    """Use the protected target and every parent, even on divergent branches."""
-    refs = list(dict.fromkeys([previous, *protected]))
+def retain(before, after, folder):
+    """Keep the actual parent evidence, including the authority for an exception."""
+    for name in before.files:
+        if not name.startswith(folder + "/"):
+            continue
+        proof = companion(name)
+        if proof or re.fullmatch(RECORD, name) or name.endswith("/attestation.json"):
+            need(after.files.get(name) == before.files[name], "retain prior completion evidence")
+        if not proof:
+            continue
+        scope = before.doc(name)["scope"]
+        unit = Unit(before, scope["milestone"], scope["phase"])
+        need(name == unit.companion, "wrong completion scope")
+        if unit.milestone and before.doc(unit.approval)["format"] == "milestone-phase/2":
+            unit.inputs.append(unit.ruling)
+        if not unit.milestone and scope["exception"]:
+            key = scope["exception"]
+            need(exception_row(before, folder, key) == exception_row(after, folder, key),
+                 "retain the authorizing decision")
+        for path in [*unit.inputs, unit.checks]:
+            need(after.files.get(path) == before.files[path], "retain approved scope and verification")
+
+
+def judge(root, previous, proposed, protected=(), *, others=(), staged=False):
+    """Policy follows the target and merge bases. Evidence follows actual ancestry."""
+    refs = dict.fromkeys([previous, *others, *protected])
     if not any(git(root, "ls-tree", rev, "--", POLICY) for rev in [*refs, proposed]):
         return
+    if staged:
+        # Other parents have no prior range judgment in this invocation.
+        for other in others:
+            replay_range(root, previous, other)
     after = Tree(root, proposed)
-    parents = [Tree(root, r) for r in refs]
-    enabled = [t for t in parents if t.enabled()]
     need(after.enabled(), "cannot remove protected governed completion policy")
-    if not enabled:
-        # Trial the policy separately. Existing historical records need no conversion.
-        paths = changes(parents[0], after)
-        need(not any(re.fullmatch(RECORD, p) or companion(p) for p in paths)
-             and completed(parents[0], after.folder()) == completed(after, after.folder()),
+    folder = after.folder()
+    trees = {ref: Tree(root, ref) for ref in refs}
+    for authority in trees.values():
+        if authority.enabled():
+            need(authority.folder() == folder, "preserve the protected planning location")
+            for name in BOUND:
+                if name in authority.files:
+                    need(authority.files[name] == after.files.get(name), "preserve protected policy and decisions")
+
+    before = trees[previous]
+    paths = changes(before, after)
+    parents = [trees[r] for r in (previous, *others) if POLICY in trees[r].files]
+    current = completed(after, folder)
+    new = roadmap_done(after, folder)
+    if not parents:
+        need(not any(p.startswith(folder + "/") and (re.fullmatch(RECORD, p) or companion(p))
+                     for p in paths) and completed(before, folder) == current and roadmap_done(before, folder) == new,
              "trial adoption separately from phase completion")
         return
-    before = parents[0]
-    paths = changes(before, after)
-    folder = enabled[0].folder()
-    for authority in enabled:
-        need(completed(authority, folder) <= completed(after, folder), "retain protected roadmap history")
-        need(authority.folder() == after.folder() == folder, "preserve the protected planning location")
-        for name in BOUND:
-            if name in authority.files:
-                need(authority.files[name] == after.files.get(name), "preserve protected policy and decisions")
-        for name in authority.files:
-            if (companion(name) or re.fullmatch(RECORD, name) or
-                    (name.startswith(folder + "/") and name.endswith("/attestation.json"))):
-                need(after.files.get(name) == authority.files[name], "retain prior completion evidence")
-            if companion(name):
-                scope = authority.doc(name)["scope"]
-                unit = Unit(authority, scope["milestone"], scope["phase"])
-                for path in [*unit.inputs, unit.checks]:
-                    need(after.files.get(path) == authority.files[path], "retain approved scope and verification")
+
+    prior, old = set(), set()
+    for parent in parents:
+        retain(parent, after, folder)
+        prior.update(completed(parent, folder))
+        old.update(roadmap_done(parent, folder))
+    # Only trust inherited claims that came from an already governed parent.
+    claims = {p for p in after.files if p.startswith(folder + "/") and
+              (re.fullmatch(RECORD, p) or companion(p)) and
+              all(p not in parent.files for parent in parents)}
     records = set()
-    for path in sorted(paths):
+    for path in sorted(claims):
         match = re.fullmatch(RECORD, path)
         if match:
             need(match[1] == folder and path not in before.files, "unexpected or replaced phase record")
             records.add(Unit(before, match[2], match[3]).replay(after, path))
-    prior, current = completed(before, folder), completed(after, folder)
-    old, new = roadmap_done(before, folder), roadmap_done(after, folder)
     need(old <= new and new - old <= current - prior, "roadmap completion requires the STATE.md attestation")
     need(prior <= current, "retain completed roadmap phases")
     for phase in current - prior:
         records.add(Unit(before, None, phase).replay(after, folder + "/STATE.md"))
-    need(records == {p for p in paths if companion(p)}, "orphan completion attestation")
+    need(records == {p for p in claims if companion(p)}, "orphan completion attestation")
     if not staged:
-        attribution(before, proposed, paths)
+        for other in others:
+            paths.intersection_update(changes(trees[other], after))
+        attribution(parents[0], proposed, paths)
 
 
 def replay_range(root, start, stop):
@@ -480,9 +539,10 @@ def replay_range(root, start, stop):
             or git(root, "log", "-1", "--full-history", "--format=%H", target + ".." + tip, "--", POLICY)):
         return
     for row in git(root, "rev-list", "--reverse", "--topo-order", "--parents", target + ".." + tip).decode().splitlines():
+        need(" " in row, "cannot verify unrelated root history")
         commit, parent, *others = row.split()
         print("checking", commit, flush=True)
-        judge(root, parent, commit, [target, *bases, *others])
+        judge(root, parent, commit, [target, *bases], others=others)
 
 
 
@@ -509,17 +569,16 @@ def observed(unit, scope, private, finishing):
     stamp = digest(encoded(scope))
     try:
         with capture["transaction"](location, tree.root) as state:
-            checked = capture["check_phase"](*args, completed_id, False)
-            latest = json.loads(capture["check_phase"](*args, None, True))[-1]
-            run = next(r for r in state["runs"] if r["id"] == latest["id"])
+            checked = capture["check_phase"](*args, completed_id, False, final="governed")
+            run = next(r for r in state["runs"] if r["id"] == (completed_id or checked))
             if not finishing:
-                need(checked == run["id"])
-                run["governed"] = dict(scope=stamp, revision=tree.rev)
+                capture["admit"](state, run, stamp, tree.rev)
                 return checked
-            need(json.loads(checked) == latest and run.get("governed", {}).get("scope") == stamp)
+            coverage = json.loads(checked)
+            need(run["governed"]["scope"] == stamp)
             ancestor(tree.root, run["governed"]["revision"], tree.rev)
-            need(any(v["known"] > 0 for v in latest["tokens"].values()))
-            return dict(status="observed", observations=latest["observations"])
+            need(any(v["known"] > 0 for v in coverage["tokens"].values()))
+            return dict(status="observed", observations=coverage["observations"])
     except (ValueError, KeyError, StopIteration, OSError, IndexError, TypeError):
         raise Refusal("verify the measured driver run and enter a fresh launcher turn after arming") from None
 
@@ -555,16 +614,30 @@ def live(unit, scope, args):
                            input=b"", capture_output=True, timeout=30)
     need(ready.returncode == 0 or (ready.returncode == 1 and scope["exception"]),
          "install the managed hook or obtain a scoped owner exception")
-    if ready.returncode == 0 and document(ready.stdout)["hook"]["state"] == "managed":
-        scripts = active.parent / "scripts"
-        need(all(local(root, (scripts / name).relative_to(root).as_posix()).read_bytes() == (HERE / name).read_bytes()
-                 for name in ("check.py", "governed.py")), "refresh the installed managed checker")
+    if ready.returncode == 0:
+        need(document(ready.stdout)["hook"]["state"] in ("managed", "manual"))
+        installed, _ = runpy.run_path(str(HERE / "install.py"))["unit_location"](root)
+        for name in ("check.py", "governed.py"):
+            reader = local(root, (installed / "scripts" / name).relative_to(root).as_posix())
+            need(reader.is_file() and reader.read_bytes() == (HERE / name).read_bytes(),
+                 "refresh the installed commit checker")
+
+
+def reviewed(tree, allowed):
+    """A working-tree comparison is valid only for the reviewed inputs."""
+    status = git(tree.root, "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all",
+                 "--ignore-submodules=none")
+    need(revision(tree.root, "HEAD") == tree.rev
+         and all(os.fsdecode(row[3:]) in allowed for row in status.split(b"\0") if row)
+         and all(row.startswith(b"H ") for row in git(tree.root, "ls-files", "-v", "-z").split(b"\0") if row),
+         "restore the reviewed revision and commit all changes except the completion outputs")
 
 
 def produce(unit, scope, day, usage, record):
     tree, root = unit.tree, unit.tree.root
     record = record if unit.milestone else unit.folder + "/STATE.md"
     need(record and (not unit.milestone or re.fullmatch(RECORD, record)), "supply the numbered record path")
+    reviewed(tree, unit.outputs(record))
     index = SKILLS / "components/scripts/components_index.py"
     result = subprocess.run([sys.executable, "-I", "-B", index, "--root", root, "--no-cache",
                              "changed", "--base", scope["base"], "--strict"], cwd=root,
@@ -575,7 +648,7 @@ def produce(unit, scope, day, usage, record):
         after.overlay[path] = local(root, path).read_bytes()
     proof = unit.proof(after, record, scope, usage, day)
     path = local(root, unit.companion)
-    need(revision(root, "HEAD") == tree.rev, "reviewed revision moved")
+    reviewed(tree, unit.outputs(record))
     with path.open("xb") as stream:
         stream.write(encoded(proof))
     print(unit.companion)

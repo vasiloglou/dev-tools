@@ -412,6 +412,9 @@ committed phase-scoped hook exception, `--exception DEC-NNN`. Native milestone
 exceptions come from the approved receipt and ruling. A disabled or missing
 client, unresolved decision, unacknowledged release or broken required hook
 blocks entry. A working global setup alone cannot replace a project decision.
+For both managed and manual hooks keep the installed checker and its
+governed reader identical to the approved release. Reconcile the protected
+base before continuing on an older branch.
 
 Run enter before implementation and on every resumed turn, including takeover.
 The authorized launcher must independently set `DVT_CURRENT_TURN` to the same
@@ -423,6 +426,11 @@ entry. Retain the returned ID privately and add it as `completed` for attest
 after measured stop. Omit private input and its flag for unselected roadmap
 capture. Keep all raw identifiers, prompts, traces and shell output out of the
 companion. Never send private input to a proposed checker.
+
+An administrative prompt can confirm or attest the completed run. Entering
+another implementation turn for this activation replaces that admission,
+including on takeover in a different session. If the new run fails, enter a
+fresh turn and reverify the work before completion.
 
 Keep native approvals, checks and attestations. For a procedural sync, commit
 an owner approval at `milestones/NAME/notes/phase-N-approval.json` or
@@ -437,7 +445,11 @@ and phase NN. Hash the approved phase spec or NN-CONTEXT.md as raw bytes.
 Commit `verification.json` in `milestones/NAME/evidence/phase-N` or the
 phase folder's `NN-EVIDENCE`. Supply the tested commit as `head`, the approval
 bytes' `approval_sha256` and a `gates` array with one `command`, integer
-`exit` 0 and nonempty public `output` per approved check. Review that revision.
+`exit` 0 and nonempty public `output` per distinct approved command. Review
+that revision. Keep the compared inputs clean, including the component
+catalog. Leave only the completion outputs pending. For roadmap STATE.md
+use scalar frontmatter from the first line and a comma-separated
+`completed_phases` value. Use 01.1 for phase 1.1 in approval and proof paths.
 Prepare the numbered record with matching milestone, station and scope in
 its header, or the completed STATE.md transition. Run attest before committing.
 Include its `completion.json` or `NN-DVT-COMPLETION.json` with the record,
@@ -448,7 +460,10 @@ coverage to the record bytes. Its public consistency digest cannot authenticate
 the reporter or establish that an observation happened.
 
 Check the staged bytes, then each introduced commit including counted commit
-trailers. The delivered PR example runs the protected reader first. Require
+trailers. Retain the ruling or scoped exception row with the evidence.
+Other decisions can be appended. Merges preserve evidence from every parent
+and need attribution for counted changes introduced by the merge itself.
+The delivered PR example runs the protected reader first. Require
 an observed required PR job refusing an invalid change before claiming
 repository-wide enforcement. If an invalid intermediate commit landed on a
 topic, preserve it and propose a new branch from the last valid parent.

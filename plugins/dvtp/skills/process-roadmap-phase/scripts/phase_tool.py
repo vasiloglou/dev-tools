@@ -4613,6 +4613,8 @@ def cmd_complete(pl: Planning, args) -> dict:
             tables = markdown_tables(ledger.read_text(encoding="utf-8")) if ledger.is_file() else []
             if not any(len(table) > 1 and any(any(c for c in row[1]) for row in table[1:]) for table in tables):
                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
+    if not state.get("base_branch"):
+        raise ToolError("BAD_BRANCH", "restore the base_branch in STATE.md before completion")
     governed = governed_phase(pl, args, "confirm", nn, state["base_branch"])
     verified = roadmap_verification(pl, nn, state, args)
     if verified is None:
@@ -5159,17 +5161,27 @@ def governed_call(root, *command, private=b""):
     result = subprocess.run([sys.executable, "-I", "-B", helper, *command, "--root", root],
                             cwd=root, capture_output=True, input=private)
     if result.returncode:
+        scope = "scoped roadmap selection and final regression" if (
+            "--phase" in command and "--milestone" not in command) else "approved scope"
         raise ToolError("BAD_VERIFICATION", "governed attestation or entry refused. "
-                        "Recheck the scope, effective choices, hook and fresh measured driver.")
+                        f"Recheck the {scope}, effective choices, hook and fresh measured driver.")
+
+
+def governed_target(root, branch):
+    for ref in ("origin/" + branch, branch):
+        tip = git(root, "rev-parse", "--verify", "--quiet", "--end-of-options", ref + "^{commit}")
+        if tip:
+            return tip.strip()
+    return None
 
 
 def governed_phase(pl, args, action, phase, branch, milestone=None):
-    target = "origin/" + branch
-    if not git(pl.root, "rev-parse", "--verify", "--quiet", target + "^{commit}"):
-        target = branch
+    target = governed_target(pl.root, branch)
     policy = ".devtools/governed-completion.json"
-    if not any(git(pl.root, "ls-tree", ref, "--", policy) for ref in ("HEAD", target)):
+    if not any(ref and git(pl.root, "ls-tree", ref, "--", policy) for ref in ("HEAD", target)):
         return False
+    if not target:
+        raise ToolError("BAD_BRANCH", "restore the protected base branch")
     command = [action, "--phase", phase, "--target", target, "--harness", args.harness or ""]
     if milestone:
         command.extend(["--milestone", milestone])
@@ -5181,8 +5193,15 @@ def governed_phase(pl, args, action, phase, branch, milestone=None):
     return True
 
 
-def governed_replay(root, rev):
-    if git(root, "ls-tree", rev + "^", "--", ".devtools/governed-completion.json"):
+def governed_replay(root, rev, branch):
+    policy = ".devtools/governed-completion.json"
+    target = governed_target(root, branch)
+    # A later adoption on a target containing this landing is not retroactive.
+    if (target and git(root, "ls-tree", target, "--", policy)
+            and git(root, "merge-base", "--is-ancestor", rev, target) is None):
+        governed_call(root, "verify", "--range", target + ".." + rev)
+        return True
+    if any(git(root, "ls-tree", ref, "--", policy) for ref in (rev + "^", rev)):
         governed_call(root, "verify", "--range", rev + "^.." + rev)
         return True
     return False
