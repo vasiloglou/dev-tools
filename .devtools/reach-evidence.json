@@ -55249,6 +55249,23 @@
         "stdout": ""
       }
     },
+    "cdb1f8f52910147dffeafcb013214e62be3a0fbf5154abc15ee92a2d11fa2318": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 1. Investigated plugin_parity:check at base line 1170. The skipped-cell increment is intact. The parity tests remove required observations and check that omissions fail. Replay build_plugins.py --check on both revisions for the configured build root only. Recheck after 5ee6f266 extended the installed probes and changed the runner digest. The cited base arm and its current behavior are unchanged by the hardening.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cdb4fb63568e03ad481e95444ce16a6e0eb76b651892fce434d6478469f98783": {
       "base": {
         "argv": [
@@ -59292,6 +59309,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "dd6e7473eb3743a3902661301e8d72affb20eff52e55c68977e8e9e77c0201eb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 1. Investigated plugin_parity:check at base line 1157. The solo and dual routing loop remains intact. The earlier probe count now checks 44 paths instead of 42. The paired gate replays both routing matrices. Replay build_plugins.py --check on both revisions for the configured build root only. Recheck after 5ee6f266 extended the installed probes and changed the runner digest. The cited base arm and its current behavior are unchanged by the hardening.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -64310,6 +64344,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f0aebe6c780034b9035ace3878f22de73980f8c4bce7801d1e7771da3684c2f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 1. Investigated release_plugins:check_behavior at base line 222. The incomplete-evidence refusal now expects 178 paths and 44 executable pairs. Release tests exercise that refusal with incomplete and stale evidence. Replay build_plugins.py --check on both revisions for the configured build root only. Recheck after 5ee6f266 extended the installed probes and changed the runner digest. The cited base arm and its current behavior are unchanged by the hardening.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
