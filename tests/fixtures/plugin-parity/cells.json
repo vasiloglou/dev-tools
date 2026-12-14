@@ -137,8 +137,8 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Accept a single terminal offline verdict and reserve a bounded launch once",
-      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject conflicting verdicts, paid fallback and duplicate reservations",
+      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once",
+      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
@@ -410,9 +410,9 @@
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
     "skills/process-milestone-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
-    "skills/process-milestone-phase/references/review-and-record.md": "1bdde5de0a180b51996631a4b5490042d1c43c8a77b8b9040712d4a7351aac08",
+    "skills/process-milestone-phase/references/review-and-record.md": "16ffb54262ba35e04d9f0fa3694799c641456127fc6c793691965210a646ba6f",
     "skills/process-milestone-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
-    "skills/process-milestone-phase/references/review-tool.md": "86b2a5b20e064247861f841f234d510d15eb6bbce47566cf9aaf53482badbf5a",
+    "skills/process-milestone-phase/references/review-tool.md": "bd9c2bea6585facb3e5bdfabeec9599b8e30f98147ec7f2e7f0bce245c0dfc2b",
     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-milestone-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
@@ -445,9 +445,9 @@
       "dvtp": "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
       "dvtm": "cf11d3f80214ef757e450008d0a58b981dd2cf5a779c79ba53afdc1a5fbe55ee"
     },
-    "skills/process-phase/references/review-and-record.md": "1bdde5de0a180b51996631a4b5490042d1c43c8a77b8b9040712d4a7351aac08",
+    "skills/process-phase/references/review-and-record.md": "16ffb54262ba35e04d9f0fa3694799c641456127fc6c793691965210a646ba6f",
     "skills/process-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
-    "skills/process-phase/references/review-tool.md": "86b2a5b20e064247861f841f234d510d15eb6bbce47566cf9aaf53482badbf5a",
+    "skills/process-phase/references/review-tool.md": "bd9c2bea6585facb3e5bdfabeec9599b8e30f98147ec7f2e7f0bce245c0dfc2b",
     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
     "skills/process-phase/references/specify.md": {

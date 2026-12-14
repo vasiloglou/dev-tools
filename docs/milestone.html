@@ -300,8 +300,12 @@ PY
     client and stable milestone across trees and resumes. A separately delegated new milestone
     may reuse matching standing terms without another grant signature while the
     history is certain. Only <code>check</code> reads eligibility on resume.
-    Never create a fresh marker to
-    repair missing evidence. In that case stay local-only. A one-time choice carries
+    With zero money remaining at either level, it requires a call at both
+    levels and verifies every signed review alternative against the current
+    offline MLX runtime. A mixed set of routes, an overrun or a controller
+    request fails this check. Checking reserves nothing.
+    Never create a fresh marker to repair missing evidence. In that case
+    stay local-only. A one-time choice carries
     no saved approval. A decline blocks the listed
     actions across trees. Never remember blocks repository reuse while leaving separate
     one-time choices available. Only a new signature on <code>prepare --restore @repository</code>
@@ -402,9 +406,12 @@ PY
     with canonical request bytes and an empty <code>io.BytesIO</code>. The
     synchronous adapter uses a private working directory, a fixed offline
     environment and a sandbox denying networking. It accepts up to 128 KiB
-    including instructions and limits generation to 64 tokens and output to
-    64 KiB. A missing or conflicting terminal verdict fails the call. Inspect
-    the answer privately and close the buffer immediately. The response supplies
+    including instructions and limits generation to 1,024 tokens and output to
+    64 KiB. It preserves UTF-8 text and LF or CRLF endings verbatim. The last
+    line must be exactly <code>VERDICT: APPROVE</code> or
+    <code>VERDICT: CHANGES_REQUESTED</code>, with an optional final line ending.
+    A second <code>VERDICT:</code> anywhere, even in prose, fails the call.
+    Inspect the answer privately and close the buffer immediately. The response supplies
     no automatic gate approval or assurance of review quality.</p>
   <p>One launch consumes one call and its maximum incremental provider cost
     at both levels before startup. A call counts a launch regardless of the
@@ -421,8 +428,25 @@ PY
     newline-terminated <code>message</code>, local Git <code>config_sha256</code>
     and <code>hooks</code>, a map of active hook names to executable pins.
     Verify the hook code and its dependencies independently. Use a self-contained
-    local Git configuration with an executable pre-commit hook, local identity
-    and no reliance on global settings. Unsupported configuration blocks use.</p>
+    local Git configuration and local identity. Global settings do not apply.</p>
+  <p>The helper accepts only <code>user.name</code>, <code>user.email</code>,
+    <code>core.repositoryFormatVersion</code> (0), <code>core.fileMode</code>,
+    <code>core.bare</code> (false), <code>core.logAllRefUpdates</code>,
+    <code>core.ignoreCase</code>, <code>core.precomposeUnicode</code>,
+    <code>core.hooksPath</code>, remote URL and fetch keys, and branch remote
+    and merge keys. Remote names cannot contain dots. Each full key must be
+    unique after lowercasing, including its subsection. Multiple fetch refspecs
+    for one remote or matching keys on branches named <code>Main</code> and
+    <code>main</code> block the action.</p>
+  <p>Git resolves the active directory, including a local <code>core.hooksPath</code>.
+    It must be the common Git hooks directory or inside the authorized worktree.
+    No symlink entries are allowed. Pin every executable file there except
+    <code>*.sample</code>. An executable <code>pre-commit</code> is mandatory.
+    The only optional executables are <code>prepare-commit-msg</code>,
+    <code>commit-msg</code> and the shared dev-tools launcher <code>dvt-python</code>.
+    The launcher is a hook dependency. Git runs the applicable hooks. An extra
+    executable such as <code>pre-push</code> blocks this action even though
+    Git would skip it during commit. Leave existing protections in place.</p>
   <p>Keep other writers stopped. The helper verifies the attached topic,
     parent, staged tree, paths and coder attribution and runs ordinary Git commit
     with hooks enabled. It checks the resulting commit again. An uncertain

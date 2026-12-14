@@ -93,7 +93,8 @@ def verdict(raw):
         text = raw.decode("utf-8")
     except UnicodeError:
         raise ValueError(REFUSAL) from None
-    last = text.removesuffix("\n").split("\n")[-1]
+    body = text[:-2] if text.endswith("\r\n") else text.removesuffix("\n")
+    last = body.rsplit("\n", 1)[-1]
     require(last in ("VERDICT: APPROVE", "VERDICT: CHANGES_REQUESTED") and text.count("VERDICT:") == 1)
     return text
 
@@ -118,7 +119,7 @@ def _generate(host, approved, checks, packet, recheck):
     sandbox, python, model = verify_runtime(host, approved, checks)
     require(type(packet) is bytes and 0 < len(packet) <= INPUT_LIMIT)
     command = [sandbox, "-p", PROFILE, python, "-I", "-B", "-m", "mlx_lm", "generate",
-               "--model", model, "--prompt", "-", "--max-tokens", "64", "--temp", "0",
+               "--model", model, "--prompt", "-", "--max-tokens", "1024", "--temp", "0",
                "--chat-template-config", '{"enable_thinking":false}', "--verbose", "false"]
     # A private unlinked input avoids blocking on a full pipe while enforcing the output bound.
     with tempfile.TemporaryDirectory(dir=host.state) as home, tempfile.TemporaryFile(dir=home) as source:

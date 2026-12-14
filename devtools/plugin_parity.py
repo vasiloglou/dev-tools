@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "36dbbc66d49bcc6fefbc7fd5e9dc73a7e57b36289ffa2882c860650f99b7c1ed"
+CASE_SHA256 = "7e44b34df6672d1bd26035712582148d323575cc01f9bcee4fc68542e5bbd106"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -963,8 +963,11 @@ print(sys.argv[1])
         observed(adapter["PROFILE"], "(version 1)(allow default)(deny network*)")
         observed(verdict(b"VERDICT: CHANGES_REQUESTED"), "VERDICT: CHANGES_REQUESTED")
         valid = observed(verdict(answer.encode()), answer)
+        crlf = answer.replace("\n", "\r\n")
+        observed(verdict(crlf.encode()), crlf)
         invalid = refused("local review refused", verdict, answer.encode() + b"more")
         refused("local review refused", verdict, b"VERDICT: CHANGES_REQUESTED\n" + answer.encode())
+        refused("local review refused", verdict, b"Check VERDICT: handling.\r\n" + crlf.encode())
         return valid, invalid
 
     def milestone_grants(self, path):
@@ -1044,6 +1047,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             left = dict(calls=1, micro_usd=0)
             observed(store.inspect()["remaining"], dict(cumulative=left, milestones=dict(first=left)))
             before = _snapshot(home)
+            # The fixture route has no verified zero-cost runtime.
+            refused("milestone grant refused", store.check, **args)
             # A free replay would fit. A new paid launch would not.
             for identifier, amount in (("b", 0), ("c", 1)):
                 with grants["locked"]() as tx:

@@ -175,26 +175,26 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.disk_cleanup(self, path)` | method | 923 | (no docstring) |
 | `Probes.phase_tool(self, path)` | method | 942 | (no docstring) |
 | `Probes.local_review(self, path)` | method | 958 | Exercise the strict response contract without any model, client or account. |
-| `Probes.milestone_grants(self, path)` | method | 970 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
-| `Probes.action_limits(self, home, repo, path)` | method | 1031 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
-| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 1061 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
-| `Probes.grant_pair(ledger, witness, state)` | method | 1110 | (no docstring) |
-| `Probes.grant_fixture(self, home, repo, previous)` | method | 1120 | Provision independently of the code under test, in the isolated worker only. |
-| `Probes.milestone_permissions(self, path)` | method | 1179 | Check commit and review refusals while returning the published branch pair. |
-| `Probes.milestone_state(self, path)` | method | 1219 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 1225 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 1241 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 1254 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 1264 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 1280 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 1301 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 1314 | (no docstring) |
-| `probe_requests(cases)` | function | 1325 | (no docstring) |
-| `worker()` | function | 1330 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 1359 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 1380 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 1416 | (no docstring) |
-| `main()` | function | 1454 | (no docstring) |
+| `Probes.milestone_grants(self, path)` | method | 973 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
+| `Probes.action_limits(self, home, repo, path)` | method | 1034 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
+| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 1066 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
+| `Probes.grant_pair(ledger, witness, state)` | method | 1115 | (no docstring) |
+| `Probes.grant_fixture(self, home, repo, previous)` | method | 1125 | Provision independently of the code under test, in the isolated worker only. |
+| `Probes.milestone_permissions(self, path)` | method | 1184 | Check commit and review refusals while returning the published branch pair. |
+| `Probes.milestone_state(self, path)` | method | 1224 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 1230 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 1246 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 1259 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 1269 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 1285 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 1306 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 1319 | (no docstring) |
+| `probe_requests(cases)` | function | 1330 | (no docstring) |
+| `worker()` | function | 1335 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 1364 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 1385 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 1421 | (no docstring) |
+| `main()` | function | 1459 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

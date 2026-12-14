@@ -1046,6 +1046,7 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
     for entry in ("process-phase", "process-milestone-phase"):
+        paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_grants.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
@@ -1101,11 +1102,15 @@ def test_paired_invocation(installed, side):
             # Pin the revised capture instructions independently, leaving all
             # other protocol bytes subject to the original migration control.
             start = b"## Required phase token recording\n"
+            driver = b"### Driver evidence for a private action\n"
             end = b"## Reachability evidence for enabled projects\n"
-            capture = body[body.index(start):body.index(end)]
+            capture = body[body.index(start):body.index(driver)]
+            evidence = body[body.index(driver):body.index(end)]
             assert hashlib.sha256(capture).hexdigest() == (
                 "b169479f6eca76c1826838fb34a0810b5a596eceed51d9a3f64a5577c3a99b93")
-            protocol = protocol[:protocol.index(start)] + capture + protocol[protocol.index(end):]
+            assert hashlib.sha256(evidence).hexdigest() == (
+                "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
+            protocol = protocol[:protocol.index(start)] + capture + evidence + protocol[protocol.index(end):]
         assert body.endswith(protocol)
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)

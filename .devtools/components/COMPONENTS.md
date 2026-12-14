@@ -594,7 +594,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +9 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py
-- reread: 2026-12-14. Both installations check single terminal verdicts and reject paid fallback, overspending and repeat reservations in addition to grant and repair proof.
+- reread: 2026-12-14. Both installations check single terminal verdicts and reject paid fallback, overspending and repeat reservations in addition to grant and repair proof. Check verbatim CRLF verdicts and refuse zero-balance resume on unverified installations.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -608,7 +608,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. Release preflight and local CI pin the reviewed runner and catalog for 182 paths and 48 executable pairs.
+- reread: 2026-12-14. Release preflight and local CI pin the reviewed runner and catalog for 182 paths and 48 executable pairs. The release check pins the revised paired verdict and eligibility probes.
 
 ## Taking the skills into a project
 
@@ -783,6 +783,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: routing.setup, coders.attribution, coders.capture, phase.state, review.rounds
 - tests: tests/test_milestone_grants.py, tests/test_capture_upgrade.py, tests/test_plugin_parity.py, tests/test_milestone_actions.py
 - notes: Load helpers only from a verified installation. The private launcher supplies independently bound active scope evidence. A signed comparison alone cannot authorize dispatch.
+- reread: 2026-12-14. Use launch_capacity for resume and reservation. Resolve local_adapter only after grant verification. A verified zero-cost alternative still requires an available call.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
@@ -806,7 +807,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, milestone.grants, phase.state, plugins.parity
 - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-12-14. Separate synchronous MLX packet review from ordinary launches. Recheck the parent invocation in the one-time watcher. Preserve the panel requirement.
+- reread: 2026-12-14. Separate synchronous MLX packet review from ordinary launches. Recheck the parent invocation in the one-time watcher. Preserve the panel requirement. Validate a pending start before any watcher mutation. Completed rounds remain closed.
 
 ## The phase workflow
 

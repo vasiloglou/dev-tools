@@ -1293,6 +1293,15 @@ def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
     name = run.get("reviewer")
     if name not in REVIEWERS or "automatic" in run or "reservation" in run:
         raise Stop("unsupported review launch")
+    if not pending or run.get("state") != "starting":
+        raise Stop("no pending review")
+    settings = load_runtime_settings(root)
+    require_legacy_review(settings)
+    expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
+    if (pending != _launch_digest(root, out, run, journal, settings)
+            or (run.get("argv"), run.get("stdout")) != expected
+            or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
+        raise Stop("no matching pending review")
     brief = read_json(out / "brief.json")
     changed = changed_files(root, out, brief)
     if changed:  # the bytes moved between run's check and this start
@@ -1300,19 +1309,7 @@ def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
                    note="not started: " + "; ".join(changed))
         write_json(out / "run.json", run)
         return 1
-    settings = load_runtime_settings(root)
-    require_legacy_review(settings)
-    argv = None
-    if pending is not None:
-        expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
-        if (run.get("state") != "starting" or pending != _launch_digest(root, out, run, journal, settings)
-                or (run.get("argv"), run.get("stdout")) != expected
-                or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
-            raise Stop("no matching pending review")
-        argv = [part.replace("{dir}", str(out.resolve())) for part in expected[0]]
-    elif (name in MODELS or run.get("state") != "done"
-          or (run.get("argv"), run.get("stdout")) != command(name, settings)):
-        raise Stop("no pending review")
+    argv = [part.replace("{dir}", str(out.resolve())) for part in expected[0]]
     run.update(state="running", pid=os.getpid())
     write_json(out / "run.json", run)
     note, code = "", None

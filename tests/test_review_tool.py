@@ -67,7 +67,7 @@ def project(tmp_path):
     (root / "notes/plan.md").write_text("# Plan\n\nPhase 1 adds totals.\n")
     (root / ".devtools.toml").write_text((ROOT / "examples/milestone-project.devtools.toml").read_text())
     subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
-    assert sync.main(["apply", "--project", str(root)]) == 0
+    assert sync.main(["apply", "--as-is", "--project", str(root)]) == 0
     with (root / "docs/components/COMPONENTS.md").open("a") as catalog:
         catalog.write("\n### app.total\n- does: Compute the total\n- verbs: total\n"
                       "- status: canonical\n- modules: src/app.py\n")
@@ -416,17 +416,52 @@ def test_f3_a_changed_file_stops_the_run_before_any_command(project):
     assert code == 1 and calls(project) == []
 
 
-def test_f3_the_watcher_checks_the_bytes_again_before_it_starts_the_reviewer(project):
+def test_f3_the_watcher_checks_the_bytes_again_before_it_starts_the_reviewer(project, monkeypatch):
+    import runpy
     plan_brief(project)
     out_dir = project / "reviews/plan-r1"
-    run = {"state": "starting", "reviewer": "codex", "argv": ["codex", "exec", "-o", "{dir}/review.md", "x"],
-           "stdout": "review.log", "timeout_minutes": 1, "brief_sha256": sha(out_dir / "BRIEF.md")}
+    tool = runpy.run_path(str(project / SCRIPT))
+    settings = tool["load_runtime_settings"](project)
+    argv, stdout = tool["command"]("codex", settings)
+    run = {"state": "starting", "reviewer": "codex", "argv": argv,
+           "stdout": stdout, "timeout_minutes": 1, "brief_sha256": sha(out_dir / "BRIEF.md")}
     (out_dir / "run.json").write_text(json.dumps(run))
+    pending = tool["_launch_digest"](project, out_dir, run, None, settings)
     (project / "notes/plan.md").write_text("changed after run checked it\n")
+    before = (out_dir / "run.json").read_bytes()
     code, out = review(project, "_watch", str(out_dir))
-    assert code == 1 and calls(project) == []
+    assert code == 2 and calls(project) == []
+    monkeypatch.setitem(tool["watch"].__globals__, "reviewer_command", lambda *args: pytest.fail("launched"))
+    with pytest.raises(tool["Stop"], match="no matching pending review"):
+        tool["watch"](project, out_dir, pending=b"wrong")
+    assert (out_dir / "run.json").read_bytes() == before
+    assert tool["watch"](project, out_dir, pending=pending) == 1
+    assert calls(project) == []
     run = json.loads((out_dir / "run.json").read_text())
     assert run["state"] == "failed" and "changed since the brief: notes/plan.md" in run["note"]
+
+
+@pytest.mark.parametrize("drift", [False, True])
+def test_watcher_never_reenters_completed_round(project, monkeypatch, drift):
+    import runpy
+    assert plan_brief(project)[0] == 0
+    out = project / "reviews/plan-r1"
+    assert review(project, "run", str(out), "--reviewer", "claude", "--wait")[0] == 0
+    tool = runpy.run_path(str(project / SCRIPT))
+    run = json.loads((out / "run.json").read_bytes())
+    assert run["state"] == "done"
+    settings = tool["load_runtime_settings"](project)
+    digest = tool["_launch_digest"](project, out, run, None, settings)
+    before = {path: path.read_bytes() for path in out.iterdir()}
+    if drift:
+        (project / "notes/plan.md").write_text("later change\n")
+    assert review(project, "_watch", str(out))[0] == 2
+    monkeypatch.setitem(tool["watch"].__globals__, "reviewer_command", lambda *args: pytest.fail("relaunched"))
+    for pending in (None, digest):
+        with pytest.raises(tool["Stop"], match="pending review"):
+            tool["watch"](project, out, pending=pending)
+    assert {path: path.read_bytes() for path in out.iterdir()} == before
+    assert len(calls(project)) == 1
 
 
 def test_f4_an_unfinished_round_fails_status_even_with_nothing_to_cover(project):
@@ -2593,15 +2628,21 @@ def test_verified_native_private_log(tmp_path, side, monkeypatch):
     from test_usage_capture import fixture_driver
     p = ProgressProject(tmp_path, side, "milestone")
     _, path, out = verified_candidate(p)
-    watch = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))["watch"]
+    # Keep the verified brief, but let the ordinary runner produce both results
+    # in place of the completed fixture supplied by verified_candidate.
+    (out / "run.json").unlink()
+    (out / "review.md").unlink()
+    monkeypatch.chdir(p.root)
+    main = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))["main"]
 
     def fixture_command(argv, root, journal, run, sink, log):
         sink.write(b"No findings.\nVERDICT: APPROVE\n")
         log.write(b"fixture diagnostics")
         return 0
 
-    monkeypatch.setitem(watch.__globals__, "reviewer_command", fixture_command)
-    assert watch(p.root, out) == 0
+    monkeypatch.setitem(main.__globals__, "preconditions", lambda name: [])
+    monkeypatch.setitem(main.__globals__, "reviewer_command", fixture_command)
+    assert main(["run", str(out), "--reviewer", "claude", "--wait"]) == 0
     git_in(p.root, "add", "--", str(out / "run.json"))
     git_in(p.root, "commit", "-qm", "fixture command completed")
     private = fixture_driver(p)

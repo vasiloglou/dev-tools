@@ -1636,6 +1636,23 @@
         "stdout": ""
       }
     },
+    "053882b134302c6af8b0a4fb53e29359d7c9ebe48b5d044f62ec24221a4e8e6b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Transaction.eligible line 851. Both eligibility and reservation use launch_capacity. Only a verified zero-cost local alternative can resume at zero dollars with calls remaining. Unverified alternatives refuse in the paired probe. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0557e3bc910eab208c8ae4dfe87be06831c051558afd0ce8f111eec7bcbab37f": {
       "base": {
         "argv": [
@@ -3399,6 +3416,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0b9866f6d13ac5cde7d7ae84d12ea4250e53f30ca2401b48d4000551069ffea8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1170. Both installed entry paths retain the previous cases. The changed runner adds local accounting and refusal checks. The isolated parity gate confirms 182 paths and 48 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -12202,6 +12236,23 @@
         "stdout": ""
       }
     },
+    "2f286065a9214d9b7470376a2328cde57face6b5412b3d203de9b7cba70669a9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check still rejects incomplete behavior evidence. Count and digest pins change with the installed runner. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2f2baa38069fb85c30fdd233c76536a6323bf7e35a4cebfe531632d5ea85a8e6": {
       "base": {
         "argv": [
@@ -12854,6 +12905,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "31969855263ebeae8b1b020cc7104f630df6a78a6731d122fa7053cbb512a3e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at devtools/plugin_parity.py:check line 1384. Both installed entry paths retain the previous cases. The changed runner adds local accounting and refusal checks. The isolated parity gate confirms 182 paths and 48 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -16198,6 +16266,23 @@
         "stdout": ""
       }
     },
+    "3ea7ee3fce18b9c9fd486672a5fedcfc5f127618cf804d96d062438f81e8d59c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1157. Both installed entry paths retain the previous cases. The changed runner adds local accounting and refusal checks. The isolated parity gate confirms 182 paths and 48 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3ebf32f6329d896d3c0e4350e62f6dcdbbecb2ac8231536f790633288f52fc59": {
       "base": {
         "argv": [
@@ -18295,6 +18380,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "463cf4e4105ac6762d4b535ac2b699d8f7e3b43d3b7e004f3f7d7aa4e148180b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check still rejects incomplete behavior evidence. Count and digest pins change with the installed runner. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -28512,6 +28614,23 @@
         "stdout": ""
       }
     },
+    "6a23f15b5a10a25a9be98728f1d5657b0c6c81c38aba5d57f470e91c0d35b97f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:replacement_command line 1291. Common path, journal, interpreter and producer validation moved into capture_binding for both repair and dispatch. Replacement still checks the approved source and reports the trust change separately. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6a27c2ce0c44e855811ad69a49748f1ea946ff808553cf8107baeac7584cf5df": {
       "base": {
         "argv": [
@@ -29922,6 +30041,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6fb7b35183cf9817406fdc8ea379894539f11cf4cdcdd3c42f043dc74515c2c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. One-time packet CLI review still reconstructs the selected command. The offline-only identity cannot dispatch through the legacy transport. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -32252,6 +32388,23 @@
         "stdout": ""
       }
     },
+    "77fac44dff4ef6569674f890ebba4edaf5632fc45c01f08af98e72c2071e7541": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at devtools/plugin_parity.py:Probes.milestone_grants line 993. The original signer and capture evidence remains in the fixture. The expanded probe checks a reserved call and a refused second use while capacity remains. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "77ff2309534437ca0a7e9ba83734c57d714c942729fe43f11f9926472640b597": {
       "base": {
         "argv": [
@@ -32733,6 +32886,23 @@
         "stdout": ""
       },
       "disposition": "Module owners still require a listed component. Retired components remain listed for census integrity and are ineligible as current mapping endpoints. The focused regression verifies the stale mapping and current-publication refusal. The configured builder root checks both archived deliveries with --check.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7937a1038de319aed3134edccc1215f2797d67ce739e033a1c8939fe55be561e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. One-time packet CLI review still reconstructs the selected command. The offline-only identity cannot dispatch through the legacy transport. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -36973,6 +37143,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8895d0aeacad0a9927ce593fd2090508dc8b2ee48286c212d5e9a4b99cb0af64": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:replacement_command line 1293. Common path, journal, interpreter and producer validation moved into capture_binding for both repair and dispatch. Replacement still checks the approved source and reports the trust change separately. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -44477,6 +44664,23 @@
         "stdout": ""
       }
     },
+    "a291396a42776c267ce8c574561b67740f075fe640c797c2489da0ccf0d35849": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at devtools/plugin_parity.py:check line 1397. Both installed entry paths retain the previous cases. The changed runner adds local accounting and refusal checks. The isolated parity gate confirms 182 paths and 48 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a293c00b4b0851ce0fa73a86493f42fffc635f2de42d606d5fcb03a39719027d": {
       "base": {
         "argv": [
@@ -50888,6 +51092,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b97935792d4882b159fcd3c725f7ee29db7c208a92019e296f7aa33991f5acbc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. One-time packet CLI review still reconstructs the selected command. The offline-only identity cannot dispatch through the legacy transport. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -60227,6 +60448,23 @@
         "stdout": ""
       }
     },
+    "dc81a0809cb25a240b741dd0f1e0e5708e870ac08079f6c96d9a9582b1ebc75d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at devtools/plugin_parity.py:Probes.milestone_grants line 1004. The original signer and capture evidence remains in the fixture. The expanded probe checks a reserved call and a refused second use while capacity remains. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dc8454f964b07116918966f4bbff21344fc3a70b34083ac1977ac27a0fb457e7": {
       "base": {
         "argv": [
@@ -62153,6 +62391,23 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages operate without executing it. In test_ontology_admission.py, test_mode_confirmation_binding and test_mode_migration_and_recovery exercise confirmation and retry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e444e304bd47b69c47d3fff71f71c479cc88394c61305db406acf2037c0b01ef": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:replacement_command line 1295. Common path, journal, interpreter and producer validation moved into capture_binding for both repair and dispatch. Replacement still checks the approved source and reports the trust change separately. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -66621,6 +66876,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f511f593bfb394aa9bdc79e1680bbbf0b814572ac352ebc29a6e511cf81043b4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 4. Local base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. One-time packet CLI review still reconstructs the selected command. The offline-only identity cannot dispatch through the legacy transport. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

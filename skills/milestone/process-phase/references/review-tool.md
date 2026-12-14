@@ -183,8 +183,22 @@ settings and separate panel policy. No local answer supplies panel evidence,
 qualifies an independent reviewer or approves a gate. Required panels still
 need their own authorization and coordinator evidence.
 
+Allow up to 128 KiB including instructions. Generation stops at 1,024 tokens
+and the output limit is 64 KiB. The adapter preserves UTF-8 and LF or CRLF
+line endings verbatim. End with exactly `VERDICT: APPROVE` or
+`VERDICT: CHANGES_REQUESTED` on its own line, with at most one final line
+ending. A second `VERDICT:` marker anywhere, even in prose, fails the call.
+
+On resume, a zero dollar balance at either level requires verification of
+every signed review alternative against the current offline MLX runtime.
+Both levels must have calls left and neither may be over budget. The check
+reserves nothing. Dispatch consumes one call at each level and zero provider
+micro-USD.
+
 Never start `_watch` directly. The ordinary one-time runner binds the watcher to
-its original launch in memory or through a private pipe. No automatic request,
+its original launch in memory or through a private pipe. Only a matching pending
+launch in the `starting` state can record file drift or start a reviewer.
+A completed round stays closed. No automatic request,
 command or permission can be recovered from `run.json`. Check the private
 balances after interruption. A reserved launch remains charged even when the
 result is unavailable. A fresh request for another launch needs its own scope

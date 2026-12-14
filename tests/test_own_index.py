@@ -163,9 +163,10 @@ def test_the_index_shows_which_script_runs_which():
     assert "- also_runs: plugins.parity\n" in release
     assert reverse_edges("plugins.build") == ["plugins.parity", "plugins.release"]
     assert reverse_edges("plugins.parity") == ["plugins.release"]
-    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.grants", "milestone.permissions",
+    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.permissions",
                    "phase.test_selection", "routing.prompt"):
         assert reverse_edges(target) == ["plugins.parity"]
+    assert reverse_edges("milestone.grants") == ["plugins.parity", "review.rounds"]
     assert reverse_edges("commits.check") == ["commits.install", "plugins.parity", "sync.copies"]
     assert reverse_edges("commits.install") == ["handoff.notes", "plugins.parity"]
     assert reverse_edges("handoff.notes") == ["cleanup.scan", "plugins.parity"]
@@ -183,15 +184,18 @@ def test_the_index_shows_which_script_runs_which():
                      "phase.codex_gate", "review.rounds", "routing.setup"]
     for field in ("runs", "also_runs"):
         assert f"- {field}: {', '.join(state_targets)}\n" in state
-    assert reverse_edges("phase.state") == ["commits.check", "components.rules", "phase.codex_gate", "plugins.parity"]
-    assert reverse_edges("coders.attribution") == ["phase.state", "plugins.parity"]
-    assert reverse_edges("coders.capture") == ["phase.state", "plugins.parity"]
+    assert reverse_edges("phase.state") == [
+        "commits.check", "components.rules", "milestone.grants", "phase.codex_gate", "plugins.parity"]
+    assert reverse_edges("coders.attribution") == ["milestone.grants", "phase.state", "plugins.parity"]
+    assert reverse_edges("coders.capture") == ["milestone.grants", "phase.state", "plugins.parity"]
     assert reverse_edges("coders.usage") == ["commits.check", "phase.state", "plugins.parity"]
     assert reverse_edges("components.index") == [
         "coders.attribution", "commits.check", "commits.install", "components.rules", "phase.codex_gate",
         "phase.state", "plugins.parity"]
-    for target in ("phase.coder_pool", "phase.codex_gate", "review.rounds"):
+    for target in ("phase.coder_pool", "phase.codex_gate"):
         assert reverse_edges(target) == ["coders.attribution", "phase.state", "plugins.parity"]
+    assert reverse_edges("review.rounds") == ["coders.attribution", "milestone.grants", "phase.state", "plugins.parity"]
+    assert "- runs: milestone.grants\n" in entry("review.rounds")
     rules = entry("components.rules")
     for field in ("runs", "also_runs"):
         assert f"- {field}: components.index, phase.state, routing.setup\n" in rules
@@ -205,16 +209,19 @@ def test_the_index_shows_which_script_runs_which():
         "commits.check", "components.index", "handoff.notes", "phase.codex_gate", "phase.state", "plugins.parity"]
     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
     grant_script = "skills/milestone/process-phase/scripts/milestone_grants.py"
-    assert f"- modules: {grant_script}\n" in entry("milestone.grants")
-    for field in ("runs", "also_runs"):
-        assert f"- {field}: routing.setup\n" in entry("milestone.grants")
+    adapter = "skills/milestone/process-phase/scripts/local_review.py"
+    assert f"- modules: {grant_script}, {adapter}\n" in entry("milestone.grants")
+    grant_targets = ["routing.setup", "coders.attribution", "coders.capture", "phase.state", "review.rounds"]
+    assert f"- runs: {', '.join(sorted(grant_targets))}\n" in entry("milestone.grants")
+    assert f"- also_runs: {', '.join(grant_targets)}\n" in entry("milestone.grants")
     result = index(ROOT, "review", "--all")
     assert result.returncode == 0, result.stderr
     review = result.stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
-    assert "## Run-time loads an entry states and the code does not show (42)\n" in review
-    assert "milestone.grants: also_runs routing.setup\n" in review
+    assert "## Run-time loads an entry states and the code does not show (45)\n" in review
+    assert [row for row in review.splitlines() if row.startswith("milestone.grants: also_runs ")] == [
+        f"milestone.grants: also_runs {target}" for target in sorted(grant_targets) if target != "review.rounds"]
     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
         f"phase.state: also_runs {target}" for target in state_targets
         if target not in ("phase.coder_pool", "review.rounds")]
@@ -223,13 +230,14 @@ def test_the_index_shows_which_script_runs_which():
         f"plugins.parity: also_runs {target}" for target in installed_targets if target != "routing.setup"]
     assert [row for row in review.splitlines() if row.startswith("plugins.release: also_runs ")] == [
         "plugins.release: also_runs plugins.parity"]
-    assert "## Run-time loads the script cannot read (a setting, a computed path) (30)\n" in review
+    assert "## Run-time loads the script cannot read (a setting, a computed path) (31)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script = "skills/components/scripts/rules_check.py"
     parity_script = "devtools/plugin_parity.py"
     release_script = "devtools/release_plugins.py"
     execution_calls = []
     verification_calls = []
+    grant_calls = []
     found = []
     for row in unread:  # path:line (component): how
         place, _, how = row.rpartition(": ")
@@ -239,7 +247,7 @@ def test_the_index_shows_which_script_runs_which():
         if path == parity_script:
             assert "runpy.run_path(str(path), init_globals=shared)" in call
         if path == grant_script:
-            assert "runpy.run_path(str(self.plugin / ROUTER))" in call
+            grant_calls.append(call.strip())
         if path == release_script:
             assert 'subprocess.run([sys.executable, "-I", "-S", "-B", runner]' in call
         if path == milestone_script:
@@ -250,12 +258,15 @@ def test_the_index_shows_which_script_runs_which():
             verification_calls.append(call)
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
     assert len({row.split(" ")[0] for row in unread}) == len(unread), "each run-time call site should occupy its own line"
+    assert grant_calls == ["router = runpy.run_path(str(self.plugin / ROUTER))",
+                           'check = runpy.run_path(str(verification))["PRIVATE_CHECK"]']
     assert sum("runpy.run_path(" in call for call in execution_calls) == 1
     assert sum("subprocess.run([sys.executable," in call for call in execution_calls) == 1
     # Both computed paths use review_tool.py. The private capture check runs inline with Python -c.
     assert sum("runpy.run_path(" in call for call in verification_calls) == 1
     assert sum("subprocess.run([sys.executable," in call and '"status"' in call for call in verification_calls) == 1
     assert sorted(found) == sorted([(parity_script, "(plugins.parity)", "runs", False, True),
+                                    (grant_script, "(milestone.grants)", "runs", False, True),
                                     (grant_script, "(milestone.grants)", "runs", False, True),
                                     (release_script, "(plugins.release)", "runs", False, True),
                                     ("skills/components/scripts/ontology_admission.py", "(components.ontology)", "runs", False, False),

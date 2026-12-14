@@ -103,7 +103,7 @@ def test_shipped_entry_inventory_smoke(tmp_path):
     plugin_entries = list((ROOT / "plugins").glob("**/scripts/*.py"))
     for side in ("dvtp", "dvtm"):
         plugin = ROOT / "plugins" / side
-        expected = {"phase_tool.py", "milestone_execution.py", "milestone_grants.py",
+        expected = {"phase_tool.py", "local_review.py", "milestone_execution.py", "milestone_grants.py",
                     "milestone_permissions.py", "milestone_state.py",
                     "milestone_tests.py", "codex_gate.py", "coder_pool.py", "review_tool.py", "phase_verification.py"}
         scripts = plugin / "skills/process-phase/scripts"

@@ -746,6 +746,19 @@ def remaining(state, terms):
                             for key in state["restrictions"]})
 
 
+def launch_capacity(state, terms, milestone):
+    """Require a call at both levels and distinguish an exact balance from an overrun."""
+    require(not state.get("uncertain"))
+    budget = validate_terms(terms)
+    spent = state["spent"]
+    local = spent["milestones"].get(milestone, dict.fromkeys(COUNTERS, 0))
+    balances = []
+    for level, row in (("milestone", local), ("cumulative", spent["cumulative"])):
+        require(row["calls"] < budget[level]["calls"] and row["micro_usd"] <= budget[level]["micro_usd"])
+        balances.append(budget[level]["micro_usd"] - row["micro_usd"])
+    return min(balances)
+
+
 def sync_dir(path):
     fd = os.open(path, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
     try:
@@ -878,9 +891,13 @@ class Transaction:
         denied.update(row["denied"])
         if repairing:
             require("setup" not in denied)
-        if action in ("controller", "review") and not dispatch:
-            balances = remaining(self.state, terms)
-            require(all(balances["cumulative"].values()) and all(balances["milestones"][milestone].values()))
+        if action in ("controller", "review") and not dispatch and launch_capacity(self.state, terms, milestone) == 0:
+            # check() returns the whole action, without selecting a request.
+            # Every alternative it exposes must qualify for zero provider cost.
+            require(action == "review")
+            adapter, checks = local_adapter()
+            for approved in terms["actions"][action]:
+                adapter["verify_runtime"](self.host, approved, checks)
         require(time.time() < terms["expires"])
         return terms, router, denied
 
@@ -894,12 +911,9 @@ class Transaction:
         receipts = state.setdefault("reservations", {})
         require(key not in receipts)
         if action == "review":
-            budget = validate_terms(terms)
+            require(maximum <= launch_capacity(state, terms, milestone))
             spent = state["spent"]
             local = spent["milestones"].setdefault(milestone, dict.fromkeys(COUNTERS, 0))
-            for level, row in (("milestone", local), ("cumulative", spent["cumulative"])):
-                require(row["calls"] < budget[level]["calls"]
-                        and row["micro_usd"] + maximum <= budget[level]["micro_usd"])
             for row in (local, spent["cumulative"]):
                 row["calls"] += 1
                 row["micro_usd"] += maximum
@@ -1622,15 +1636,18 @@ def verified_action(tx, request, session):
     return fresh
 
 
-def dispatch_review(tx, request, terms, session, response):
-    # Import siblings only after the complete installation and current grant
-    # have been verified. Neither module consults PATH or a checkout for code.
+def local_adapter():
+    """Load the offline adapter only after verifying the installation and current grant."""
     checks = SimpleNamespace(directory=directory, fields=fields, path_value=path_value, require=require,
                              canonical=canonical, digest=digest, version=version, decode=decode, read=read,
                              exists=exists, items=items, number=number, executable=executable, reader=reader,
                              safe_mode=safe_mode, pinned_binary=pinned_binary, separate=separate, outside_git=outside_git)
+    return runpy.run_path(str(Path(__file__).with_name("local_review.py"))), checks
+
+
+def dispatch_review(tx, request, terms, session, response):
+    adapter, checks = local_adapter()
     tool = runpy.run_path(str(Path(__file__).with_name("review_tool.py")))
-    adapter = runpy.run_path(str(Path(__file__).with_name("local_review.py")))
     packet = tool["local_packet"](tx.host, request, checks)
     require(len(packet) <= adapter["INPUT_LIMIT"])
     adapter["verify_runtime"](tx.host, request["approved"], checks)

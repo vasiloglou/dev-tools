@@ -56,7 +56,11 @@ store = grants["GrantStore"]()
 session = sys.stdin.buffer.read(32)
 data = sys.stdin.buffer.read()
 try:
-    if args[0] == "account":
+    if args[0] == "check":
+        req = json.loads(data)
+        result = store.check(repo=Path(req["repo"]), client=req["client"],
+                             milestone=req["milestone"], action=req["action"])
+    elif args[0] == "account":
         with grants["locked"]() as tx:
             req = json.loads(data)
             tx.reserve(req, tx.proof(), req["inputs"]["cost"])
@@ -203,10 +207,13 @@ cat {shlex.quote(str(self.base / 'answer'))}
                       settings_sha256=digest(canonical(tool["DEFAULT_SETTINGS"])))
         return self.request(repo, "review", self.review, inputs, milestone)
 
-    def staged(self, hook="exit 0", message=MESSAGE):
+    def staged(self, hook="exit 0", message=MESSAGE, *, local_hooks=False):
         self.git(self.a, "config", "user.name", "Fixture")
         self.git(self.a, "config", "user.email", "fixture@example.invalid")
         directory = self.main / ".git/hooks"
+        if local_hooks:
+            self.git(self.a, "config", "core.hooksPath", ".githooks")
+            directory = self.a / ".githooks"
         directory.mkdir(exist_ok=True)
         check = directory / "pre-commit"
         check.write_text(f"#!/bin/sh\necho ran >> {shlex.quote(str(self.log))}\n{hook}\n")
@@ -234,6 +241,7 @@ def test_local_only_installed_and_replay(sandbox, provider, entry, client):
     assert len(lab.log.read_text().splitlines()) == 1
     assert "(version 1)(allow default)(deny network*)" in lab.log.read_text()
     assert " -I -B -m mlx_lm generate --model " in lab.log.read_text()
+    assert " --prompt - --max-tokens 1024 --temp 0 " in lab.log.read_text()
     assert ' --chat-template-config {"enable_thinking":false} --verbose false' in lab.log.read_text()
     assert b"return a - b" in (lab.base / "input").read_bytes()
     assert CANARY.encode() not in (lab.base / "input").read_bytes()
@@ -326,6 +334,19 @@ def test_refuse_before_transport(sandbox, problem):
         assert lab.inspect()["spent"]["cumulative"]["calls"] == int(problem == "drift")
 
 
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_local_verdict_preserves_line_endings_and_requires_one_marker(provider):
+    adapter = ROOT / "plugins" / provider / "skills" / ENTRIES[0] / "scripts" / LOCAL
+    verdict = runpy.run_path(str(adapter))["verdict"]
+    for raw in (ANSWER, b"VERDICT: APPROVE", b"No findings.\r\nVERDICT: APPROVE\r\n",
+                b"F1. Wrong sum.\r\nVERDICT: CHANGES_REQUESTED\r\n"):
+        assert verdict(raw).encode() == raw
+    for raw in (b"Check VERDICT: handling.\r\nVERDICT: CHANGES_REQUESTED\r\n",
+                b"VERDICT: APPROVE\r", b"VERDICT: APPROVE\r\n\r\n"):
+        with pytest.raises(ValueError, match="local review refused"):
+            verdict(raw)
+
+
 @pytest.mark.parametrize("answer", [b"", b"VERDICT: APPROVE\nmore", b"**VERDICT: APPROVE**",
                                     b"VERDICT: APPROVE\nVERDICT: CHANGES_REQUESTED", b"x"*65537 + ANSWER, b"\xff"])
 def test_bad_output_is_charged_once(sandbox, answer):
@@ -362,6 +383,29 @@ def test_interrupted_after_debit_no_reissue_or_single_store_restore(sandbox):
     assert not lab.log.exists()
 
 
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_zero_balance_resume_requires_verified_local_review(sandbox, provider):
+    lab = Actions(sandbox, provider, budget=dict.fromkeys(("milestone", "cumulative"), dict(calls=1, micro_usd=0)))
+    scope = dict(repo=str(lab.a), client=lab.client, milestone="first", action="review")
+    before = lab.inspect()
+    assert lab.invoke(scope, mode="check") == lab.terms
+    assert lab.inspect() == before and not lab.log.exists()
+    # Route text alone cannot qualify an unverified runtime, or another alternative.
+    private(lab.config, canonical(dict(lab.runtime, endpoint="remote")))
+    lab.invoke(scope, mode="check", code=2)
+    private(lab.config, canonical(lab.runtime))
+    other = deepcopy(lab.review)
+    other["reviewer"]["route"] = "fixture"
+    lab.terms["actions"]["review"].append(other)
+    lab.terms["actions"]["controller"] = [dict(lab.terms["actions"]["capture"][0],
+        budget=lab.review["budget"], commands=[dict(executable=executable(lab.producer), argv=["observe"])])]
+    doc = lab.prepare("amend")
+    lab.apply(doc, lab.sign(doc))
+    lab.invoke(scope, mode="check", code=2)
+    lab.invoke(dict(scope, action="controller"), mode="check", code=2)
+    assert not lab.log.exists()
+
+
 def test_last_free_call_across_worktrees(sandbox):
     lab = Actions(sandbox, budget=dict.fromkeys(("milestone", "cumulative"), dict(calls=1, micro_usd=0)))
     lab.driver(lab.a)
@@ -373,6 +417,7 @@ def test_last_free_call_across_worktrees(sandbox):
     assert sorted(r.returncode for r in done) == [0, 2], [r.stderr for r in done]
     assert len(lab.log.read_text().splitlines()) == 1
     assert lab.inspect()["remaining"]["cumulative"] == dict(calls=0, micro_usd=0)
+    lab.invoke(requests[0], mode="check", code=2)
 
 
 def test_integer_accounting_exact_over_and_both_levels(sandbox):
@@ -384,6 +429,10 @@ def test_integer_accounting_exact_over_and_both_levels(sandbox):
                                   ("second", 3, 2), ("second", 2, 0), ("second", 0, 2)]:
         req = lab.request(lab.a, "review", lab.review, {"cost": cost}, milestone)
         lab.invoke(req, mode="account", code=code)
+        if cost == 5:
+            assert lab.invoke(req, mode="check") == lab.terms
+        if cost == 0:
+            lab.invoke(req, mode="check", code=2)
     assert lab.inspect()["remaining"] == dict(cumulative=dict(calls=0, micro_usd=0),
         milestones=dict(first=dict(calls=0, micro_usd=0), second=dict(calls=1, micro_usd=3)))
     lab.terms["actions"]["review"][0]["budget"] = dict.fromkeys(("milestone", "cumulative"),
@@ -391,13 +440,26 @@ def test_integer_accounting_exact_over_and_both_levels(sandbox):
     doc = lab.prepare("amend")
     lab.apply(doc, lab.sign(doc))
     lab.invoke(lab.request(lab.a, "review", lab.review, {"cost": 0}, "second"), mode="account", code=2)
+    second = lab.request(lab.a, "review", lab.review, {}, "second")
+    lab.invoke(second, mode="check", code=2)
+    # After raising the cumulative ceiling to exactly the spend, only the first
+    # milestone has an overrun. Both have calls left under the amended terms.
+    lab.review["budget"] = dict(milestone=dict(calls=10, micro_usd=4), cumulative=dict(calls=10, micro_usd=7))
+    doc = lab.prepare("amend")
+    lab.apply(doc, lab.sign(doc))
+    lab.invoke(dict(second, milestone="first"), mode="check", code=2)
+    assert lab.invoke(second, mode="check") == lab.terms
 
 
 @pytest.mark.parametrize("provider,entry", list(zip(PROVIDERS, ENTRIES)))
-def test_exact_commit_with_hooks_and_no_replay(sandbox, provider, entry):
+@pytest.mark.parametrize("local_hooks", [False, True])
+def test_exact_commit_with_hooks_and_no_replay(sandbox, provider, entry, local_hooks):
     lab = Actions(sandbox, provider, entry)
     lab.driver()
-    req = lab.staged()
+    req = lab.staged(local_hooks=local_hooks)
+    if local_hooks:
+        effective = lab.git(lab.a, "rev-parse", "--path-format=absolute", "--git-path", "hooks")
+        assert Path(effective) == lab.a / ".githooks"
     assert lab.invoke(req) == dict(action="commit", decision="completed")
     lab.invoke(req, code=2)
     assert lab.log.read_text() == "ran\n"
@@ -463,8 +525,12 @@ def test_watcher_cannot_reconstruct_dispatch_from_checkout(sandbox):
 
 
 @pytest.mark.parametrize("provider", PROVIDERS)
-def test_paired_probe_rejects_permissive_verdict(sandbox, provider):
-    """Keep both installations identical. The installed refusal itself must catch this edit."""
+@pytest.mark.parametrize("mutation,diagnostic", [
+    ("lambda raw: raw.decode()", "missing refusal"),
+    (r"lambda raw: verdict(raw).replace('\r\n', '\n')", "expected"),
+])
+def test_paired_probe_rejects_permissive_verdict(sandbox, provider, mutation, diagnostic):
+    """Keep both installations identical. The installed verdict checks must catch both edits."""
     runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
     probes = runner["probe_requests"](json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes()))
     local = {key: value for key, value in probes.items() if value[0] == "local_review"}
@@ -475,12 +541,13 @@ original = load
 def load(path, **shared):
     namespace = original(path, **shared)
     if path.name == "local_review.py":
-        namespace["verdict"] = lambda raw: raw.decode()
+        verdict = namespace["verdict"]
+        namespace["verdict"] = """ + mutation + """
     return namespace
 """)
     installed = runner["installed_probes"]
     installed.__globals__["__file__"] = str(worker)
-    with pytest.raises(ValueError, match="missing refusal"):
+    with pytest.raises(ValueError, match=diagnostic):
         installed(provider, local)
 
 
