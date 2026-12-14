@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Exercise both providers and extend the reviewed addition inventory and caller pins.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "devtools/build_plugins.py",
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "4b93fa50664b4959a002896b31e85c1e",
+    "80adaa24553f449086e3657d730bd386"
+  ],
+  "version": 1,
+  "id": "ad88d2ad45b748969a64331fab9bc386"
+}

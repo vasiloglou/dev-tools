@@ -57,8 +57,9 @@ Git supplies renamed paths, edit ranges and prior line ownership. A merge contri
 
 ## Count development tokens
 
-The milestone workflow requires phase capture. Arm before the implementation prompt, run `usage_capture.py check --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` inside that prompt, then supply its returned ID with `--completed RUN_ID` after the turn finishes. All three commands (arm, hook, check) default to the same private `~/.local/state/dev-tools-usage/journal.json`. An explicit `--journal FILE` selects another location throughout. The trace adapter reads versioned Codex and Claude usage rows by their required fields and validates the counters. It retains each source version in the private observation. Rows missing the required usage shape remain unmeasured.
+The milestone workflow requires phase capture. The installed controller performs the entry and completion checks for supervised work. For manual native capture, arm before the implementation prompt, run `usage_capture.py check --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` inside that prompt, then supply its returned ID with `--completed RUN_ID` after the turn finishes. All three commands (arm, hook, check) default to the same private `~/.local/state/dev-tools-usage/journal.json`. An explicit `--journal FILE` selects another location throughout. The trace adapter reads versioned Codex and Claude usage rows by their required fields and validates the counters. It retains each source version in the private observation. Rows missing the required usage shape remain unmeasured.
 
+If entry reports an open run in another worktree, tell the owner which requested checkout to reopen for the driver. The journal can retain an open row after a client exits. Verify a fresh submit and matching completion there. If entry finds no reliable match, check the submit location, hook and selected journal. For multiple local matches, inspect `--runs` privately before resuming. [Phase capture guidance](https://vasiloglou.github.io/dev-tools/coders.html#capture-usage-by-phase)
 
 The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
 
@@ -69,6 +70,113 @@ The scripts below live in this skill's `scripts/` directory in either plugin var
 Follow the documented stream integration, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
 
 Ask the owner before changing client settings or launching a stream controller, including in auto mode. Honor matching prior explicit approval for this client, checkout, source, commands and private data scope. Offer **Skip setup** so independent preparation can continue with numbered milestone phase completion pending. The full phase capture decision lives in `process-phase` in the milestone workflow.
+
+### Drive one measured Codex turn
+
+Set `installed_plugin_root` and `approved_checkout` to the trusted installation and target checkout paths. Change directory to the approved checkout root and run the passive command with Python 3.11 or newer.
+
+```sh
+python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex
+```
+
+Exit 0 means the checkout is available for qualification. A trusted external supervisor owns current owner approval, revocation, account selection, deadlines, remaining joint capacity and any tighter limits. Repository configuration, an open journal and auto mode confer no launch authority. Use the existing ChatGPT CLI account. A selected monetary ceiling needs enforceable external accounting before dispatch.
+
+Import the module from the trusted installation's absolute `skills/coders/scripts` directory in the supervisor's Python process. In Codex use the absolute installed plugin root. In Claude Code resolve `${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts` at setup. Run the supervisor from the approved checkout with its trusted Python interpreter and `-I -B`. The adapter drives Codex CLI 0.177.4 on POSIX. Choose an existing empty mode-0700 state directory outside every checkout, a separate canonical authorized sessions directory, and keep the state directory across calls. The supervisor supplies its live two-argument callback `authorize_turn(route, work)` for these single-turn examples. The example uses path strings, scope and prompts from approved intake.
+
+```python
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(installed_plugin_root) / "skills/coders/scripts"))
+from usage_controller import Blocked, drive
+
+route = dict(repo=checkout, branch=branch, executable=absolute_codex,
+             version="0.177.4", model=model, producer="controller",
+             state=private_directory, trace_root=sessions_directory,
+             max_turns=authorized_launch_cap, timeout=3600, reviews=0)
+work = dict(milestone=milestone, phase="phase-2", purpose="qualification",
+            prompt="Reply ready without editing.", files=[], reviews=0)
+try:
+    qualification = drive(route, work, authorize_turn)
+    result = drive(route, dict(work, purpose="implementation", files=["note.txt"],
+                   prompt="Use dvt_write to replace note.txt with ready and a newline. "
+                          "Verify the content using a read-only shell check."), authorize_turn)
+except Blocked as pending:
+    supervisor.record_pending(str(pending))
+```
+
+Use absolute canonical directory strings, the exact branch, an absolute CLI path (an official installation symlink is supported), and the approved unprefixed OpenAI model ID. The supervisor decides which model is currently authorized and the server must confirm that exact ID. Supply a positive integer launch cap, seconds in (0, 3600], remaining authorized review count and each unit's required count as nonnegative integers. Zero reviews is valid. Bind the milestone, numbered phase, exact prompt and project-relative POSIX file names. The callback receives the route and work dictionaries and must return the boolean `True` only while that exact scope is authorized. Account for other concurrent work in the supervisor. Keep the model's shell read-only. Supply edits through `dvt_write` only after the measured entry. At dispatch and replacement the controller checks the live Git checkout, branch and project identity. The file’s parent must belong to that same checkout.
+
+Qualification uses its own no-edit turn and journal. On CLI 0.177.4 the controller pages through the full MCP inventory before thread creation. It disables each non-plugin registration in thread configuration with `command="/usr/bin/false"` and `enabled=false`. Plugin registrations stay under the thread's plugin exclusion. Before dispatch it verifies effective hooks, apps and plugins are off. The pinned feature allowlist includes seven removed CLI flags and the stable daemon update flag. Each remaining MCP registration must be known, explicitly disabled and expose zero capabilities across all pages.
+
+The CLI can reserve a canonical rollout filename under the approved trace root before creating the file. The controller checks the filename against the new thread UUID before dispatch, captures fresh submit on the actual turn, and waits within the same deadline for a complete first line. It verifies the regular file's owner and session header, including checkout, CLI version and model provider, before servicing edits or accepting completion. Missing or mismatched evidence leaves the attempt charged and the turn unverified.
+
+Verify the model's work independently after a completed implementation. The public result contains status, observed count and event order. Private `controller.json` retains one row per reservation in `attempts`. For milestone attestation select the completed implementation or recovery row for the unit. Supply its `session`, its `run` as `completed`, and the absolute path formed from `state` and its `journal`. Use the separate `qualification.json` journal for no-edit qualification evidence. The stored session is also the thread ID for approved archival. Keep the journal and launcher state through interruptions. A known gap needs a charged, newly authorized recovery turn for the same checkout, project, branch, milestone and phase. Archive only the identified finished helper under the owner's retention scope.
+
+#### Recover an interrupted unit
+
+A reservation left `reserved`, `starting` or `uncertain` blocks every launch. Use the same private state directory. The trusted external supervisor must independently establish that the exact driver has stopped, determine its effects, reconcile spend and remaining capacity, audit the affected files and confirm current authority for the bound unit and branch. Keep the private evidence. If any answer is unknown, keep the reservation pending.
+
+After that audit, the supervisor can import `settle` alongside `drive` in its isolated process. Its separate confirmation callback must check the current route and recovery work against the private audit and return a receipt. Bind the receipt to the audited ledger length (`attempt`) and SHA-256 of the exact last row (`row_sha256`, computed using `usage_accounting.serialize(row)`). Supply the SHA-256 of the retained audit as `evidence_sha256` and the boolean value `True` for each of `driver_stopped`, `effects_known`, `spend_reconciled`, `files_audited` and `authorized`. Obtain these decisions from the external supervisor's evidence. The receipt and launch authority are separate.
+
+```python
+from usage_controller import settle
+
+recovery = dict(work, purpose="recovery", prompt=approved_reverification, files=audited_scope)
+settle(route, recovery, supervisor.confirm_audited_reservation)
+result = drive(route, recovery, authorize_turn)
+```
+
+Settlement retains the reservation, audit binding, historical charge and any interrupted journal run. It leaves a gap. For a matching failed terminal or a terminal without sufficient measurement, begin at the recovery call. If the route or account changed, obtain separate approval and run a fresh `purpose="qualification"` turn with an empty file list for the pending unit first. A successful no-edit turn can settle qualification work. Implementation still requires its own authorized recovery and observed completion. Budget any authorized recovery capacity at intake. An exhausted cap leaves the unit pending.
+
+Older reservations bind the checkout and branch only through the route digest. When that route changes, pass the same optional `prior_route` keyword to `settle` and `drive` from the supervisor's private records. Supply a dictionary with the original `route` dictionary, resolved executable path string `cli`, and its recorded integer `inode` and `mtime_ns`. These values must reproduce the original digest with the current project identity and approved branch. Missing evidence leaves the old gap pending.
+
+### Advance from a trusted supervisor
+
+Use this integration when the owner selects unattended progress. Run the coordinator in a process that stays alive when a measured driver stops. Resolve the saved workflow and installed provider for the target checkout. With **dvtp alone**, explicitly invoke `dvtp:process-roadmap-phase` or the selected milestone entry `dvtp:process-milestone` / `dvtp:process-milestone-phase`. With **dvtm alone**, the corresponding entries are `dvtm:process-roadmap-phase`, `dvtm:process-milestone` and `dvtm:process-milestone-phase`. Import from the provider's absolute coders scripts directory. The enclosing directory can have any name. At admission the controller checks the provider against the adjacent installation manifest and the installed coders skill. The trusted host must still verify the selected installation and current grant. For source and synced copies the host supplies that binding. Keep qualification and its two-argument launch authorization separate from the workflow callbacks below.
+
+| Scope | Support for unattended progress |
+| --- | --- |
+| Driver | Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout. |
+| Client | The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified. |
+| Manual capture | If qualification fails, leave the gate pending. The owner can explicitly select manual capture. |
+| Milestone | Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase. |
+| Roadmap | Roadmap approval covers one selected phase. The next pointer grants no launch authority. |
+| Recovery | After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn. |
+
+After admission and qualification for a measured walk, call the installed function **once** in the trusted supervisor from the approved checkout. Supply the existing route, ordered approved plan and saved verification choices. A measured walk requires the full drive route. An unmeasured roadmap accepts exactly `repo` and `branch`, or the complete typed drive route. Use the canonical checkout path and current branch, absolute normalized path strings and string values without surrounding whitespace. Unknown fields or malformed routes stop admission before the first callback.
+
+```python
+from usage_controller import Blocked, advance
+
+selection = dict(scope="milestone", provider=installed_provider, harness="codex",
+                 milestone=approved_milestone, phases=["phase-1", "phase-2"], phase=None,
+                 verification=dict(native=True, capture=True, review=True, refactoring=True))
+try:
+    result = advance(route, selection, supervisor)
+except Blocked as pending:
+    supervisor.record_pending(str(pending))
+```
+
+Use `scope="direct"` with `phase` equal to the requested member of the full plan to stop after that phase. Both milestone scopes require capture, independent review and refactoring review. Set `native=False` for the ordinary record protocol. For `scope="roadmap"` use `milestone=None`, the full padded identifier as `phase` and a one-element `phases` list containing it. Use the saved selection: for example, a capture-only selection has `native=True, capture=True, review=False, refactoring=False`. Without a native selection all four are false. Both harnesses support the unmeasured path. The installed measured adapter drives Codex. Existing manual capture routes retain their own setup.
+
+Supply these seven synchronous callbacks in trusted application code. Serialize the walk, decisions and spend against other supervisors. Map stage names to trusted workflow operations. Validate approved commands and inputs independently of repository content. Boolean acknowledgments must be exactly `True` after the operation succeeds.
+
+| Callback | Responsibility |
+|---|---|
+| `authorize(route, selection, unit, stage, work=None)` | Re-read the live grant and remaining capacity for this provider, harness, checkout, plan/spec and selection at admission and before each effect. Check reviewer availability and separate authority for reviews, repairs and local commits. At measured dispatch and edit, bind the exact work including prompt, files and spend. Refuse on revocation, a human gate, or unknown capacity. |
+| `state()` | Return a dictionary with exactly four fields. `completed` is the receipted prefix of the plan. `closed`, `repair` and `recovery` are booleans. Return a stable snapshot throughout receipt verification. Set recovery at admission only for the pending measured unit with a reconciled gap. Clear it after verified recovery and before advancing to another unit or re-entering a completed boundary. Repair and recovery are mutually exclusive. |
+| `receipt(unit)` | Independently verify the completion receipt against the current checkout, selection, revision and evidence. Return True for a verified receipt, False for confirmed absence. Raise on unknown or stale evidence. Use None for the milestone close. |
+| `reconcile(unit)` | Return True only when effects, checks, spend and private reservations agree with the checkpoint and the indicated work can safely begin. Inspect interrupted commits, review rounds and close records before resuming. Use None for close. |
+| `work(unit, stage)` | Return the existing drive work dictionary for implementation, repair or recovery. Repair uses purpose implementation. For roadmap `02.1` use milestone `roadmap.02.1` and phase `phase-02`. |
+| `stage(stage, unit, proof=None)` | Perform or verify the named operation through the project's existing workflow entry points. Verify the actual exit and durable outputs before acknowledging it. At native attest, pipe the private proof (journal, session, completed) to the installed verifier on stdin for selected capture. |
+| `review(stage, unit)` | At diff or close-review, verify the independently authorized review of the exact revision, including its findings ledger and any required panel. Reuse a verified current round on resume. Launch a new round only with current approval and capacity. Report findings needing repair in state. Keep close review separate. |
+
+For milestone work, `plan` verifies the plan gate. `prepare` covers admission, harvest, spec and ruling; `ready` verifies dependencies, the approved spec and remaining authority. After the measured worker stops, the installed controller rechecks its fresh reservation and matching observed journal run. The host runs `gates`, the independent `diff` review, any bounded repair and `affected-gates`, then `refactoring`. A diff finding sets repair for one authorized repair. Keep it set through dispatch. Run affected gates even if the repair clears the flag, and require a clear flag when those gates finish. A repair flag at admission, completion or any other stage leaves progress pending. If the native verifier needs another authorized review, leave the checkpoint pending until its requirements are satisfied. Run selected `attest`, then `record`, `commit` and `complete` under the project protocol. Publish the checked completion receipt before returning from complete. The loop reads eligibility again. Milestone close runs `exit-gates`, `close-review`, `sweep`, `close-ruling`, `close-record` and `close` with unit None, including the applicable close attestation and record commit. A refused close checkpoint reports `close-reconciliation`. Findings from close-review leave the walk pending there before sweep. Reconcile them through the close workflow before resuming.
+
+A roadmap uses `ordinary` for implementation when capture is absent. Use the ordinary repair operation for findings when capture is absent. Keep focused gates, selected review and refactoring, final `regression`, selected native `attest` and `local-close`. For a native roadmap, attest runs the selected complete command and local-close commits and verifies its returned evidence. Publish the receipt for the named phase on its approved branch. Any merge needs separate authority. The call returns to its supervisor at that boundary.
+
+On refusal, record the redacted pending stage. Retain private evidence outside the checkout. Resume by calling the same function with the saved selection after checking receipts, current authority and reconciliation. Implement host operations against durable checkpoints so completed effects can be verified on re-entry. If a partially completed phase cannot safely restart, leave it pending and finish reconciling it through its workflow. Settle an uncertain reservation as described above before starting an authorized recovery. A hand-off supplies context only. A manual native driver needs a fresh submit in the target checkout after arming: explicitly select manual operation and start that measured work there. An unattended refusal returns to the supervisor.
 
 ### Native phase capture setup
 

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Diagnose missing exact entry in check_phase without widening its success conditions.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py"
+  ],
+  "receipts": [
+    "0d87388e30d54e0cb86e13a9aa5b8260",
+    "b51b1e9313ec483596e4e2e74f934bfc"
+  ],
+  "version": 1,
+  "id": "baea9786ba8943069813b05f65920669"
+}

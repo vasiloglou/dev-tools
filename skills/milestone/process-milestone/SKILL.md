@@ -169,7 +169,13 @@ because phases look independent. Optional phases cannot supply required inputs.
 For a completed requested milestone, report its recorded result unless the owner
 explicitly asks to reopen it.
 
-For each phase, use `process-phase PHASE MILESTONE` with the effective auto setting:
+For an authorized unattended milestone, the ongoing trusted supervisor calls the installed
+coders `advance(route, selection, supervisor)` once for the walk. Its callbacks carry
+out the plan, nested phase and close operations below. On hand-off, reconcile the
+last effect and check the saved selection before resuming. A missing controller
+grant or measured completion leaves the phase pending.
+
+For each phase, follow `process-phase PHASE MILESTONE` with the effective auto setting:
 
 1. Harvest all phase, cross-cutting and carryover obligations, including the
    plan's sections 0, 4, 9 and 10 and relevant review/compatibility inventories.
@@ -178,14 +184,9 @@ For each phase, use `process-phase PHASE MILESTONE` with the effective auto sett
    refactoring, and record/commit under process-phase's contracts.
 4. Audit every criterion against measured evidence. Skipped lanes,
    collection-only checks and missing reviewer results are not completed gates.
-5. Recompute readiness. With auto=true, approval carries forward, but each native
-   implementation phase still needs a fresh driver prompt after arming and a
-   completed measured turn before advancing. Require explicit owner approval
-   for the stream controller in this scope before using or launching it. Once
-   authorized, that controller can launch later turns within the approval
-   without asking again. Without an authorized controller, stop at the prompt
-   boundary and resume on the next owner message. Do not
-   treat auto approval as capture evidence.
+5. Recompute readiness from the committed phase record and verified receipt.
+   In explicitly manual native capture, start a fresh implementation prompt
+   after arming the target checkout for the next eligible phase.
 
 If a phase is blocked, name the exact missing input/decision/evidence and continue
 independent work the plan authorizes. Do not bypass a dependency or mark a phase

@@ -25,7 +25,7 @@ from test_milestone_grants import (
     CANARY, ENTRIES, GIT, HARNESS, KEYGEN, Lab, NOW, PROVIDERS, REFUSAL, ROOT, ROUTE, SOURCE,
     canonical, digest, executable, identity, prior_debit, private, sandbox, snapshot,
 )
-from test_usage_capture import event_time
+from test_usage_capture import NO_MATCH, event_time
 
 
 CAPTURE = "skills/coders/scripts/usage_capture.py"
@@ -731,7 +731,7 @@ def exercise_driver(lab):
     check(reason="arm the implementation worktree")
     arm()
     trace(lab, session, "transcript-only")
-    check(reason="start a fresh driver prompt")
+    check(reason=NO_MATCH)
     missing = start("missing")
     check("--completed", missing, reason="driver run open")
     interrupted = start("interrupted")
@@ -749,7 +749,7 @@ def exercise_driver(lab):
     arm_error = "arm the implementation worktree"
     check(repo=lab.b, reason=arm_error)
     check(journal=other, reason=arm_error)
-    check(driver="other", reason="start a fresh driver prompt")
+    check(driver="other", reason=NO_MATCH)
     path = trace(lab, session, "fresh")
     fire(STOP, "fresh", path)
     fire(STOP, "fresh", path)

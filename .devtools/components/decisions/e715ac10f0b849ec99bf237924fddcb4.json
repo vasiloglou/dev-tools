@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Reuse the usage controller from PR 149 unchanged. The phase 4 usage capture search identified coders.capture and coders.usage for measuring driver turns. The upstream controller uses both and owns supervision, while milestone permissions still govern dispatch.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py"
+  ],
+  "receipts": [
+    "90817fb5e763496ab27ba0de7279221f"
+  ],
+  "version": 1,
+  "id": "e715ac10f0b849ec99bf237924fddcb4"
+}

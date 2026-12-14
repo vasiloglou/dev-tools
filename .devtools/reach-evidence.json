@@ -370,6 +370,23 @@
         "stdout": ""
       }
     },
+    "014390f3aca298f39a9b2bafa8de055ead9f2bf97f4ad627d8f18d3454530d1f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1170. The offline parity command still compares 185 installed paths and 51 executable pairs including the usage controller. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0146bffe1a3473da28c0ce06dedc15fff22501aa03530878d839fa49d5bca093": {
       "base": {
         "argv": [
@@ -2148,6 +2165,23 @@
         "stdout": ""
       }
     },
+    "070426c8c537e22d4133d83f50b1ebfdedfa3d9d978a62d5dfc48fe76965313c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Local base removed_arm at devtools/plugin_parity.py:check line 1573. The offline parity command still compares 185 installed paths and 51 executable pairs including the usage controller. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0721c1157e702dd88b06069d0cb0314b8d6e16f5fd4d5c066bfeb9d6eb8f6b2e": {
       "base": {
         "argv": [
@@ -3246,6 +3280,23 @@
         "stdout": ""
       }
     },
+    "0af217b2303966a6914382685d66e9ada6d91b3a4e8a040f4eea0a00360a8bd9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1243. The offline parity command still compares 185 installed paths and 51 executable pairs including the usage controller. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0af898c70bbed3737e0ce093f76145548f0fd97aef3312a191a3296ebad824f6": {
       "base": {
         "argv": [
@@ -3277,6 +3328,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0b0cf781fd52aee8dc7883cc8732cb1bdc07126984a18f5fb90cf5641bcf356f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 3. Cumulative comparison for coders.scripts.usage_capture:check_phase at [119, 119]. Phase 1 split the old refusal into three specific diagnostics while retaining exit 1. V1 and V3 exercise the behavior under the new build scope. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -3764,6 +3832,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0cb8233ce72ae2f979a9847193f07ee3881ff1364f2f04c86d578390ff44095c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
       "head": {
         "argv": [
           "--check"
@@ -4686,6 +4771,23 @@
         "stdout": ""
       }
     },
+    "10bfaf5fe32a8c3f9c1c709990e8449e5bbecc286e7dde2de64133534c7c7805": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for plugin_parity:check at [1180, 1190]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "10cb4f56d2081fe38dee5792f63f715b5750d25ac97068bb74c4cadcd7808c5d": {
       "base": {
         "argv": [
@@ -5110,6 +5212,23 @@
         "stdout": ""
       }
     },
+    "13162dc6a21728d6c91aec793327a51fd663c20dd17310260e945392d2487794": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "132f7c49dd439c226fd1952c709588baafc482aeda054b42364a9d94a648ded7": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -5141,6 +5260,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 4. Local base removed_arm at devtools/plugin_parity.py:check line 1397. Both installed entry paths retain the previous cases. The changed runner adds local accounting and refusal checks. The isolated parity gate confirms 182 paths and 48 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "135f3c6d0a7e7fc4bafd7d31bcd6f8627664ff9a1b58edc55de5b952307a2220": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1157. The offline parity command still compares 185 installed paths and 51 executable pairs including the usage controller. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -6126,6 +6262,23 @@
         "stdout": ""
       }
     },
+    "1763ed8d7d640f36e37ee0d682c5abbf0baf16390d9da1a8a715adc5b774fa6a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for plugin_parity:check at [1170, 1170]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "176891ce2e7580c8c1b9ae136591009df1acb29fbfa331d851a2864f5c05ea2c": {
       "base": {
         "argv": [
@@ -6527,6 +6680,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1866143a5fb647c1800fc27cdc35819d5a0c33ce547db29561cd2b707ebc68fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -8688,6 +8858,23 @@
         "stdout": ""
       }
     },
+    "2083e92161679ca57f0c54027798db4d514cfb1fb9c62f56ab2e9d0e7473d427": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Local base removed_arm at skills/coders/scripts/usage_capture.py:check_phase line 119. The merged upstream capture checker accepts exactly one matching open run. It distinguishes multiple, absent and other-worktree runs without changing the completion requirement. The capture-upgrade fixture expects the same no-match diagnostic as the upstream tests. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "209d4c4101997cd8cdd45c43d4625a78a99d4219a74e8b3e144c8108288b8971": {
       "base": {
         "argv": [
@@ -9359,6 +9546,23 @@
         "stdout": ""
       },
       "disposition": "Missing ignored file collection moved to the shared report. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2379640c01df6890b21e287d5d6595cd4bafada8fbfc189d2b50cc0bd8e83ab9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -10498,6 +10702,23 @@
         "stdout": ""
       }
     },
+    "27fbffeacb2776d93435bdb8ba1c53386bbc1f00dfd0f6058f5b97ca673796d0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for plugin_parity:check at [1180, 1190]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2808cda837a6bd4d851254ed5f8246a1093d2ed062315d8b689639baeca746fe": {
       "base": {
         "argv": [
@@ -10780,6 +11001,23 @@
         "stdout": ""
       }
     },
+    "28cfd66d25f802720b716c440022e12d600445f20bed366d7ec003804f485004": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for coders.scripts.usage_capture:check_phase at [119, 119]. Phase 1 split the old refusal into three specific diagnostics while retaining exit 1. V1 and V3 exercise the behavior under the new build scope. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "28db4dc3ab8c0cc68587e7e6fadfb029ebe6921aa78b17c5596208fedebb4eb6": {
       "base": {
         "argv": [
@@ -10828,6 +11066,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "28ee248c6e0f8b26e1862611231dde6e62eaa827222715705e9a8a9c25d47e9f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 3. Cumulative comparison for plugin_parity:check at [1157, 1167]. The paired count grew from 42 to 43 in phase 2. Phase 3 adds roadmap outcomes to that controller probe. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -11278,6 +11533,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2a5590e65f34232e064c8400ed8ecf6d59e0bd8ef456f2db476bb7b8aeade916": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at skills/coders/scripts/usage_capture.py:check_phase line 119. The merged upstream capture checker accepts exactly one matching open run. It distinguishes multiple, absent and other-worktree runs without changing the completion requirement. The capture-upgrade fixture expects the same no-match diagnostic as the upstream tests. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -14490,6 +14762,23 @@
         "stdout": ""
       }
     },
+    "36032cd929868a7f3216915c26771ce2b1f02d3dac4c7154fd29aa08a0986cb6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 3. Cumulative comparison for plugin_parity:check at [1157, 1167]. Phase 3 now exercises the opposite provider refusal too. The executable pair count is 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "361ac6fd41247b6e9d9306a7dae5a56c9aa63fe69915a22e4110e3d9766d09a1": {
       "base": {
         "argv": [
@@ -16039,6 +16328,23 @@
         "stdout": ""
       }
     },
+    "3c4db7ce29a4d413cb876fa8614d17c022ae41a6cc4da899b31e4c531b924733": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for plugin_parity:check at [1157, 1167]. The paired count grew from 42 to 43 in phase 2. Phase 4 adds the reviewed support contract to the guide checks. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3c821cc59ffe8e25739337fd39a3db3bb1ed6961f2e70ca3f9c4e5ed24d33c2c": {
       "base": {
         "argv": [
@@ -16277,6 +16583,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "3d6cac2246f50decd9e078cfb89d52294cb7ed9661cb8085802b08606d67dc75": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for plugin_parity:check at [1170, 1170]. The paired count grew from 42 to 43 in phase 2. Phase 4 adds the reviewed support contract to the guide checks. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -16892,6 +17215,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "3f601c724163515b4ad43fe60d8584833b0b95750fb719a4877c6004a87409b8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for plugin_parity:check at [1193, 1193]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -18159,6 +18499,23 @@
         "stdout": ""
       }
     },
+    "44229389e6d63270d15e24abaa6c9c21145c76d8b448ba3c9c8f3c8bf6740a06": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1160. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "443944dd002339623f7edad6111ed68287488ebdb71d15f0561012b153c09139": {
       "base": {
         "argv": [
@@ -18411,6 +18768,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "44fdffbdceb9214cee8463b05d1d01fa7cd4a078cefd648e9e4b060b7abc39e6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the updated runner digest. The merged catalog requires the usage controller and permission probes together. Incomplete output and skipped probes still fail. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -20966,6 +21340,23 @@
         "stdout": ""
       }
     },
+    "4df47c562896d8aaf1235d2e5345aaa2eecd5c010d1c4acdfa4804412480532f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for coders.scripts.usage_capture:check_phase at [119, 119]. Phase 1 split the old refusal into three specific diagnostics while retaining exit 1. V1 and V3 exercise the behavior under the new build scope. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4df6e95023c13fb5ceb506defad6bcac92dfaf2962d51742e4e38ebbfdc6b864": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 234). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -22164,6 +22555,23 @@
         "stdout": ""
       },
       "disposition": "Current advisory tool snapshot changes the cumulative binding. The build root verifies packaged artifacts at both revisions. Focused Phase 1 tests exercise the mark in sync.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "522fb045095f058ecc8baba203563eefd067541b41de71f732d07c8173ba5324": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for plugin_parity:check at [1193, 1193]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
       "head": {
         "argv": [
           "--check"
@@ -27247,6 +27655,23 @@
         "stdout": ""
       }
     },
+    "63a806cd5fb673b4b0be68ec6d0700e4e7a38c4117dd6273007141934d2c135d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1256. The offline parity command still compares 185 installed paths and 51 executable pairs including the usage controller. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "63a8e6db66648ec720fbe40ce61e6303ec1e7d54cb34f7e74d750dfadecb0c67": {
       "base": {
         "argv": [
@@ -27827,6 +28252,23 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1417. Retire _ContextError with the opt-in history pilot after six matched pairs missed the adoption threshold. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "653c4c3f98cee291feafa073b9bdf48ea11dc8da1ac807ead0f49a8c518e5702": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for plugin_parity:check at [1157, 1167]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
       "head": {
         "argv": [
           "--check"
@@ -28484,6 +28926,23 @@
         "stdout": ""
       }
     },
+    "6775c6c0fef04dbd4ea051f3a9d8556473989812715ebdaa7bfafbf34c6c2d97": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 3. Cumulative comparison for plugin_parity:check at [1170, 1170]. Phase 3 now exercises the opposite provider refusal too. The executable pair count is 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "679b3eef5d3a4ca42d3ad334a338a1704a8dd4058b3f17b0fd6231106bfc5d85": {
       "base": {
         "argv": [
@@ -28637,6 +29096,23 @@
         "stdout": ""
       }
     },
+    "67fdf33310fffae514fea86f44719e2dad4424b8c2f7cca1eb32d5c1b96e25d9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6806e20df40efa1a0e47e781262927e5cbe6c2e337d2fdd3532250686d5989f2": {
       "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover unresolved:re.fullmatch at line 1844.",
       "focus": {
@@ -28744,6 +29220,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "687aa9474f183b023b3dee0631f117c95786458ae94c660347ac0c1c7a46770b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Local base removed_arm at devtools/plugin_parity.py:check line 1586. The offline parity command still compares 185 installed paths and 51 executable pairs including the usage controller. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -29940,6 +30433,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6ce96550fb024eb2cbc2291c0723a9df43bc8275704a9b609a13f6e1230c305f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 3. Cumulative comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -32614,6 +33124,23 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1833. Retire the pilot-only option validation, selection and error path. Old flags are now unknown arguments. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7638ba433c9c2a044de345cdb2f11f01548ea77760693a7b12108e9513fb37d7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1066. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -36094,6 +36621,23 @@
         "stdout": ""
       }
     },
+    "823c622a05bb135d5e289b0570cb9834adabe0220e8af629f41a506fa868fea4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 3. Cumulative comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "82673583171024ecf097fbbcfa1175e6f3b06b8491cb4fbb61c8a537fe990530": {
       "base": {
         "argv": [
@@ -38657,6 +39201,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8adeef54b5ad271e3d774549b16048b1ca2f80651492455841e0cd2a5520f77d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Local base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the updated runner digest. The merged catalog requires the usage controller and permission probes together. Incomplete output and skipped probes still fail. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -43218,6 +43779,23 @@
         "stdout": ""
       }
     },
+    "9a1e56da3f665be7f4c21ae4e48fa9fee49d2b901683c0e96a7b22fd6c0b1b18": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1149. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9a222174260462b74b319cf2f003db35e05f41d5bf8250bc6a91b32e011ec612": {
       "base": {
         "argv": [
@@ -43745,6 +44323,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9ba7b457b16bc0e5dfb750613a0321d6e0ec6689e921387f62dc3a9d6752153d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 4. Cumulative comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -45484,6 +46079,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a261f8af89cd05419f45cc8bb5d761014107ff3682514272cb8415e2d12d9446": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1152. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -47338,6 +47950,23 @@
         "stdout": ""
       }
     },
+    "a762dc363f24b7bc3846f4d1e8e7a055afe3d348fba71e2c829f699b5b964287": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a78a687b5af6ec1c7ac2f52f87a1db6e5af4f75c95ca6bb2c042f152443d71ee": {
       "base": {
         "argv": [
@@ -48788,6 +49417,23 @@
         "stdout": ""
       }
     },
+    "ad26a9523c112bca1b16a054e90eaefddf55b003c468b61cbd453e01158ff836": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the updated runner digest. The merged catalog requires the usage controller and permission probes together. Incomplete output and skipped probes still fail. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ad3b4a16ec93833278de6070a873258ca59879b9056a8b4ab9f386a03399bbfb": {
       "base": {
         "argv": [
@@ -48941,6 +49587,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "adf30a90fbc08e7ebe0149489658bd74222e8fa54a0487409982fe5800596f52": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Local comparison for release_plugins:check_behavior at [222, 222]. The accepted preflight count now includes the controller. The failure branch still refuses incomplete evidence. V7 exercises both callers. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -52166,6 +52829,23 @@
         "stdout": ""
       }
     },
+    "b97f8786c454152f3cd6e7cca35eb1682dc0d08c57493dfc3668cd8f54b47bda": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1074. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b9908fe312d716eac78f289918c919a68bdcbca72e616b42c754b5e990edf003": {
       "base": {
         "argv": [
@@ -52679,6 +53359,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "bbd2a2db3c8fa937fc2354e6d4d9043df06c8ce01f927239563474d0a3ac2b53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 1. The old check_phase refusal at line 119 grouped missing and ambiguous entry. The new branches keep exit 1 and distinguish M, N and L. Replay the configured build root at both endpoints. It packages these bytes and does not exercise the CLI. C01 to C14 exercise the diagnostic and privacy contract separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -54015,6 +54712,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c108991777769172b6ac4054c9be0ca7475478e3848e76f355553574c16c7760": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 3. Cumulative comparison for coders.scripts.usage_capture:check_phase at [119, 119]. Phase 1 split the old refusal into three specific diagnostics while retaining exit 1. V1 and V3 exercise the behavior under the new build scope. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
       "head": {
         "argv": [
           "--check"
@@ -61750,6 +62464,40 @@
         "stdout": ""
       }
     },
+    "dc99cee58c0ab39ac86a4697f7e810a06472b33e56cfbfd9888437f0f28702b0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 3. Cumulative comparison for plugin_parity:check at [1170, 1170]. The paired count grew from 42 to 43 in phase 2. Phase 3 adds roadmap outcomes to that controller probe. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dcb62895c68205e4c854be550e675ec0bc9fcdbba259809f11de13dc42e2f3bd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for plugin_parity:check at [1170, 1170]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dd0b0f0fb6a11796af98615539024ec85b3bb16c6bdfe931e4e13a708258a201": {
       "base": {
         "argv": [
@@ -64869,6 +65617,23 @@
         "stdout": ""
       }
     },
+    "e7c34c3735106b9192a1ad7f8ccadb1ac8a49ff21721c0edc15f2168349eea2f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for coders.scripts.usage_capture:check_phase at [119, 119]. Phase 1 split the old refusal into three specific diagnostics while retaining exit 1. V1 and V3 exercise the behavior under the new build scope. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e7c3bedc13ac38a5552a1c355db532ee44767dec74bdaa5821ea0aed7ea7f58a": {
       "base": {
         "argv": [
@@ -64961,6 +65726,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e80fe3a7e69ebc972dad442501de7aa2e06c6d0a10f5985857f371c02b9fc596": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 1. The old check_phase refusal at line 119 grouped missing and ambiguous entry. The new branches keep exit 1 and distinguish M, N and L. Replay the configured build root at both endpoints. It packages these bytes and does not exercise the CLI. C01 to C14 exercise the diagnostic and privacy contract separately. Recheck after the sibling validation repairs in phase-1-r1, F1 and F2.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -67899,6 +68681,23 @@
         "stdout": ""
       }
     },
+    "f3d44f638f5c15372b7463b7da450095cfc8b97982e9696af6f74704522dca5d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1063. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f3e27fe9a17b1cb6027fdc5a8b13a3b4c2d3956c141e909f2b3d437610a910da": {
       "base": {
         "argv": [
@@ -68027,6 +68826,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1076. The public operation still selects its original lock and calls _restrict inside it. Authenticated record now persists selected scope exclusions under the same decision lock. Fresh empty selection cannot open a standing scope. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f4272590f877dd85f69c3a5f722b7d0cab7a8ff2857a37ddc72cadd13ab78d6c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Unattended phase progress, phase 2. Cumulative comparison for plugin_parity:check at [1157, 1167]. The installed probe population changed to 43. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
       "head": {
         "argv": [
           "--check"
@@ -69926,6 +70742,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fa76afcbb96fd295ad2c4c323bf651e5943ce8dfe4009b4d89619161f7b5b8a0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

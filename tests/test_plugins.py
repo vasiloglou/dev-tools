@@ -1050,6 +1050,7 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_grants.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_intake.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
+    paths["skills/coders/scripts/usage_controller.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
@@ -1098,8 +1099,27 @@ def test_paired_invocation(installed, side):
         _, original_header, protocol = build_plugins.skill_parts(original, origin, PHASE)
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
-        if origin == "dvtm":
+        if origin == "dvtp":
+            heading = b"# process-phase\n"
+            progress = (
+                b"For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the "
+                b"installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved "
+                b"verification choices and the full padded phase ID. Without capture run ordinary implementation. "
+                b"Complete the final regression and local close, then return to the supervisor.\n\n"
+            )
+            protocol = protocol.replace(heading, progress + heading, 1)
+        else:
             protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
+            # The supervisor owns the unattended walk. Manual capture still needs a fresh submit.
+            protocol = protocol.replace(b"prompt boundary after arming for native capture",
+                                        b"fresh submit after arming for manual native capture", 1)
+            protocol = protocol.replace(b"cross the capture prompt boundaries stated above",
+                                        b"use the selected capture path above", 1)
+            protocol = protocol.replace(
+                b"A native driver pauses at the prompt boundary. A stream controller can launch the fresh turn "
+                b"once the owner has explicitly authorized that controller for this scope.",
+                b"For manual native capture, begin the fresh turn in the armed checkout. "
+                b"For supervised progress, return control to the authorized supervisor.", 1)
             # Pin the revised capture instructions independently, leaving all
             # other protocol bytes subject to the original migration control.
             start = b"## Required phase token recording\n"
@@ -1108,7 +1128,7 @@ def test_paired_invocation(installed, side):
             capture = body[body.index(start):body.index(driver)]
             evidence = body[body.index(driver):body.index(end)]
             assert hashlib.sha256(capture).hexdigest() == (
-                "b169479f6eca76c1826838fb34a0810b5a596eceed51d9a3f64a5577c3a99b93")
+                "b2b72e0d8c023274f245384cfdb58650ac6c07d6eca4d0e9bae145e4cb56934a")
             assert hashlib.sha256(evidence).hexdigest() == (
                 "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
             protocol = protocol[:protocol.index(start)] + capture + evidence + protocol[protocol.index(end):]

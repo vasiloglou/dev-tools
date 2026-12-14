@@ -1,0 +1,69 @@
+{"event": "provider-denied", "exit": 1, "launches": 0}
+{"event": "route-denied", "exit": 1, "launches": 0, "correction": "Checkout mismatch. Change directory to the target checkout root."}
+{"event": "authorized-target", "root": "B", "exit": 0}
+{"event": "dispatch", "unit": "qualification", "checkout": "B", "position": 1}
+{"event": "verified", "unit": "qualification", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 1, "shell": null}
+{"event": "dispatch", "unit": "interruption", "checkout": "B", "position": 2}
+{"event": "missing-completion", "unit": "interruption", "exit": 1}
+{"event": "unresolved-denied", "exit": 1, "launches": 0, "reason": "Reconcile the uncertain launch before dispatch."}
+{"event": "settled", "unit": "interruption", "root": "B", "events": ["reserved", "entry", "disconnected", "gap"], "observed": null, "shell": null}
+{"event": "dispatch", "unit": "recovery", "checkout": "B", "position": 3}
+{"event": "verified", "unit": "recovery", "root": "B", "events": ["reserved", "entry", "stop", "completed"], "observed": 2, "shell": 0}
+{"event": "controls-complete"}
+{"event": "plan-reconciled", "commit": "f0125c07109c292aaa91f79ada56877693448e8a", "review": "8b1d58411e4e365b404a109ac5ade000b51a0b86f9d76e84dba20ba5945ab4ab"}
+{"event": "walk", "scope": "milestone"}
+{"event": "stage", "unit": null, "stage": "plan"}
+{"event": "stage", "unit": "phase-1", "stage": "prepare"}
+{"event": "spec-reconciled", "unit": "phase-1", "commit": "a7ba16455d6f857477cc6991db9ccb09a9d8b78d"}
+{"event": "red", "unit": "phase-1", "exit": 1}
+{"event": "stage", "unit": "phase-1", "stage": "ready"}
+{"event": "dispatch", "unit": "phase-1", "checkout": "B", "position": 4}
+{"event": "stage", "unit": "phase-1", "stage": "gates"}
+{"event": "verified", "unit": "phase-1", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
+{"event": "green", "unit": "phase-1", "exit": 0}
+{"event": "review-launched", "unit": "phase-1"}
+{"event": "review-finished", "unit": "phase-1", "verdict": "APPROVE"}
+{"event": "stage", "unit": "phase-1", "stage": "refactoring"}
+{"event": "refactoring-reviewed", "unit": "phase-1", "decision": "none needed"}
+{"event": "stage", "unit": "phase-1", "stage": "record"}
+{"event": "stage", "unit": "phase-1", "stage": "commit"}
+{"event": "stage", "unit": "phase-1", "stage": "complete"}
+{"event": "recorded", "unit": "phase-1", "commit": "42e64091f166232c10c6864fdad80cae254d2ba4"}
+{"event": "stage", "unit": "phase-2", "stage": "prepare"}
+{"event": "red", "unit": "phase-2", "exit": 1}
+{"event": "stage", "unit": "phase-2", "stage": "ready"}
+{"event": "dispatch", "unit": "phase-2", "checkout": "B", "position": 5}
+{"event": "stage", "unit": "phase-2", "stage": "gates"}
+{"event": "verified", "unit": "phase-2", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
+{"event": "green", "unit": "phase-2", "exit": 0}
+{"event": "review-launched", "unit": "phase-2"}
+{"event": "review-finished", "unit": "phase-2", "verdict": "APPROVE"}
+{"event": "stage", "unit": "phase-2", "stage": "refactoring"}
+{"event": "refactoring-reviewed", "unit": "phase-2", "decision": "none needed"}
+{"event": "stage", "unit": "phase-2", "stage": "record"}
+{"event": "stage", "unit": "phase-2", "stage": "commit"}
+{"event": "stage", "unit": "phase-2", "stage": "complete"}
+{"event": "recorded", "unit": "phase-2", "commit": "64e627f8a16e08f0248478e58399adb26a0ca1ff"}
+{"event": "stage", "unit": null, "stage": "exit-gates"}
+{"event": "review-launched", "unit": "close"}
+{"event": "review-finished", "unit": "close", "verdict": "APPROVE"}
+{"event": "stage", "unit": null, "stage": "sweep"}
+{"event": "stage", "unit": null, "stage": "close-ruling"}
+{"event": "stage", "unit": null, "stage": "close-record"}
+{"event": "stage", "unit": null, "stage": "close"}
+{"event": "recorded", "unit": "close", "commit": "e536595f2f68cf182cc1c4d182c527c130f44a51"}
+{"event": "walk-completed", "scope": "milestone"}
+{"event": "walk", "scope": "roadmap"}
+{"event": "stage", "unit": "01", "stage": "prepare"}
+{"event": "red", "unit": "01", "exit": 1}
+{"event": "stage", "unit": "01", "stage": "ready"}
+{"event": "dispatch", "unit": "roadmap.01", "checkout": "B", "position": 6}
+{"event": "stage", "unit": "01", "stage": "gates"}
+{"event": "verified", "unit": "roadmap.01", "root": "B", "events": ["reserved", "entry", "edit", "stop", "completed"], "observed": 3, "shell": 0}
+{"event": "green", "unit": "01", "exit": 0}
+{"event": "stage", "unit": "01", "stage": "regression"}
+{"event": "stage", "unit": "01", "stage": "attest"}
+{"event": "stage", "unit": "01", "stage": "local-close"}
+{"event": "local-close", "unit": "01", "next": "02", "commit": "308cbf715ba51b27390ad806986b2f15367e3268", "usage": "observed"}
+{"event": "walk-completed", "scope": "roadmap"}
+{"event": "exhausted-denied", "exit": 1, "launches": 0, "reason": "Controller launch cap reached."}

@@ -1,0 +1,13 @@
+{
+  "action": "reuse",
+  "reason": "Use review.rounds for real plans, diff reviews and close. Preserve phase.state for the scoped roadmap and its native attestation.",
+  "files": [
+    ".planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py"
+  ],
+  "receipts": [
+    "28114dd28ca74a129f5d23591a9d0f84",
+    "68b8b08cb024414481b6479d00215bd6"
+  ],
+  "version": 1,
+  "id": "292f1a16e0c6414db97904e209093b81"
+}

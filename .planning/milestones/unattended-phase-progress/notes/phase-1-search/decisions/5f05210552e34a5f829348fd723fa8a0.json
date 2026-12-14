@@ -1,0 +1,13 @@
+{
+  "action": "reuse",
+  "reason": "Use worktree_roots, git_owner, project_identity and digest with the existing private journal.",
+  "files": [
+    "skills/coders/scripts/usage_accounting.py"
+  ],
+  "receipts": [
+    "83daa72027b64394bc8a433422593bae",
+    "d4906eef0275494093ffeed467cfa769"
+  ],
+  "version": 1,
+  "id": "5f05210552e34a5f829348fd723fa8a0"
+}

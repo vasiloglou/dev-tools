@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Both installed providers support a complete unattended measured milestone without attributing another checkout\u2019s work.",
+    "The proposed worktree, intake, recovery, spending and review controls have observable success and refusal criteria.",
+    "Roadmap scope, manual consent and independent reviews remain intact."
+  ],
+  "created": "2026-12-14T03:14:02.972257+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/unattended-phase-progress/notes/unattended-phase-progress-plan.md",
+      "sha256": "c8e9790f93b11fec2ac8adba40190dd4d9b78c3f441678e97eb236c67d4f86a4"
+    }
+  ],
+  "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase be implemented and verified under the stated authority, evidence and delivery constraints? Report findings as F1. etc. on separate lines, with a final verdict.",
+  "subject": "plan",
+  "version": 1
+}
