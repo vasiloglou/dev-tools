@@ -191,4 +191,4 @@ jobs:
       - name: All tests in this group
         env:
           SELECTION: ${{ matrix.suite.select }}
-        run: uv run --no-project --python "${{ matrix.platform.python }}" --with pytest python -m pytest tests -v --tb=short -rs --durations=10 -k "$SELECTION"
+        run: uv run --no-project --python "${{ matrix.platform.python }}" --with pytest python -m pytest tests -v --tb=short -rfs --durations=10 -k "$SELECTION"

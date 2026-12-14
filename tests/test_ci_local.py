@@ -71,7 +71,7 @@ def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
     assert "test -x /bin/zsh" in setup
     assert "command -v shasum" in setup and "command -v rg" in setup
     assert "apt-get -qq install -y rsync zsh ripgrep libdigest-sha-perl" in SCRIPT
-    assert 'pytest tests -v --tb=short -rs --durations=10 -k "$SELECTION"' in tests
+    assert 'pytest tests -v --tb=short -rfs --durations=10 -k "$SELECTION"' in tests
     assert 'SELECTION: ${{ matrix.suite.select }}' in tests
     local = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0].splitlines()
     assert local[-2].partition("#")[0].strip() == 'SELECTION=""'
