@@ -418,3 +418,94 @@ def test_progress_handoff_cannot_widen_saved_roadmap_selection(case, monkeypatch
     with pytest.raises(case.controller.Blocked):
         coordinator(case)(case.route, requested, supervisor)
     assert supervisor.effects == before and not case.events("launch") and not list(case.state.iterdir())
+
+
+def test_ordinary_milestone_keeps_measured_reviewed_work(case, monkeypatch):
+    selected = selection("direct", PHASES[0], native=False)
+    supervisor, walk = setup_walk(case, monkeypatch, selected)
+    walk()
+    assert supervisor.effects == [(None, "plan")] + [
+        (PHASES[0], stage) for stage in PHASE_STAGES if stage != "attest"]
+    assert review_attempts(case)[-1]["status"] == "completed"
+
+
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_ordinary_roadmap_both_clients(case, monkeypatch, harness):
+    selected = selection("roadmap", "02.1", native=False, capture=False, review=False, refactoring=False)
+    selected["harness"] = harness
+    supervisor, walk = setup_walk(case, monkeypatch, selected, qualified=False)
+    assert walk() == {"status": "completed"}
+    assert [stage for _, stage in supervisor.effects] == [
+        "prepare", "ready", "ordinary", "gates", "regression", "local-close"]
+    assert not case.events("launch") and not list(case.state.iterdir())
+
+
+@pytest.mark.parametrize("damage", ["work", "selection", "source", "route", "reconcile"])
+def test_progress_recheck_measured_runway(case, monkeypatch, damage):
+    selected = selection("direct", PHASES[0])
+    supervisor, walk = setup_walk(case, monkeypatch, selected)
+
+    def authorize(route, selection, unit, stage, work=None):
+        if stage == "implementation":
+            if damage == "work":
+                work["files"].append("extra.txt")
+            elif damage == "source":
+                selected["phases"].append("phase-3")
+            elif damage == "selection":
+                selection["verification"]["review"] = 1
+            elif damage == "route":
+                route["max_turns"] += 1
+            else:
+                supervisor.reconciled = False
+        return True
+
+    supervisor.authorize = authorize
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert len(case.events("launch")) == 1 and not supervisor.completed
+    assert (PHASES[0], "implementation") not in supervisor.effects
+
+
+@pytest.mark.parametrize("receipt", [True, None, 0, "unknown"])
+def test_progress_unverified_receipt_before_first_effect(case, monkeypatch, receipt):
+    supervisor, walk = setup_walk(case, monkeypatch, selection())
+    supervisor.receipt = lambda unit: receipt if unit == PHASES[1] else False
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert not supervisor.effects and len(case.events("launch")) == 1
+
+
+def test_attest_cannot_substitute_an_unverified_proof(case, monkeypatch):
+    supervisor, walk = setup_walk(case, monkeypatch, selection("direct", PHASES[0]))
+    stage = supervisor.stage
+
+    def replace_proof(name, unit, proof=None):
+        result = stage(name, unit, proof)
+        if name == "attest":
+            proof["completed"] = "previous"
+        return result
+
+    supervisor.stage = replace_proof
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert supervisor.effects[-1] == (PHASES[0], "attest")
+    assert not supervisor.receipts
+
+
+def test_ordinary_record_rechecks_binding_after_review(case, monkeypatch):
+    selected = selection("direct", PHASES[0], native=False)
+    supervisor, walk = setup_walk(case, monkeypatch, selected)
+    stage = supervisor.stage
+
+    def change_binding(name, unit, proof=None):
+        result = stage(name, unit, proof)
+        if name == "refactoring":
+            case.controller.capture.arm(case.state / "implementation.json", case.b,
+                                        "fixture", PHASES[1], "implementation")
+        return result
+
+    supervisor.stage = change_binding
+    with pytest.raises(case.controller.Blocked):
+        walk()
+    assert supervisor.effects[-1] == (PHASES[0], "refactoring")
+    assert not supervisor.receipts

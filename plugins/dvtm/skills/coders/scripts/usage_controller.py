@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 import uuid
+from copy import deepcopy
 from contextlib import ExitStack, contextmanager
 
 import usage_capture as capture
@@ -87,17 +88,22 @@ def safe_name(name):
             all(part.casefold() not in {"", ".", "..", ".git"} for part in name.split("/")))
 
 
-def validate(route, work):
-    require(type(route) is dict and route.keys() == ROUTE and type(work) is dict and work.keys() == WORK,
-            "Supply the supported route and work fields.")
+def _route_fields(route):
+    require(type(route) is dict and route.keys() == ROUTE, "Supply the supported route and work fields.")
     require(all(isinstance(route[k], str) and route[k].strip() for k in ROUTE - {"reviews", "max_turns", "timeout"})
             and history.MODEL.fullmatch(route["model"]) and route["model"].startswith(("gpt-", "codex-", "o"))
             and "/" not in route["model"] and route["version"] == VERSION and route["producer"] == "controller"
             and Path(route["executable"]).is_absolute()
+            and type(route["reviews"]) is int and route["reviews"] >= 0
             and type(route["max_turns"]) is int and route["max_turns"] > 0
             and type(route["timeout"]) in (int, float) and 0 < route["timeout"] <= 3600,
             "Select a supported bounded controller route.")
-    require(type(work["reviews"]) is int and type(route["reviews"]) is int
+
+
+def validate(route, work):
+    _route_fields(route)
+    require(type(work) is dict and work.keys() == WORK, "Supply the supported route and work fields.")
+    require(type(work["reviews"]) is int
             and 0 <= work["reviews"] <= route["reviews"], "Insufficient review capacity.")
     require(capture.SLUG.fullmatch(work["milestone"]) and capture.PHASE.fullmatch(work["phase"])
             and work["purpose"] in {"qualification", "implementation", "recovery"}
@@ -726,6 +732,240 @@ def drive(route, work, authorize, *, prior_route=None):
         raise
     except Exception:
         raise Blocked("Inspect private controller state and the approved route.") from None
+
+
+def _verify_selection(selected):
+    fields = {"scope", "phase", "phases", "milestone", "verification", "provider", "harness"}
+    require(type(selected) is dict and selected.keys() == fields
+            and selected["provider"] in {"dvtp", "dvtm"} and selected["harness"] in {"codex", "claude"},
+            "Confirm the installed workflow selection.")
+    verify = selected["verification"]
+    require(type(verify) is dict and verify.keys() == {"native", "capture", "review", "refactoring"}
+            and all(type(v) is bool for v in verify.values()), "Restore the saved verification selection.")
+    require(not verify["capture"] or selected["harness"] == "codex", "Select the qualified measured harness.")
+    scope, phases, unit = selected["scope"], selected["phases"], selected["phase"]
+    require(type(phases) is list and phases and len(set(phases)) == len(phases), "Restore the ordered plan.")
+    if scope == "roadmap":
+        require(selected["milestone"] is None and phases == [unit]
+                and re.fullmatch(r"(?:[0-9]{2}|[1-9][0-9]{2,})(?:\.(?:0|[1-9][0-9]*)){0,3}", unit)
+                and (verify["native"] or not any(verify[k] for k in ("capture", "review", "refactoring"))),
+                "Confirm one explicit roadmap phase and its saved selection.")
+    else:
+        require(capture.SLUG.fullmatch(selected["milestone"]) and all(capture.PHASE.fullmatch(p) for p in phases)
+                and (scope == "milestone" and unit is None or scope == "direct" and unit in phases)
+                and all(verify[k] for k in ("capture", "review", "refactoring")),
+                "Confirm the named milestone scope and required verification.")
+
+
+def _measured_proof(route, work, project, before, result):
+    require(result["status"] == "completed" and result["events"][:2] == ["reserved", "entry"]
+            and result["events"][-2:] == ["stop", "completed"]
+            and all(e == "edit" for e in result["events"][2:-2]), "Verify the stopped implementation.")
+    check_location(route, project)
+    state = Path(route["state"])
+    with ledger(state, route["max_turns"], settling=True) as book:
+        rows = book["attempts"]
+        require(rows and rows[:-1] == before, "Verify the new controller reservation.")
+        row = rows[-1]
+        expected = dict(status="completed", repo=route["repo"], branch=route["branch"], project=project,
+                        journal="implementation.json", purpose=work["purpose"], model=route["model"],
+                        milestone=work["milestone"], phase=work["phase"],
+                        route=route_id(route, Path(route["executable"]).resolve(strict=True), project),
+                        work_sha256=history.digest(history.serialize(work)))
+        require(all(row[k] == v for k, v in expected.items())
+                and re.fullmatch(r"[a-f0-9]{32}", row["reservation"])
+                and all(row["reservation"] != old["reservation"] and row["session"] != old.get("session")
+                        for old in before), "Verify the exact fresh implementation reservation.")
+        journal = state / row["journal"]
+        require(history.read_capture_state(journal)["runs"][-1]["id"] == row["run"],
+                "Verify the latest implementation run.")
+        coverage = json.loads(capture.check_phase(journal, Path(route["repo"]), work["milestone"],
+                                                  work["phase"], "codex", row["session"], row["run"], False))
+        require(not coverage["trace_issues"] and type(result["observed"]) is int
+                and coverage["observations"] == result["observed"] > 0,
+                "Verify observed completion before advancing.")
+        return dict(journal=str(journal), session=row["session"], completed=row["run"])
+
+
+class _Progress:
+    """Run one approved walk. Durable checkpoints and all workflow effects belong to the host."""
+
+    def __init__(self, route, selection, host):
+        self.sources = route, selection
+        self.route, self.selection = deepcopy(self.sources)
+        self.approved = history.serialize(self.sources)
+        _verify_selection(self.selection)
+        self.host = host
+        require(all(callable(getattr(host, name, None)) for name in
+                    ("authorize", "state", "receipt", "reconcile", "work", "stage", "review")),
+                "Supply the trusted supervisor operations.")
+        self.project = at_checkout(Path(self.route["repo"]), self.route["branch"])
+        self.phases = self.selection["phases"]
+        self.verify = self.selection["verification"]
+        self.roadmap = self.selection["scope"] == "roadmap"
+        self.boundary = "admission"
+
+    def current(self):
+        require(history.serialize(self.sources) == self.approved, "Restore the authorized inputs.")
+        at_checkout(Path(self.route["repo"]), self.route["branch"], self.project)
+
+    def authorize(self, unit, stage, work=None):
+        self.boundary = stage
+        self.current()
+        approved = (self.route, self.selection, unit, stage, work)
+        args = deepcopy(approved)
+        allowed = self.host.authorize(*args)
+        self.current()
+        require(allowed is True and history.serialize(args) == history.serialize(approved),
+                f"Renew current authority for {stage}.")
+        return True
+
+    def state(self):
+        state = deepcopy(self.host.state())
+        done = state["completed"]
+        require(type(done) is list and done == self.phases[:len(done)]
+                and all(type(state[k]) is bool for k in ("closed", "repair", "recovery"))
+                and (not state["closed"] or not self.roadmap and done == self.phases),
+                "Reconcile the ordered workflow checkpoint.")
+        for unit in self.phases:
+            require(self.host.receipt(unit) is (unit in done), "Verify the current phase receipts.")
+        require(self.host.receipt(None) is state["closed"], "Verify the close receipt.")
+        self.current()
+        return state
+
+    def effect(self, unit, stage, evidence=None):
+        self.boundary = stage
+        state = self.state()
+        require(state["completed"] == self.prefix and not state["closed"], "Reconcile changed eligibility.")
+        self.authorize(unit, stage)
+        # A review, repair or host checkpoint may have invalidated the original proof.
+        proof = _measured_proof(*evidence) if evidence else None
+        if stage in {"diff", "close-review"}:
+            ok = self.host.review(stage, unit)
+        else:
+            expected = proof if stage == "attest" else None
+            supplied = deepcopy(expected)
+            ok = self.host.stage(stage, unit, supplied)
+            require(supplied == expected, "Restore the verified completion proof.")
+        self.current()
+        require(ok is True, f"Reconcile the {stage} checkpoint.")
+
+    def runway(self, unit, recovery):
+        route = self.route
+        check_location(route, self.project)
+        fingerprint = route_id(route, Path(route["executable"]).resolve(strict=True), self.project)
+        with ledger(Path(route["state"]), route["max_turns"], settling=True) as book:
+            rows = book["attempts"]
+            latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
+            qual = latest.get("qualification.json", {})
+            require(qual.get("status") == "qualified" and qual["route"] == fingerprint
+                    and len(rows) < book["limit"] and all(r["status"] not in INCONCLUSIVE for r in rows),
+                    "Reconcile qualification and remaining controller capacity.")
+            last = latest.get("implementation.json", {})
+            require((last.get("status") == "gap") == recovery, "Reconcile the pending measured unit.")
+            if recovery:
+                milestone, phase = self.binding(unit)
+                require(bound_unit(last, route, dict(milestone=milestone, phase=phase),
+                                   self.project, fingerprint, None),
+                        "Recover the pending unit first.")
+            return rows
+
+    def binding(self, unit):
+        if self.roadmap:
+            return "roadmap." + unit, "phase-" + unit.split(".")[0]
+        return self.selection["milestone"], unit
+
+    def worker(self, unit, stage):
+        if not self.verify["capture"]:
+            self.effect(unit, "repair" if stage == "repair" else "ordinary")
+            return None
+        self.boundary = stage
+        work = deepcopy(self.host.work(unit, stage))
+        purpose = "recovery" if stage == "recovery" else "implementation"
+        require((work["milestone"], work["phase"]) == self.binding(unit) and work["purpose"] == purpose,
+                "Restore the authorized measured unit.")
+        validate(self.route, work)
+
+        def authorized(route, proposed):
+            require(route == self.route and proposed == work, "Restore the authorized measured work.")
+            return self.authorize(unit, stage, work)
+
+        authorized(self.route, work)
+        require(self.host.reconcile(unit) is True and self.state()["completed"] == self.prefix,
+                "Reconcile the workflow before dispatch.")
+        before = self.runway(unit, stage == "recovery")
+        result = drive(deepcopy(self.route), deepcopy(work), authorized)
+        self.current()
+        evidence = self.route, work, self.project, before, result
+        _measured_proof(*evidence)
+        return evidence
+
+    def phase(self, unit):
+        for stage in ("prepare", "ready"):
+            self.effect(unit, stage)
+        evidence = self.worker(unit, "recovery" if self.state()["recovery"] else "implementation")
+        self.effect(unit, "gates")
+        if self.verify["review"]:
+            self.effect(unit, "diff")
+            if self.state()["repair"]:
+                evidence = self.worker(unit, "repair")
+                self.effect(unit, "affected-gates")
+                require(not self.state()["repair"], "Resolve the independent review findings.")
+        if self.verify["refactoring"]:
+            self.effect(unit, "refactoring")
+        if self.roadmap:
+            self.effect(unit, "regression")
+        if self.verify["native"]:
+            self.effect(unit, "attest", evidence)
+        for stage in (("local-close",) if self.roadmap else ("record", "commit", "complete")):
+            self.effect(unit, stage, evidence)
+        self.prefix.append(unit)
+        saved = self.state()
+        require(saved["completed"] == self.prefix and not saved["closed"], "Verify the new completion receipt.")
+
+    def run(self):
+        self.authorize(None, "admission")
+        if self.verify["capture"]:
+            _route_fields(self.route)
+        checkpoint = self.state()
+        self.prefix = checkpoint["completed"]
+        direct = self.selection["scope"] == "direct"
+        target = self.selection["phase"]
+        if checkpoint["closed"] or target in self.prefix:
+            require(self.host.reconcile(target) is True, "Reconcile the completed workflow boundary.")
+            require(self.state() == checkpoint, "Verify the reconciled completion receipt.")
+            return
+        remaining = self.phases[len(self.prefix):]
+        if direct:
+            require(remaining[:1] == [target], "Complete the named phase prerequisites.")
+            remaining = [target]
+        for index, unit in enumerate(remaining):
+            self.authorize(unit, "admission")
+            require(self.host.reconcile(unit) is True, "Reconcile the pending workflow effects.")
+            if self.verify["capture"]:
+                self.runway(unit, self.state()["recovery"])
+            if index == 0 and not self.roadmap:
+                self.effect(None, "plan")
+            self.phase(unit)
+        if not self.roadmap and not direct:
+            require(self.host.reconcile(None) is True, "Reconcile the close checkpoint.")
+            if not remaining:
+                self.effect(None, "plan")
+            for stage in ("exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close"):
+                self.effect(None, stage)
+            require(self.state()["closed"], "Verify the new close receipt.")
+
+
+def advance(route, selection, supervisor):
+    """Advance one selected workflow under fresh authority in the supervisor's process."""
+    walk = None
+    try:
+        walk = _Progress(route, selection, supervisor)
+        walk.run()
+        return dict(status="completed")
+    except Exception:
+        stage = walk.boundary if walk else "admission"
+        raise Blocked(f"Progress pending at {stage}. Reconcile the checkpoint and current authority.") from None
 
 
 def main(argv=None):

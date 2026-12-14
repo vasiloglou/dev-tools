@@ -144,37 +144,38 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Blocked` | class(Exception) | 45 | A public, redacted pending condition. |
-| `require(ok, correction)` | function | 49 | (no docstring) |
-| `at_checkout(repo, branch, project, *, directory)` | function | 59 | (no docstring) |
-| `outside_git(directory)` | function | 77 | (no docstring) |
-| `safe_name(name)` | function | 85 | (no docstring) |
-| `validate(route, work)` | function | 90 | (no docstring) |
-| `check_directories(route, roots)` | function | 115 | (no docstring) |
-| `replace_file(root, relative, data, authorize_edit)` | function | 126 | Replace at an anchored parent descriptor, including across authority rechecks. |
-| `save(state, book)` | function | 193 | (no docstring) |
-| `ledger(state, limit, *, settling)` | function | 198 | (no docstring) |
-| `Peer` | class | 280 | Nonblocking newline framing with one deadline across all reads and writes. |
-| `Peer.ready(self, write)` | method | 291 | (no docstring) |
-| `Peer.send(self, message)` | method | 298 | (no docstring) |
-| `Peer.read(self)` | method | 308 | (no docstring) |
-| `Peer.call(self, method, **params)` | method | 322 | (no docstring) |
-| `connect(cli, repo, env, deadline)` | function | 338 | (no docstring) |
-| `catalog(peer, method, **params)` | function | 360 | (no docstring) |
-| `feature_list(peer, session)` | function | 374 | (no docstring) |
-| `server_list(peer, session, discovered)` | function | 386 | (no docstring) |
-| `trace_ready(trace, route, session)` | function | 401 | Return false only for an absent rollout or an unfinished first line. |
-| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 424 | (no docstring) |
-| `write_request(peer, message, event, work, authorize_now)` | function | 478 | (no docstring) |
-| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 491 | (no docstring) |
-| `route_digest(route, project, cli, inode, mtime_ns)` | function | 566 | (no docstring) |
-| `route_id(route, cli, project)` | function | 571 | (no docstring) |
-| `check_location(route, project)` | function | 576 | (no docstring) |
-| `check_audit(receipt, number, row)` | function | 581 | (no docstring) |
-| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 590 | (no docstring) |
-| `settle(route, work, confirm, *, prior_route)` | function | 606 | Record a trusted private audit of the exact last reservation, without dispatch. |
-| `drive(route, work, authorize, *, prior_route)` | function | 657 | Reserve one launch, mediate its writes and return only measured public evidence. |
-| `main(argv)` | function | 731 | (no docstring) |
+| `Blocked` | class(Exception) | 46 | A public, redacted pending condition. |
+| `require(ok, correction)` | function | 50 | (no docstring) |
+| `at_checkout(repo, branch, project, *, directory)` | function | 60 | (no docstring) |
+| `outside_git(directory)` | function | 78 | (no docstring) |
+| `safe_name(name)` | function | 86 | (no docstring) |
+| `validate(route, work)` | function | 103 | (no docstring) |
+| `check_directories(route, roots)` | function | 121 | (no docstring) |
+| `replace_file(root, relative, data, authorize_edit)` | function | 132 | Replace at an anchored parent descriptor, including across authority rechecks. |
+| `save(state, book)` | function | 199 | (no docstring) |
+| `ledger(state, limit, *, settling)` | function | 204 | (no docstring) |
+| `Peer` | class | 286 | Nonblocking newline framing with one deadline across all reads and writes. |
+| `Peer.ready(self, write)` | method | 297 | (no docstring) |
+| `Peer.send(self, message)` | method | 304 | (no docstring) |
+| `Peer.read(self)` | method | 314 | (no docstring) |
+| `Peer.call(self, method, **params)` | method | 328 | (no docstring) |
+| `connect(cli, repo, env, deadline)` | function | 344 | (no docstring) |
+| `catalog(peer, method, **params)` | function | 366 | (no docstring) |
+| `feature_list(peer, session)` | function | 380 | (no docstring) |
+| `server_list(peer, session, discovered)` | function | 392 | (no docstring) |
+| `trace_ready(trace, route, session)` | function | 407 | Return false only for an absent rollout or an unfinished first line. |
+| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 430 | (no docstring) |
+| `write_request(peer, message, event, work, authorize_now)` | function | 484 | (no docstring) |
+| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 497 | (no docstring) |
+| `route_digest(route, project, cli, inode, mtime_ns)` | function | 572 | (no docstring) |
+| `route_id(route, cli, project)` | function | 577 | (no docstring) |
+| `check_location(route, project)` | function | 582 | (no docstring) |
+| `check_audit(receipt, number, row)` | function | 587 | (no docstring) |
+| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 596 | (no docstring) |
+| `settle(route, work, confirm, *, prior_route)` | function | 612 | Record a trusted private audit of the exact last reservation, without dispatch. |
+| `drive(route, work, authorize, *, prior_route)` | function | 663 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `advance(route, selection, supervisor)` | function | 959 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 971 | (no docstring) |
 
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check

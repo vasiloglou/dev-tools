@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "d3516e24bc5a5503fc23a1f4a11b7cd566830ed566a8d99270c34a6a0b7917f4"
+CASE_SHA256 = "1326edc4639da2073e2e301d29945f5db4ef8fca61eaaaa1071833ea1d055b0c"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -556,6 +556,38 @@ def command(path, *args, **kwargs):
     return invoke(Path.cwd(), sys.executable, "-E", "-s", "-S", "-B", path, *args, **kwargs)
 
 
+class _RoadmapProbe:
+    """A disposable, unmeasured roadmap. Observe the last effect before a revocation."""
+
+    def __init__(self, denied):
+        self.denied = denied
+        self.stages = []
+
+    def authorize(self, route, selected, unit, stage, work=None):
+        return stage != self.denied
+
+    def state(self):
+        done = ["02.1"] if "local-close" in self.stages else []
+        return dict(completed=done, closed=False, repair=False, recovery=False)
+
+    def reconcile(self, unit):
+        return True
+
+    def receipt(self, unit):
+        return unit in self.state()["completed"]
+
+    def stage(self, stage, unit, proof=None):
+        require(unit == "02.1" and proof is None, "unexpected roadmap binding")
+        self.stages.append(stage)
+        return True
+
+    def work(self, unit, stage):
+        raise AssertionError("unselected capture")
+
+    def review(self, stage, unit):
+        raise AssertionError("unselected review")
+
+
 class Probes:
     """One isolated interpreter and Git fixture per installed provider.
 
@@ -671,7 +703,23 @@ class Probes:
         out, _ = command(path, *args, "codex")
         _, err = command(path, *args, "claude", code=1, reason="Select the supported Codex client.")
         require(self.worktree() == before, "controller inspect changed the checkout")
-        return out.strip(), err.strip()
+        tool = load(path)
+        route = dict(repo=str(self.root), branch=invoke(self.root, "git", "branch", "--show-current")[0].strip())
+        walks = {}
+        for harness in CLIENTS:
+            selected = dict(provider=self.plugin.name, scope="roadmap", harness=harness, milestone=None,
+                            phases=["02.1"], phase="02.1", verification=dict.fromkeys(
+                                ("native", "capture", "review", "refactoring"), False))
+            host = _RoadmapProbe(None)
+            observed(tool["advance"](route, selected, host), {"status": "completed"})
+            observed(tool["advance"](route, selected, host), {"status": "completed"})
+            stages = ["prepare", "ready", "ordinary", "gates", "regression", "local-close"]
+            positive = observed(host.stages, stages)
+            host = _RoadmapProbe("local-close")
+            refused("local-close", tool["advance"], route, selected, host, error=tool["Blocked"])
+            walks[harness] = [positive, observed(host.stages, stages[:-1])]
+        require(self.worktree() == before, "progress probe changed the checkout")
+        return [out.strip(), walks], err.strip()
 
     def usage_capture(self, path):
         # Read synthetic journal states. Never arm capture or invoke a hook.

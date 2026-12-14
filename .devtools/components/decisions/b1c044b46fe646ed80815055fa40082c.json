@@ -1,0 +1,16 @@
+{
+  "action": "adapt",
+  "reason": "Add installed progress success and refusal expectations, update both reviewed callers and test faults independently.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "tests/test_plugin_parity.py",
+    "devtools/ci_local.sh",
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "c026f5901f5e476cb4024a73b8b3fb21",
+    "aa899332ecc447d3ba2f9ff274183758"
+  ],
+  "version": 1,
+  "id": "b1c044b46fe646ed80815055fa40082c"
+}
