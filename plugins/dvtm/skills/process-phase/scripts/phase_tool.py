@@ -2796,12 +2796,13 @@ def _execution_variants(folder, report, manifest, labels):
     _execution_require(cases.keys() == answers.keys() == inputs.keys())
     for row in cases.values():
         if row["variant"] != "base":
-            _execution_require(row["input_sha256"] != bases.get(row["source"]))
+            _execution_require(row["source"] in bases and row["input_sha256"] != bases[row["source"]])
     coverage = []
     for ob in manifest["obligations"]:
         name = ob["id"]
         group = {k for k, v in sources.items() if v == name}
-        coverage.append(f"{name}/base {len(group & bases.keys())}/{len(group)}")
+        covered = len(group & bases.keys())
+        coverage.append(f"{name}/base {covered}/{len(group)}" + (" missing" if covered < len(group) else ""))
         for variant in required:
             count = int(any((k, variant) in pairs for k in group))
             coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
@@ -2810,7 +2811,7 @@ def _execution_variants(folder, report, manifest, labels):
 
 def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str:
     """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
-    artifacts = ("execution.json", "variations.json", "variation-inputs.json",
+    artifacts = ("experiment.py", "subjects.py", "execution.json", "variations.json", "variation-inputs.json",
                  "variation-expectations.json", "observations.json", "reductions.json")
     if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
         return "0 executed"
@@ -2842,9 +2843,14 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
         pairs.add(pair)
         if row["observed"] != answers[key]:
             failures[pair] = row["observed"]
-    reduced = set()
+    reduced, incomplete = set(), set()
     for row in rows("reductions"):
-        _execution_fields(row, "id source original_input_sha256 subject transformations reduced expected observed")
+        keys = "id source original_input_sha256 subject transformations reduced expected observed"
+        if "incomplete" in row:
+            _execution_require(report["truncated"] and row["incomplete"] is True)
+            keys += " incomplete"
+            incomplete.add((row["id"], row["subject"]))
+        _execution_fields(row, keys)
         key = row["id"]
         pair = key, row["subject"]
         _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
@@ -2853,9 +2859,11 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
         replay = _replay_deletions(values[key], row["transformations"])
         _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
         reduced.add(pair)
-    _execution_require(report["truncated"] or reduced == failures.keys())
+    _execution_require(reduced == failures.keys())
     total = len(subjects) * len(cases)
-    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced)} reductions"]
+    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced - incomplete)} reductions"]
+    if incomplete:
+        counts.append(f"{len(incomplete)} incomplete reductions")
     if len(pairs) < total:
         counts.append("missing observations")
         for key, row in cases.items():

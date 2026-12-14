@@ -945,7 +945,7 @@ def test_variation_replay(executions, project):
 
 @pytest.mark.parametrize("case", ["ok", "missing", "variation", "repeat", "foreign", "stale", "link",
                                    "partial", "lineage", "reduced", "different", "truncated", "bad time",
-                                   "changed answer", "wrong source", "no-op", "prior", "codex", "claude"])
+                                   "changed answer", "wrong source", "no-op", "unbased", "adapter only", "subject only", "prior", "codex", "claude"])
 def test_variation_report(project, executions, case, monkeypatch):
     repo, run = project
     if case in ("codex", "claude"):
@@ -994,14 +994,30 @@ def test_variation_report(project, executions, case, monkeypatch):
         answers = read("variation-expectations")
         answers[rows[0]["id"]] = "unknown"
         variants["expectations_sha256"] = write("variation-expectations", answers)
-    if case == "wrong source":
-        variants["cases"][0]["source"] = "f" * 64
-    if case == "no-op":
+    if case in ("no-op", "wrong source", "unbased"):
         row = next(v for v in variants["cases"] if v["variant"] == "rename")
         base = next(v for v in variants["cases"] if v["variant"] == "base" and v["source"] == row["source"])
-        payloads = read("variation-inputs")
-        payloads[row["id"]] = payloads[base["id"]]
+        payloads, answers = read("variation-inputs"), read("variation-expectations")
+        old = row.pop("id")
+        if case == "wrong source":
+            row["source"] = "f" * 64
+        else:
+            payloads[old] = payloads[base["id"]]
+            row["input_sha256"] = base["input_sha256"]
+        if case == "unbased":
+            variants["cases"].remove(base)
+            del payloads[base["id"]], answers[base["id"]]
+            rows[:] = [r for r in rows if r["id"] != base["id"]]
+        identity = dict(**row, manifest_sha256=variants["manifest_sha256"],
+                        adapter_sha256=variants["adapter_sha256"])
+        new = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        row["id"] = new
+        payloads[new], answers[new] = payloads.pop(old), answers.pop(old)
+        for item in rows:
+            if item["id"] == old:
+                item["id"] = new
         variants["inputs_sha256"] = write("variation-inputs", payloads)
+        variants["expectations_sha256"] = write("variation-expectations", answers)
     report.update(observations_sha256=write("observations", obs), reductions_sha256=write("reductions", reductions),
                   variations_sha256=write("variations", variants))
     write("execution", report)
@@ -1010,6 +1026,11 @@ def test_variation_report(project, executions, case, monkeypatch):
         path.symlink_to(path.rename(folder / "saved"))
     if case == "partial":
         (folder / "execution.json").unlink()
+    if case in ("adapter only", "subject only"):
+        for name in ("execution", "variations", "variation-inputs", "variation-expectations",
+                     "observations", "reductions"):
+            (folder / (name + ".json")).unlink()
+        (folder / ("subjects.py" if case == "adapter only" else "experiment.py")).unlink()
     if case == "prior":
         context.write_text(context.read_text().replace("trial_home:", "claim_controls: required\ntrial_home:"))
     result = str(run("check", "--prove", "04", plain=True, code=int(case == "prior")))
@@ -1036,6 +1057,9 @@ def test_variation_budget(tmp_path, limit, value, monkeypatch):
     report = measure(tmp_path)
     assert report["truncated"] is True
     rows = json.loads((tmp_path / "observations.json").read_text())["rows"]
+    if value == 20:
+        replay, = json.loads((tmp_path / "reductions.json").read_text())["rows"]
+        assert replay["incomplete"] and replay["transformations"] == []
     assert len(rows) == (0 if limit == "SECONDS" else 2 if value == 14 else 14)
 
 
@@ -1044,3 +1068,39 @@ def test_variation_crash():
     with pytest.raises(ValueError):
         api["reduce_failure"](dict(desk=1, checkout=10, local=7, events=[["bad", 2, 7, 8]]),
                               subject="ignore-branch", expected="deny", observed="allow")
+
+
+def test_variation_crashing_candidate(monkeypatch):
+    api = experiment()
+    original = api["observe"]
+    def subject(item, name):
+        if not item["events"]:
+            raise ValueError("empty")
+        return original(item, name)
+    monkeypatch.setitem(api["reduce_failure"].__globals__, "observe", subject)
+    payload = dict(desk=1, local=7, checkout=10, note="morning", events=[["grant", 2, 7, 9]])
+    result = api["reduce_failure"](payload, subject="ignore-branch", expected="deny", observed="allow")
+    assert result["transformations"] == ["remove-note"]
+
+
+@pytest.mark.parametrize("case", ["partial", "desk", "decimal", "invalid", "bad event"])
+def test_variation_generalization(case):
+    api = experiment()
+    if case == "partial":
+        data = api["render"](dict(desk=1, member=[2, 1], checkout=10, observations=[True, False, None]),
+                             variant="base")
+        assert api["oracle"](data) == api["checkout"](data) == "deny"
+    elif case == "desk":
+        data = api["render"](dict(desk=2, member=[2, 5], checkout=10, observations=[True] * 3),
+                             variant="other-desk")
+        assert api["oracle"](data) == api["checkout"](data) == "deny"
+        assert api["observe"](data, "ignore-branch") == "allow"
+    elif case == "decimal":
+        data = dict(desk="1", local="7", checkout=10, events=[["grant", 1, "7", 9]])
+        assert api["oracle"](data) == api["checkout"](data) == "allow"
+    else:
+        local = "07" if case == "invalid" else 7
+        data = dict(desk=1, local=local, checkout=10,
+                    events=[["bad" if case == "bad event" else "grant", 1, local, 9]])
+        with pytest.raises(ValueError):
+            api["oracle"](data)

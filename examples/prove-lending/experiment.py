@@ -4,6 +4,7 @@ from copy import deepcopy
 from itertools import combinations
 import json
 from pathlib import Path
+import re
 import runpy
 import time
 
@@ -27,18 +28,28 @@ def render(value: dict, *, variant: str) -> dict:
     available, matched, active = value["observations"]
     if variant not in ("base", *VARIANTS) or variant != "base" and not all(value["observations"]):
         raise ValueError("unexpected variation")
-    local = {"rename": 41, "decimal": "7"}.get(variant, 7)
+    # Apply the same one-to-one public numbering to applicants and grants.
+    local = member + 6
+    other = local + 1
+    if variant == "rename":
+        local += 34
+    if variant == "decimal":
+        local = str(local)
+    if matched is False and branch == desk:
+        branch = desk + 1
     when = {"at-checkout": tick, "late": tick + 1}.get(variant, tick - 1 if active else tick + 1)
-    events = [["grant", 2 if variant == "other-desk" else branch, local, when]]
+    events = [["grant", desk + 1 if variant == "other-desk" else branch, local, when]]
     if variant == "permuted":
-        events.insert(0, ["grant", desk, 8, tick + 2])
+        events.insert(0, ["grant", desk, other, tick + 2])
     if variant == "other-desk":
-        events.insert(0, ["grant", desk, 8, tick - 2])
+        events.insert(0, ["grant", desk, other, tick - 2])
     data = dict(desk=desk, local=local, checkout=tick, events=events if active is not None else None)
     if variant == "other-desk" or variant == "base" and all(value["observations"]):
         data["note"] = "morning"
     if matched is None:
         data.update(copy=1, held=[])
+    if matched is False and active is None:
+        data.update(copy=1, held=[{"copy": 1, "branch": branch}])
     if available is not True:
         data.update(copy=1, loan=None if available is None else {"copy": 1, "end": tick + 1})
     return data
@@ -46,19 +57,35 @@ def render(value: dict, *, variant: str) -> dict:
 
 def oracle(payload):
     """Judge facts independently of the subject's event processing."""
-    tick, desk = payload["checkout"], payload["desk"]
+    def identifier(raw):
+        if type(raw) is int:
+            return raw
+        if isinstance(raw, str) and re.fullmatch(r"0|[1-9][0-9]*", raw):
+            return int(raw)
+        raise ValueError("invalid identifier")
+
+    tick, desk = payload["checkout"], identifier(payload["desk"])
+    patron = identifier(payload["local"])
     free = True
     if "loan" in payload:
         loan = payload["loan"]
-        free = None if loan is None else loan["copy"] != payload["copy"] or loan["end"] <= tick
+        free = None if loan is None else (identifier(loan["copy"]) != identifier(payload["copy"])
+                                         or loan["end"] <= tick)
     matched = True
     if "held" in payload:
-        owners = {r["branch"] for r in payload["held"] if r["copy"] == payload["copy"]}
+        owners = {identifier(r["branch"]) for r in payload["held"]
+                  if identifier(r["copy"]) == identifier(payload["copy"])}
         matched = owners == {desk} if len(owners) == 1 else None
     grants = payload["events"]
-    active = None if grants is None else any(
-        op == "grant" and b == desk and int(local) == int(payload["local"]) and t <= tick
-        for op, b, local, t in grants)
+    active = None
+    if grants is not None:
+        starts = []
+        for op, b, local, t in grants:
+            if op != "grant":
+                raise ValueError("unexpected event")
+            if (identifier(b), identifier(local)) == (desk, patron):
+                starts.append(t)
+        active = bool(starts) and min(starts) <= tick
     return decide(free, matched, active)
 
 
@@ -96,11 +123,19 @@ def reduce_failure(payload: dict, *, subject: str, expected: str, observed: str,
         if not steps:
             continue
         if charge:
-            charge()
-        if cost(item) >= cost(best) or oracle(item) != expected:
+            try:
+                charge()
+            except TimeoutError:
+                return dict(subject=subject, expected=expected, observed=observed, reduced=best,
+                            transformations=changes, incomplete=True)
+        if cost(item) >= cost(best):
             continue
-        if observe(item, subject) == observed:
-            best, changes = item, steps
+        try:
+            if oracle(item) == expected and observe(item, subject) == observed:
+                best, changes = item, steps
+        except Exception:
+            # A candidate outside the subject's domain cannot reproduce the failure.
+            continue
     return dict(subject=subject, expected=expected, observed=observed, reduced=best, transformations=changes)
 
 
@@ -115,7 +150,7 @@ def freeze(trial, manifest, inputs, labels, digest):
             relation = ("identity" if variant == "base" else
                         "reverse" if variant in ("late", "other-desk") else "preserve")
             expected = oracle(value)
-            if expected != ("deny" if relation == "reverse" else labels[key]):
+            if expected != ({"deny": "allow", "allow": "deny"}[labels[key]] if relation == "reverse" else labels[key]):
                 raise ValueError("unexpected transition")
             row = dict(source=key, variant=variant, relation=relation, input_sha256=sha(canonical(value)))
             ident = sha(canonical(dict(**row, manifest_sha256=digest, adapter_sha256=adapter)))
@@ -180,12 +215,16 @@ def measure(trial: Path) -> dict:
                                             observed=observed, charge=charge)
                     reductions.append(dict(id=ident, source=row["source"],
                                            original_input_sha256=row["input_sha256"], **result))
+                    if result.get("incomplete"):
+                        raise TimeoutError
     except TimeoutError:
         truncated = True
+    observations = save(trial / "observations.json", canonical(dict(rows=rows)))
+    minimized = save(trial / "reductions.json", canonical(dict(rows=reductions)))
+    seconds = elapsed()
     report = dict(version=1, trial=trial.name, manifest_sha256=digest, variations_sha256=frozen,
-                  subjects_sha256=subjects, observations_sha256=save(trial / "observations.json",
-                  canonical(dict(rows=rows))), reductions_sha256=save(trial / "reductions.json",
-                  canonical(dict(rows=reductions))), truncated=truncated or elapsed() >= SECONDS, seconds=elapsed())
+                  subjects_sha256=subjects, observations_sha256=observations, reductions_sha256=minimized,
+                  truncated=truncated or seconds >= SECONDS, seconds=seconds)
     save(trial / "execution.json", canonical(report))
     return report
 

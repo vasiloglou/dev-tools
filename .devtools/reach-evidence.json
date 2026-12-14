@@ -35578,6 +35578,23 @@
         "stdout": ""
       }
     },
+    "8318f911695f4028217c628152db68599f55a5b1119755b1511f8ee1d192bec5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages both readers. The execution.json report joins challenge.json as a root. All child digests stay mandatory. test_variation_report exercises corrupted execution links, partial evidence and symlinks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8319c895aa9e0b55359f8d1b158f29f1ab15f83cfe073f3bb6c46ce14108b015": {
       "base": {
         "argv": [

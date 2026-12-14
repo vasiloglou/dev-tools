@@ -126,7 +126,9 @@ Never send an answer, an oracle observation or a class label to the subject.
    Write `reductions.json` with rows containing id, source, original_input_sha256,
    subject, transformations, reduced, expected and observed. Replay remove-note
    and remove-event-N in sequence with zero-based indices. Keep an empty
-   sequence if the original is minimal.
+   sequence if the original is minimal. If the search runs out of budget,
+   keep the best replay so far, mark its row with `incomplete: true` and
+   mark execution truncated. Exclude it from the completed reduction count.
 5. Write `execution.json` last with version 1, trial, manifest_sha256,
    variations_sha256, subjects_sha256, observations_sha256, reductions_sha256,
    truncated (boolean) and seconds including generation. Do not overwrite.
