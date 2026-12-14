@@ -1,0 +1,36 @@
+{
+  "head": "d668165fb90ba4ee6f984d15d999c0ed7ac5a53e",
+  "approval_sha256": "0d94b6d82c33d148bb7884e023bbf635245f134acd39c18c22fffd89691695c3",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+      "exit": 0,
+      "output": "........................................................................ [ 96%]\n...                                                                      [100%]\n75 passed in 88.49s (0:01:28)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, 0 skipped, sha256=bd83c61781db9467368f9047f741f007c097262b6b35c2a72add4568dc4cdb0e"
+    }
+  ],
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close",
+    "reason": "full platform matrix once at close"
+  },
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "The check consumes existing trial facts for paid, native and plain trials. The file reader, claim comparison and Markdown binding each have separate responsibilities. Keeping the optional projection local preserves the legacy method reader and the independent GND judge."
+  },
+  "round": 1
+}

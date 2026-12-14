@@ -1,0 +1,2142 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 1015bd6c..b66421ef 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -581,7 +581,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. forecast_link now checks for a usable inline experiment link in skill prose. A comment or example alone is insufficient.
+ 
+ ### plugins.parity
+-- does: Verify both isolated plugin installations against independent export and behavior cases. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Compare client routes, guarded refusals, command outcomes and instruction coverage.
++- does: Verify both isolated plugin installations against independent export and behavior cases. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check paired claim controls and missing negative cases, wave exposure, candidate comparisons and offline forecasts. Compare client routes, guarded refusals, command outcomes and instruction coverage.
+ - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.forecast, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+ - verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, probe supervisor progress, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
+ - status: canonical
+@@ -605,7 +605,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-14. The release preflight pins the runner and 181-path catalog with 44 executable pairs that cover exposure, forecasts, supervisor progress, opposite-provider refusal and the bounded support table in each installation.
++- reread: 2026-12-14. The preflight also pins the paired claim controls probe. The release preflight pins the runner and 181-path catalog with 44 executable pairs that cover exposure, forecasts, supervisor progress, opposite-provider refusal and the bounded support table in each installation.
+ 
+ ## Taking the skills into a project
+ 
+@@ -783,7 +783,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes.
++- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Check claim controls against kept trial digests and paired observations. Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes.
+ - verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep, replay verified completion, wave exposure, dependency preview, import sites, declared symbols, unowned reads, shared scopes, compare first candidate, track attribution, repair manifest, new imported definitions
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/milestone_execution.py, skills/phase/process-phase/scripts/milestone_state.py, skills/phase/process-phase/scripts/milestone_tests.py, skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/phase_verification.py
+@@ -868,7 +868,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-14. Local parity and release preflight pin the same runner and catalog, including progress, opposite-provider refusal before authorization, the bounded support table and the retained capture checks for both harnesses in both installations. The build checks the link to the experiment instructions. The release checks bind the matching scorer probes and expected observations.
++- reread: 2026-12-14. Local parity and release preflight pin the same runner and catalog, including claim controls, progress, opposite-provider refusal before authorization, the bounded support table and the retained capture checks for both harnesses in both installations. The build checks the link to the experiment instructions. The release checks bind the matching scorer probes and expected observations.
+ 
+ ### subsystem.rule_check
+ - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.
+@@ -878,7 +878,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-13. The optional candidate comparison reads the original preview without changing plan facts or rule checks.
++- reread: 2026-12-14. The claim check consumes trial facts without changing GND rules. The optional candidate comparison reads the original preview without changing plan facts or rule checks.
+ 
+ ### subsystem.phase_status
+ - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer.
+@@ -888,4 +888,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-12-13. Neither a preview nor a comparison consults the coder pool or changes phase status.
++- reread: 2026-12-14. Claim controls reuse trial facts without changing status. Neither a preview nor a comparison consults the coder pool or changes phase status.
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 7191fa64..c99d3418 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -175,21 +175,21 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
+ | `Probes.handoff(self, path)` | method | 981 | (no docstring) |
+ | `Probes.disk_cleanup(self, path)` | method | 997 | (no docstring) |
+ | `Probes.phase_tool(self, path)` | method | 1016 | (no docstring) |
+-| `Probes.partition_forecast(self, path)` | method | 1130 | Score a direction separately from a repair reported with and without a pair. |
+-| `Probes.milestone_state(self, path)` | method | 1197 | (no docstring) |
+-| `Probes.coder_pool(self, path)` | method | 1203 | (no docstring) |
+-| `Probes.codex_gate(self, path)` | method | 1219 | (no docstring) |
+-| `Probes.milestone_execution(self, path)` | method | 1232 | (no docstring) |
+-| `Probes.milestone_tests(self, path)` | method | 1242 | (no docstring) |
+-| `Probes.phase_selection(self, path)` | method | 1258 | (no docstring) |
+-| `Probes.review_tool(self, path)` | method | 1279 | (no docstring) |
+-| `Probes.phase_verification(self, path)` | method | 1291 | (no docstring) |
+-| `probe_requests(cases)` | function | 1302 | (no docstring) |
+-| `worker()` | function | 1307 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+-| `installed_probes(provider, requests)` | function | 1336 | (no docstring) |
+-| `route_observations(lane, cell, result)` | function | 1357 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+-| `check()` | function | 1393 | (no docstring) |
+-| `main()` | function | 1431 | (no docstring) |
++| `Probes.partition_forecast(self, path)` | method | 1183 | Score a direction separately from a repair reported with and without a pair. |
++| `Probes.milestone_state(self, path)` | method | 1250 | (no docstring) |
++| `Probes.coder_pool(self, path)` | method | 1256 | (no docstring) |
++| `Probes.codex_gate(self, path)` | method | 1272 | (no docstring) |
++| `Probes.milestone_execution(self, path)` | method | 1285 | (no docstring) |
++| `Probes.milestone_tests(self, path)` | method | 1295 | (no docstring) |
++| `Probes.phase_selection(self, path)` | method | 1311 | (no docstring) |
++| `Probes.review_tool(self, path)` | method | 1332 | (no docstring) |
++| `Probes.phase_verification(self, path)` | method | 1344 | (no docstring) |
++| `probe_requests(cases)` | function | 1355 | (no docstring) |
++| `worker()` | function | 1360 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
++| `installed_probes(provider, requests)` | function | 1389 | (no docstring) |
++| `route_observations(lane, cell, result)` | function | 1410 | Require actual diagnostics, outcomes and effects for the selected workflow. |
++| `check()` | function | 1446 | (no docstring) |
++| `main()` | function | 1484 | (no docstring) |
+ 
+ ## devtools.release_plugins — `devtools/release_plugins.py`
+ Components: plugins.release
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 37e9c6ef..80ce31d1 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1355,112 +1355,113 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `save_trials(home, rows)` | function | 2444 | (no docstring) |
+ | `cmd_trial(pl, args)` | function | 2455 | (no docstring) |
+ | `method_table(text)` | function | 2541 | (no docstring) |
+-| `check_prove(pl, nn, notes) -> list` | function | 2547 | (no docstring) |
+-| `audit_scope(pl, scope)` | function | 2608 | (no docstring) |
+-| `audit_definitions(data)` | function | 2620 | All definitions, including private, nested and conditional functions, with qualified names. |
+-| `audit_commit(root, rev)` | function | 2634 | (no docstring) |
+-| `audit_source_roots(pl, revision)` | function | 2642 | (no docstring) |
+-| `audit_product(pl, roots, name)` | function | 2647 | Classify a committed path consistently for audit packets and wave boundaries. |
+-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2661 | (no docstring) |
+-| `audit_round(home, number)` | function | 2754 | (no docstring) |
+-| `audit_review_settings(helper, root)` | function | 2761 | (no docstring) |
+-| `cmd_dedup_audit(pl, args)` | function | 2768 | (no docstring) |
+-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 2802 | (no docstring) |
+-| `audit_answer(raw, parse)` | function | 2825 | (no docstring) |
+-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 2833 | (no docstring) |
+-| `cmd_wave_exposure(pl, args)` | function | 3521 | Preview or compare a committed roadmap wave without admitting it. |
+-| `wave_layout(pl, nn)` | function | 3561 | (no docstring) |
+-| `wave_home(home, plans, waves, w)` | function | 3606 | (no docstring) |
+-| `wave_attempt(home, restart)` | function | 3612 | (no docstring) |
+-| `wave_record(pl, folder, name)` | function | 3620 | (no docstring) |
+-| `wave_decision(pl, nn, base, tip, dec)` | function | 3626 | Verify the decision at the reviewed revision and permit only its own addition. |
+-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 3644 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 3664 | (no docstring) |
+-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 3689 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+-| `decision_cells(row)` | function | 3702 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+-| `ApprovalText` | class(HTMLParser) | 3738 | Keep visible text and omit the contents of HTML strikethrough elements. |
+-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 3746 | (no docstring) |
+-| `ApprovalText.handle_endtag(self, tag)` | method | 3753 | (no docstring) |
+-| `ApprovalText.handle_data(self, data)` | method | 3758 | (no docstring) |
+-| `ApprovalText.handle_comment(self, data)` | method | 3762 | (no docstring) |
+-| `approval_link_end(cell, start)` | function | 3768 | Return the end of a complete inline link target, including its optional title. |
+-| `approval_inline_text(cell, marker)` | function | 3802 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+-| `approval_markers(cell, pattern)` | function | 3844 | Recognize complete markers in visible, uncrossed text. |
+-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 3860 | (no docstring) |
+-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 3874 | (no docstring) |
+-| `wave_registration_only(before, after, *, extra_fields)` | function | 3911 | (no docstring) |
+-| `wave_supervisor_locks(pl, nn, changed)` | function | 3922 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
+-| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 3933 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
+-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 3992 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+-| `wave_evidence_blob(root, revision, path)` | function | 4026 | (no docstring) |
+-| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 4034 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
+-| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 4070 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
+-| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 4104 | Plans of the approved inventory at old whose wave has admission evidence at current. |
+-| `wave_planning_appends(pl, nn, old, current, changed)` | function | 4135 | Admit append-only edits to the phase's own planning notes between waves (#134). |
+-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 4148 | Recognize committed additions between accepted waves by their plan-set manifests. |
+-| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 4206 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
+-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 4228 | (no docstring) |
+-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 4232 | (no docstring) |
+-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 4250 | Re-derive waived findings and bind them to the integration's original result. |
+-| `WaveMoved` | class(ValueError) | 4262 | The phase branch moved after the last accepted integration; carries both commits. |
+-| `wave_moved_waivable(pl, nn, last, head)` | function | 4272 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
+-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 4296 | (no docstring) |
+-| `wave_context(pl, nn)` | function | 4317 | (no docstring) |
+-| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 4329 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+-| `require_retained_adoption(pl, nn, state)` | function | 4356 | Require the committed adoption receipt retained by the implementation gate. |
+-| `cmd_wave_adopt(pl, args)` | function | 4372 | (no docstring) |
+-| `wave_producers(pl, names, plans, head)` | function | 4389 | (no docstring) |
+-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 4425 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+-| `cmd_wave(pl, args)` | function | 4454 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 4566 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 4635 | (no docstring) |
+-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 4647 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+-| `cmd_testlock(pl, args) -> dict` | function | 4667 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 4709 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 4721 | (no docstring) |
+-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 4729 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 4813 | (no docstring) |
+-| `advance_locked(pl, args) -> dict` | function | 4820 | (no docstring) |
+-| `phase_registrations(state)` | function | 4923 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 4943 | Save the departing phase's primary registration before an enabled project advances. |
+-| `local_branch_tips(pl, base)` | function | 4952 | (no docstring) |
+-| `branch_facts(pl, nn, state, trials)` | function | 4962 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 5003 | Observe the supplied unit's paths, independently of its planning format. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 5038 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 5044 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 5052 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 5064 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 5099 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 5115 | (no docstring) |
+-| `protected_safety_tool(root, revision, directory)` | function | 5134 | Copy committed verifier modules before trusting code selected by a phase. |
+-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 5155 | Use the shared comparison at regular phase entry and completion. |
+-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 5192 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 5245 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+-| `cmd_complete(pl, args) -> dict` | function | 5257 | (no docstring) |
+-| `module_name(token)` | function | 5313 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 5323 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 5352 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 5366 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 5370 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 5383 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 5393 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 5428 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 5453 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 5532 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 5577 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 5628 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 5632 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 5636 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 5656 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 5706 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 5723 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 5748 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `native_adapter()` | function | 5805 | Keep partial syncs usable without the optional progress adapter. |
+-| `cmd_milestone(pl, args)` | function | 5813 | (no docstring) |
+-| `SingleValue` | class(argparse.Action) | 5817 | Reject conflicting unit selectors instead of silently using the last. |
+-| `build_parser() -> Parser` | function | 5837 | (no docstring) |
+-| `render_md(env) -> str` | function | 5982 | (no docstring) |
+-| `main(argv) -> int` | function | 6002 | (no docstring) |
++| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 2640 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
++| `check_prove(pl, nn, notes) -> list` | function | 2668 | (no docstring) |
++| `audit_scope(pl, scope)` | function | 2746 | (no docstring) |
++| `audit_definitions(data)` | function | 2758 | All definitions, including private, nested and conditional functions, with qualified names. |
++| `audit_commit(root, rev)` | function | 2772 | (no docstring) |
++| `audit_source_roots(pl, revision)` | function | 2780 | (no docstring) |
++| `audit_product(pl, roots, name)` | function | 2785 | Classify a committed path consistently for audit packets and wave boundaries. |
++| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2799 | (no docstring) |
++| `audit_round(home, number)` | function | 2892 | (no docstring) |
++| `audit_review_settings(helper, root)` | function | 2899 | (no docstring) |
++| `cmd_dedup_audit(pl, args)` | function | 2906 | (no docstring) |
++| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 2940 | (no docstring) |
++| `audit_answer(raw, parse)` | function | 2963 | (no docstring) |
++| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 2971 | (no docstring) |
++| `cmd_wave_exposure(pl, args)` | function | 3659 | Preview or compare a committed roadmap wave without admitting it. |
++| `wave_layout(pl, nn)` | function | 3699 | (no docstring) |
++| `wave_home(home, plans, waves, w)` | function | 3744 | (no docstring) |
++| `wave_attempt(home, restart)` | function | 3750 | (no docstring) |
++| `wave_record(pl, folder, name)` | function | 3758 | (no docstring) |
++| `wave_decision(pl, nn, base, tip, dec)` | function | 3764 | Verify the decision at the reviewed revision and permit only its own addition. |
++| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 3782 | Allow an exact Markdown rename inside one other phase, away from evidence. |
++| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 3802 | (no docstring) |
++| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 3827 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
++| `decision_cells(row)` | function | 3840 | Read the cells of a decision row, preserving escaped pipes inside cells. |
++| `ApprovalText` | class(HTMLParser) | 3876 | Keep visible text and omit the contents of HTML strikethrough elements. |
++| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 3884 | (no docstring) |
++| `ApprovalText.handle_endtag(self, tag)` | method | 3891 | (no docstring) |
++| `ApprovalText.handle_data(self, data)` | method | 3896 | (no docstring) |
++| `ApprovalText.handle_comment(self, data)` | method | 3900 | (no docstring) |
++| `approval_link_end(cell, start)` | function | 3906 | Return the end of a complete inline link target, including its optional title. |
++| `approval_inline_text(cell, marker)` | function | 3940 | Protect literal code and omit Markdown link metadata before parsing HTML. |
++| `approval_markers(cell, pattern)` | function | 3982 | Recognize complete markers in visible, uncrossed text. |
++| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 3998 | (no docstring) |
++| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 4012 | (no docstring) |
++| `wave_registration_only(before, after, *, extra_fields)` | function | 4049 | (no docstring) |
++| `wave_supervisor_locks(pl, nn, changed)` | function | 4060 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
++| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 4071 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
++| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 4130 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
++| `wave_evidence_blob(root, revision, path)` | function | 4164 | (no docstring) |
++| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 4172 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
++| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 4208 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
++| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 4242 | Plans of the approved inventory at old whose wave has admission evidence at current. |
++| `wave_planning_appends(pl, nn, old, current, changed)` | function | 4273 | Admit append-only edits to the phase's own planning notes between waves (#134). |
++| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 4286 | Recognize committed additions between accepted waves by their plan-set manifests. |
++| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 4344 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
++| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 4366 | (no docstring) |
++| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 4370 | (no docstring) |
++| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 4388 | Re-derive waived findings and bind them to the integration's original result. |
++| `WaveMoved` | class(ValueError) | 4400 | The phase branch moved after the last accepted integration; carries both commits. |
++| `wave_moved_waivable(pl, nn, last, head)` | function | 4410 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
++| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 4434 | (no docstring) |
++| `wave_context(pl, nn)` | function | 4455 | (no docstring) |
++| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 4467 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
++| `require_retained_adoption(pl, nn, state)` | function | 4494 | Require the committed adoption receipt retained by the implementation gate. |
++| `cmd_wave_adopt(pl, args)` | function | 4510 | (no docstring) |
++| `wave_producers(pl, names, plans, head)` | function | 4527 | (no docstring) |
++| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 4563 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
++| `cmd_wave(pl, args)` | function | 4592 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 4704 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 4773 | (no docstring) |
++| `require_dec(pl, dec, *, hook_phase) -> str` | function | 4785 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
++| `cmd_testlock(pl, args) -> dict` | function | 4805 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 4847 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 4859 | (no docstring) |
++| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 4867 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 4951 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 4958 | (no docstring) |
++| `phase_registrations(state)` | function | 5061 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 5081 | Save the departing phase's primary registration before an enabled project advances. |
++| `local_branch_tips(pl, base)` | function | 5090 | (no docstring) |
++| `branch_facts(pl, nn, state, trials)` | function | 5100 | Observe local commits relative to the base and the phase's other registered heads. |
++| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 5141 | Observe the supplied unit's paths, independently of its planning format. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 5176 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 5182 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 5190 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 5202 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 5237 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 5253 | (no docstring) |
++| `protected_safety_tool(root, revision, directory)` | function | 5272 | Copy committed verifier modules before trusting code selected by a phase. |
++| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 5293 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 5330 | Capture the reach baseline on entry and verify it before marking completion. |
++| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 5383 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
++| `cmd_complete(pl, args) -> dict` | function | 5395 | (no docstring) |
++| `module_name(token)` | function | 5451 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 5461 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 5490 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 5504 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 5508 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 5521 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 5531 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 5566 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 5591 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 5670 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 5715 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 5766 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 5770 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 5774 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 5794 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 5844 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 5861 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 5886 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `native_adapter()` | function | 5943 | Keep partial syncs usable without the optional progress adapter. |
++| `cmd_milestone(pl, args)` | function | 5951 | (no docstring) |
++| `SingleValue` | class(argparse.Action) | 5955 | Reject conflicting unit selectors instead of silently using the last. |
++| `build_parser() -> Parser` | function | 5975 | (no docstring) |
++| `render_md(env) -> str` | function | 6120 | (no docstring) |
++| `main(argv) -> int` | function | 6140 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
+ Components: phase.state
+diff --git a/.planning/milestones/prove-experiments/notes/phase-1-progress.json b/.planning/milestones/prove-experiments/notes/phase-1-progress.json
+index d339c563..ed90e960 100644
+--- a/.planning/milestones/prove-experiments/notes/phase-1-progress.json
++++ b/.planning/milestones/prove-experiments/notes/phase-1-progress.json
+@@ -1,10 +1,10 @@
+ {
+-  "action": "start",
+-  "approval_sha256": "5bb561c9e2965ea2a33f321f3664229360f120fdc3df800e10b09ecb4f49a3ef",
+-  "head": "85dd74ec755ad591a90de8b9f6ed5fd792cc0379",
++  "action": "amend",
++  "approval_sha256": "0d94b6d82c33d148bb7884e023bbf635245f134acd39c18c22fffd89691695c3",
++  "head": "78ec64ecf9219ebcd595effda5b2dc994d9d4c26",
+   "milestone": "prove-experiments",
+   "phase": "phase-1",
+   "planning_dir": ".planning",
+-  "previous": null,
++  "previous": "2a692d68c3e93bcbbb872ef2892f811e056616de84498bcbdc5bb25231ff86f5",
+   "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+ }
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 109a20f1..521eb3d6 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.22
++0.2.23
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 2d5df7d3..c3320155 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,8 +39,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "1d778f728ecd6851c33f32197f0d3a5dc53e0d2e0f02ec2dccc4eea49b4c5c6f",
+-    "tests/fixtures/plugin-parity/cells.json": "622f675f51b3f742c8e653d4b7129d7285f920587ebfc102ec4491f2d687e4ff",
++    "devtools/plugin_parity.py": "56b84177031c664a57475291734030288c3857784334248900f876a113b23e27",
++    "tests/fixtures/plugin-parity/cells.json": "f35d202f65bb0f402c33adae0beabfde66cda2450b4d486ee0798b25d2236233",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 44ececc6..199442e1 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "622f675f51b3f742c8e653d4b7129d7285f920587ebfc102ec4491f2d687e4ff"
++CASE_SHA256 = "f35d202f65bb0f402c33adae0beabfde66cda2450b4d486ee0798b25d2236233"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+@@ -1029,7 +1029,60 @@ class Probes:
+         planning.rmdir()
+         with tempfile.TemporaryDirectory() as temp:
+             found, refused = self._exposure(path, project_at(Path(temp)))
+-        return [entry["id"], found], [denied["error"]["code"], refused]
++        with tempfile.TemporaryDirectory() as temp:
++            pair, missing = self._claim_controls(path, project_at(Path(temp)))
++        return [entry["id"], found, pair], [denied["error"]["code"], refused, missing]
++
++    def _claim_controls(self, path, project):
++        """Remove a negative case and rebind every digest so only the pair is missing."""
++        planning = project / ".planning"
++        phase = planning / "phases/04-lending"
++        evidence = phase / "04-EVIDENCE"
++        evidence.mkdir(parents=True)
++        (planning / "STATE.md").write_text("---\ncurrent_phase: 04\n---\n")
++        (planning / "ROADMAP.md").write_text("## Phase 4: Lending\n- **Slug:** lending\n")
++        (phase / "04-CONTEXT.md").write_text(
++            "---\ntrial_home: trials\nclaim_controls: required\n---\n## Goals and targets\n"
++            "| Goal id | Verdict |\n|---|---|\n| G1 | Go |\n")
++
++        def run(*args, code=0):
++            return json.loads(command(path, "--root", project, "--format", "json", *args,
++                                      env=environment(project.parent), code=code)[0])
++
++        trial = run("trial", "--phase", "04", "--new", "--question", "Can inactive patrons borrow?",
++                    "--asset", "copy", "--rerun", "local replay")["data"]["id"]
++        run("trial", "--phase", "04", "--close", trial, "--disposition", "kept", "--result", "measured")
++
++        def save(name, value):
++            raw = json.dumps(value).encode()
++            (project / "trials" / trial / name).write_bytes(raw)
++            return digest(raw)
++
++        def prove(inputs, expected, controls, code):
++            claim = dict(goal="G1", hypothesis="Active members only", scope="One branch",
++                         falsifier="Inactive loan", limits="No renewals", controls=controls)
++            sha = save("controls.json", dict(version=1, trial=trial, claims=[claim],
++                       inputs_sha256=save("inputs.json", inputs),
++                       expectations_sha256=save("expectations.json", expected)))
++            (evidence / "prove.md").write_text(
++                "---\nprove_format: 2\n---\n## 4. Validated oracle cases\n### Claim controls\n"
++                f"| Goal | Trial id | SHA256 |\n|---|---|---|\n| G1 | {trial} | {sha} |\n"
++                "## 5. Contract\n### Method record\n"
++                "| Goal | Asset (hash) | Metric before → after; items lost | Inputs given (paths) | "
++                "Tools allowed | Instruction file (path, sha256) | Model, effort | Turns | Wall | Spend | "
++                "Evidence folder | Trial id |\n|" + "---|" * 12 + "\n| G1 |" + " none |" * 9 +
++                f" trials | {trial} |\n")
++            try:
++                return run("check", "--prove", "04", code=code)
++            except ValueError as exc:
++                # The isolated worker reports only the last line of the exception.
++                raise ValueError(f"claim controls: {str(exc).splitlines()[0]}") from exc
++
++        good = {"id": "a", "observed": "allow"}
++        bad = {"id": "b", "observed": "deny"}
++        pair = prove({"a": "active", "b": "inactive"}, {"a": "allow", "b": "deny"}, [good, bad], 0)
++        missing = prove({"a": "active"}, {"a": "allow"}, [good], 1)
++        return pair["data"]["checks"], [i["message"] for i in missing["data"]["issues"]]
+ 
+     def _exposure(self, path, project):
+         """Exercise preview and comparison in both clients on separate sibling histories."""
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index f2ef5910..b6584b3b 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "1d778f728ecd6851c33f32197f0d3a5dc53e0d2e0f02ec2dccc4eea49b4c5c6f",
+-        "tests/fixtures/plugin-parity/cells.json": "622f675f51b3f742c8e653d4b7129d7285f920587ebfc102ec4491f2d687e4ff",
++        runner: "56b84177031c664a57475291734030288c3857784334248900f876a113b23e27",
++        "tests/fixtures/plugin-parity/cells.json": "f35d202f65bb0f402c33adae0beabfde66cda2450b4d486ee0798b25d2236233",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/docs/phase.html b/docs/phase.html
+index 73fc4431..9cb9c58d 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -208,6 +208,20 @@ override: None
+ </div></section>
+ 
+ <section><div class="wrap">
++  <div class="section-head">
++    <h2>Checking both sides of a claim</h2>
++    <p>An active member gets a loan. Would an inactive member get one too?
++      To require both cases, set <code>claim_controls: required</code> alongside
++      <code>trial_home</code> in CONTEXT. Use format 2 and the Claim controls
++      table in section 4 of <code>prove.md</code>. Bind each Go or measured Pivot
++      to its kept trial and the SHA-256 of <code>controls.json</code>.</p>
++    <p>Write <code>inputs.json</code> and independent <code>expectations.json</code>
++      first. Record observations and both file hashes in <code>controls.json</code>.
++      <code>check --prove NN</code> requires matching allow and deny cases per claim.
++      A missing case, mismatch or unknown observation exits 1. The check compares
++      saved files without running the application or verifying authorship.
++      Omit the setting to keep existing behavior.</p>
++  </div>
+   <div class="section-head">
+     <h2>Rehearsing a paid launch</h2>
+     <p>A project can require a rehearsal for a specific request and set of code paths. Its launcher checks the receipt on both start and resume. In this local fixture, each mode dispatched once. Editing the launcher required a fresh rehearsal.</p>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 6c5b5863..0d419fb7 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.22",
++  "version": "0.2.23",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index e9c368c2..cf418425 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-db52557bb3cac99c7b2910044d9cf5afe50c5ce48c53549a53bea8217db0b1d9
+\ No newline at end of file
++e48c98c4b70064a278144d128a1ecc0ad94fd2f01548247b8f1100bec3e3aa45
+\ No newline at end of file
+diff --git a/plugins/dvtm/skills/process-phase/references/discuss.md b/plugins/dvtm/skills/process-phase/references/discuss.md
+index 730c18a4..00609cdb 100644
+--- a/plugins/dvtm/skills/process-phase/references/discuss.md
++++ b/plugins/dvtm/skills/process-phase/references/discuss.md
+@@ -74,6 +74,9 @@ the artifact check.
+ 4. **Validated oracle cases.** Run each check the tests will rely on (counters,
+    census rules, reference builders) once on a known-good and a known-bad real
+    case from the prototype, and record the expected and actual answers.
++   A complete method row can still describe a check that always allows.
++   To require a discriminating pair, select `claim_controls: required` in
++   CONTEXT and follow “Paired claim controls” in `references/trials.md`.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/plugins/dvtm/skills/process-phase/references/trials.md b/plugins/dvtm/skills/process-phase/references/trials.md
+index 6f7c15f9..9f824bb6 100644
+--- a/plugins/dvtm/skills/process-phase/references/trials.md
++++ b/plugins/dvtm/skills/process-phase/references/trials.md
+@@ -49,6 +49,63 @@ Trial writers share `.trials.lock` in the trial home. Leave the file in
+ place between commands so concurrent writers use the same lock. To keep
+ it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
+ 
++## Paired claim controls
++
++A lending check that always allows can look right on an active member.
++Before measuring, write down a case that must fail too. To require this
++pair, set `claim_controls: required` alongside `trial_home` in the phase
++CONTEXT front matter. Omit the setting for existing behavior. Use
++`prove_format: 2` in prove.md. Under §4 add the template's single
++`### Claim controls` table. For each Go and measured Pivot in CONTEXT,
++supply exactly one method row and one binding with the same goal and
++registered trial id. Use the lowercase SHA-256 of the exact controls.json
++bytes. A shared trial repeats that digest for all its retained goals.
++
++For example, save these three UTF-8 JSON objects in the kept trial's own
++directory. Use regular files without links. Replace each digest placeholder
++with the lowercase SHA-256 of the named file's raw bytes. Keep only these
++fields, with unique keys and nonblank text.
++
++1. Write opaque case inputs in `inputs.json` before running the subject.
++
++   ```json
++   {"a":"active member","b":"inactive member"}
++   ```
++
++2. Record independent answers in `expectations.json` before measuring.
++
++   ```json
++   {"a":"allow","b":"deny"}
++   ```
++
++3. Write the observed results in `controls.json`.
++
++   ```json
++   {
++     "version": 1, "trial": "EXP-001-trial",
++     "inputs_sha256": "<inputs digest>",
++     "expectations_sha256": "<expectations digest>",
++     "claims": [{
++       "goal": "G1", "hypothesis": "Only active members may borrow",
++       "scope": "One available copy at one branch",
++       "falsifier": "An inactive member borrows", "limits": "No renewals",
++       "controls": [{"id":"a","observed":"allow"},{"id":"b","observed":"deny"}]
++     }]
++   }
++   ```
++
++Use one claim per retained goal, both labels per claim and each case id
++exactly once across the trial's claims. The same ids must appear in all
++three files. Keep failed explorations and killed goals in raw results and
++conclusions. For a Pivot, bind the measured replacement and preserve the
++earlier evidence separately. Keep the usual deferrals and owner decisions.
++
++`check --prove NN` checks registration, kept close, file bindings and
++agreement even for a plain folder. Missing evidence, a mismatch or an
++inconclusive `unknown` observation exits 1. The oracle summary cannot
++override the files. This checks structure only. It neither runs the subject
++nor establishes who wrote the answers or when.
++
+ ## Rehearse a paid launch
+ 
+ A project that declares paid entry points configures a zero-cost rehearsal
+diff --git a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+index e229b563..9ad84d9e 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+@@ -2544,6 +2544,127 @@ def method_table(text):
+     return heading, markdown_tables(section)
+ 
+ 
++def _control_file(folder, name, expected):
++    """Read exactly the bytes bound by the parent document."""
++    def unique(pairs):
++        result = dict(pairs)
++        if len(result) != len(pairs):
++            raise ValueError
++        return result
++
++    path = folder / name
++    if path.is_symlink() or not path.is_file():
++        raise ValueError
++    raw = path.read_bytes()
++    if hashlib.sha256(raw).hexdigest() != expected:
++        raise ValueError
++    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
++    if not isinstance(obj, dict):
++        raise ValueError
++    return obj
++
++
++def _claim_cases(folder, digest, goals):
++    """Validate the trial projection and return all observed discrepancies."""
++    def text(value):
++        return isinstance(value, str) and value.strip()
++
++    report = _control_file(folder, "controls.json", digest)
++    if (report.keys() != {"version", "trial", "inputs_sha256", "expectations_sha256", "claims"}
++            or type(report["version"]) is not int or report["version"] != 1
++            or report["trial"] != folder.name or not isinstance(report["claims"], list)):
++        raise ValueError
++    inputs = _control_file(folder, "inputs.json", report["inputs_sha256"])
++    labels = _control_file(folder, "expectations.json", report["expectations_sha256"])
++    if (inputs.keys() != labels.keys() or not all(map(text, inputs.values()))
++            or any(value not in ("allow", "deny") for value in labels.values())):
++        raise ValueError
++    seen, cases, problems = set(), set(), []
++    fields = {"goal", "hypothesis", "scope", "falsifier", "limits"}
++    for claim in report["claims"]:
++        if (not isinstance(claim, dict) or claim.keys() != fields | {"controls"}
++                or not all(text(claim[k]) for k in fields) or not isinstance(claim["controls"], list)):
++            raise ValueError
++        goal = claim["goal"]
++        if goal not in goals or goal in seen:
++            raise ValueError
++        seen.add(goal)
++        sides = set()
++        for control in claim["controls"]:
++            if not isinstance(control, dict) or control.keys() != {"id", "observed"}:
++                raise ValueError
++            key, observed = control["id"], control["observed"]
++            if not text(key) or key in cases or key not in labels:
++                raise ValueError
++            cases.add(key)
++            sides.add(labels[key])
++            if observed != labels[key]:
++                reason = "inconclusive" if observed == "unknown" else "mismatch"
++                problems.append(f"{goal} control {key}: {reason}")
++        if sides != {"allow", "deny"}:
++            problems.append(f"{goal} needs both allow and deny controls")
++    if seen != goals or cases != inputs.keys():
++        raise ValueError
++    return problems
++
++
++def _claim_bindings(text, methods, retained):
++    """Join methods to a single controls table under section 4."""
++    headings = list(re.finditer(r"^### Claim controls[ \t]*$", text, re.M))
++    if len(headings) != 1:
++        raise ValueError
++    heading = headings[0]
++    parents = re.findall(r"^#{1,2} .*$", text[:heading.start()], re.M)
++    if not parents or not parents[-1].startswith("## 4. "):
++        raise ValueError
++    body = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
++    tables = markdown_tables(body)
++    if len(tables) != 1 or tables[0][0][1] != ["Goal", "Trial id", "SHA256"]:
++        raise ValueError
++    wanted = {row[0]: literal_cell(row[-1]) for row in methods}
++    if len(wanted) != len(methods) or wanted.keys() != retained:
++        raise ValueError
++    bindings = {}
++    for _, (goal, trial, digest) in tables[0][1:]:
++        if wanted.pop(goal, None) != trial or not re.fullmatch(r"[0-9a-f]{64}", digest):
++            raise ValueError
++        first, goals = bindings.setdefault(trial, (digest, set()))
++        if first != digest:
++            raise ValueError
++        goals.add(goal)
++    if wanted:
++        raise ValueError
++    return bindings
++
++
++def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
++    """Use the same trial facts even when the plain-folder rule judge is unavailable."""
++    def problem(message):
++        return issue(rel(pl.root, path), 0, "prove", "Claim controls: " + message)
++
++    home = trial_home(pl, nn)
++    try:
++        bindings = _claim_bindings(text, methods, retained)
++    except ValueError:
++        return [problem("expected one section 4 binding per retained method with a trial id and SHA256")]
++    if len(facts.get("method_inside_home", [])) != len(methods):
++        return [problem("method evidence must be inside the trial home")]
++    problems = []
++    for trial, (digest, goals) in bindings.items():
++        required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
++                    "answered_trial", "unchanged_conclusions")
++        if not all({"trial": trial} in facts.get(key, []) for key in required):
++            problems.append(problem(f"{trial} needs a kept, unchanged close in phase {nn}"))
++            continue
++        try:
++            discrepancies = _claim_cases(home / trial, digest, goals)
++        except (OSError, ValueError, RecursionError):
++            problems.append(problem(f"{trial} invalid claim files or digests for {', '.join(sorted(goals))}"))
++        else:
++            problems.extend(problem(f"{trial} {message}") for message in discrepancies)
++    return problems
++
++
+ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     pdir = pl.phase_dir(nn)
+     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
+@@ -2567,6 +2688,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
+     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
+     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
++    mode = parse_frontmatter(context_text).get("claim_controls")
++    selected = {}
+     for table in markdown_tables(goal_section):
+         if not table or "Verdict" not in table[0][1]:
+             continue
+@@ -2574,9 +2697,24 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+         for _, cells in table[1:]:
+             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
+                 issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
++            if mode == "required":
++                value = cells[verdict] if len(cells) > verdict else ""
++                if not cells[0] or cells[0] in selected or not re.fullmatch(r"Go|Pivot:\s*\S.*|Kill(?:\b.*)?", value):
++                    issues.append(issue(rel(pl.root, path), 0, "prove", "expected a unique goal and measured verdict"))
++                selected[cells[0]] = value
++    if mode is not None and (mode != "required" or version != "2"):
++        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
++        return issues
+     if version == "2":
+         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
+         facts = trial_facts(pl, nn, methods)
++        if mode == "required":
++            if not facts.get("trial_log"):
++                return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
++            if not selected or len(tables) != 1 or len(re.findall(r"^### Method record\b", text, re.M)) != 1:
++                issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
++            retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
++            issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=text, path=path))
+         # Plain, unpaid registrations keep the original structural prove gate on a machine
+         # without GND. An enabled requirement or native experiment still needs its judge.
+         if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+diff --git a/plugins/dvtm/skills/process-phase/templates/PROVE.md b/plugins/dvtm/skills/process-phase/templates/PROVE.md
+index 5aa0247d..c8addfbd 100644
+--- a/plugins/dvtm/skills/process-phase/templates/PROVE.md
++++ b/plugins/dvtm/skills/process-phase/templates/PROVE.md
+@@ -24,6 +24,14 @@ Print the trial summary with `phase_tool.py status --phase NN`. The trial log an
+ | Case id | Check | Real case (good/bad) | Expected | Actual | Evidence |
+ |---|---|---|---|---|---|
+ 
++<!-- Only for claim_controls: required, uncomment this block and fill one row
++per retained goal with the SHA-256 of the trial's controls.json. See references/trials.md.
++### Claim controls
++| Goal | Trial id | SHA256 |
++|---|---|---|
++| G1 | EXP-001-trial | replace with lowercase digest |
++-->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/references/discuss.md b/plugins/dvtm/skills/process-roadmap-phase/references/discuss.md
+index 730c18a4..00609cdb 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/references/discuss.md
++++ b/plugins/dvtm/skills/process-roadmap-phase/references/discuss.md
+@@ -74,6 +74,9 @@ the artifact check.
+ 4. **Validated oracle cases.** Run each check the tests will rely on (counters,
+    census rules, reference builders) once on a known-good and a known-bad real
+    case from the prototype, and record the expected and actual answers.
++   A complete method row can still describe a check that always allows.
++   To require a discriminating pair, select `claim_controls: required` in
++   CONTEXT and follow “Paired claim controls” in `references/trials.md`.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/references/trials.md b/plugins/dvtm/skills/process-roadmap-phase/references/trials.md
+index 6f7c15f9..9f824bb6 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/references/trials.md
++++ b/plugins/dvtm/skills/process-roadmap-phase/references/trials.md
+@@ -49,6 +49,63 @@ Trial writers share `.trials.lock` in the trial home. Leave the file in
+ place between commands so concurrent writers use the same lock. To keep
+ it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
+ 
++## Paired claim controls
++
++A lending check that always allows can look right on an active member.
++Before measuring, write down a case that must fail too. To require this
++pair, set `claim_controls: required` alongside `trial_home` in the phase
++CONTEXT front matter. Omit the setting for existing behavior. Use
++`prove_format: 2` in prove.md. Under §4 add the template's single
++`### Claim controls` table. For each Go and measured Pivot in CONTEXT,
++supply exactly one method row and one binding with the same goal and
++registered trial id. Use the lowercase SHA-256 of the exact controls.json
++bytes. A shared trial repeats that digest for all its retained goals.
++
++For example, save these three UTF-8 JSON objects in the kept trial's own
++directory. Use regular files without links. Replace each digest placeholder
++with the lowercase SHA-256 of the named file's raw bytes. Keep only these
++fields, with unique keys and nonblank text.
++
++1. Write opaque case inputs in `inputs.json` before running the subject.
++
++   ```json
++   {"a":"active member","b":"inactive member"}
++   ```
++
++2. Record independent answers in `expectations.json` before measuring.
++
++   ```json
++   {"a":"allow","b":"deny"}
++   ```
++
++3. Write the observed results in `controls.json`.
++
++   ```json
++   {
++     "version": 1, "trial": "EXP-001-trial",
++     "inputs_sha256": "<inputs digest>",
++     "expectations_sha256": "<expectations digest>",
++     "claims": [{
++       "goal": "G1", "hypothesis": "Only active members may borrow",
++       "scope": "One available copy at one branch",
++       "falsifier": "An inactive member borrows", "limits": "No renewals",
++       "controls": [{"id":"a","observed":"allow"},{"id":"b","observed":"deny"}]
++     }]
++   }
++   ```
++
++Use one claim per retained goal, both labels per claim and each case id
++exactly once across the trial's claims. The same ids must appear in all
++three files. Keep failed explorations and killed goals in raw results and
++conclusions. For a Pivot, bind the measured replacement and preserve the
++earlier evidence separately. Keep the usual deferrals and owner decisions.
++
++`check --prove NN` checks registration, kept close, file bindings and
++agreement even for a plain folder. Missing evidence, a mismatch or an
++inconclusive `unknown` observation exits 1. The oracle summary cannot
++override the files. This checks structure only. It neither runs the subject
++nor establishes who wrote the answers or when.
++
+ ## Rehearse a paid launch
+ 
+ A project that declares paid entry points configures a zero-cost rehearsal
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+index e229b563..9ad84d9e 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -2544,6 +2544,127 @@ def method_table(text):
+     return heading, markdown_tables(section)
+ 
+ 
++def _control_file(folder, name, expected):
++    """Read exactly the bytes bound by the parent document."""
++    def unique(pairs):
++        result = dict(pairs)
++        if len(result) != len(pairs):
++            raise ValueError
++        return result
++
++    path = folder / name
++    if path.is_symlink() or not path.is_file():
++        raise ValueError
++    raw = path.read_bytes()
++    if hashlib.sha256(raw).hexdigest() != expected:
++        raise ValueError
++    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
++    if not isinstance(obj, dict):
++        raise ValueError
++    return obj
++
++
++def _claim_cases(folder, digest, goals):
++    """Validate the trial projection and return all observed discrepancies."""
++    def text(value):
++        return isinstance(value, str) and value.strip()
++
++    report = _control_file(folder, "controls.json", digest)
++    if (report.keys() != {"version", "trial", "inputs_sha256", "expectations_sha256", "claims"}
++            or type(report["version"]) is not int or report["version"] != 1
++            or report["trial"] != folder.name or not isinstance(report["claims"], list)):
++        raise ValueError
++    inputs = _control_file(folder, "inputs.json", report["inputs_sha256"])
++    labels = _control_file(folder, "expectations.json", report["expectations_sha256"])
++    if (inputs.keys() != labels.keys() or not all(map(text, inputs.values()))
++            or any(value not in ("allow", "deny") for value in labels.values())):
++        raise ValueError
++    seen, cases, problems = set(), set(), []
++    fields = {"goal", "hypothesis", "scope", "falsifier", "limits"}
++    for claim in report["claims"]:
++        if (not isinstance(claim, dict) or claim.keys() != fields | {"controls"}
++                or not all(text(claim[k]) for k in fields) or not isinstance(claim["controls"], list)):
++            raise ValueError
++        goal = claim["goal"]
++        if goal not in goals or goal in seen:
++            raise ValueError
++        seen.add(goal)
++        sides = set()
++        for control in claim["controls"]:
++            if not isinstance(control, dict) or control.keys() != {"id", "observed"}:
++                raise ValueError
++            key, observed = control["id"], control["observed"]
++            if not text(key) or key in cases or key not in labels:
++                raise ValueError
++            cases.add(key)
++            sides.add(labels[key])
++            if observed != labels[key]:
++                reason = "inconclusive" if observed == "unknown" else "mismatch"
++                problems.append(f"{goal} control {key}: {reason}")
++        if sides != {"allow", "deny"}:
++            problems.append(f"{goal} needs both allow and deny controls")
++    if seen != goals or cases != inputs.keys():
++        raise ValueError
++    return problems
++
++
++def _claim_bindings(text, methods, retained):
++    """Join methods to a single controls table under section 4."""
++    headings = list(re.finditer(r"^### Claim controls[ \t]*$", text, re.M))
++    if len(headings) != 1:
++        raise ValueError
++    heading = headings[0]
++    parents = re.findall(r"^#{1,2} .*$", text[:heading.start()], re.M)
++    if not parents or not parents[-1].startswith("## 4. "):
++        raise ValueError
++    body = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
++    tables = markdown_tables(body)
++    if len(tables) != 1 or tables[0][0][1] != ["Goal", "Trial id", "SHA256"]:
++        raise ValueError
++    wanted = {row[0]: literal_cell(row[-1]) for row in methods}
++    if len(wanted) != len(methods) or wanted.keys() != retained:
++        raise ValueError
++    bindings = {}
++    for _, (goal, trial, digest) in tables[0][1:]:
++        if wanted.pop(goal, None) != trial or not re.fullmatch(r"[0-9a-f]{64}", digest):
++            raise ValueError
++        first, goals = bindings.setdefault(trial, (digest, set()))
++        if first != digest:
++            raise ValueError
++        goals.add(goal)
++    if wanted:
++        raise ValueError
++    return bindings
++
++
++def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
++    """Use the same trial facts even when the plain-folder rule judge is unavailable."""
++    def problem(message):
++        return issue(rel(pl.root, path), 0, "prove", "Claim controls: " + message)
++
++    home = trial_home(pl, nn)
++    try:
++        bindings = _claim_bindings(text, methods, retained)
++    except ValueError:
++        return [problem("expected one section 4 binding per retained method with a trial id and SHA256")]
++    if len(facts.get("method_inside_home", [])) != len(methods):
++        return [problem("method evidence must be inside the trial home")]
++    problems = []
++    for trial, (digest, goals) in bindings.items():
++        required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
++                    "answered_trial", "unchanged_conclusions")
++        if not all({"trial": trial} in facts.get(key, []) for key in required):
++            problems.append(problem(f"{trial} needs a kept, unchanged close in phase {nn}"))
++            continue
++        try:
++            discrepancies = _claim_cases(home / trial, digest, goals)
++        except (OSError, ValueError, RecursionError):
++            problems.append(problem(f"{trial} invalid claim files or digests for {', '.join(sorted(goals))}"))
++        else:
++            problems.extend(problem(f"{trial} {message}") for message in discrepancies)
++    return problems
++
++
+ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     pdir = pl.phase_dir(nn)
+     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
+@@ -2567,6 +2688,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
+     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
+     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
++    mode = parse_frontmatter(context_text).get("claim_controls")
++    selected = {}
+     for table in markdown_tables(goal_section):
+         if not table or "Verdict" not in table[0][1]:
+             continue
+@@ -2574,9 +2697,24 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+         for _, cells in table[1:]:
+             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
+                 issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
++            if mode == "required":
++                value = cells[verdict] if len(cells) > verdict else ""
++                if not cells[0] or cells[0] in selected or not re.fullmatch(r"Go|Pivot:\s*\S.*|Kill(?:\b.*)?", value):
++                    issues.append(issue(rel(pl.root, path), 0, "prove", "expected a unique goal and measured verdict"))
++                selected[cells[0]] = value
++    if mode is not None and (mode != "required" or version != "2"):
++        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
++        return issues
+     if version == "2":
+         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
+         facts = trial_facts(pl, nn, methods)
++        if mode == "required":
++            if not facts.get("trial_log"):
++                return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
++            if not selected or len(tables) != 1 or len(re.findall(r"^### Method record\b", text, re.M)) != 1:
++                issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
++            retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
++            issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=text, path=path))
+         # Plain, unpaid registrations keep the original structural prove gate on a machine
+         # without GND. An enabled requirement or native experiment still needs its judge.
+         if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md b/plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md
+index 5aa0247d..c8addfbd 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md
++++ b/plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md
+@@ -24,6 +24,14 @@ Print the trial summary with `phase_tool.py status --phase NN`. The trial log an
+ | Case id | Check | Real case (good/bad) | Expected | Actual | Evidence |
+ |---|---|---|---|---|---|
+ 
++<!-- Only for claim_controls: required, uncomment this block and fill one row
++per retained goal with the SHA-256 of the trial's controls.json. See references/trials.md.
++### Claim controls
++| Goal | Trial id | SHA256 |
++|---|---|---|
++| G1 | EXP-001-trial | replace with lowercase digest |
++-->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index b6015165..aced0c2c 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.22",
++  "version": "0.2.23",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index e9c368c2..cf418425 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-db52557bb3cac99c7b2910044d9cf5afe50c5ce48c53549a53bea8217db0b1d9
+\ No newline at end of file
++e48c98c4b70064a278144d128a1ecc0ad94fd2f01548247b8f1100bec3e3aa45
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-phase/references/discuss.md b/plugins/dvtp/skills/process-phase/references/discuss.md
+index 730c18a4..00609cdb 100644
+--- a/plugins/dvtp/skills/process-phase/references/discuss.md
++++ b/plugins/dvtp/skills/process-phase/references/discuss.md
+@@ -74,6 +74,9 @@ the artifact check.
+ 4. **Validated oracle cases.** Run each check the tests will rely on (counters,
+    census rules, reference builders) once on a known-good and a known-bad real
+    case from the prototype, and record the expected and actual answers.
++   A complete method row can still describe a check that always allows.
++   To require a discriminating pair, select `claim_controls: required` in
++   CONTEXT and follow “Paired claim controls” in `references/trials.md`.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/plugins/dvtp/skills/process-phase/references/trials.md b/plugins/dvtp/skills/process-phase/references/trials.md
+index 6f7c15f9..9f824bb6 100644
+--- a/plugins/dvtp/skills/process-phase/references/trials.md
++++ b/plugins/dvtp/skills/process-phase/references/trials.md
+@@ -49,6 +49,63 @@ Trial writers share `.trials.lock` in the trial home. Leave the file in
+ place between commands so concurrent writers use the same lock. To keep
+ it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
+ 
++## Paired claim controls
++
++A lending check that always allows can look right on an active member.
++Before measuring, write down a case that must fail too. To require this
++pair, set `claim_controls: required` alongside `trial_home` in the phase
++CONTEXT front matter. Omit the setting for existing behavior. Use
++`prove_format: 2` in prove.md. Under §4 add the template's single
++`### Claim controls` table. For each Go and measured Pivot in CONTEXT,
++supply exactly one method row and one binding with the same goal and
++registered trial id. Use the lowercase SHA-256 of the exact controls.json
++bytes. A shared trial repeats that digest for all its retained goals.
++
++For example, save these three UTF-8 JSON objects in the kept trial's own
++directory. Use regular files without links. Replace each digest placeholder
++with the lowercase SHA-256 of the named file's raw bytes. Keep only these
++fields, with unique keys and nonblank text.
++
++1. Write opaque case inputs in `inputs.json` before running the subject.
++
++   ```json
++   {"a":"active member","b":"inactive member"}
++   ```
++
++2. Record independent answers in `expectations.json` before measuring.
++
++   ```json
++   {"a":"allow","b":"deny"}
++   ```
++
++3. Write the observed results in `controls.json`.
++
++   ```json
++   {
++     "version": 1, "trial": "EXP-001-trial",
++     "inputs_sha256": "<inputs digest>",
++     "expectations_sha256": "<expectations digest>",
++     "claims": [{
++       "goal": "G1", "hypothesis": "Only active members may borrow",
++       "scope": "One available copy at one branch",
++       "falsifier": "An inactive member borrows", "limits": "No renewals",
++       "controls": [{"id":"a","observed":"allow"},{"id":"b","observed":"deny"}]
++     }]
++   }
++   ```
++
++Use one claim per retained goal, both labels per claim and each case id
++exactly once across the trial's claims. The same ids must appear in all
++three files. Keep failed explorations and killed goals in raw results and
++conclusions. For a Pivot, bind the measured replacement and preserve the
++earlier evidence separately. Keep the usual deferrals and owner decisions.
++
++`check --prove NN` checks registration, kept close, file bindings and
++agreement even for a plain folder. Missing evidence, a mismatch or an
++inconclusive `unknown` observation exits 1. The oracle summary cannot
++override the files. This checks structure only. It neither runs the subject
++nor establishes who wrote the answers or when.
++
+ ## Rehearse a paid launch
+ 
+ A project that declares paid entry points configures a zero-cost rehearsal
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index e229b563..9ad84d9e 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -2544,6 +2544,127 @@ def method_table(text):
+     return heading, markdown_tables(section)
+ 
+ 
++def _control_file(folder, name, expected):
++    """Read exactly the bytes bound by the parent document."""
++    def unique(pairs):
++        result = dict(pairs)
++        if len(result) != len(pairs):
++            raise ValueError
++        return result
++
++    path = folder / name
++    if path.is_symlink() or not path.is_file():
++        raise ValueError
++    raw = path.read_bytes()
++    if hashlib.sha256(raw).hexdigest() != expected:
++        raise ValueError
++    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
++    if not isinstance(obj, dict):
++        raise ValueError
++    return obj
++
++
++def _claim_cases(folder, digest, goals):
++    """Validate the trial projection and return all observed discrepancies."""
++    def text(value):
++        return isinstance(value, str) and value.strip()
++
++    report = _control_file(folder, "controls.json", digest)
++    if (report.keys() != {"version", "trial", "inputs_sha256", "expectations_sha256", "claims"}
++            or type(report["version"]) is not int or report["version"] != 1
++            or report["trial"] != folder.name or not isinstance(report["claims"], list)):
++        raise ValueError
++    inputs = _control_file(folder, "inputs.json", report["inputs_sha256"])
++    labels = _control_file(folder, "expectations.json", report["expectations_sha256"])
++    if (inputs.keys() != labels.keys() or not all(map(text, inputs.values()))
++            or any(value not in ("allow", "deny") for value in labels.values())):
++        raise ValueError
++    seen, cases, problems = set(), set(), []
++    fields = {"goal", "hypothesis", "scope", "falsifier", "limits"}
++    for claim in report["claims"]:
++        if (not isinstance(claim, dict) or claim.keys() != fields | {"controls"}
++                or not all(text(claim[k]) for k in fields) or not isinstance(claim["controls"], list)):
++            raise ValueError
++        goal = claim["goal"]
++        if goal not in goals or goal in seen:
++            raise ValueError
++        seen.add(goal)
++        sides = set()
++        for control in claim["controls"]:
++            if not isinstance(control, dict) or control.keys() != {"id", "observed"}:
++                raise ValueError
++            key, observed = control["id"], control["observed"]
++            if not text(key) or key in cases or key not in labels:
++                raise ValueError
++            cases.add(key)
++            sides.add(labels[key])
++            if observed != labels[key]:
++                reason = "inconclusive" if observed == "unknown" else "mismatch"
++                problems.append(f"{goal} control {key}: {reason}")
++        if sides != {"allow", "deny"}:
++            problems.append(f"{goal} needs both allow and deny controls")
++    if seen != goals or cases != inputs.keys():
++        raise ValueError
++    return problems
++
++
++def _claim_bindings(text, methods, retained):
++    """Join methods to a single controls table under section 4."""
++    headings = list(re.finditer(r"^### Claim controls[ \t]*$", text, re.M))
++    if len(headings) != 1:
++        raise ValueError
++    heading = headings[0]
++    parents = re.findall(r"^#{1,2} .*$", text[:heading.start()], re.M)
++    if not parents or not parents[-1].startswith("## 4. "):
++        raise ValueError
++    body = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
++    tables = markdown_tables(body)
++    if len(tables) != 1 or tables[0][0][1] != ["Goal", "Trial id", "SHA256"]:
++        raise ValueError
++    wanted = {row[0]: literal_cell(row[-1]) for row in methods}
++    if len(wanted) != len(methods) or wanted.keys() != retained:
++        raise ValueError
++    bindings = {}
++    for _, (goal, trial, digest) in tables[0][1:]:
++        if wanted.pop(goal, None) != trial or not re.fullmatch(r"[0-9a-f]{64}", digest):
++            raise ValueError
++        first, goals = bindings.setdefault(trial, (digest, set()))
++        if first != digest:
++            raise ValueError
++        goals.add(goal)
++    if wanted:
++        raise ValueError
++    return bindings
++
++
++def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
++    """Use the same trial facts even when the plain-folder rule judge is unavailable."""
++    def problem(message):
++        return issue(rel(pl.root, path), 0, "prove", "Claim controls: " + message)
++
++    home = trial_home(pl, nn)
++    try:
++        bindings = _claim_bindings(text, methods, retained)
++    except ValueError:
++        return [problem("expected one section 4 binding per retained method with a trial id and SHA256")]
++    if len(facts.get("method_inside_home", [])) != len(methods):
++        return [problem("method evidence must be inside the trial home")]
++    problems = []
++    for trial, (digest, goals) in bindings.items():
++        required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
++                    "answered_trial", "unchanged_conclusions")
++        if not all({"trial": trial} in facts.get(key, []) for key in required):
++            problems.append(problem(f"{trial} needs a kept, unchanged close in phase {nn}"))
++            continue
++        try:
++            discrepancies = _claim_cases(home / trial, digest, goals)
++        except (OSError, ValueError, RecursionError):
++            problems.append(problem(f"{trial} invalid claim files or digests for {', '.join(sorted(goals))}"))
++        else:
++            problems.extend(problem(f"{trial} {message}") for message in discrepancies)
++    return problems
++
++
+ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     pdir = pl.phase_dir(nn)
+     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
+@@ -2567,6 +2688,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
+     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
+     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
++    mode = parse_frontmatter(context_text).get("claim_controls")
++    selected = {}
+     for table in markdown_tables(goal_section):
+         if not table or "Verdict" not in table[0][1]:
+             continue
+@@ -2574,9 +2697,24 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+         for _, cells in table[1:]:
+             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
+                 issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
++            if mode == "required":
++                value = cells[verdict] if len(cells) > verdict else ""
++                if not cells[0] or cells[0] in selected or not re.fullmatch(r"Go|Pivot:\s*\S.*|Kill(?:\b.*)?", value):
++                    issues.append(issue(rel(pl.root, path), 0, "prove", "expected a unique goal and measured verdict"))
++                selected[cells[0]] = value
++    if mode is not None and (mode != "required" or version != "2"):
++        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
++        return issues
+     if version == "2":
+         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
+         facts = trial_facts(pl, nn, methods)
++        if mode == "required":
++            if not facts.get("trial_log"):
++                return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
++            if not selected or len(tables) != 1 or len(re.findall(r"^### Method record\b", text, re.M)) != 1:
++                issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
++            retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
++            issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=text, path=path))
+         # Plain, unpaid registrations keep the original structural prove gate on a machine
+         # without GND. An enabled requirement or native experiment still needs its judge.
+         if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+diff --git a/plugins/dvtp/skills/process-phase/templates/PROVE.md b/plugins/dvtp/skills/process-phase/templates/PROVE.md
+index 5aa0247d..c8addfbd 100644
+--- a/plugins/dvtp/skills/process-phase/templates/PROVE.md
++++ b/plugins/dvtp/skills/process-phase/templates/PROVE.md
+@@ -24,6 +24,14 @@ Print the trial summary with `phase_tool.py status --phase NN`. The trial log an
+ | Case id | Check | Real case (good/bad) | Expected | Actual | Evidence |
+ |---|---|---|---|---|---|
+ 
++<!-- Only for claim_controls: required, uncomment this block and fill one row
++per retained goal with the SHA-256 of the trial's controls.json. See references/trials.md.
++### Claim controls
++| Goal | Trial id | SHA256 |
++|---|---|---|
++| G1 | EXP-001-trial | replace with lowercase digest |
++-->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/references/discuss.md b/plugins/dvtp/skills/process-roadmap-phase/references/discuss.md
+index 730c18a4..00609cdb 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/references/discuss.md
++++ b/plugins/dvtp/skills/process-roadmap-phase/references/discuss.md
+@@ -74,6 +74,9 @@ the artifact check.
+ 4. **Validated oracle cases.** Run each check the tests will rely on (counters,
+    census rules, reference builders) once on a known-good and a known-bad real
+    case from the prototype, and record the expected and actual answers.
++   A complete method row can still describe a check that always allows.
++   To require a discriminating pair, select `claim_controls: required` in
++   CONTEXT and follow “Paired claim controls” in `references/trials.md`.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/references/trials.md b/plugins/dvtp/skills/process-roadmap-phase/references/trials.md
+index 6f7c15f9..9f824bb6 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/references/trials.md
++++ b/plugins/dvtp/skills/process-roadmap-phase/references/trials.md
+@@ -49,6 +49,63 @@ Trial writers share `.trials.lock` in the trial home. Leave the file in
+ place between commands so concurrent writers use the same lock. To keep
+ it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
+ 
++## Paired claim controls
++
++A lending check that always allows can look right on an active member.
++Before measuring, write down a case that must fail too. To require this
++pair, set `claim_controls: required` alongside `trial_home` in the phase
++CONTEXT front matter. Omit the setting for existing behavior. Use
++`prove_format: 2` in prove.md. Under §4 add the template's single
++`### Claim controls` table. For each Go and measured Pivot in CONTEXT,
++supply exactly one method row and one binding with the same goal and
++registered trial id. Use the lowercase SHA-256 of the exact controls.json
++bytes. A shared trial repeats that digest for all its retained goals.
++
++For example, save these three UTF-8 JSON objects in the kept trial's own
++directory. Use regular files without links. Replace each digest placeholder
++with the lowercase SHA-256 of the named file's raw bytes. Keep only these
++fields, with unique keys and nonblank text.
++
++1. Write opaque case inputs in `inputs.json` before running the subject.
++
++   ```json
++   {"a":"active member","b":"inactive member"}
++   ```
++
++2. Record independent answers in `expectations.json` before measuring.
++
++   ```json
++   {"a":"allow","b":"deny"}
++   ```
++
++3. Write the observed results in `controls.json`.
++
++   ```json
++   {
++     "version": 1, "trial": "EXP-001-trial",
++     "inputs_sha256": "<inputs digest>",
++     "expectations_sha256": "<expectations digest>",
++     "claims": [{
++       "goal": "G1", "hypothesis": "Only active members may borrow",
++       "scope": "One available copy at one branch",
++       "falsifier": "An inactive member borrows", "limits": "No renewals",
++       "controls": [{"id":"a","observed":"allow"},{"id":"b","observed":"deny"}]
++     }]
++   }
++   ```
++
++Use one claim per retained goal, both labels per claim and each case id
++exactly once across the trial's claims. The same ids must appear in all
++three files. Keep failed explorations and killed goals in raw results and
++conclusions. For a Pivot, bind the measured replacement and preserve the
++earlier evidence separately. Keep the usual deferrals and owner decisions.
++
++`check --prove NN` checks registration, kept close, file bindings and
++agreement even for a plain folder. Missing evidence, a mismatch or an
++inconclusive `unknown` observation exits 1. The oracle summary cannot
++override the files. This checks structure only. It neither runs the subject
++nor establishes who wrote the answers or when.
++
+ ## Rehearse a paid launch
+ 
+ A project that declares paid entry points configures a zero-cost rehearsal
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+index e229b563..9ad84d9e 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -2544,6 +2544,127 @@ def method_table(text):
+     return heading, markdown_tables(section)
+ 
+ 
++def _control_file(folder, name, expected):
++    """Read exactly the bytes bound by the parent document."""
++    def unique(pairs):
++        result = dict(pairs)
++        if len(result) != len(pairs):
++            raise ValueError
++        return result
++
++    path = folder / name
++    if path.is_symlink() or not path.is_file():
++        raise ValueError
++    raw = path.read_bytes()
++    if hashlib.sha256(raw).hexdigest() != expected:
++        raise ValueError
++    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
++    if not isinstance(obj, dict):
++        raise ValueError
++    return obj
++
++
++def _claim_cases(folder, digest, goals):
++    """Validate the trial projection and return all observed discrepancies."""
++    def text(value):
++        return isinstance(value, str) and value.strip()
++
++    report = _control_file(folder, "controls.json", digest)
++    if (report.keys() != {"version", "trial", "inputs_sha256", "expectations_sha256", "claims"}
++            or type(report["version"]) is not int or report["version"] != 1
++            or report["trial"] != folder.name or not isinstance(report["claims"], list)):
++        raise ValueError
++    inputs = _control_file(folder, "inputs.json", report["inputs_sha256"])
++    labels = _control_file(folder, "expectations.json", report["expectations_sha256"])
++    if (inputs.keys() != labels.keys() or not all(map(text, inputs.values()))
++            or any(value not in ("allow", "deny") for value in labels.values())):
++        raise ValueError
++    seen, cases, problems = set(), set(), []
++    fields = {"goal", "hypothesis", "scope", "falsifier", "limits"}
++    for claim in report["claims"]:
++        if (not isinstance(claim, dict) or claim.keys() != fields | {"controls"}
++                or not all(text(claim[k]) for k in fields) or not isinstance(claim["controls"], list)):
++            raise ValueError
++        goal = claim["goal"]
++        if goal not in goals or goal in seen:
++            raise ValueError
++        seen.add(goal)
++        sides = set()
++        for control in claim["controls"]:
++            if not isinstance(control, dict) or control.keys() != {"id", "observed"}:
++                raise ValueError
++            key, observed = control["id"], control["observed"]
++            if not text(key) or key in cases or key not in labels:
++                raise ValueError
++            cases.add(key)
++            sides.add(labels[key])
++            if observed != labels[key]:
++                reason = "inconclusive" if observed == "unknown" else "mismatch"
++                problems.append(f"{goal} control {key}: {reason}")
++        if sides != {"allow", "deny"}:
++            problems.append(f"{goal} needs both allow and deny controls")
++    if seen != goals or cases != inputs.keys():
++        raise ValueError
++    return problems
++
++
++def _claim_bindings(text, methods, retained):
++    """Join methods to a single controls table under section 4."""
++    headings = list(re.finditer(r"^### Claim controls[ \t]*$", text, re.M))
++    if len(headings) != 1:
++        raise ValueError
++    heading = headings[0]
++    parents = re.findall(r"^#{1,2} .*$", text[:heading.start()], re.M)
++    if not parents or not parents[-1].startswith("## 4. "):
++        raise ValueError
++    body = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
++    tables = markdown_tables(body)
++    if len(tables) != 1 or tables[0][0][1] != ["Goal", "Trial id", "SHA256"]:
++        raise ValueError
++    wanted = {row[0]: literal_cell(row[-1]) for row in methods}
++    if len(wanted) != len(methods) or wanted.keys() != retained:
++        raise ValueError
++    bindings = {}
++    for _, (goal, trial, digest) in tables[0][1:]:
++        if wanted.pop(goal, None) != trial or not re.fullmatch(r"[0-9a-f]{64}", digest):
++            raise ValueError
++        first, goals = bindings.setdefault(trial, (digest, set()))
++        if first != digest:
++            raise ValueError
++        goals.add(goal)
++    if wanted:
++        raise ValueError
++    return bindings
++
++
++def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
++    """Use the same trial facts even when the plain-folder rule judge is unavailable."""
++    def problem(message):
++        return issue(rel(pl.root, path), 0, "prove", "Claim controls: " + message)
++
++    home = trial_home(pl, nn)
++    try:
++        bindings = _claim_bindings(text, methods, retained)
++    except ValueError:
++        return [problem("expected one section 4 binding per retained method with a trial id and SHA256")]
++    if len(facts.get("method_inside_home", [])) != len(methods):
++        return [problem("method evidence must be inside the trial home")]
++    problems = []
++    for trial, (digest, goals) in bindings.items():
++        required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
++                    "answered_trial", "unchanged_conclusions")
++        if not all({"trial": trial} in facts.get(key, []) for key in required):
++            problems.append(problem(f"{trial} needs a kept, unchanged close in phase {nn}"))
++            continue
++        try:
++            discrepancies = _claim_cases(home / trial, digest, goals)
++        except (OSError, ValueError, RecursionError):
++            problems.append(problem(f"{trial} invalid claim files or digests for {', '.join(sorted(goals))}"))
++        else:
++            problems.extend(problem(f"{trial} {message}") for message in discrepancies)
++    return problems
++
++
+ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     pdir = pl.phase_dir(nn)
+     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
+@@ -2567,6 +2688,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
+     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
+     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
++    mode = parse_frontmatter(context_text).get("claim_controls")
++    selected = {}
+     for table in markdown_tables(goal_section):
+         if not table or "Verdict" not in table[0][1]:
+             continue
+@@ -2574,9 +2697,24 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+         for _, cells in table[1:]:
+             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
+                 issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
++            if mode == "required":
++                value = cells[verdict] if len(cells) > verdict else ""
++                if not cells[0] or cells[0] in selected or not re.fullmatch(r"Go|Pivot:\s*\S.*|Kill(?:\b.*)?", value):
++                    issues.append(issue(rel(pl.root, path), 0, "prove", "expected a unique goal and measured verdict"))
++                selected[cells[0]] = value
++    if mode is not None and (mode != "required" or version != "2"):
++        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
++        return issues
+     if version == "2":
+         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
+         facts = trial_facts(pl, nn, methods)
++        if mode == "required":
++            if not facts.get("trial_log"):
++                return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
++            if not selected or len(tables) != 1 or len(re.findall(r"^### Method record\b", text, re.M)) != 1:
++                issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
++            retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
++            issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=text, path=path))
+         # Plain, unpaid registrations keep the original structural prove gate on a machine
+         # without GND. An enabled requirement or native experiment still needs its judge.
+         if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md b/plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md
+index 5aa0247d..c8addfbd 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md
++++ b/plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md
+@@ -24,6 +24,14 @@ Print the trial summary with `phase_tool.py status --phase NN`. The trial log an
+ | Case id | Check | Real case (good/bad) | Expected | Actual | Evidence |
+ |---|---|---|---|---|---|
+ 
++<!-- Only for claim_controls: required, uncomment this block and fill one row
++per retained goal with the SHA-256 of the trial's controls.json. See references/trials.md.
++### Claim controls
++| Goal | Trial id | SHA256 |
++|---|---|---|
++| G1 | EXP-001-trial | replace with lowercase digest |
++-->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/skills/phase/process-phase/references/discuss.md b/skills/phase/process-phase/references/discuss.md
+index ee70bf80..85e8e5be 100644
+--- a/skills/phase/process-phase/references/discuss.md
++++ b/skills/phase/process-phase/references/discuss.md
+@@ -74,6 +74,9 @@ the artifact check.
+ 4. **Validated oracle cases.** Run each check the tests will rely on (counters,
+    census rules, reference builders) once on a known-good and a known-bad real
+    case from the prototype, and record the expected and actual answers.
++   A complete method row can still describe a check that always allows.
++   To require a discriminating pair, select `claim_controls: required` in
++   CONTEXT and follow “Paired claim controls” in `references/trials.md`.
+ 5. **Smallest outcome contract.** Only the targets that held and the outcomes
+    the prototype showed matter. Specify locks exactly these. Fill the **method
+    record**: one row per Go or Pivot goal with the asset hash, metric
+diff --git a/skills/phase/process-phase/references/trials.md b/skills/phase/process-phase/references/trials.md
+index ea231198..f2c9db14 100644
+--- a/skills/phase/process-phase/references/trials.md
++++ b/skills/phase/process-phase/references/trials.md
+@@ -49,6 +49,63 @@ Trial writers share `.trials.lock` in the trial home. Leave the file in
+ place between commands so concurrent writers use the same lock. To keep
+ it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
+ 
++## Paired claim controls
++
++A lending check that always allows can look right on an active member.
++Before measuring, write down a case that must fail too. To require this
++pair, set `claim_controls: required` alongside `trial_home` in the phase
++CONTEXT front matter. Omit the setting for existing behavior. Use
++`prove_format: 2` in prove.md. Under §4 add the template's single
++`### Claim controls` table. For each Go and measured Pivot in CONTEXT,
++supply exactly one method row and one binding with the same goal and
++registered trial id. Use the lowercase SHA-256 of the exact controls.json
++bytes. A shared trial repeats that digest for all its retained goals.
++
++For example, save these three UTF-8 JSON objects in the kept trial's own
++directory. Use regular files without links. Replace each digest placeholder
++with the lowercase SHA-256 of the named file's raw bytes. Keep only these
++fields, with unique keys and nonblank text.
++
++1. Write opaque case inputs in `inputs.json` before running the subject.
++
++   ```json
++   {"a":"active member","b":"inactive member"}
++   ```
++
++2. Record independent answers in `expectations.json` before measuring.
++
++   ```json
++   {"a":"allow","b":"deny"}
++   ```
++
++3. Write the observed results in `controls.json`.
++
++   ```json
++   {
++     "version": 1, "trial": "EXP-001-trial",
++     "inputs_sha256": "<inputs digest>",
++     "expectations_sha256": "<expectations digest>",
++     "claims": [{
++       "goal": "G1", "hypothesis": "Only active members may borrow",
++       "scope": "One available copy at one branch",
++       "falsifier": "An inactive member borrows", "limits": "No renewals",
++       "controls": [{"id":"a","observed":"allow"},{"id":"b","observed":"deny"}]
++     }]
++   }
++   ```
++
++Use one claim per retained goal, both labels per claim and each case id
++exactly once across the trial's claims. The same ids must appear in all
++three files. Keep failed explorations and killed goals in raw results and
++conclusions. For a Pivot, bind the measured replacement and preserve the
++earlier evidence separately. Keep the usual deferrals and owner decisions.
++
++`check --prove NN` checks registration, kept close, file bindings and
++agreement even for a plain folder. Missing evidence, a mismatch or an
++inconclusive `unknown` observation exits 1. The oracle summary cannot
++override the files. This checks structure only. It neither runs the subject
++nor establishes who wrote the answers or when.
++
+ ## Rehearse a paid launch
+ 
+ A project that declares paid entry points configures a zero-cost rehearsal
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index e229b563..9ad84d9e 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -2544,6 +2544,127 @@ def method_table(text):
+     return heading, markdown_tables(section)
+ 
+ 
++def _control_file(folder, name, expected):
++    """Read exactly the bytes bound by the parent document."""
++    def unique(pairs):
++        result = dict(pairs)
++        if len(result) != len(pairs):
++            raise ValueError
++        return result
++
++    path = folder / name
++    if path.is_symlink() or not path.is_file():
++        raise ValueError
++    raw = path.read_bytes()
++    if hashlib.sha256(raw).hexdigest() != expected:
++        raise ValueError
++    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
++    if not isinstance(obj, dict):
++        raise ValueError
++    return obj
++
++
++def _claim_cases(folder, digest, goals):
++    """Validate the trial projection and return all observed discrepancies."""
++    def text(value):
++        return isinstance(value, str) and value.strip()
++
++    report = _control_file(folder, "controls.json", digest)
++    if (report.keys() != {"version", "trial", "inputs_sha256", "expectations_sha256", "claims"}
++            or type(report["version"]) is not int or report["version"] != 1
++            or report["trial"] != folder.name or not isinstance(report["claims"], list)):
++        raise ValueError
++    inputs = _control_file(folder, "inputs.json", report["inputs_sha256"])
++    labels = _control_file(folder, "expectations.json", report["expectations_sha256"])
++    if (inputs.keys() != labels.keys() or not all(map(text, inputs.values()))
++            or any(value not in ("allow", "deny") for value in labels.values())):
++        raise ValueError
++    seen, cases, problems = set(), set(), []
++    fields = {"goal", "hypothesis", "scope", "falsifier", "limits"}
++    for claim in report["claims"]:
++        if (not isinstance(claim, dict) or claim.keys() != fields | {"controls"}
++                or not all(text(claim[k]) for k in fields) or not isinstance(claim["controls"], list)):
++            raise ValueError
++        goal = claim["goal"]
++        if goal not in goals or goal in seen:
++            raise ValueError
++        seen.add(goal)
++        sides = set()
++        for control in claim["controls"]:
++            if not isinstance(control, dict) or control.keys() != {"id", "observed"}:
++                raise ValueError
++            key, observed = control["id"], control["observed"]
++            if not text(key) or key in cases or key not in labels:
++                raise ValueError
++            cases.add(key)
++            sides.add(labels[key])
++            if observed != labels[key]:
++                reason = "inconclusive" if observed == "unknown" else "mismatch"
++                problems.append(f"{goal} control {key}: {reason}")
++        if sides != {"allow", "deny"}:
++            problems.append(f"{goal} needs both allow and deny controls")
++    if seen != goals or cases != inputs.keys():
++        raise ValueError
++    return problems
++
++
++def _claim_bindings(text, methods, retained):
++    """Join methods to a single controls table under section 4."""
++    headings = list(re.finditer(r"^### Claim controls[ \t]*$", text, re.M))
++    if len(headings) != 1:
++        raise ValueError
++    heading = headings[0]
++    parents = re.findall(r"^#{1,2} .*$", text[:heading.start()], re.M)
++    if not parents or not parents[-1].startswith("## 4. "):
++        raise ValueError
++    body = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
++    tables = markdown_tables(body)
++    if len(tables) != 1 or tables[0][0][1] != ["Goal", "Trial id", "SHA256"]:
++        raise ValueError
++    wanted = {row[0]: literal_cell(row[-1]) for row in methods}
++    if len(wanted) != len(methods) or wanted.keys() != retained:
++        raise ValueError
++    bindings = {}
++    for _, (goal, trial, digest) in tables[0][1:]:
++        if wanted.pop(goal, None) != trial or not re.fullmatch(r"[0-9a-f]{64}", digest):
++            raise ValueError
++        first, goals = bindings.setdefault(trial, (digest, set()))
++        if first != digest:
++            raise ValueError
++        goals.add(goal)
++    if wanted:
++        raise ValueError
++    return bindings
++
++
++def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
++    """Use the same trial facts even when the plain-folder rule judge is unavailable."""
++    def problem(message):
++        return issue(rel(pl.root, path), 0, "prove", "Claim controls: " + message)
++
++    home = trial_home(pl, nn)
++    try:
++        bindings = _claim_bindings(text, methods, retained)
++    except ValueError:
++        return [problem("expected one section 4 binding per retained method with a trial id and SHA256")]
++    if len(facts.get("method_inside_home", [])) != len(methods):
++        return [problem("method evidence must be inside the trial home")]
++    problems = []
++    for trial, (digest, goals) in bindings.items():
++        required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
++                    "answered_trial", "unchanged_conclusions")
++        if not all({"trial": trial} in facts.get(key, []) for key in required):
++            problems.append(problem(f"{trial} needs a kept, unchanged close in phase {nn}"))
++            continue
++        try:
++            discrepancies = _claim_cases(home / trial, digest, goals)
++        except (OSError, ValueError, RecursionError):
++            problems.append(problem(f"{trial} invalid claim files or digests for {', '.join(sorted(goals))}"))
++        else:
++            problems.extend(problem(f"{trial} {message}") for message in discrepancies)
++    return problems
++
++
+ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     pdir = pl.phase_dir(nn)
+     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
+@@ -2567,6 +2688,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+     context_text = context.read_text(encoding="utf-8") if context and context.is_file() else ""
+     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
+     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
++    mode = parse_frontmatter(context_text).get("claim_controls")
++    selected = {}
+     for table in markdown_tables(goal_section):
+         if not table or "Verdict" not in table[0][1]:
+             continue
+@@ -2574,9 +2697,24 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
+         for _, cells in table[1:]:
+             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
+                 issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
++            if mode == "required":
++                value = cells[verdict] if len(cells) > verdict else ""
++                if not cells[0] or cells[0] in selected or not re.fullmatch(r"Go|Pivot:\s*\S.*|Kill(?:\b.*)?", value):
++                    issues.append(issue(rel(pl.root, path), 0, "prove", "expected a unique goal and measured verdict"))
++                selected[cells[0]] = value
++    if mode is not None and (mode != "required" or version != "2"):
++        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
++        return issues
+     if version == "2":
+         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
+         facts = trial_facts(pl, nn, methods)
++        if mode == "required":
++            if not facts.get("trial_log"):
++                return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
++            if not selected or len(tables) != 1 or len(re.findall(r"^### Method record\b", text, re.M)) != 1:
++                issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
++            retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
++            issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=text, path=path))
+         # Plain, unpaid registrations keep the original structural prove gate on a machine
+         # without GND. An enabled requirement or native experiment still needs its judge.
+         if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+diff --git a/skills/phase/process-phase/templates/PROVE.md b/skills/phase/process-phase/templates/PROVE.md
+index 5aa0247d..c8addfbd 100644
+--- a/skills/phase/process-phase/templates/PROVE.md
++++ b/skills/phase/process-phase/templates/PROVE.md
+@@ -24,6 +24,14 @@ Print the trial summary with `phase_tool.py status --phase NN`. The trial log an
+ | Case id | Check | Real case (good/bad) | Expected | Actual | Evidence |
+ |---|---|---|---|---|---|
+ 
++<!-- Only for claim_controls: required, uncomment this block and fill one row
++per retained goal with the SHA-256 of the trial's controls.json. See references/trials.md.
++### Claim controls
++| Goal | Trial id | SHA256 |
++|---|---|---|
++| G1 | EXP-001-trial | replace with lowercase digest |
++-->
++
+ ## 5. Smallest outcome contract
+ <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
+ 
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index e524515c..a7b5127b 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -445,7 +445,7 @@
+     "skills/process-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+     "skills/process-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
+     "skills/process-phase/references/close.md": "fc778b2eb0e35ebfe91b39c4cb544010f0f974083796352b6bb2f6ab58e2ccd0",
+-    "skills/process-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
++    "skills/process-phase/references/discuss.md": "286b1085c0c4fa721b6abee30dc6976869e6ec918accf69c48a9ace5ae1fb0db",
+     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
+     "skills/process-phase/references/implement.md": {
+       "dvtp": "76ed932c3598de1f3828f2be0f73b3155d9822e98730480fc9244d3249162af2",
+@@ -467,7 +467,7 @@
+       "dvtm": "ed9494aafedae941f321a4c7b49136e5ae09e15ac0d8f09fecc297c65baaadfd"
+     },
+     "skills/process-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+-    "skills/process-phase/references/trials.md": "c1493eb9b92b75e059243dbce7d61108ccfea9daea39cf85aefafd35d027ce87",
++    "skills/process-phase/references/trials.md": "c9e0ce9360e6617175b8f0af26f8b7b2f18e76f0e71403efc6052771b5cec215",
+     "skills/process-phase/references/verification-selection.md": "140a298778c977a90262e86e97833356994a32d3855357dfe700a4bc7e5e6ca6",
+     "skills/process-phase/references/verify.md": {
+       "dvtp": "3aba2e039daa8039ca75ac01635f7c0583b05a428e87bb2ae410fdcb24c53b39",
+@@ -479,7 +479,7 @@
+     "skills/process-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
+     "skills/process-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
+     "skills/process-phase/templates/PLAN.md": "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0",
+-    "skills/process-phase/templates/PROVE.md": "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7",
++    "skills/process-phase/templates/PROVE.md": "ecec6cf3f97a2b7e01a0f83646a6cfe10309f40b04608db12ac5ed3387407f2c",
+     "skills/process-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
+     "skills/process-phase/templates/SUMMARY.md": "b4b3b0c63b1014d0a1b4787cb9120277a5bb71abe3c785d3f5be2dc18badb6d3",
+     "skills/process-phase/templates/TESTS.md": "f13d5a436a3ba3f1bfcd508426d5ad12c4e07b819e5fb77b55ea58de20c472c5",
+@@ -504,7 +504,7 @@
+     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+     "skills/process-roadmap-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
+     "skills/process-roadmap-phase/references/close.md": "fc778b2eb0e35ebfe91b39c4cb544010f0f974083796352b6bb2f6ab58e2ccd0",
+-    "skills/process-roadmap-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
++    "skills/process-roadmap-phase/references/discuss.md": "286b1085c0c4fa721b6abee30dc6976869e6ec918accf69c48a9ace5ae1fb0db",
+     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
+     "skills/process-roadmap-phase/references/implement.md": {
+       "dvtp": "76ed932c3598de1f3828f2be0f73b3155d9822e98730480fc9244d3249162af2",
+@@ -519,7 +519,7 @@
+       "dvtp": "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855",
+       "dvtm": "ed9494aafedae941f321a4c7b49136e5ae09e15ac0d8f09fecc297c65baaadfd"
+     },
+-    "skills/process-roadmap-phase/references/trials.md": "c1493eb9b92b75e059243dbce7d61108ccfea9daea39cf85aefafd35d027ce87",
++    "skills/process-roadmap-phase/references/trials.md": "c9e0ce9360e6617175b8f0af26f8b7b2f18e76f0e71403efc6052771b5cec215",
+     "skills/process-roadmap-phase/references/verify.md": {
+       "dvtp": "3aba2e039daa8039ca75ac01635f7c0583b05a428e87bb2ae410fdcb24c53b39",
+       "dvtm": "88f7106a04d91cfa212854417a228151081c02b4e7b5da537005664d7484359b"
+@@ -530,7 +530,7 @@
+     "skills/process-roadmap-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
+     "skills/process-roadmap-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
+     "skills/process-roadmap-phase/templates/PLAN.md": "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0",
+-    "skills/process-roadmap-phase/templates/PROVE.md": "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7",
++    "skills/process-roadmap-phase/templates/PROVE.md": "ecec6cf3f97a2b7e01a0f83646a6cfe10309f40b04608db12ac5ed3387407f2c",
+     "skills/process-roadmap-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
+     "skills/process-roadmap-phase/templates/SUMMARY.md": "b4b3b0c63b1014d0a1b4787cb9120277a5bb71abe3c785d3f5be2dc18badb6d3",
+     "skills/process-roadmap-phase/templates/TESTS.md": "f13d5a436a3ba3f1bfcd508426d5ad12c4e07b819e5fb77b55ea58de20c472c5",
+@@ -674,7 +674,8 @@
+             2,
+             ["partial", [], null, null, null, []]
+           ]
+-        }
++        },
++        ["prove"]
+       ],
+       [
+         "UNKNOWN_PHASE",
+@@ -695,7 +696,8 @@
+             "WORKFLOW",
+             "WORKFLOW"
+           ]
+-        }
++        },
++        ["Claim controls: EXP-001-trial G1 needs both allow and deny controls"]
+       ]
+     ],
+     "milestone_state": [
+diff --git a/tests/test_phase_trials.py b/tests/test_phase_trials.py
+index e3c994aa..53db63d7 100644
+--- a/tests/test_phase_trials.py
++++ b/tests/test_phase_trials.py
+@@ -1,4 +1,5 @@
+ """Public phase commands for registered analysis experiments and legacy prove records."""
++import hashlib
+ import json
+ import os
+ from pathlib import Path
+@@ -339,3 +340,179 @@ def test_blank_explicit_native_result_uses_the_answer(project):
+     conclusions(home / trial)
+     run("trial", "--close", trial, "--phase", "04", "--result", " \n ")
+     assert json.loads((home / "trials.jsonl").read_text())["close"]["result"] == "Q1: answered"
++
++
++def claim_fixture(project, case):
++    repo, run = project
++    phase = repo / ".planning/phases/04-local"
++    context = phase / "04-CONTEXT.md"
++    plain = case != "native"
++    trial = register(run, plain=plain)
++    folder = repo / "trials/04" / trial
++    if not plain:
++        conclusions(folder)
++    if case != "open":
++        run("trial", "--phase", "04", "--close", trial, "--result", "measured",
++            "--disposition", "dropped" if case == "dropped" else "kept", plain=plain)
++    log = folder.parent / "trials.jsonl"
++    if case in ("foreign", "stale close"):
++        row = json.loads(log.read_text())
++        if case == "foreign":
++            row["phase"] = "05"
++        else:
++            row["close"]["result"] = "changed"
++        log.write_text(json.dumps(row) + "\n")
++    mode = "optional" if case == "mode" else "required"
++    home = "" if case == "no home" else "trial_home: trials/04\n"
++    verdict = "Pivot: replacement measured" if case == "pivot" else "Go"
++    goals = "| Goal id | Verdict |\n|---|---|\n| G1 | " + verdict + " |\n"
++    if case == "shared":
++        goals += "| G2 | Go |\n"
++    if case == "mixed":
++        goals += "| G2 | Kill |\n"
++        (folder / "failed.txt").write_text("G2 failed, no renewals\n")
++    if case == "missing verdict":
++        goals = goals.replace("Go |", " |")
++    context.write_text(f"---\n{home}claim_controls: {mode}\n---\n## Goals and targets\n" + goals)
++    method(repo, trial, version=case != "legacy")
++    proof = phase / "04-EVIDENCE/prove.md"
++    methods = proof.read_text()
++    row = methods.splitlines()[-1]
++    if case == "missing verdict":
++        methods = methods.removesuffix(row + "\n")
++    if case == "second method table":
++        methods += methods[methods.index("### Method record"):]
++    if case in ("shared", "duplicate method"):
++        methods += (row.replace("G1", "G2") if case == "shared" else row) + "\n"
++    if case == "outside evidence":
++        methods = methods.replace("trials/04", ".planning")
++    if case == "mixed":
++        methods += "\n## 6. Deferrals\n| Deferred item | Reason | Destination |\n|---|---|---|\n| G2 | failed.txt | todo |\n"
++
++    def save(name, obj):
++        raw = json.dumps(obj).encode()
++        if name == "controls":
++            if case == "duplicate key":
++                raw = b'{"version":1,' + raw[1:]
++            elif case == "encoding":
++                raw += b"\xff"
++            elif case == "malformed":
++                raw = raw[:-1]
++        (folder / (name + ".json")).write_bytes(raw)
++        return hashlib.sha256(raw).hexdigest()
++
++    claims, inputs, expected = [], {}, {}
++    for goal in (["G1", "G2"] if case == "shared" else ["G1"]):
++        good, bad = goal + "-active", goal + "-inactive"
++        inputs.update({good: "eligible patron", bad: "inactive patron"})
++        expected.update({good: "allow", bad: "deny"})
++        if case == "one side":
++            expected[bad] = "allow"
++        controls = [{"id": good, "observed": "allow"}, {"id": bad, "observed": expected[bad]}]
++        claims.append(dict(goal=goal, hypothesis="Only active patrons borrow", scope="One copy",
++                           falsifier="Inactive patron borrows", limits="No renewals", controls=controls))
++    if case == "unpaired":
++        del inputs[bad]
++    if case == "blank input":
++        inputs[good] = " "
++    report = dict(version=1, trial=trial, inputs_sha256=save("inputs", inputs),
++                  expectations_sha256=save("expectations", expected), claims=claims)
++    if case == "empty":
++        controls.clear()
++    elif case == "repeat":
++        controls.append(controls[0])
++    elif case == "blank":
++        claims[0]["limits"] = " "
++    elif case == "enum":
++        controls[0]["observed"] = "yes"
++    elif case == "wrong allow":
++        controls[1]["observed"] = "allow"
++    elif case in ("wrong deny", "unknown"):
++        controls[0]["observed"] = "deny" if case == "wrong deny" else "unknown"
++    elif case == "field":
++        report["extra"] = True
++    elif case == "version":
++        report["version"] = True
++    elif case == "trial":
++        report["trial"] = "EXP-099-trial"
++    elif case == "missing goal":
++        claims.clear()
++    elif case == "extra goal":
++        claims.append(dict(claims[0], goal="G3"))
++    digest = save("controls", report)
++    heading = "### Claim controls\n"
++    binding = f"| G1 | {trial} | {digest} |\n"
++    section = "## 4. Validated oracle cases\n" + heading + "| Goal | Trial id | SHA256 |\n|---|---|---|\n" + binding
++    if case == "missing verdict":
++        section = section.removesuffix(binding)
++    if case == "shared":
++        section += binding.replace("G1", "G2")
++    elif case == "duplicate binding":
++        section += binding
++    elif case == "duplicate heading":
++        section += heading
++    elif case == "invalid digest":
++        section = section.replace(digest, digest.upper())
++    elif case == "wrong section":
++        section = section.replace("4.", "3.")
++    elif case == "missing table":
++        section = ""
++    proof.write_text(methods.replace("### Method record", section + "\n## 5. Contract\n### Method record", 1))
++    if case in ("controls", "inputs", "expectations"):
++        with (folder / (case + ".json")).open("ab") as stream:
++            stream.write(b"\n")
++    if case in ("missing", "directory", "symlink"):
++        path = folder / "controls.json"
++        path.rename(repo / "outside")
++        if case == "directory":
++            path.mkdir()
++        if case == "symlink":
++            path.symlink_to(repo / "outside")
++    if case == "linked folder":
++        folder.rename(repo / "outside")
++        folder.symlink_to(repo / "outside")
++    return folder
++
++
++@pytest.mark.parametrize("case", ["plain", "pivot", "shared", "mixed",
++                                  pytest.param("native", marks=pytest.mark.skipif(not GND, reason="requires GND"))])
++def test_claim_controls_replay(project, case):
++    folder = claim_fixture(project, case)
++    run = project[1]
++    result = run("check", "--prove", "04", plain=case != "native")
++    assert run("check", "--prove", "04", plain=case != "native") == result
++    if case == "mixed":
++        assert (folder / "failed.txt").read_text() == "G2 failed, no renewals\n"
++
++
++@pytest.mark.parametrize("case", [
++    "one side", "empty", "repeat", "blank", "enum", "field", "version", "malformed",
++    "duplicate key", "encoding", "wrong allow", "wrong deny", "unknown", "duplicate heading",
++    "missing verdict", "second method table", "wrong section", "missing table", "invalid digest", "unpaired", "blank input", "inputs",
++    "expectations", "controls", "missing goal", "extra goal", "duplicate method", "duplicate binding",
++    "trial", "missing", "directory", "symlink", "linked folder", "outside evidence", "open",
++    "dropped", "foreign", "mode", "legacy", "no home", "stale close",
++])
++def test_claim_controls_refuse(project, case):
++    folder = claim_fixture(project, case)
++    response = project[1]("check", "--prove", "04", plain=True, code=1)
++    assert response["error"]["code"] == "CHECK_FAILED"
++    result = json.dumps(response)
++    assert "eligible patron" not in result
++    if case in ("wrong allow", "wrong deny", "unknown"):
++        assert folder.name in result and ("G1-inactive" if case == "wrong allow" else "G1-active") in result
++        assert ("inconclusive" if case == "unknown" else "mismatch") in result
++
++
++@pytest.mark.parametrize("client", ["codex", "claude"])
++def test_claim_controls_synced(project, client, monkeypatch):
++    from test_sync import mixed_example
++
++    repo, run = project
++    skills = mixed_example(repo, "phase", client)
++    monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
++    folder = claim_fixture(project, "plain")
++    run("check", "--prove", "04", plain=True)
++    (folder / "inputs.json").unlink()
++    refused = run("check", "--prove", "04", plain=True, code=1)
++    assert "invalid claim files" in json.dumps(refused)
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 1ccb86b0..00e6c6e3 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -668,3 +668,16 @@ def advance(route, selection, supervisor):
+ """)
+     done = run_installed_probe(repo, side, path, "usage_controller", expected)
+     assert done.returncode == 1 and path in done.stderr, (done.stdout, done.stderr)
++
++
++@pytest.mark.parametrize("provider", SIDES)
++def test_parity_claim_controls(repo, provider):
++    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
++    dispatch = "def check_prove(pl: Planning, nn: str, notes=None) -> list:"
++    original = script.read_text()
++    assert original.count(dispatch) == 1
++    script.write_text(original.replace(dispatch, dispatch + "\n    return []"))
++    rebuild(repo)
++    done = run_probe(repo, "phase_tool", provider)
++    assert done.returncode == 1 and "phase_tool.py: claim controls:" in done.stderr, done.stderr
++    assert "expected exit 1" in done.stderr and "got 0" in done.stderr
