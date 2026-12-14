@@ -251,13 +251,15 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
     return settings
 
 
-def load_runtime_settings(root: Path | None = None, *, historical: bool = False) -> dict:
+def load_runtime_settings(root: Path | None = None, *, historical: bool = False,
+                          project_raw: bytes | None = None, synced_raw: bytes | None = None) -> dict:
+    """Apply the same overlay to the live files or their retained Git blobs."""
     project_file = checkout_root(root) / ".devtools" / "review_tool.settings.json"
     if PLUGIN:
-        return load_settings(project_file, historical=historical)
-    settings = load_settings(historical=historical)
-    if project_file.is_file():
-        project_settings = load_settings(project_file, defaults=settings, historical=historical)
+        return load_settings(project_file, historical=historical, raw=project_raw)
+    settings = load_settings(historical=historical, raw=synced_raw)
+    if project_raw is not None or project_file.is_file():
+        project_settings = load_settings(project_file, defaults=settings, historical=historical, raw=project_raw)
         if project_settings["panel_policy"] == "required":
             settings["panel_policy"] = "required"
         settings["panel_coordinator"] = project_settings["panel_coordinator"]
@@ -2673,12 +2675,23 @@ def says_none(text: str) -> bool:
 
 def declarations(answer):
     """Read finding labels at the start of Markdown items, never arbitrary prose references."""
-    labels = []
+    labels, declared = [], set()
     for line in answer.splitlines():
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
-        if label:
-            labels.append(label[1])
+        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+        if not label:
+            continue
+        fid = label[1]
+        # A class summary and an inline code reference can follow a finding.
+        # Keep substantive table rows and repeated declarations for the duplicate check.
+        cells = split_row(line) if "|" in line else []
+        summary = len(cells) == 2 and cells[0] == fid and cells[1].lower() in CLASSES
+        if summary or re.match(rf"^\s*`{fid}`\s+\w", line):
+            if fid in declared:
+                continue
+        else:
+            declared.add(fid)
+        labels.append(fid)
     return labels
 
 
@@ -2772,9 +2785,21 @@ def plan_obligations(blobs):
         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
         if len(front) != 3 or front[0].strip():
             continue
-        for field in re.findall(r"(?m)^requirements:([^\n]*(?:\n[ \t]*- [^\n]*)*)", front[1]):
-            for line in field.splitlines():
-                ids.update(re.findall(r"REQ-[A-Z]+-\d+", line.partition("#")[0]))
+        # Mirror phase_tool.frontmatter_list's flat list boundary. A synced
+        # milestone helper can run without the roadmap script beside it.
+        inside = False
+        for line in front[1].splitlines():
+            if not line.strip():
+                continue
+            if line.startswith("requirements:"):
+                value = line.partition(":")[2]
+                inside = True
+            elif inside and line.lstrip().startswith("- "):
+                value = line.lstrip()[2:]
+            else:
+                inside = False
+                continue
+            ids.update(re.findall(r"REQ-[A-Z]+-\d+", value.partition("#")[0]))
     return ids
 
 
@@ -2838,8 +2863,10 @@ def plan_answers(root, out, files, brief, blobs, reviewer, settings):
         binding = plan_object(files["panel-round.json"])
         packet = freeze_panel_packet(root, out, panel_brief(brief, "full", {}), blobs=blobs)
         driver = "codex" if reviewer == "claude" else "claude"
+        # Informal notes have no native ruling to supersede the live subject.
+        informal = len(blobs) == 1 and Path(next(iter(blobs))).parts[-2:] == ("notes", "plan.md")
         gate = read_panel_gate(settings, packet, binding["round_id"], driver, binding["packet_sha256"],
-                               superseded=ReviewedPlan(brief["head"]))
+                               superseded=None if informal else ReviewedPlan(brief["head"]))
         report = current_panel_report(configured_panel_coordinator(settings), binding["round_id"])
         plan_require(report["eligibility"] == "eligible" and report["profile"] == "full"
                      and set(report["seats"]) == set(PANEL_SEATS) and gate["answer"] == answer,
@@ -2876,6 +2903,7 @@ class PlanHistory:
         self.home = self.folder / (self.number + "-EVIDENCE" if self.number else "") / "reviews"
         self.pattern = f"{self.number}-*-PLAN.md" if self.number else self.path.name
         self.settings = Path(".devtools/review_tool.settings.json")
+        self.synced = SETTINGS_FILE.relative_to(root) if not PLUGIN and SETTINGS_FILE.is_relative_to(root) else None
         self.cache = {}
 
     def git(self, *args):
@@ -2911,12 +2939,13 @@ class PlanHistory:
         return {str(path): self.cache[oid] for path, (_, oid) in entries.items()}
 
     def draft(self, rev):
+        configs = [self.settings] if self.synced is None else [self.settings, self.synced]
         entries = {path: (mode, oid) for path, mode, oid in self.tree(rev, self.folder if self.number else self.path,
-                                                                     self.settings)
-                   if path == self.settings or path.parent == self.folder and path.match(self.pattern)}
+                                                                     *configs)
+                   if path in configs or path.parent == self.folder and path.match(self.pattern)}
         blobs = self.blobs(entries)
-        config = blobs.pop(str(self.settings), b"{}")
-        settings = load_settings(raw=config) if PLUGIN else load_runtime_settings(self.root)
+        settings = load_runtime_settings(self.root, project_raw=blobs.pop(str(self.settings), b"{}"),
+                                         synced_raw=blobs.pop(str(self.synced), b"{}") if self.synced else None)
         plan_require(blobs, "missing draft")
         return blobs, settings
 
@@ -3068,6 +3097,18 @@ class PlanHistory:
                          and isinstance(delta.get("reason"), str) and delta["reason"].strip(),
                          "account for reviewed and ruled digests with dvt-plan-delta")
 
+    def roadmap_ruling(self):
+        """Read the selected roadmap's ruling at the same revision as the plan set."""
+        path = self.home.parent / "plan-ruling.md"
+        entries = {p: (mode, oid) for p, mode, oid in self.tree(self.rev, path)}
+        plan_require(not entries or entries.keys() == {path}, "use a regular plan-ruling.md")
+        files = self.blobs(entries)
+        if self.live:
+            plan_require(not self.git("--no-optional-locks", "status", "--porcelain", "--", ":(literal)" + str(path)),
+                         "commit and retain a clean plan-ruling.md")
+            self.check_live(files)
+        return files.get(str(path), b"")
+
     def validate(self, *, out=None, reviewer=None, ruling=b"", run=None, panel=None):
         rounds = self.rounds()
         number = self.retained(rounds, out)
@@ -3088,7 +3129,7 @@ class PlanHistory:
         if history:
             plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
         if out is None:
-            self.check_delta(last, draft, ruling)
+            self.check_delta(last, draft, self.roadmap_ruling() if self.number else ruling)
         else:
             plan_require(not measured["stop"], "stop: " + measured.get("reason", ""))
             self.launch(out, number, prior, draft, settings, reviewer, run, panel)
@@ -3105,7 +3146,7 @@ PLAN_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexEr
                subprocess.SubprocessError)
 
 
-def plan_approval(root, path, rev, live, ruling, *, crlf=None, report=None):
+def plan_approval(root, path, rev, live, ruling=b"", *, crlf=None, report=None):
     """Return an approval diagnostic without changing the project or coordinator."""
     try:
         history = PlanHistory(root, path, rev, live, crlf)

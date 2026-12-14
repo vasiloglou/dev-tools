@@ -119,8 +119,9 @@ Use `review_tool.py brief` with `--subject plan` and one `--file` per plan in
 filename order. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
 reply and each seat's classifications before editing. Use the shared plan
 round rules in `review-convergence.md`. Retain history through gaps. For a
-repair, record `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
-plan-set digests and the owner's reason. A Full panel counts once. Even in
+repair, commit `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
+plan-set digests and the owner's reason. Keep that regular file unchanged
+in the index and working tree at approval. A Full panel counts once. Even in
 auto mode another round requires explicit owner selection, remaining budget,
 a stop criterion and sufficient evidence that no stop has fired.
 

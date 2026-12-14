@@ -12,7 +12,11 @@ A new milestone plan needs one independent review. Roadmap plans need none
 unless the owner selects one. Keep the existing permissions for the tool,
 packet and cost. A selection records scope. It cannot authorize a launch.
 
-Commit the draft first. Include exactly one line for the actual driver.
+Commit the draft and any review settings first. A synced helper uses its
+own settings. The project can also require a panel and select the coordinator.
+Keep that policy in effect through approval.
+
+Include exactly one line for the actual driver.
 For example, a Codex driver using the default milestone allowance writes
 
 ```text
@@ -60,8 +64,9 @@ The owner judges any additional stop criterion and changes in scope.
    blocks further review. A stop leaves every blocker to be resolved.
 5. Commit the dispositions. If the ruled bytes differ from the latest
    reviewed draft, the owner must account for the change. Put one line in
-   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Replace
-   both placeholders with full SHA-256 values. For a roadmap use the
+   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Commit the
+   ruling as a regular file and keep it clean at approval, including after
+   gaps. Replace both placeholders with full SHA-256 values. For a roadmap use the
    existing plan-set digest over the sorted filename-to-digest mapping.
 
 ```text

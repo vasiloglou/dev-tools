@@ -4316,15 +4316,13 @@ def evidence_problems(pl: Planning, nn: str) -> list:
     return []
 
 
-def roadmap_plan_review(pl, paths, evidence):
+def roadmap_plan_review(pl, paths):
     """Reuse the installed alias or a synced copy beside phase_tool."""
     script = (PLUGIN / "skills/process-phase/scripts/review_tool.py" if PLUGIN else SCRIPT_DIR / "review_tool.py")
     if not script.is_file():
         return "plan review: missing review_tool.py"
     helper = runpy.run_path(str(script))
-    ruling = evidence.parent / "plan-ruling.md"
-    return helper["plan_approval"](pl.root, paths[0], "HEAD", True,
-                                   ruling.read_bytes() if ruling.is_file() else b"")
+    return helper["plan_approval"](pl.root, paths[0], "HEAD", True)
 
 
 def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=None) -> list:
@@ -4349,7 +4347,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
                 dedup_require(contract, f"run dedup-init {nn} before plan approval")
                 paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
                 dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
-                if current and paths and (problem := roadmap_plan_review(pl, paths, evidence)):
+                if current and paths and (problem := roadmap_plan_review(pl, paths)):
                     problems.append(problem)
                 for path in paths:
                     dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),

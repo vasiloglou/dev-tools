@@ -9456,6 +9456,54 @@ def test_plan_triage_roadmap_optional(roadmap_scan):
     assert not (p.evidence / "reviews").exists()
 
 
+def test_plan_triage_r1_regression_roadmap_ruling(roadmap_scan):
+    from test_review_tool import DEFECT, fixture_answer, fixture_round, plan_ledger, plan_row, plan_selection
+
+    p = roadmap_scan
+    p.prepare_scan()
+    plans = [p.first, p.second]
+
+    def digest():
+        files = {plan.name: progress_digest(plan) for plan in plans}
+        return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+    p.first.write_text(p.first.read_text() + "\n" + plan_selection("codex", decision="owner selected", rounds=[1]))
+    commit(p.root)
+    reviewed = digest()
+    out = p.evidence / "reviews/plan-r1"
+    fixture_round(p, out, files=plans, subject="plan")
+    row = plan_row("claude", Class="blocking", Action="add", Obligation="REQ-CORE-001", Disposition="open")
+    fixture_answer(out, DEFECT, plan_ledger(row))
+    commit(p.root)
+    p.second.write_text(p.second.read_text() + "\nMatch suffixes exactly.\n")
+    commit(p.root)
+    row.update(Disposition="fixed", Notes="test_filters_files", **{"Repaired at": git_in(p.root, "rev-parse", "HEAD")})
+    (out / "FINDINGS.md").write_text(plan_ledger(row))
+    commit(p.root)
+    ruling = p.evidence / "plan-ruling.md"
+    delta = dict(reviewed=reviewed, ruled=digest(), reason="F1 clarifies matching")
+    data = "dvt-plan-delta " + json.dumps(delta) + "\n"
+    p.blocked("dvt-plan-delta", *APPROVE_SCAN)
+    ruling.write_text(data)
+    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+    target = ruling.rename(p.evidence / "other.md")
+    ruling.symlink_to(target.name)
+    commit(p.root)
+    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+    ruling.unlink()
+    target.rename(ruling)
+    commit(p.root)
+    p.approve_scan(entry="process-roadmap-phase")
+    p.run("advance", "--to", "gaps_found")
+    ruling.write_text(data + "\n")
+    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+    git_in(p.root, "add", "--", str(ruling))
+    ruling.write_text(data)
+    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+    git_in(p.root, "add", "--", str(ruling))
+    assert p.run(*APPROVE_SCAN)["to"] == "plan_approved"
+
+
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
 def test_mvp_roadmap_traceability_cells(side):
     import runpy
