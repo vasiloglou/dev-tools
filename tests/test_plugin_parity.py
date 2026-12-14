@@ -46,6 +46,17 @@ def repo(tmp_path):
     return tmp_path
 
 
+def test_disposable_project_disables_background_maintenance(tmp_path):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    project = runner["project_at"](tmp_path)
+    for key, value in (("maintenance.auto", "false"), ("gc.auto", "0")):
+        actual = subprocess.check_output(["git", "config", "--local", key], cwd=project, text=True)
+        assert actual.strip() == value
+    before = runner["_snapshot"](project)
+    (project / ".git/objects/maintenance.lock").touch()
+    assert runner["_snapshot"](project) != before
+
+
 def test_offline_parity():
     check_summary(gate(ROOT))
 

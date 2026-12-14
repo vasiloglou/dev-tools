@@ -88,7 +88,7 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "135cfe5a3b0b2f51327009e18cbbbcfebfd26101fee8dcba37aaf4aacecff3de"
+WORKFLOW_SHA256 = "cce6ccd1867da03846d2e404556d8362f88706ec157835e5afa7d846f26a926b"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
 CASE_SHA256 = "12b4b6bf4e696bf2613feee499531caede8aca6cf9ec3652d3120926266b63f1"
@@ -351,6 +351,9 @@ def project_at(root):
     (project / ".devtools").mkdir(parents=True)
     (project / ".devtools/project.md").write_text("# Adopter policy\n")
     invoke(project, "git", "init", "-q", "--template=", "-b", "main", env=environment(root))
+    # A background Git process can create maintenance.lock during a read-only snapshot.
+    invoke(project, "git", "config", "--local", "maintenance.auto", "false")
+    invoke(project, "git", "config", "--local", "gc.auto", "0")
     return project
 
 
