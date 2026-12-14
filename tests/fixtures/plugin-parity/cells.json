@@ -137,8 +137,8 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators and read the gate of a native numbered record",
-      "negative": "Refuse duplicate record fields and missing spec or ruling instructions",
+      "positive": "Resolve the two coordinators, read a native numbered record and bind the first listing check",
+      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, unselected phases and additions without core proof",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
@@ -398,12 +398,12 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtp": "e28aa8d486410de80fde6c570ff3eca17d702e296ce2abb5085017708825cb82",
-      "dvtm": "ab40f8b824fa62161eaf26a1b22ba9143ac70f8a9dae009dbefb91e7f0e487e1"
+      "dvtp": "0ea4b35a41cd6f774eebde18c7dcb7486efec67f606ac343c391638d19c248f1",
+      "dvtm": "e7e448fa68ddb8d99272fa2a6c8f9baa886a4aefc2e33e61e30f9e9750c3642f"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
-    "skills/process-milestone-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
+    "skills/process-milestone-phase/references/milestone-record-format.md": "ce8e9344606d79e7abd0854dd46cbda9a98b10514fc5c7d1755cd82ed3598881",
     "skills/process-milestone-phase/references/review-and-record.md": "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d",
     "skills/process-milestone-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
     "skills/process-milestone-phase/references/review-tool.md": "3c2fa0c6a6ad04bc767eb7c2324570f92d0eee044ce749068b938ad010b423c4",
@@ -412,8 +412,8 @@
     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
     "skills/process-milestone-phase/references/verification-selection.md": "1a772a1e4d1a5afffd5a2c01938d7fd8ecc2b28a8650cc0d49ede34eb4022977",
     "skills/process-milestone/SKILL.md": {
-      "dvtp": "50eeec2c248fcd295eee9360cb4d7be4a7d7d7a9080c778c1407d6df4a99530e",
-      "dvtm": "cbc6446e383076dd6104ed41290df52f5868bc5bb913855d31ad2ee869043e2e"
+      "dvtp": "8a9e4477c7d60bb4016e0af5f410641a65774fcc94692688f14efd7344c42b1a",
+      "dvtm": "f3e833d625db05a3ae38e450ccfdf2f0dadb390ceb7867b20200cfb38c57f06a"
     },
     "skills/process-phase/SKILL.md": {
       "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf",
@@ -433,7 +433,7 @@
       "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
       "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
     },
-    "skills/process-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
+    "skills/process-phase/references/milestone-record-format.md": "ce8e9344606d79e7abd0854dd46cbda9a98b10514fc5c7d1755cd82ed3598881",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-phase/references/plan.md": {
       "dvtp": "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
@@ -544,8 +544,8 @@
     },
     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
     "skills/start-milestone/SKILL.md": {
-      "dvtp": "2b8d92ee2d40cbc1abdb46da50198ff9719a9bcc88fea0ba932d402e48924f2f",
-      "dvtm": "c5b34e422150944660a6635b8ba6752d0a65a2bcfe525771e2d38e96d1d0b162"
+      "dvtp": "093bfaf48b2e4c2308a1e99820de8d2817dccb1b6885c4340e390becd94206ac",
+      "dvtm": "f5ffe8180bc7aef4d749e1e1084d951f8d69da351eb87fcd9d5ca8e2e0ffca8e"
     },
     "skills/workflow-routing/SKILL.md": {
       "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
@@ -581,16 +581,22 @@
       "UNKNOWN_PHASE"
     ],
     "milestone_state": [
-      {
-        "station": "phase-1",
-        "gates": [
-          {
-            "command": "check",
-            "exit": "0"
-          }
-        ]
-      },
-      "('BAD_RECORD', 'duplicate or misplaced record field: station')"
+      [
+        {
+          "station": "phase-1",
+          "gates": [
+            {
+              "command": "check",
+              "exit": "0"
+            }
+          ]
+        },
+        "LIST"
+      ],
+      [
+        "('BAD_RECORD', 'duplicate or misplaced record field: station')",
+        "DEPENDENCY"
+      ]
     ],
     "phase_selection": [
       [

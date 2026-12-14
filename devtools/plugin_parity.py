@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
+CASE_SHA256 = "0829046c2ac825a644ff9d7e7c062523ca407ea64506d6d4d28ca6a8a566ba76"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -480,6 +480,14 @@ def exercise_route(project, plugins, provider, mode, client):
     return normalized, effects
 
 
+SAMPLE_PLAN = """# Plan
+## 4. Phase 1
+O1 List tracked sources
+dvt-mvp {"version":1,"outcome":"List sources","core":["phase-1"],"requirement":"LIST","command":"git ls-files src/sample.py","expected":"src/sample.py","checkpoint":"first run"}
+dvt-close {"phases":["phase-1","phase-2"],"questions":[],"requirements":{"exit":"git ls-files"},"slow":{"command":"pytest tests"}}
+"""
+
+
 def milestone_setup(project, plugin, client):
     """Read a native plan gate, then request an unapproved unit in the same checkout."""
     env = environment(project.parent)
@@ -487,7 +495,7 @@ def milestone_setup(project, plugin, client):
     (home / "notes").mkdir(parents=True)
     (project / ".planning/PROJECT.md").write_text("# Disposable project\n")
     plan = home / "notes/sample-plan.md"
-    plan.write_text("# Plan\n## 4. Phase 1\nO1 Read Git state\n")
+    plan.write_text(SAMPLE_PLAN)
     name = plan.relative_to(project)
     checksum = digest(plan.read_bytes())
     (home / "001-plan.md").write_text(f"""---
@@ -517,16 +525,18 @@ None
            "commit", "-qm", "Record fixture plan", env=env)
     before = _snapshot(project.parent)
     answers = []
-    for unit, code in (("sample", 0), ("missing", 1)):
+    for unit, phase, refusal in (("sample", "phase-1", None), ("missing", "phase-1", "NO_PLAN"),
+                                 ("sample", "phase-3", "BAD_PLAN")):
         tool = plugin / "skills/process-phase/scripts/phase_tool.py"
         out, _ = invoke(project, sys.executable, "-I", "-S", "-B", tool, "milestone", "setup", "--name", unit,
-                        "--phase", "phase-1", "--harness", client, "--format", "json", env=env, code=code)
+                        "--phase", phase, "--harness", client, "--format", "json", env=env, code=int(bool(refusal)))
         require(_snapshot(project.parent) == before, "milestone setup changed project files")
         reply = json.loads(out)
-        if code:
-            answers.append(observed(reply["error"]["code"], "NO_PLAN"))
+        if refusal:
+            answers.append(observed(reply["error"]["code"], refusal))
         else:
             data = reply["data"]
+            observed(data["legacy"], False)
             answers.append(observed([data["target"], data["status"], data["plan_sha256"]],
                                     ["sample/phase-01", "plan_approved", checksum]))
     return {"milestone": answers}
@@ -941,10 +951,26 @@ class Probes:
         return entry["id"], denied["error"]["code"]
 
     def milestone_state(self, path):
-        read = load(path)["record_header"]
+        state = load(path)
+        read = state["record_header"]
         header = "---\nstation: phase-1\ngates:\n  - command: check\n    exit: 0\n"
-        return (observed(read(header), {"station": "phase-1", "gates": [{"command": "check", "exit": "0"}]}),
-                refused("duplicate or misplaced", read, header + "station: phase-2\n"))
+        good = observed(read(header), {"station": "phase-1", "gates": [{"command": "check", "exit": "0"}]})
+        duplicate = refused("duplicate or misplaced", read, header + "station: phase-2\n")
+        db = state["Checkout"](self.root, None)
+        receipt = dict(obligations={"O1": ["LIST"]}, requirements={"LIST": "git ls-files src/sample.py"},
+                       dependencies={}, paths=["src/sample.py"])
+        spec = "O1 LIST\ngit ls-files src/sample.py\n"
+        first, later = [state["Milestone"](db, ".planning", "sample", p) for p in ("phase-1", "phase-2")]
+        for unit in (first, later):
+            unit.contracts[db.head] = state["core_contract"](SAMPLE_PLAN.encode(), unit.phase)
+        observed(first.coverage(db.head, receipt, spec), None)
+        try:
+            later.coverage(db.head, receipt, spec)
+        except state["Refusal"] as exc:
+            missing = observed(exc.args[0], "DEPENDENCY")
+        else:
+            raise ValueError("missing refusal: DEPENDENCY")
+        return [good, first.contracts[db.head]["requirement"]], [duplicate, missing]
 
     def coder_pool(self, path):
         tool = load(path)
@@ -1122,8 +1148,8 @@ def route_observations(lane, cell, result):
     for event in events:
         if isinstance(event, dict):
             if "milestone" in event:
-                positive, negative = event["milestone"]
-                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == "NO_PLAN",
+                positive, *negative = event["milestone"]
+                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == ["NO_PLAN", "BAD_PLAN"],
                         "missing native setup controls")
                 actual.append(("milestone", 0))
             else:

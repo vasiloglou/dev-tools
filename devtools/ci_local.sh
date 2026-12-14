@@ -39,8 +39,8 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "1b97bf905e786296abf58655db49aab0e744c1898ba34dbee78ce441fbad1f33",
-    "tests/fixtures/plugin-parity/cells.json": "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762",
+    "devtools/plugin_parity.py": "bc25047dda9bb72c643ea4ac385e778ae2f5cbd2a86876d15db46f4824993d48",
+    "tests/fixtures/plugin-parity/cells.json": "0829046c2ac825a644ff9d7e7c062523ca407ea64506d6d4d28ca6a8a566ba76",
 }.items():
     path = Path(name)
     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:

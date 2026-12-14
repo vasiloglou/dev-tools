@@ -55,6 +55,8 @@ class Completion(NamedTuple):
     state: State
     details: dict
     artifacts: frozenset[str]
+    prerequisites: dict
+    core: dict | None
 
 
 def require(condition, code, message):
@@ -84,6 +86,66 @@ def document(data, code):
         raise Refusal(code, f"invalid JSON: {exc}") from exc
     require(isinstance(value, dict), code, "expected a JSON object")
     return value
+
+
+def declaration(data, label, code, *, optional=False, prose=False):
+    """Only physical Markdown line endings delimit JSON, even inside a Unicode document."""
+    lines = [line for line in re.split(r"\r\n?|\n", data.decode())
+             if (not prose and line.lstrip().startswith(label))
+             or re.search(rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*[\[{{]", line)
+             or re.fullmatch(rf"\s*{label}(?:\s+(?:null|true|false))?\s*", line)]
+    if optional and not lines:
+        return None
+    require(len(lines) == 1 and lines[0].startswith(label + " "), code, f"bind exactly one {label} line")
+    try:
+        return document(lines[0][len(label)+1:].encode(), code)
+    except Refusal as exc:
+        raise Refusal(code, f"invalid {label}: {exc.args[1]}") from exc
+
+
+def close_selection(plan, code):
+    contract = declaration(plan, "dvt-close", code)
+    phases = contract.get("phases")
+    require(isinstance(phases, list) and phases and all(isinstance(p, str) and re.fullmatch(PHASE, p) for p in phases)
+            and len(set(phases)) == len(phases), code, "name unique required phase IDs in dvt-close order")
+    return contract
+
+
+def core_contract(plan, phase):
+    mvp = declaration(plan, "dvt-mvp", "BAD_PLAN", optional=True)
+    if mvp is None:
+        return None
+    phases = close_selection(plan, "BAD_PLAN")["phases"]
+    core = mvp.get("core")
+    fields = {"outcome", "requirement", "command", "expected", "checkpoint"}
+    require(mvp.keys() == fields | {"version", "core"} and type(mvp["version"]) is int and mvp["version"] == 1
+            and all(isinstance(mvp[k], str) and mvp[k].strip() for k in fields)
+            and re.fullmatch(r"[a-zA-Z0-9]+(?:[_.-][a-zA-Z0-9]+)*", mvp["requirement"])
+            and mvp["command"] == mvp["command"].strip() and run_command(mvp["command"]),
+            "BAD_PLAN", "bind dvt-mvp version 1, outcome, requirement, command, expected result and checkpoint")
+    require(isinstance(core, list) and core and core == phases[:len(core)],
+            "BAD_PLAN", "dvt-mvp core must be a nonempty prefix of dvt-close phases")
+    require(phase is None or phase in phases, "BAD_PLAN", f"{phase} is not selected by dvt-close")
+    return mvp
+
+
+def verify_core(mvp, phase, receipt, proofs):
+    """Walk only verified dependency edges of this approval, starting at the consumer."""
+    if mvp is None:
+        return
+    core = mvp["core"]
+    if phase not in core:
+        terminal = proofs.get(core[-1])
+        require(terminal is not None and terminal.core == mvp,
+                "DEPENDENCY", f"need verified core proof for {core[-1]} under this dvt-mvp declaration")
+        return
+    if phase == core[-1]:
+        require(receipt["requirements"].get(mvp["requirement"]) == mvp["command"],
+                "COVERAGE", "bind the exact dvt-mvp core requirement and command")
+    for prior in reversed(core[:core.index(phase)]):
+        require(prior in receipt["dependencies"] and prior in proofs,
+                "DEPENDENCY", f"{phase} requires core dependency {prior}")
+        phase, receipt = prior, proofs[prior].state.receipt
 
 
 def literal_path(root, name):
@@ -444,7 +506,7 @@ def decision_note(raw, expected, *, decisions=None):
 def verification():
     return Milestone.companion("phase_verification.py", record_header=record_header,
                                check_sections=check_sections, Milestone=Milestone, PHASE=PHASE,
-                               run_command=run_command)
+                               run_command=run_command, close_selection=close_selection)
 
 
 def roadmap(pl, args, tool, nn, state, path, replay):
@@ -478,7 +540,9 @@ class Milestone:
         self.target = f"{name}/phase-{int(number):02d}{suffix}"
         safe(checkout.root, self.notes)
         self.unit = dict(project=checkout.project, planning_dir=planning, milestone=name, phase=phase)
-        self.prerequisites = set()
+        self.prerequisites = {}
+        self.contracts = {}
+        self.legacy_base = None
         self._tests = None
         self._execution = None
 
@@ -527,7 +591,46 @@ class Milestone:
                 and cells[4:] == ["owner approved", ""], code, f"need one human-approved {dec} row for {marker}")
         return rows[0]
 
-    def binding(self, rev):
+    def legacy(self, rev, record):
+        """Verify the first committed pin and the unchanged pair, including during replay."""
+        code = "LEGACY"
+        if self.legacy_base is None:
+            original = None
+            for change in self.git.history(self.git.head, self.project):
+                data = self.git.historical(change, self.project, code) if self.git.tree(change, self.project) else b""
+                pin = declaration(data, "dvt-legacy-base", code, optional=True)
+                if pin is None and original is None:
+                    continue
+                require(pin is not None and pin.keys() == {"commit"} and isinstance(pin["commit"], str)
+                        and re.fullmatch(r"[0-9a-f]{%d}" % len(self.git.head), pin["commit"]),
+                        code, "preserve one full dvt-legacy-base commit ID")
+                line = re.search(rb"(?:\A|(?<=[\r\n]))dvt-legacy-base [^\r\n]*", data).group()
+                if original is None:
+                    base = pin["commit"]
+                    self.ancestor(base, self.git.parent(change, code))
+                    original = line
+                require(line == original, code, "the original dvt-legacy-base pin changed")
+            require(original, code, "missing dvt-mvp and no committed legacy pin")
+            self.legacy_base = base
+        base = self.legacy_base
+        project = self.read(rev, self.project, code)
+        if declaration(project, "dvt-legacy-base", code, optional=True) is None:
+            self.ancestor(rev, base)
+        else:
+            self.ancestor(base, rev)
+        require(all(self.git.tree(rev, p) == self.git.tree(base, p) for p in (self.plan, f"{self.home}/{record}"))
+                and record == self.latest(base, "plan", code),
+                code, "only the unchanged legacy plan and ruling at the pin may omit dvt-mvp")
+
+    def ancestor(self, before, after):
+        message = "the legacy pin must establish pre-upgrade ancestry"
+        try:
+            common = git(self.git.root, "merge-base", before, after).decode().strip()
+        except Refusal as exc:
+            raise Refusal("LEGACY", message) from exc
+        require(common == before, "LEGACY", message)
+
+    def binding(self, rev, *, replay=False):
         project = self.read(rev, self.project, "NO_PROJECT")
         plan = self.read(rev, self.plan, "NO_PLAN")
         record = self.latest(rev, "plan", "MISSING_PLAN_GATE")
@@ -544,6 +647,9 @@ class Milestone:
             decision_note(self.read(revision, self.intake, "BAD_APPROVAL"),
                           dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
+        self.contracts[rev] = core_contract(plan, None if replay else self.phase)
+        if self.contracts[rev] is None:
+            self.legacy(rev, record)
         return dict(**self.unit, project_sha256=digest(project), plan_sha256=digest(plan),
                     plan_record=record, plan_record_sha256=digest(self.read(rev, path, "BAD_RECORD")))
 
@@ -668,7 +774,10 @@ class Milestone:
         if "verification" in state.receipt:
             result["verification"] = verification()["replay"](self, state, rev, path, evidence)
         self.git.visiting.remove(self.target)
-        self.git.completed[self.target] = Completion(state, result, frozenset(retained | self.prerequisites | {path}))
+        for proof in self.prerequisites.values():
+            retained.update(proof.artifacts)
+        self.git.completed[self.target] = Completion(state, result, frozenset(retained | {path}),
+                                                     self.prerequisites, self.contracts[rev])
         return self.git.completed[self.target]
 
     def coverage(self, rev, receipt, spec):
@@ -702,6 +811,7 @@ class Milestone:
                 safe(self.git.root, path)
         deps = receipt["dependencies"]
         require(isinstance(deps, dict), "DEPENDENCY", "expected phase to record digest mapping")
+        proofs = {}
         for phase, sha in deps.items():
             require(re.fullmatch(PHASE, phase) and phase != self.phase,
                     "DEPENDENCY", f"invalid or cyclic dependency: {phase}")
@@ -720,7 +830,10 @@ class Milestone:
             for source in proof.artifacts:
                 require(self.git.tree(rev, source) == self.git.tree(self.git.head, source),
                         "BAD_RECORD", f"changed prerequisite evidence at the cited revision: {source}")
-            self.prerequisites.update(proof.artifacts)
+            proofs[phase] = proof
+            proofs.update(proof.prerequisites)
+        verify_core(self.contracts[rev], self.phase, receipt, proofs)
+        self.prerequisites.update(proofs)
 
     def approval_at(self, rev):
         """Validate a receipt against the plan gate, ruling and dependencies then present."""
@@ -731,20 +844,22 @@ class Milestone:
         binding = self.binding(rev)
         version = "milestone-phase/2" if "verification" in receipt else "milestone-phase/1"
         expected = dict(binding, format=version, spec_sha256=digest(spec), ruling_sha256=digest(ruling))
+        if self.contracts[rev] is None and receipt.get("project_sha256") != binding["project_sha256"]:
+            # Only an existing receipt can retain the project digest from before the pin.
+            base = self.legacy_base
+            old = self.read(base, self.project, "LEGACY")
+            project = self.read(rev, self.project, "LEGACY")
+            require(self.git.tree(rev, self.approval) == self.git.tree(base, self.approval)
+                    and re.sub(rb"(?:\A|(?<=[\r\n]))dvt-legacy-base [^\r\n]*(?:\r\n?|\n|$)", b"", project) == old,
+                    "BAD_APPROVAL", "only the legacy pin may change the approved project")
+            expected["project_sha256"] = digest(old)
         keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
                                   "previous", "dependencies", "paths", "obligations", "requirements"}
-        # Markdown decoration cannot hide a declaration. A sentence about the option is prose.
-        # Only physical Markdown line endings delimit declarations. JSON strings
-        # can contain raw NEL, line separator and paragraph separator characters.
-        lines = re.split(r"\r\n?|\n", spec.decode())
         for field in ("acceptance", "execution", "verification"):
             label, code = "dvt-" + field, "BAD_" + field.upper()
-            declarations = [line for line in lines
-                            if re.search(rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*[\[{{]", line)
-                            or re.fullmatch(rf"\s*{label}(?:\s+(?:null|true|false))?\s*", line)]
-            if field in receipt or declarations:
-                require(len(declarations) == 1 and declarations[0].startswith(label + " ")
-                        and encode(document(declarations[0][len(label)+1:].encode(), code)) == encode(receipt.get(field)),
+            selection = declaration(spec, label, code, optional=True, prose=True)
+            if field in receipt or selection is not None:
+                require(selection is not None and encode(selection) == encode(receipt.get(field)),
                         code, f"bind exactly one {label} line in the spec and the approval")
                 keys.add(field)
         require(receipt.keys() == keys and all(receipt[k] == v for k, v in expected.items()),
@@ -915,10 +1030,12 @@ def observe(pl, args, tool):
     records = milestone.inventory(checkout.head)
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
-        return dict(result, **milestone.binding(checkout.head), status="plan_approved")
+        return dict(result, **milestone.binding(checkout.head), status="plan_approved",
+                    legacy=milestone.contracts[checkout.head] is None)
     recorded = any(r[4:] == args.phase + ".md" for r in records)
     if recorded:
-        milestone.binding(checkout.head)
+        # The latest ruling must still be valid. Membership belongs to the record's own plan.
+        milestone.binding(checkout.head, replay=True)
         proof = milestone.completion()
         state = proof.state
         result.update(proof.details)
@@ -927,6 +1044,8 @@ def observe(pl, args, tool):
         require(args.action != "complete", "MISSING_RECORD", f"missing committed NNN-{args.phase}.md")
         result.update(status=state.status)
     receipt, latest, previous = state.receipt, state.approval, state.checkpoint
+    if milestone.contracts[result.get("record_revision", checkout.head)] is None:
+        result["legacy"] = True
     if not recorded or args.action == "branch" or args.action in ACTIONS:
         require(checkout.branch == receipt["branch"], "BAD_BRANCH", "use the approved local topic branch")
     result.update(state.binding, spec_sha256=receipt["spec_sha256"], approval_sha256=latest,

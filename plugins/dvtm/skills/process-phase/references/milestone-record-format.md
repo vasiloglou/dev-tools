@@ -183,6 +183,14 @@ instrument, the reviewed digest, the findings and their dispositions -- or,
 where no review ran, that it did not and why. A plan amended and gated again
 takes a new record with the next number.
 
+For new plans review and rule on the first useful example before detailing
+the first spec. In the existing phase record retain the representative input,
+public action, expected and observed output, exact command, exit and evidence.
+Include time to first result if measured, remaining commitments and the next
+ready addition or the blocker and smallest recovery. Keep failed attempts.
+For native progress the final core record must prove the approved `dvt-mvp`
+requirement. A status summary alone cannot release an addition or establish close.
+
 ## The milestone-close record
 
 Closing a milestone is itself a material event with a record -- `NNN-close.md`,

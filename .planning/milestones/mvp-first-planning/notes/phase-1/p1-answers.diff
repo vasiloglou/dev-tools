@@ -1,0 +1,244 @@
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 57557876..e34a5a3a 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -845,6 +845,23 @@
+         "stdout": ""
+       }
+     },
++    "02dbac6ff0109d1bacddf88e68cd589ff79e58c7dc4d3c9dcaf579052077c04c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at at base line 746. The shared physical-line reader now compares the original spec fields against the receipt. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "02e11e591fe5516c221e895812338071fe1e3d737d5548e0c0bb3bde7b33f481": {
+       "base": {
+         "argv": [
+@@ -3894,6 +3911,23 @@
+         "stdout": ""
+       }
+     },
++    "0e6d081b41a61f6a24155e50b64a02134e0c4339214b88b7169e81e5b0e18872": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1013. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0e6f0a65015dd414f55bf8813e41ea06d8076bbd9809163aa22e5f5cab8d15ac": {
+       "base": {
+         "argv": [
+@@ -21237,6 +21271,23 @@
+         "stdout": ""
+       }
+     },
++    "521fb2001eabb3ede9d3bff0573b37eee69850f4893cfef495bb900bc288630c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1022. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5239aca532d7a842813e45ac66d52c920d702742c4a86304421dd3912045e4ef": {
+       "base": {
+         "argv": [
+@@ -26125,6 +26176,23 @@
+         "stdout": ""
+       }
+     },
++    "63b46b0e86709c2b67c23fcedaad86b2bb25a74a952850f3afa20c81f940d1c9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. skills/phase/process-phase/scripts/milestone_state.py observe at base line 990. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "63b5e11955017bfcf27bc2cac9ff4ec8867e166ac339412f224bdfa7d4f37f6b": {
+       "base": {
+         "argv": [
+@@ -40099,6 +40167,23 @@
+         "stdout": ""
+       }
+     },
++    "954e74db684f6bee0803fe6a489bf1e65ac775d9fd8c93aa61986241a1163f37": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. skills/phase/process-phase/scripts/milestone_state.py observe at base line 950. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "955a652eeda9f212382450e3160962116930162efc650bd2047f3c533a07015e": {
+       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -42843,6 +42928,23 @@
+         "stdout": ""
+       }
+     },
++    "9f19a03a1d07ef3f04ec67054f53c4e50d259a1c0e0bb774594664a80e65ef0f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. skills/phase/process-phase/scripts/milestone_state.py observe at base line 946. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "9f1c2d57a9767fed1a12b2709da2596ba83114479bfaf8c0399366b2e033015f": {
+       "base": {
+         "argv": [
+@@ -45909,6 +46011,23 @@
+         "stdout": ""
+       }
+     },
++    "a96cd323727a6e914d9deca457019e9b6ebfb59bb8b3af9e1c7178e425df86c9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. devtools/plugin_parity.py milestone_setup at base line 521. The setup matrix preserves the positive and missing-plan cases and adds an unselected phase. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a96fb0caff3bd4fb6673a2ea9fb4c46c7308d1ed759f70f8d6f97decd5f0e6db": {
+       "base": {
+         "argv": [
+@@ -53717,6 +53836,23 @@
+         "stdout": ""
+       }
+     },
++    "c897c7b610886a7789d7934e3d8729e2e596bb8f678aa90e62a84b98def97698": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. skills/phase/process-phase/scripts/milestone_state.py observe at base line 978. The branch remains intact after insertion of the legacy indicator. Keep execution, lock and start checks. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c89d0b57f0dc3da8ca97d886a71ebd2723ed6af77c6cd3ed535c3949f260e2fb": {
+       "base": {
+         "argv": [
+@@ -59149,6 +59285,23 @@
+         "stdout": ""
+       }
+     },
++    "dcd10d73c5c2988ed31008f031740a043a4ef6c7567af43b8bd58e6f68cbdfa4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. devtools/plugin_parity.py milestone_setup at base line 527. The setup matrix preserves the positive and missing-plan cases and adds an unselected phase. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "dd0b0f0fb6a11796af98615539024ec85b3bb16c6bdfe931e4e13a708258a201": {
+       "base": {
+         "argv": [
+@@ -66716,6 +66869,23 @@
+         "stdout": ""
+       }
+     },
++    "fa7040fc53e6c9046717ff755342e47f1ea0e5718d7ee73198d4df93983556a8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Phase 1. devtools/plugin_parity.py milestone_setup at base line 529. The setup matrix preserves the positive and missing-plan cases and adds an unselected phase. Replay both build roots. The focused controls check behavior separately.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fa7397a8c28fa6b2ebea44fcb27313c62c2e74492483a6b6ece693cd79bda72b": {
+       "base": {
+         "argv": [

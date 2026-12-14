@@ -6068,12 +6068,19 @@ None needed for a Git observation.
         ruling.write_text("Spec ruling.\n\ndvt-decision " + json.dumps(decision) + "\n")
         receipt["ruling_sha256"] = progress_digest(ruling)
 
-    def prepare(self, name="reader", delegated=False, acceptance=None, execution=None, verification=None, close=None):
+    def prepare(self, name="reader", delegated=False, acceptance=None, execution=None, verification=None, close=None,
+                *, unmarked=False):
         notes = self.planning / "milestones" / name / "notes"
         notes.mkdir(parents=True)
         plan = notes / f"{name}-plan.md"
         plan.write_text("# Plan\n## 4. Phase 1\nO1 Read Git state\n### Phase 2\nO2 Report changes\n")
-        if close:
+        if not unmarked:
+            core = dict(version=1, outcome="Read Git state", core=["phase-1"], requirement="REQ-1",
+                        command=FOCUSED, expected="true", checkpoint="first focused run")
+            plan.write_text(plan.read_text() + "dvt-mvp " + json.dumps(core) + "\n")
+            if close is None:
+                close = dict(CLOSE, phases=["phase-1", "phase-2"])
+        if close is not None:
             plan.write_text(plan.read_text() + "dvt-close " + json.dumps(close) + "\n")
         command = f"ruling: owner approved {plan.relative_to(self.root)} sha256 {progress_digest(plan)}"
         gate = self.record(name, "plan", 1, command, [plan], '"n/a -- ruling"')
@@ -6546,7 +6553,7 @@ def test_progress_r1_predecessor(native_progress, defect):
 
 def test_progress_r1_transitive(native_progress):
     p = native_progress
-    notes = p.prepare()
+    notes = p.prepare(close=dict(CLOSE, phases=["phase-1", "phase-2", "phase-3"]))
     p.legacy_start()
     first = p.finish(notes)
     commit(p.root)
@@ -8659,9 +8666,11 @@ class MvpProject(ProgressProject):
     def unit(self, *args, **options):
         return super().unit(*args, harness=self.harness, **options)
 
-    def refuse(self, action, reason, phase="phase-1", **options):
+    def refuse(self, action, reason=None, phase="phase-1", **options):
         before = git_in(self.root, "status", "--porcelain=v2", "--branch")
-        self.unit(action, phase=phase, error=re.compile(reason, re.I), **options)
+        if reason:
+            options["error"] = re.compile(reason, re.I)
+        self.unit(action, phase=phase, **options)
         assert git_in(self.root, "status", "--porcelain=v2", "--branch") == before
 
     def transition(self, action, phase="phase-1", name="reader", token=None):
@@ -8715,6 +8724,15 @@ class MvpProject(ProgressProject):
         shutil.copytree(corpus, self.root / "sample")
         self.tests.parent.mkdir()
         self.tests.write_text(LIST_TEST)
+
+    def historical_listing(self, count=2, *, broken=False):
+        self.declare(count=count)
+        self.approve(legacy=True)
+        self.historical_start(self.notes)
+        self.sample()
+        self.scanner.write_text(SCAN + ("print(names[0])\n" if broken else PRINT_NAMES))
+        self.observe("python scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
+        return self.prove(legacy=True, code=int(broken))
 
     def observe(self, command, code=0, output=None):
         done = subprocess.run(command.split(), cwd=self.root, env=self.env, text=True, capture_output=True, timeout=30)
@@ -8773,6 +8791,28 @@ def test_mvp_first_milestone_declaration(mvp, declaration):
     mvp.refuse("setup", "dvt-mvp|core|expected|command")
 
 
+def test_mvp_first_physical_lines(native_progress):
+    import runpy
+    state = runpy.run_path(str(native_progress.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    parse = state["core_contract"]
+    example = dict(MVP, expected="a\u0085b\u2028c\u2029d")
+    line = "dvt-mvp " + json.dumps(example, ensure_ascii=False)
+    close = "dvt-close " + json.dumps(CLOSE)
+    for sep in ("\r", "\r\n", "\n"):
+        assert parse((line + sep + close).encode(), "phase-1") == example
+    invalid = [line + "\n" + line, "dvt-mvp", "dvt-mvp {}", line.replace("{", '{"version":1,', 1)]
+    for edit in (dict(version=True), dict(core="phase-1"), dict(outcome=[]), dict(checkpoint=0),
+                 dict(requirement=None), dict(command="pytest --collect-only")):
+        invalid.append("dvt-mvp " + json.dumps(MVP | edit))
+    for wrong in invalid:
+        with pytest.raises(state["Refusal"], match="BAD_PLAN"):
+            parse((wrong + "\n" + close).encode(), "phase-1")
+    for wrong in ("", close + "\n" + close, "dvt-close {}", 'dvt-close {"phases":[1]}',
+                  'dvt-close {"phases":["phase-1","phase-1"]}'):
+        with pytest.raises(state["Refusal"], match="BAD_PLAN"):
+            parse((line + "\n" + wrong).encode(), "phase-1")
+
+
 @pytest.mark.parametrize("key,command", [("LIST", BOTH), ("OTHER", LIST)], ids=["wrong-command", "wrong-key"])
 def test_mvp_first_milestone_selection(mvp, key, command):
     mvp.declare(count=1)
@@ -8807,13 +8847,7 @@ def test_mvp_first_milestone_path(mvp, reader):
 
 def test_mvp_first_milestone(mvp):
     p = mvp
-    p.declare()
-    p.approve(legacy=True)
-    p.historical_start(p.notes)
-    p.sample()
-    p.scanner.write_text(SCAN + "print(names[0])\n")
-    p.observe("python scan.py sample", output="a.txt\n")
-    failed = p.prove(legacy=True, code=1)
+    failed = p.historical_listing(broken=True)
     assert "b.csv" in failed.read_text()
     p.refuse("complete", "latest exit 0|successful LIST")
     p.approve("phase-2", "FILTER", BOTH)
@@ -8853,23 +8887,21 @@ def test_mvp_first_increment(mvp):
     p.refuse("check", "phase-4|not selected", "phase-4")
 
 
-@pytest.mark.parametrize("core", [["phase-1"], ["phase-1", "phase-2"]], ids=["filter", "reader"])
+@pytest.mark.parametrize("core", [["phase-1"], ["phase-1", "phase-2"], ["phase-1", "phase-2", "phase-3"]],
+                         ids=["filter", "reader", "missing-middle"])
 def test_mvp_first_resume_unfinished(mvp, core):
-    mvp.declare(dict(MVP, core=core))
-    key, command = ("LIST", LIST) if len(core) == 2 else ("FILTER", BOTH)
-    mvp.approve("phase-2", key, command, delegated=mvp.harness == "codex")
-    mvp.refuse("check", "core|phase-1|LIST", "phase-2")
-    mvp.refuse("start", "core|phase-1|LIST", "phase-2", expect="unused")
+    mvp.declare(dict(MVP, core=core), max(2, len(core)))
+    phase = core[-1] if len(core) > 1 else "phase-2"
+    key, command = ("LIST", LIST) if len(core) > 1 else ("FILTER", BOTH)
+    mvp.approve(phase, key, command, delegated=mvp.harness == "codex")
+    for action in ("check", "start"):
+        mvp.refuse(action, error="DEPENDENCY", phase=phase, message="phase-2" if len(core) == 3 else "phase-1",
+                   expect="unused" if action == "start" else None)
 
 
 def test_mvp_first_resume_amended_command(mvp):
     p = mvp
-    p.declare()
-    p.approve(legacy=True)
-    p.historical_start(p.notes)
-    p.sample()
-    p.scanner.write_text(SCAN + PRINT_NAMES)
-    prior = p.prove(legacy=True)
+    prior = p.historical_listing()
     p.plan.write_text(p.plan.read_text().replace(LIST, BOTH))
     p.rule(3)
     assert p.unit("complete")["record_sha256"] == progress_digest(prior)
@@ -8879,12 +8911,8 @@ def test_mvp_first_resume_amended_command(mvp):
 
 def test_mvp_first_resume(mvp):
     p = mvp
-    p.declare(count=3)
-    p.approve(legacy=True)
-    p.historical_start(p.notes)
-    p.sample()
-    p.scanner.write_text(SCAN + PRINT_NAMES)
-    p.approve("phase-2", "FILTER", BOTH, p.prove(legacy=True))
+    first = p.historical_listing(count=3)
+    p.approve("phase-2", "FILTER", BOTH, first)
     evidence = p.notes.parent / "evidence/phase-1/result.txt"
     spec = p.notes / "phase-2-spec.md"
     for action in ("start", "resume"):
@@ -8915,9 +8943,9 @@ def pin_legacy(p, base):
 def test_mvp_first_compatibility(mvp):
     p = mvp
     selection = dict(VERIFICATION, driver=p.harness)
-    p.prepare("pending", verification=selection)
-    active = p.prepare("active", delegated=True, verification=selection)
-    p.prepare()
+    p.prepare("pending", verification=selection, unmarked=True)
+    active = p.prepare("active", delegated=True, verification=selection, unmarked=True)
+    p.prepare(unmarked=True)
     # Populate pre-upgrade history without invoking today's admission on an unmarked plan.
     for notes in (active, p.notes):
         p.historical_start(notes)
@@ -8925,6 +8953,11 @@ def test_mvp_first_compatibility(mvp):
     commit(p.root)
     base = git_in(p.root, "rev-parse", "HEAD")
     pin_legacy(p, base)
+    project = p.planning / "PROJECT.md"
+    project.write_bytes(project.read_bytes() + b"Unrelated change\n")
+    commit(p.root)
+    p.refuse("check", name="pending", error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--hard", "HEAD~")
     before = progress_files(p.root)
     done = p.unit("complete")
     assert done["record_revision"] == base and done["record_sha256"] == progress_digest(record)
@@ -8947,7 +8980,7 @@ def test_mvp_first_compatibility_refusal(mvp, defect):
         base = git_in(p.root, "commit-tree", "HEAD^{tree}", "-m", "Same files, unrelated history")
     pin_legacy(p, base)
     if defect == "fresh":
-        p.prepare("fresh", close=CLOSE)
+        p.prepare("fresh", close=CLOSE, unmarked=True)
         p.refuse("setup", "legacy|dvt-mvp|pin", name="fresh")
         return
     if defect == "pin":

@@ -147,6 +147,26 @@ Observe `complete` after the record commit before dispatching dependents.
 Keep all independent admission, capture, review and close gates. Installation
 alone changes no existing project or synced workflow.
 
+Start or resume with the approved `dvt-mvp` core. Finish plan review and
+the plan ruling before detailing the first spec. Preserve prior drafts.
+Before selecting an addition, verify the terminal core record and its
+prerequisites against the approved example. In sync-only or other prose
+runs the driver checks the ruling, exact command, exit and observed output.
+Native progress checks the declared links and evidence. The owner judges
+usefulness and the test judges the output.
+
+At the checkpoint report the input, action, expected and observed results,
+evidence, elapsed time if measured and outstanding commitments. On a miss
+or a failed example, hold additions. Show the blocker and shortest recovery.
+Repair the core, simplify the method or seek a scope ruling. Extra reviews
+and speculative preparation cannot supply missing evidence.
+
+After success choose the smallest ready required addition. Give it one
+observable change and retain the earlier example as a regression. Reuse
+current proof within the existing grant, including under `auto=true`.
+Optional work needs separate selection. Only the owner can narrow remaining
+commitments. One proof can cover the whole scope. Keep the final gates.
+
 Select the first unfinished phase whose hard prerequisites are discharged.
 Follow the plan's dependency order; do not launch parallel implementation merely
 because phases look independent. Optional phases cannot supply required inputs.

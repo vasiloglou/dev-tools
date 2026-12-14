@@ -37,6 +37,21 @@ notes, have the owner explicitly adopt the exact bytes under the current gates.
 Keep the old evidence. Leave already recorded or incompatible units on their
 original protocol. Never infer a ruling from prose or convert automatically.
 
+For a new plan bind the [first example](../start-milestone/SKILL.md#choose-the-first-useful-result)
+with `dvt-mvp` alongside `dvt-close`. Cite the preceding core record in
+`dependencies` for each successive core phase. Map the terminal requirement
+to the exact focused command. Later phases need the verified terminal
+record directly or through completed dependencies.
+
+For an existing unmarked native plan only the owner can pin the last
+pre-upgrade commit once in `.planning/PROJECT.md`. Commit
+one line `dvt-legacy-base {"commit":"<full Git commit ID>"}` alone as the
+project change. Keep the original pin and history. Report `legacy` for
+unchanged plan and ruling pairs at that ancestor. An old receipt permits
+only the pin addition. New approvals bind the current project exactly.
+Use the current contract for amendments. Replay old records at their own
+revisions. Never strip a declaration or rewrite an approval to qualify.
+
 Use exactly these fields, replacing example values with the approved inputs.
 Each SHA is lowercase SHA-256 of the committed blob. Use the blob bytes
 when Git checks out LF as CRLF. The check allows that exact text expansion
@@ -361,6 +376,13 @@ payment, setup change or resumption follows automatically.
 
 Resolve the named phase in its canonical milestone plan and check the plan gate.
 If the plan gate is outstanding, report it and stop at that gate.
+On direct entry and resume, follow the [core checkpoint](../process-milestone/SKILL.md#run-the-ready-phases).
+Before detailing an addition, verify the prior proof. Without native progress
+check the ruling, recorded command, successful exit and actual result yourself.
+Preserve these checks under delegation. At the first focused run show the
+example, time if known, evidence and remaining work. If it fails or the
+budget expires without proof, hold additions and report the smallest repair.
+Keep earlier examples green and complete all mandatory checks.
 Before intake writes, drafting or implementation, read the existing spec and
 its owner or delegated ruling evidence for the current bytes.
 Preserve existing spec bytes while its owner gate is pending. On a request to stop at that gate,
@@ -570,8 +592,8 @@ Expand the phase's plan section into a scannable spec at
 `notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
 rule list, and the test list with expected exits. Full contract in
 [`references/spec-note-contract.md`](references/spec-note-contract.md).
-A draft that `start-milestone` already wrote at that path for the first phase
-is the starting point. When the scoped request authorizes completing it, use
+For new work, plan review and the plan ruling precede the detailed spec.
+Keep any earlier draft. When the scoped request authorizes completing it, use
 the contract and step 0's obligations table in that same file.
 In a project with a component index, the Design section opens with the reuse
 table the contract describes: for every capability the phase builds, the

@@ -1094,8 +1094,16 @@ def test_paired_invocation(installed, side):
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
         if origin == "dvtm":
-            protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
-        assert body.endswith(protocol)
+            # The migrated suffix changed only for the canonical call, MVP checkpoint and delayed spec.
+            boundary = b"\n# Process Phase\n\n"
+            assert body.count(boundary) == 1
+            suffix = body[body.index(boundary):]
+            assert b"process-milestone-phase PHASE MILESTONE" in suffix
+            assert hashlib.sha256(suffix).hexdigest() == (
+                "4b3146232eef2abbd7f4f7c3df7a960ee99a427aeec4dbc011eec82637f2aeab"
+            )
+        else:
+            assert body.endswith(protocol)
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
         assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")
