@@ -11062,3 +11062,28 @@ def test_planning_growth_r1_regression_roadmap_files(roadmap_scan, ending):
     assert (total["sha256"], total["obligations"], total["gates"]) == (plan_set_digest(first, second), 1, 0)
     first.write_text('dvt-obligation {"id":"csv","defer":"elsewhere"}\n')
     p.run("status", "--planning", "--phase", "01", error="PLANNING", code=0, message="distinct obligation")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_estimate_actual_r2_regression_numbered_title(side):
+    import runpy
+    reader = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py"))
+    ranges = reader["estimate_ranges"]
+    estimate = b'dvt-estimate {"source":[1,2]}\n'
+    title = "# 01 — Reader Spec\n\n".encode()
+    assert ranges(title + b"## 10. Size\n" + estimate, spec=True) == {"source": [1, 2]}
+    assert ranges("# 10 — Reader Spec\n".encode() + estimate, spec=True) == {}
+    assert ranges(title + b"## 9. Scope\n### 10. Detail\n" + estimate, spec=True) == {}
+    assert ranges(b"# 9. Scope\n## 10. Detail\n" + estimate, spec=True) == {}
+    assert ranges(b"# 10) Size\n## 1. Detail\n" + estimate, spec=True) == {"source": [1, 2]}
+
+
+def test_planning_growth_r2_regression_closing_hashes(native_progress):
+    p = native_progress
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    section = b"### Phase 1\n## Verification ##\n| Case |\n|---|\n| Read |\n"
+    (notes / "reader-plan.md").write_bytes(b"## 4. Phases\n" + section + b"## Verification##\n")
+    row = planning_observation(p, milestone=True)["items"]["phase-1"]["current"]
+    assert row["gates"] == 1
+    assert row["sha256"] == hashlib.sha256(section).hexdigest() and row["words"] == len(section.split())

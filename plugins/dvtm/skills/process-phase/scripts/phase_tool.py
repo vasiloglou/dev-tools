@@ -727,7 +727,8 @@ def planning_headings(data):
     for raw, line in zip(data.splitlines(keepends=True), unfenced_lines(data.decode())):
         heading = re.match(r" {0,3}(#{1,3})[ \t]+(.+)", line or "")
         if heading:
-            yield offset, len(heading[1]), heading[2].strip()
+            title = re.sub(r"[ \t]#+[ \t]*$", "", heading[2])
+            yield offset, len(heading[1]), title.strip()
         offset += len(raw)
 
 
@@ -883,8 +884,13 @@ COST_CATEGORIES = ("source", "tests", "fixtures", "generated")
 
 def estimate_ranges(data, spec):
     if spec:
-        # Only the outermost numbered headings identify spec sections.
         headings = list(planning_headings(data))
+        if headings and headings[0][1] == 1 and all(level > 1 for _, level, _ in headings[1:]):
+            # Distinguish a document ID from an unpunctuated spec heading such as "9 Scope".
+            prefix = re.fullmatch(r"([0-9]+)(?:[ \t]+(.+))?", headings[0][2])
+            if prefix and (not re.fullmatch(r"[1-9]|1[01]", prefix[1]) or not prefix[2]
+                           or re.match(r"[-–—](?:[ \t]|$)", prefix[2])):
+                headings = headings[1:]
         numbered = [(offset, level, number[1]) for offset, level, title in headings
                     if (number := re.match(r"([0-9]+)[.)]?(?:[ \t]|$)", title))]
         depth = min((level for _, level, _ in numbered), default=None)

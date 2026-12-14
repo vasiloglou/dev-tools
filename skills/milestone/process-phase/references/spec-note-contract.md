@@ -143,6 +143,10 @@ later repeat.
 Under `## 10. Size`, give one added-line estimate before approval.
 Write it outside code fences. Use the same heading level for all numbered
 sections. The reader takes the outermost numbered headings as sections.
+If the spec opens with its only level-one heading, a number alone or
+before a spaced dash identifies the document, as in `# 01 — Reader Spec`.
+Without `.` or `)`, only an unpadded section number from 1 to 11 followed
+by a label such as `9 Scope` sets the section level there.
 Deeper headings stay inside §10 until the next heading at its level or above.
 Use integer [low, high] ranges independent of time budgets and coding caps.
 For example,

@@ -25,6 +25,8 @@ Check `ok` even on exit 0. Without this reader use the same comparison by hand.
   `### 1. Detail` inside it. The next phase or a level-one or level-two
   heading ends it, including `## Appendix`. The unnumbered headings
   `## Verification`, `## Validation` and `## Gates` stay in the phase.
+  Closing hashes separated by whitespace, as in `## Verification ##`,
+  count toward words and the digest but leave the heading name unchanged.
   Specs have their own totals.
 - Count whitespace-separated words including Markdown, unique
   `dvt-obligation` IDs and gates. Count task verify lines and table body
