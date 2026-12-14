@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Add paired refusal and success to the installed helper tests.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "61eac79cf164427ea56f75f2d0c49e37"
+  ],
+  "version": 1,
+  "id": "1d93265908024f63a146b10d3c34227a"
+}

@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "Reuse the disposable grant fixture in a separate test module covering actual effects, counters and recovery.",
+  "files": [
+    "tests/test_milestone_actions.py"
+  ],
+  "receipts": [
+    "c879e970c449463f88b6364b4e03b8c3",
+    "36e4bb1bfd874e778d90932c55964e5f"
+  ],
+  "version": 1,
+  "id": "84d2164f30524bff8023ae53626ec4d2"
+}
