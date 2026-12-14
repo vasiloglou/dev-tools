@@ -1,0 +1,664 @@
+"""Phase 2 enrollment stories. All authority, Git data and signing material are disposable."""
+from copy import deepcopy
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = "skills/milestone/process-phase/scripts/milestone_grants.py"
+ENTRIES = ("process-milestone-phase", "process-phase")
+PROVIDERS = ("dvtm", "dvtp")
+ROUTE = ".devtools/workflow-routing.json"
+GIT = Path("/usr/bin/git")
+KEYGEN = Path("/usr/bin/ssh-keygen")
+NAMESPACE = "dev-tools-milestone-grant"
+NOW = 1_900_000_000
+REFS = ("refs/heads/topic-a", "refs/heads/topic-b", "refs/heads/future")
+CANARY = "private-canary-π"
+REFUSAL = b"milestone grant refused\n"
+BUDGET = {"milestone": {"calls": 3, "micro_usd": 700}, "cumulative": {"calls": 10, "micro_usd": 2000}}
+
+# Only the isolated child sees this account and clock. HOME points elsewhere.
+# Run the actual __main__ path for owner commands. Only the two internal
+# operations need a Python caller. Do not turn exceptions into generic successes.
+HARNESS = """
+import json, os, pwd, runpy, sys, time
+from pathlib import Path
+
+_, home, now, fault, script, *args = sys.argv
+pwd.getpwuid = lambda uid: pwd.struct_passwd(("fixture", "x", uid, os.getgid(), "", home, "/bin/false"))
+time.time = lambda: int(now)
+if fault == "interrupt":
+    replace = os.replace
+    def publish(source, target, *args, **kwargs):
+        if Path(target).name == "head.json":
+            raise OSError("private-canary-interrupted")
+        return replace(source, target, *args, **kwargs)
+    os.replace = publish
+if fault == "owner":
+    inode = (Path(home) / ".devtools-grants/ledger.json").stat().st_ino
+    def foreign_owner(stat):
+        def read(*args, **kwargs):
+            result = stat(*args, **kwargs)
+            if result.st_ino == inode:
+                return os.stat_result((*result[:4], os.getuid() + 1, *result[5:]))
+            return result
+        return read
+    for name in ("stat", "lstat", "fstat"):
+        setattr(os, name, foreign_owner(getattr(os, name)))
+sys.argv = [script, *args]
+if args[0] in ("check", "restrict"):
+    Store = runpy.run_path(script)["GrantStore"]
+    try:
+        store = Store()
+        if args[0] == "check":
+            _, repo, client, milestone, action = args
+            print(json.dumps(store.check(repo=Path(repo), client=client, milestone=milestone, action=action)))
+        else:
+            _, milestone, choice, *denied = args
+            assert store.restrict(milestone, choice, tuple(denied)) is None
+    except ValueError as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(2)
+else:
+    runpy.run_path(script, run_name="__main__")
+"""
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def executable(path):
+    return dict(path=str(path), sha256=digest(path.read_bytes()))
+
+
+def identity(path):
+    info = path.stat()
+    return dict(path=str(path), device=info.st_dev, inode=info.st_ino)
+
+
+def private(path, data):
+    path.write_bytes(data)
+    path.chmod(0o600)
+
+
+def snapshot(root):
+    """Include untracked paths, directories, links and the Git administrative files."""
+    result = {}
+    for path in root.rglob("*"):
+        info = path.lstat()
+        content = path.readlink() if path.is_symlink() else digest(path.read_bytes()) if path.is_file() else None
+        result[path.relative_to(root)] = (info.st_mode, info.st_ino, info.st_mtime_ns, content)
+    return result
+
+
+class Lab:
+    def __init__(self, tmp_path, provider="dvtm", entry=ENTRIES[0], client="codex"):
+        self.base = tmp_path.resolve()
+        self.home = self.base / "account"
+        self.state = self.home / ".devtools-grants"
+        self.ledger = self.state / "ledger.json"
+        self.head = self.home / ".devtools-grant-witness/head.json"
+        self.host = self.state / "host.json"
+        self.signers = self.state / "allowed_signers"
+        self.keys = self.base / "external owner"
+        self.projects = self.base / "projects"
+        self.main, self.a, self.b = (self.projects / name for name in ("main", "a", "b"))
+        self.client = client
+        self.env = dict(HOME=str(self.base / "decoy"), PATH=os.defpath, LC_ALL="C", TMPDIR=str(self.base),
+                        GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0")
+        for folder in (self.home, self.state, self.head.parent, self.keys, Path(self.env["HOME"]), self.main):
+            folder.mkdir(mode=0o700, parents=True)
+        self.plugin = shutil.copytree(ROOT / "plugins" / provider, self.base / provider,
+                                      ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+        self.script = self.plugin / "skills" / entry / "scripts/milestone_grants.py"
+        self.installation = dict(root=str(self.plugin), payload={
+            p.relative_to(self.plugin).as_posix(): digest(p.read_bytes())
+            for p in self.plugin.rglob("*") if p.is_file()
+        })
+        self.git(self.main, "init", "-q", "--template=", "-b", "main")
+        self.git(self.main, "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "fixture", "--allow-empty")
+        self.trees = []
+        for root, refs in ((self.a, [REFS[0], REFS[2]]), (self.b, [REFS[1]])):
+            self.git(self.main, "worktree", "add", "-q", "-b", refs[0].removeprefix("refs/heads/"), str(root))
+            admin = Path(self.git(root, "rev-parse", "--absolute-git-dir"))
+            self.trees.append(dict(root=identity(root), admin=identity(admin), refs=refs))
+            (root / ROUTE).parent.mkdir()
+            route = dict(version=1, workflow="milestone", delivery=dict(codex="plugin", claude="plugin"),
+                         providers=dict(codex=provider, claude=provider))
+            (root / ROUTE).write_bytes(canonical(route))
+
+        allowed = b""
+        for name in ("owner", "other"):
+            self.tool(KEYGEN, "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", self.keys / name)
+            allowed += name.encode() + b" " + (self.keys / f"{name}.pub").read_bytes()
+        private(self.signers, allowed)
+        self.pins = dict(version=1, principal="owner", signers_sha256=digest(allowed), git=executable(GIT),
+                         verifier=executable(KEYGEN), clone=identity(self.main / ".git"), provider=provider,
+                         installation=self.installation, worktrees=self.trees, denied=[])
+        private(self.host, canonical(self.pins))
+        self.seed(dict(version=1, lineage=os.urandom(32).hex(), revision=0, generation=0, grant=None,
+                       revoked=False, pending=None, restrictions={}, opt_out=False,
+                       spent=dict(cumulative=dict(calls=0, micro_usd=0), milestones={})))
+
+        self.producer = self.home / "producer"
+        self.producer.write_bytes(b"#!/bin/sh\nexit 77\n")
+        self.producer.chmod(0o700)
+        (self.home / CANARY).mkdir(mode=0o700)
+        capture = dict(source=dict(kind="native", executable=executable(self.producer)),
+                       data=dict(read=["usage"], send=[], private_paths=[str(self.home / CANARY)], retention_days=7))
+        review = dict(reviewer=dict(route="fixture", recipient="owner@example.invalid", model="model-a",
+                                    effort="high", subjects=["diff"]),
+                      data=dict(read=["diff"], send=["diff"], private_paths=[], retention_days=1),
+                      budget=deepcopy(BUDGET))
+        commits = [dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/item.py"])) for ref in REFS]
+        self.terms = dict(client=client, worktrees=self.trees, expires=NOW + 3600,
+                          actions=dict(capture=[capture], review=[review], commit=commits))
+
+    def tool(self, *args, data=b""):
+        return subprocess.run(args, input=data, env=self.env, cwd=self.base, capture_output=True,
+                              check=True, timeout=15).stdout
+
+    def git(self, root, *args):
+        return self.tool(GIT, "-C", root, *args).decode().strip()
+
+    def sign(self, document, key="owner", namespace=NAMESPACE):
+        return self.tool(KEYGEN, "-Y", "sign", "-n", namespace, "-f", self.keys / key, data=document)
+
+    def seed(self, ledger):
+        """Simulate bootstrap or a prior debit. Never ask production for a test-only writer."""
+        raw = canonical(ledger)
+        private(self.ledger, raw)
+        private(self.head, canonical(dict(version=1, revision=ledger["revision"], sha256=digest(raw))))
+
+    def run(self, *args, data=b"", refuse=False, now=NOW, fault="-", script=None, home=None, cwd=None, env=None):
+        assert (ROOT / SOURCE).is_file(), f"missing {SOURCE}"
+        assert self.script.is_file(), f"missing export {self.script.relative_to(self.base)}"
+        if not refuse:
+            assert self.script.read_bytes() == (ROOT / SOURCE).read_bytes()
+        before = snapshot(self.projects)
+        done = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", HARNESS, home or self.home,
+                               str(now), fault, script or self.script, *args], cwd=cwd or self.base,
+                              env=self.env | (env or {}), input=data, capture_output=True, timeout=15)
+        assert snapshot(self.projects) == before
+        if refuse:
+            assert (done.returncode, done.stdout, done.stderr) == (2, b"", REFUSAL)
+        else:
+            assert done.returncode == 0 and not done.stderr, done.stderr
+            if args[0] in ("prepare", "inspect", "check"):
+                return done.stdout
+            assert not done.stdout
+
+    def prepare(self, operation="initial"):
+        args = ["--recovery"] if operation == "recover" else []
+        prior = json.loads(self.ledger.read_bytes())
+        document = self.run("prepare", *args, data=canonical(self.terms))
+        proposal = json.loads(document)
+        assert document == canonical(proposal)
+        assert proposal["version"] == 1 and proposal["operation"] == operation
+        assert re.fullmatch("[0-9a-f]{64}", proposal["challenge"])
+        assert proposal["prior_revision"] == prior["revision"] and proposal["lineage"] == prior["lineage"]
+        assert proposal["generation"] == prior["generation"] + 1
+        assert proposal["clone"] == self.pins["clone"] and proposal["provider"] == self.plugin.name
+        assert proposal["installation_sha256"] == digest(canonical(self.installation))
+        assert proposal["terms"] == self.terms
+        return document
+
+    def apply(self, document, signature, **options):
+        self.run("apply", data=canonical(dict(document=document.decode(), signature=signature.decode())), **options)
+
+    def inspect(self):
+        return json.loads(self.run("inspect"))
+
+    def enroll(self):
+        document = self.prepare()
+        signature = self.sign(document)
+        self.apply(document, signature)
+        self.run("restrict", "first", "standing")
+        return document, signature
+
+    def check(self, action="capture", *, repo=None, client=None, milestone="first", refuse=False, **options):
+        raw = self.run("check", repo or self.a, client or self.client, milestone, action, refuse=refuse, **options)
+        if not refuse:
+            assert json.loads(raw) == self.terms
+
+
+@pytest.fixture
+def sandbox(tmp_path):
+    # pytest can keep tmp_path after the run. Dispose of the keys immediately.
+    with TemporaryDirectory(dir=tmp_path) as root:
+        yield Path(root)
+
+
+@pytest.fixture
+def lab(sandbox):
+    return Lab(sandbox)
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_t1_exact_checkout_and_attached_ref_pairs(sandbox, provider, client):
+    lab = Lab(sandbox, provider, client=client)
+    resolver = lab.plugin / "skills/workflow-routing/scripts/setup.py"
+    for root in (lab.a, lab.b):
+        assert lab.tool(sys.executable, "-I", "-S", "-B", "-c", HARNESS, lab.home, str(NOW), "-", resolver,
+                        "resolve", "--project", root, "--harness", client, "--requested", "milestone") == b"milestone\n"
+    lab.enroll()
+    for root in (lab.a, lab.b):
+        for action in ("capture", "review", "commit"):
+            lab.check(action, repo=root)
+    lab.git(lab.a, "switch", "-q", "--detach")
+    lab.check(refuse=True)
+    lab.git(lab.a, "switch", "-qc", "future")
+    lab.run("restrict", "second", "standing")
+    lab.check("commit", milestone="second")
+    lab.git(lab.a, "switch", "-qc", "future-extra")
+    lab.check("commit", refuse=True)
+    # Both the branch and the tree are selected, but never in this combination.
+    lab.git(lab.b, "switch", "-q", "future")
+    lab.check("commit", repo=lab.b, refuse=True)
+    lab.git(lab.b, "switch", "-q", "topic-b")
+    lab.git(lab.a, "switch", "-q", "topic-a")
+
+    third, clone = lab.projects / "third", lab.projects / "copy"
+    lab.git(lab.main, "worktree", "add", "-q", "-b", "third", str(third))
+    lab.git(lab.projects, "clone", "-q", "--local", "--no-hardlinks", "--template=", "-b", "topic-a",
+            str(lab.main), str(clone))
+    assert lab.git(clone, "rev-parse", "HEAD") == lab.git(lab.a, "rev-parse", "HEAD")
+    for root in (third, clone):
+        (root / ROUTE).parent.mkdir()
+        shutil.copyfile(lab.a / ROUTE, root / ROUTE)
+        lab.check(repo=root, refuse=True)
+    extra = dict(root=identity(third), admin=identity(Path(lab.git(third, "rev-parse", "--absolute-git-dir"))),
+                 refs=["refs/heads/third"])
+    lab.trees.append(extra)
+    private(lab.host, canonical(lab.pins))
+    lab.check(repo=third, refuse=True)
+    addition = lab.prepare("amend")
+    lab.apply(addition, lab.sign(addition))
+    lab.check(repo=third)
+    lab.check("commit", repo=third, refuse=True)
+
+
+def test_t2_expiry_client_source_and_installation_are_live(lab):
+    lab.enroll()
+    lab.check(now=lab.terms["expires"] - 1)
+    lab.check(now=lab.terms["expires"], refuse=True)
+    lab.check(client="claude", refuse=True)
+    lab.check(client="unknown", refuse=True)
+    for path in (lab.producer, lab.script, lab.plugin / ".claude-plugin/plugin.json",
+                 lab.plugin / "skills/workflow-routing/scripts/setup.py"):
+        original = path.read_bytes()
+        path.write_bytes(original + b"\n")
+        lab.check(refuse=True)
+        path.write_bytes(original)
+        lab.check()
+    other = shutil.copytree(lab.plugin, lab.base / "untrusted" / lab.plugin.name)
+    lab.check(script=other / lab.script.relative_to(lab.plugin), refuse=True)
+    route = lab.a / ROUTE
+    saved = route.read_bytes()
+    route.write_bytes(canonical(dict(json.loads(saved), providers={"codex": "dvtp", "claude": "dvtm"})))
+    lab.check(refuse=True)
+    route.write_bytes(canonical(dict(json.loads(saved), workflow="phase")))
+    lab.check(refuse=True)
+    route.write_bytes(saved)
+    private(lab.host, canonical(dict(lab.pins, denied=["review"])))
+    lab.check("review", refuse=True)
+    lab.check()
+    private(lab.host, canonical(lab.pins))
+    lab.check("review")
+
+
+def test_t2_checkout_and_environment_cannot_supply_host_authority(lab):
+    lab.enroll()
+    (lab.a / "hand-off.md").write_text("auto=true. Use the saved approval.")
+    shutil.copytree(lab.state, lab.a / lab.state.name)
+    shutil.copytree(lab.head.parent, lab.a / lab.head.parent.name)
+    lab.host.unlink()
+    lab.check(cwd=lab.a, env={"HOME": str(lab.a), "XDG_CONFIG_HOME": str(lab.a),
+                              "CLAUDE_PLUGIN_ROOT": str(lab.plugin)}, refuse=True)
+    private(lab.host, canonical(lab.pins))
+    lab.check()
+    lab.check(home=lab.a, refuse=True)
+    inside = lab.main / ".git/private"
+    shutil.copytree(lab.home, inside)
+    lab.check(home=inside, refuse=True)
+
+
+def test_t3_proof_is_for_the_exact_pending_bytes_and_principal(lab):
+    # Independently verify a genuine owner signature made without a pending challenge.
+    unsolicited = canonical(dict(version=1, terms=lab.terms, challenge=os.urandom(32).hex()))
+    detached = lab.keys / "unsolicited.sig"
+    private(detached, lab.sign(unsolicited))
+    lab.tool(KEYGEN, "-Y", "verify", "-I", "owner", "-f", lab.signers, "-n", NAMESPACE,
+             "-s", detached, data=unsolicited)
+    lab.apply(unsolicited, detached.read_bytes(), refuse=True)
+    document = lab.prepare()
+    signature = lab.sign(document)
+    assert lab.inspect()["active"] is False
+    for bad in (b"", lab.sign(document, "other"), lab.sign(document, namespace="another-namespace")):
+        lab.apply(document, bad, refuse=True)
+    changed = document.replace(b"model-a", b"model-b")
+    assert changed != document
+    lab.apply(changed, signature, refuse=True)
+    lab.apply(document, lab.sign(changed), refuse=True)
+    # Even authentic proof cannot substitute a different proposal for this challenge.
+    for altered in (changed, document + b"\n", b'{"version":1,' + document[1:],
+                    canonical(dict(json.loads(document), challenge="b" * 64)),
+                    canonical(dict(json.loads(document), version=2))):
+        lab.apply(altered, lab.sign(altered), refuse=True)
+    assert lab.inspect()["active"] is False
+    lab.apply(document, signature)
+    lab.apply(document, signature, refuse=True)
+    lab.run("restrict", "first", "standing")
+    lab.check()
+    lab.check("setup", refuse=True)
+    lab.check("controller", refuse=True)
+    lab.check("publish", refuse=True)
+
+
+def test_t3_challenge_expiry(lab):
+    document = lab.prepare()
+    deadline = json.loads(document)["challenge_expires"]
+    assert NOW < deadline < lab.terms["expires"]
+    lab.apply(document, lab.sign(document), now=deadline, refuse=True)
+    assert lab.inspect()["active"] is False
+
+
+def test_t3_recheck_owner_and_verifier_at_use(lab):
+    lab.enroll()
+    original = lab.signers.read_bytes()
+    # The real key still verifies under this file, but its pin no longer matches.
+    private(lab.signers, original + b"\n")
+    lab.check(refuse=True)
+    private(lab.signers, original)
+    for verifier in (dict(lab.pins["verifier"], path=str(lab.base / CANARY)),
+                     dict(lab.pins["verifier"], sha256="0" * 64)):
+        private(lab.host, canonical(dict(lab.pins, verifier=verifier)))
+        lab.check(refuse=True)
+    private(lab.host, canonical(lab.pins))
+    lab.check()
+    ledger = json.loads(lab.ledger.read_bytes())
+    ledger["grant"]["signature"] = lab.sign(ledger["grant"]["document"].encode(), "other").decode()
+    lab.seed(ledger)
+    lab.check(refuse=True)
+
+
+def test_t3_reject_malformed_or_unbounded_terms_before_challenge(lab):
+    raw = canonical(lab.terms)
+    before = lab.ledger.read_bytes(), lab.head.read_bytes()
+    for invalid in (b'{"client":"codex",' + raw[1:], b" " * (1024 * 1024) + raw, b"\xff",
+                    canonical(dict(lab.terms, unexpected=CANARY)), canonical(dict(lab.terms, expires=None)),
+                    canonical(dict(lab.terms, expires=NOW)), canonical(dict(lab.terms, actions={})),
+                    canonical(dict(lab.terms, actions={"publish": lab.terms["actions"]["commit"]})),
+                    canonical(dict(lab.terms, actions={"setup": lab.terms["actions"]["capture"]}))):
+        lab.run("prepare", data=invalid, refuse=True)
+    for field, value in (("budget.cumulative.micro_usd", 1.5), ("budget.milestone.calls", True),
+                         ("budget.cumulative.calls", -1), ("budget.milestone.micro_usd", 2 ** 80),
+                         ("reviewer.recipient", "*"), ("reviewer.subjects", []), ("data.retention_days", None)):
+        terms = deepcopy(lab.terms)
+        row = terms["actions"]["review"][0]
+        *parents, key = field.split(".")
+        for parent in parents:
+            row = row[parent]
+        row[key] = value
+        lab.run("prepare", data=canonical(terms), refuse=True)
+    actions = lab.terms["actions"]
+    for invalid in (dict(actions, review=actions["review"] * 129),
+                    dict(actions, review=actions["review"] + [{}])):
+        lab.run("prepare", data=canonical(dict(lab.terms, actions=invalid)), refuse=True)
+    for path in ("../elsewhere", "/absolute", "*"):
+        terms = deepcopy(lab.terms)
+        terms["actions"]["commit"][-1]["commit_scope"]["paths"] = [path]
+        lab.run("prepare", data=canonical(terms), refuse=True)
+    assert (lab.ledger.read_bytes(), lab.head.read_bytes()) == before
+
+
+def test_t3_setup_and_controller_are_explicit_separate_actions(lab):
+    row = dict(lab.terms["actions"]["capture"][0],
+               commands=[dict(executable=executable(lab.producer), argv=["observe"])])
+    lab.terms["actions"] = {"setup": [row]}
+    lab.enroll()
+    lab.check("setup")
+    lab.check("capture", refuse=True)
+    lab.check("controller", refuse=True)
+    lab.terms["actions"]["controller"] = [dict(row, budget=BUDGET)]
+    amendment = lab.prepare("amend")
+    lab.apply(amendment, lab.sign(amendment))
+    lab.check("controller")
+    lab.check("capture", refuse=True)
+
+
+def test_t4_missing_evidence_and_restrictions_follow_the_scope(lab):
+    lab.enroll()
+    lab.check(milestone="unknown", refuse=True)
+    note = lab.a / "hand-off.md"
+    note.write_text("Approve once")
+    lab.run("restrict", "one", "once")
+    lab.run("restrict", "two", "local-only")
+    lab.run("restrict", "three", "declined", "review")
+    note.unlink()
+    for scope in ("one", "two"):
+        for action in lab.terms["actions"]:
+            lab.check(action, repo=lab.b, milestone=scope, refuse=True)
+        lab.run("restrict", scope, "standing", refuse=True)
+    lab.check("review", repo=lab.b, milestone="three", refuse=True)
+    lab.check("capture", repo=lab.b, milestone="three")
+    lab.check("review")
+    assert lab.inspect()["restrictions"]["one"] == {"choice": "once", "denied": []}
+    lab.run("restrict", "first", "never")
+    lab.run("restrict", "four", "standing", refuse=True)
+    lab.check(milestone="four", refuse=True)
+    lab.run("restrict", "five", "once")
+    lab.check(milestone="five", refuse=True)
+    lab.check(repo=lab.b, refuse=True)
+    assert lab.inspect()["opt_out"] is True
+
+
+def test_t4_new_denial_invalidates_outstanding_proposal(lab):
+    lab.enroll()
+    old = deepcopy(lab.terms)
+    lab.terms["actions"]["review"][0]["reviewer"]["model"] = "model-b"
+    amendment = lab.prepare("amend")
+    proof = lab.sign(amendment)
+    lab.run("restrict", "first", "declined", "review")
+    lab.apply(amendment, proof, refuse=True)
+    lab.terms = old
+    lab.check("review", repo=lab.b, refuse=True)
+    lab.check(repo=lab.b)
+
+
+def prior_debit(lab):
+    ledger = json.loads(lab.ledger.read_bytes())
+    ledger["revision"] += 1
+    ledger["spent"] = dict(cumulative=dict(calls=2, micro_usd=400),
+                           milestones={"first": dict(calls=2, micro_usd=400)})
+    lab.seed(ledger)
+
+
+def test_t5_amend_without_refill_and_revoke_away_from_checkout(lab):
+    old = lab.enroll()
+    prior_debit(lab)
+    before = lab.inspect()
+    assert before["active"] is True and before["terms"] == lab.terms
+    assert before["remaining"]["cumulative"] == {"calls": 8, "micro_usd": 1600}
+    assert before["remaining"]["milestones"]["first"] == {"calls": 1, "micro_usd": 300}
+    lab.terms["actions"]["review"][0]["reviewer"]["model"] = "model-b"
+    amendment = lab.prepare("amend")
+    assert json.loads(amendment)["challenge"] != json.loads(old[0])["challenge"]
+    lab.apply(amendment, old[1], refuse=True)
+    assert lab.inspect()["terms"] == before["terms"]
+    proof = lab.sign(amendment)
+    lab.apply(amendment, proof)
+    lab.apply(*old, refuse=True)
+    lab.check("review", repo=lab.b)
+    away = lab.projects.rename(lab.base / "unavailable")
+    after = lab.inspect()
+    assert after["terms"] == lab.terms
+    assert after["remaining"] == before["remaining"]
+    lab.run("revoke")
+    assert lab.inspect()["active"] is False
+    lab.run("revoke")
+    away.rename(lab.projects)
+    lab.apply(amendment, proof, refuse=True)
+    lab.apply(*old, refuse=True)
+    lab.check(refuse=True)
+
+
+@pytest.mark.parametrize("damage", ["old-ledger", "old-witness", "lost-ledger", "lost-witness", "lost-both"])
+def test_t6_no_new_bootstrap_after_revocation_or_loss(lab, damage):
+    old = lab.enroll()
+    saved = {lab.ledger: lab.ledger.read_bytes(), lab.head: lab.head.read_bytes()}
+    if damage == "old-ledger":
+        lab.run("revoke")
+    else:
+        # Keep the current ledger eligible, so ignoring its witness would allow use.
+        lab.run("restrict", "second", "local-only")
+        lab.check()
+    for path, name in ((lab.ledger, "ledger"), (lab.head, "witness")):
+        if damage == f"old-{name}":
+            private(path, saved[path])
+        elif damage in (f"lost-{name}", "lost-both"):
+            path.unlink()
+    lab.check(refuse=True)
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    lab.apply(*old, refuse=True)
+    lab.check(repo=lab.b, refuse=True)
+
+
+def test_t6_interrupted_publication_requires_signed_conservative_recovery(lab):
+    old = lab.enroll()
+    prior_debit(lab)
+    witness = lab.head.read_bytes()
+    lab.run("restrict", "second", "local-only", fault="interrupt", refuse=True)
+    assert lab.head.read_bytes() == witness
+    assert json.loads(lab.ledger.read_bytes())["revision"] > json.loads(witness)["revision"]
+    lab.check(refuse=True)
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+    proposal = lab.prepare("recover")
+    lab.apply(proposal, b"", refuse=True)
+    lab.apply(proposal, lab.sign(proposal, "other"), refuse=True)
+    lab.apply(*old, refuse=True)
+    lab.check(refuse=True)
+    proof = lab.sign(proposal)
+    lab.apply(proposal, proof)
+    lab.apply(proposal, proof, refuse=True)
+    view = lab.inspect()
+    assert view["restrictions"]["second"]["choice"] == "local-only"
+    assert view["remaining"]["cumulative"] == {"calls": 0, "micro_usd": 0}
+    assert view["remaining"]["milestones"]["first"] == {"calls": 0, "micro_usd": 0}
+    lab.check("review", refuse=True)
+    lab.check(milestone="second", repo=lab.b, refuse=True)
+
+
+def test_t6_matching_digest_cannot_hide_invalid_private_state(lab):
+    lab.enroll()
+    original = json.loads(lab.ledger.read_bytes())
+    for change in (dict(version=2), dict(extra=CANARY), dict(restrictions={"first": "allow"}),
+                   dict(spent=dict(cumulative=dict(calls=-1, micro_usd=0), milestones={})),
+                   dict(revoked=0)):
+        lab.seed(original | change)
+        lab.check(refuse=True)
+    lab.seed(original)
+    lab.check()
+    for path in (lab.ledger, lab.head):
+        raw = path.read_bytes()
+        private(path, b'{"version":1,' + raw[1:])
+        lab.check(refuse=True)
+        private(path, raw)
+    lab.run("restrict", "first", "local-only")
+    current = json.loads(lab.ledger.read_bytes())
+    # Valid schema and revision, stale permissions. Only the digest distinguishes these bytes.
+    private(lab.ledger, canonical(dict(current, restrictions=original["restrictions"])))
+    lab.check(refuse=True)
+
+
+def test_t7_private_files_and_installed_paths_are_not_redirectable(lab):
+    lab.enroll()
+    lab.check(fault="owner", refuse=True)
+    for path in (lab.host, lab.signers, lab.ledger, lab.head):
+        assert path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1
+        assert not path.stat().st_mode & 0o077
+        path.chmod(0o644)
+        lab.check(refuse=True)
+        path.chmod(0o600)
+        alias = lab.a / "alias"
+        alias.hardlink_to(path)
+        lab.check(refuse=True)
+        alias.unlink()
+        path.rename(alias)
+        path.symlink_to(alias)
+        lab.check(refuse=True)
+        path.unlink()
+        alias.rename(path)
+        lab.check()
+    link = lab.base / "alias"
+    link.symlink_to(lab.a, target_is_directory=True)
+    lab.check(repo=link, refuse=True)
+    linked = lab.base / "linked-plugin"
+    linked.symlink_to(lab.plugin, target_is_directory=True)
+    lab.check(script=linked / lab.script.relative_to(lab.plugin), refuse=True)
+    lab.head.parent.chmod(0o777)
+    lab.check(refuse=True)
+
+
+def test_t7_replacement_reciprocity_and_git_redirection(lab):
+    lab.enroll()
+    admin, other = (Path(tree["admin"]["path"]) for tree in lab.trees)
+    poison = dict(GIT_DIR=str(admin), GIT_WORK_TREE=str(lab.a), GIT_COMMON_DIR=str(lab.main / ".git"),
+                  GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.worktree", GIT_CONFIG_VALUE_0=str(lab.a))
+    lab.check(repo=lab.b, cwd=lab.main, env=poison)
+    lab.git(lab.b, "switch", "-qc", "outside")
+    lab.check(repo=lab.b, cwd=lab.a, env=poison, refuse=True)
+    lab.git(lab.b, "switch", "-q", "topic-b")
+    for path, bad in ((lab.a / ".git", f"gitdir: {other}\n"), (admin / "gitdir", f"{lab.b}/.git\n"),
+                      (admin / "commondir", f"{other}\n")):
+        saved = path.read_bytes()
+        path.write_text(bad)
+        lab.check(refuse=True)
+        path.write_bytes(saved)
+        lab.check()
+    for path in (lab.a, admin, lab.main / ".git"):
+        moved = path.rename(lab.base / "original")
+        shutil.copytree(moved, path)
+        lab.check(refuse=True)
+        shutil.rmtree(path)
+        moved.rename(path)
+        lab.check()
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("entry", ENTRIES)
+def test_t8_cli_privacy_missing_proof_and_untrusted_delivery(sandbox, provider, entry):
+    lab = Lab(sandbox, provider, entry)
+    document = lab.prepare()
+    assert CANARY.encode() in document
+    signature = lab.sign(document)
+    lab.apply(document, b"", refuse=True)
+    lab.apply(document, CANARY.encode(), refuse=True)
+    lab.run("apply", data=canonical({"document": document.decode()}), refuse=True)
+    lab.run("prepare", "--home", str(lab.home / CANARY), data=canonical(lab.terms), refuse=True)
+    lab.run("inspect", "--debug", CANARY, refuse=True)
+    for relative in (SOURCE, ".agents/skills/process-phase/scripts/milestone_grants.py"):
+        local = lab.a / relative
+        local.parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / SOURCE, local)
+        lab.apply(document, signature, script=local, cwd=lab.a, refuse=True)
+    assert lab.inspect()["active"] is False
+    lab.apply(document, signature)
+    assert lab.inspect()["terms"] == lab.terms

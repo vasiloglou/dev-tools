@@ -257,6 +257,60 @@ def compare_scope(**kwargs):
     assert output_state(repo) == before
 
 
+GRANT_PATHS = ("skills/process-milestone-phase/scripts/milestone_grants.py",
+               "skills/process-phase/scripts/milestone_grants.py")
+GRANT_SOURCE = "skills/milestone/process-phase/scripts/milestone_grants.py"
+
+
+@pytest.mark.parametrize("path", GRANT_PATHS)
+def test_parity_milestone_grants_missing_proof(path):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases = json.loads((ROOT / CELLS).read_bytes())
+    owners = cases["features"]["milestone"]["owners"]
+    expected = [2, "milestone grant refused"]
+    assert owners.get(path) == "@milestone_grants", f"missing milestone probe for {path}"
+    assert cases["observations"]["milestone_grants"] == expected
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    assert probes[path] == ("milestone_grants", "milestone")
+    for side in SIDES:
+        assert runner["installed_probes"](side, {path: probes[path]}) == {path: expected}
+
+
+def test_parity_milestone_grants_rejects_unsigned_apply(request, monkeypatch):
+    """T8. A permissive answer in both packages must fail at each installed path."""
+    assert (ROOT / GRANT_SOURCE).is_file(), f"missing {GRANT_SOURCE}"
+    for name in tuple(os.environ):
+        if name.startswith("GIT_"):
+            monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    repo = request.getfixturevalue("repo")
+    source = repo / GRANT_SOURCE
+    mutation = """
+    import json as _json, sys as _sys
+    if _sys.argv[1:] == ["apply"]:
+        request = _json.load(_sys.stdin)
+        if request.get("document") and not request.get("signature"):
+            return 0
+        raise RuntimeError("expected an unsigned proposal")
+"""
+    changed, count = re.subn(r"^(def main\(.*:)$", r"\1" + mutation, source.read_text(), flags=re.M)
+    assert count == 1
+    source.write_text(changed)
+    rebuild(repo)
+    before = output_state(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in GRANT_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+            with pytest.raises(ValueError) as error:
+                runner["installed_probes"](side, {path: probes[path]})
+            message = str(error.value)
+            assert f"{path}:" in message and "expected exit 2" in message and "got 0" in message, message
+    assert output_state(repo) == before
+
+
 def test_parity_single_route(repo):
     break_route(repo)
     done = gate(repo)
