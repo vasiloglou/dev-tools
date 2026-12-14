@@ -21,13 +21,15 @@ def gate(root):
     # No checkout imports, site packages or asserts. Deliberately poison fallback roots.
     env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(ROOT / "plugins/dvtp"), PYTHONPATH=str(ROOT),
                CODEX_HOME=str(ROOT), PYTEST_ADDOPTS="--collect-only")
+    # The installed probes run before both routing matrices. The complete gate
+    # took 146 seconds locally with 44 executable pairs. Keep each worker's own limit.
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
-                          capture_output=True, text=True, env=env, timeout=120)
+                          capture_output=True, text=True, env=env, timeout=240)
 
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -50,7 +52,7 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 177
+    assert len(paths) == len(set(paths)) == 179
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -193,7 +195,7 @@ def test_parity_refusal_cannot_write(repo):
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
     "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check",
     "review_tool", "handoff", "coders_tool", "prompt", "setup",
-    "reach_changes", "reach_evidence", "python_reach", "reach_probe",
+    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices",
 ])
 def test_parity_dead_cli(repo, name):
     """Exercise just the installed probe for each dead entry, without twenty route runs."""
@@ -538,3 +540,32 @@ def test_parity_qualified_skill_is_not_an_agent(repo):
     assert "agent references" not in done.stderr
     review_append(repo, "skills/components/references/review.md", addition)
     check_summary(gate(repo))
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_choice_install(repo, provider):
+    done = run_probe(repo, "feature_choices", provider)
+    assert done.returncode == 0, done.stderr
+    pair = json.loads(done.stdout)["skills/commit-checks/scripts/feature_choices.py"]
+    assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["feature_choices"]
+    assert pair[0] == ["phase", "claude", "decline", "unverified", "milestone", "codex", "decline", "unverified"]
+    assert pair[1] == ["missing", "conflicting", "feature choices: stale preview", "feature choices: invalid proposal"]
+
+
+@pytest.mark.parametrize("old,new,reason", [
+    ('live="unverified"', 'live="verified"', "unverified"),
+    ('require(args.approve == report["preview_sha256"], "stale preview")', 'pass', "expected exit 2"),
+], ids=["false-live", "stale-approval"])
+def test_choice_mirrored_mutation(repo, old, new, reason):
+    path = Path("skills/commit-checks/scripts/feature_choices.py")
+    source = repo / path
+    text = source.read_text()
+    assert text.count(old) == 1
+    source.write_text(text.replace(old, new))
+    rebuild(repo)
+    before = output_state(repo)
+    for provider in SIDES:
+        assert (repo / "plugins" / provider / path).read_bytes() == source.read_bytes()
+        done = run_probe(repo, "feature_choices", provider)
+        assert done.returncode == 1 and "feature_choices.py:" in done.stderr and reason in done.stderr, done.stderr
+    assert output_state(repo) == before

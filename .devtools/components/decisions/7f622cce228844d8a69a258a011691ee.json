@@ -1,0 +1,20 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the trusted routing, Git and scoped approval readers and sync rendering conventions. Neither the doctor nor reach inspection binds dated choices to a release per client. Add a single resolver for preview, approved replacement and read-only upgrades.",
+  "files": [
+    "skills/commit-checks/scripts/feature_choices.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "tests/test_feature_choices.py"
+  ],
+  "receipts": [
+    "5a65815ffdf146288e520d2a8cbfa78c",
+    "f256f6be4a5346c7bae23fcaea6fb6f0",
+    "5de3f1a98cda448a9d4a512cb3eedd78",
+    "883264e416c14d75ab8d640c34fa365d",
+    "cb01f32c369a4408b92e904587b8ce07",
+    "aee8f1978898420fabe93170433f5093",
+    "fd167d68853f451383954df4fa2344d3"
+  ],
+  "version": 1,
+  "id": "7f622cce228844d8a69a258a011691ee"
+}

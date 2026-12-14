@@ -103,6 +103,31 @@
 </div></section>
 
 <section class="band"><div class="wrap">
+  <div class="section-head" id="feature-choices"><h2>Reconcile feature choices after an upgrade</h2></div>
+  <div class="prose">
+    <p>A sync can keep every file while missing both <code>skills/commit-checks</code> and
+    <code>skills/coders</code>. Restore the missing mappings first. For each enabled
+    client, compare the trusted release, desired destinations, installed bytes and receipt.
+    Use an external plugin for the commands below. Replace <code>RELEASE</code> with its
+    absolute root and <code>SOURCE</code> with the trusted source of the synced client.</p>
+    <pre class="code">RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --workflow milestone --target origin/main --codex-root RELEASE --claude-root SOURCE --json</pre>
+    <p>Inspect one or both deliveries. Select <code>phase</code> for a roadmap.
+    For a proposal, use the schema in the installed commit-checks skill. Keep existing
+    scoped decisions and supply only the changes requested by the owner.</p>
+    <pre class="code">RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/feature_choices.py preview --project . --workflow milestone --client codex --target origin/main --release-root RELEASE --proposal proposal.json</pre>
+    <p>Resolve missing, expired, incompatible or conflicting choices and stale or
+    moved files. After explicit owner approval change <code>preview</code> to
+    <code>apply</code> and append <code>--approve</code> with the exact
+    <code>preview_sha256</code>. Preview again if inputs change. Only a complete
+    reconciliation writes the client acknowledgement to
+    <code>.devtools/feature-choices.json</code>. Keep the
+    <a href="ontology.html#policy">ownership policy</a>, enabled target checks,
+    scoped hook exceptions and mandatory milestone capture in force. Optional trials
+    may be declined. Verify live setup separately.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
   <div class="section-head" id="consumer-audit"><h2>Compare selected checkouts</h2></div>
   <p>A configured graph can be stale. Use the audit in an external trusted
     <code>dvtm</code> or <code>dvtp</code> installation to check generated pages,
@@ -161,7 +186,7 @@ dest   = "scripts/components_index.py"</pre>
         <div>
           <p>One command copies the files and writes a receipt that lists every file it manages, with a fingerprint of each. Nothing is written unless everything can be written.</p>
           <p>A second command checks, at any time, that the copies are still what was delivered. Run from a dev-tools checkout, it also says whether dev-tools has moved on since your sync. With <code>--receipt-only</code> it needs only your project, so it can run in your automated checks.</p>
-          <p>Both name a shared piece you do not take when one of your synced files mentions it, and a piece that is new since your last sync, until the next update. To stop hearing of one, list it under <code>declined</code>.</p>
+          <p>Both name a shared piece you do not take when one of your synced files mentions it, and a piece that is new since your last sync, until the next update. List optional units under <code>declined</code> to suppress these reminders. A <a href="#feature-choices">workflow dependency warning</a> remains visible on a keep-only sync.</p>
         </div>
         <div>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>shelf · first sync</b><em>captured</em></div>
@@ -309,7 +334,7 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, 
         <tr><td>Dev-tools has moved on since your sync</td><td>The check says how many files an update would change, and from which version you synced</td></tr>
         <tr><td>Your synced files mention a shared piece you do not take</td><td>Names it, with the file that mentions it, on every update and check</td></tr>
         <tr><td>A shared piece is new since your last sync</td><td>Names it on every check until your next update, and in that update</td></tr>
-        <tr><td>You leave a piece out on purpose</td><td>List it under <code>declined</code>; it is not named again. A workflow you take nothing from is never named</td></tr>
+        <tr><td>You leave a piece out on purpose</td><td>List it under <code>declined</code> to silence optional reminders. Required workflow units still appear. A workflow you take nothing from is never named</td></tr>
         <tr><td>Your automated checks should fail on any of these</td><td><code>check --strict</code> exits 5 while there is something to report; a changed file still exits 1</td></tr>
       </table></div>
     </div>
@@ -783,6 +808,7 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     while it is still installed. Supply the other client's plugin root if it
     has one. Retire different installations one at a time.</p>
   <h3 id="provider-upgrade">Upgrade or switch a provider</h3>
+  <p>After switching, <a href="#feature-choices">review the changed delivery</a> before acknowledging it for that client.</p>
   <p>Keep the project's existing workflow even when the new package has another
     default. Version 0.1.96 predates routing. After upgrading from that release,
     use first setup with an explicit workflow and provider. If the installation

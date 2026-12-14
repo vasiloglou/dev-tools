@@ -601,6 +601,38 @@ def advise_reachability(project: Path, source_root: Path) -> None:
         print(done.stdout, end="")
 
 
+def advise_choices(source_root: Path, wanted: dict) -> None:
+    """A shipped-but-omitted unit is invisible to both the file plan and the new-unit list."""
+    clients = {}
+    for dest, item in wanted.items():
+        prefix = Path(dest).parts[:2]
+        client = ("claude" if prefix == (".claude", "skills") else "codex"
+                  if prefix in ((".agents", "skills"), (".codex", "skills")) else None)
+        clients.setdefault(client, set()).add(item["origin"])
+    inventory = source_root / "skills/commit-checks/references/feature-inventory.json"
+    if not (clients.keys() & {"codex", "claude"}):
+        return
+    try:
+        if inventory.resolve() != inventory or not inventory.is_file():
+            return  # Older sources have no release inventory.
+        features = read_json(inventory)["features"]
+        for client in ("claude", "codex"):
+            active = clients.get(client, set())
+            delivered = active | clients.get(None, set())
+            for workflow in ("phase", "milestone"):
+                if f"skills/{workflow}/process-phase/SKILL.md" not in active:
+                    continue
+                units = {unit for spec in features.values() if spec["workflows"][workflow] != "inapplicable"
+                         for unit in spec["units"]}
+                missing = sorted(unit for unit in units if f"{unit}/SKILL.md" not in delivered)
+                if missing:
+                    print(f"Feature choices ({client}, {workflow}): omitted {', '.join(missing)}. "
+                          f"Review {CONFIG} and run reach_upgrade.py inspect --workflow {workflow} "
+                          f"--{client}-root <source> --target HEAD --project .")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
+        print("Feature inventory unavailable. Inspect the trusted source before acknowledging this release.")
+
+
 def cmd_apply(args) -> int:
     project = args.project.resolve()
     config = read_config(project)
@@ -627,6 +659,7 @@ def cmd_apply(args) -> int:
                 print(f"{action['do']}: {action['dest']}")
         print("dry run:", json.dumps(counts, sort_keys=True))
         print_report(report)
+        advise_choices(source_root, wanted)
         warn_if_ignored(project, config, wanted)
         return 0
     # The journal names what this run intends, so an interrupted run can be finished by running apply again.
@@ -648,6 +681,7 @@ def cmd_apply(args) -> int:
     (project / JOURNAL).unlink()
     print("applied:", json.dumps(counts, sort_keys=True))
     print_report(report)
+    advise_choices(source_root, wanted)
     warn_if_ignored(project, config, wanted)
     if set(counts) - {"keep"}:
         for command in config.get("after_apply", []):
@@ -702,6 +736,7 @@ def cmd_check(args) -> int:
             noted = True
         else:
             print_report(report, behind)
+            advise_choices(source_root, wanted)
             noted = bool(behind or report["named"] or report["new"] or report["unlisted"])
     if problems:
         return 1

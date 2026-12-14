@@ -843,3 +843,35 @@ def test_paired_mode_reach(project, tmp_path, monkeypatch, side, layout):
         adopter.release_plugin(repo)
     assert "multiple enabled" in inspect(repo, base, plugin, code=2)
     assert git(repo, "status", "--porcelain") == before
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+def test_choice_upgrade_inspect_selected_clients(project, tmp_path, provider):
+    from test_commit_install import feature_snapshot, put_json
+    from test_feature_choices import ack, choices
+
+    root, base = project
+    package = shutil.copytree(ROOT / "plugins" / provider, tmp_path / provider)
+    put_json(root / ".devtools/workflow-routing.json", dict(
+        version=1, workflow="milestone", delivery={"codex": "plugin", "claude": "plugin"},
+        providers={"codex": provider, "claude": provider}))
+    put_json(root / ".devtools/feature-choices.json", dict(
+        version=1, choices=choices("milestone", "codex"), acknowledgements=[ack(package, "milestone")]))
+    cmd = [sys.executable, "-I", "-B", package / "skills/commit-checks/scripts/reach_upgrade.py",
+           "inspect", "--project", root, "--workflow", "milestone", "--target", base, "--json"]
+    before = feature_snapshot(tmp_path)
+    one = subprocess.run([*cmd, "--codex-root", package], cwd=root, capture_output=True, text=True)
+    assert one.returncode == 0 and not one.stderr
+    current = json.loads(one.stdout)["clients"]
+    assert list(current) == ["codex"] and current["codex"]["acknowledged"]
+    both = subprocess.run([*cmd, "--codex-root", package, "--claude-root", package],
+                          cwd=root, capture_output=True, text=True)
+    assert both.returncode == 1 and not both.stderr
+    report = json.loads(both.stdout)
+    assert not report["ok"] and report["clients"]["codex"] == current["codex"]
+    pending = report["clients"]["claude"]
+    assert not pending["eligible"] and {r["state"] for r in pending["features"]} == {"missing"}
+    bad = subprocess.run([*cmd, "--claude-root", root / "absent"], cwd=root, capture_output=True, text=True)
+    assert bad.returncode == 2 and not bad.stdout
+    assert bad.stderr == "upgrade refused: invalid feature input or unsafe path\n"
+    assert feature_snapshot(tmp_path) == before

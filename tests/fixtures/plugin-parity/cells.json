@@ -333,6 +333,15 @@
         "skills/disk-cleanup/SKILL.md": "disk_cleanup.py scan",
         "skills/disk-cleanup/scripts/disk_cleanup.py": "@disk_cleanup"
       }
+    },
+    "choices": {
+      "mode": "both",
+      "positive": "Approve a dated trial decline for phase and milestone in separate clients. Compare the exact per-client release acknowledgement and unverified live state with the reviewed choices.",
+      "negative": "Keep the other client pending on upgrade. Block mandatory capture decline, stale approval and duplicate proposal keys without writes.",
+      "owners": {
+        "skills/commit-checks/scripts/feature_choices.py": "@feature_choices",
+        "skills/commit-checks/references/feature-inventory.json": "\"requirement\": 1"
+      }
     }
   },
   "documents": {
@@ -353,8 +362,8 @@
       "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "c81eeb6099a58abd1c18b679dbdb791a098b1860ff7b5f29fc313e1a682e26ac",
-      "dvtm": "670265d7a0b7781a29e60c60a61fc506c424750d608a82a113b3afb466b15eb7"
+      "dvtp": "27b2e80c2ab5ca04ee4de02424db17784ed97952b0808ee0136bc71e734b86c4",
+      "dvtm": "b9817b52d15e64dbf6c23e2c7513776b2780bbfdd36e22970410aca6dd6aef74"
     },
     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
@@ -558,7 +567,8 @@
     "skills/workflow-routing/SKILL.md": {
       "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
       "dvtm": "4cf6b808349ff72b75e21e065c15801fa175ef70fcdd849ab465a78050007029"
-    }
+    },
+    "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
   "observations": {
     "dvt_python": [
@@ -879,6 +889,24 @@
         "fixture"
       ],
       "disk_cleanup.py remove: scan.json: not a version 1 report of scan"
+    ],
+    "feature_choices": [
+      [
+        "phase",
+        "claude",
+        "decline",
+        "unverified",
+        "milestone",
+        "codex",
+        "decline",
+        "unverified"
+      ],
+      [
+        "missing",
+        "conflicting",
+        "feature choices: stale preview",
+        "feature choices: invalid proposal"
+      ]
     ]
   }
 }

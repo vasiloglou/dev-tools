@@ -247,6 +247,79 @@ If sync refuses because the workflow has local edits, or you maintain the file m
 the GND reference in the existing install step to the tested commit. Preserve the project steps,
 checkout and base-runner selection. Review the workflow diff and rerun the PR check.
 
+## Reconcile feature choices
+
+A sync can keep every managed file and still omit `skills/commit-checks`
+and `skills/coders`. The receipt lists what shipped, including units never
+installed. Check the selected workflow, actual destinations and release
+inventory before treating an upgrade as reconciled.
+
+Use a trusted complete plugin or dev-tools source outside the project. Set
+`RELEASE` to the absolute plugin directory. For sync, pass the trusted
+dev-tools checkout as `--release-root` while running the same external
+inspector. Use the saved workflow and inspect each enabled client separately.
+Use an explicit integration target. `HEAD` diagnoses a local checkout only.
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/feature_choices.py" preview --project . --workflow phase --client claude --target origin/main --release-root "${CLAUDE_PLUGIN_ROOT}"
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/feature_choices.py preview --project . --workflow milestone --client codex --target origin/main --release-root RELEASE --proposal proposal.json
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/feature_choices.py apply --project . --workflow milestone --client codex --target origin/main --release-root RELEASE --proposal proposal.json --approve REVIEWED_SHA256
+```
+
+For an upgrade, inspect both clients in one read-only invocation. Each root
+is its installed package or the trusted source of its sync. Omit a client
+flag to inspect just the other delivery. Without these client options,
+`inspect` retains the Python reachability report.
+
+```bash
+RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --workflow milestone --target origin/main --codex-root RELEASE --claude-root SOURCE --json
+```
+
+The inventory in `references/feature-inventory.json` maps nine stable IDs to
+workflow applicability, required units and a positive requirement revision.
+A missing, expired, conflicting or incompatible decision needs attention.
+A disabled client is inapplicable. Review `features`, `units`, `action`,
+`eligible` and `acknowledged`. Exit 0 means resolved or a complete proposal
+ready for approval, 1 means unresolved, and 2 means invalid or unsafe input.
+`live` stays `unverified`. An acknowledgement proves no installation trust,
+hook execution, token capture, trial result or authority to spend.
+
+Use a public JSON proposal with one choice per named feature in this scope.
+For example, an owner may decline comparison trials.
+
+```json
+{"version":1,"choices":[{"workflow":"milestone","client":"codex","feature":"comparison","decision":"decline","owner":"Project owner","date":"2026-12-14","reason":"No trial this quarter","requirement":1,"expires":"2027-03-31"}]}
+```
+
+Use `enable` or `decline`, an ISO calendar date, an owner and a reason.
+An optional `expires` day is inclusive in UTC. Name only the rows being
+changed. A complete proposal can reuse current choices. Use
+`{"version":1,"choices":[]}` to review just a release change. Never supply
+acknowledgements in a proposal. After the owner approves the exact proposal
+and preview, substitute its `preview_sha256` for `REVIEWED_SHA256`. A changed
+input requires a new preview. Apply atomically updates only
+`.devtools/feature-choices.json`. Repeating the reconciliation preserves the
+bytes. The following example shows the file shape for partial adoption.
+
+```json
+{"version":1,"choices":[{"workflow":"phase","client":"claude","feature":"index","decision":"enable","owner":"Project owner","date":"2026-12-14","reason":"Maintain the component map","requirement":1}],"acknowledgements":[]}
+```
+
+Only complete reconciliation adds a row such as
+`{"workflow":"phase","client":"claude","delivery":"plugin","provider":"dvtp","release":"0.2.20","inventory":1}`.
+For sync, `delivery` is `sync` and `provider` is null. A provider switch,
+new requirement, changed release or re-enabled feature needs reconciliation.
+Downgrades and unresolved delivery gaps block acknowledgement.
+
+Preserve the original ownership policy, project rules and reachability
+preferences. Enabled target reachability survives local removal. A sync
+omission or declined agents bundle grants no feature exception. Milestone
+implementation still requires capture. For a roadmap hook exception, supply
+`--phase 01 --allow-missing-hook DEC-002` only for the exact approved phase
+and decision. A blanket hook decline is invalid. Native milestone exceptions
+remain subject to the milestone ruling and receipt checks. This command
+neither grants exceptions nor changes policy, routing, settings or journals.
+
 ## Reachability evidence
 
 The range checker also judges cumulative reachability obligations when the merge base has `.devtools/reachability.json`. Projects can set a positive growth threshold, configure logical roots and choose a repository-relative evidence file. The default threshold is 30 added code lines per existing Python function. Deletions require base-revision investigation. The checker reports missing or stale rows and returns nonzero while preserving the existing per-commit checks. GND dead-code reports remain advisory. The first enabling PR runs the proposed policy as an adoption trial.

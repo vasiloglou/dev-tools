@@ -99,6 +99,10 @@ uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py chec
   in dev-tools since the last sync, until the next `apply`. A workflow the project takes nothing from is not
   named. To stop hearing of a unit, list it in `.devtools.toml`:
   `declined = ["skills/milestone/review-pr"]`; a folder covers every unit under it.
+- A keep-only sync can still lack `skills/commit-checks` or `skills/coders`.
+  Review the workflow dependency warning even for previously declined bundles.
+  [Reconcile feature choices per client](docs/adopt.html#feature-choices) after
+  upgrades. Receipt checks and sync never acknowledge a release for the owner.
 - The sync reads the latest dev-tools. Before it reads the checkout, `apply` (and
   `check`, `survey`, `compare`) runs `git fetch` for the checkout's upstream; a checkout
   that is only behind it delivers the upstream's files and says so, and the checkout

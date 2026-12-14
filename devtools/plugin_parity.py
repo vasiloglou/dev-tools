@@ -91,13 +91,13 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "be1b96d4f5832726f0280375272827441648f38b9a6d799cd758c2a4e7a8b0c7"
+CASE_SHA256 = "ddfc67f599434ed6c731a151e93164355f1479bd8751a3021e5c41c573c81a42"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
     "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
-             "components", "ownership", "audit", "commits", "reach", "upgrade", "handoff", "cleanup"},
+             "components", "ownership", "audit", "choices", "commits", "reach", "upgrade", "handoff", "cleanup"},
 }
 ROUTER = "skills/workflow-routing/scripts/setup.py"
 CONFIG = ".devtools/workflow-routing.json"
@@ -110,7 +110,8 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
-ADDITIONS.add("skills/commit-checks/scripts/audit.py")
+ADDITIONS.update({"skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
+                  "skills/commit-checks/references/feature-inventory.json"})
 
 
 def require(condition, message):
@@ -762,6 +763,77 @@ class Probes:
         # Git may write tree objects and refresh its stat cache during a read.
         files = {p: data for p, data in _snapshot(self.root).items() if p.parts[0] != ".git"}
         return files, invoke(self.root, "git", "ls-files", "--stage")[0], invoke(self.root, "git", "show-ref")[0]
+
+    def feature_choices(self, path):
+        """Compare actual installed decisions, persisted rows and independently scoped refusals."""
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder).resolve()
+            project = project_at(work)
+            invoke(project, "git", "add", ".devtools/project.md")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-qm", "Feature policy")
+            release = json.loads((self.plugin / ".claude-plugin/plugin.json").read_bytes())["version"]
+            document = project / ".devtools/feature-choices.json"
+            proposal = work / "proposal.json"
+            names = ("index", "graph", "ownership", "hook", "project_rules", "reachability",
+                     "capture", "attribution", "comparison")
+            positive, negative = [], []
+
+            def run(script, *args, code=0, writes=False):
+                before = _snapshot(work)
+                out, err = invoke(project, sys.executable, "-I", "-S", "-B", script, *args, code=code)
+                after = _snapshot(work)
+                if writes:
+                    after.pop(document.relative_to(work))
+                observed(after == before, True)
+                if code == 2:
+                    observed(out, "")
+                    return err.strip()
+                observed(err, "")
+                return json.loads(out)
+
+            for mode, client in (("phase", "claude"), ("milestone", "codex")):
+                (project / CONFIG).write_text(json.dumps(dict(version=1, workflow=mode,
+                    delivery=dict.fromkeys(CLIENTS, "plugin"), providers=dict.fromkeys(CLIENTS, self.plugin.name))))
+                rows = [dict(workflow=mode, client=client, feature=name, owner="Owner", reason="Trial policy",
+                             date="2025-01-01", requirement=1, decision="decline" if name == "comparison" else "enable")
+                        for name in names]
+                args = ["--project", project, "--target", "HEAD", "--client", client, "--workflow", mode,
+                        "--release-root", self.plugin, "--proposal", proposal]
+                proposal.write_text(json.dumps(dict(version=1, choices=rows)))
+                preview = run(path, "preview", *args)
+                observed([preview["eligible"], preview["acknowledged"], preview["live"]], [True, False, "unverified"])
+                observed({r["feature"]: (r["decision"], r["state"]) for r in preview["features"]},
+                         {r["feature"]: (r["decision"], "current") for r in rows})
+                token = preview["preview_sha256"]
+                require(re.fullmatch("[0-9a-f]{64}", token), "missing preview digest")
+                done = run(path, "apply", *args, "--approve", token, writes=True)
+                observed([done["acknowledged"], done["action"]], [True, None])
+                saved = json.loads(document.read_bytes())
+                observed(saved, dict(version=1, choices=rows, acknowledgements=[dict(workflow=mode, client=client,
+                         delivery="plugin", provider=self.plugin.name, release=release, inventory=1)]))
+                positive.extend([mode, client, saved["choices"][-1]["decision"], done["live"]])
+                if mode == "phase":
+                    result = run(path.with_name("reach_upgrade.py"), "inspect", "--workflow", mode,
+                                 "--target", "HEAD", "--codex-root", self.plugin, "--claude-root", self.plugin, code=1)
+                    clients = result["clients"]
+                    observed([clients["claude"]["acknowledged"], clients["codex"]["eligible"]], [True, False])
+                    observed({r["state"] for r in clients["codex"]["features"]}, {"missing"})
+                    negative.append("missing")
+                else:
+                    next(r for r in rows if r["feature"] == "capture")["decision"] = "decline"
+                    proposal.write_text(json.dumps(dict(version=1, choices=rows)))
+                    refusal = run(path, "preview", *args, code=1)
+                    observed(refusal["eligible"], False)
+                    capture, = [r for r in refusal["features"] if r["feature"] == "capture"]
+                    negative.append(observed(capture["state"], "conflicting"))
+                    negative.append(observed(run(path, "apply", *args, "--approve", token, code=2),
+                                             "feature choices: stale preview"))
+                    proposal.write_text('{"version":1,"version":1,"choices":[]}')
+                    negative.append(observed(run(path, "preview", *args, code=2),
+                                             "feature choices: invalid proposal"))
+                document.unlink()
+            return positive, negative
 
     def audit(self, path):
         """Judge the public projection independently of the private row generator."""
@@ -1447,7 +1519,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 43, "coverage: expected 43 executable probes")
+    require(len(requests) == 44, "coverage: expected 44 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

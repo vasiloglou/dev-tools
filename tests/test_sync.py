@@ -1977,3 +1977,32 @@ def test_pr135_sync_roots(tmp_path, source_path, destination):
             assert target in result
             manual = result[".agents/skills/milestone/process-phase/references/review-tool.md"]["data"]
             assert b"`.agents/skills/milestone/process-phase`" in manual
+
+
+@pytest.mark.parametrize("client,folder", [("codex", ".agents"), ("claude", ".claude")])
+def test_sync_noop_reports_both_omitted_choice_dependencies(source, project, capsys, client, folder):
+    """The receipt already knows the units. Even an explicit bundle decline cannot waive them."""
+    for unit in ("phase/process-phase", "commit-checks", "coders", "components"):
+        directory = source / "skills" / unit
+        directory.mkdir(parents=True)
+        (directory / "SKILL.md").write_text("Synthetic skill\n")
+    name = "skills/commit-checks/references/feature-inventory.json"
+    (source / name).parent.mkdir()
+    (source / name).write_bytes((sync.SOURCE_ROOT / name).read_bytes())
+    (project / ".devtools.toml").write_text(
+        'declined = ["skills/coders"]\n[[sync]]\nsource = "skills/phase/process-phase"\n'
+        f'dest = "{folder}/skills/process-phase"\n')
+    assert apply(source, project, "--as-is") == 0
+    capsys.readouterr()
+    receipt = (project / sync.RECEIPT).read_bytes()
+    assert apply(source, project, "--as-is") == 0
+    out = capsys.readouterr().out
+    assert 'applied: {"keep": 1}' in out
+    hint = f"Feature choices ({client}, phase): omitted skills/coders, skills/commit-checks"
+    assert hint in out and f"--{client}-root <source>" in out
+    assert run("check", "--project", project, "--source", source, "--as-is") == 0
+    assert hint in capsys.readouterr().out
+    assert run("check", "--project", project, "--receipt-only") == 0
+    assert "Feature choices" not in capsys.readouterr().out
+    assert (project / sync.RECEIPT).read_bytes() == receipt
+    assert not (project / ".devtools/feature-choices.json").exists()

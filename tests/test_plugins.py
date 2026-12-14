@@ -53,6 +53,38 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 @pytest.mark.parametrize("plugin", PLUGINS)
+def test_choice_instructions_and_feature_inventory(installed, plugin):
+    from test_feature_choices import COMMAND, FEATURES, INVENTORY as FEATURES_FILE, UPGRADE
+
+    release, project = installed(plugin)
+    skill = Path("skills/commit-checks/SKILL.md")
+    text = (release / skill).read_text().split("## Reconcile feature choices\n")[1].split("## Reachability")[0]
+    assert text in (ROOT / skill).read_text()
+    examples = [shlex.split(line) for line in text.splitlines() if "/bin/dvt-python" in line]
+    assert len(examples) == 4
+    for argv, prefix, script, mode in zip(examples, ("${CLAUDE_PLUGIN_ROOT}", "RELEASE", "RELEASE", "RELEASE"),
+                                          (COMMAND, COMMAND, COMMAND, UPGRADE),
+                                          ("preview", "preview", "apply", "inspect"), strict=True):
+        assert argv[:5] == [prefix + "/bin/dvt-python", "-I", "-B", prefix + "/" + str(script), mode]
+        assert argv[5:8] == ["--project", ".", "--workflow"] and "--target" in argv
+        if script == COMMAND:
+            assert argv[argv.index("--release-root") + 1] == prefix
+            assert argv[argv.index("--client") + 1] == ("claude" if prefix.startswith("$") else "codex")
+    assert examples[2][-4:] == ["--proposal", "proposal.json", "--approve", "REVIEWED_SHA256"]
+    assert examples[3][-5:] == ["--codex-root", "RELEASE", "--claude-root", "SOURCE", "--json"]
+    assert "preview_sha256" in text and "unverified" in text and "owner approves" in text
+    assert (release / FEATURES_FILE).read_bytes() == (ROOT / FEATURES_FILE).read_bytes()
+    inventory = json.loads((release / FEATURES_FILE).read_bytes())
+    assert inventory["version"] == 1 and tuple(inventory["features"]) == FEATURES
+    assert inventory["features"]["capture"]["workflows"]["milestone"] == "required"
+    assert set(inventory["features"]["comparison"]["workflows"].values()) == {"optional"}
+    assert 'id="feature-choices"' in (ROOT / "docs/adopt.html").read_text()
+    assert 'href="adopt.html#feature-choices"' in (ROOT / "docs/ontology.html").read_text()
+    help_text = run(project, release / COMMAND, "--help")
+    assert help_text.returncode == 0 and "--approve" in help_text.stdout and "--proposal" in help_text.stdout
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
 def test_audit_instructions(installed, plugin):
     release, project = installed(plugin)
     skill = Path("skills/commit-checks/SKILL.md")
@@ -1123,6 +1155,8 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
     paths["skills/commit-checks/scripts/audit.py"] = "100644"
+    paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
+    paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths

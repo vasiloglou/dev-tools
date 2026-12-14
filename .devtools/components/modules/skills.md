@@ -216,6 +216,53 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 686 | (no docstring) |
 | `main()` | function | 721 | (no docstring) |
 
+## skills.commit-checks.scripts.feature_choices — `skills/commit-checks/scripts/feature_choices.py`
+Components: commits.choices
+Resolve project choices against one explicitly selected release. Only apply writes.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Refusal` | class(ValueError) | 46 | Only fixed diagnostics may reach the terminal. |
+| `require(ok, message)` | function | 50 | (no docstring) |
+| `fingerprint(data)` | function | 55 | (no docstring) |
+| `encoded(value)` | function | 59 | (no docstring) |
+| `read_json(data, error)` | function | 63 | (no docstring) |
+| `reject_constant(_)` | function | 72 | (no docstring) |
+| `version(text)` | function | 76 | (no docstring) |
+| `canonical_day(value)` | function | 81 | (no docstring) |
+| `positive(value)` | function | 87 | (no docstring) |
+| `scoped(item)` | function | 91 | (no docstring) |
+| `validate(data, *, proposal_for)` | function | 96 | Validate the whole file before selecting a scope, even for a disabled client. |
+| `path_at(root, name, *, directory, optional)` | function | 131 | (no docstring) |
+| `absolute(path, *, directory)` | function | 138 | (no docstring) |
+| `public(name, *, skills)` | function | 146 | (no docstring) |
+| `load_inventory(release)` | function | 156 | (no docstring) |
+| `release_identity(release)` | function | 177 | (no docstring) |
+| `dependencies(inventory, workflow)` | function | 189 | (no docstring) |
+| `planning_folder(root)` | function | 197 | Permit one relative planning alias to a real public directory in this checkout. |
+| `route(root, workflow, client, delivery, provider)` | function | 220 | Read only project routing evidence. Client settings cannot establish a binding here. |
+| `installed_unit(release, name)` | function | 242 | (no docstring) |
+| `client_for(dest)` | function | 252 | (no docstring) |
+| `desired(origins, entries, client)` | function | 261 | Project sync's directory, split-file and template rules onto just these origins. |
+| `unit_files(release, name)` | function | 292 | (no docstring) |
+| `rendered(release, origin, values, whole_tree)` | function | 304 | (no docstring) |
+| `sync_unit(root, release, client, name, entries, receipt)` | function | 321 | (no docstring) |
+| `inspect_units(root, release, workflow, client, delivery, inventory)` | function | 346 | (no docstring) |
+| `tracked(root, revision, name)` | function | 358 | (no docstring) |
+| `verify_policy(policy, today)` | function | 366 | Use the actual mode validator without importing project settings or starting admission. |
+| `hook_exception(root, folder, phase, decision)` | function | 389 | Only the native decision reader can recognize a visible phase-scoped exception. |
+| `authorities(root, head, target, workflow, folder, phase, exception, today)` | function | 413 | Project decisions cannot cancel a requirement effective on the integration base. |
+| `decision_row(name, spec, workflow, choice, authority, today)` | function | 456 | (no docstring) |
+| `merge(doc, updates, acknowledgement)` | function | 479 | A proposal replaces only named choices. Empty proposals reconcile a release. |
+| `preview_key(root, release, scope, raw, proposal, inventory, report, phase, exception)` | function | 491 | Bind owner approval to this checkout, explicit inputs, resolved revisions and observed state. |
+| `evaluate(project, workflow, client, target, release, *, proposal, phase, exception)` | function | 504 | (no docstring) |
+| `resolve(project, workflow, client, target, release, **options)` | function | 572 | Return the same read-only observations as preview. No local setup or live claims. |
+| `publish(root, prior, result)` | function | 577 | (no docstring) |
+| `inspect_upgrade(project, workflow, target, releases)` | function | 607 | Inspect each explicitly named delivery independently without minting an acknowledgement. |
+| `Parser` | class(argparse.ArgumentParser) | 614 | (no docstring) |
+| `Parser.error(self, message)` | method | 615 | (no docstring) |
+| `main()` | function | 619 | (no docstring) |
+
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install
 Install the local Git hook, or report this checkout's hook and GND readiness.

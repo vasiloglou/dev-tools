@@ -370,6 +370,9 @@ def main():
     parser.add_argument("command", choices=["inspect","enable","decline","reconsider","advice","post-upgrade"])
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--target")
+    parser.add_argument("--workflow", choices=("phase", "milestone"), help="inspect selected client releases")
+    parser.add_argument("--codex-root", type=Path, help="trusted Codex plugin or dev-tools source")
+    parser.add_argument("--claude-root", type=Path, help="trusted Claude plugin or dev-tools source")
     parser.add_argument("--dispatch-root", metavar="COMMAND", help="suggest dispatch context for a selected committed root")
     parser.add_argument("--gnd-python", help="Python with GND installed for --dispatch-root")
     parser.add_argument("--root", action="append", default=[], help="command, or logical=path.py:callable")
@@ -384,6 +387,20 @@ def main():
         parser.error("--gnd-python requires --dispatch-root")
     if args.reference_release and args.command != "advice":
         parser.error("--reference-release applies only to advice")
+    releases = {key: path for key, path in (("codex", args.codex_root), ("claude", args.claude_root))
+                if path is not None}
+    if args.workflow or releases:
+        if (args.command != "inspect" or not args.workflow or not args.target or not releases
+                or args.dispatch_root is not None or args.root or args.include_path or args.previous_release):
+            parser.error("client inspection requires inspect, a workflow, a target and selected release roots")
+        # Separate, read-only mode. Never resolve a project command or run dispatch probes.
+        import feature_choices
+        try:
+            report = feature_choices.inspect_upgrade(args.project, args.workflow, args.target, releases)
+        except feature_choices.AUDIT["ERRORS"]:
+            parser.exit(2, "upgrade refused: invalid feature input or unsafe path\n")
+        print(json.dumps(report, indent=2))
+        return 0 if report["ok"] else 1
     from reach_adopt import SelectionRequired, enable, preference, set_declined
     project = args.project.resolve()
     try:

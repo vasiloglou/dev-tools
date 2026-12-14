@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the existing sync unit and receipt comparison. Include required omissions even when keep is the only file action and leave receipt-only checks independent of release access.",
+  "files": [
+    "devtools/sync.py",
+    "tests/test_sync.py"
+  ],
+  "receipts": [
+    "fabfbb53726a42d3ac68324b690cb22b",
+    "5543a5d53f6f4351aff37fb605a57429"
+  ],
+  "version": 1,
+  "id": "8e9f7c038cf5499e8c7445533d2ff766"
+}
