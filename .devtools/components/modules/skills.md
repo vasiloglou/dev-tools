@@ -1048,67 +1048,67 @@ Native milestone progress for phase_tool. Only transitions write a checkpoint.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refusal` | class(ValueError) | 35 | Domain error returned in the phase tool's envelope. |
-| `State` | class(NamedTuple) | 39 | (no docstring) |
-| `State.keeps(self, approval)` | method | 49 | Only a chain of explicit, scope-preserving clarifications carries an earlier ruling. |
-| `Completion` | class(NamedTuple) | 54 | (no docstring) |
-| `require(condition, code, message)` | function | 62 | (no docstring) |
-| `digest(data)` | function | 67 | (no docstring) |
-| `encode(value)` | function | 71 | (no docstring) |
-| `unique(pairs)` | function | 75 | (no docstring) |
-| `document(data, code)` | function | 82 | (no docstring) |
-| `declaration(data, label, code, *, optional, prose)` | function | 91 | Only physical Markdown line endings delimit JSON, even inside a Unicode document. |
-| `close_selection(plan, code)` | function | 106 | (no docstring) |
-| `core_contract(plan, phase)` | function | 114 | (no docstring) |
-| `verify_core(mvp, phase, receipt, proofs)` | function | 132 | Walk only verified dependency edges of this approval, starting at the consumer. |
-| `literal_path(root, name)` | function | 151 | (no docstring) |
-| `safe(root, name)` | function | 158 | Use literal repository paths for Git and the filesystem, including evidence. |
-| `git(root, *args, data)` | function | 169 | (no docstring) |
-| `route(pl, args, tool, workflow)` | function | 176 | Use the invoking installation's existing provider and workflow checks. |
-| `Checkout` | class | 206 | One Git snapshot with byte checks independent of filters or assume-unchanged. |
-| `Checkout.history(self, rev, path)` | method | 227 | Follow the branch that introduced the file through ordinary merges. |
-| `Checkout.parent(self, rev, code)` | method | 236 | (no docstring) |
-| `Checkout.tree(self, rev, path)` | method | 241 | (no docstring) |
-| `Checkout.historical(self, rev, path, code)` | method | 255 | (no docstring) |
-| `Checkout.read(self, path, code, optional)` | method | 262 | (no docstring) |
-| `Checkout.crlf_checkout(self, path, data, work)` | method | 296 | Only the exact LF to CRLF expansion, without running Git filters. |
-| `Checkout.unchanged(self)` | method | 315 | (no docstring) |
-| `Checkout.publish_note(self, path, value, create, prefix, milestone)` | method | 323 | (no docstring) |
-| `scalar(text)` | function | 353 | Read one plain, single-quoted or JSON string, with an optional comment. |
-| `record_header(header)` | function | 371 | Parse the record's two levels of block mappings and lists. No YAML coercion. |
-| `check_sections(body, scope)` | function | 418 | (no docstring) |
-| `run_command(value)` | function | 446 | Recognize explicit collection options in quoted or compound commands. Never execute them. |
-| `record_fields(raw, name, scope)` | function | 459 | Recognize the block form of milestone-record-format.md and the phase extensions. |
-| `decision_note(raw, expected, *, decisions)` | function | 494 | Only a final, explicit machine decision can bind the surrounding native note. |
-| `verification()` | function | 506 | (no docstring) |
-| `roadmap(pl, args, tool, nn, state, path, replay)` | function | 512 | (no docstring) |
-| `Milestone` | class | 527 | (no docstring) |
-| `Milestone.companion(name, **extra)` | method | 550 | (no docstring) |
-| `Milestone.execution(self)` | method | 559 | (no docstring) |
-| `Milestone.tests(self)` | method | 565 | Load only the selected installation's helper, sharing this run's refusal type and Git API. |
-| `Milestone.read(self, rev, path, code)` | method | 571 | (no docstring) |
-| `Milestone.decision_row(self, rev, dec, marker)` | method | 579 | Return the unique human ruling for this exact re-lock, spend or adoption. |
-| `Milestone.owner_row(tool, register, dec, marker)` | method | 585 | (no docstring) |
-| `Milestone.legacy(self, rev, record)` | method | 594 | Verify the first committed pin and the unchanged pair, including during replay. |
-| `Milestone.ancestor(self, before, after)` | method | 625 | (no docstring) |
-| `Milestone.binding(self, rev, *, replay)` | method | 633 | (no docstring) |
-| `Milestone.inventory(self, rev, *, refresh)` | method | 656 | Check landing order on the base. Follow individual records through merges separately. |
-| `Milestone.latest(self, rev, scope, code)` | method | 679 | (no docstring) |
-| `Milestone.introduction(self, rev, path)` | method | 685 | (no docstring) |
-| `Milestone.record(self, revision, path, scope)` | method | 690 | (no docstring) |
-| `Milestone.original(self, landing, path, sha)` | method | 697 | A squash may retain the bytes but lose the parents. Require the actual proof. |
-| `Milestone.completion(self)` | method | 724 | Replay the same proof for a requested phase and each of its prerequisites. |
-| `Milestone.coverage(self, rev, receipt, spec)` | method | 783 | (no docstring) |
-| `Milestone.approval_at(self, rev)` | method | 838 | Validate a receipt against the plan gate, ruling and dependencies then present. |
-| `Milestone.state(self, revision)` | method | 889 | (no docstring) |
-| `Milestone.matches_previous(self, parent, path, previous)` | method | 933 | (no docstring) |
-| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 938 | Account only for exact declarations approved for other units on this topic. |
-| `Milestone.checkpoint(self, revision, versions, latest)` | method | 974 | (no docstring) |
-| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1002 | (no docstring) |
-| `Milestone.publish(self, checkpoint)` | method | 1019 | Serialize cooperating writers and replace only after rechecking the snapshot. |
-| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1023 | (no docstring) |
-| `observe(pl, args, tool)` | function | 1027 | (no docstring) |
-| `run(pl, args, tool)` | function | 1150 | Check or advance exactly the requested milestone unit. |
+| `Refusal` | class(ValueError) | 36 | Domain error returned in the phase tool's envelope. |
+| `State` | class(NamedTuple) | 40 | (no docstring) |
+| `State.keeps(self, approval)` | method | 50 | Only a chain of explicit, scope-preserving clarifications carries an earlier ruling. |
+| `Completion` | class(NamedTuple) | 55 | (no docstring) |
+| `require(condition, code, message)` | function | 63 | (no docstring) |
+| `digest(data)` | function | 68 | (no docstring) |
+| `encode(value)` | function | 72 | (no docstring) |
+| `unique(pairs)` | function | 76 | (no docstring) |
+| `document(data, code)` | function | 83 | (no docstring) |
+| `declaration(data, label, code, *, optional, prose)` | function | 92 | Only physical Markdown line endings delimit JSON, even inside a Unicode document. |
+| `close_selection(plan, code)` | function | 122 | (no docstring) |
+| `core_contract(plan, phase)` | function | 130 | (no docstring) |
+| `verify_core(mvp, phase, receipt, proofs)` | function | 148 | Walk only verified dependency edges of this approval, starting at the consumer. |
+| `literal_path(root, name)` | function | 167 | (no docstring) |
+| `safe(root, name)` | function | 174 | Use literal repository paths for Git and the filesystem, including evidence. |
+| `git(root, *args, data)` | function | 185 | (no docstring) |
+| `route(pl, args, tool, workflow)` | function | 192 | Use the invoking installation's existing provider and workflow checks. |
+| `Checkout` | class | 222 | One Git snapshot with byte checks independent of filters or assume-unchanged. |
+| `Checkout.history(self, rev, path)` | method | 243 | Follow the branch that introduced the file through ordinary merges. |
+| `Checkout.parent(self, rev, code)` | method | 252 | (no docstring) |
+| `Checkout.tree(self, rev, path)` | method | 257 | (no docstring) |
+| `Checkout.historical(self, rev, path, code)` | method | 271 | (no docstring) |
+| `Checkout.read(self, path, code, optional)` | method | 278 | (no docstring) |
+| `Checkout.crlf_checkout(self, path, data, work)` | method | 312 | Only the exact LF to CRLF expansion, without running Git filters. |
+| `Checkout.unchanged(self)` | method | 331 | (no docstring) |
+| `Checkout.publish_note(self, path, value, create, prefix, milestone)` | method | 339 | (no docstring) |
+| `scalar(text)` | function | 369 | Read one plain, single-quoted or JSON string, with an optional comment. |
+| `record_header(header)` | function | 387 | Parse the record's two levels of block mappings and lists. No YAML coercion. |
+| `check_sections(body, scope)` | function | 434 | (no docstring) |
+| `run_command(value)` | function | 462 | Recognize explicit collection options in quoted or compound commands. Never execute them. |
+| `record_fields(raw, name, scope)` | function | 475 | Recognize the block form of milestone-record-format.md and the phase extensions. |
+| `decision_note(raw, expected, *, decisions)` | function | 510 | Only a final, explicit machine decision can bind the surrounding native note. |
+| `verification()` | function | 522 | (no docstring) |
+| `roadmap(pl, args, tool, nn, state, path, replay)` | function | 528 | (no docstring) |
+| `Milestone` | class | 543 | (no docstring) |
+| `Milestone.companion(name, **extra)` | method | 566 | (no docstring) |
+| `Milestone.execution(self)` | method | 575 | (no docstring) |
+| `Milestone.tests(self)` | method | 581 | Load only the selected installation's helper, sharing this run's refusal type and Git API. |
+| `Milestone.read(self, rev, path, code)` | method | 587 | (no docstring) |
+| `Milestone.decision_row(self, rev, dec, marker)` | method | 595 | Return the unique human ruling for this exact re-lock, spend or adoption. |
+| `Milestone.owner_row(tool, register, dec, marker)` | method | 601 | (no docstring) |
+| `Milestone.legacy(self, rev, record)` | method | 610 | Verify the first committed pin and the unchanged pair, including during replay. |
+| `Milestone.ancestor(self, before, after)` | method | 641 | (no docstring) |
+| `Milestone.binding(self, rev, *, replay)` | method | 649 | (no docstring) |
+| `Milestone.inventory(self, rev, *, refresh)` | method | 672 | Check landing order on the base. Follow individual records through merges separately. |
+| `Milestone.latest(self, rev, scope, code)` | method | 695 | (no docstring) |
+| `Milestone.introduction(self, rev, path)` | method | 701 | (no docstring) |
+| `Milestone.record(self, revision, path, scope)` | method | 706 | (no docstring) |
+| `Milestone.original(self, landing, path, sha)` | method | 713 | A squash may retain the bytes but lose the parents. Require the actual proof. |
+| `Milestone.completion(self)` | method | 740 | Replay the same proof for a requested phase and each of its prerequisites. |
+| `Milestone.coverage(self, rev, receipt, spec)` | method | 799 | (no docstring) |
+| `Milestone.approval_at(self, rev)` | method | 854 | Validate a receipt against the plan gate, ruling and dependencies then present. |
+| `Milestone.state(self, revision)` | method | 905 | (no docstring) |
+| `Milestone.matches_previous(self, parent, path, previous)` | method | 949 | (no docstring) |
+| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 954 | Account only for exact declarations approved for other units on this topic. |
+| `Milestone.checkpoint(self, revision, versions, latest)` | method | 990 | (no docstring) |
+| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1018 | (no docstring) |
+| `Milestone.publish(self, checkpoint)` | method | 1035 | Serialize cooperating writers and replace only after rechecking the snapshot. |
+| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1039 | (no docstring) |
+| `observe(pl, args, tool)` | function | 1043 | (no docstring) |
+| `run(pl, args, tool)` | function | 1166 | Check or advance exactly the requested milestone unit. |
 
 ## skills.phase.process-phase.scripts.milestone_tests — `skills/phase/process-phase/scripts/milestone_tests.py`
 Components: phase.state

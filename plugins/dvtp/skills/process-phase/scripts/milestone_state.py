@@ -21,6 +21,7 @@ from typing import NamedTuple
 PHASE = r"phase-([1-9][0-9]{0,3})([a-z]?)"
 NAME = r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"
 RECORD = r"([0-9]{3})-([A-Za-z0-9_.-]+)\.md"
+LEGACY_PIN = re.compile(rb"(?:\A|(?<=[\r\n]))(dvt-legacy-base [ \t]*\{[^\r\n]*)(?:\r\n?|\n|\Z)")
 SHA = r"[0-9a-f]{64}"
 DECISIONS = ("owner approved", "delegated (auto=true) approved")
 ACTIONS = {"start": ("ready", "active"), "pause": ("active", "paused"),
@@ -90,10 +91,13 @@ def document(data, code):
 
 def declaration(data, label, code, *, optional=False, prose=False):
     """Only physical Markdown line endings delimit JSON, even inside a Unicode document."""
+    # Decoration cannot hide a declaration. A Markdown link after a mention is prose.
+    marker = rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*"
+    container = r"\{|\[(?![^\[\]]*\]\([^)]*\))"
     lines = [line for line in re.split(r"\r\n?|\n", data.decode())
-             if (not prose and line.lstrip().startswith(label))
-             or re.search(rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*[\[{{]", line)
-             or re.fullmatch(rf"\s*{label}(?:\s+(?:null|true|false))?\s*", line)]
+             if re.search(marker + f"(?:{container})", line)
+             or re.match(rf'\s*{label}(?:\s*$|\s+(?:"|-?\d|(?:null|true|false)\b))', line)
+             or (not prose and re.fullmatch(rf"\s*{label}\s+[\w-]+\s*", line))]
     if optional and not lines:
         return None
     require(len(lines) == 1 and lines[0].startswith(label + " "), code, f"bind exactly one {label} line")
@@ -101,6 +105,18 @@ def declaration(data, label, code, *, optional=False, prose=False):
         return document(lines[0][len(label)+1:].encode(), code)
     except Refusal as exc:
         raise Refusal(code, f"invalid {label}: {exc.args[1]}") from exc
+
+
+def _pin_only(old, project):
+    """Remove just the pin and, for an unterminated last line, its required separator."""
+    pin = LEGACY_PIN.search(project)
+    if not pin:
+        return False
+    before, after = project[:pin.start()], project[pin.end():]
+    if before + after == old:
+        return True
+    return (not after and not old.endswith((b"\r", b"\n")) and before.startswith(old)
+            and before[len(old):] in (b"\r", b"\n", b"\r\n"))
 
 
 def close_selection(plan, code):
@@ -604,7 +620,7 @@ class Milestone:
                 require(pin is not None and pin.keys() == {"commit"} and isinstance(pin["commit"], str)
                         and re.fullmatch(r"[0-9a-f]{%d}" % len(self.git.head), pin["commit"]),
                         code, "preserve one full dvt-legacy-base commit ID")
-                line = re.search(rb"(?:\A|(?<=[\r\n]))dvt-legacy-base [^\r\n]*", data).group()
+                line = LEGACY_PIN.search(data).group(1)
                 if original is None:
                     base = pin["commit"]
                     self.ancestor(base, self.git.parent(change, code))
@@ -850,7 +866,7 @@ class Milestone:
             old = self.read(base, self.project, "LEGACY")
             project = self.read(rev, self.project, "LEGACY")
             require(self.git.tree(rev, self.approval) == self.git.tree(base, self.approval)
-                    and re.sub(rb"(?:\A|(?<=[\r\n]))dvt-legacy-base [^\r\n]*(?:\r\n?|\n|$)", b"", project) == old,
+                    and _pin_only(old, project),
                     "BAD_APPROVAL", "only the legacy pin may change the approved project")
             expected["project_sha256"] = digest(old)
         keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
