@@ -5149,6 +5149,23 @@
         "stdout": ""
       }
     },
+    "135ff5a823ee65a2204543e2767c2460947aba199a9516be0da2ca51a221851e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1157. The offline parity command still compares 184 installed paths and 50 executable pairs. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "136804e3d6edd50f36e38487c298a79f9635529af786fea16d2b0895ee908a1a": {
       "base": {
         "argv": [
@@ -8372,6 +8389,23 @@
         "stdout": ""
       }
     },
+    "1fb9140cc838ba11e8e867501d4bcd283a1301bd421564f2c30563b307c4783c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Local base removed_arm at devtools/plugin_parity.py:worker line 1453. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers returned complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1fd6337b0ba02c58c12f9f5c074c269627930cf934aad138c236546d0f17ff93": {
       "base": {
         "argv": [
@@ -8549,6 +8583,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "204b148de06ca7701e58043b66459d04169d95a1705ad1d715716c64da9ff654": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1074. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers returned complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -12707,6 +12758,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3041dae61adea1b3748544d276bb84d992e1fc05cfb48b2d8e3f477e4dc3fce9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Local base removed_arm at devtools/plugin_parity.py:worker line 1464. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers returned complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -23344,6 +23412,23 @@
         "stdout": ""
       }
     },
+    "56925e53b4e3f44a91afafd2f5e4bc166223d1b129c2e9c9874dd4de60488d87": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1170. The offline parity command still compares 184 installed paths and 50 executable pairs. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "56970adfed963530531054f9bff53a003f10f91af11c33c954f2e2073f1a5f4c": {
       "base": {
         "argv": [
@@ -24438,6 +24523,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5a700288e529a7825c9591bfc2b46e145e67c9f98f8f9ff8b97c06f51b949569": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the updated runner digest. The expected catalog and required observations remain unchanged and the local parity command exited 0. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -51228,6 +51330,23 @@
         "stdout": ""
       }
     },
+    "b6aa4c3e781a04423eeda0ec0f74674741a630919ef474070fda9308e90f842a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1066. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers returned complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b6c24be1b2904d308ad0b7b6ac08e34b1a73987713af34c021d6fcb51611e028": {
       "base": {
         "argv": [
@@ -51672,6 +51791,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b84a27fb91e09935771401139f0b56b8e39be13c2d1ca2f7a4b94516d0c801ce": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1063. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers returned complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -54908,6 +55044,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c4dbb367e7ad57a89c78fe9688292a6bcdc539c26382a0fd1062aa657df5a8d6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Local base removed_arm at devtools/plugin_parity.py:Probes.milestone_grants line 1019. The disposable owner commands now report the operation and exit status on failure without printing a private proposal. The same grant refusals and signed capture repair are required in both installed plugins. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -58514,6 +58667,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 1003. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d0ff61627cf6d5a8d56dcae7173535303a4c0e45a1edbfb7321d18716eebcf76": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -63061,6 +63231,23 @@
         "stdout": ""
       }
     },
+    "e26b2be2c7dfc10780f22db32618d1997495d9cdcd6fc81ae0f66a251f6c21fd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Local base removed_arm at devtools/plugin_parity.py:Probes.milestone_grants line 1008. The disposable owner commands now report the operation and exit status on failure without printing a private proposal. The same grant refusals and signed capture repair are required in both installed plugins. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e277f7ff68a2f52bff48ac04adfc6e6ec3a9b7e4ea5a0820f745e2314e9d25ed": {
       "base": {
         "argv": [
@@ -66204,6 +66391,23 @@
         "stdout": ""
       }
     },
+    "edaa6c2b09605ec8660ca9308ada240d94ebe9def4ccfb9d88da901d80de20bd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "edab8becf04e6bbdf44650121dbef94a0c9fc3bcc96bf6faa248fb0f36d48853": {
       "base": {
         "argv": [
@@ -67942,6 +68146,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f48419fc29fb008416d053559d46adf967fb2ea051b5b629bbf0c67deb087106": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 offline fixture repair. Local base removed_arm at devtools/plugin_parity.py:worker line 1456. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers returned complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"

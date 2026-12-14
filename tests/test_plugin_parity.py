@@ -8,7 +8,9 @@ import runpy
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from textwrap import indent
+import venv
 
 import pytest
 
@@ -266,6 +268,45 @@ def compare_scope(**kwargs):
 GRANT_PATHS = ("skills/process-milestone-phase/scripts/milestone_grants.py",
                "skills/process-phase/scripts/milestone_grants.py")
 GRANT_SOURCE = "skills/milestone/process-phase/scripts/milestone_grants.py"
+
+
+@pytest.mark.parametrize("layout,probe", [
+    ("group-writable", "milestone_grants"),
+    ("hardlinked", "milestone_intake"),
+    ("shared-umask", "milestone_grants"),
+])
+def test_parity_shared_python_cache(tmp_path, layout, probe):
+    """Run the installed probes from a real Python in a disposable shared tool cache."""
+    with TemporaryDirectory(dir=tmp_path) as folder:
+        cache = Path(folder).resolve() / "hostedtoolcache"
+        prefix = cache / "Python" / "x64"
+        venv.EnvBuilder(symlinks=False).create(prefix)
+        python = prefix / "bin/python3"
+        assert not python.is_symlink() and not python.samefile(sys.executable)
+        if layout == "group-writable":
+            cache.chmod(0o775)
+        elif layout == "hardlinked":
+            (prefix / "bin/other").hardlink_to(python)
+        before = (cache.stat().st_ctime_ns, python.stat().st_ctime_ns)
+        done = run_probe(ROOT, probe, python=python, umask=0o002 if layout == "shared-umask" else 0o022)
+        assert done.returncode == 0, done.stderr
+        expected = json.loads((ROOT / CELLS).read_bytes())["observations"][probe]
+        paths = [path.replace("milestone_grants", probe) for path in GRANT_PATHS]
+        assert json.loads(done.stdout) == dict.fromkeys(paths, expected)
+        assert (cache.stat().st_ctime_ns, python.stat().st_ctime_ns) == before
+
+
+def test_parity_grant_prepare_diagnostic(repo):
+    source = repo / GRANT_SOURCE
+    original = source.read_text()
+    entry = "def main(argv=None) -> int:"
+    assert original.count(entry) == 1
+    source.write_text(original.replace(entry, entry + '\n    print("private-canary")\n    return 2'))
+    rebuild(repo)
+    done = run_probe(repo, "milestone_grants")
+    assert done.returncode == 1 and not done.stdout
+    assert "grant prepare expected exit 0, got 2" in done.stderr
+    assert "private-canary" not in done.stderr
 
 
 @pytest.mark.parametrize("path", GRANT_PATHS)
@@ -531,7 +572,7 @@ def test_parity_dead_cli(repo, name):
     assert output_state(repo) == before
 
 
-def run_probe(repo, name):
+def run_probe(repo, name, *, python=sys.executable, umask=-1):
     script = """
 import json, runpy, sys
 gate = runpy.run_path(sys.argv[1])
@@ -540,8 +581,8 @@ requests = {p: request for p, request in probes.items() if request[0] == sys.arg
 assert requests
 print(json.dumps(gate['installed_probes']('dvtp', requests)))
 """
-    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, name],
-                          cwd=repo, capture_output=True, text=True)
+    return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name],
+                          cwd=repo, umask=umask, capture_output=True, text=True)
 
 
 def test_parity_git_warning(repo):

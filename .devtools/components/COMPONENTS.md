@@ -614,7 +614,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +10 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py
-- reread: 2026-12-14. Both intake paths check signed matches, total refusal and one-time proof across revocation. The probes compare choices with and without an excluded action in the proposed terms.
+- reread: 2026-12-14. Each worker runs a private copy of Python and pins that executable for grant and intake probes. The installed checks and expected observations are unchanged.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -628,7 +628,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. The release preflight and ci_local.sh pin the revised intake probes for narrowed standing scopes. The catalog, 184 paths and 50 executable pairs are unchanged.
+- reread: 2026-12-14. The release preflight and ci_local.sh pin the runner with private Python fixtures. The catalog, 184 paths and 50 executable pairs are unchanged.
 
 ## Taking the skills into a project
 
@@ -921,7 +921,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. The release and build flow still applies with the revised intake checks and paired guidance pins.
+- reread: 2026-12-14. The release and build flow is unchanged. The committed behavior check now provisions a private Python executable for each worker.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

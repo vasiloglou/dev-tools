@@ -7,6 +7,7 @@ canonical proposal text and detached signature. It must reconstruct the
 proposal from live inputs. No challenge, approval or grant is written by
 preview. The operator keeps clients quiescent until reload and trust review.
 """
+import atexit
 from copy import deepcopy
 import json
 import os
@@ -16,7 +17,7 @@ import runpy
 import shlex
 import shutil
 import subprocess
-import sys
+from tempfile import TemporaryDirectory
 
 import pytest
 
@@ -31,7 +32,10 @@ CAPTURE = "skills/coders/scripts/usage_capture.py"
 ROUTER = "skills/workflow-routing/scripts/setup.py"
 NAMESPACE = "dev-tools-capture-repair"
 SUBMIT, STOP = EVENTS = ("UserPromptSubmit", "Stop")
-PYTHON = Path(sys.executable).resolve(strict=True)
+# Capture, action and intake fixtures all sign and execute this same interpreter.
+_RUNTIME = TemporaryDirectory()
+atexit.register(_RUNTIME.cleanup)
+PYTHON = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))["fixture_python"](Path(_RUNTIME.name).resolve())
 FLAGS = ("-E", "-s", "-S", "-B")  # usage_capture imports its installed sibling
 CLIENTS = ("codex", "claude")
 REPAIRED = dict(status="repaired", next="reload-and-review")

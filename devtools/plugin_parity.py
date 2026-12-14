@@ -289,16 +289,38 @@ def environment(root):
                 PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", LC_ALL="C")
 
 
+def fixture_python(root):
+    """Run and pin the same private executable even when CI shares its Python cache."""
+    source = Path(sys.executable).resolve(strict=True)
+    prefix = root / "fixture-python"
+    prefix.mkdir(mode=0o700)
+    (prefix / "bin").mkdir(mode=0o700)
+    python = prefix / "bin/python3"
+    # Keep the base runtime's standard library and relative libpython lookup.
+    (prefix / "lib").symlink_to(Path(sys.base_prefix) / "lib", target_is_directory=True)
+    expected = digest(source.read_bytes())
+    shutil.copyfile(source, python)
+    python.chmod(0o500)
+    require(python.stat().st_nlink == 1 and digest(python.read_bytes()) == expected,
+            "fixture Python copy differs from the running interpreter")
+    return python
+
+
 def install(root, provider):
+    (root / "installed plugins").mkdir(mode=0o700, exist_ok=True)
     return shutil.copytree(ROOT / "plugins" / provider, root / "installed plugins" / provider,
                            symlinks=True, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
 
 
-def invoke(cwd, *argv, code=0, env=None, stdin="", reason=""):
+def invoke(cwd, *argv, code=0, env=None, stdin="", reason="", private_stage=""):
     result = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=30)
-    require(result.returncode == code and reason in result.stderr,
-            f"{Path(argv[0]).name} expected exit {code} {reason}, got {result.returncode} "
-            f"{result.stderr.strip() or result.stdout[:120]}")
+    if private_stage:
+        # Owner commands can return a private proposal. Report only the stage and status.
+        message = f"{private_stage} expected exit {code}, got {result.returncode}"
+    else:
+        message = (f"{Path(argv[0]).name} expected exit {code} {reason}, got {result.returncode} "
+                   f"{result.stderr.strip() or result.stdout[:120]}")
+    require(result.returncode == code and reason in result.stderr, message)
     return result.stdout, result.stderr
 
 
@@ -985,7 +1007,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             repo = home.parent / "topic"
             terms, signer, owner, other = self.grant_fixture(home, repo, previous)
             cli = [sys.executable, "-I", "-S", "-B", "-c", harness, home, previous / path.relative_to(self.plugin)]
-            document, err = invoke(home, *cli, "prepare", stdin=terms)
+            document, err = invoke(home, *cli, "prepare", stdin=terms, private_stage="grant prepare")
             require(not err and json.loads(document)["terms"] == json.loads(terms), "missing grant proposal")
 
             def request(signature):
@@ -1092,7 +1114,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         source.write_text(owner_json(settings(old)))
         source.chmod(0o600)
         before = _snapshot(home.parent)
-        out, err = invoke(home, *cli, "capture-preview", stdin=owner_json(request))
+        out, err = invoke(home, *cli, "capture-preview", stdin=owner_json(request), private_stage="capture preview")
         view = json.loads(out)
         plan = view["proposal"]
         require(not err and view["status"] == "stale" and view["next"] == "review-exact-edit"
@@ -1103,7 +1125,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(invoke(home, *cli, "capture-apply", code=2, stdin=owner_json(proof)), ("", "milestone grant refused\n"))
         require(_snapshot(home.parent) == before, "capture preview or refusal changed files")
         proof["signature"] = sign(proof["document"])
-        out, err = invoke(home, *cli, "capture-apply", stdin=owner_json(proof))
+        out, err = invoke(home, *cli, "capture-apply", stdin=owner_json(proof), private_stage="signed capture apply")
         require(not err and json.loads(out) == dict(status="repaired", next="reload-and-review")
                 and json.loads(source.read_bytes()) == settings(new), "missing capture repair")
         after = _snapshot(home.parent)
@@ -1443,6 +1465,8 @@ def probe_requests(cases):
 def worker():
     """Run only from the disposable copy, with no sibling plugin or checkout on sys.path."""
     plugin = Path(sys.argv[1])
+    require(Path(sys.executable).resolve(strict=True) == Path(os.environ["DVT_PYTHON"]),
+            "fixture Python identity changed at startup")
     probes = Probes(plugin)
     outcomes = {}
     # Leave the intentional staged/worktree mismatch until all clean-tree checks finish.
@@ -1475,11 +1499,13 @@ def installed_probes(provider, requests):
         plugin = install(root, provider)
         project = project_at(root)
         runner = shutil.copyfile(__file__, root / "probe.py")
+        python = fixture_python(root)
         before = _snapshot(plugin)
-        proc = subprocess.run([sys.executable, "-I", "-S", "-B", "-c",
+        # Keep new Git files and directories private even on group-sharing hosts.
+        proc = subprocess.run([python, "-I", "-S", "-B", "-c",
                                'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
-                              cwd=project, env=environment(root), text=True, input=json.dumps(requests),
-                              capture_output=True, timeout=90)
+                              cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
+                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=90)
         require(not proc.returncode, f"{provider}: {proc.stderr.strip().splitlines()[-1:]}")
         require(_snapshot(plugin) == before, f"{provider}: changed the installed tools")
         report = json.loads(proc.stdout)
