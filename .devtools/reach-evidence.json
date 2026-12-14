@@ -5908,6 +5908,23 @@
         "stdout": ""
       }
     },
+    "17a6c6d8a8978cfa99c8e69b0e3098e7ebd3633e7552f2f8234a2717d77f03f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. devtools/plugin_parity.py guidance at base line 251. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "17aa4cac8ac3973888dac8277a8a92f26b324497656535c74ff6318ba83e53e2": {
       "base": {
         "argv": [
@@ -27591,6 +27608,23 @@
         "stdout": ""
       }
     },
+    "689edd124d5125660b1e7c8b4d9897205a59769db0b585a50e2ec3e022922bc8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. skills/phase/process-phase/scripts/phase_tool.py parse_plan at base line 1612. Factor the field parsing for strict preview validation while preserving defaults for existing callers. G1 checks malformed and valid input. G8 exercises the existing admission path. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "68a56d68cdb3af59d2f3dc6da9ff63b4f910c574b23936f632d443a1f1d819c4": {
       "base": {
         "argv": [
@@ -33454,6 +33488,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7e3caae3b2c0b0ee44c7eb0adc32068f11b1a4f9840e16931538dfd0c00e24b4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. devtools/release_plugins.py check_behavior at base line 222. Require the larger reviewed export count while retaining the executable checks and rejection of incomplete summaries. G6 exercises the summary and G7 tests release refusals. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -40919,6 +40970,23 @@
         "stdout": ""
       },
       "disposition": "Recomputed cumulative receipts after the analyzer and plugin snapshot changed. The build root verifies packaging at both ends. Phase 1 tests exercise the affected sync arm and malformed receipt handling.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9851b40aeac62cc60691baaa91506145df80feacd0ab0913c3b075cfbdc51f1e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. devtools/plugin_parity.py guidance at base line 254. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -54825,6 +54893,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "cc1f2e1401749ab45d5d33c2a84eee63ccb6eff28bd7ab2758935d26f66921d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. devtools/plugin_parity.py guidance at base line 260. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
