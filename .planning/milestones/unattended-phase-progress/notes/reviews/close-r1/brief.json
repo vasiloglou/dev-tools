@@ -1,0 +1,60 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The four mandatory records and three public exit gates cover the plan and sweep. Live Codex results are for a trusted supervisor and explicit installation only. No implicit routing, other live driver, release, full local matrix, or independent inspection of private data is claimed.",
+    "The supervised trials recorded two successful milestone walks, eight independent demonstration reviews, four phase records, two measured roadmap phases and zero launches of the following phase. Each earlier refusal remains a separate charged attempt. Previous opinions apply only to the bytes each reviewer saw."
+  ],
+  "created": "2026-12-14T14:26:58.905279+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/unattended-phase-progress/notes/unattended-phase-progress-plan.md",
+      "sha256": "bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/evidence/close/verification.json",
+      "sha256": "edb07d768a31d5d6adde5601ac44034146c80e376852254934f0e89c4387f563"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/001-plan.md",
+      "sha256": "a251633a53ea360c4c08bd88794344f3feb4bacabc6917453714b10bdd0a0d43"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/002-phase-1.md",
+      "sha256": "fd3b97a2996cfd79bcf1d45141a45f1ba5f8183357b1f79b63dd944424b03ef1"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/003-phase-2.md",
+      "sha256": "0fd150858ee5898d9ee1899d30183aed493398097b85c0cef4bcff2f5dfbc876"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/004-phase-3.md",
+      "sha256": "f24fd484fa1d504aab80a71cc460e4596bf8c7a5cfe6e0321e42d70f6ee74b68"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/005-phase-4.md",
+      "sha256": "1ef16c78ae8080e3e85f3e592fabe9e2794998825769d7e05d0eae46419fd2fd"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/evidence/phase-4/dvtm.json",
+      "sha256": "c2eda15363f92c3e1437a05be4935a51a0cf1438bd5c84eaeae01f00842e3c73"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/evidence/phase-4/dvtp.json",
+      "sha256": "a027d4e6e4ccbc187848258adf0ffa4fc527d5d15ccdf59fdf75f3a4988a9c3e"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/evidence/phase-4/authority-denials.json",
+      "sha256": "ead216c232615aef527ca135704475b0dbdef328c022f06bd6d04d7920550ce8"
+    }
+  ],
+  "head": "8812a300bc5364c13f3aba4a16e05d3d91a03926",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independent close review of unattended-phase-progress for issue 145 across dvtm and dvtp. Do the four records, exit evidence and answers support the bounded predicates A1 to A4? Check the live counts, scope, review limitations, recovery and negative controls against the approved plan. The owner changed the reviewer to Gemini 4 Neon and approved 36 total driver attempts. No tools or launches. Report any findings as F1. etc. on separate lines or explicitly No findings. State missing evidence and end with a terminal verdict.",
+  "subject": "close",
+  "version": 1
+}

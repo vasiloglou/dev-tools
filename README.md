@@ -219,6 +219,13 @@ defaults to roadmap with `dvtp` and milestone with `dvtm`. Conflicting choices o
 ambiguous histories require reconciliation. Switching packages never converts
 planning files or grants permission to start trials or capture usage.
 
+An ongoing supervisor can advance an approved milestone, one direct phase or one
+explicit roadmap phase from either standalone installation. It checks current
+authority and completion receipts before advancing. Measured work requires a
+qualified Codex controller and separate authority for the independent review.
+An ordinary roadmap can run from either harness without capture.
+[Supervisor interface and resume](https://vasiloglou.github.io/dev-tools/coders.html#advance-workflow).
+
 When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, refresh the
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project
 settings and any saved commands that use the old namespace. A disabled old

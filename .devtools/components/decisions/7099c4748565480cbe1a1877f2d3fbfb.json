@@ -1,0 +1,14 @@
+{
+  "action": "reuse",
+  "reason": "Reuse phase.state under trusted callbacks and check the ordered workflow boundary outside the driver.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py",
+    "tests/test_usage_progress.py"
+  ],
+  "receipts": [
+    "d3f271efdc7e46b292e66cc540552d6f",
+    "54e4da3a143c4a0aabc6033f1ad3a806"
+  ],
+  "version": 1,
+  "id": "7099c4748565480cbe1a1877f2d3fbfb"
+}

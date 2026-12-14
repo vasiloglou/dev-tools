@@ -1,0 +1,26 @@
+{
+  "provider": "dvtp",
+  "candidate": "58dd6ecb2fd53b333aa300f32dd161e6ca052921",
+  "before": "phase-1",
+  "checkpoint": "a7ba16455d6f857477cc6991db9ccb09a9d8b78d",
+  "statuses": [
+    "qualified",
+    "gap",
+    "completed",
+    "refused"
+  ],
+  "charged": 4,
+  "turns": 3,
+  "review_launches": 1,
+  "plan": {
+    "commit": "f0125c07109c292aaa91f79ada56877693448e8a",
+    "sha256": "b5db08e8726540a34d6dc30de676262a55274301d998ccc1de77c2faf54f3f99",
+    "unit": "plan"
+  },
+  "same_account": true,
+  "same_route": true,
+  "same_config": false,
+  "last_turn_started": false,
+  "last_run_started": false,
+  "error": "usage_controller.Blocked: Qualify the effective configuration."
+}

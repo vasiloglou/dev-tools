@@ -34,6 +34,8 @@ on a clean branch. Only for explicitly selected capture add
 attestation with the ordinary state changes. Later `evidence-check --phase NN`
 checks that public record without accessing the driver journal.
 
+For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved verification choices and the full padded phase ID. Without capture run ordinary implementation. Complete the final regression and local close, then return to the supervisor.
+
 # process-phase
 
 ## Ontology admission

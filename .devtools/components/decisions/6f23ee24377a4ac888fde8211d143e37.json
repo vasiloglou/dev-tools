@@ -1,0 +1,13 @@
+{
+  "action": "reuse",
+  "reason": "Leave independent review with its configured launcher. The driver must not buy a review.",
+  "files": [
+    "skills/phase/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "ea2b0576feef43c094651ff460c8bd0a",
+    "f2057af75e0044f2b9b044535abe6201"
+  ],
+  "version": 1,
+  "id": "6f23ee24377a4ac888fde8211d143e37"
+}

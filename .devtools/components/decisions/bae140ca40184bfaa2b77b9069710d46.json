@@ -1,0 +1,14 @@
+{
+  "action": "reuse",
+  "reason": "Reuse exact identity, arm, hook, check_phase and private trace normalization.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py",
+    "skills/coders/scripts/usage_accounting.py"
+  ],
+  "receipts": [
+    "d5060a67fa4b46298cf94f03a2391a54",
+    "477295cf2f5a48beb3429d95de7524b3"
+  ],
+  "version": 1,
+  "id": "bae140ca40184bfaa2b77b9069710d46"
+}
