@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "9fcc1ec25e385e0b3224b5bd976eb97212b665dfe4c2bc786466d9f2424537bc"
+CASE_SHA256 = "3d59b4db2a18b0c8fee273304bc52a9e4c0524e7f9f12886c6804fb205d27b25"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1121,11 +1121,30 @@ class Probes:
              inputs_sha256=save("challenge-inputs.json", {key: value}),
              expectations_sha256=save("challenge-expectations.json", {key: "allow"})))
         challenge()
+        self._execution_probe(save, canonical_hash, frozen, key, value, challenge, trial)
         context.write_text(original)
-        require(len(advisory) == 2 and advisory == enforced
+        require(len(advisory) == 3 and advisory == enforced and "2/2 executed" in advisory[2]
+                and "checkout/rename 0/1 missing" in advisory[2]
                 and "invalid evidence" in advisory[0] and "inadequate_measurement" in advisory[1],
                 "challenge: expected invalid evidence followed by a frozen corpus in both modes")
         return advisory, enforced
+
+    def _execution_probe(self, save, canonical_hash, frozen, key, value, challenge, trial):
+        """A measured base case cannot cover a missing required variation."""
+        digest = save("manifest.json", frozen)
+        adapter = save("experiment.py", {})
+        row = dict(source=key, variant="base", relation="identity", input_sha256=canonical_hash(value))
+        ident = canonical_hash(dict(**row, adapter_sha256=adapter, manifest_sha256=digest))
+        variants = dict(version=1, manifest_sha256=digest, adapter_sha256=adapter, required=["rename"],
+                        cases=[dict(**row, id=ident)], inputs_sha256=save("variation-inputs.json", {ident: value}),
+                        expectations_sha256=save("variation-expectations.json", {ident: "allow"}))
+        rows = [dict(id=ident, subject=s, observed="allow", manifest_sha256=digest)
+                for s in ("reference", "ignore-branch")]
+        save("execution.json", dict(version=1, trial=trial, manifest_sha256=digest,
+             variations_sha256=save("variations.json", variants), subjects_sha256=save("subjects.py", {}),
+             observations_sha256=save("observations.json", dict(rows=rows)),
+             reductions_sha256=save("reductions.json", dict(rows=[])), truncated=False, seconds=1))
+        challenge()
 
     def _exposure(self, path, project):
         """Exercise preview and comparison in both clients on separate sibling histories."""

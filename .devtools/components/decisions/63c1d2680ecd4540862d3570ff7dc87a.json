@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the C2 frozen evidence and decision table. No existing reducer preserves a checkout discrepancy under bounded event deletions.",
+  "files": [
+    "examples/prove-lending/experiment.py"
+  ],
+  "receipts": [
+    "2cd068c1cb8c4ff285e001f9198032c7"
+  ],
+  "version": 1,
+  "id": "63c1d2680ecd4540862d3570ff7dc87a"
+}

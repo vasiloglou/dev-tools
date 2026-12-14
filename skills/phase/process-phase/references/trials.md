@@ -95,6 +95,49 @@ bindings within the supplied files. It cannot detect a coordinated rewrite.
    and kept close first, then hashes, IDs, coverage and measurement adequacy.
    The reader never runs the generator or application.
 
+## Measuring variations
+
+An unchanged decision can mean that the adapter discarded the variation.
+Freeze distinct rendered bytes and the predicted relation before measuring.
+Never send an answer, an oracle observation or a class label to the subject.
+
+1. Keep the frozen challenge unchanged. In the same trial freeze
+   `experiment.py` (adapter) and `subjects.py` (subject source). Write
+   `variation-inputs.json` and independent `variation-expectations.json`
+   keyed by variation ID. Apply the frozen challenge file and digest rules.
+2. In `variations.json` record version 1, manifest_sha256, adapter_sha256,
+   inputs_sha256, expectations_sha256, required and cases. The nonempty
+   required list names the transformations per obligation. Each row has id,
+   source (original case ID), variant, relation and canonical input_sha256.
+   Use base with identity for every original, then distinct transformations
+   with preserve (same answer) or reverse (allow swaps with deny). Derive id
+   by hashing the canonical row without id plus manifest_sha256 and
+   adapter_sha256. A dropped variant remains in the denominator.
+3. Write `observations.json` with a rows array of id, subject, manifest_sha256
+   and observed (allow, deny or unknown). The first two subjects are
+   reference and ignore-branch. Count one result per case and subject.
+   Missing execution never means unknown. Count every candidate against the
+   budget. A run cut short must retain what it observed.
+4. For every mismatch preserve the original. Recompute the expectation
+   independently for each candidate. Keep the shortest canonical input
+   reproducing the same subject and expected and observed answers, breaking
+   ties by canonical bytes. Enumerate deletions of optional note and events
+   within the declared bound. A crash cannot substitute for the discrepancy.
+   Write `reductions.json` with rows containing id, source, original_input_sha256,
+   subject, transformations, reduced, expected and observed. Replay remove-note
+   and remove-event-N in sequence with zero-based indices. Keep an empty
+   sequence if the original is minimal.
+5. Write `execution.json` last with version 1, trial, manifest_sha256,
+   variations_sha256, subjects_sha256, observations_sha256, reductions_sha256,
+   truncated (boolean) and seconds including generation. Do not overwrite.
+   The checker verifies file links, identities, relations, result counts
+   and reduction lineage without executing saved files. It cannot certify
+   that a subject actually ran or that a reduction was minimal.
+6. Report inadequate_measurement before judging a product when coverage,
+   execution or fault validation is incomplete. Keep mismatches visible.
+   Execution alone still lacks fault validation. Advisory preserves prior
+   exits. Required exits 1 while any of these obligations remain.
+
 ## Paired claim controls
 
 A lending check that always allows can look right on an active member.

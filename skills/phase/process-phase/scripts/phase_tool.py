@@ -2612,7 +2612,7 @@ def _control_file(folder, name, expected):
     if path.is_symlink() or not path.is_file():
         raise ValueError
     raw = path.read_bytes()
-    if not (name == "challenge.json" and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
+    if not (name in ("challenge.json", "execution.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError
     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
     json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
@@ -2727,6 +2727,146 @@ def _challenge_digest(value):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
+def _execution_require(condition):
+    if not condition:
+        raise ValueError("invalid execution evidence")
+
+
+def _execution_fields(value, keys):
+    _execution_require(isinstance(value, dict) and value.keys() == set(keys.split()))
+
+
+def _execution_source(folder, name, expected):
+    path = folder / name
+    _execution_require(path.is_file() and not path.is_symlink()
+                       and hashlib.sha256(path.read_bytes()).hexdigest() == expected)
+
+
+def _replay_deletions(value, steps):
+    """Check the saved deletion sequence without loading any subject code."""
+    _execution_require(isinstance(steps, list))
+    result = dict(value)
+    for step in steps:
+        if step == "remove-note":
+            del result["note"]
+        else:
+            match = re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)
+            _execution_require(match and isinstance(result["events"], list))
+            index = int(match[1])
+            events = result["events"]
+            _execution_require(index < len(events))
+            result["events"] = events[:index] + events[index + 1:]
+    return result
+
+
+def _execution_variants(folder, report, manifest, labels):
+    frozen = _control_file(folder, "variations.json", report["variations_sha256"])
+    _execution_fields(frozen, "version manifest_sha256 adapter_sha256 inputs_sha256 expectations_sha256 required cases")
+    digest, adapter = report["manifest_sha256"], frozen["adapter_sha256"]
+    _execution_require(type(frozen["version"]) is int and frozen["version"] == 1
+                       and frozen["manifest_sha256"] == digest)
+    _execution_source(folder, "experiment.py", adapter)
+    inputs = _control_file(folder, "variation-inputs.json", frozen["inputs_sha256"])
+    answers = _control_file(folder, "variation-expectations.json", frozen["expectations_sha256"])
+    required = frozen["required"]
+    _execution_require(isinstance(required, list) and required and "base" not in required
+                       and all(isinstance(v, str) and v.strip() for v in required)
+                       and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
+    sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
+    cases, pairs, bases = {}, set(), {}
+    for row in frozen["cases"]:
+        _execution_fields(row, "id source variant relation input_sha256")
+        key, source, variant = row["id"], row["source"], row["variant"]
+        fields = {k: v for k, v in row.items() if k != "id"}
+        identity = dict(**fields, manifest_sha256=digest, adapter_sha256=adapter)
+        _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
+                           and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
+                           and _challenge_digest(inputs[key]) == row["input_sha256"])
+        expected = labels[source]
+        if variant == "base":
+            _execution_require(row["relation"] == "identity")
+            bases[source] = row["input_sha256"]
+        else:
+            _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
+            if row["relation"] == "reverse":
+                expected = {"allow": "deny", "deny": "allow"}[expected]
+        _execution_require(answers[key] == expected)
+        cases[key] = row
+        pairs.add((source, variant))
+    _execution_require(cases.keys() == answers.keys() == inputs.keys())
+    for row in cases.values():
+        if row["variant"] != "base":
+            _execution_require(row["input_sha256"] != bases.get(row["source"]))
+    coverage = []
+    for ob in manifest["obligations"]:
+        name = ob["id"]
+        group = {k for k, v in sources.items() if v == name}
+        coverage.append(f"{name}/base {len(group & bases.keys())}/{len(group)}")
+        for variant in required:
+            count = int(any((k, variant) in pairs for k in group))
+            coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
+    return cases, inputs, answers, coverage
+
+
+def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str:
+    """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
+    artifacts = ("execution.json", "variations.json", "variation-inputs.json",
+                 "variation-expectations.json", "observations.json", "reductions.json")
+    if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
+        return "0 executed"
+    report = _control_file(folder, "execution.json", None)
+    _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
+                              "observations_sha256 reductions_sha256 truncated seconds")
+    _execution_require(type(report["version"]) is int and report["version"] == 1
+                       and report["trial"] == folder.name and type(report["truncated"]) is bool
+                       and type(report["seconds"]) in (int, float) and report["seconds"] >= 0)
+    digest = report["manifest_sha256"]
+    _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
+    _execution_source(folder, "subjects.py", report["subjects_sha256"])
+    cases, values, answers, coverage = _execution_variants(folder, report, manifest, labels)
+
+    def rows(name):
+        data = _control_file(folder, name + ".json", report[name + "_sha256"])
+        _execution_fields(data, "rows")
+        _execution_require(isinstance(data["rows"], list))
+        return data["rows"]
+
+    pairs, failures = set(), {}
+    subjects = ("reference", "ignore-branch")
+    for row in rows("observations"):
+        _execution_fields(row, "id subject manifest_sha256 observed")
+        key = row["id"]
+        pair = key, row["subject"]
+        _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
+                           and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
+        pairs.add(pair)
+        if row["observed"] != answers[key]:
+            failures[pair] = row["observed"]
+    reduced = set()
+    for row in rows("reductions"):
+        _execution_fields(row, "id source original_input_sha256 subject transformations reduced expected observed")
+        key = row["id"]
+        pair = key, row["subject"]
+        _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
+                           and row["original_input_sha256"] == cases[key]["input_sha256"]
+                           and row["expected"] == answers[key] and row["observed"] == failures[pair])
+        replay = _replay_deletions(values[key], row["transformations"])
+        _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
+        reduced.add(pair)
+    _execution_require(report["truncated"] or reduced == failures.keys())
+    total = len(subjects) * len(cases)
+    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced)} reductions"]
+    if len(pairs) < total:
+        counts.append("missing observations")
+        for key, row in cases.items():
+            for subject in subjects:
+                if (key, subject) not in pairs:
+                    counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
+    if report["truncated"]:
+        counts.append("truncated")
+    return ", ".join(counts + coverage)
+
+
 def _challenge_manifest(folder, trial):
     """Validate the frozen projection. No application or generator runs during prove."""
     def require(condition):
@@ -2818,9 +2958,10 @@ def _challenge_manifest(folder, trial):
         missing.remove(pair)
         gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
     require(not missing)
+    execution = _challenge_execution(folder, manifest, inputs, labels)
     unit = "case" if len(seen) == 1 else "cases"
     return (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
-            f"0 executed" + "".join(", " + gap for gap in gaps))
+            + execution + "".join(", " + gap for gap in gaps))
 
 
 def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:

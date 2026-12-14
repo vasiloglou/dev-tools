@@ -80,6 +80,8 @@ the artifact check.
    For broader coverage, name the required variants and budget before
    generation. Select `challenge: advisory` or `challenge: required` as
    described under “Frozen challenges” in `references/trials.md`.
+   Predict which changes should preserve or reverse each decision. Keep
+   original inputs and trace each discrepancy to a smaller replay when possible.
 5. **Smallest outcome contract.** Only the targets that held and the outcomes
    the prototype showed matter. Specify locks exactly these. Fill the **method
    record**: one row per Go or Pivot goal with the asset hash, metric

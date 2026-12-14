@@ -848,3 +848,199 @@ def test_challenge_conflict(tmp_path):
     with pytest.raises(FileExistsError):
         lending()["generate"](LENDING / "model.json", tmp_path, seed=17)
     assert list(tmp_path.iterdir()) == [path] and path.read_text() == "keep"
+
+
+def experiment():
+    import runpy
+    return runpy.run_path(str(LENDING / "experiment.py"))
+
+
+def test_variation_controls():
+    import runpy
+    corpus = ROOT / ".planning/milestones/prove-experiments/notes/phase-3-corpus"
+    inputs, answers = (json.loads((corpus / name).read_text()) for name in ("inputs.json", "answers.json"))
+    api = experiment()
+    subject = runpy.run_path(str(LENDING / "subjects.py"))["checkout"]
+    eligible = dict(member=[1, 1], desk=1, checkout=10, observations=[True] * 3)
+    for variant, payload in inputs.items():
+        rendered = api["render"](eligible, variant=variant)
+        assert json.dumps(rendered, sort_keys=True) == json.dumps(payload, sort_keys=True)
+        assert subject(payload) == api["oracle"](payload) == answers[variant]
+        assert subject(payload, ignore_branch=True) == ("allow" if variant == "other-desk" else answers[variant])
+    for invalid in (True, 7.0, "07", "+7", "٧"):
+        with pytest.raises(ValueError):
+            subject(dict(inputs["base"], local=invalid))
+    assert subject(dict(inputs["base"], events=None)) == "unknown"
+    assert subject(dict(inputs["base"], held=[{"copy": 1, "branch": 1}, {"copy": 2, "branch": 2}],
+                        copy=1)) == "allow"
+    assert subject(dict(inputs["base"], held=[{"copy": 1, "branch": 1}, {"copy": 1, "branch": 2}],
+                        copy=1)) == "unknown"
+
+
+def test_variation_minimum():
+    from itertools import combinations
+    api = experiment()
+    data = dict(desk=1, local=7, checkout=10, note="noise",
+                events=[["grant", 1, 8, 8], ["grant", 2, 7, 9], ["grant", 3, 7, 4]])
+    original = json.dumps(data)
+    result = api["reduce_failure"](data, subject="ignore-branch", expected="deny", observed="allow")
+    assert json.dumps(data) == original
+    candidates = [dict(desk=1, local=7, checkout=10, events=list(rows))
+                  for n in range(4) for rows in combinations(data["events"], n)
+                  if any(r[2] == 7 for r in rows)]
+    smallest = min(candidates, key=lambda v: (len(api["canonical"](v)), api["canonical"](v)))
+    assert result["reduced"] == smallest and len(result["transformations"]) == 3
+    assert not api["reduce_failure"](smallest, subject="ignore-branch",
+                                     expected="deny", observed="allow")["transformations"]
+    for pair in [("allow", "deny"), ("deny", "unknown"), ("deny", "deny")]:
+        with pytest.raises(ValueError):
+            api["reduce_failure"](data, subject="ignore-branch", expected=pair[0], observed=pair[1])
+
+
+@pytest.fixture(scope="module")
+def executions(tmp_path_factory):
+    if not GND:
+        pytest.skip("requires GND synthesis")
+    runs = {}
+    for seed in (17, 29):
+        trial = tmp_path_factory.mktemp("execution") / "EXP-001-trial"
+        trial.mkdir()
+        lending()["generate"](LENDING / "model.json", trial, seed=seed)
+        experiment()["measure"](trial)
+        runs[seed] = trial
+    return runs
+
+
+def test_variation_replay(executions, project):
+    repo, run = project
+    for seed, trial in executions.items():
+        ident = run("trial", "--phase", "04", "--new", "--question", f"Seed {seed} checkout variations",
+                    "--asset", "fictional desk", "--rerun", f"generate.py --seed {seed} then experiment.py",
+                    plain=True)["data"]["id"]
+        replay = repo / "trials/04" / ident
+        lending()["generate"](LENDING / "model.json", replay, seed=seed)
+        before = (replay / "challenge.json").read_bytes()
+        api = experiment()
+        api["measure"](replay)
+        assert (replay / "challenge.json").read_bytes() == before
+        for name in ("variations", "variation-inputs", "variation-expectations", "observations", "reductions"):
+            assert (trial / (name + ".json")).read_bytes() == (replay / (name + ".json")).read_bytes()
+        with pytest.raises(FileExistsError):
+            api["measure"](replay)
+        inputs = json.loads((trial / "variation-inputs.json").read_text())
+        answers = json.loads((trial / "variation-expectations.json").read_text())
+        rows = json.loads((trial / "observations.json").read_text())["rows"]
+        assert len(inputs) == len(answers) == 19 and len(rows) == 38
+        assert all(not set(x).intersection({"observations", "variant", "expected", "class"}) for x in inputs.values())
+        failures = [r for r in rows if answers[r["id"]] != r["observed"]]
+        assert len(failures) == 2 and all(r["subject"] == "ignore-branch" for r in failures)
+        assert all(answers[r["id"]] == "deny" and r["observed"] == "allow" for r in failures)
+        result = json.loads((trial / "execution.json").read_text())
+        assert not result["truncated"] and result["seconds"] <= 30
+        run("trial", "--phase", "04", "--close", ident, "--result", "measured",
+            "--disposition", "kept", plain=True)
+        method(repo, ident)
+        assert "38/38 executed, 2 mismatches" in str(run("check", "--prove", "04", plain=True))
+
+
+@pytest.mark.parametrize("case", ["ok", "missing", "variation", "repeat", "foreign", "stale", "link",
+                                   "partial", "lineage", "reduced", "different", "truncated", "bad time",
+                                   "changed answer", "wrong source", "no-op", "prior", "codex", "claude"])
+def test_variation_report(project, executions, case, monkeypatch):
+    repo, run = project
+    if case in ("codex", "claude"):
+        from test_sync import mixed_example
+        skills = mixed_example(repo, "phase", case)
+        monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
+    trial = register(run, plain=True)
+    folder = repo / "trials/04" / trial
+    shutil.copytree(executions[17], folder, dirs_exist_ok=True)
+    run("trial", "--phase", "04", "--close", trial, "--result", "observed", "--disposition", "kept", plain=True)
+    method(repo, trial)
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+
+    def read(name):
+        return json.loads((folder / (name + ".json")).read_text())
+
+    def write(name, obj):
+        raw = json.dumps(obj).encode()
+        (folder / (name + ".json")).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    report = read("execution")
+    obs, reductions, variants = (read(n) for n in ("observations", "reductions", "variations"))
+    rows = obs["rows"]
+    if case == "missing":
+        rows.pop(0)
+    if case == "variation":
+        variants["required"].append("lost")
+    if case == "repeat":
+        rows.append(rows[0])
+    if case == "foreign":
+        rows[0]["id"] = "f" * 64
+    if case == "stale":
+        rows[0]["manifest_sha256"] = "e" * 64
+    if case == "lineage":
+        reductions["rows"][0]["original_input_sha256"] = "d" * 64
+    if case == "reduced":
+        reductions["rows"][0]["reduced"]["desk"] = 7
+    if case == "different":
+        reductions["rows"][0]["expected"] = "unknown"
+    if case == "truncated":
+        report["truncated"] = True
+    if case == "bad time":
+        report["seconds"] = False
+    if case == "changed answer":
+        answers = read("variation-expectations")
+        answers[rows[0]["id"]] = "unknown"
+        variants["expectations_sha256"] = write("variation-expectations", answers)
+    if case == "wrong source":
+        variants["cases"][0]["source"] = "f" * 64
+    if case == "no-op":
+        row = next(v for v in variants["cases"] if v["variant"] == "rename")
+        base = next(v for v in variants["cases"] if v["variant"] == "base" and v["source"] == row["source"])
+        payloads = read("variation-inputs")
+        payloads[row["id"]] = payloads[base["id"]]
+        variants["inputs_sha256"] = write("variation-inputs", payloads)
+    report.update(observations_sha256=write("observations", obs), reductions_sha256=write("reductions", reductions),
+                  variations_sha256=write("variations", variants))
+    write("execution", report)
+    if case == "link":
+        path = folder / "observations.json"
+        path.symlink_to(path.rename(folder / "saved"))
+    if case == "partial":
+        (folder / "execution.json").unlink()
+    if case == "prior":
+        context.write_text(context.read_text().replace("trial_home:", "claim_controls: required\ntrial_home:"))
+    result = str(run("check", "--prove", "04", plain=True, code=int(case == "prior")))
+    context.write_text(context.read_text().replace("trial_home:", "challenge: required\ntrial_home:"))
+    required = str(run("check", "--prove", "04", plain=True, code=1))
+    for response in (result, required):
+        if case in ("ok", "missing", "variation", "truncated", "codex", "claude", "prior"):
+            assert "inadequate_measurement" in response and "2 mismatches" in response
+            assert ("37/38 executed" if case == "missing" else "38/38 executed") in response
+            if case == "variation":
+                assert "checkout/lost 0/1" in response
+            if case == "truncated":
+                assert "truncated" in response
+        else:
+            assert "invalid evidence" in response
+
+
+@pytest.mark.skipif(not GND, reason="requires GND synthesis")
+@pytest.mark.parametrize("limit,value", [("SECONDS", 0), ("LIMIT", 14), ("LIMIT", 20)])
+def test_variation_budget(tmp_path, limit, value, monkeypatch):
+    lending()["generate"](LENDING / "model.json", tmp_path, seed=17)
+    measure = experiment()["measure"]
+    monkeypatch.setitem(measure.__globals__, limit, value)
+    report = measure(tmp_path)
+    assert report["truncated"] is True
+    rows = json.loads((tmp_path / "observations.json").read_text())["rows"]
+    assert len(rows) == (0 if limit == "SECONDS" else 2 if value == 14 else 14)
+
+
+def test_variation_crash():
+    api = experiment()
+    with pytest.raises(ValueError):
+        api["reduce_failure"](dict(desk=1, checkout=10, local=7, events=[["bad", 2, 7, 8]]),
+                              subject="ignore-branch", expected="deny", observed="allow")

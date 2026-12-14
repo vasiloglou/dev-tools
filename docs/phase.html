@@ -221,6 +221,12 @@ override: None
       With <code>challenge: required</code>, missing or incomplete evidence
       exits 1. A generated corpus with zero observations still reports
       <code>inadequate_measurement</code>.</p>
+    <p>Renaming a patron should preserve the decision. Moving activation
+      past checkout should change it. Compare both subjects against frozen
+      answers and count missing variations separately from unknown outcomes.
+      Keep the original failure and the shortest replay that reproduces the
+      same wrong answer. <code>execution.json</code> links the observations
+      and reductions. Execution alone cannot establish fault sensitivity.</p>
     <p>Write <code>inputs.json</code> and independent <code>expectations.json</code>
       first. Record observations and both file hashes in <code>controls.json</code>.
       <code>check --prove NN</code> requires matching allow and deny cases per claim.
