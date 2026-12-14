@@ -5,6 +5,8 @@ description: Record who wrote a change, check commit attribution and show which 
 
 > **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
 
+A missed Stop followed by a missed submit can leave an old run open. Before every live implementation check require the trusted launcher to supply `DVT_CURRENT_TURN` independently for this prompt and to bind submit and stop to the same turn_id. This applies to Codex and Claude. If native events cannot provide that binding, stop mandatory work and arrange an authorized controller. Never infer a turn from session, clock or journal order. Keep `--runs` and `--completed` for historical diagnosis. Governed work also needs `governed.py enter` with the private binding and measured completion for that admitted run.
+
 # Name the coder
 
 Use `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py` from the project root. The examples below abbreviate that command as `coders`.

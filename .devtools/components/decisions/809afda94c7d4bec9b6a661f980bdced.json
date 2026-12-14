@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Replay governed bindings beside the native historical attestation for both workflows.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "80191b7a66124dc4ba9f4721bc1554de"
+  ],
+  "version": 1,
+  "id": "809afda94c7d4bec9b6a661f980bdced"
+}

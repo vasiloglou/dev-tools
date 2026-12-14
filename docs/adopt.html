@@ -927,6 +927,11 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     routine-fix and ambiguous-write case. Both callback adapters were tested offline.
     <a href="https://github.com/vasiloglou/dev-tools/blob/main/.planning/milestones/automatic-workflow-routing/evidence/phase-4/final-codex/README.md">Rehearsal results and coverage limits</a>.</p>
 </section>
+<section id="governed-completion"><div class="wrap">
+<h2>Governed completion</h2>
+<p>Upgrade both clients first. Resolve feature choices, configure the managed hook and install protected pull-request checks. Trial <code>{"version": 1}</code> in <code>.devtools/governed-completion.json</code> on its own commit. Earlier records retain their original protocol.</p>
+<p>Use the trusted release’s <code>skills/commit-checks/scripts/governed.py</code> for entry, attestation and public replay. Follow the commit-checks guide for private input and record paths. Require a real PR rejection before claiming enforcement. Preserve any bad intermediate commit and branch from its last valid parent.</p>
+</div></section>
 </main>
 
 <footer><div class="wrap">

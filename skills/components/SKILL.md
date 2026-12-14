@@ -3,6 +3,8 @@ name: components
 description: The project's component index (docs/components/), which says what already exists in the project and its dependencies. Consult mode searches it by capability (scripts/components_index.py search) and records a reuse / adapt / reject decision. Update mode edits entries, assigns new modules, marks duplicates, regenerates, and checks the index against the files a change touched before a PR (changed). Build mode writes the catalog for an existing codebase that has none. Review mode rereads every entry against the code, repairs the index and lists suggested code changes (duplicates, unused code, tangled components) without making them. Use before planning a phase, before writing any new module, class or function, before briefing a coder, whenever you add, move, retire or duplicate code, before opening a PR, when a project has no component index yet, and when asked to audit, refresh or clean up the index. Also use when asked "does the project already have X?".
 ---
 
+For governed completion retain the original phase base. The trusted `governed.py attest` runs strict component comparison against that commit and binds the phase diff to the reviewed revision. A fresh replay checks the binding without reading a private journal.
+
 # components
 
 An agent that cannot search by capability rebuilds what the project, or one of its

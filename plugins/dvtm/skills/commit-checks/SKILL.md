@@ -383,3 +383,74 @@ Invoke enable with the project's test Python (for example, .venv/bin/python) and
 Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
 
 When the protected base has enabled Python safety policy, the range command runs the same verifier against committed PR bytes. Use `--safety-python` for the project's test interpreter. Preserve the workflow's protected base runner selection. A hostile product can impersonate test output in an unrestricted process, so the project's execution isolation defines that authority boundary.
+
+## Governed completion
+
+A missed stop and submit once let the next prompt borrow the preceding run.
+A handwritten record could also reach Git without the native writer. To opt in,
+first install the same current release for every selected client, reconcile
+and commit the feature choices and ownership decision, restore the hook and
+configure the component index. Keep the PR workflow and verifier under trusted
+target control. Land the reader on the target before proposing adoption. Trial `{"version": 1}` in `.devtools/governed-completion.json`
+on its own commit. Earlier records remain on their original protocol. Keep
+the policy, choices, approval and evidence. A relaxation needs separate
+migration authority. Never enable this on someone else's checkout.
+
+Use an absolute **trusted full release** outside the project. For sync, point
+`DVT_GOVERNANCE_RELEASE` at the matching full dev-tools source release.
+For a plugin, use the installed package. Keep one command scope throughout.
+
+```sh
+gate="$RELEASE/skills/commit-checks/scripts/governed.py"
+python3 -I -B "$gate" enter --target origin/main --milestone NAME --phase phase-N --harness codex --usage-stdin
+python3 -I -B "$gate" attest --target origin/main --milestone NAME --phase phase-N --harness codex --usage-stdin --record .planning/milestones/NAME/002-phase-N.md
+python3 -I -B "$gate" verify --range HEAD^..HEAD
+python3 -I -B "$gate" pr --range origin/main..HEAD
+```
+
+Use the actual target, harness, planning directory and record number. For a
+roadmap omit `--milestone` and `--record`, use `--phase NN` and, only for a
+committed phase-scoped hook exception, `--exception DEC-NNN`. Native milestone
+exceptions come from the approved receipt and ruling. A disabled or missing
+client, unresolved decision, unacknowledged release or broken required hook
+blocks entry. A working global setup alone cannot replace a project decision.
+
+Run enter before implementation and on every resumed turn, including takeover.
+The authorized launcher must independently set `DVT_CURRENT_TURN` to the same
+fresh value supplied as `turn_id` at submit and stop. For either Codex or
+Claude without this binding, stop and arrange an authorized launcher before
+mandatory capture. Never derive this value from the journal. Use private stdin
+JSON with only `journal` (absolute path outside worktrees) and `session` for
+entry. Retain the returned ID privately and add it as `completed` for attest
+after measured stop. Omit private input and its flag for unselected roadmap
+capture. Keep all raw identifiers, prompts, traces and shell output out of the
+companion. Never send private input to a proposed checker.
+
+Keep native approvals, checks and attestations. For a procedural sync, commit
+an owner approval at `milestones/NAME/notes/phase-N-approval.json` or
+`NN-DVT-VERIFICATION.json` under the planning directory. Use exactly these
+fields, substituting the actual values. For roadmaps use a null milestone
+and phase NN. Hash the approved phase spec or NN-CONTEXT.md as raw bytes.
+
+```json
+{"format":"procedural-phase/1","decision":"owner approved","milestone":"NAME","phase":"phase-N","base":"FULL_PHASE_BASE","driver":"codex","spec_sha256":"SPEC_DIGEST","requirements":{"REQ-1":"git status --short"}}
+```
+
+Commit `verification.json` in `milestones/NAME/evidence/phase-N` or the
+phase folder's `NN-EVIDENCE`. Supply the tested commit as `head`, the approval
+bytes' `approval_sha256` and a `gates` array with one `command`, integer
+`exit` 0 and nonempty public `output` per approved check. Review that revision.
+Prepare the numbered record with matching milestone, station and scope in
+its header, or the completed STATE.md transition. Run attest before committing.
+Include its `completion.json` or `NN-DVT-COMPLETION.json` with the record,
+any required native attestation and the ordinary roadmap updates. The
+`governed-completion/1` companion binds the reviewed parent, scope, approval,
+policy, effective choices, phase-base comparison, evidence and measured
+coverage to the record bytes. Its public consistency digest cannot authenticate
+the reporter or establish that an observation happened.
+
+Check the staged bytes, then each introduced commit including counted commit
+trailers. The delivered PR example runs the protected reader first. Require
+an observed required PR job refusing an invalid change before claiming
+repository-wide enforcement. If an invalid intermediate commit landed on a
+topic, preserve it and propose a new branch from the last valid parent.

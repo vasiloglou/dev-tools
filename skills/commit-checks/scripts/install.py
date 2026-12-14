@@ -30,7 +30,7 @@ ORIGIN = "skills/commit-checks"
 LEGACY_HOOK = "1c2310bf4d5c43c9afde6e976269c9fe00a4f8ae53b845b20add413aa8023049"
 RUNTIME = ("hooks/pre-commit", "hooks/dvt-python", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
            "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py",
-           "scripts/python_contracts.py")
+           "scripts/python_contracts.py", "scripts/governed.py")
 
 
 def git(root, *args, optional=False):

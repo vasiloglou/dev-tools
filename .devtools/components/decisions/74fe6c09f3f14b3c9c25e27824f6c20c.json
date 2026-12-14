@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Require new live entry at takeover before resuming governed implementation.",
+  "files": [
+    "skills/dev-handoff/scripts/handoff.py"
+  ],
+  "receipts": [
+    "1dfc28f90f17444b933e66054cf245c1"
+  ],
+  "version": 1,
+  "id": "74fe6c09f3f14b3c9c25e27824f6c20c"
+}

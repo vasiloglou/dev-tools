@@ -342,6 +342,14 @@
         "skills/commit-checks/scripts/feature_choices.py": "@feature_choices",
         "skills/commit-checks/references/feature-inventory.json": "\"requirement\": 1"
       }
+    },
+    "governance": {
+      "mode": "both",
+      "positive": "Accept the protected plan and fresh launcher turns on both clients.",
+      "negative": "Reject a handwritten phase record and a missed turn boundary on both clients.",
+      "owners": {
+        "skills/commit-checks/scripts/governed.py": "@governed"
+      }
     }
   },
   "documents": {
@@ -358,20 +366,20 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "cf1ed47b33e333fee4fcc559600a2c86371202c28e6fd7e4ab91a7922c3c3b4b",
-      "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
+      "dvtm": "e36c1b7b1aea51a30606ef6d6e81f595380218db843e2ed8d1e632d3255ae89a",
+      "dvtp": "9a6abd3c3bc45fb866e715d74e1bb3aed2aa31be2e7e6c3124c33439b635bc4f"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "a2cef933e68c879a7d4a34c6c928c6757b8ae8bd6d342213d821674b30f56736",
-      "dvtm": "2fe4c8b63e51d2e278f38459f0a85c5f1e5b0ffdc6df2e7ef3b4e404c84cd88b"
+      "dvtm": "a092a1784a5a831be58ca99caa4234eefde4e1de74e5f0307d5aefa1560e1e0e",
+      "dvtp": "c417e772acdffec94810a6baf0dab0269a9833dd527fd90fcf24118aa435d59a"
     },
-    "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
+    "skills/commit-checks/references/components-check.yml": "b0c7fa976482264e4c4d4b692bc0db9614e5e8415ad3fb377a2e724e3c0f6a62",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
     "skills/commit-checks/references/upgrade-prior.json": "b86f21135d6e9f39506a35a263906994e7e3e120420d9096acb48b1d0c4af693",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
     "skills/components/SKILL.md": {
-      "dvtp": "156039f0e1b2c6b07f05d12a2b3dfbf6cc5b385c600b9d7aa8d3694f2d62b4a8",
-      "dvtm": "466350a86d91ac1a2d2759973b76cf84f5f851ef4b9769fe0783bb0d3fa90e4b"
+      "dvtm": "e8e9d29aa19de5e340341b796b2875d8284b36e2bdf93961368eb793b133bb84",
+      "dvtp": "1821885d21f222885e5448ed35b6ad03080b3e0f6d563149d9a2e1e503e07a12"
     },
     "skills/components/references/build.md": "1098f1dd2f80107d85f951819f59553b9383ca32aa7d611e216ffa97f1ef1639",
     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
@@ -384,14 +392,14 @@
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dev-handoff/SKILL.md": {
-      "dvtp": "c30b0a12cf2a5dd1de94d20dc25912b11bab4de958ddda31e4a9e48e24374d8f",
-      "dvtm": "f90f836ffbe6180d3bdbc3f83662844b9edadb62feaf6c1e52b19505385a6ae2"
+      "dvtm": "a1655f488e344be90cbefa6e16796de2295d7c39bf2087341f23114a9b000a3b",
+      "dvtp": "be0506ddd0fef001e9072b1e39f3b2bb47884691a47ce7b759bc89e53d66ebea"
     },
     "skills/dev-handoff/references/handoff.md": "cb617247bde6520cc80833af5a5d5e0c5fb38266ce873119a77fa9b08235f5d5",
     "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
     "skills/dev-takeover/SKILL.md": {
-      "dvtp": "a869efd020902a28211a32a287f7bac51a71d8eecb2a4fcede72a14707597ab7",
-      "dvtm": "63ca96ecc1ea8fd8ede1c754b6b8e486eda622ae4d80b9b6cd3aefd25e6f2019"
+      "dvtm": "1cf5ec127edb268bc16aa15f302fe8c210bac64f5fd3f0d9d8c47789083c3402",
+      "dvtp": "63b76eb2cfb0467e3e9e4b426c90d51b2eaf4ffd9cecc8c97f3028acdfe10daa"
     },
     "skills/disk-cleanup/SKILL.md": {
       "dvtp": "6ba0d7cc1e4b2d5613df8b5ecdb50e28547d3ce2c37897152454621bde303364",
@@ -415,8 +423,8 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtp": "e28aa8d486410de80fde6c570ff3eca17d702e296ce2abb5085017708825cb82",
-      "dvtm": "ab40f8b824fa62161eaf26a1b22ba9143ac70f8a9dae009dbefb91e7f0e487e1"
+      "dvtm": "06de4f79f817ce62e5ac715b6d42a9886e46268b90c88477bfda63ef128cf882",
+      "dvtp": "0192a52506e0260a9b4877ebb0552cad2c6c00c54792ad1704be96958e801fb3"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -429,12 +437,12 @@
     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
     "skills/process-milestone-phase/references/verification-selection.md": "1a772a1e4d1a5afffd5a2c01938d7fd8ecc2b28a8650cc0d49ede34eb4022977",
     "skills/process-milestone/SKILL.md": {
-      "dvtp": "50eeec2c248fcd295eee9360cb4d7be4a7d7d7a9080c778c1407d6df4a99530e",
-      "dvtm": "cbc6446e383076dd6104ed41290df52f5868bc5bb913855d31ad2ee869043e2e"
+      "dvtm": "593c7f0f21619c97de0cd86cbdb93c2f99e921a05d50b26fabdf9f511bc309e4",
+      "dvtp": "986afcedd65d8354c596eadbda63138792ad2891ee9cbbb25f9006e30c63fa5d"
     },
     "skills/process-phase/SKILL.md": {
-      "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf",
-      "dvtm": "ea57917daa647cbd5e07dcfb7266d3e24be30a2ebae5da0c461589bfe2361b35"
+      "dvtm": "ea57917daa647cbd5e07dcfb7266d3e24be30a2ebae5da0c461589bfe2361b35",
+      "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf"
     },
     "skills/process-phase/agents/openai.yaml": {
       "dvtp": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
@@ -497,8 +505,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtp": "0c6f7c7b9ba3537e6aa4b46f12d83733d7cf6bd82db4697909d539ca762819a5",
-      "dvtm": "96bb6df46f607f55d7940b4336ac1395c435d773615b9b0bccf6982d32d8e7dc"
+      "dvtm": "9468dcfe4e792427ecb59d5acf5ccb932b012ae7362a35df51c1a369b2175e42",
+      "dvtp": "0ddfc02e2f82d9a6918df04143d9e9a56ad9548d19ed71736a4ae2673d62dc95"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
@@ -907,6 +915,14 @@
         "feature choices: stale preview",
         "feature choices: invalid proposal"
       ]
+    ],
+    "governed": [
+      [
+        "codex",
+        "claude",
+        "governed range checked"
+      ],
+      "governed completion: .planning/milestones/fixture/002-phase-1.md needs a governed completion attestation"
     ]
   }
 }

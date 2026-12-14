@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Probe fresh turns and governed evidence in both isolated deliveries.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "d07d5ef68ae24e23844b668be956e43d"
+  ],
+  "version": 1,
+  "id": "29c284a6431d44039363cb9257840b10"
+}

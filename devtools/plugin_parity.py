@@ -91,13 +91,13 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "f456c390b36c52e6365019ec8239ef311e058c212eb950446e98a4101eaab534"
+CASE_SHA256 = "7a229fa720f1a2f52fc58dde19bb599f925a538b71262bcb758318682e168a40"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
     "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
-             "components", "ownership", "audit", "choices", "commits", "reach", "upgrade", "handoff", "cleanup"},
+             "components", "ownership", "audit", "choices", "governance", "commits", "reach", "upgrade", "handoff", "cleanup"},
 }
 ROUTER = "skills/workflow-routing/scripts/setup.py"
 CONFIG = ".devtools/workflow-routing.json"
@@ -110,7 +110,8 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
-ADDITIONS.update({"skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
+ADDITIONS.update({"skills/commit-checks/scripts/governed.py",
+                  "skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
                   "skills/commit-checks/references/feature-inventory.json"})
 
 
@@ -293,7 +294,7 @@ def invoke(cwd, *argv, code=0, env=None, stdin="", reason=""):
     result = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=30)
     require(result.returncode == code and reason in result.stderr,
             f"{Path(argv[0]).name} expected exit {code} {reason}, got {result.returncode} "
-            f"{result.stderr.strip() or result.stdout[:120]}")
+            f"{(result.stderr.strip() or result.stdout[:120])!r}")
     return result.stdout, result.stderr
 
 
@@ -725,6 +726,46 @@ class Probes:
             _, err = command(path, *args, "phase-2", code=1, reason="arm the implementation worktree")
             require(_snapshot(Path(folder)) == before, "check changed synthetic journal")
             return [actual["observations"], actual["tokens"]["fresh_input"]["known"]], err.strip()
+
+    def governed(self, path):
+        """Exercise one protected PR and both clients without client hooks or settings."""
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
+            home = Path(tmp).resolve()
+            root = project_at(home)
+            def commit():
+                invoke(root, "git", "add", ".")
+                invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                       "commit", "-qm", "phase evidence")
+            (root / ".devtools/governed-completion.json").write_text('{"version": 1}')
+            commit()
+            unit = root / ".planning/milestones/fixture"
+            unit.mkdir(parents=True)
+            (unit / "001-plan.md").write_text("# Plan")
+            commit()
+            pr = [sys.executable, "-I", "-B", path, "pr", "--range", "HEAD^..HEAD"]
+            out, _ = invoke(root, *pr)
+            observed(out.splitlines()[-1], "governed range checked")
+            (unit / "002-phase-1.md").write_text("# Handwritten claim")
+            commit()
+            _, err = invoke(root, *pr, code=1, reason="needs a governed completion attestation")
+            journal = home / "private.json"
+            observer = self.plugin / "skills/coders/scripts/usage_capture.py"
+            ready = []
+            for client in CLIENTS:
+                key = digest(os.fsencode(root))
+                scope = dict(project=digest(os.fsencode(root / ".git")), phase="phase-1",
+                             milestone="fixture", activation="bound", role="implementation")
+                run = dict(scope, id="open", status="open", worktree=key, harness=client,
+                           session=digest((client + ":sample").encode()), turn=digest((client + ":a").encode()))
+                journal.write_text(json.dumps(dict(version=1, worktrees={key: scope}, runs=[run])))
+                journal.chmod(0o600)
+                args = [sys.executable, "-B", observer, "check", "--journal", journal, "--session", "sample",
+                        "--harness", client, "--milestone", "fixture", "--phase", "phase-1"]
+                first, _ = invoke(root, *args, env=dict(os.environ, DVT_CURRENT_TURN="a"))
+                observed(first.strip(), "open")
+                invoke(root, *args, env=dict(os.environ, DVT_CURRENT_TURN="b"), code=1, reason="current turn")
+                ready.append(client)
+            return [*ready, out.splitlines()[-1]], err.strip()
 
     def check(self, path):
         tool = load(path)
@@ -1582,7 +1623,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 44, "coverage: expected 44 executable probes")
+    require(len(requests) == 45, "coverage: expected 45 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

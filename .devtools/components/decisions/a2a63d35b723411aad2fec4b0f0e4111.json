@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "Share one portable proof reader across Git snapshots and phase protocols without loading proposed code.",
+  "files": [
+    "skills/commit-checks/scripts/governed.py"
+  ],
+  "receipts": [
+    "45d1860822f84e3fb73a84ac988b5db1"
+  ],
+  "version": 1,
+  "id": "a2a63d35b723411aad2fec4b0f0e4111"
+}

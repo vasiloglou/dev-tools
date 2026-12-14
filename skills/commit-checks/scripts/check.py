@@ -683,6 +683,23 @@ def check_view(root, env, parent, paths, staged, sha, merge):
     return status
 
 
+def governed(root, action, *args):
+    """Run the installed verifier before any checkout-provided commands."""
+    helper = Path(__file__).resolve().with_name("governed.py")
+    if not helper.is_file():
+        if any(git(root, "ls-tree", rev, "--", ".devtools/governed-completion.json") for rev in args):
+            print("restore the governed completion reader", file=sys.stderr)
+            return 1
+        return 0
+    reader = runpy.run_path(str(helper))
+    try:
+        reader[action](root, *args, **({"staged": True} if action == "judge" else {}))
+    except reader["ERRORS"] as error:
+        print(reader["diagnostic"](error), file=sys.stderr)
+        return 1
+    return 0
+
+
 def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
     root = temp / "checkout"
     root.mkdir()
@@ -699,6 +716,8 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
         if index.exists():
             shutil.copyfile(index, private)
         tree = git(repo, "write-tree", env=dict(os.environ, GIT_INDEX_FILE=str(private))).decode().strip()
+        if governed(root, "judge", parent, tree):
+            return 1
         refs = git(repo, "for-each-ref", "--format=update %(refname) %(objectname)", "refs/heads")
         git(root, "update-ref", "--no-deref", "HEAD", parent, env=env)
         if refs:
@@ -759,6 +778,8 @@ def main():
                            (line.split() for line in history.decode().splitlines())]
         status = 0
         if args.revisions:
+            if governed(repo, "replay_range", start, stop):
+                return 1
             gate = Path(__file__).with_name("reach_gate.py")
             common = git(repo,"merge-base","--all",start,stop).decode().split()
             if not common:

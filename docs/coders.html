@@ -150,6 +150,7 @@ An interrupted turn remains a gap until measured re-verification.</p>
 usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID
 usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</pre>
 <p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. If the source needs setup or repair, the driver asks for your approval of the exact local setup, including in auto mode. Matching prior approval can be reused. Skipping setup keeps phase completion pending. A missing transcript, unsupported writer or unobserved turn also blocks completion. See the <a href="#capture-usage-by-phase">capture setup instructions</a>.</p></section>
+<section><div class="wrap"><h2>Governed completion</h2><p>A driver can miss two lifecycle events and inherit a stale run. The trusted launcher supplies DVT_CURRENT_TURN independently at live entry. Keep the private run ID until measured completion and stamp counted commits. See the <a href="adopt.html#governed-completion">adoption procedure</a>.</p></div></section>
 </main>
 <footer><div class="wrap">
   <span>dev-tools · development-process skills for Claude Code and Codex</span>

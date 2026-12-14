@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Bind entry to a launcher turn and match lifecycle endings to that turn.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py"
+  ],
+  "receipts": [
+    "aa27ebe3566d405885430c2ce564624d"
+  ],
+  "version": 1,
+  "id": "0faf99a8b7ef42e9a75e62aa1f6d6a83"
+}

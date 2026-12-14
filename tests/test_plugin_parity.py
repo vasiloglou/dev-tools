@@ -29,7 +29,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -52,7 +52,7 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 179
+    assert len(paths) == len(set(paths)) == 180
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -195,7 +195,7 @@ def test_parity_refusal_cannot_write(repo):
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
     "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check",
     "review_tool", "handoff", "coders_tool", "prompt", "setup",
-    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices",
+    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices", "governed",
 ])
 def test_parity_dead_cli(repo, name):
     """Exercise just the installed probe for each dead entry, without twenty route runs."""
@@ -577,3 +577,30 @@ def test_choice_mirrored_mutation(repo, old, new, reason):
         done = run_probe(repo, "feature_choices", provider)
         assert done.returncode == 1 and "feature_choices.py:" in done.stderr and reason in done.stderr, done.stderr
     assert output_state(repo) == before
+
+
+@pytest.mark.parametrize("fault", ["governed", "usage_capture"])
+def test_governed_paired_mutation(repo, fault):
+    if fault == "governed":
+        path = "skills/commit-checks/scripts/governed.py"
+        old = "judge(root, parent, commit, [target, *bases, *others])"
+        replacement = "pass"
+    else:
+        path = "skills/coders/scripts/usage_capture.py"
+        old = 'current is None or active[0].get("turn") != current'
+        replacement = "False"
+    source = repo / path
+    assert source.read_text().count(old) == 1
+    source.write_text(source.read_text().replace(old, replacement))
+    rebuild(repo)
+    for provider in SIDES:
+        done = run_probe(repo, "governed", provider)
+        assert done.returncode == 1 and "governed.py:" in done.stderr and "expected exit 1" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_governed_probes(repo, provider):
+    done = run_probe(repo, "governed", provider)
+    assert done.returncode == 0, done.stderr
+    actual = json.loads(done.stdout)["skills/commit-checks/scripts/governed.py"]
+    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["governed"]

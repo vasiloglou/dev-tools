@@ -508,7 +508,8 @@ def phase_check(m, state):
 
 def replay(m, state, rev, path, citations):
     check = phase_check(m, state)
-    result = check.replay(rev, path, citations)
+    extra = [f"{m.home}/evidence/{m.phase}/completion.json"] if m.git.tool.governed_replay(m.git.root, rev) else []
+    result = check.replay(rev, path, citations, extra)
     require(ancestor(m.git, state.start, check.head), BAD, "test after the latest approval checkpoint")
     return result
 
@@ -678,8 +679,9 @@ def roadmap_replay(db, pl, nn, path):
     result = check.inspect(parent, check.base)
     state = db.tool.PLANNING + "/STATE.md"
     metadata = db.tool.parse_frontmatter(db.historical(landing, state, BAD).decode())
+    extra = {f"{db.tool.PLANNING}/{nn}-DVT-COMPLETION.json"} if db.tool.governed_replay(db.root, landing) else set()
     require(nn in db.tool.phase_list(metadata.get("completed_phases", "")) and db.read(receipt, BAD) == encode(result)
-            and changes(db, parent, landing) <= {receipt, state, db.tool.PLANNING + "/ROADMAP.md",
+            and changes(db, parent, landing) <= {receipt, state, *extra, db.tool.PLANNING + "/ROADMAP.md",
                                                   db.tool.PLANNING + "/REQUIREMENTS.md"},
             BAD, "commit the attestation with the verified roadmap transition")
     for source in check.proof:

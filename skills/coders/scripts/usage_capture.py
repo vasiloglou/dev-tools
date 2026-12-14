@@ -117,6 +117,10 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
         active = [run for run in candidates if run["status"] == "open"]
         if len(active) != 1:
             raise ValueError("start a fresh driver prompt after arming; verify the submit hook and journal path")
+        current = identifier(harness, os.environ.get("DVT_CURRENT_TURN"))
+        if current is None or active[0].get("turn") != current:
+            raise ValueError("missing or different current turn. Start a fresh prompt with a trusted "
+                             "launcher supplying DVT_CURRENT_TURN and matching submit and stop events")
         return active[0]["id"]
     for run in candidates:
         if run["id"] == completed:
@@ -221,7 +225,9 @@ def hook(location, harness, event, trace_root):
                     row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
             start_run(state, key, harness, session, turn, at)
             return
-        candidates = [row for row in open_runs if turn is None or row["turn"] == turn]
+        # A delayed stop without a turn cannot identify a newer numbered run.
+        # Unnumbered events remain usable for historical accounting only.
+        candidates = [row for row in open_runs if row["turn"] == turn]
         if len(candidates) != 1:
             previous = [row for row in state["runs"] if row["worktree"] == key
                         and row["harness"] == harness and row["session"] == session

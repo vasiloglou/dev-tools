@@ -304,7 +304,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
     preview = release(repo, "tag", "--dry-run")
     assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
     evidence = preview.stdout.splitlines()[0]
-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=")
+    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=")
     # The history before the first release predates the plugins: the notes do not list it.
     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
     done = release(repo, "tag")
@@ -556,7 +556,7 @@ def corrupt_behavior(repo, fault):
         cases["features"]["usage"]["positive"] = "Skipped until later"
         fixture.write_text(json.dumps(cases, indent=2) + "\n")
     else:
-        summary = "plugin parity: 8 solo, 12 dual, 179 paths, 44 executable pairs, 0 skipped, sha256=" + "0" * 64
+        summary = "plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, 0 skipped, sha256=" + "0" * 64
         if fault == "skipped":
             summary = summary.replace("0 skipped", "1 skipped")
         elif fault == "incomplete":

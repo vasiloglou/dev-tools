@@ -4,6 +4,8 @@ description: The leaving side of moving work on a branch to another coding assis
 argument-hint: "[branch] [--to claude|codex|agy|human|any] [--machine same|new] [--dest path-or-host:path]"
 ---
 
+For governed completion record the public phase base, approval and remaining checks. Omit private session and turn identifiers and journal locations. The receiving driver must run `governed.py enter` under a new binding before implementation.
+
 # Hand work to another assistant or machine
 
 Git carries the code. It does not carry what this session knows: the goal, what

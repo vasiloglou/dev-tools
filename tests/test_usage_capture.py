@@ -88,7 +88,7 @@ class CaptureTest(unittest.TestCase):
     def test_phase_gate_binds_the_exact_driver_turn_and_activation(self):
         home_alias = self.base / "home-link"
         home_alias.symlink_to(self.base, target_is_directory=True)
-        env = {**os.environ, "HOME": str(home_alias)}
+        env = {**os.environ, "HOME": str(home_alias), "DVT_CURRENT_TURN": "turn-a"}
         def call(*args):
             return subprocess.run([sys.executable, str(CAPTURE), *args], cwd=self.repo,
                                   env=env, text=True, capture_output=True)
@@ -120,14 +120,16 @@ class CaptureTest(unittest.TestCase):
         gate = [sys.executable, str(CAPTURE), "check", "--journal", str(self.journal),
                 "--milestone", "fixture", "--phase", "phase-1", "--session", "thread-a",
                 "--harness", "codex"]
-        run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
+        run = subprocess.check_output(gate, cwd=self.repo, text=True,
+                                      env=dict(os.environ, DVT_CURRENT_TURN="turn-a")).strip()
         self.hook("codex", "Stop", path=self.codex_trace("turn-a", "one", 40, writer="unversioned"))
         done = [*gate, "--completed", run]
         result = subprocess.run(done, cwd=self.repo, text=True, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unsupported", result.stderr)
         self.hook("codex", "UserPromptSubmit", turn="two")
-        run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
+        run = subprocess.check_output(gate, cwd=self.repo, text=True,
+                                      env=dict(os.environ, DVT_CURRENT_TURN="two")).strip()
         self.hook("codex", "Interrupt", turn="two", path=self.codex_trace("two", "second", 50))
         done[-1] = run
         result = subprocess.run(done, cwd=self.repo, text=True, capture_output=True)

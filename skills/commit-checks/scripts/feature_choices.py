@@ -34,7 +34,7 @@ SCOPE = ("workflow", "client")
 PRIVATE = AUDIT["PRIVATE"] | {".local", "settings.local.json", "hooks.json", "config.toml"}
 UNITS = {
     "skills/components": ("scripts/components_index.py",),
-    "skills/commit-checks": ("scripts/check.py", "scripts/install.py", "scripts/feature_choices.py",
+    "skills/commit-checks": ("scripts/check.py", "scripts/install.py", "scripts/feature_choices.py", "scripts/governed.py",
                              "references/feature-inventory.json"),
     "skills/coders": ("scripts/coders_tool.py", "scripts/usage_capture.py"),
     "skills/workflow-routing": ("scripts/setup.py",),

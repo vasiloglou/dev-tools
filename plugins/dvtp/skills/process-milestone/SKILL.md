@@ -16,6 +16,8 @@ or `codex` for the current client. Keep the original arguments verbatim.
 Continue only on exit 0 with output `milestone`. Otherwise report the conflict
 or error and stop without writing. Keep all invocation restrictions and owner gates.
 
+When `.devtools/governed-completion.json` is committed, require the phase guide's `governed.py enter` on every implementation turn and after takeover. Planning may precede capture. Require the companion and independent protected range replay for every new phase record. A handwritten claim cannot replace the proof.
+
 # Process Milestone
 
 For a named run, start with [readiness](#resolve-readiness-before-execution).

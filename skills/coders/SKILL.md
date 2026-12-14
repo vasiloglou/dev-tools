@@ -3,6 +3,8 @@ name: coders
 description: Record who wrote a change, check commit attribution and show which coder wrote the lines in each file or component.
 ---
 
+A missed Stop followed by a missed submit can leave an old run open. Before every live implementation check require the trusted launcher to supply `DVT_CURRENT_TURN` independently for this prompt and to bind submit and stop to the same turn_id. This applies to Codex and Claude. If native events cannot provide that binding, stop mandatory work and arrange an authorized controller. Never infer a turn from session, clock or journal order. Keep `--runs` and `--completed` for historical diagnosis. Governed work also needs `governed.py enter` with the private binding and measured completion for that admitted run.
+
 # Name the coder
 
 Use `.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py` from the project root. The examples below abbreviate that command as `coders`.

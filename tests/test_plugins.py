@@ -53,6 +53,23 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 @pytest.mark.parametrize("plugin", PLUGINS)
+def test_governed_instructions(installed, plugin):
+    release, project = installed(plugin)
+    unit = release / "skills/commit-checks"
+    section = (unit / "SKILL.md").read_text().split("## Governed completion")[1]
+    for word in ("DVT_CURRENT_TURN", "DVT_GOVERNANCE_RELEASE", "procedural-phase/1",
+                 "governed-completion/1", "--usage-stdin", "NN-DVT-COMPLETION.json"):
+        assert word in section
+    for name in ("process-milestone-phase", "process-roadmap-phase", "dev-takeover", "coders"):
+        assert "governed.py enter" in (release / f"skills/{name}/SKILL.md").read_text()
+    runner = unit / "scripts/governed.py"
+    assert runner.read_bytes() == (ROOT / "skills/commit-checks/scripts/governed.py").read_bytes()
+    done = run(project, runner, "--help")
+    assert done.returncode == 0 and "enter,confirm,attest,verify,pr" in done.stdout
+    assert "governed.py" in (unit / "references/components-check.yml").read_text()
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
 def test_choice_instructions_and_feature_inventory(installed, plugin):
     from test_feature_choices import COMMAND, FEATURES, INVENTORY as FEATURES_FILE, UPGRADE
 
@@ -1158,6 +1175,7 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
     paths["skills/commit-checks/scripts/audit.py"] = "100644"
+    paths["skills/commit-checks/scripts/governed.py"] = "100644"
     paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
     paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
