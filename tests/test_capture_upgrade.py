@@ -93,8 +93,9 @@ CLI = HARNESS.replace('if fault == "owner":', OBSERVER + '\nif fault == "owner":
 class Upgrade(Lab):
     """One real grant, three registered roots, one independent inventory."""
 
-    def __init__(self, base, client, provider="dvtm", entry=ENTRIES[0]):
-        super().__init__(base, provider, entry, client)
+    def __init__(self, base, client, provider="dvtm", entry=ENTRIES[0], *, sign_main=True):
+        codex = client == "codex"
+        super().__init__(base, provider, entry, client, main_branch="topic-main" if codex else "main")
         self.request = dict(repo=str(self.a), client=client, milestone="first")
         self.journal = self.home / "journal.json"
         self.traces = self.home / "traces"
@@ -114,7 +115,12 @@ class Upgrade(Lab):
         for root in (self.a, self.b):
             for name in (".devtools", ".codex", ".claude"):
                 shutil.copytree(self.main / name, root / name, dirs_exist_ok=True)
-        codex = client == "codex"
+        if codex:
+            main = dict(root=identity(self.main), admin=identity(self.main / ".git"), refs=["refs/heads/topic-main"])
+            self.pins["worktrees"] = [*self.trees, main]
+            private(self.host, canonical(self.pins))
+            if sign_main:
+                self.terms["worktrees"] = self.pins["worktrees"]
         self.affected = [self.main, self.a, self.b] if codex else [self.a]
         self.source = self.main / ".codex/hooks.json" if codex else self.a / ".claude/settings.local.json"
         self.secondary = self.a / (".codex/hooks.json" if codex else ".claude/settings.json")
@@ -237,9 +243,18 @@ def test_u1_inherited_or_local_quoted_source(sandbox, client):
     lab.repair()
 
 
+def test_f1_codex_inherited_edit_requires_main_in_signed_worktrees(sandbox):
+    lab = Upgrade(sandbox, "codex", sign_main=False)
+    lab.diagnostic("incomplete", "inspect-client")
+    lab.invoke("capture-apply", lab.approve(lab.expected_proposal()), refuse=True)
+    # A current pair needs no edit and can still be inspected.
+    private(lab.source, canonical(add_pair(deepcopy(lab.without), lab.new)))
+    lab.diagnostic("current", "verify-client-trust")
+
+
 @pytest.mark.parametrize("local", [True, False])
 def test_f1_codex_sibling_pair_is_local_to_its_own_checkout(sandbox, local):
-    lab = Upgrade(sandbox, "codex")
+    lab = Upgrade(sandbox, "codex", sign_main=False)
     main, sibling = lab.source, lab.b / ".codex/hooks.json"
     private(main, canonical(lab.without))
     private(sibling, canonical(add_pair(json.loads(sibling.read_bytes()), lab.old)))

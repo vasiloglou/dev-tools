@@ -76,6 +76,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - check plugins stale: plugins.build
 - check question sweep: phase.state
 - check round diff: phase.codex_gate
+- check signed worktree coverage for inherited codex edits: milestone.grants
 - check strict: sync.copies
 - check task commits: coders.attribution
 - claims to test: review.rounds
@@ -754,7 +755,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### milestone.grants
 - does: Prepare, verify, inspect and revoke signed owner grants. Check installed code, checkout identity, routing, restrictions and balances under one lock with a rollback witness, a required readiness record and an independent emergency hold. Preview and apply a separately signed capture path repair across inventoried sources after an identical installation move.
-- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable, distinguish inherited and local capture hooks, parse literal shell arguments, verify unrelated hook groups, diagnose journal directory permissions
+- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable, distinguish inherited and local capture hooks, check signed worktree coverage for inherited Codex edits, parse literal shell arguments, verify unrelated hook groups, diagnose journal directory permissions
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/milestone_grants.py
 - uses: (none)

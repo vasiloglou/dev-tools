@@ -110,7 +110,9 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
     <li>For Codex inspect main and each linked checkout's <code>.codex/hooks.json</code>.
       Count the current checkout's local pair and any pair inherited from main.
       A sibling's local pair affects only that sibling. Before editing main,
-      check for conflicts in every inheriting checkout. For Claude Code inspect the active
+      check for conflicts in every inheriting checkout. A signed repair of the
+      inherited pair requires the main checkout in the grant's <code>worktrees</code>.
+      For Claude Code inspect the active
       worktree's <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code>.
       Check user, managed, plugin, parent and other sources and any stream
       controller. If visibility is incomplete or producers overlap, resolve that

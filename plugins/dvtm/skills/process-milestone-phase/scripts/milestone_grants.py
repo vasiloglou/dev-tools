@@ -1355,6 +1355,8 @@ def capture_plan(tx, request, issued):
         affected.append(file_identity(root, status))
     new = replacement_command(host, terms, args)
     require(tx.signed["installation_sha256"] == host.moved_binding()["installation_sha256"])
+    if inherited and host.common.parent not in tree_map(terms["worktrees"]):
+        raise CaptureIssue("incomplete")
     number(issued, 1)
     expires = min(issued + 300, terms["expires"])
     require(issued <= time.time() < expires)

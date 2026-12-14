@@ -122,7 +122,7 @@ def snapshot(root):
 
 
 class Lab:
-    def __init__(self, tmp_path, provider="dvtm", entry=ENTRIES[0], client="codex"):
+    def __init__(self, tmp_path, provider="dvtm", entry=ENTRIES[0], client="codex", *, main_branch="main"):
         self.base = tmp_path.resolve()
         self.home = self.base / "account"
         self.state = self.home / ".devtools-grants"
@@ -147,7 +147,7 @@ class Lab:
             p.relative_to(self.plugin).as_posix(): digest(p.read_bytes())
             for p in self.plugin.rglob("*") if p.is_file()
         })
-        self.git(self.main, "init", "-q", "--template=", "-b", "main")
+        self.git(self.main, "init", "-q", "--template=", "-b", main_branch)
         self.git(self.main, "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
                  "commit", "-qm", "fixture", "--allow-empty")
         self.trees = []

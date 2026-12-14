@@ -903,11 +903,11 @@ Private, installed-only milestone grants and owner-signed capture path repair.
 | `replacement_command(host, terms, args)` | function | 1279 | (no docstring) |
 | `replace_commands(raw, settings, handlers, command)` | function | 1307 | Patch just the two string tokens, preserving even unrelated numeric spellings and escapes. |
 | `capture_plan(tx, request, issued)` | function | 1337 | Derive the complete private proposal and proposed file from live inputs only. |
-| `capture_preview(request) -> dict` | function | 1370 | Private owner output. No grant update, challenge or project write. |
-| `refresh_capture(tx)` | function | 1380 | Reopen the complete authenticated state without dropping or recursively taking its lock. |
-| `publish_capture(tx, plan, data)` | function | 1394 | Serialize cooperating writers. The owner must also exclude clients and other writers. |
-| `capture_apply(request, approval) -> dict` | function | 1419 | Consume a signed preimage by replacing its inode. Never update or extend a grant. |
-| `main(argv) -> int` | function | 1440 | (no docstring) |
+| `capture_preview(request) -> dict` | function | 1372 | Private owner output. No grant update, challenge or project write. |
+| `refresh_capture(tx)` | function | 1382 | Reopen the complete authenticated state without dropping or recursively taking its lock. |
+| `publish_capture(tx, plan, data)` | function | 1396 | Serialize cooperating writers. The owner must also exclude clients and other writers. |
+| `capture_apply(request, approval) -> dict` | function | 1421 | Consume a signed preimage by replacing its inode. Never update or extend a grant. |
+| `main(argv) -> int` | function | 1442 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.milestone_permissions — `skills/milestone/process-phase/scripts/milestone_permissions.py`
 Components: milestone.permissions

@@ -397,8 +397,11 @@ GRANT="$P/skills/process-milestone-phase/scripts/milestone_grants.py"
     registered linked checkout, including all present <code>.codex/hooks.json</code>
     files. Each linked tree must be enrolled. A linked checkout loads its own
     local hooks and can inherit hooks from main. A sibling's local pair belongs
-    only to that sibling. A local edit affects one checkout. An edit to main
-    requires conflict checks and approval across every inheritor.
+    only to that sibling. A local edit in a linked checkout does not require main
+    in the signed grant. To edit an inherited pair, the grant's <code>worktrees</code>
+    must include the main checkout on an approved topic branch. If main is missing,
+    preview returns <code>incomplete</code> with <code>inspect-client</code> and no
+    proposal. Check for conflicts and obtain approval across every inheritor.
     For <code>claude</code> list the
     active worktree's present <code>.claude/settings.json</code> and
     <code>.claude/settings.local.json</code>. Only the local Claude file is editable.
