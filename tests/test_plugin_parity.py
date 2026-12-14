@@ -1024,7 +1024,7 @@ def test_parity_each_document_is_bound(side):
     cases, owners, _ = gate["catalog"]()
     files = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)[side]
     static = {name for name, label in owners.items() if not label.startswith("@")}
-    assert len(static) == 137
+    assert static == set(cases["documents"]) | {"skills/commit-checks/references/phase_tool.sha256"}
     for path in sorted(static):
         entry = files[path]
         reason = "unreviewed content"
