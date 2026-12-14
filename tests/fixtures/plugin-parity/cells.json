@@ -370,7 +370,7 @@
     },
     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
-    "skills/commit-checks/references/upgrade-prior.json": "b86f21135d6e9f39506a35a263906994e7e3e120420d9096acb48b1d0c4af693",
+    "skills/commit-checks/references/upgrade-prior.json": "41a200d96352c1a621514ccf18984c1767f2dda3cb68fa54f8de53f8cbde03fc",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
     "skills/components/SKILL.md": {
       "dvtp": "156039f0e1b2c6b07f05d12a2b3dfbf6cc5b385c600b9d7aa8d3694f2d62b4a8",

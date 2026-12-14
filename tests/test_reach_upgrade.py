@@ -417,7 +417,16 @@ def test_upgrade_prior_catalog():
                     paths.append("skills/process-phase/scripts/codex_gate.py")
             if tag == "plugins-v0.2.0":
                 paths.extend(["skills/components/scripts/rules_check.py", "skills/workflow-routing/scripts/setup.py",
-                              "skills/workflow-routing/scripts/hook_setup.py"])
+                              "skills/workflow-routing/scripts/hook_setup.py", "skills/commit-checks/hooks/dvt-python",
+                              "skills/process-phase/references/milestone-record-format.md",
+                              "skills/process-phase/references/review-and-record.md",
+                              "skills/process-phase/references/review-convergence.md"])
+                if provider == "dvtm":
+                    paths.append("skills/process-phase/references/spec-note-contract.md")
+                else:
+                    paths.append("skills/process-phase/references/plan.md")
+                    paths.extend(f"skills/process-phase/templates/{name}.md"
+                                 for name in ("CONTEXT", "PLAN", "PROVE", "SUMMARY", "TESTS"))
             for path in paths:
                 expected.setdefault(path, set()).add(hashlib.sha256(released(revision, provider, path)).hexdigest())
     catalog = (ROOT / PRIOR).read_bytes()
@@ -434,12 +443,19 @@ def install_supported_release(repo, tmp_path, tag, old_name):
     subprocess.run([sys.executable, installer, "--root", repo, "--prepare-manual"], check=True)
 
 
-def test_upgrade_refuses_edited_verification_selection(project, tmp_path):
+@pytest.mark.parametrize("tag,provider,relative", [
+    ("plugins-v0.1.53", "dvt-milestone", f"plugin/{SELECTION}"),
+    ("plugins-v0.2.0", "dvtm", "plugin/skills/process-phase/references/spec-note-contract.md"),
+    ("plugins-v0.2.0", "dvtp", "plugin/skills/process-phase/templates/PLAN.md"),
+    ("plugins-v0.2.0", "dvtm", "hooks/dvt-python"),
+    ("plugins-v0.2.0", "dvtp", "hooks/dvt-python"),
+])
+def test_upgrade_refuses_edited_companion(project, tmp_path, tag, provider, relative):
     from test_workflow_routing_setup import snapshot
 
     repo, _ = project
-    install_supported_release(repo, tmp_path, "plugins-v0.1.53", "dvt-milestone")
-    path = f"{UNIT}/plugin/{SELECTION}"
+    install_supported_release(repo, tmp_path, tag, provider)
+    path = f"{UNIT}/{relative}"
     put(repo, path, (repo / path).read_bytes() + b" ")
     base = save(repo)
     before = snapshot(repo)
