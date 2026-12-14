@@ -18227,6 +18227,23 @@
         "stdout": ""
       }
     },
+    "45a8cafcc0ebdd1a8a88a0baf4c9c04a5ebefa97ebc4c75af9b60dcf71018c07": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages both readers. Only challenge.json serves as an unbound root. Child digests remain mandatory. test_challenge_files and test_claim_controls_refuse exercise stale and malformed inputs separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "45abea2cba477b59f05abc92b85e0c835001c3c10f3413f9af5cbf855e942e5c": {
       "base": {
         "argv": [

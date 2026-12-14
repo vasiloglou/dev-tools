@@ -681,3 +681,16 @@ def test_parity_claim_controls(repo, provider):
     done = run_probe(repo, "phase_tool", provider)
     assert done.returncode == 1 and "phase_tool.py: claim controls:" in done.stderr, done.stderr
     assert "expected exit 1" in done.stderr and "got 0" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_challenge(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = "if mode == \"required\":  # enforce challenge"
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, "if False:"))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "challenge" in done.stderr, done.stderr
+    assert "expected exit 1" in done.stderr and "got 0" in done.stderr

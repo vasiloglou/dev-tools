@@ -49,6 +49,52 @@ Trial writers share `.trials.lock` in the trial home. Leave the file in
 place between commands so concurrent writers use the same lock. To keep
 it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
 
+## Frozen challenges
+
+A matched pair can miss every branch boundary. List variants before
+generation. Use `trial_home`, format 2 and a separate registered trial
+for each seed. Close the trial as kept with its result unchanged. The
+following setting in CONTEXT is independent of claim_controls.
+
+- Omit `challenge` or use `challenge: advisory` to report supplied evidence
+  in notes without changing the prior exit. No report is needed.
+- Set `challenge: required` to require each method's report. Missing,
+  invalid or incomplete evidence exits 1. Other mode values exit 1.
+- A frozen corpus has zero executed cases. Even full variant coverage
+  reports `inadequate_measurement`. No product comparison is possible.
+
+Freeze these regular UTF-8 JSON files in the trial directory before any
+subject runs. Use unique keys and finite numbers. Never overwrite a run.
+Retain the original report digest separately for replay. The reader checks
+bindings within the supplied files. It cannot detect a coordinated rewrite.
+
+1. In `manifest.json` set version 1, nonnegative integer seed, obligations,
+   cases and uncovered arrays. Each obligation has a unique id, rule_sha256,
+   a nonempty scope object, a required list of distinct variant names and
+   dependencies with model, generator, adapter, decisions and gnd digests.
+2. Each case has id, obligation, variant, origin (authored or generated)
+   and input_sha256 of the canonical input object. Generated cases also
+   have constraint, class (conforming or violating), population_sha256
+   and sidecar_sha256. Bind one pair of files per class, named after the
+   class with .json and .meta.json suffixes. Preserve the GND population
+   and sidecar. Check the constraint independently before admission.
+3. Hash the canonical case object without id or either raw artifact digest,
+   adding seed and the obligation's dependencies, to derive id. Normalize
+   fact rows by sorting canonical bytes with duplicates retained. Canonical
+   means UTF-8 JSON with sorted keys, compact separators and literal Unicode.
+   All digests are lowercase SHA-256. Keep timing and paths out of IDs.
+4. For each missing variant include one uncovered entry with obligation,
+   variant, reason, count 0 and denominator equal to the number required
+   for that obligation. Record time and truncation outside the manifest.
+5. Key `challenge-inputs.json` and `challenge-expectations.json` by exactly
+   those case IDs. Only the first supplies subject inputs. The second
+   holds independent allow, deny or unknown answers. A constraint violation
+   alone says nothing about the application outcome.
+6. Write `challenge.json` last with version 1, trial and the raw file hashes
+   manifest_sha256, inputs_sha256 and expectations_sha256. Check the method
+   and kept close first, then hashes, IDs, coverage and measurement adequacy.
+   The reader never runs the generator or application.
+
 ## Paired claim controls
 
 A lending check that always allows can look right on an active member.

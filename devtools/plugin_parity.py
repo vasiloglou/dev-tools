@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "f35d202f65bb0f402c33adae0beabfde66cda2450b4d486ee0798b25d2236233"
+CASE_SHA256 = "cc5d712c2ff71b1ddbe1db65f117f21da6502327790f01836cbd643c457e7b6d"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1030,8 +1030,8 @@ class Probes:
         with tempfile.TemporaryDirectory() as temp:
             found, refused = self._exposure(path, project_at(Path(temp)))
         with tempfile.TemporaryDirectory() as temp:
-            pair, missing = self._claim_controls(path, project_at(Path(temp)))
-        return [entry["id"], found, pair], [denied["error"]["code"], refused, missing]
+            pair, missing, advisory, enforced = self._claim_controls(path, project_at(Path(temp)))
+        return [entry["id"], found, pair, advisory], [denied["error"]["code"], refused, missing, enforced]
 
     def _claim_controls(self, path, project):
         """Remove a negative case and rebind every digest so only the pair is missing."""
@@ -1081,8 +1081,21 @@ class Probes:
         good = {"id": "a", "observed": "allow"}
         bad = {"id": "b", "observed": "deny"}
         pair = prove({"a": "active", "b": "inactive"}, {"a": "allow", "b": "deny"}, [good, bad], 0)
+        save("challenge.json", {})
+        context = phase / "04-CONTEXT.md"
+        original = context.read_text()
+        try:
+            advisory = run("check", "--prove", "04")
+            context.write_text(original.replace("trial_home:", "challenge: required\ntrial_home:"))
+            enforced = run("check", "--prove", "04", code=1)
+        except ValueError as exc:
+            raise ValueError(f"challenge: {str(exc).splitlines()[0]}") from exc
+        context.write_text(original)
+        (project / "trials" / trial / "challenge.json").unlink()
         missing = prove({"a": "active"}, {"a": "allow"}, [good], 1)
-        return pair["data"]["checks"], [i["message"] for i in missing["data"]["issues"]]
+        return (pair["data"]["checks"], [i["message"] for i in missing["data"]["issues"]],
+                [n for n in advisory["data"]["notes"] if n.startswith("challenge ")],
+                [i["message"] for i in enforced["data"]["issues"]])
 
     def _exposure(self, path, project):
         """Exercise preview and comparison in both clients on separate sibling histories."""

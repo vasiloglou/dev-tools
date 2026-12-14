@@ -32,6 +32,10 @@ per retained goal with the SHA-256 of the trial's controls.json. See references/
 | G1 | EXP-001-trial | replace with lowercase digest |
 -->
 
+<!-- For a challenge, name the kept trial and record required variants,
+uncovered counts and reasons. Freeze challenge.json before execution.
+See references/trials.md. Generation alone cannot justify Go. -->
+
 ## 5. Smallest outcome contract
 <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
 

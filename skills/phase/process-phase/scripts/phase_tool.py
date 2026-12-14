@@ -2612,9 +2612,10 @@ def _control_file(folder, name, expected):
     if path.is_symlink() or not path.is_file():
         raise ValueError
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != expected:
+    if not (name == "challenge.json" and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError
     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
     if not isinstance(obj, dict):
         raise ValueError
     return obj
@@ -2721,6 +2722,141 @@ def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retaine
     return problems
 
 
+def _challenge_digest(value):
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def _challenge_manifest(folder, trial):
+    """Validate the frozen projection. No application or generator runs during prove."""
+    def require(condition):
+        if not condition:
+            raise ValueError
+
+    def fields(obj, names):
+        require(isinstance(obj, dict) and obj.keys() == set(names.split()))
+
+    def name(value):
+        return isinstance(value, str) and value.strip()
+
+    def digest(value):
+        return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
+
+    report = _control_file(folder, "challenge.json", None)
+    fields(report, "version trial manifest_sha256 inputs_sha256 expectations_sha256")
+    require(report["trial"] == trial)
+    manifest = _control_file(folder, "manifest.json", report["manifest_sha256"])
+    inputs = _control_file(folder, "challenge-inputs.json", report["inputs_sha256"])
+    labels = _control_file(folder, "challenge-expectations.json", report["expectations_sha256"])
+    fields(manifest, "version seed obligations cases uncovered")
+    for doc in (report, manifest):
+        require(type(doc["version"]) is int and doc["version"] == 1)
+    seed = manifest["seed"]
+    require(type(seed) is int and seed >= 0)
+    for key in ("obligations", "cases", "uncovered"):
+        require(isinstance(manifest[key], list))
+    obligations, required = {}, set()
+    for ob in manifest["obligations"]:
+        fields(ob, "id rule_sha256 scope dependencies required")
+        ident, variants, deps = ob["id"], ob["required"], ob["dependencies"]
+        require(name(ident) and ident not in obligations and digest(ob["rule_sha256"]))
+        require(isinstance(ob["scope"], dict) and ob["scope"] and all(map(name, ob["scope"])))
+        _challenge_digest(ob["scope"])
+        fields(deps, "model generator adapter decisions gnd")
+        require(all(map(digest, deps.values())))
+        require(isinstance(variants, list) and variants and all(map(name, variants)))
+        require(len(set(variants)) == len(variants))
+        obligations[ident] = ob
+        required.update((ident, v) for v in variants)
+    require(obligations)
+    seen, covered, generated = set(), set(), set()
+    for case in manifest["cases"]:
+        require(isinstance(case, dict))
+        keys = "id obligation variant origin input_sha256"
+        if case["origin"] == "generated":
+            keys += " class constraint population_sha256 sidecar_sha256"
+            kind = case["class"]
+            require(kind in ("conforming", "violating") and kind not in generated and name(case["constraint"]))
+            pop = _control_file(folder, kind + ".json", case["population_sha256"])
+            meta = _control_file(folder, kind + ".meta.json", case["sidecar_sha256"])
+            require(meta["population_sha256"] == case["population_sha256"] and meta["class"] == kind
+                    and meta["baseline_seed" if kind == "violating" else "seed"] == seed
+                    and case["constraint"] in meta["expectations"] and pop["population"]["label"] == kind)
+            generated.add(kind)
+        else:
+            require(case["origin"] == "authored")
+        fields(case, keys)
+        ident, pair = case["id"], (case["obligation"], case["variant"])
+        require(pair in required and digest(ident) and ident not in seen)
+        require(isinstance(inputs[ident], dict) and inputs[ident]
+                and case["input_sha256"] == _challenge_digest(inputs[ident]))
+        require(labels[ident] in ("allow", "deny", "unknown"))
+        identity = {k: v for k, v in case.items() if k not in ("id", "population_sha256", "sidecar_sha256")}
+        require(ident == _challenge_digest(dict(**identity, seed=seed, dependencies=obligations[pair[0]]["dependencies"])))
+        seen.add(ident)
+        covered.add(pair)
+    require(seen == inputs.keys() == labels.keys())
+    missing = required - covered
+    gaps = []
+    for gap in manifest["uncovered"]:
+        fields(gap, "obligation variant reason count denominator")
+        pair = gap["obligation"], gap["variant"]
+        require(pair in missing and name(gap["reason"]))
+        total = len(obligations[pair[0]]["required"])
+        require(type(gap["count"]) is int and gap["count"] == 0
+                and type(gap["denominator"]) is int and gap["denominator"] == total)
+        missing.remove(pair)
+        gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
+    require(not missing)
+    return (f"{len(seen)} cases, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+            f"0 executed" + "".join(", " + gap for gap in gaps))
+
+
+def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
+    """Report supplied evidence by default. A frozen corpus has no subject observations."""
+    phase = pl.phase_dir(nn)
+    context = phase / (nn + "-CONTEXT.md") if phase else None
+    if not context or not context.is_file():
+        return []
+    text = context.read_text(encoding="utf-8")
+    front, _ = split_frontmatter(text)
+    settings = [line for line in front or [] if re.match(r"^challenge\s*:", line)]
+    mode = parse_frontmatter(text).get("challenge", "advisory")
+    location = rel(pl.root, context)
+    if len(settings) > 1 or mode not in ("advisory", "required"):
+        return [issue(location, 0, "prove", "challenge needs advisory or required")]
+    home = trial_home(pl, nn)
+    messages = []
+    if not home or not methods or len(facts.get("method_inside_home", [])) != len(methods):
+        messages.append("challenge needs a registered method inside the trial home")
+    else:
+        for trial in sorted({literal_cell(row[-1]) for row in methods if row}):
+            required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
+                        "answered_trial", "unchanged_conclusions")
+            if not TRIAL_ID.fullmatch(trial) or not trial_directory(home, trial):
+                if mode == "required":
+                    messages.append("challenge needs a phase-local trial directory")
+                continue
+            folder = home / trial
+            report = folder / "challenge.json"
+            if not report.exists() and not report.is_symlink() and mode == "advisory":
+                continue
+            if not all({"trial": trial} in facts.get(key, []) for key in required):
+                messages.append(f"challenge {trial} needs an unchanged kept trial in phase {nn}")
+                continue
+            try:
+                counts = _challenge_manifest(folder, trial)
+            except (OSError, ValueError, TypeError, KeyError, RecursionError):
+                messages.append(f"challenge {trial} missing or invalid evidence")
+            else:
+                messages.append(f"challenge {trial} inadequate_measurement, {counts}")
+    if mode == "required":  # enforce challenge
+        return [issue(location, 0, "prove", message) for message in messages]
+    if notes is not None and (settings or facts.get("method_inside_home")):
+        notes.extend(messages)
+    return []
+
+
 def check_prove(pl: Planning, nn: str, notes=None) -> list:
     pdir = pl.phase_dir(nn)
     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
@@ -2764,9 +2900,12 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
     if mode is not None and (mode != "required" or version != "2"):
         issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
         return issues
+    if version != "2" and "challenge" in parse_frontmatter(context_text):
+        issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
         facts = trial_facts(pl, nn, methods)
+        issues.extend(check_challenge(pl, nn, methods, facts=facts, notes=notes))
         if mode == "required":
             if not facts.get("trial_log"):
                 return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]

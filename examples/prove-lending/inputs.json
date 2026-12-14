@@ -1,0 +1,11 @@
+{
+  "eligible": [true, true, true],
+  "inactive": [true, true, false],
+  "other-desk": [true, false, true],
+  "on-loan": [false, true, true],
+  "missing-membership": [true, true, null],
+  "missing-branch": [true, null, true],
+  "missing-availability": [null, true, true],
+  "known-blocker": [false, null, null],
+  "unobserved": [null, null, null]
+}

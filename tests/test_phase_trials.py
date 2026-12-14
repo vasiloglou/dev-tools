@@ -553,3 +553,200 @@ def test_claim_controls_markdown(project, fragment, where, code):
     response = run("check", "--prove", "04", plain=True, code=code)
     if code:
         assert "Claim controls" in json.dumps(response["data"]["issues"])
+
+
+LENDING = ROOT / "examples/prove-lending"
+
+
+def lending():
+    import runpy
+    return runpy.run_path(str(LENDING / "generate.py"))
+
+
+def test_challenge_decisions(tmp_path):
+    from itertools import product
+    api = lending()
+    for values in product((True, False, None), repeat=3):
+        expected = "allow" if all(values) else "unknown" if all(x is not False for x in values) else "deny"
+        assert api["decide"](*values) == expected
+    source = ROOT / ".planning/milestones/prove-experiments/notes/phase-2-corpus"
+    for name in ("answers.json", "inputs.json"):
+        assert (LENDING / name).read_bytes() == (source / name).read_bytes()
+    shutil.copytree(LENDING, tmp_path / "bad")
+    answers = tmp_path / "bad/answers.json"
+    answers.write_text(answers.read_text().replace('"allow"', '"deny"'))
+    (tmp_path / "out").mkdir()
+    with pytest.raises(ValueError, match="anchor"):
+        api["generate"](answers.with_name("model.json"), tmp_path / "out", seed=17)
+
+
+@pytest.mark.skipif(not GND, reason="requires pinned GND with synth")
+def test_challenge_replay(project, tmp_path):
+    repo, run = project
+    generate = lending()["generate"]
+    trials = []
+    for seed in (17, 29):
+        trial = register(run, plain=True)
+        trials.append(trial)
+        folder = repo / "trials/04" / trial
+        replay = tmp_path / "replay" / trial
+        replay.mkdir(parents=True)
+        manifest = generate(LENDING / "model.json", folder, seed=seed)
+        generate(LENDING / "model.json", replay, seed=seed)
+        for name in ("challenge-inputs.json", "challenge-expectations.json"):
+            assert (folder / name).read_bytes() == (replay / name).read_bytes()
+        with pytest.raises(FileExistsError):
+            generate(LENDING / "model.json", folder, seed=seed)
+        cases = manifest["cases"]
+        labels = json.loads((folder / "challenge-expectations.json").read_text())
+        assert {c["id"] for c in cases} == set(labels)
+        assert {c["variant"]: labels[c["id"]] for c in cases if c["origin"] == "authored"} == {
+            **json.loads((LENDING / "answers.json").read_text()), "boundary": "allow", "late": "deny"}
+        generated = [c for c in cases if c["origin"] == "generated"]
+        assert sorted(c["class"] for c in generated) == ["conforming", "violating"]
+        assert {c["variant"] for c in manifest["uncovered"]} == {"empty", "unsupported"}
+        summary = json.loads((folder / "run.json").read_text())
+        assert len(cases) == summary["count"] <= 50 and summary["seconds"] <= 30
+        run("trial", "--phase", "04", "--close", trial, "--result", "generated",
+            "--disposition", "kept", plain=True)
+        method(repo, trial)
+        result = run("check", "--prove", "04", plain=True)
+        assert "inadequate_measurement" in str(result) and "13 cases" in str(result)
+    assert len(set(trials)) == 2
+
+
+@pytest.mark.parametrize("mode,exit_code", [("required", 1), ("optional", 1), ("advisory", 0)])
+def test_challenge_mode(project, mode, exit_code):
+    claim_fixture(project, "plain")
+    context = project[0] / ".planning/phases/04-local/04-CONTEXT.md"
+    context.write_text(context.read_text().replace("trial_home:", f"challenge: {mode}\ntrial_home:"))
+    result = project[1]("check", "--prove", "04", plain=True, code=exit_code)
+    if exit_code:
+        assert "challenge" in str(result).lower()
+
+
+@pytest.mark.parametrize("case", [
+    "missing", "directory", "symlink", "encoding", "duplicate key", "field", "stale",
+    "duplicate case", "foreign", "trial", "missing label", "extra label", "swap", "nan",
+    "advisory", "required", "empty", "bad coverage", "open", "dropped", "missing class",
+])
+def test_challenge_files(project, case):
+    repo, run = project
+    trial = register(run, plain=True)
+    folder = repo / "trials/04" / trial
+    if case != "open":
+        run("trial", "--phase", "04", "--close", trial, "--result", "ready",
+            "--disposition", "dropped" if case == "dropped" else "kept", plain=True)
+    method(repo, trial)
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    if case != "advisory":
+        context.write_text(context.read_text().replace("trial_home:", "challenge: required\ntrial_home:"))
+
+    def digest(obj):
+        return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    def save(name, obj):
+        raw = json.dumps(obj).encode()
+        (folder / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    deps = dict.fromkeys(("model", "generator", "adapter", "decisions", "gnd"), "a" * 64)
+    required = ["yes", "no"]
+    obligation = dict(id="decision", rule_sha256="b" * 64, dependencies=deps,
+                      scope={"desk": "one"}, required=required)
+    inputs, answers, cases = {}, {}, []
+    for variant, label in zip(required, ("allow", "deny")):
+        value = {"x": variant}
+        row = dict(variant=variant, obligation="decision", origin="authored", input_sha256=digest(value))
+        key = digest(dict(**row, seed=17, dependencies=deps))
+        inputs[key], answers[key] = value, label
+        cases.append(dict(**row, id=key))
+    gaps = []
+    if case == "empty":
+        inputs, answers, cases = {}, {}, []
+        gaps = [dict(obligation="decision", variant=v, count=0, denominator=2, reason="empty")
+                for v in required]
+    if case == "duplicate case":
+        cases.append(cases[0])
+    if case == "foreign":
+        cases[0]["id"] = "0" * 64
+    if case == "bad coverage":
+        required.append("lost")
+    if case == "missing class":
+        cases[0]["origin"] = "generated"
+    if case == "missing label":
+        answers.pop(key)
+    if case == "extra label":
+        answers["x"] = "deny"
+    if case == "nan":
+        inputs[key]["x"] = float("nan")
+    manifest = dict(version=1, seed=17, cases=cases, obligations=[obligation], uncovered=gaps)
+    report = dict(version=1, trial="other" if case == "trial" else trial,
+                  manifest_sha256=save("manifest.json", manifest),
+                  inputs_sha256=save("challenge-inputs.json", inputs),
+                  expectations_sha256=save("challenge-expectations.json", answers))
+    if case == "swap":
+        save("challenge-expectations.json", dict(zip(answers, reversed(list(answers.values())))))
+    if case == "field":
+        report["extra"] = True
+    if case == "stale":
+        report["manifest_sha256"] = "d" * 64
+    save("challenge.json", report)
+    path = folder / "challenge.json"
+    if case == "missing":
+        path.unlink()
+    if case == "directory":
+        path.unlink()
+        path.mkdir()
+    if case == "symlink":
+        path.symlink_to(path.rename(folder / "other"))
+    if case == "encoding":
+        path.write_bytes(b"\xff")
+    if case == "duplicate key":
+        path.write_bytes(b'{"version":1,' + path.read_bytes()[1:])
+    result = run("check", "--prove", "04", plain=True, code=int(case != "advisory"))
+    if case in ("advisory", "required", "empty"):
+        assert "inadequate_measurement" in str(result)
+        assert ("0 cases" if case == "empty" else "2 cases") in str(result)
+    else:
+        assert "inadequate_measurement" not in str(result)
+        assert result["error"]["code"] == "CHECK_FAILED" and "challenge" in str(result).lower()
+
+
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_challenge_synced(project, client, monkeypatch):
+    from test_sync import mixed_example
+    skills = mixed_example(project[0], "phase", client)
+    monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
+    test_challenge_files(project, "required")
+
+
+@pytest.mark.parametrize("fault", ["missing", "quarantine", "wrong", "timeout", "limit"])
+def test_challenge_generation_failure(tmp_path, monkeypatch, fault):
+    generate = lending()["generate"]
+    env = generate.__globals__
+    if fault == "timeout":
+        monkeypatch.setitem(env, "SECONDS", 0)
+    if fault == "limit":
+        monkeypatch.setitem(env, "LIMIT", 1)
+
+    def synth(*args, **kwargs):
+        # Contradict the expected conforming result with an actual duplicate.
+        pop = tmp_path / "facts"
+        meta = tmp_path / "meta"
+        pop.write_text(json.dumps(dict(population=dict(label="conforming"),
+                                       facts=dict(held=[dict(copy=1, branch=x) for x in [1, 2]]))))
+        meta.write_text("{}")
+        rows = [] if fault == "missing" else [
+            {"class": "conforming", "population": str(pop), "sidecar": str(meta)}]
+        return subprocess.CompletedProcess([], 0, json.dumps(dict(exit_code=0, populations=rows,
+                                                                 quarantined=fault == "quarantine")))
+
+    monkeypatch.setattr(subprocess, "run", synth)
+    with pytest.raises((ValueError, TimeoutError), match={
+            "missing": "missing", "wrong": "uniqueness", "quarantine": "quarantined",
+            "timeout": "time budget", "limit": "case budget"}[fault]):
+        generate(LENDING / "model.json", tmp_path, seed=17)
+    summary = json.loads((tmp_path / "run.json").read_text())
+    assert summary["truncated"] and summary["count"] == (0 if fault == "limit" else 11)
+    assert not (tmp_path / "challenge.json").exists()

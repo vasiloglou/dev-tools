@@ -1,0 +1,55 @@
+{
+  "version": 4,
+  "model_id": "urn:example:lending@1",
+  "rejected_proposals": [],
+  "source": {
+    "kind": "text-conversation",
+    "mode": "one-shot",
+    "confidence": "standard"
+  },
+  "object_types": [
+    {
+      "id": "copy",
+      "name": "Copy",
+      "kind": "value",
+      "primitive": "Integer"
+    },
+    {
+      "id": "branch",
+      "name": "Branch",
+      "kind": "value",
+      "primitive": "Integer"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "held",
+      "reading": "{Copy} belongs to {Branch}",
+      "roles": [
+        {
+          "role_name": "copy",
+          "object_type": "copy"
+        },
+        {
+          "role_name": "branch",
+          "object_type": "branch"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "uniqueness",
+          "roles": [
+            "copy"
+          ],
+          "modality": "alethic",
+          "source": "explicit",
+          "status": "confirmed",
+          "provenance": {
+            "user_quote": "A copy belongs to at most one branch."
+          }
+        }
+      ]
+    }
+  ],
+  "constraints": []
+}
