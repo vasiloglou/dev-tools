@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 
 
@@ -75,4 +76,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except OSError as error:
+        print(f"Could not complete the round trip. {error}", file=sys.stderr)
+        raise SystemExit(3)

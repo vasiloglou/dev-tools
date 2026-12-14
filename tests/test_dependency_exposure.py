@@ -1,6 +1,7 @@
 """Check the bookshop snapshots as data and run only the standalone demonstration."""
 import ast
 import hashlib
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
@@ -9,11 +10,10 @@ import runpy
 import shutil
 import subprocess
 import sys
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 import pytest
-
-from test_disk_cleanup import PageReader
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +23,9 @@ EXPECTED = json.loads((KEYS / "expected.json").read_bytes())
 SNAPSHOTS = ("before", "first", "repair")
 PLANS = ".planning/phases/01-book-import"
 SCRIPT = EXAMPLE / "round_trip.py"
+PAGE = ROOT / "docs/dependency-exposure.html"
+INDEX = ROOT / "docs/index.html"
+README = EXAMPLE / "README.md"
 PYTHON = [sys.executable, "-I", "-S", "-B"]
 
 
@@ -160,13 +163,17 @@ def test_ownership_and_chronology(tmp_path, delivery):
     assert changed == original + [dict(helper, definition="src/books/stops/dialog.py", name="prompt")]
 
 
+def expected_exit(scenario, reader):
+    unexpected = EXPECTED["round_trip"][scenario][reader]
+    return EXPECTED["exit_codes"]["nonempty_unexpected" if unexpected else "empty_unexpected"]
+
+
 @pytest.mark.parametrize("scenario", EXPECTED["round_trip"])
 @pytest.mark.parametrize("reader", ["original", "repaired"])
 def test_round_trip(tmp_path, scenario, reader):
     unexpected = EXPECTED["round_trip"][scenario][reader]
     result = subprocess.run([*PYTHON, SCRIPT, scenario, reader], cwd=tmp_path, capture_output=True)
-    code = EXPECTED["exit_codes"]["nonempty_unexpected" if unexpected else "empty_unexpected"]
-    assert result.returncode == code and not result.stderr, result.stderr
+    assert result.returncode == expected_exit(scenario, reader) and not result.stderr, result.stderr
     report = json.loads(result.stdout)
     assert report["accepted"] is (not unexpected)
     assert report == dict(scenario=scenario, reader=reader, accepted=not unexpected, unexpected=unexpected)
@@ -223,6 +230,21 @@ def test_invalid_data_and_cli(tmp_path, capsys, monkeypatch):
     assert not capsys.readouterr().out
 
 
+def test_cli_io_error_is_distinct_from_refusal(tmp_path):
+    failed_write = """
+import runpy, sys
+from unittest.mock import patch
+sys.argv.pop(0)
+with patch("pathlib.Path.write_text", side_effect=OSError(28, "disk full")):
+    runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+    result = subprocess.run([*PYTHON, "-c", failed_write, SCRIPT, "notice", "repaired"],
+                            cwd=tmp_path, capture_output=True)
+    assert result.returncode == 3
+    assert result.stdout == b""
+    assert b"disk full" in result.stderr and b"Traceback" not in result.stderr
+
+
 def test_offline_and_temporary(tmp_path):
     project = tmp_path / "bookshop"
     shutil.copytree(EXAMPLE / "before", project)
@@ -249,40 +271,165 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 
 
 def test_walkthrough_and_captures(tmp_path):
-    docs = ROOT / "docs"
-    page = docs / "dependency-exposure.html"
-    html = page.read_text()
-    readme = (EXAMPLE / "README.md").read_text()
-    index = (docs / "index.html").read_text().split("<main>")[1].split("</main>")[0]
-    assert f'href="{page.name}"' in index
+    readme = README.read_text()
+    check_readme(readme)
+    check_walkthrough(tmp_path, PAGE.read_text(), readme, INDEX.read_text())
 
-    def check_links(text):
-        for link in re.findall(r'href="([^"]+)"', text):
-            prefix = "https://github.com/vasiloglou/dev-tools/"
-            local = link.removeprefix(prefix).removeprefix("tree/main/").removeprefix("blob/main/")
-            assert ((ROOT if link.startswith(prefix) else docs) / local).exists(), link
 
-    check_links(html)
-    assert "examples/dependency-exposure" in html and "round_trip.py" in readme
-    for link in re.findall(r"\]\(([^)]+)\)", readme):
-        assert (EXAMPLE / link).exists(), link
-    with pytest.raises(AssertionError, match="missing.html"):
-        check_links(html.replace('href="index.html"', 'href="missing.html"'))
-    reveals = [ElementTree.fromstring(block) for block in re.findall(r"<details.*?</details>", html, re.S)]
-    assert len(reveals) == 2
-    for reveal in reveals:
-        assert reveal[0].tag == "summary" and reveal[0].text.strip() and "open" not in reveal.attrib
-    first, second = ["".join(item.itertext()) for item in reveals]
-    assert all(token in first and token in readme for token in ("DAILY_LIMIT", "ask_limit", "covers.py"))
-    assert "stop_notice" in second and "stop_notice" in readme
-    assert "<figure" in html and "<figcaption" in html
+@pytest.mark.parametrize("old,new", [
+    ("</main>", "<a href='gone.html'>Missing</a></main>"),
+    ("</main>", '<a href = "gone.html">Missing</a></main>'),
+    ("<details", "<details open"),
+    ("<figcaption", "<figcaption hidden"),
+    ("<code>DAILY_LIMIT", '<code aria-hidden="true">DAILY_LIMIT'),
+    ("Line 1 of", "Line 9 of"),
+    ("Original · Refused", "Original · Accepted"),
+    ("exit 1", "exit 0"),
+])
+def test_walkthrough_rejects_misleading_edits(tmp_path, old, new):
+    html = PAGE.read_text().replace(old, new)
+    with pytest.raises(AssertionError):
+        check_walkthrough(tmp_path, html, README.read_text(), INDEX.read_text())
+
+
+def test_readme_rejects_missing_target_and_wrong_exit():
+    text = README.read_text()
+    with pytest.raises(AssertionError, match="gone.md"):
+        check_readme(text + "\n[more][ref]\n\n[ref]: gone.md\n")
+    with pytest.raises(AssertionError):
+        check_readme(text.replace("None | 0 | 0", "None | 1 | 0"))
+
+
+def test_walkthrough_allows_other_sections_and_html_syntax(tmp_path):
+    extra = """<section><details><summary>More</summary>
+        <a href="adopt.html#from-gsd">Guide</a><br>
+        <a href="https://docs.python.org/3/library/json.html">JSON&nbsp;docs</a>
+        <pre data-capture="another">Another run</pre></details></section>"""
+    html = PAGE.read_text().replace("</main>", extra + "</main>")
+    index = INDEX.read_text().replace("<main>", '<main class="home">')
+    readme = README.read_text() + '\n[x](round_trip.py "the script")\n'
+    check_readme(readme)
+    check_walkthrough(tmp_path, html, readme, index)
+
+
+class Page(HTMLParser):
+    """Read HTML syntax and keep the site's explicit nesting for scoped assertions."""
+
+    VOID = "area base br col embed hr img input link meta param source track wbr".split()
+
+    def __init__(self, html):
+        super().__init__()
+        self.tree = ElementTree.TreeBuilder()
+        self.hrefs = []
+        self.feed(html)
+        self.close()
+        self.root = self.tree.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "href" in attrs:
+            self.hrefs.append(attrs["href"])
+        if tag not in self.VOID:
+            self.tree.start(tag, attrs)
+        elif tag == "br":
+            self.tree.data("\n")
+
+    def handle_endtag(self, tag):
+        if tag not in self.VOID:
+            node = self.tree.end(tag)
+            if (node.get("aria-hidden") or "").lower() == "true" or "hidden" in node.attrib:
+                node.clear()  # Hidden diagrams cannot supply their own text alternatives.
+
+    def handle_data(self, data):
+        self.tree.data(data)
+
+
+def words(node):
+    assert node is not None
+    return " ".join(" ".join(node.itertext()).split())
+
+
+def link_targets(source, links):
+    """Check local links and this repository's main-branch links offline."""
+    targets = set()
+    for link in links:
+        url = urlsplit(link)
+        path = unquote(url.path)
+        if url.netloc or url.scheme:
+            repo = re.fullmatch(r"/vasiloglou/dev-tools/(?:tree|blob)/main/(.+)", path)
+            if url.hostname != "github.com" or not repo:
+                continue
+            target = ROOT / repo[1]
+        else:
+            target = source.parent / path if path else source
+        target = target.resolve()
+        assert target.is_relative_to(ROOT) and target.exists(), link
+        if url.fragment and target.suffix == ".html":
+            document = Page(target.read_text())
+            assert any(n.get("id") == unquote(url.fragment) for n in document.root.iter()), link
+        targets.add(target)
+    return targets
+
+
+def check_readme(readme):
+    # Inline destinations and reference definitions, with an optional title after the path.
+    links = re.findall(r"(?:\]\(\s*|^ {0,3}\[[^\]\n]+\]:\s*)<?([^\s)>]+)", readme, re.M)
+    assert SCRIPT in link_targets(README, links)
+    tool = runpy.run_path(str(ROOT / "skills/phase/process-phase/scripts/phase_tool.py"))
+    tables = [table for table in tool["markdown_tables"](readme)
+              if table[0][1][-2:] == ["Original exit", "Repaired exit"]]
+    assert len(tables) == 1
+    exits = [(cells[0].strip("`"), *cells[-2:]) for _, cells in tables[0][1:]]
+    expected = [(case, str(expected_exit(case, "original")), str(expected_exit(case, "repaired")))
+                for case in EXPECTED["round_trip"]]
+    assert sorted(exits) == sorted(expected)
+
+
+def disclosure(root, marker):
+    matches = [d for d in root.iter("details") if d.find(marker) is not None]
+    assert len(matches) == 1, marker
+    details = matches[0]
+    assert "open" not in details.attrib
+    assert details[0].tag == "summary" and words(details[0])
+    return details
+
+
+def check_walkthrough(tmp_path, html, readme, index):
+    assert Page(index).root.find(f".//main//a[@href='{PAGE.name}']") is not None
+    page = Page(html)
+    assert EXAMPLE in link_targets(PAGE, page.hrefs)
+
+    plans = next((s for s in page.root.iter("section") if "plans" in s.get("class", "").split()), None)
+    assert plans is not None
+    assert words(plans.find(".//figure[ol]/figcaption"))
+    first = disclosure(plans, ".//figure")
+    assert words(first.find(".//figure/figcaption"))
+    assert "covers.py" in words(first) and "covers.py" in readme
+    paragraphs = [words(p) for p in first.findall(".//figure//p")]
+    wave = EXPECTED["wave_1"]
+    alert, = wave["alerts"]
+    repair, = wave["repair_new_imports"]
+    for site, source in ((alert["import"], alert["read_first"]), (repair, repair["definition"])):
+        location = f"line {site['line']} of {Path(site['path']).name}"
+        assert site["name"] in readme
+        assert any(site["name"] in p and Path(source).name in p and "import" in p
+                   and location in p.lower() for p in paragraphs), site
+
+    runs = disclosure(page.root, ".//pre[@data-capture='original']")
+    assert "stop_notice" in words(runs.find("p")) and "stop_notice" in readme
     shutil.copy(SCRIPT, tmp_path)
-    captures = PageReader(html).captures
-    assert [name for name, _ in captures] == ["original", "repaired"]
-    for reader, body in captures:
+    for reader in ("original", "repaired"):
+        selector = f".//pre[@data-capture='{reader}']"
+        captures = runs.findall(selector)
+        assert len(captures) == 1
+        frame = runs.find(selector + "/..")
+        body = "".join(captures[0].itertext())
         command, output = body.split("\n", 1)
         assert command == f"$ python3 round_trip.py notice {reader}"
         assert command[2:] in readme
         run = subprocess.run([sys.executable, *command.split()[2:]], cwd=tmp_path, capture_output=True)
-        assert run.returncode == (1 if reader == "original" else 0)
+        assert run.returncode == expected_exit("notice", reader) and not run.stderr
+        outcome = "Accepted" if run.returncode == 0 else "Refused"
+        assert words(frame.find("./div/b")) == f"{reader.title()} · {outcome}"
+        assert words(frame.find("./div/em")) == f"exit {run.returncode}"
         assert run.stdout == output.encode()

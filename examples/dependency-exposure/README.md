@@ -74,9 +74,10 @@ nonempty strings.
 | `both` | `stop_notice`, `stop_policy` | 1 | 0 |
 | `unknown` | `unexpected` | 1 | 1 |
 
-Exit 1 lists unrecognized fields in alphabetical order. Invalid command
-arguments exit 2. Try `unknown` to check that the repaired reader still
-rejects an unrelated field.
+Exit 1 lists unrecognized fields in alphabetical order. Try `unknown` to
+check that the repaired reader still rejects an unrelated field.
+Invalid command arguments exit 2. If an I/O error interrupts the run, the
+script prints a message to standard error and exits 3.
 
 </details>
 
