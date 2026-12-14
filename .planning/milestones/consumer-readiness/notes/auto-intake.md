@@ -51,4 +51,12 @@ The owner replied “autorize” to the request for one supervised Codex App Ser
 
 The owner confirmed dev-tools and gnd-public for read-only assessment using disposable copies. Retain one unassessed private entry from issue #142. Exclude private settings, journals and transcripts. This inventory grants no adoption or repair authority.
 
+## 2026-12-14 · Owner changes the reviewer
+
+The owner directed all further reviews to Gemini 4 Neon because Claude reached its limit. Use the released helper's agy route and installed gemini-4-neon-high at high effort. This supersedes the Claude choice for the rest of the milestone. Preserve the two calls per gate and 16 total ceilings. The interrupted Phase 2 Claude invocation counts as one call and delivered no opinion. Keep private consumers, traces, journals and settings outside the review packet.
+
+## 2026-12-14 · Replacement call
+
+The owner approved one replacement Gemini review for Phase 2 within the sixteen-call ceiling. Use the complete authored diff, spec, tests and redacted attachment. Omit generated copies and large evidence files from the transport. The replacement is call seven overall.
+
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"consumer-readiness","scope":"plan","plan_sha256":"c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99","decision":"owner delegated (auto=true)"}

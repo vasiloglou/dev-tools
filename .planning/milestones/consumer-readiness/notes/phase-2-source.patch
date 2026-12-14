@@ -1,0 +1,1841 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 0fcb3bba..51e8fdc9 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.17
++0.2.18
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 3b5a9a9a..8e29a563 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,14 +39,14 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "aab3bce1be13ddcaf7df2c24dc44027970663467171d4dc53f323c33d817c970",
+-    "tests/fixtures/plugin-parity/cells.json": "c839bffe9c85fbf3695417fb6d06bf691b13972cbf9cf3f3ac4c09a64c87ca44",
++    "devtools/plugin_parity.py": "c6082414d9c177b3fbee2eb98335b810f14d2fe63db22003643757a108ee8003",
++    "tests/fixtures/plugin-parity/cells.json": "1147949e8e31807d68fd1df042a62bdd891069ed4e485e76d5e3289a736b7a75",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+         sys.exit(f"plugin parity: missing or unreviewed {name}")
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+     echo "plugin parity failed or returned incomplete evidence" >&2
+     exit 1
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index 9d29045c..551a9ae2 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -18,6 +18,7 @@
+     "skills/commit-checks/references/phase_tool.sha256",
+     "skills/commit-checks/references/toolchain.json",
+     "skills/commit-checks/references/upgrade-prior.json",
++    "skills/commit-checks/scripts/audit.py",
+     "skills/commit-checks/scripts/check.py",
+     "skills/commit-checks/scripts/install.py",
+     "skills/commit-checks/scripts/python_contracts.py",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index f1005179..56bcf2b7 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,13 +91,13 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "c839bffe9c85fbf3695417fb6d06bf691b13972cbf9cf3f3ac4c09a64c87ca44"
++CASE_SHA256 = "1147949e8e31807d68fd1df042a62bdd891069ed4e485e76d5e3289a736b7a75"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap"},
+     "milestone": {"milestone"},
+     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
+-             "components", "ownership", "commits", "reach", "upgrade", "handoff", "cleanup"},
++             "components", "ownership", "audit", "commits", "reach", "upgrade", "handoff", "cleanup"},
+ }
+ ROUTER = "skills/workflow-routing/scripts/setup.py"
+ CONFIG = ".devtools/workflow-routing.json"
+@@ -110,6 +110,7 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
+ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
+              for entry in ("process-phase", "process-roadmap-phase")
+              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
++ADDITIONS.add("skills/commit-checks/scripts/audit.py")
+ 
+ 
+ def require(condition, message):
+@@ -762,6 +763,66 @@ class Probes:
+         files = {p: data for p, data in _snapshot(self.root).items() if p.parts[0] != ".git"}
+         return files, invoke(self.root, "git", "ls-files", "--stage")[0], invoke(self.root, "git", "show-ref")[0]
+ 
++    def audit(self, path):
++        """Judge the public projection independently of the private row generator."""
++        with tempfile.TemporaryDirectory() as folder:
++            home = Path(folder).resolve()
++            project = project_at(home)
++            docs = project / "docs/components"
++            docs.mkdir(parents=True)
++            (project / "src").mkdir()
++            (project / "src/read.py").write_text("def read():\n    return 1\n")
++            (docs / "COMPONENTS.md").write_text(
++                "### sample.read\n- does: Read input\n- verbs: read\n- status: canonical\n- modules: src/read.py\n")
++            launcher = self.plugin / "bin/dvt-python"
++            invoke(project, launcher, "-I", "-B", self.plugin / "skills/components/scripts/components_index.py",
++                   "--root", project, "write")
++            invoke(project, "git", "add", ".")
++            invoke(project, "git", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "-c", "user.name=Fixture",
++                   "-c", "user.email=test@example.invalid", "commit", "-qm", "Synthetic audit")
++            roster = home / "roster.json"
++            item = dict(key="private-name", checkouts=[dict(root=str(project), clients=list(CLIENTS))])
++            roster.write_text(json.dumps(dict(version=1, repositories=[item, dict(key="omit", excluded="private")])))
++            args = [launcher, "-I", "-B", path, "--target", "HEAD", "--public", "--roster", roster]
++            modes = []
++            for mode in ("phase", "milestone"):
++                (project / CONFIG).write_text(json.dumps(dict(version=1, workflow=mode,
++                                                              delivery=dict.fromkeys(CLIENTS, "plugin"))))
++                before = _snapshot(home)
++                out, err = invoke(project, *args)
++                require(not err and _snapshot(home) == before, "audit changed the fixture or printed diagnostics")
++                report = json.loads(out)
++                observed(report["totals"], dict(repositories=2, checkouts=1, pairs=2, excluded=1))
++                rows = report["rows"]
++                observed([r["harness"] for r in rows], list(CLIENTS))
++                for row in rows:
++                    observed([row["doctor_exit"], row["delivery"], row["setup"]["graph"], row["setup"]["hook"],
++                              row["probes"]["index"], row["probes"]["graph"], row["probes"]["hook"],
++                              row["probes"]["capture"], row["recovery"], row["action"], row["pr"]],
++                             [1, "plugin", "configured", "missing", "working", "working", "failed", "untested",
++                              "unassessed", "select_workflow", {"wiring": "absent", "bypass_possible": True}])
++                require("private" not in out and str(project) not in out, "audit disclosed roster data")
++                modes.append(mode)
++            positive = [*modes, *(r["harness"] for r in rows), row["probes"]["index"],
++                        row["probes"]["hook"], row["recovery"]]
++            (project / CONFIG).unlink()
++            (project / "plans").mkdir()
++            (project / ".planning").symlink_to("plans", target_is_directory=True)
++            (docs / "graph.md").write_text("stale\n")
++            before = _snapshot(home)
++            refused_rows = json.loads(invoke(project, *args)[0])["rows"]
++            observed(len(refused_rows), 2)
++            for row in refused_rows:
++                observed([row["doctor_exit"], row["setup"], row["action"], row["probes"]["graph"]],
++                         [2, {}, "review_input", "failed"])
++            observed(_snapshot(home) == before, True)
++            roster.write_text(json.dumps(dict(version=1, repositories=[item, item])))
++            before = _snapshot(home)
++            out, err = invoke(project, *args, code=2, reason="consumer audit: invalid input")
++            observed((out, err), ("", "consumer audit: invalid input\n"))
++            observed(_snapshot(home) == before, True)
++            return positive, [row["action"], err.strip()]
++
+     def install(self, path):
+         sources = load(path)["delivery_sources"]
+         key = Path("plugin") / ROUTER
+@@ -1365,7 +1426,7 @@ def route_observations(lane, cell, result):
+ def check():
+     cases, owners, inputs = catalog()
+     requests = probe_requests(cases)
+-    require(len(requests) == 42, "coverage: expected 42 executable probes")
++    require(len(requests) == 43, "coverage: expected 43 executable probes")
+     with ThreadPoolExecutor(max_workers=4) as pool:
+         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
+         tools = {p: worker.result() for p, worker in workers.items()}
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index b2f1ab85..2759b07b 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "aab3bce1be13ddcaf7df2c24dc44027970663467171d4dc53f323c33d817c970",
+-        "tests/fixtures/plugin-parity/cells.json": "c839bffe9c85fbf3695417fb6d06bf691b13972cbf9cf3f3ac4c09a64c87ca44",
++        runner: "c6082414d9c177b3fbee2eb98335b810f14d2fe63db22003643757a108ee8003",
++        "tests/fixtures/plugin-parity/cells.json": "1147949e8e31807d68fd1df042a62bdd891069ed4e485e76d5e3289a736b7a75",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
+         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
+                               capture_output=True, text=True)
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
+         print(done.stdout, end="")
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 5be7a197..7a4983f4 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -103,6 +103,18 @@
+ </div></section>
+ 
+ <section class="band"><div class="wrap">
++  <div class="section-head" id="consumer-audit"><h2>Compare selected checkouts</h2></div>
++  <p>A configured graph can be stale. Use the audit in an external trusted
++    <code>dvtm</code> or <code>dvtp</code> installation to check generated pages,
++    graph freshness and counted commits. Set <code>RELEASE</code> to its absolute path.</p>
++  <pre class="code">"$RELEASE/bin/dvt-python" -I -B "$RELEASE/skills/commit-checks/scripts/audit.py" --root . --harness codex --target origin/main --public</pre>
++  <p>Choose <code>codex</code> or <code>claude</code>. For several checkouts,
++    replace <code>--root . --harness codex</code> with <code>--roster FILE</code>.
++    The commit-checks skill gives the private roster format. Keep the default
++    report outside Git. The public view uses positional aliases and counts exclusions.
++    Exit 0 includes gaps and recorded doctor refusals. Exit 2 means invalid input.
++    PR configuration alone leaves bypass possible. A local inspection cannot prove
++    live capture or <a href="token-accounting.html#audit-recovery">historical completeness</a>.</p>
+   <div class="section-head"><h2>Three steps</h2></div>
+   <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>
+   <p>The evidence verifier accepts the same revision pair, a version 1 policy and an optional evidence file. Run <code>python3 .devtools/commit-checks/scripts/reach_evidence.py BASE HEAD --policy policy.json</code> to enumerate required rows. Supply <code>--evidence evidence.json</code> to verify them. Key each disposition and its base or head replay scenarios by the reported obligation ID. A scenario names JSON arguments and an expected public result. Verification replays GND proofs against regenerated source facts and records which changed lines the scenario exercised.</p>
+diff --git a/docs/token-accounting.html b/docs/token-accounting.html
+index b50b9717..a9d5ff5e 100644
+--- a/docs/token-accounting.html
++++ b/docs/token-accounting.html
+@@ -96,6 +96,15 @@ python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgra
+ </div></section>
+ 
+ <section class="band"><div class="wrap narrow">
++  <h2 id="audit-recovery">What an audit can verify</h2>
++  <p>The <a href="adopt.html#consumer-audit">checkout audit</a> reads no client
++    history. Without consent it reports <code>unassessed</code>. Confirmed empty
++    inputs yield <code>unavailable</code>. With permission, supply a separate
++    manifest of sources, UTC intervals and SHA-256 digests alongside replay
++    receipts. Exact coverage with complete counters yields <code>replayed</code>.
++    Gaps, overlap, mismatches and unknown counters yield <code>partial</code>.
++    Even a complete match covers only the enumerated window. Keep receipts
++    private. The public view includes only the recovery status.</p>
+   <h2>Reading the numbers</h2>
+   <p>This table typesets the rollups of a synthetic fixture report with seven observations. The fixture uses simulated observations.</p>
+   <div class="table-scroll"><table>
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index 7c9c0fd9..27a1c79a 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -139,6 +139,81 @@ delivery. For `handlers_disabled`, preserve the user's choice to keep capture
+ off. Reconcile partial or duplicate declarations before changing any producer.
+ Never add a second producer as a remedy.
+ 
++## Audit selected checkouts
++
++A configured feature can have a stale graph or a missing hook in another
++checkout. Use a trusted full plugin outside the selected trees to compare
++setup and scoped checks. For a synced project, run the same external plugin.
++Do not run a script found by searching the consumer. In Claude Code use
++the plugin root. In Codex substitute the resolved installation path for
++`RELEASE`. Run with Python 3.11 or newer and Git.
++
++```sh
++"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/audit.py" --root . --harness claude --target HEAD
++RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/audit.py --root . --harness codex --target origin/main --public
++RELEASE/bin/dvt-python -I -B RELEASE/skills/commit-checks/scripts/audit.py --roster /private/roster.json --target HEAD --inspector /trusted/package --public
++```
++
++Choose a local commit, branch or remote-tracking ref for `--target`. HEAD
++gives an empty attribution range. The default inspector is the running
++plugin. An explicit package must have matching reader bytes and regular
++files. The runner uses no client settings, raw history, network or local
++authorization. It never installs tools. Use clean disposable checkouts.
++Keep the private roster, inputs and default JSON stdout outside Git.
++
++A version 1 roster names only approved repositories. Use stable private
++keys, canonical absolute worktree roots and one nonempty list of distinct
++clients per checkout. Group linked worktrees under the same key. Each
++excluded entry needs a reason and has no checkouts.
++
++```json
++{"version":1,"repositories":[
++  {"key":"library","checkouts":[{"root":"/work/library","clients":["codex","claude"]}]},
++  {"key":"service","excluded":"No inspection permission"}
++]}
++```
++
++Only with separate permission, an admitted repository may include
++`recovery` with `manifest` and `receipts`. The manifest contains boolean
++`consent`, `window`, `inputs` and optional boolean `confirmed_empty`. Each
++independently enumerated input has `source`, `interval` and lowercase
++`sha256`. Windows and intervals are pairs of UTC seconds in
++`YYYY-MM-DDTHH:MM:SSZ` form with an exclusive end. Every source must cover
++the window exactly once. Each receipt repeats those three input fields
++and supplies `complete` and `counters` with nonnegative integers for
++`fresh_input`, `cache_read`, `cache_write`, `output` and `reasoning_output`.
++Use only bounded evidence. Never put a transcript or journal in the roster.
++Without consent the status is `unassessed`. Confirmed absence is
++`unavailable`. Complete matches are `replayed` and gaps, duplicate or
++incomplete evidence yield `partial`. Total history stays unknown.
++
++Exit 0 means the audit completed, including any gaps. Invalid requests,
++duplicate identities, unsafe targets and unsupported Git metadata exit 2
++with a fixed diagnostic. A doctor refusal remains a row with
++`doctor_exit` 2 and empty `features`. An internal planning link can still
++allow an independent index check. Never follow an escaping or private link.
++
++Private JSON contains `version`, UTC `as_of`, `inspector` (`provider`,
++`version`, `install_sha256`), `totals` (`repositories`, `checkouts`, `pairs`,
++`excluded`), `excluded` entries with `key` and `reason`, and `rows`. Each
++row records `key`, `root`, `harness`, resolved `head` and `target`, `delivery`,
++`delivery_version`, `doctor_exit`, passive `features`, `probes`, `reread_leads`,
++`pr` (`wiring`, `bypass_possible`), `action` and `recovery` (`status`,
++`window`, `gaps`, `history`). A null lead count means unavailable.
++
++Probe outcomes are `working`, `failed`, `untested` or `inapplicable`.
++Freshness compares generated bytes and strict coverage. Ownership checks
++the tracked declaration and expiry. Attribution checks counted commits
++after the target. Merge ranges and ranges over 1,000 commits stay untested.
++A static PR range check can still be bypassed. No probe establishes
++live capture, effective client trust or a successful comparison run.
++
++`--public` emits only `version`, `totals` and `rows`. Rows use one-based
++`repository` and per-repository `checkout` aliases in admission order,
++`harness`, `delivery`, `doctor_exit`, a feature-to-`setup` map, `probes`,
++`reread_leads`, `pr`, `action` and the `recovery` status. Review this
++projection before sharing it. Exclusions contribute only to totals.
++
+ ## Check the GND pin in copied CI workflows
+ 
+ Doctor compares the installed local GND with the revision tested by the selected dev-tools release.
+diff --git a/skills/commit-checks/scripts/audit.py b/skills/commit-checks/scripts/audit.py
+new file mode 100644
+index 00000000..e4187645
+--- /dev/null
++++ b/skills/commit-checks/scripts/audit.py
+@@ -0,0 +1,626 @@
++#!/usr/bin/env python3
++"""Read-only audit of explicitly admitted worktrees with an independent inspector."""
++
++import argparse
++from contextlib import redirect_stdout, redirect_stderr
++from datetime import datetime, timezone
++from hashlib import sha256
++import io
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import stat
++import subprocess
++import sys
++
++
++PACKAGE = Path(__file__).resolve().parents[3]
++INSTALL = "skills/commit-checks/scripts/install.py"
++INDEX = "skills/components/scripts/components_index.py"
++CODERS = "skills/coders/scripts/coders_tool.py"
++READERS = (INSTALL, INDEX, CODERS, "skills/commit-checks/scripts/check.py",
++           "skills/workflow-routing/scripts/setup.py", "skills/workflow-routing/scripts/hook_setup.py")
++CLIENTS = ("codex", "claude")
++FEATURES = ("index", "graph", "ownership", "hook", "project_rules", "reachability",
++            "capture", "attribution", "comparison")
++COUNTERS = {"fresh_input", "cache_read", "cache_write", "output", "reasoning_output"}
++PRIVATE = {".git", ".claude", ".codex", ".credentials", ".git-credentials", ".gitconfig",
++           ".ssh", ".aws", ".env", "coders.local.toml", "journal.json", "sessions", "transcripts"}
++ERRORS = (ValueError, TypeError, KeyError, AttributeError, IndexError, OSError, RuntimeError,
++          OverflowError, subprocess.SubprocessError)
++
++
++def require(condition):
++    if not condition:
++        raise ValueError("invalid audit evidence")
++
++
++def unique(pairs):
++    result = dict(pairs)
++    require(len(result) == len(pairs))
++    return result
++
++
++def fields(obj, required, optional=()):
++    require(isinstance(obj, dict) and set(required) <= obj.keys() <= set(required) | set(optional))
++
++
++def label(value):
++    require(isinstance(value, str) and value.strip() and value.isprintable())
++    return value
++
++
++def interval(bounds):
++    require(isinstance(bounds, list) and len(bounds) == 2)
++    for stamp in bounds:
++        require(isinstance(stamp, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", stamp))
++        datetime.fromisoformat(stamp)
++    require(bounds[0] < bounds[1])
++    return tuple(bounds)
++
++
++def evidence_key(item):
++    digest = item["sha256"]
++    require(isinstance(digest, str) and re.fullmatch("[a-f0-9]{64}", digest))
++    return label(item["source"]), interval(item["interval"]), digest
++
++
++def assess(manifest, receipts):
++    """Every source must cover the entire window once, independently of receipt order."""
++    fields(manifest, ("window", "inputs"), ("confirmed_empty", "consent"))
++    inputs = manifest["inputs"]
++    require(isinstance(inputs, list) and isinstance(receipts, list))
++    for key in ("consent", "confirmed_empty"):
++        require(type(manifest.get(key, False)) is bool)
++    for item in inputs:
++        fields(item, ("source", "interval", "sha256"))
++    for item in receipts:
++        fields(item, ("source", "interval", "sha256"), ("complete", "counters"))
++        fields(item.get("counters", {}), (), COUNTERS)
++    result = dict(status="unassessed", window=None, gaps=[], history="unknown")
++    if not manifest.get("consent"):
++        return result
++    start, end = interval(manifest["window"])
++    result.update(status="partial", window=[start, end])
++    if not inputs:
++        if not receipts and manifest.get("confirmed_empty"):
++            result["status"] = "unavailable"
++        else:
++            result["gaps"] = [[start, end]]
++        return result
++
++    expected = [evidence_key(item) for item in inputs]
++    accepted = set()
++    exact = not manifest.get("confirmed_empty") and len(inputs) == len(receipts)
++    for item in receipts:
++        key = evidence_key(item)
++        counters = item.get("counters", {})
++        if (item.get("complete") is True and counters.keys() == COUNTERS
++                and all(type(v) is int and v >= 0 for v in counters.values())
++                and counters["reasoning_output"] <= counters["output"] and key not in accepted):
++            accepted.add(key)
++        else:
++            exact = False
++    gaps = set()
++    positions = {}
++    for key in sorted(expected):
++        source, (left, right), _ = key
++        cursor = positions.get(source, start)
++        if left != cursor or right > end:
++            exact = False
++        if cursor < min(left, end):
++            gaps.add((cursor, min(left, end)))
++        if key not in accepted and max(left, start) < min(right, end):
++            gaps.add((max(left, start), min(right, end)))
++        positions[source] = max(cursor, right)
++    gaps.update((cursor, end) for cursor in positions.values() if cursor < end)
++    result["gaps"] = [list(pair) for pair in sorted(gaps)]
++    if exact and not gaps and set(expected) == accepted:
++        result["status"] = "replayed"
++    return result
++
++
++def recovery(manifest, receipts) -> str:
++    return assess(manifest, receipts)["status"]
++
++
++def checked(base, relative, *, directory=False, optional=False):
++    """Do not follow a link even in a parent of a missing leaf."""
++    name = Path(relative)
++    require(name.parts and not name.is_absolute() and ".." not in name.parts)
++    current = base
++    for part in name.parts:
++        current /= part
++        try:
++            mode = current.lstat().st_mode
++        except FileNotFoundError:
++            if optional:
++                return None
++            raise
++        require(stat.S_ISDIR(mode) if directory or current != base / name else stat.S_ISREG(mode))
++    return current
++
++
++def absolute(name, directory=True):
++    path = Path(label(str(name)))
++    require(path.is_absolute() and path.anchor == "/" and ".." not in path.parts)
++    return checked(Path("/"), path.relative_to("/"), directory=directory)
++
++
++def document(path):
++    require(path.stat().st_size <= 8 * 1024 * 1024)
++    return json.loads(path.read_bytes(), object_pairs_hook=unique)
++
++
++def inspector_identity(package):
++    manifest = document(checked(package, ".claude-plugin/plugin.json"))
++    require(manifest["name"] in ("dvtm", "dvtp") and re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]))
++    # A caller can select a compatible archived package. A manifest alone
++    # cannot authorize a different executable or a redirected sibling reader.
++    digests = {}
++    for name in READERS:
++        data = checked(package, name).read_bytes()
++        require(data == checked(PACKAGE, name).read_bytes())
++        digests[name] = sha256(data).hexdigest()
++    for name in ("hooks/pre-commit", "hooks/dvt-python"):
++        checked(package, "skills/commit-checks/" + name)
++    return dict(provider=manifest["name"], version=manifest["version"], install_sha256=digests[INSTALL])
++
++
++def environment():
++    env = dict(PATH=os.defpath, LC_ALL="C", HOME=os.devnull, XDG_CACHE_HOME=os.devnull,
++               GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_OPTIONAL_LOCKS="0",
++               GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_ALLOW_PROTOCOL="",
++               GIT_TERMINAL_PROMPT="0", GIT_LITERAL_PATHSPECS="1", GIT_ATTR_NOSYSTEM="1",
++               GIT_PAGER="cat", GIT_CEILING_DIRECTORIES="/")
++    # Supplemental readers have no use for hooks. The passive inspector has
++    # its own isolated Git environment to observe the actual local binding.
++    overrides = {"core.fsmonitor": "false", "core.hooksPath": os.devnull, "credential.helper": "",
++                 "maintenance.auto": "false", "gc.auto": "0", "log.showSignature": "false",
++                 "core.attributesFile": os.devnull, "core.excludesFile": os.devnull}
++    env["GIT_CONFIG_COUNT"] = str(len(overrides))
++    for i, (name, value) in enumerate(overrides.items()):
++        env[f"GIT_CONFIG_KEY_{i}"] = name
++        env[f"GIT_CONFIG_VALUE_{i}"] = value
++    return env
++
++
++def git(root, *args):
++    process = subprocess.run(["git", "--no-pager", *args], cwd=root, env=environment(),
++                             capture_output=True, stdin=subprocess.DEVNULL, timeout=15)
++    require(process.returncode == 0)
++    return os.fsdecode(process.stdout).removesuffix("\n")
++
++
++def check_config(path):
++    # Parse a named file before any repository discovery, never chasing includes.
++    raw = git("/", "config", "--no-includes", "--file", path, "--null", "--name-only", "--list")
++    for entry in raw.split("\0"):
++        key = entry.lower()
++        require(not key.startswith(("include.", "includeif.", "filter.", "mailmap.", "trailer.",
++                                    "gpg.", "blame.", "submodule.", "diff.driver.")))
++        require(key not in {"core.worktree", "core.alternaterefscommand", "core.attributesfile",
++                            "core.excludesfile", "core.gitproxy", "core.sshcommand", "core.pager",
++                            "extensions.partialclone", "extensions.refstorage", "log.mailmap"})
++        require(not key.endswith((".textconv", ".command", ".promisor", ".partialclonefilter")))
++
++
++def metadata(root):
++    """Accept an ordinary .git or the reciprocal worktree layout made by Git."""
++    entry = root / ".git"
++    if stat.S_ISDIR(entry.lstat().st_mode):
++        common = local = entry
++    else:
++        line = checked(root, ".git").read_text().removesuffix("\n")
++        require(line.startswith("gitdir: "))
++        local = Path(line[8:])
++        common = local.parent.parent
++        require(local.parent.name == "worktrees" and common.name == ".git")
++        absolute(local)
++        require(checked(local, "gitdir").read_text().removesuffix("\n") == str(entry))
++        require(checked(local, "commondir").read_text().removesuffix("\n") == "../..")
++    require(checked(common, "commondir", optional=True) is None)
++    for folder in {local, common}:
++        head = checked(folder, "HEAD").read_text().removesuffix("\n")
++        require(re.fullmatch(r"ref: refs/heads/[^\s]+|[0-9a-f]{40,64}", head) and ".." not in head)
++        for name in ("config", "config.worktree"):
++            config = checked(folder, name, optional=True)
++            if config:
++                check_config(config)
++        for name in ("packed-refs", "shallow", "index", "info/attributes", "info/grafts"):
++            checked(folder, name, optional=True)
++    for name in ("objects/info/alternates", "objects/info/http-alternates"):
++        require(checked(common, name, optional=True) is None)
++    for folder in {common / "objects", common / "refs", local / "refs"}:
++        if folder == local / "refs" and local != common and not checked(local, "refs", directory=True, optional=True):
++            continue
++        checked(folder.parent, folder.name, directory=True)
++        for parent, dirs, files in os.walk(folder, onerror=raise_error):
++            for name in dirs:
++                checked(Path(parent), name, directory=True)
++            for name in files:
++                checked(Path(parent), name)
++    require(git(root, "rev-parse", "--show-toplevel") == str(root))
++    require(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") == str(common))
++    return common, local
++
++
++def raise_error(error):
++    raise error
++
++
++def validate_target(target):
++    require(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_./-]*", target)
++            and ".." not in target and "//" not in target and not target.endswith(("/", ".", ".lock")))
++
++
++def revision(root, target):
++    if target != "HEAD" and not re.fullmatch(r"[a-f0-9]{7,64}", target):
++        # Avoid revision syntax and Git's fallback to arbitrary pseudo-refs
++        # directly under the metadata directory.
++        refs = [target] if target.startswith("refs/") else [
++            prefix + target for prefix in ("refs/heads/", "refs/remotes/", "refs/tags/")]
++        matches = git(root, "for-each-ref", "--format=%(refname)", "--", *refs).splitlines()
++        target, = [name for name in matches if name in refs]
++    return git(root, "rev-parse", "--verify", "--end-of-options", target + "^{commit}")
++
++
++def public_path(root, relative, *, directory=False):
++    name = Path(relative)
++    require(not PRIVATE.intersection(p.casefold() for p in name.parts))
++    if not directory and name.suffix == ".py" and len(name.parts) > 1:
++        # A public module may share another module's source. Cancel only
++        # leading parents of one literal link after verifying its parent.
++        parent = checked(root, name.parent, directory=True, optional=True)
++        if parent and (parent / name.name).is_symlink():
++            target = (parent / name.name).readlink()
++            parts = target.parts
++            while parts and parts[0] == "..":
++                require(parent != root)
++                parts, parent = parts[1:], parent.parent
++            name = parent.joinpath(*parts).relative_to(root)
++            require(name.suffix == ".py" and not PRIVATE.intersection(p.casefold() for p in name.parts))
++            return checked(root, name)
++    return checked(root, name, directory=directory, optional=True)
++
++
++def restrict_reads(root, package, common):
++    """Limit trusted Python readers to public inputs in this one-shot process."""
++    library = Path(os.__file__).resolve().parent
++
++    def guard(event, args):
++        if event == "subprocess.Popen":
++            require(args[0] == "git")
++        if event not in {"open", "os.listdir", "os.scandir"} or isinstance(args[0], int):
++            return
++        path = Path(os.fsdecode(args[0]))
++        if not path.is_absolute():
++            path = root / path
++        if path == Path(os.devnull):
++            return
++        require(".." not in path.parts)
++        if event == "open":
++            require(not args[2] & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC))
++        if path.is_relative_to(library) or path.is_relative_to(package):
++            return
++        if path.is_relative_to(common):
++            # The inspector can compare an explicitly configured local hook.
++            require(path.name == "pre-commit")
++            checked(common, path.relative_to(common))
++            return
++        relative = path.relative_to(root)
++        require(relative.parts)
++        public_path(root, relative, directory=event != "open")
++
++    sys.addaudithook(guard)
++
++
++def index_scope(root):
++    config = public_path(root, ".devtools/components_index.settings.json")
++    settings = document(config) if config else {}
++    docs = settings.get("docs_dir", "docs/components")
++    public_path(root, docs, directory=True)
++    for folder in (settings.get("package_dir", "src"), *settings.get("extra_source_dirs", [])):
++        if folder != ".":
++            public_path(root, folder, directory=True)
++    return docs
++
++
++def index_probes(root, package, docs):
++    """Use the generator's strict predicates and compare its graph bytes independently."""
++    if not public_path(root, Path(docs) / "COMPONENTS.md"):
++        return "failed", "failed", None
++    index = runpy.run_path(str(package / INDEX))
++    index["CACHE"]["on"] = False
++    # External inventories consult installed distributions outside the checkout.
++    if index["external_config"](root):
++        return "untested", "untested", None
++    entries = index["read_components"](root)
++    for entry in entries:
++        for field in ("modules", "duplicates", "tests"):
++            for name in index["values"](entry, field):
++                public_path(root, name, directory=name.endswith("/"))
++    files, errors = index["build_index"](root)
++    stale = index["stale_files"](root, files)
++    graph = "failed" if index["BASE"] + "graph.md" in stale else "working"
++    baseline = public_path(root, Path(docs) / "unassigned-baseline.txt")
++    refused = baseline and not index["SETTINGS"]["allow_baseline"]
++    tolerated = set(baseline.read_text().split()) if baseline and not refused else set()
++    unassigned = set(index["coverage"](root, entries)[0]) - tolerated
++    strict = "failed" if stale or errors or refused or unassigned else "working"
++    try:
++        dated = index["entry_commits"](root)
++        leads = 0 if dated else None
++        for entry in entries:
++            commit = dated.get(entry["id"], ("",))[0]
++            paths = index["values"](entry, "modules")
++            if commit and paths and git(root, "rev-list", "-1", commit + "..HEAD", "--", *paths):
++                leads += 1
++    except ERRORS:
++        leads = None
++    return strict, graph, leads
++
++
++def attribution(root, package, target):
++    # Merge reconstruction may create objects or launch a merge driver.
++    span = target + "..HEAD"
++    if git(root, "rev-list", "-1", "--merges", span) or int(git(root, "rev-list", "--count", span)) > 1000:
++        return "untested"
++    script = runpy.run_path(str(package / CODERS))
++    path = public_path(root, ".devtools/coders_tool.settings.json")
++    config = document(path) if path else {}
++    defaults = script["DEFAULT_SETTINGS"]
++    require(isinstance(config, dict) and config.keys() <= defaults.keys())
++    tools = config.get("tools", [*defaults["tools"], "gemini"])
++    exclude = config.get("exclude", defaults["exclude"])
++    require(all(isinstance(seq, list) and all(isinstance(s, str) and s for s in seq) for seq in (tools, exclude)))
++    require(all(re.fullmatch(script["TOOL"], name) for name in tools))
++    issues, count = script["check_rows"](root, target, None, dict(history_tools=tools, exclude=exclude))
++    return "failed" if issues else "working" if count else "untested"
++
++
++def wiring(root):
++    """Report a static range-check declaration. No claim about required checks."""
++    listing = git(root, "ls-tree", "-rz", "HEAD", "--", ".github/workflows")
++    for record in listing.split("\0"):
++        if not record:
++            continue
++        meta, name = record.split("\t", 1)
++        if not re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", name) or not meta.startswith("100"):
++            continue
++        text = git(root, "cat-file", "blob", meta.split()[2])
++        lines = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
++        if (re.search(r"(?m)^on:[ \t]*(?:\n[ \t]+|\[?)[\"']?pull_request\b", lines)
++                and "check.py" in lines and "--range" in lines):
++            return "present"
++    return "absent"
++
++
++def internal_planning(root):
++    link = root / ".planning"
++    if not link.is_symlink():
++        return False
++    target = link.readlink()
++    if target.is_absolute():
++        target = target.relative_to(root)
++    return bool(public_path(root, target, directory=True))
++
++
++def observe(root, client, head, target, package):
++    doctor = runpy.run_path(str(package / INSTALL))
++    probes = dict.fromkeys(FEATURES, "untested")
++    row = dict(root=str(root), harness=client, head=head, target=target, delivery="unknown",
++               delivery_version=None, doctor_exit=2, features=[], probes=probes, reread_leads=None,
++               pr=dict(wiring="unknown", bypass_possible=True), action="review_input")
++    try:
++        docs = index_scope(root)
++        alias = internal_planning(root)
++        if (root / ".planning").is_symlink() and not alias:
++            return row
++    except ERRORS:
++        return row
++    try:
++        report = doctor["feature_report"](root, harness=client, target=target)
++        require(report["head"] == head and report["target"] == target)
++        rows = report["features"]
++        require(tuple(item["feature"] for item in rows) == FEATURES)
++        row.update(doctor_exit=doctor["feature_exit"](report), delivery=report["delivery"],
++                   delivery_version=report["delivery_version"], features=rows, action=report["action"])
++    except ERRORS:
++        if not alias:
++            return row
++    for item in row["features"]:
++        feature, setup = item["feature"], item["setup"]
++        if setup in ("declined", "inapplicable") or item["intent"] == "declined":
++            probes[feature] = "inapplicable"
++        elif setup == "broken" or (feature == "hook" and setup == "missing"):
++            probes[feature] = "failed"
++        elif feature == "ownership" and setup == "configured":
++            # Independently check the current policy against the validated
++            # committed declaration. This does not judge ontology admission.
++            try:
++                policy = public_path(root, ".devtools/ontology-policy.json")
++                _, digest = doctor["tracked_document"](root, head, ".devtools/ontology-policy.json")
++                probes[feature] = "working" if policy and sha256(policy.read_bytes()).hexdigest() == digest else "failed"
++            except ERRORS:
++                probes[feature] = "failed"
++        if not row["action"] and item["action"]:
++            row["action"] = item["action"]
++    if probes["index"] != "inapplicable":
++        try:
++            probes["index"], probes["graph"], row["reread_leads"] = index_probes(root, package, docs)
++        except (*ERRORS, SystemExit):
++            probes["index"] = probes["graph"] = "failed"
++    if row["doctor_exit"] != 2 and probes["attribution"] != "inapplicable":
++        try:
++            probes["attribution"] = attribution(root, package, target)
++        except ERRORS:
++            probes["attribution"] = "failed"
++    try:
++        row["pr"]["wiring"] = wiring(root)
++    except ERRORS:
++        pass
++    if not row["action"]:
++        row["action"] = next(("inspect_" + f for f in ("index", "graph", "attribution")
++                              if probes[f] == "failed"), "review_evidence")
++    return row
++
++
++def worker():
++    root = Path.cwd()
++    package, common, clients, head, target = json.load(sys.stdin)
++    package = Path(package)
++    restrict_reads(root, package, Path(common))
++    with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
++        rows = [observe(root, client, head, target, package) for client in clients]
++    print(json.dumps(rows))
++
++
++def inspect_pairs(root, common, clients, target, inspector):
++    head, commit = revision(root, "HEAD"), revision(root, target)
++    # Only this process changes its cwd, import environment and read policy.
++    code = 'import runpy,sys; runpy.run_path(sys.argv[1])["worker"]()'
++    result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", code, Path(__file__).resolve()],
++                            input=json.dumps([str(inspector), str(common), clients, head, commit]),
++                            cwd=root, env=environment(), capture_output=True, text=True, timeout=90)
++    require(result.returncode == 0 and revision(root, "HEAD") == head)
++    rows = json.loads(result.stdout)
++    require([r["harness"] for r in rows] == clients)
++    return rows
++
++
++def audit_checkout(root: Path, harness: str, target: str, inspector: Path) -> dict:
++    entry = dict(key="single", checkouts=[dict(root=str(root), clients=[harness])])
++    return audit(dict(version=1, repositories=[entry]), target, inspector)["rows"][0]
++
++
++def totals(keys, roots, rows, excluded):
++    return dict(repositories=len(keys), checkouts=len(roots), pairs=len(rows), excluded=len(excluded))
++
++
++def audit(roster, target, inspector):
++    validate_target(target)
++    fields(roster, ("version", "repositories"))
++    require(type(roster["version"]) is int and roster["version"] == 1)
++    require(isinstance(roster["repositories"], list) and roster["repositories"])
++    package = absolute(inspector)
++    keys, roots, repositories = set(), set(), set()
++    selected, excluded = [], []
++    for entry in roster["repositories"]:
++        key = label(entry["key"])
++        require(key not in keys)
++        keys.add(key)
++        if "excluded" in entry:
++            fields(entry, ("key", "excluded"))
++            excluded.append(dict(key=key, reason=label(entry["excluded"])))
++            continue
++        fields(entry, ("key", "checkouts"), ("recovery",))
++        checkouts = entry["checkouts"]
++        require(isinstance(checkouts, list) and checkouts)
++        recovery_row = dict(status="unassessed", window=None, gaps=[], history="unknown")
++        if "recovery" in entry:
++            evidence = entry["recovery"]
++            fields(evidence, ("manifest", "receipts"))
++            recovery_row = assess(evidence["manifest"], evidence["receipts"])
++        identity = None
++        for checkout in checkouts:
++            fields(checkout, ("root", "clients"))
++            root = absolute(label(checkout["root"]))
++            require(not package.is_relative_to(root) and not root.is_relative_to(package))
++            clients = checkout["clients"]
++            require(isinstance(clients, list) and clients and all(c in CLIENTS for c in clients)
++                    and len(set(clients)) == len(clients))
++            common, local = metadata(root)
++            identifier = (local.stat().st_dev, local.stat().st_ino)
++            require(identifier not in roots)
++            roots.add(identifier)
++            name = (common.stat().st_dev, common.stat().st_ino)
++            require(name not in repositories and (identity is None or identity == name))
++            identity = name
++            selected.append((key, root, common, clients, recovery_row))
++        repositories.add(identity)
++
++    inspector_info = inspector_identity(package)
++    rows = []
++    for key, root, common, clients, recovery_row in selected:
++        for result in inspect_pairs(root, common, clients, target, package):
++            rows.append(dict(result, key=key, recovery=recovery_row))
++    return dict(version=1, as_of=datetime.now(timezone.utc).date().isoformat(), inspector=inspector_info,
++                totals=totals(keys, roots, rows, excluded), excluded=excluded, rows=rows)
++
++
++def public_report(report) -> dict:
++    """Rebuild all fields from finite choices, derived aliases and counts."""
++    repositories, roots, pairs, rows = {}, {}, set(), []
++    for row in report["rows"]:
++        key, root, client = row["key"], row["root"], row["harness"]
++        require(client in CLIENTS and (root, client) not in pairs)
++        pairs.add((root, client))
++        number = repositories.setdefault(key, len(repositories) + 1)
++        owner, checkout = roots.setdefault(root, (number, 1 + sum(n == number for n, _ in roots.values())))
++        require(owner == number)
++        status = row["recovery"]["status"]
++        require(status in ("unassessed", "unavailable", "partial", "replayed"))
++        code, delivery, action = row["doctor_exit"], row["delivery"], row["action"]
++        require(type(code) is int and code in (0, 1, 2))
++        require(delivery in ("unknown", "plugin", "sync", "source", "disabled", "mixed"))
++        require(action in ("select_workflow", "review_input", "review_evidence", "inspect_graph",
++                           "inspect_index", "review_policy", "install_hook", "review_rules", "inspect_reach",
++                           "review_capture", "inspect_coders", "inspect_attribution", "review_trials"))
++        features = row["features"]
++        require(tuple(f["feature"] for f in features) == (() if code == 2 else FEATURES))
++        setup = {f["feature"]: f["setup"] for f in features}
++        require(all(v in ("configured", "missing", "broken", "unknown", "declined", "inapplicable")
++                    for v in setup.values()))
++        probes = row["probes"]
++        fields(probes, FEATURES)
++        require(all(v in ("working", "failed", "untested", "inapplicable") for v in probes.values()))
++        leads = row["reread_leads"]
++        require(leads is None or type(leads) is int and leads >= 0)
++        pr = row["pr"]
++        require(pr["wiring"] in ("absent", "present", "unknown") and pr["bypass_possible"] is True)
++        rows.append(dict(repository=number, checkout=checkout, harness=client, delivery=delivery,
++                         doctor_exit=code, setup=setup, probes=dict(probes), reread_leads=leads,
++                         pr=dict(wiring=pr["wiring"], bypass_possible=True), action=action, recovery=status))
++    for entry in report["excluded"]:
++        require(entry["key"] not in repositories)
++        repositories[entry["key"]] = None
++    counts = totals(repositories, roots, rows, report["excluded"])
++    require(counts == report["totals"])
++    return dict(version=1, totals=counts, rows=rows)
++
++
++class Parser(argparse.ArgumentParser):
++    def error(self, message):
++        raise ValueError("invalid arguments")
++
++
++def main():
++    parser = Parser(description=__doc__, allow_abbrev=False)
++    mode = parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--roster", type=Path)
++    mode.add_argument("--root", type=Path)
++    parser.add_argument("--harness", choices=CLIENTS)
++    parser.add_argument("--target", required=True)
++    parser.add_argument("--inspector", type=Path, default=PACKAGE)
++    parser.add_argument("--public", action="store_true")
++    try:
++        args = parser.parse_args()
++        require(bool(args.root) == bool(args.harness))
++        if args.roster:
++            roster = document(absolute(args.roster.absolute(), directory=False))
++        else:
++            checkout = dict(root=str(args.root.absolute()), clients=[args.harness])
++            roster = dict(version=1, repositories=[dict(key="single", checkouts=[checkout])])
++        report = audit(roster, args.target, args.inspector.absolute())
++        print(json.dumps(public_report(report) if args.public else report, sort_keys=True))
++        return 0
++    except ERRORS:
++        print("consumer audit: invalid input", file=sys.stderr)
++        return 2
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 5ae80c4d..dfc41e5b 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -266,6 +266,14 @@
+         "skills/components/scripts/ontology_snapshot.py": "@ontology_snapshot"
+       }
+     },
++    "audit": {
++      "mode": "both",
++      "positive": "Audit two clients in both saved workflows. Check fresh generated pages, a missing hook, unassessed history, positional output and an excluded entry.",
++      "negative": "Preserve a planning link refusal and detect a stale graph independently. Refuse duplicate roster identities with a fixed diagnostic and no output or writes.",
++      "owners": {
++        "skills/commit-checks/scripts/audit.py": "@audit"
++      }
++    },
+     "commits": {
+       "mode": "both",
+       "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison",
+@@ -345,8 +353,8 @@
+       "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
+     },
+     "skills/commit-checks/SKILL.md": {
+-      "dvtp": "e5f4d670d9f7967e1f763613124ab6dc72db3fc42370e0848d48a542a1d9f073",
+-      "dvtm": "7d56a26b6ec3a72d9bc3fe7229ed71a9040a1a058462587adf51fb95d0028e3f"
++      "dvtp": "9588fbb1c8fef848f70683716ecc370bf1e8b263a58ac26ff2b3376c85025843",
++      "dvtm": "d2f0f1c6d70c5ebe499a6678821d269b8bae4875346e955e26ca79609dfded1d"
+     },
+     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
+     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
+@@ -722,6 +730,21 @@
+       "indexed",
+       "ontology snapshot: a source scope prefix has no paths in the selected Git tree"
+     ],
++    "audit": [
++      [
++        "phase",
++        "milestone",
++        "codex",
++        "claude",
++        "working",
++        "failed",
++        "unassessed"
++      ],
++      [
++        "review_input",
++        "consumer audit: invalid input"
++      ]
++    ],
+     "check": [
+       [
+         [
+diff --git a/tests/test_consumer_audit.py b/tests/test_consumer_audit.py
+new file mode 100644
+index 00000000..068a316b
+--- /dev/null
++++ b/tests/test_consumer_audit.py
+@@ -0,0 +1,653 @@
++"""Phase 2 audit contract. Only synthetic projects, declarations and digest receipts."""
++
++import copy
++from datetime import date, datetime, timezone
++from hashlib import sha256
++import io
++import json
++import os
++from pathlib import Path
++import runpy
++import shutil
++import subprocess
++import sys
++import tarfile
++from types import SimpleNamespace
++
++import pytest
++
++from test_commit_install import FEATURE_ACTIONS, FEATURE_COMMAND, ROOT, feature_snapshot, put_json
++
++
++AUDIT = ROOT / FEATURE_COMMAND.with_name("audit.py")
++INDEX = "skills/components/scripts/components_index.py"
++CLIENTS = ("codex", "claude")
++BASE = "audit-base"
++SECRET = "fixture-private"
++# A phase 1 declaration is never evidence of successful execution.
++SETUP = dict(index="configured", graph="configured", ownership="missing", hook="missing",
++             project_rules="missing", reachability="missing", capture="unknown",
++             attribution="unknown", comparison="unknown")
++PROBES = dict(index="working", graph="working", ownership="untested", hook="failed",
++              project_rules="untested", reachability="untested", capture="untested",
++              attribution="working", comparison="untested")
++UNASSESSED = dict(status="unassessed", window=None, gaps=[], history="unknown")
++
++
++def isolated(home):
++    return dict(HOME=str(home), PATH=os.defpath, DVT_PYTHON=sys.executable, LC_ALL="C",
++                GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_OPTIONAL_LOCKS="0",
++                GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_TERMINAL_PROMPT="0")
++
++
++def git(root, *args):
++    return subprocess.check_output(
++        ["git", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "-c", "core.hooksPath=/dev/null",
++         "-c", "core.fsmonitor=false", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", *args],
++        cwd=root, env=isolated(root.parent), text=True, stderr=subprocess.PIPE).strip()
++
++
++def commit(root, trailer=None):
++    git(root, "add", ".")
++    message = SECRET + "-subject"
++    if trailer:
++        message += "\n\nCoded-By: " + trailer
++    git(root, "commit", "-qm", message)
++    return git(root, "rev-parse", "HEAD")
++
++
++def trusted(package, root, script, *args):
++    return subprocess.run([package / "bin/dvt-python", "-I", "-B", package / script, *args],
++                          cwd=root, env=isolated(root.parent), capture_output=True, text=True, timeout=30)
++
++
++@pytest.fixture(scope="module")
++def inspector(tmp_path_factory):
++    """Freeze the approved inspector independently of any change to the audit runner."""
++    folder = tmp_path_factory.mktemp("trusted").resolve()
++    raw = subprocess.check_output(["git", "archive", "--format=tar", "175b8a44", "plugins/dvtm"],
++                                  cwd=ROOT, env=isolated(folder))
++    with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
++        assert all((item.isdir() or item.isfile()) and not Path(item.name).is_absolute()
++                   and ".." not in Path(item.name).parts for item in archive)
++        archive.extractall(folder, filter="data")
++    package = folder / "plugins/dvtm"
++    manifest = json.loads((package / ".claude-plugin/plugin.json").read_bytes())
++    assert (manifest["name"], manifest["version"]) == ("dvtm", "0.2.17")
++    preflight = trusted(package, folder, FEATURE_COMMAND, "--help")
++    assert preflight.returncode == 0 and "--features" in preflight.stdout and not preflight.stderr
++    return package
++
++
++@pytest.fixture(scope="module")
++def template(tmp_path_factory, inspector):
++    """Generate real pages and isolate the attribution range from an uncredited base."""
++    root = tmp_path_factory.mktemp("template").resolve()
++    git(root, "init", "-q", "--template=", "-b", "main")
++    put_json(root / ".devtools/workflow-routing.json",
++             dict(version=1, workflow="phase", delivery=dict.fromkeys(CLIENTS, "plugin")))
++    put_json(root / ".devtools/components_index.settings.json",
++             dict(package_dir="src", import_prefix="reader", docs_dir="guide/catalog",
++                  script_path="scripts/components_index.py"))
++    put_json(root / ".devtools/coders_tool.settings.json", {"exclude": ["notes/"]})
++    for path in ("scripts/components_index.py", "scripts/coders_tool.py", "skills/commit-checks/scripts/install.py"):
++        script = root / path
++        script.parent.mkdir(parents=True, exist_ok=True)
++        script.write_text('from pathlib import Path\nPath(__file__).with_suffix(".ran").touch()\n'
++                          'raise SystemExit("fixture-private-consumer-executed")\n')
++    # The archived doctor consults adjacent settings for a project copy. The
++    # trusted plugin reads .devtools. Give both readers the same explicit scope.
++    shutil.copyfile(root / ".devtools/components_index.settings.json",
++                    root / "scripts/components_index.settings.json")
++    src = root / "src/reader.py"
++    src.parent.mkdir()
++    src.write_text('"""Synthetic module."""\nraise RuntimeError("fixture-private-import")\n'
++                   'def read():\n    return 1\n')
++    docs = root / "guide/catalog"
++    docs.mkdir(parents=True)
++    (docs / "COMPONENTS.md").write_text(
++        "# Components\n\n### reader.input\n- does: Read fixture-private input\n"
++        "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
++    result = trusted(inspector, root, INDEX, "--root", root, "write")
++    assert result.returncode == 0 and not result.stderr, result.stderr
++    commit(root)
++    git(root, "branch", BASE)
++    (root / "notes").mkdir()
++    (root / "notes/excluded.md").write_text("outside the counted scope\n")
++    commit(root)
++    (root / "counted.txt").write_text("counted\n")
++    commit(root, "human")
++    return root
++
++
++@pytest.fixture
++def world(tmp_path, inspector, template):
++    box = tmp_path.resolve()
++    home = box / "home"
++    home.mkdir()
++    root = shutil.copytree(template, box / (SECRET + " alpha"))
++    return SimpleNamespace(box=box, home=home, root=root, inspector=inspector, env=isolated(home))
++
++
++def alias_project(root, target="plans"):
++    # Without a saved route the pinned inspector must validate the planning path.
++    (root / ".devtools/workflow-routing.json").unlink()
++    (root / target).mkdir(parents=True, exist_ok=True)
++    (root / ".planning").symlink_to(target, target_is_directory=True)
++
++
++def checkout(root, *clients):
++    return {"root": str(root), "clients": list(clients or CLIENTS)}
++
++
++def repository(root, key=SECRET + "-key", *clients):
++    return {"key": key, "checkouts": [checkout(root, *clients)]}
++
++
++def roster(w, *entries):
++    path = w.box / (SECRET + "-roster.json")
++    put_json(path, {"version": 1, "repositories": list(entries)})
++    return path
++
++
++def totals(repositories=1, checkouts=1, pairs=1, excluded=0):
++    return dict(repositories=repositories, checkouts=checkouts, pairs=pairs, excluded=excluded)
++
++
++def doctor(package, root, client):
++    return trusted(package, root, FEATURE_COMMAND, "--doctor", "--features", "--root", root,
++                   "--target", BASE, "--harness", client, "--json")
++
++
++def test_phase_one_controls(world):
++    """Prove the gap and refusal on the actual frozen CLI before judging audit output."""
++    w = world
++    other = shutil.copytree(w.root, w.box / "linked-plans")
++    alias_project(other)
++    before = feature_snapshot(w.box)
++    for client in CLIENTS:
++        gap = doctor(w.inspector, w.root, client)
++        assert gap.returncode == 1 and not gap.stderr, gap.stderr
++        value = json.loads(gap.stdout)
++        assert value["delivery"] == "plugin" and value["delivery_version"] is None
++        assert value["action"] == "select_workflow"
++        assert {r["feature"]: r["setup"] for r in value["features"]} == SETUP
++        refusal = doctor(w.inspector, other, client)
++        assert refusal.returncode == 2 and not refusal.stdout
++        assert refusal.stderr == "commit checks: invalid feature input or unsafe path\n"
++    assert feature_snapshot(w.box) == before
++
++
++def test_probe_controls(world):
++    """The generated index stays fresh across a code-only edit that merits a reread."""
++    root = world.root
++    check = ("--root", root, "--check", "--strict")
++    fresh = trusted(world.inspector, root, INDEX, *check)
++    assert (fresh.returncode, fresh.stdout, fresh.stderr) == (0, "", "")
++    assert git(root, "rev-list", "--count", BASE + "..HEAD") == "2"
++    src = root / "src/reader.py"
++    src.write_text(src.read_text().replace("return 1", "return 2"))
++    commit(root, "human")
++    lead = trusted(world.inspector, root, INDEX, "--root", root, "review")
++    assert lead.returncode == 0 and "reader.input: 1 commit(s) to its modules since " in lead.stdout
++    assert trusted(world.inspector, root, INDEX, *check).returncode == 0
++    (root / "guide/catalog/graph.md").write_text("# fixture-private stale graph\n")
++    stale = trusted(world.inspector, root, INDEX, *check)
++    assert stale.returncode == 1 and stale.stdout.strip() == "stale or missing: guide/catalog/graph.md"
++
++
++def audit(w, *args, target=BASE, public=False, invalid=False, guard=None):
++    """A missing runner and a usage error must never satisfy a refusal test."""
++    command = [w.inspector / "bin/dvt-python", "-I", "-B"]
++    if guard:
++        command.extend(["-c", guard])
++    command.extend([AUDIT, "--inspector", w.inspector, "--target", target, *args])
++    if public:
++        command.append("--public")
++    before = feature_snapshot(w.box)
++    start = datetime.now(timezone.utc).date()
++    result = subprocess.run(command, cwd=w.box, env=w.env, capture_output=True, text=True, timeout=60)
++    assert feature_snapshot(w.box) == before
++    if not AUDIT.is_file():
++        assert "audit.py" in result.stderr
++        if guard:
++            assert result.returncode == 1 and "FileNotFoundError" in result.stderr
++        else:
++            assert result.returncode == 2 and "can't open file" in result.stderr
++        pytest.fail("audit.py CLI is absent", pytrace=False)
++    assert result.returncode != 97, "forbidden access"
++    assert "usage:" not in result.stderr.lower() and "unrecognized arguments" not in result.stderr
++    if invalid:
++        assert (result.returncode, result.stdout, result.stderr) == (2, "", "consumer audit: invalid input\n")
++        return
++    assert result.returncode == 0 and result.stderr == ""
++    report = json.loads(result.stdout)
++    assert type(report["version"]) is int and report["version"] == 1
++    if public:
++        for marker in (SECRET, str(w.box), git(w.root, "rev-parse", "HEAD")):
++            assert marker not in result.stdout
++    else:
++        assert start <= date.fromisoformat(report["as_of"]) <= datetime.now(timezone.utc).date()
++        identity = report["inspector"]
++        assert (identity["provider"], identity["version"]) == ("dvtm", "0.2.17")
++        assert identity["install_sha256"] == sha256((w.inspector / FEATURE_COMMAND).read_bytes()).hexdigest()
++    return report
++
++
++def single(w, client="codex", **options):
++    report = audit(w, "--root", w.root, "--harness", client, **options)
++    assert report["totals"] == totals() and report["excluded"] == []
++    row, = report["rows"]
++    assert row["root"] == str(w.root) and row["harness"] == client
++    return row
++
++
++def check_setup(row, expected):
++    assert row["doctor_exit"] == 1 and row["action"] == "select_workflow"
++    assert row["delivery"] == "plugin" and row["delivery_version"] is None
++    assert len(row["features"]) == len(FEATURE_ACTIONS) == 9
++    assert {r["feature"]: r["setup"] for r in row["features"]} == expected
++    assert all(r["verification"] == "unverified" for r in row["features"])
++
++
++def test_t1_t2_roster_reconciles_gaps_and_refusals(world):
++    w = world
++    other = shutil.copytree(w.root, w.box / (SECRET + " beta"))
++    alias_project(other)
++    commit(other, "human")
++    omitted = {"key": SECRET + "-gamma", "excluded": SECRET + "-no-authority"}
++    path = roster(w, repository(w.root, "alpha"), repository(other, "beta"), omitted)
++    report = audit(w, "--roster", path)
++    assert report["totals"] == totals(3, 2, 4, 1)
++    assert report["excluded"] == [{"key": omitted["key"], "reason": omitted["excluded"]}]
++    expected = {(key, client): root for key, root in (("alpha", w.root), ("beta", other)) for client in CLIENTS}
++    assert len(report["rows"]) == len(expected)
++    for row in report["rows"]:
++        root = expected.pop((row["key"], row["harness"]))
++        assert row["root"] == str(root)
++        assert row["head"] == git(root, "rev-parse", "HEAD")
++        assert row["target"] == git(root, "rev-parse", BASE)
++        assert row["recovery"] == UNASSESSED
++        if root == w.root:
++            check_setup(row, SETUP)
++            assert row["probes"] == PROBES and row["reread_leads"] == 0
++        else:
++            assert row["doctor_exit"] == 2 and row["features"] == []
++            assert row["delivery"] == "unknown" and row["delivery_version"] is None
++            assert row["action"] == "review_input"
++            # The supplemental checks only need the independent public index.
++            assert row["probes"]["index"] == row["probes"]["graph"] == "working"
++            assert row["probes"]["capture"] == "untested"
++    assert not expected
++    public = audit(w, "--roster", path, public=True)
++    assert public["totals"] == totals(3, 2, 4, 1) and len(public["rows"]) == 4
++    assert public["rows"][:2] == [public_row(client) for client in CLIENTS]
++    for client, row in zip(CLIENTS, public["rows"][2:], strict=True):
++        assert set(row) == set(public_row(client))
++        assert (row["repository"], row["checkout"], row["harness"]) == (2, 1, client)
++        assert row["doctor_exit"] == 2 and row["setup"] == {} and row["action"] == "review_input"
++        assert row["probes"]["index"] == row["probes"]["graph"] == "working"
++
++
++def test_t1_linked_worktrees_count_separately_at_same_head(world):
++    w = world
++    linked = w.box / "linked"
++    git(w.root, "worktree", "add", "-q", "--detach", str(linked), "HEAD")
++    entry = repository(w.root)
++    entry["checkouts"].append(checkout(linked, "claude"))
++    report = audit(w, "--roster", roster(w, entry))
++    assert report["totals"] == totals(1, 2, 3)
++    assert sorted((row["root"], row["harness"]) for row in report["rows"]) == sorted([
++        (str(w.root), "codex"), (str(w.root), "claude"), (str(linked), "claude")])
++    assert {row["head"] for row in report["rows"]} == {git(w.root, "rev-parse", "HEAD")}
++    assert all(row["key"] == entry["key"] for row in report["rows"])
++
++
++@pytest.mark.parametrize("invalid", [
++    "alias", "duplicate-root", "duplicate-key", "duplicate-client", "unknown-client", "empty-clients",
++    "blank-reason", "mixed-exclusion", "mixed-cli", "raw-history", "malformed", "version", "traversal",
++    "split-identity", "option", "unsafe-ref",
++])
++def test_t1_t4_refuse_invalid_requests(world, invalid):
++    w = world
++    entry = repository(w.root)
++    entries = [entry]
++    selected = entry["checkouts"][0]
++    if invalid == "alias":
++        alias = w.box / "alias"
++        alias.symlink_to(w.root, target_is_directory=True)
++        entries.append(repository(alias, "other"))
++    elif invalid == "split-identity":
++        linked = w.box / "linked"
++        git(w.root, "worktree", "add", "-q", "--detach", str(linked), "HEAD")
++        entries.append(repository(linked, "other"))
++    elif invalid == "duplicate-root":
++        entry["checkouts"].append(checkout(w.root))
++    elif invalid == "duplicate-key":
++        entries.append(dict(key=entry["key"], excluded="outside scope"))
++    elif invalid in ("duplicate-client", "unknown-client", "empty-clients"):
++        selected["clients"] = {"duplicate-client": ["codex", "codex"], "unknown-client": [SECRET],
++                               "empty-clients": []}[invalid]
++    elif invalid == "blank-reason":
++        entries.append(dict(key="other", excluded="  "))
++    elif invalid == "mixed-exclusion":
++        entry["excluded"] = SECRET
++    elif invalid == "raw-history":
++        entry["recovery"] = {"transcript": SECRET}
++    elif invalid == "traversal":
++        selected["root"] = str(w.home / ".." / w.root.name)
++    path = roster(w, *entries)
++    if invalid == "malformed":
++        path.write_text("{" + SECRET)
++    elif invalid == "version":
++        put_json(path, {"version": True, "repositories": entries})
++    extra = ["--root", w.root, "--harness", "codex"] if invalid == "mixed-cli" else []
++    target = {"option": "--upload-pack=" + SECRET, "unsafe-ref": "HEAD:../" + SECRET}.get(invalid, BASE)
++    audit(w, "--roster", path, *extra, target=target, invalid=True)
++
++
++@pytest.mark.parametrize("change,probe,leads", [
++    ("stale-graph", dict(index="failed", graph="failed"), 0),
++    ("missing-graph", dict(index="failed", graph="failed"), 0),
++    ("stale-page", dict(index="failed"), 0),
++    ("unassigned", dict(index="failed"), 0),
++    ("reread", {}, 1),
++    ("missing-credit", dict(attribution="failed"), 0),
++    ("invalid-credit", dict(attribution="failed"), 0),
++    ("empty-range", dict(attribution="untested"), 0),
++    ("disabled-policy", dict(ownership="inapplicable"), 0),
++    ("pull-request", {}, 0),
++])
++def test_t3_scoped_probes(world, change, probe, leads):
++    w, root = world, world.root
++    setup = SETUP.copy()
++    if change.startswith("stale-"):
++        page = "graph.md" if change == "stale-graph" else "modules/_root.md"
++        (root / "guide/catalog" / page).write_text("# fixture-private stale\n")
++    elif change == "missing-graph":
++        (root / "guide/catalog/graph.md").unlink()
++        setup["graph"] = "missing"
++    elif change == "unassigned":
++        (root / "src/orphan.py").write_text('"""Unassigned."""\n')
++        assert trusted(w.inspector, root, INDEX, "--root", root, "write").returncode == 0
++        assert trusted(w.inspector, root, INDEX, "--root", root, "--check").returncode == 0
++        strict = trusted(w.inspector, root, INDEX, "--root", root, "--check", "--strict")
++        assert strict.returncode == 1 and "src/orphan.py" in strict.stdout
++    elif change == "reread":
++        src = root / "src/reader.py"
++        src.write_text(src.read_text().replace("return 1", "return 2"))
++        commit(root, "human")
++    elif change.endswith("-credit"):
++        (root / "counted.txt").write_text("new counted edit\n")
++        commit(root, "codex" if change == "invalid-credit" else None)
++    elif change == "disabled-policy":
++        put_json(root / ".devtools/ontology-policy.json", dict(format="devtools-ontology-policy/2",
++                 repository=SECRET, owner=SECRET, reason=SECRET, mode="disabled"))
++        commit(root, "human")
++        setup["ownership"] = "declined"
++    elif change == "pull-request":
++        workflow = root / ".github/workflows/checks.yml"
++        workflow.parent.mkdir(parents=True)
++        workflow.write_text("name: fixture-private\non: pull_request\njobs:\n  gates:\n"
++                            "    runs-on: ubuntu-latest\n    steps:\n"
++                            "      - run: python3 skills/commit-checks/scripts/check.py --range audit-base..HEAD\n")
++        commit(root, "human")
++    row = single(w, target="HEAD" if change == "empty-range" else BASE)
++    check_setup(row, setup)
++    assert row["probes"] == PROBES | probe
++    assert row["reread_leads"] == leads
++    assert row["pr"] == dict(wiring="present" if change == "pull-request" else "absent", bypass_possible=True)
++
++
++def test_attribution_controls(world):
++    """Check counted paths and malformed trailers with the frozen reader in isolation."""
++    code = """
++import json, runpy, sys
++from pathlib import Path
++reader = runpy.run_path(sys.argv[1])
++settings = json.loads(Path(".devtools/coders_tool.settings.json").read_text())
++settings["history_tools"] = ["codex", "claude"]
++rows, count = reader["check_rows"](Path.cwd(), sys.argv[2], None, settings)
++print(json.dumps([count, [row["why"] for row in rows]]))
++"""
++    w = world
++    script = w.inspector / "skills/coders/scripts/coders_tool.py"
++    for credit, count, reasons in (("human", 1, []), ("codex", 2, ["missing or invalid model"]),
++                                   (None, 3, ["no Coded-By trailer", "missing or invalid model"])):
++        if credit != "human":
++            (w.root / "counted.txt").write_text(f"edit {count}\n")
++            commit(w.root, credit)
++        proc = subprocess.run([sys.executable, "-I", "-B", "-c", code, script, BASE],
++                              env=w.env, cwd=w.root, capture_output=True, text=True, timeout=20)
++        assert proc.returncode == 0 and json.loads(proc.stdout) == [count, reasons]
++
++
++# A hard exit stops broad exception handlers from hiding forbidden reads.
++GUARD = r"""
++import os, runpy, sys
++denied = os.environ.pop("AUDIT_DENIED").split(os.pathsep)
++def trap(event, args):
++    if event in ("open", "os.scandir", "os.listdir") and isinstance(args[0], (str, bytes)):
++        path = os.path.realpath(os.fsdecode(args[0]))
++        if any(path == name or path.startswith(name + os.sep) for name in denied):
++            os._exit(97)
++    if event in ("socket.connect", "os.system"):
++        os._exit(97)
++    if event == "subprocess.Popen":
++        exe, argv, cwd, env = args
++        if os.path.basename(exe) == "git":
++            env = os.environ if env is None else env
++            if (env.get("GIT_CONFIG_GLOBAL") != os.devnull or env.get("GIT_CONFIG_NOSYSTEM") != "1"
++                    or env.get("GIT_OPTIONAL_LOCKS") != "0" or env.get("GIT_NO_LAZY_FETCH") != "1"):
++                os._exit(97)
++sys.addaudithook(trap)
++sys.argv.pop(0)
++runpy.run_path(sys.argv[0], run_name="__main__")
++"""
++
++
++def poison(w):
++    forbidden = [w.home / ".gitconfig", w.home / ".git-credentials", w.home / "journal.json",
++                 w.root / ".devtools/coders.local.toml", w.root / ".claude/settings.json",
++                 w.root / ".claude/settings.local.json", w.root / ".codex/config.toml",
++                 w.root / ".codex/hooks.json", w.box / "outside/history.json"]
++    for path in forbidden:
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_text(SECRET + "-forbidden")
++    w.env["AUDIT_DENIED"] = os.pathsep.join(map(str, forbidden))
++    tools = w.box / "poison"
++    tools.mkdir()
++    for name in ("python", "python3", "gnd", "claude", "codex", "gh", "ssh", "git", "helper"):
++        script = tools / name
++        script.write_text('#!/bin/sh\n: > "$0.ran"\necho fixture-private-executed >&2\nexit 96\n')
++        script.chmod(0o755)
++    w.env["PATH"] = str(tools) + os.pathsep + os.defpath
++    # Don't pre-supply the guarantees the runner is supposed to establish.
++    for name in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "GIT_OPTIONAL_LOCKS", "GIT_NO_LAZY_FETCH"):
++        del w.env[name]
++    for name in ("core.fsmonitor", "diff.external", "credential.helper"):
++        git(w.root, "config", "--local", name, str(tools / "helper"))
++    put_json(w.root / ".devtools/rules_check.settings.json", {"gnd_command": str(tools / "gnd")})
++    return forbidden
++
++
++def test_trap_controls(world):
++    w = world
++    forbidden = poison(w)
++    caller = w.box / "attempt.py"
++    caller.write_text("import sys\nopen(sys.argv[1]).read()\n")
++    for path in (forbidden[0], forbidden[-1]):
++        call = subprocess.run([sys.executable, "-I", "-B", "-c", GUARD, caller, path],
++                              cwd=w.box, env=w.env, capture_output=True, timeout=10)
++        assert call.returncode == 97 and not call.stdout and not call.stderr
++    before = feature_snapshot(w.box)
++    call = subprocess.run(["gnd"], cwd=w.box, env=w.env, capture_output=True, timeout=10)
++    assert call.returncode == 96 and b"fixture-private-executed" in call.stderr
++    assert "poison/gnd.ran" in feature_snapshot(w.box).keys() - before.keys()
++
++
++@pytest.mark.parametrize("location", ["normal", "outside", "private", "docs-traversal"])
++def test_t4_no_ambient_execution_or_private_reads(world, location):
++    w = world
++    poison(w)
++    if location == "docs-traversal":
++        for folder in (".devtools", "scripts"):
++            path = w.root / folder / "components_index.settings.json"
++            put_json(path, dict(json.loads(path.read_bytes()), docs_dir="../outside"))
++        w.env["AUDIT_DENIED"] += os.pathsep + str(w.box / "outside")
++    elif location != "normal":
++        path = w.box / "outside" if location == "outside" else w.root / ".claude/private"
++        alias_project(w.root, path)
++        put_json(path / "STATE.md", {"forbidden": SECRET})
++        w.env["AUDIT_DENIED"] += os.pathsep + str(path)
++    row = single(w, guard=GUARD)
++    assert "forbidden" not in json.dumps(row) and "fixture-private-executed" not in json.dumps(row)
++    assert row["recovery"] == UNASSESSED
++    if location == "normal":
++        check_setup(row, SETUP)
++        assert row["probes"] == PROBES
++    else:
++        assert row["doctor_exit"] == 2 and row["features"] == []
++        assert "working" not in row["probes"].values()
++
++
++def boundary(name):
++    if not AUDIT.is_file():
++        pytest.fail(f"audit.py {name} boundary is absent", pytrace=False)
++    function = runpy.run_path(str(AUDIT))[name]
++    assert callable(function)
++    return function
++
++
++START, MIDDLE, END = ("2025-03-01T00:00:00Z", "2025-03-02T00:00:00Z", "2025-03-03T00:00:00Z")
++SOURCE = SECRET + "-input"
++
++
++def replay(case):
++    # Two adjacent half-open intervals. Receipts arrive independently in reverse order.
++    inputs = [dict(source=SOURCE, interval=[START, MIDDLE], sha256=sha256(b"first").hexdigest()),
++              dict(source=SOURCE, interval=[MIDDLE, END], sha256=sha256(b"second").hexdigest())]
++    manifest = dict(consent=True, window=[START, END], inputs=inputs)
++    counters = dict(fresh_input=9, cache_read=5, cache_write=0, output=4, reasoning_output=1)
++    last = dict(source=SOURCE, interval=[MIDDLE, END], sha256=sha256(b"second").hexdigest(),
++                complete=True, counters=counters.copy())
++    first = dict(source=SOURCE, interval=[START, MIDDLE], sha256=sha256(b"first").hexdigest(),
++                 complete=True, counters=dict.fromkeys(counters, 0))
++    receipts = [last, first]
++    if case == "no-consent":
++        manifest["consent"] = False
++    elif case == "no-declaration":
++        del manifest["consent"]
++    elif case in ("empty", "unconfirmed"):
++        inputs.clear()
++        receipts.clear()
++        manifest["confirmed_empty"] = case == "empty"
++    elif case == "missing":
++        receipts.remove(last)
++    elif case == "duplicate":
++        receipts.append(first.copy())
++    elif case == "unmatched":
++        receipts.append(dict(first, source="another"))
++    elif case == "wrong-source":
++        last["source"] = "another"
++    elif case == "stale":
++        last["sha256"] = sha256(b"older").hexdigest()
++    elif case == "interval":
++        last["interval"][0] = START
++    elif case in ("gap", "overlap"):
++        beginning = "2025-03-02T01:00:00Z" if case == "gap" else "2025-03-01T23:00:00Z"
++        inputs[1]["interval"][0] = last["interval"][0] = beginning
++    elif case == "short-window":
++        inputs.pop()
++        receipts.remove(last)
++    elif case == "incomplete":
++        first["complete"] = False
++    elif case == "missing-counter":
++        del last["counters"]["cache_write"]
++    elif case in ("unknown", "negative", "boolean"):
++        last["counters"]["reasoning_output"] = {"unknown": None, "negative": -1, "boolean": True}[case]
++    else:
++        assert case == "exact"
++    return dict(manifest=manifest, receipts=receipts)
++
++
++@pytest.mark.parametrize("case,expected", [
++    ("exact", "replayed"), ("no-consent", "unassessed"), ("no-declaration", "unassessed"),
++    ("empty", "unavailable"),
++    *((case, "partial") for case in ("unconfirmed", "missing", "duplicate", "unmatched", "wrong-source",
++                                     "stale", "interval", "gap", "overlap", "short-window", "incomplete",
++                                     "missing-counter", "unknown", "negative", "boolean")),
++])
++def test_t5_recovery_requires_independent_complete_evidence(case, expected):
++    evidence = replay(case)
++    before = copy.deepcopy(evidence)
++    assert boundary("recovery")(evidence["manifest"], evidence["receipts"]) == expected
++    assert evidence == before
++
++
++@pytest.mark.parametrize("case,status", [
++    ("exact", "replayed"), ("missing", "partial"), ("empty", "unavailable"), ("no-consent", "unassessed"),
++])
++def test_t5_cli_recovery_never_certifies_history(world, case, status):
++    w = world
++    entry = repository(w.root, SECRET, "codex")
++    entry["recovery"] = replay(case)
++    row, = audit(w, "--roster", roster(w, entry))["rows"]
++    window = None if case == "no-consent" else [START, END]
++    gaps = [[MIDDLE, END]] if case == "missing" else []
++    assert row["recovery"] == dict(status=status, window=window, gaps=gaps, history="unknown")
++    assert row["probes"]["capture"] == "untested"
++
++
++def public_row(client, *, repository=1, checkout=1, recovery="unassessed"):
++    return dict(repository=repository, checkout=checkout, harness=client, delivery="plugin", doctor_exit=1,
++                setup=SETUP, probes=PROBES, reread_leads=0, pr=dict(wiring="absent", bypass_possible=True),
++                action="select_workflow", recovery=recovery)
++
++
++@pytest.mark.parametrize("client", CLIENTS)
++def test_t2_t7_single_and_roster_public_projection(world, client):
++    w = world
++    path = roster(w, repository(w.root, SECRET, client))
++    direct = audit(w, "--root", w.root, "--harness", client, public=True)
++    batch = audit(w, "--roster", path, public=True)
++    assert direct == batch == dict(version=1, totals=totals(), rows=[public_row(client)])
++
++
++def test_t7_public_reconciliation_and_redaction(world):
++    w = world
++    second = shutil.copytree(w.root, w.box / (SECRET + " second"))
++    (second / "guide/catalog/graph.md").write_text(SECRET + "-stale")
++    first = repository(w.root, SECRET + "-one")
++    first["recovery"] = replay("exact")
++    path = roster(w, first, repository(second, SECRET + "-two"), dict(key=SECRET, excluded=SECRET + "-reason"))
++    private = audit(w, "--roster", path)
++    exported = audit(w, "--roster", path, public=True)
++    assert private["totals"] == exported["totals"] == totals(3, 2, 4, 1)
++    assert len(private["rows"]) == 4 and len(private["excluded"]) == 1
++    rows = [public_row(client, recovery="replayed") for client in CLIENTS]
++    stale = dict(PROBES, graph="failed", index="failed")
++    rows.extend(dict(public_row(client, repository=2), probes=stale) for client in CLIENTS)
++    assert exported == dict(version=1, totals=totals(3, 2, 4, 1), rows=rows)
++    assert boundary("public_report")(private) == exported
++
++
++def test_t7_public_boundary_refuses_uncontrolled_values(world):
++    w = world
++    report = audit(w, "--roster", roster(w, repository(w.root, SECRET, "codex")))
++    project = boundary("public_report")
++    assert project(report) == dict(version=1, totals=totals(), rows=[public_row("codex")])
++    for path, value in [
++        (("action",), SECRET), (("delivery",), SECRET), (("harness",), SECRET),
++        (("features", 0, "setup"), SECRET), (("probes", "graph"), SECRET),
++        (("probes", SECRET), "working"), (("pr", "wiring"), SECRET), (("pr", "bypass_possible"), SECRET),
++        (("recovery", "status"), SECRET), (("reread_leads",), -1), (("reread_leads",), True),
++        (("doctor_exit",), SECRET),
++    ]:
++        forged = copy.deepcopy(report)
++        owner = forged["rows"][0]
++        for part in path[:-1]:
++            owner = owner[part]
++        owner[path[-1]] = value
++        with pytest.raises(ValueError):
++            project(forged)
+diff --git a/tests/test_consumer_audit_bounds.py b/tests/test_consumer_audit_bounds.py
+new file mode 100644
+index 00000000..1d38f0e8
+--- /dev/null
++++ b/tests/test_consumer_audit_bounds.py
+@@ -0,0 +1,75 @@
++"""Additional synthetic controls for the audit reader and its subprocess boundary."""
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++from test_consumer_audit import (
++    AUDIT, BASE, INDEX, SECRET, audit, git, inspector, single, template, trusted, world,
++)
++from test_commit_install import feature_snapshot
++
++
++@pytest.mark.parametrize("case", ["include", "redirect", "alternates", "linked-backlink", "linked-config"])
++def test_audit_rejects_redirected_metadata(world, case):
++    w = world
++    root = w.root
++    private = w.box / "private"
++    private.write_text("[alias]\n    example = " + SECRET + "\n")
++    if case == "include":
++        git(root, "config", "--local", "include.path", str(private))
++    elif case == "redirect":
++        (root / ".git/commondir").write_text(".\n")
++    elif case == "alternates":
++        (root / ".git/objects/info/alternates").write_text(str(w.box) + "\n")
++    else:
++        root = w.box / "linked"
++        git(w.root, "worktree", "add", "-q", "--detach", str(root), "HEAD")
++        directory = Path((root / ".git").read_text().strip().removeprefix("gitdir: "))
++        if case == "linked-backlink":
++            (directory / "gitdir").write_text(str(w.root / ".git") + "\n")
++        else:
++            (directory / "config.worktree").symlink_to(private)
++    audit(w, "--root", root, "--harness", "codex", invalid=True)
++
++
++@pytest.mark.parametrize("redirect", [True, False])
++def test_audit_rejects_inspector_substitution(world, redirect):
++    w = world
++    package = shutil.copytree(w.inspector, w.box / "substitute")
++    reader = package / "skills/workflow-routing/scripts/setup.py"
++    reader.unlink()
++    if redirect:
++        reader.symlink_to(w.inspector / reader.relative_to(package))
++    else:
++        reader.write_text('from pathlib import Path\nPath("executed").touch()\n')
++    before = feature_snapshot(w.box)
++    result = subprocess.run([sys.executable, "-I", "-B", AUDIT, "--inspector", package,
++                             "--root", w.root, "--harness", "claude", "--target", BASE],
++                            cwd=w.box, env=w.env, text=True, capture_output=True, timeout=20)
++    assert feature_snapshot(w.box) == before
++    assert (result.returncode, result.stdout, result.stderr) == (2, "", "consumer audit: invalid input\n")
++
++
++@pytest.mark.parametrize("destination", ["module", "outside", "client"])
++def test_audit_module_link_bounds(world, destination):
++    w = world
++    module = w.root / "src/reader.py"
++    shared = w.root / "library/reader.py"
++    shared.parent.mkdir()
++    module.rename(shared)
++    module.symlink_to("../library/reader.py")
++    assert trusted(w.inspector, w.root, INDEX, "--root", w.root, "write").returncode == 0
++    if destination != "module":
++        private = w.box / "outside.py" if destination == "outside" else w.root / ".claude/settings.py"
++        private.parent.mkdir(exist_ok=True)
++        shutil.copyfile(shared, private)
++        module.unlink()
++        module.symlink_to(os.path.relpath(private, module.parent))
++    row = single(w)
++    assert row["probes"]["index"] == ("working" if destination == "module" else "failed")
++    assert SECRET + "-import" not in json.dumps(row)
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 25978f9c..4ced46fa 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -27,7 +27,7 @@ def gate(root):
+ 
+ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+ 
+ 
+@@ -50,7 +50,7 @@ def test_offline_parity():
+ def test_independent_cases_cover_the_verified_union():
+     cases = json.loads((ROOT / CELLS).read_bytes())
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 176
++    assert len(paths) == len(set(paths)) == 177
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+     for side in SIDES:
+         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
+@@ -226,6 +226,33 @@ print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
+                           cwd=repo, capture_output=True, text=True)
+ 
+ 
++@pytest.mark.parametrize("provider", SIDES)
++def test_audit_install(repo, provider):
++    done = run_probe(repo, "audit", provider)
++    assert done.returncode == 0, done.stderr
++    pair = json.loads(done.stdout)["skills/commit-checks/scripts/audit.py"]
++    assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["audit"]
++    assert pair[0] == ["phase", "milestone", "codex", "claude", "working", "failed", "unassessed"]
++    assert pair[1] == ["review_input", "consumer audit: invalid input"]
++
++
++def test_audit_mirrored_refusal_mutation(repo):
++    relative = Path("skills/commit-checks/scripts/audit.py")
++    source = repo / relative
++    body = source.read_text()
++    original = 'print("consumer audit: invalid input", file=sys.stderr)\n        return 2'
++    assert body.count(original) == 1
++    source.write_text(body.replace(original, original[:-1] + "0"))
++    rebuild(repo)
++    for provider in SIDES:
++        assert (repo / "plugins" / provider / relative).read_bytes() == source.read_bytes()
++    before = output_state(repo)
++    done = gate(repo)
++    assert output_state(repo) == before
++    assert done.returncode == 1 and not done.stdout, done.stderr
++    assert "audit.py:" in done.stderr and "expected exit 2" in done.stderr, done.stderr
++
++
+ @pytest.mark.parametrize("provider", SIDES)
+ def test_feature_install(repo, provider):
+     done = run_probe(repo, "install", provider)
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index e2120287..fad98999 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -52,6 +52,28 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
+     return subprocess.run([sys.executable, str(script), *args], cwd=project, capture_output=True, text=True)
+ 
+ 
++@pytest.mark.parametrize("plugin", PLUGINS)
++def test_audit_instructions(installed, plugin):
++    release, project = installed(plugin)
++    skill = Path("skills/commit-checks/SKILL.md")
++    section = (release / skill).read_text().split("## Audit selected checkouts\n")[1].split("## Check the GND pin")[0]
++    assert section in (ROOT / skill).read_text()
++    runner = "skills/commit-checks/scripts/audit.py"
++    examples = [shlex.split(line) for line in section.splitlines() if runner in line]
++    assert len(examples) == 3
++    for argv, prefix in zip(examples, ("${CLAUDE_PLUGIN_ROOT}", "RELEASE", "RELEASE"), strict=True):
++        assert argv[:4] == [prefix + "/bin/dvt-python", "-I", "-B", prefix + "/" + runner]
++    assert examples[0][4:] == ["--root", ".", "--harness", "claude", "--target", "HEAD"]
++    assert examples[1][4:] == ["--root", ".", "--harness", "codex", "--target", "origin/main", "--public"]
++    assert examples[2][4:] == ["--roster", "/private/roster.json", "--target", "HEAD",
++                               "--inspector", "/trusted/package", "--public"]
++    assert "doctor_exit" in section and "unassessed" in section and "bypass_possible" in section
++    assert runner in (ROOT / "docs/adopt.html").read_text()
++    assert 'href="adopt.html#consumer-audit"' in (ROOT / "docs/token-accounting.html").read_text()
++    done = run(project, release / runner, "--help")
++    assert done.returncode == 0 and "--public" in done.stdout and "--roster" in done.stdout
++
++
+ @pytest.mark.parametrize("plugin", PLUGINS)
+ def test_feature_instructions(installed, plugin):
+     release, project = installed(plugin)
+@@ -1097,6 +1119,7 @@ def test_paired_catalog(installed, side):
+         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
+         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
+         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
++    paths["skills/commit-checks/scripts/audit.py"] = "100644"
+     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
+               if path.is_file() and "__pycache__" not in path.parts}
+     assert assets == paths
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 4eae02ae..52740d1a 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -304,7 +304,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     preview = release(repo, "tag", "--dry-run")
+     assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
+     done = release(repo, "tag")
+@@ -556,7 +556,7 @@ def corrupt_behavior(repo, fault):
+         cases["features"]["usage"]["positive"] = "Skipped until later"
+         fixture.write_text(json.dumps(cases, indent=2) + "\n")
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+             summary = summary.replace("0 skipped", "1 skipped")
+         elif fault == "incomplete":

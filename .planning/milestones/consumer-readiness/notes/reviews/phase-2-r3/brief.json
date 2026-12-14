@@ -1,0 +1,35 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The explicit roster reconciles, public output uses finite choices, supplemental observations stay scoped even if the pinned doctor refuses, recovery never claims full history, and no consumer scripts or private client state are used."
+  ],
+  "created": "2026-12-14T05:27:59.507370+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-2-spec.md",
+      "sha256": "dd10d6963ac604a84861e57b5a914aaa5489b2fc13ddecc40277640deae34759"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/phase-2/issue-attachment.md",
+      "sha256": "deff535d2887bac74a52a3f15f2fcc15850fe9abed212a2cb4fdfa06092b1214"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/phase-2/public.json",
+      "sha256": "dd275d35870a6ab5314a02249ee01291bc6985914a53133f936be8f3ad989984"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-2-source.patch",
+      "sha256": "d3e7398c2882cae94f96139247c38b5ed541d69d948e428f75d6be0556810849"
+    }
+  ],
+  "head": "e4bb9dd012bf345025a3e6c645ebf58a45491ebc",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the complete Phase 2 implementation diff from 49d7b0c8 to e4bb9dd0 against the approved specification and independently review the sanitized issue attachment against public.json. This file-based packet carries the actual phase diff as phase-2-source.patch (all authored changes in skills, devtools, docs and tests excluding generated copies and planning metadata), including added code and tests. Try to refute G2. Seek legal inputs outside the examples, implementation fitted to fixtures, false claims, privacy leaks, authority gaps and replay errors. Give minimal reproducible cases, cite paths and lines and distinguish untested possibilities. Static review only. Confirm visibility by identifying the last changed test file. Give one terminal verdict.",
+  "subject": "spec",
+  "version": 1
+}
