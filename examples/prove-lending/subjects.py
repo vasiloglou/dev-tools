@@ -31,8 +31,9 @@ def checkout(payload: dict, *, ignore_branch: bool = False) -> str:
     for action, branch, local, tick in sorted(payload["events"], key=lambda row: row[3]):
         if action != "grant":
             raise ValueError("unexpected event")
+        key = number(branch), number(local)
         if tick <= instant:
-            active.add((number(branch), number(local)))
+            active.add(key)
     found = any(local == member for _, local in active) if ignore_branch else (desk, member) in active
     if not found:
         return "deny"

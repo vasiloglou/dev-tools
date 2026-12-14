@@ -945,7 +945,8 @@ def test_variation_replay(executions, project):
 
 @pytest.mark.parametrize("case", ["ok", "missing", "variation", "repeat", "foreign", "stale", "link",
                                    "partial", "lineage", "reduced", "different", "truncated", "bad time",
-                                   "changed answer", "wrong source", "no-op", "unbased", "adapter only", "subject only", "prior", "codex", "claude"])
+                                   "changed answer", "wrong source", "no-op", "unbased", "adapter only", "subject only", "prior", "codex", "claude",
+                                   "incomplete", "false incomplete", "not truncated"])
 def test_variation_report(project, executions, case, monkeypatch):
     repo, run = project
     if case in ("codex", "claude"):
@@ -986,6 +987,9 @@ def test_variation_report(project, executions, case, monkeypatch):
         reductions["rows"][0]["reduced"]["desk"] = 7
     if case == "different":
         reductions["rows"][0]["expected"] = "unknown"
+    if case in ("incomplete", "false incomplete", "not truncated"):
+        reductions["rows"][0]["incomplete"] = case != "false incomplete"
+        report["truncated"] = case != "not truncated"
     if case == "truncated":
         report["truncated"] = True
     if case == "bad time":
@@ -1037,11 +1041,13 @@ def test_variation_report(project, executions, case, monkeypatch):
     context.write_text(context.read_text().replace("trial_home:", "challenge: required\ntrial_home:"))
     required = str(run("check", "--prove", "04", plain=True, code=1))
     for response in (result, required):
-        if case in ("ok", "missing", "variation", "truncated", "codex", "claude", "prior"):
+        if case in ("ok", "missing", "variation", "truncated", "codex", "claude", "prior", "incomplete"):
             assert "inadequate_measurement" in response and "2 mismatches" in response
             assert ("37/38 executed" if case == "missing" else "38/38 executed") in response
             if case == "variation":
                 assert "checkout/lost 0/1" in response
+            if case == "incomplete":
+                assert "1 incomplete reductions" in response
             if case == "truncated":
                 assert "truncated" in response
         else:
@@ -1104,3 +1110,11 @@ def test_variation_generalization(case):
                     events=[["bad" if case == "bad event" else "grant", 1, local, 9]])
         with pytest.raises(ValueError):
             api["oracle"](data)
+
+
+def test_variation_future_identifier():
+    api = experiment()
+    payload = dict(desk=1, local=7, checkout=10, events=[["grant", 1, "07", 12]])
+    for evaluate in (api["oracle"], api["checkout"]):
+        with pytest.raises(ValueError, match="invalid identifier"):
+            evaluate(payload)
