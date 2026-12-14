@@ -684,7 +684,7 @@ def test_preview_delivery(tmp_path, delivery, harness):
             f'[[sync]]\nsource = "skills/phase/process-phase"\ndest = "{folder}/roadmap"\n'
             '[sync.settings."scripts/phase_tool.settings.json"]\nplanning_dir = "notes"\n'
             f'[[sync]]\nsource = "skills/workflow-routing"\ndest = "{folder}/routing"\n'
-            f'[[sync]]\nsource = "skills/dependency-exposure"\ndest = "{folder}/dependency-exposure"\n')
+            f'[[sync]]\nsource = "skills/dependency-exposure"\ndest = "{folder}/signals"\n')
         subprocess.run([*PYTHON, ROOT / "devtools/sync.py", "apply", "--as-is", "--project", root],
                        cwd=root, check=True, capture_output=True)
         root = root.rename(tmp_path / "moved")
@@ -695,13 +695,29 @@ def test_preview_delivery(tmp_path, delivery, harness):
         shutil.copytree(ROOT / "plugins" / delivery, home.parent)
         tool = home / "process-phase/scripts/phase_tool.py"
         (root / ".devtools/phase_tool.settings.json").write_text(settings)
-    skill = home / "dependency-exposure"
+    skill = home / ("signals" if delivery == "sync" else "dependency-exposure")
     assert "disable-model-invocation: true" in (skill / "SKILL.md").read_text()
     assert "allow_implicit_invocation: false" in (skill / "agents/openai.yaml").read_text()
     base = freeze(root)
     before = snapshot(root)
     data = preview(root, base, tool=tool, harness=harness)
     assert len(data["pairs"]) == 1 and data["plans"][0]["path"].startswith("notes/phases/")
+    assert "forecast" not in data
+    assert "references/forecast.md" in (skill / "SKILL.md").read_text()
+    assert "partition_forecast.py" in (skill / "references/forecast.md").read_text()
+    helper = skill / "scripts/partition_forecast.py"
+    assert helper.is_file()
+    binding = {k: data[k] for k in ("phase", "wave", "plans", "repository", "source_root", "base")}
+    snap = dict(source="synthetic", project="shop", first_attempt=True, attempt="one", binding=binding,
+                files={p["id"]: [p["path"]] for p in data["plans"]}, input_id=data["input_id"])
+    digest = hashlib.sha256((json.dumps(snap, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+    for extra in ({}, {"answer": "PRIVATE_TEXT"}):
+        packet = subprocess.run([*PYTHON, helper, "packet"], cwd=root, input=json.dumps(
+            dict(snapshot=snap, snapshot_sha256=digest, **extra)), capture_output=True, text=True)
+        if extra:
+            assert packet.returncode == 2 and not packet.stdout and "PRIVATE_TEXT" not in packet.stderr
+        else:
+            assert packet.returncode == 0 and json.loads(packet.stdout)["packet"]["snapshot"] == snap
     assert snapshot(root) == before
     record = assembly(root, data, "repair")
     options = pin(root, record)
@@ -1356,3 +1372,42 @@ def test_comparison_example():
     assert "first" in run.stdout.lower() and "repair" in run.stdout.lower() and "ask_limit" in run.stdout
     capture = Page(PAGE.read_text()).root.find(".//pre[@data-capture='comparison']")
     assert "".join(capture.itertext()) == "$ " + command + "\n" + run.stdout
+
+
+def test_forecast_example_and_capture(tmp_path):
+    command = "python3 examples/dependency-exposure/forecast.py"
+    example = EXAMPLE / "forecast.py"
+    done = subprocess.run([*PYTHON, example], cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode == 0 and not done.stderr and not list(tmp_path.iterdir()), done.stderr
+    assert command in README.read_text() and "[forecast.py](forecast.py)" in README.read_text()
+    page = Page(PAGE.read_text())
+    assert example in link_targets(PAGE, page.hrefs)
+    selector = ".//pre[@data-capture='forecast']"
+    reveal = disclosure(page.root, selector)
+    assert page.root.findall(".//*[@id='forecast']") == [reveal[0]]
+    assert "".join(reveal.find(selector).itertext()) == "$ " + command + "\n" + done.stdout
+    assert all(word in done.stdout.lower() for word in ("synthetic", "1/3", "2/3", "unproven"))
+    assert reveal is not disclosure(page.root, ".//pre[@data-capture='comparison']")
+
+
+def test_forecast_projection(tmp_path):
+    example = runpy.run_path(str(EXAMPLE / "forecast.py"))["example"]
+    root = project(tmp_path)
+    base = freeze(root)
+    for wave in (1, 2):
+        data = example(wave)
+        real = preview(root, base, wave)
+        snap = data["packet"]["snapshot"]
+        for field in ("phase", "wave", "source_root", "plans"):
+            assert snap["binding"][field] == real[field]
+        assert data["rules"]["coverage"] == real["coverage"] == "complete"
+        assert data["rules"]["prerequisites"] == real["prerequisites"] == []
+        assert data["rules"]["overlap"] == real["overlap"] == []
+        assert sorted((w["kind"], w["pair"], w["interface"]) for w in data["rules"]["witnesses"]) == sorted(
+            (w["kind"], [p["producer"], p["consumer"]], w.get("target", w["path"]))
+            for p in real["pairs"] for w in p["witnesses"])
+        assert data["first"]["stage"] == "first"
+        assert data["first"]["pairs"] == (COMPARISONS["first"]["tracked"] if wave == 1 else
+                                          EXPECTED["wave_2"]["pair_credit"])
+        assert set(data["first"]["tracks"]) == set(snap["files"])
+        assert "01-05" not in json.dumps(snap)

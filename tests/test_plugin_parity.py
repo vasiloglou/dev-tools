@@ -27,7 +27,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 178 paths, 42 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 180 paths, 43 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -50,9 +50,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 178
+    assert len(paths) == len(set(paths)) == 180
     assert len(cases["features"]) == 19
-    assert len(cases["documents"]) == 135 and len(cases["observations"]) == 33
+    assert len(cases["documents"]) == 136 and len(cases["observations"]) == 34
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -193,7 +193,7 @@ def test_parity_refusal_cannot_write(repo):
 @pytest.mark.parametrize("name", [
     "components_index", "disk_cleanup", "install", "reach_gate", "usage_capture",
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
-    "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check",
+    "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check", "partition_forecast",
     "review_tool", "handoff", "coders_tool", "prompt", "setup",
     "reach_changes", "reach_evidence", "python_reach", "reach_probe",
 ])
@@ -299,7 +299,7 @@ def test_parity_each_document_is_bound(side):
     cases, owners, _ = gate["catalog"]()
     files = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)[side]
     static = {name for name, label in owners.items() if not label.startswith("@")}
-    assert len(static) == 136
+    assert len(static) == 137
     for path in sorted(static):
         entry = files[path]
         reason = "unreviewed content"
@@ -456,3 +456,22 @@ def test_parity_unknown_misses(repo, provider):
     rebuild(repo)
     done = run_probe(repo, "phase_tool", provider)
     assert done.returncode == 1 and "phase_tool.py:" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_partition_forecast(repo, provider):
+    """Identical installations can quietly lose voted event credit."""
+    name = "partition_forecast"
+    script = repo / "skills/dependency-exposure/scripts/partition_forecast.py"
+    original = script.read_text()
+    dispatch = 'if __name__ == "__main__":'
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, '''
+_real_score = score
+def score(value):
+    return dict(_real_score(value), forecast_events=0)
+
+''' + dispatch))
+    rebuild(repo)
+    done = run_probe(repo, name, provider)
+    assert done.returncode == 1 and "partition_forecast.py:" in done.stderr and "expected" in done.stderr, done.stderr
