@@ -1,0 +1,1832 @@
+{
+  "A": {
+    "decision": {
+      "action": "adapt",
+      "reason": "Compose existing passive hook and policy probes under a separate feature report.",
+      "files": [
+        "skills/commit-checks/scripts/install.py"
+      ],
+      "receipts": [
+        "b0ba8214b31f47c7bd7de014ac0ce772",
+        "3f71c2b86a4f42c68565e53e10cdbfe2"
+      ],
+      "version": 1,
+      "id": "3f90dcd46baa42f297382ef2cbb7c3e9"
+    },
+    "receipts": [
+      {
+        "query": "doctor hook readiness",
+        "time": "2026-12-14T00:08:00.887873+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "commits.install"
+          },
+          {
+            "kind": "module",
+            "id": "skills/commit-checks/scripts/install.py",
+            "symbols": [
+              "skills.commit-checks.scripts.install.readiness_report",
+              "skills.commit-checks.scripts.install.managed_hook_readiness",
+              "skills.commit-checks.scripts.install.report_hook",
+              "skills.commit-checks.scripts.install.install"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "handoff.notes"
+          },
+          {
+            "kind": "module",
+            "id": "skills/dev-handoff/scripts/handoff.py",
+            "symbols": [
+              "skills.dev-handoff.scripts.handoff.doctor",
+              "skills.dev-handoff.scripts.handoff._handoff_rules",
+              "skills.dev-handoff.scripts.handoff.takeover",
+              "skills.dev-handoff.scripts.handoff._render_doctor"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_tool.synced_commit_inspector",
+              "skills.phase.process-phase.scripts.phase_tool.phase_readiness",
+              "skills.phase.process-phase.scripts.phase_tool.require_dec"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "b0ba8214b31f47c7bd7de014ac0ce772"
+      },
+      {
+        "query": "inspect project rules reachability",
+        "time": "2026-12-14T00:08:01.239908+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "components.index"
+          },
+          {
+            "kind": "module",
+            "id": "skills/commit-checks/scripts/reach_adopt.py",
+            "symbols": [
+              "skills.commit-checks.scripts.reach_adopt.preference",
+              "skills.commit-checks.scripts.reach_adopt.set_declined",
+              "skills.commit-checks.scripts.reach_adopt.release_plugin",
+              "skills.commit-checks.scripts.reach_adopt.companions",
+              "skills.commit-checks.scripts.reach_adopt.prepare"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/commit-checks/scripts/reach_upgrade.py",
+            "symbols": [
+              "skills.commit-checks.scripts.reach_upgrade.inspect_project",
+              "skills.commit-checks.scripts.reach_upgrade.inspect_dispatch",
+              "skills.commit-checks.scripts.reach_upgrade.inspect_with_dispatch",
+              "skills.commit-checks.scripts.reach_upgrade.token_backfill"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/dev-handoff/scripts/handoff.py",
+            "symbols": [
+              "skills.dev-handoff.scripts.handoff.plugin_root",
+              "skills.dev-handoff.scripts.handoff._state",
+              "skills.dev-handoff.scripts.handoff._recheck",
+              "skills.dev-handoff.scripts.handoff._skill_names",
+              "skills.dev-handoff.scripts.handoff._commit_check_rows"
+            ]
+          },
+          {
+            "kind": "subsystem",
+            "id": "subsystem.rule_check"
+          }
+        ],
+        "version": 1,
+        "id": "3f71c2b86a4f42c68565e53e10cdbfe2"
+      }
+    ]
+  },
+  "B": {
+    "decision": {
+      "action": "adapt",
+      "reason": "Use trusted location and route checks with explicit handling of partial copies.",
+      "files": [
+        "skills/commit-checks/scripts/check.py"
+      ],
+      "receipts": [
+        "97a840061ab14124ba53afa98bbe646c",
+        "46867bd878da4680810fbfefeaf28f76"
+      ],
+      "version": 1,
+      "id": "7602d809b4754b0fa9275d5291472b10"
+    },
+    "receipts": [
+      {
+        "query": "sync receipt declined units",
+        "time": "2026-12-14T00:08:01.360052+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "sync.copies"
+          },
+          {
+            "kind": "module",
+            "id": "devtools/sync.py",
+            "symbols": [
+              "devtools.sync.unit_report",
+              "devtools.sync.unit_marks",
+              "devtools.sync.declined_paths",
+              "devtools.sync.read_receipt",
+              "devtools.sync.entry_paths"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_tool.synced_commit_inspector",
+              "skills.phase.process-phase.scripts.phase_tool.dedup_unit",
+              "skills.phase.process-phase.scripts.phase_tool.receipt_version_one",
+              "skills.phase.process-phase.scripts.phase_tool.check_scope",
+              "skills.phase.process-phase.scripts.phase_tool.audit_verdict"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "components.ontology"
+          },
+          {
+            "kind": "component",
+            "id": "components.rules"
+          }
+        ],
+        "version": 1,
+        "id": "97a840061ab14124ba53afa98bbe646c"
+      },
+      {
+        "query": "select workflow plugin provider",
+        "time": "2026-12-14T00:08:01.432665+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "commits.install"
+          },
+          {
+            "kind": "component",
+            "id": "routing.setup"
+          },
+          {
+            "kind": "module",
+            "id": "skills/milestone/process-phase/scripts/review_tool.py",
+            "symbols": [
+              "skills.milestone.process-phase.scripts.review_tool.plugin_root",
+              "skills.milestone.process-phase.scripts.review_tool.NoReviewRedirect",
+              "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator.accept_pin",
+              "skills.milestone.process-phase.scripts.review_tool.panel_api_effort_contract",
+              "skills.milestone.process-phase.scripts.review_tool.panel_wire_request"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/review_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.review_tool.plugin_root",
+              "skills.phase.process-phase.scripts.review_tool.NoReviewRedirect",
+              "skills.phase.process-phase.scripts.review_tool.PanelCoordinator.accept_pin",
+              "skills.phase.process-phase.scripts.review_tool.panel_api_effort_contract",
+              "skills.phase.process-phase.scripts.review_tool.panel_wire_request"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "commits.check"
+          }
+        ],
+        "version": 1,
+        "id": "46867bd878da4680810fbfefeaf28f76"
+      }
+    ]
+  },
+  "C": {
+    "decision": {
+      "action": "reuse",
+      "reason": "Use strict validation during authorized audit and keep graph and policy separate.",
+      "files": [
+        "skills/components/scripts/components_index.py"
+      ],
+      "receipts": [
+        "6444af4b09c9482ca9560e397419da7c",
+        "b040b14511dc4808926ad831a44ea4af"
+      ],
+      "version": 1,
+      "id": "6504a69bf7de42cba563e1b83acccd0f"
+    },
+    "receipts": [
+      {
+        "query": "strict check stale graph",
+        "time": "2026-12-14T00:08:01.553159+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "components.index"
+          },
+          {
+            "kind": "module",
+            "id": "skills/components/scripts/components_index.py",
+            "symbols": [
+              "skills.components.scripts.components_index.write_or_check",
+              "skills.components.scripts.components_index.changed",
+              "skills.components.scripts.components_index.module_graph",
+              "skills.components.scripts.components_index.component_graph",
+              "skills.components.scripts.components_index.run_graph"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/components/scripts/rules_check.py",
+            "symbols": [
+              "skills.components.scripts.rules_check.check",
+              "skills.components.scripts.rules_check.check_phase",
+              "skills.components.scripts.rules_check.Problem",
+              "skills.components.scripts.rules_check.judge",
+              "skills.components.scripts.rules_check.hidden"
+            ]
+          },
+          {
+            "kind": "subsystem",
+            "id": "subsystem.rule_check"
+          }
+        ],
+        "version": 1,
+        "id": "6444af4b09c9482ca9560e397419da7c"
+      },
+      {
+        "query": "ownership policy admission",
+        "time": "2026-12-14T00:08:01.623984+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "components.ontology"
+          },
+          {
+            "kind": "component",
+            "id": "phase.state"
+          },
+          {
+            "kind": "module",
+            "id": "skills/components/scripts/ontology_admission.py",
+            "symbols": [
+              "skills.components.scripts.ontology_admission.OwnershipFailure",
+              "skills.components.scripts.ontology_admission.verify_ownership",
+              "skills.components.scripts.ontology_admission.policy_path",
+              "skills.components.scripts.ontology_admission.validate_policy",
+              "skills.components.scripts.ontology_admission.selected_scope"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "devtools/build_plugins.py",
+            "symbols": [
+              "devtools.build_plugins.source_errors"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/milestone/process-phase/scripts/review_tool.py",
+            "symbols": [
+              "skills.milestone.process-phase.scripts.review_tool.agy_home",
+              "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator",
+              "skills.milestone.process-phase.scripts.review_tool.panel_check",
+              "skills.milestone.process-phase.scripts.review_tool.panel_response",
+              "skills.milestone.process-phase.scripts.review_tool.review_frozen_packet"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "b040b14511dc4808926ad831a44ea4af"
+      }
+    ]
+  },
+  "D": {
+    "decision": {
+      "action": "reuse",
+      "reason": "Keep private live checks and scoped historical imports separate from passive inspection.",
+      "files": [
+        "skills/coders/scripts/usage_capture.py"
+      ],
+      "receipts": [
+        "0a7129dd686340f59e6c200c4e311121",
+        "540de2d79ad1439e8c50ddd9fe803045"
+      ],
+      "version": 1,
+      "id": "e170f024a8074d1da80e01ae4e3cd711"
+    },
+    "receipts": [
+      {
+        "query": "live capture implementation journal",
+        "time": "2026-12-14T00:08:01.742855+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "coders.capture"
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_tool.phase_readiness",
+              "skills.phase.process-phase.scripts.phase_tool.require_retained_adoption",
+              "skills.phase.process-phase.scripts.phase_tool.phase_reach_evidence"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "coders.usage"
+          },
+          {
+            "kind": "module",
+            "id": "skills/coders/scripts/usage_accounting.py",
+            "symbols": [
+              "skills.coders.scripts.usage_accounting.merge_capture",
+              "skills.coders.scripts.usage_accounting.read_capture_state",
+              "skills.coders.scripts.usage_accounting.resolve_capture_bindings"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/coders/scripts/usage_capture.py",
+            "symbols": [
+              "skills.coders.scripts.usage_capture.capture_review",
+              "skills.coders.scripts.usage_capture.JournalSetupError"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "0a7129dd686340f59e6c200c4e311121"
+      },
+      {
+        "query": "recover historical token observations",
+        "time": "2026-12-14T00:08:01.814752+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "coders.usage"
+          },
+          {
+            "kind": "module",
+            "id": "skills/coders/scripts/usage_accounting.py",
+            "symbols": [
+              "skills.coders.scripts.usage_accounting.historical_map",
+              "skills.coders.scripts.usage_accounting.codex_observation",
+              "skills.coders.scripts.usage_accounting.claude_observation",
+              "skills.coders.scripts.usage_accounting.normalized",
+              "skills.coders.scripts.usage_accounting.merge_capture"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "commits.check"
+          },
+          {
+            "kind": "component",
+            "id": "routing.setup"
+          },
+          {
+            "kind": "module",
+            "id": "skills/milestone/process-phase/scripts/review_tool.py",
+            "symbols": [
+              "skills.milestone.process-phase.scripts.review_tool.load_settings",
+              "skills.milestone.process-phase.scripts.review_tool.load_runtime_settings",
+              "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator.recover_witness",
+              "skills.milestone.process-phase.scripts.review_tool.finalize_panel_round"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "540de2d79ad1439e8c50ddd9fe803045"
+      }
+    ]
+  },
+  "E": {
+    "decision": {
+      "action": "adapt",
+      "reason": "Use existing attribution and trial evidence. Extend comparison without granting launch authority.",
+      "files": [
+        "skills/coders/scripts/coders_tool.py"
+      ],
+      "receipts": [
+        "91222951ef8c420bbe50bb8c6184da99",
+        "b05672ad55964f75ad616f78e3b19912"
+      ],
+      "version": 1,
+      "id": "aee9d380cea74d1dac8a6793b658fd40"
+    },
+    "receipts": [
+      {
+        "query": "coder attribution trailers",
+        "time": "2026-12-14T00:08:01.932962+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "coders.attribution"
+          },
+          {
+            "kind": "module",
+            "id": "skills/coders/scripts/coders_tool.py",
+            "symbols": [
+              "skills.coders.scripts.coders_tool.Refused",
+              "skills.coders.scripts.coders_tool.coder_of",
+              "skills.coders.scripts.coders_tool.parse_trailer",
+              "skills.coders.scripts.coders_tool.coder_name",
+              "skills.coders.scripts.coders_tool.trailer_fields"
+            ]
+          },
+          {
+            "kind": "subsystem",
+            "id": "subsystem.phase_status"
+          },
+          {
+            "kind": "component",
+            "id": "coders.capture"
+          },
+          {
+            "kind": "component",
+            "id": "coders.usage"
+          }
+        ],
+        "version": 1,
+        "id": "91222951ef8c420bbe50bb8c6184da99"
+      },
+      {
+        "query": "compare trials coder pool",
+        "time": "2026-12-14T00:08:02.006271+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "coders.attribution"
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_tool.track_cap",
+              "skills.phase.process-phase.scripts.phase_tool.check_plan_order",
+              "skills.phase.process-phase.scripts.phase_tool.check_capabilities",
+              "skills.phase.process-phase.scripts.phase_tool.trial_home",
+              "skills.phase.process-phase.scripts.phase_tool.read_trials"
+            ]
+          },
+          {
+            "kind": "subsystem",
+            "id": "subsystem.phase_status"
+          },
+          {
+            "kind": "component",
+            "id": "phase.coder_pool"
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/coder_pool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.coder_pool.coder_accounts",
+              "skills.phase.process-phase.scripts.coder_pool.resolve",
+              "skills.phase.process-phase.scripts.coder_pool.trial_policy"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "b05672ad55964f75ad616f78e3b19912"
+      }
+    ]
+  },
+  "F": {
+    "decision": {
+      "action": "adapt",
+      "reason": "Exercise the report and refusals in both installations.",
+      "files": [
+        "devtools/plugin_parity.py"
+      ],
+      "receipts": [
+        "6d3de23975114e4f93588a1080481c0b",
+        "fd48258f10af4ef3a888bcf46a4c4596"
+      ],
+      "version": 1,
+      "id": "e38d287d70f342d18354885e86f30007"
+    },
+    "receipts": [
+      {
+        "query": "plugin parity installed probes",
+        "time": "2026-12-14T00:08:02.148759+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "plugins.parity"
+          },
+          {
+            "kind": "module",
+            "id": "devtools/plugin_parity.py",
+            "symbols": [
+              "devtools.plugin_parity.Probes",
+              "devtools.plugin_parity.Probes.__init__",
+              "devtools.plugin_parity.installed_probes",
+              "devtools.plugin_parity.exercise_route",
+              "devtools.plugin_parity.milestone_setup"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "plugins.build"
+          },
+          {
+            "kind": "module",
+            "id": "devtools/build_plugins.py",
+            "symbols": [
+              "devtools.build_plugins.note",
+              "devtools.build_plugins.workflow_guard",
+              "devtools.build_plugins.rewrite",
+              "devtools.build_plugins.build_plugin",
+              "devtools.build_plugins.parity_errors"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/components/scripts/components_index.py",
+            "symbols": [
+              "skills.components.scripts.components_index.plugin_root",
+              "skills.components.scripts.components_index.external_source",
+              "skills.components.scripts.components_index.recorded_external"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "6d3de23975114e4f93588a1080481c0b"
+      },
+      {
+        "query": "paired behavior inventory",
+        "time": "2026-12-14T00:08:02.225221+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "subsystem",
+            "id": "subsystem.release"
+          },
+          {
+            "kind": "component",
+            "id": "plugins.build"
+          },
+          {
+            "kind": "component",
+            "id": "plugins.parity"
+          },
+          {
+            "kind": "component",
+            "id": "plugins.release"
+          },
+          {
+            "kind": "component",
+            "id": "routing.prompt"
+          }
+        ],
+        "version": 1,
+        "id": "fd48258f10af4ef3a888bcf46a4c4596"
+      }
+    ]
+  },
+  "G": {
+    "decision": {
+      "action": "adapt",
+      "reason": "Validate governed records on judged Git views with existing verification contracts.",
+      "files": [
+        "skills/commit-checks/scripts/check.py"
+      ],
+      "receipts": [
+        "3c7aed05cae94f68a7a6ca2b1ae989c7",
+        "30921e6fb5444275ba590e7bc1f5d4df"
+      ],
+      "version": 1,
+      "id": "cc2d3e1391464f59b5fb011d7a3f0003"
+    },
+    "receipts": [
+      {
+        "query": "historical replay phase verification",
+        "time": "2026-12-14T00:08:02.363366+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "phase.state"
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/milestone_state.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.milestone_state.Milestone.completion",
+              "skills.phase.process-phase.scripts.milestone_state.Refusal",
+              "skills.phase.process-phase.scripts.milestone_state.Checkout.historical",
+              "skills.phase.process-phase.scripts.milestone_state.record_fields",
+              "skills.phase.process-phase.scripts.milestone_state.verification"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_tool.roadmap_verification",
+              "skills.phase.process-phase.scripts.phase_tool.norm_phase",
+              "skills.phase.process-phase.scripts.phase_tool.phase_key",
+              "skills.phase.process-phase.scripts.phase_tool.phase_list",
+              "skills.phase.process-phase.scripts.phase_tool.Planning.phases"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_verification.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_verification.Verification.policy_checks",
+              "skills.phase.process-phase.scripts.phase_verification.Verification.replay",
+              "skills.phase.process-phase.scripts.phase_verification.driver_check",
+              "skills.phase.process-phase.scripts.phase_verification.Verification",
+              "skills.phase.process-phase.scripts.phase_verification.Verification.__init__"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "coders.usage"
+          }
+        ],
+        "version": 1,
+        "id": "3c7aed05cae94f68a7a6ca2b1ae989c7"
+      },
+      {
+        "query": "staged commit range checks",
+        "time": "2026-12-14T00:08:02.439562+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "commits.check"
+          },
+          {
+            "kind": "module",
+            "id": "skills/components/scripts/components_index.py",
+            "symbols": [
+              "skills.components.scripts.components_index.search_views",
+              "skills.components.scripts.components_index.answered",
+              "skills.components.scripts.components_index.text_imports",
+              "skills.components.scripts.components_index.text_loads",
+              "skills.components.scripts.components_index.ontology_receipt_current"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "components.index"
+          },
+          {
+            "kind": "module",
+            "id": "skills/commit-checks/scripts/check.py",
+            "symbols": [
+              "skills.commit-checks.scripts.check.check_view",
+              "skills.commit-checks.scripts.check.run_check",
+              "skills.commit-checks.scripts.check.snapshot"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/commit-checks/scripts/reach_adopt.py",
+            "symbols": [
+              "skills.commit-checks.scripts.reach_adopt.staged_overlap",
+              "skills.commit-checks.scripts.reach_adopt.verify_base_tools",
+              "skills.commit-checks.scripts.reach_adopt.proposed_index_controls"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "30921e6fb5444275ba590e7bc1f5d4df"
+      }
+    ]
+  },
+  "H": {
+    "decision": {
+      "action": "adapt",
+      "reason": "Use existing provider selection and managed hook setup for consent and repair.",
+      "files": [
+        "skills/workflow-routing/scripts/setup.py"
+      ],
+      "receipts": [
+        "42274fe8f3fb4b08b82363a6c3b30d11",
+        "152953343e9443b19cb6dd53094af1ad"
+      ],
+      "version": 1,
+      "id": "392d4d428078469d97021dbb975a802b"
+    },
+    "receipts": [
+      {
+        "query": "session start prompt hook",
+        "time": "2026-12-14T00:08:02.560786+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "routing.setup"
+          },
+          {
+            "kind": "module",
+            "id": "skills/coders/scripts/usage_capture.py",
+            "symbols": [
+              "skills.coders.scripts.usage_capture.start_run",
+              "skills.coders.scripts.usage_capture.check_phase",
+              "skills.coders.scripts.usage_capture.hook"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "routing.prompt"
+          },
+          {
+            "kind": "module",
+            "id": "devtools/from_gsd.py",
+            "symbols": [
+              "devtools.from_gsd.tool_folders",
+              "devtools.from_gsd.gsd_entries",
+              "devtools.from_gsd.hook_files",
+              "devtools.from_gsd.default_branch"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "devtools/plugin_parity.py",
+            "symbols": [
+              "devtools.plugin_parity.Probes.hook_setup",
+              "devtools.plugin_parity.Probes.prompt"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "42274fe8f3fb4b08b82363a6c3b30d11"
+      },
+      {
+        "query": "preview apply routing upgrade",
+        "time": "2026-12-14T00:08:02.631306+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "routing.setup"
+          },
+          {
+            "kind": "component",
+            "id": "plugins.parity"
+          },
+          {
+            "kind": "module",
+            "id": "devtools/plugin_parity.py",
+            "symbols": [
+              "devtools.plugin_parity.preview",
+              "devtools.plugin_parity.Probes.reach_upgrade"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "devtools/sync.py",
+            "symbols": [
+              "devtools.sync.read_commit",
+              "devtools.sync.advise_reachability",
+              "devtools.sync.cmd_apply",
+              "devtools.sync.pending",
+              "devtools.sync.compare_rows"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/workflow-routing/scripts/hook_setup.py",
+            "symbols": [
+              "skills.workflow-routing.scripts.hook_setup.plan"
+            ]
+          }
+        ],
+        "version": 1,
+        "id": "152953343e9443b19cb6dd53094af1ad"
+      }
+    ]
+  },
+  "I": {
+    "decision": {
+      "action": "reuse",
+      "reason": "Limit audit discovery to an approved roster. Treat sync survey as evidence for one project.",
+      "files": [
+        "devtools/sync.py"
+      ],
+      "receipts": [
+        "081f18c20184416e9396e88bf7b6cdfb",
+        "bd05a227cd46451cb3580dd27c014704"
+      ],
+      "version": 1,
+      "id": "bdd7fbde8505436393bfeb4e4853a32e"
+    },
+    "receipts": [
+      {
+        "query": "survey inventory consumer projects",
+        "time": "2026-12-14T00:08:02.753773+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_tool.plugin_root",
+              "skills.phase.process-phase.scripts.phase_tool.phase_readiness",
+              "skills.phase.process-phase.scripts.phase_tool.cmd_setup",
+              "skills.phase.process-phase.scripts.phase_tool.dedup_dependency",
+              "skills.phase.process-phase.scripts.phase_tool.trial_folders"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "handoff.notes"
+          },
+          {
+            "kind": "component",
+            "id": "migrate.from_gsd"
+          },
+          {
+            "kind": "component",
+            "id": "phase.state"
+          },
+          {
+            "kind": "component",
+            "id": "routing.prompt"
+          }
+        ],
+        "version": 1,
+        "id": "081f18c20184416e9396e88bf7b6cdfb"
+      },
+      {
+        "query": "scan git worktrees repositories",
+        "time": "2026-12-14T00:08:02.826457+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "cleanup.scan"
+          },
+          {
+            "kind": "module",
+            "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
+            "symbols": [
+              "skills.disk-cleanup.scripts.disk_cleanup.judge_again",
+              "skills.disk-cleanup.scripts.disk_cleanup.git",
+              "skills.disk-cleanup.scripts.disk_cleanup.repositories",
+              "skills.disk-cleanup.scripts.disk_cleanup.registered",
+              "skills.disk-cleanup.scripts.disk_cleanup.place_repos"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_tool.checkout_root",
+              "skills.phase.process-phase.scripts.phase_tool.git",
+              "skills.phase.process-phase.scripts.phase_tool.synced_commit_inspector",
+              "skills.phase.process-phase.scripts.phase_tool.ontology_governed",
+              "skills.phase.process-phase.scripts.phase_tool.ontology_call"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/workflow-routing/scripts/setup.py",
+            "symbols": [
+              "skills.workflow-routing.scripts.setup.repository"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "commits.check"
+          }
+        ],
+        "version": 1,
+        "id": "bd05a227cd46451cb3580dd27c014704"
+      }
+    ]
+  },
+  "J": {
+    "decision": {
+      "action": "adapt",
+      "reason": "Reconcile scoped decisions with existing opt-outs without overriding protected policy.",
+      "files": [
+        "skills/commit-checks/scripts/reach_upgrade.py"
+      ],
+      "receipts": [
+        "1096e91662274b279f36b608bf8d17a6",
+        "002844ad7a4f4558a5126996aa397de3"
+      ],
+      "version": 1,
+      "id": "980edeb80a3b42b49ec90fdfecdac78f"
+    },
+    "receipts": [
+      {
+        "query": "phase exception owner decision",
+        "time": "2026-12-14T00:08:02.948507+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/phase_tool.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.phase_tool.require_dec",
+              "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+              "skills.phase.process-phase.scripts.phase_tool.wave_supervisor_relock",
+              "skills.phase.process-phase.scripts.phase_tool.wave_moved_waivable",
+              "skills.phase.process-phase.scripts.phase_tool.norm_phase"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "devtools/from_gsd.py",
+            "symbols": [
+              "devtools.from_gsd.one_run",
+              "devtools.from_gsd.decisions_text",
+              "devtools.from_gsd.cell",
+              "devtools.from_gsd.parked",
+              "devtools.from_gsd.phase_numbers"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/milestone_state.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.milestone_state.Refusal",
+              "skills.phase.process-phase.scripts.milestone_state.record_fields",
+              "skills.phase.process-phase.scripts.milestone_state.decision_note",
+              "skills.phase.process-phase.scripts.milestone_state.Milestone.__init__",
+              "skills.phase.process-phase.scripts.milestone_state.Milestone.decision_row"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/phase/process-phase/scripts/milestone_tests.py",
+            "symbols": [
+              "skills.phase.process-phase.scripts.milestone_tests.Outcomes",
+              "skills.phase.process-phase.scripts.milestone_tests.Acceptance.decision"
+            ]
+          },
+          {
+            "kind": "component",
+            "id": "migrate.from_gsd"
+          }
+        ],
+        "version": 1,
+        "id": "1096e91662274b279f36b608bf8d17a6"
+      },
+      {
+        "query": "decline reachability upgrade",
+        "time": "2026-12-14T00:08:03.017276+00:00",
+        "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+        "modules": [
+          "devtools/build_plugins.py",
+          "devtools/from_gsd.py",
+          "devtools/ontology_snapshot.py",
+          "devtools/plugin_parity.py",
+          "devtools/release_plugins.py",
+          "devtools/sync.py",
+          "skills/coders/scripts/coders_tool.py",
+          "skills/coders/scripts/usage_accounting.py",
+          "skills/coders/scripts/usage_capture.py",
+          "skills/commit-checks/scripts/check.py",
+          "skills/commit-checks/scripts/install.py",
+          "skills/commit-checks/scripts/python_contracts.py",
+          "skills/commit-checks/scripts/reach_adopt.py",
+          "skills/commit-checks/scripts/reach_changes.py",
+          "skills/commit-checks/scripts/reach_evidence.py",
+          "skills/commit-checks/scripts/reach_gate.py",
+          "skills/commit-checks/scripts/reach_probe.py",
+          "skills/commit-checks/scripts/reach_upgrade.py",
+          "skills/components/scripts/components_index.py",
+          "skills/components/scripts/ontology_admission.py",
+          "skills/components/scripts/ontology_snapshot.py",
+          "skills/components/scripts/python_reach.py",
+          "skills/components/scripts/rules_check.py",
+          "skills/dev-handoff/scripts/handoff.py",
+          "skills/disk-cleanup/scripts/disk_cleanup.py",
+          "skills/milestone/process-phase/scripts/review_tool.py",
+          "skills/phase/process-phase/scripts/coder_pool.py",
+          "skills/phase/process-phase/scripts/codex_gate.py",
+          "skills/phase/process-phase/scripts/milestone_execution.py",
+          "skills/phase/process-phase/scripts/milestone_state.py",
+          "skills/phase/process-phase/scripts/milestone_tests.py",
+          "skills/phase/process-phase/scripts/phase_tool.py",
+          "skills/phase/process-phase/scripts/phase_verification.py",
+          "skills/phase/process-phase/scripts/review_tool.py",
+          "skills/phase/pytest/phase_selection.py",
+          "skills/workflow-routing/scripts/hook_setup.py",
+          "skills/workflow-routing/scripts/prompt.py",
+          "skills/workflow-routing/scripts/setup.py"
+        ],
+        "hits": [
+          {
+            "kind": "component",
+            "id": "commits.install"
+          },
+          {
+            "kind": "module",
+            "id": "devtools/sync.py",
+            "symbols": [
+              "devtools.sync.advise_reachability"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/commit-checks/scripts/reach_adopt.py",
+            "symbols": [
+              "skills.commit-checks.scripts.reach_adopt.previous_bundle"
+            ]
+          },
+          {
+            "kind": "module",
+            "id": "skills/commit-checks/scripts/reach_upgrade.py",
+            "symbols": []
+          },
+          {
+            "kind": "component",
+            "id": "coders.usage"
+          }
+        ],
+        "version": 1,
+        "id": "002844ad7a4f4558a5126996aa397de3"
+      }
+    ]
+  }
+}

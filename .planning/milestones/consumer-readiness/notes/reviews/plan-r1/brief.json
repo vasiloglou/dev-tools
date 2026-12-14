@@ -1,0 +1,42 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The plan covers all five feature groups and all seven issue proposals. Each phase has a measurable outcome and its inputs can exist when needed. The audit reconciles checkout and repository totals without assuming visibility of private consumers.",
+    "An authorized passive inspection can reach every proposed exit in both plugins and a relocated sync. It cannot mistake installed files for verified operation, execute consumer code, leak private information or change legacy behavior.",
+    "A decision can explain optional omissions without excusing protected policy, capture or proof. The plan covers staged, range, handwritten and native completion, and leaves earlier records readable.",
+    "The proposed event timing, migration path, token recovery claims, paired trial metrics and close evidence are falsifiable. Review them against the source and existing project gates, including dual delivery and release pins."
+  ],
+  "created": "2026-12-14T00:15:39.526455+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/consumer-readiness-plan.md",
+      "sha256": "99a04ced499f8209724ee11cfc0c714dd05e62b19606415bcae5d4960e132b33"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-1-spec.md",
+      "sha256": "2ddfa5b4905340cc18a88a3507d4e991c3dcce47ce2e8ee2d46a23ad9bccd519"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/component-search.json",
+      "sha256": "561b7257eea9822fbcf33b2d4594263ac2636955958652e45fae133137f5cf6d"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "3e95c740006fba2940bc7ee5daa4744d3cee355565032ea95a0148b36ed2f241"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "ed36ce2d8b278dee23233be6599ba48bbaa330ae114363cca3db120de51404f2"
+    }
+  ],
+  "head": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the owner approve this six-phase plan for issue #142 without leaving a required consumer case, authority boundary or verification result undefined? Treat phase 1 as a draft, especially where it exposes a dependency the plan must resolve. Review only local material. Do not run project code, private probes or paid tools. Start each finding on its own line with F1., F2. and so on.",
+  "subject": "plan",
+  "version": 1
+}
