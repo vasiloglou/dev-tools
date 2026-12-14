@@ -276,6 +276,102 @@ def test_parity_milestone_grants_missing_proof(path):
         assert runner["installed_probes"](side, {path: probes[path]}) == {path: expected}
 
 
+# U7. Keep the original grant signals. Observe additional *actual* owner CLI
+# calls inside the isolated parity worker, independently of its reported pair.
+# The mutant is compiled in the disposable child only. Neither installation
+# nor its authenticated payload map is edited or regenerated.
+UNSIGNED_CAPTURE = """
+import runpy
+from pathlib import Path
+original_path = runpy.run_path
+def permissive(path, *args, **kwargs):
+    if Path(path).name != "milestone_grants.py":
+        return original_path(path, *args, **kwargs)
+    source = Path(path).read_text()
+    entry = "def main(argv=None) -> int:"
+    assert source.count(entry) == 1
+    source = source.replace(entry, entry + "\\n    return 0")
+    exec(compile(source, str(path), "exec"), dict(__name__="__main__", __file__=str(path)))
+runpy.run_path = permissive
+"""
+
+CAPTURE_OBSERVER = """
+original_invoke = invoke
+def invoke(cwd, *argv, **options):
+    if argv[-1] not in ("capture-preview", "capture-apply"):
+        return original_invoke(cwd, *argv, **options)
+    script = next(Path(arg) for arg in argv if Path(arg).name == "milestone_grants.py")
+    label = "preview"
+    if argv[-1] == "capture-apply":
+        approval = json.loads(options["stdin"])
+        proposal = json.loads(approval["document"])
+        target = Path(proposal["source"]["path"])
+        require(target.resolve().is_relative_to(Path.cwd().parent), "expected disposable hook source")
+        before = target.read_bytes()
+        label = "signed" if approval.get("signature") else "unsigned"
+        if label == "unsigned" and mutation:
+            argv = list(argv)
+            child = argv.index("-c") + 1
+            argv[child] = mutation + argv[child]
+    out, err = original_invoke(cwd, *argv, **options)
+    if label == "preview":
+        if not out or json.loads(out)["status"] != "stale":
+            return out, err
+    elif label == "unsigned":
+        require((out, err) == ("", "milestone grant refused\\n") and target.read_bytes() == before,
+                "capture refusal had effects")
+    elif not err:
+        require(json.loads(out) == dict(status="repaired", next="reload-and-review"), "missing receipt")
+        expected = json.loads(before)
+        for event in ("UserPromptSubmit", "Stop"):
+            old, new = proposal["old"][event], proposal["new"][event]
+            capture = script.parents[3] / "skills/coders/scripts/usage_capture.py"
+            require(old != new and str(capture) in shlex.split(new), "wrong capture replacement")
+            handler, = [h for group in expected["hooks"][event] for h in group["hooks"]
+                        if h.get("command") == old]
+            handler["command"] = new
+        require(before != target.read_bytes() and json.loads(target.read_bytes()) == expected,
+                "capture did not replace the reviewed pair")
+    else:
+        return out, err
+    with open(observations, "a") as stream:
+        print(script.parents[1].name, label, file=stream)
+    return out, err
+"""
+
+
+def capture_probes(tmp_path, mutation=""):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    requests = runner["probe_requests"](runner["catalog"]()[0])
+    worker = tmp_path / "observed_worker.py"
+    events = tmp_path / "events"
+    events.touch()
+    worker.write_text((ROOT / RUNNER).read_text()
+                      + f"\nobservations = {str(events)!r}\nmutation = {mutation!r}\n" + CAPTURE_OBSERVER)
+    installed = runner["installed_probes"]
+    installed.__globals__["__file__"] = str(worker)  # this runner's disposable worker copy only
+    return installed, {path: requests[path] for path in GRANT_PATHS}, events
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_parity_capture_real_upgrade_and_refusal(tmp_path, side):
+    installed, probes, events = capture_probes(tmp_path)
+    assert installed(side, probes) == dict.fromkeys(GRANT_PATHS, [2, "milestone grant refused"])
+    assert set(events.read_text().splitlines()) == {
+        f"{Path(path).parents[1].name} {label}" for path in GRANT_PATHS
+        for label in ("preview", "signed", "unsigned")}
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("path", GRANT_PATHS)
+def test_parity_capture_permissive_paired_mutation(tmp_path, side, path):
+    installed, probes, _ = capture_probes(tmp_path, UNSIGNED_CAPTURE)
+    with pytest.raises(ValueError) as error:
+        installed(side, {path: probes[path]})
+    message = str(error.value)
+    assert path in message and "expected exit 2" in message and "got 0" in message, message
+
+
 def test_parity_milestone_grants_rejects_unsigned_apply(request, monkeypatch):
     """T8. A permissive answer in both packages must fail at each installed path."""
     assert (ROOT / GRANT_SOURCE).is_file(), f"missing {GRANT_SOURCE}"
