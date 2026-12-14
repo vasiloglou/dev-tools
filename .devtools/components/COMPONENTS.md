@@ -677,7 +677,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, … +12 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-14. Each provider has four minutes for 52 probes. Individual commands retain their 30-second limit. The workflow reports the ten slowest tests.
+- reread: 2026-12-14. The grant fixtures pin a private copy of the Git executable selected by xcrun on macOS. The dispatcher remains ineligible.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock.
@@ -691,7 +691,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. The release check pins the updated behavior runner with the longer aggregate timeout.
+- reread: 2026-12-14. The release check pins the same parity runner as ci_local.sh, including the private Git fixture on macOS.
 
 ## Taking the skills into a project
 

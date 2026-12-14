@@ -1,4 +1,5 @@
 """Phase 2 enrollment stories. All authority, Git data and signing material are disposable."""
+import atexit
 from copy import deepcopy
 import hashlib
 import json
@@ -19,9 +20,10 @@ SOURCE = "skills/milestone/process-phase/scripts/milestone_grants.py"
 ENTRIES = ("process-milestone-phase", "process-phase")
 PROVIDERS = ("dvtm", "dvtp")
 ROUTE = ".devtools/workflow-routing.json"
-GIT = Path(subprocess.check_output(["/usr/bin/xcrun", "--find", "git"], text=True,
-                                   env={"PATH": os.defpath}).strip() if sys.platform == "darwin"
-           else shutil.which("git", path=os.defpath)).resolve(strict=True)
+_GIT_ROOT = TemporaryDirectory()
+atexit.register(_GIT_ROOT.cleanup)
+fixture_git = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))["fixture_git"]
+GIT = fixture_git(Path(_GIT_ROOT.name).resolve())
 KEYGEN = Path(shutil.which("ssh-keygen", path=os.defpath)).resolve(strict=True)
 NAMESPACE = "dev-tools-milestone-grant"
 NOW = 1_900_000_000
@@ -1214,6 +1216,32 @@ def test_repair_mac_launcher_is_not_git(lab):
     private(lab.host, canonical(dict(lab.pins, git=executable(launcher))))
     lab.run("prepare", data=canonical(lab.terms), refuse=True)
     private(lab.host, canonical(lab.pins))
+    lab.enroll()
+    lab.check()
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Xcode installation layout")
+def test_mac_shared_xcode_git(lab, monkeypatch):
+    shared = lab.base / "Applications"
+    shared.mkdir()
+    source = shared / "git"
+    shutil.copyfile(GIT, source)
+    source.chmod(0o755)
+    shared.chmod(0o775)
+    before = (shared.stat().st_ctime_ns, source.stat().st_ctime_ns)
+    private(lab.host, canonical(dict(lab.pins, git=executable(source))))
+    lab.run("prepare", data=canonical(lab.terms), refuse=True)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(subprocess, "check_output", lambda *a, **kw: "/usr/bin/git\n")
+        with pytest.raises(ValueError, match="dispatcher"):
+            fixture_git(lab.base)
+        patch.setattr(subprocess, "check_output", lambda *a, **kw: str(source) + "\n")
+        git = fixture_git(lab.base)
+    assert not git.samefile(source) and git.stat().st_nlink == 1
+    assert git.stat().st_mode & 0o777 == 0o500 and git.read_bytes() == source.read_bytes()
+    assert (shared.stat().st_ctime_ns, source.stat().st_ctime_ns) == before
+    private(lab.host, canonical(dict(lab.pins, git=executable(git))))
     lab.enroll()
     lab.check()
 
