@@ -26,3 +26,5 @@ For this milestone, **phase 1 is the MVP**. Give each plugin the same project. L
 The three operational issues are [outside this milestone](notes/mvp-first-planning-plan.md#7-outside-this-milestone).
 
 [Phase 2 spec](notes/phase-2-spec.md) · [Delegated ruling](notes/phase-2-gate.md) · [Verification](notes/phase-2/verification.md) · [Record](003-phase-2.md)
+
+[Phase 3 spec](notes/phase-3-spec.md) · [Delegated ruling](notes/phase-3-gate.md) · [Verification](notes/phase-3/verification.md) · [Record](004-phase-3.md)

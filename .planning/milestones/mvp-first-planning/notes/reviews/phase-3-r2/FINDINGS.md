@@ -4,9 +4,9 @@ Gemini 4 Neon requested changes on 64d0334d. One reviewer is one reviewer. Repro
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | A committed informal amendment fails replay of the earlier Full review | yes | hardening | open | — | After committing new plan bytes the old notes/plan.md inventory failed stale_subject. The proposed live-check bypass for notes/draft.md was not reproduced. That name already failed closed. Follows phase-3-r1/F5. |
-| F2 | A leading summary or a parenthesized reference counts as another finding | yes | blocking | open | — | Both examples returned F1 twice from declarations. Follows phase-3-r1/F1. |
-| F3 | Partial requirement IDs authorize additions | yes | blocking | open | — | The two malformed block items produced REQ-CORE-001 and REQ-CORE-002. The old matcher also extracted substrings before phase-3-r1/F2. |
+| F1 | A committed informal amendment fails replay of the earlier Full review | yes | hardening | fixed | d069b067 | test_plan_triage_full_panel separates historical replay from live reads. A changed reader-plan.md also escaped a standalone read. Check the exact inventory and revision. |
+| F2 | A leading summary or a parenthesized reference counts as another finding | yes | blocking | fixed | d069b067 | test_plan_triage_r2_regression_mentions distinguishes table-only IDs, leading and trailing class summaries, and prose. |
+| F3 | Partial requirement IDs authorize additions | yes | blocking | fixed | d069b067 | test_plan_triage_r2_regression_obligations requires complete quoted or unquoted identifiers for both block and inline lists. |
 
 | Round | Seat | Findings | Self-inflicted / total | Blocking / total | Severity ceiling | Verdict |
 |---|---|---|---|---|---|---|
