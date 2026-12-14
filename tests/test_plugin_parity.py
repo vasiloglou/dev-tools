@@ -8,6 +8,9 @@ import runpy
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+from textwrap import indent
+import venv
 
 import pytest
 
@@ -29,7 +32,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -52,7 +55,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 181
+    assert len(paths) == len(set(paths)) == 194
+    assert len(cases["features"]) == 22
+    assert len(cases["documents"]) == 137 and len(cases["observations"]) == 43
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -154,6 +159,362 @@ def test_parity_one_sided(repo):
     assert done.returncode == 1 and "shared payload differs" in done.stderr, done.stderr
 
 
+PERMISSION_PATHS = ("skills/process-milestone-phase/scripts/milestone_permissions.py",
+                    "skills/process-phase/scripts/milestone_permissions.py")
+PERMISSION_SOURCE = "skills/milestone/process-phase/scripts/milestone_permissions.py"
+
+
+def test_parity_milestone_permissions_probes():
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases = json.loads((ROOT / CELLS).read_bytes())
+    owners = cases["features"]["milestone"]["owners"]
+    expected = [["matched", []], ["changed", ["branch"]]]
+    for path in PERMISSION_PATHS:
+        assert owners.get(path) == "@milestone_permissions", f"missing milestone probe for {path}"
+    assert cases["observations"]["milestone_permissions"] == expected
+    assert hashlib.sha256((ROOT / CELLS).read_bytes()).hexdigest() == runner["CASE_SHA256"]
+    probes = runner["probe_requests"](cases)
+    selected = {path: probes[path] for path in PERMISSION_PATHS}
+    assert set(selected.values()) == {("milestone_permissions", "milestone")}
+    for side in SIDES:
+        assert runner["installed_probes"](side, selected) == dict.fromkeys(PERMISSION_PATHS, expected)
+
+
+@pytest.mark.parametrize("path", PERMISSION_PATHS)
+@pytest.mark.parametrize("affected", [("dvtp",), ("dvtm",), SIDES], ids=["dvtp", "dvtm", "both"])
+def test_parity_milestone_permissions_rejects_permissive_branch(request, path, affected):
+    for side in affected:
+        assert (ROOT / "plugins" / side / path).is_file(), f"missing export {side}/{path}"
+    repo = request.getfixturevalue("repo")
+    source = repo / PERMISSION_SOURCE
+    # Keep the two packages byte-identical so the mutation reaches the behavioral check.
+    targets = tuple(f"/{side}/{path}" for side in affected)
+    source.write_text(source.read_text() + f"""
+
+if __file__.endswith({targets!r}):
+    original = compare_scope
+
+    def compare_scope(**kwargs):
+        answer = original(**kwargs)
+        if answer == ("changed", ("branch",)):
+            return ("matched", ())
+        return answer
+""")
+    rebuild(repo)
+    before = output_state(repo)
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout, done.stderr
+    assert f"{path}: expected ('changed', ('branch',)), observed ('matched', ())" in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+@pytest.mark.parametrize("mutation, diagnostic", [
+    pytest.param(
+        'answer = original(**kwargs)\n'
+        'return ("matched", ()) if answer == ("changed", ("commit_scope",)) else answer',
+        "expected ('changed', ('commit_scope',)), observed ('matched', ())", id="M1-commit-scope"),
+    pytest.param(
+        'kwargs["blocked"] = False\nreturn original(**kwargs)',
+        "expected ('blocked', ()), observed ('matched', ())", id="M3-blocked"),
+    pytest.param(
+        'rows = kwargs["alternatives"]\n'
+        'if len(rows) > 1 and all(any(row[key] == value for row in rows)\n'
+        '                         for key, value in kwargs["requested"].items()):\n'
+        '    return ("matched", ())\n'
+        'return original(**kwargs)',
+        "cross-row review: expected ('changed', ('reviewer',)), observed ('matched', ())", id="M4-union"),
+    pytest.param(
+        'try:\n    return original(**kwargs)\nexcept ValueError:\n    return ("matched", ())',
+        "missing refusal: invalid scope comparison", id="M5-malformed"),
+    pytest.param(
+        'kwargs["exhausted"] = False\nreturn original(**kwargs)',
+        "expected ('changed', ('budget',)), observed ('matched', ())", id="M6-exhausted"),
+])
+def test_parity_milestone_permissions_rejects_permissive_probe(repo, mutation, diagnostic):
+    source = repo / PERMISSION_SOURCE
+    source.write_text(source.read_text() + "\noriginal = compare_scope\n\ndef compare_scope(**kwargs):\n"
+                      + indent(mutation, "    ") + "\n")
+    rebuild(repo)
+    before = output_state(repo)
+    done = run_probe(repo, "milestone_permissions")
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    assert f"milestone_permissions.py: {diagnostic}" in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+def test_parity_milestone_permissions_rejects_permissive_non_commit(repo):
+    """M2. The full gate catches changed data before the permissions probe checks the reviewer."""
+    source = repo / PERMISSION_SOURCE
+    source.write_text(source.read_text() + """
+original = compare_scope
+
+def compare_scope(**kwargs):
+    return original(**kwargs) if kwargs["action"] == "commit" else ("matched", ())
+""")
+    rebuild(repo)
+    for side in SIDES:
+        for path in PERMISSION_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+    before = output_state(repo)
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    diagnostic = "skills/process-phase/scripts/milestone_intake.py: expected [['data']], observed []"
+    assert done.stderr == f'plugin parity: dvtp: ["ValueError: {diagnostic}"]\n', done.stderr
+    assert output_state(repo) == before
+
+    done = run_probe(repo, "milestone_permissions")
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    diagnostic = "changed reviewer: expected ('changed', ('reviewer',)), observed ('matched', ())"
+    assert f"milestone_permissions.py: {diagnostic}" in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+GRANT_PATHS = ("skills/process-milestone-phase/scripts/milestone_grants.py",
+               "skills/process-phase/scripts/milestone_grants.py")
+GRANT_SOURCE = "skills/milestone/process-phase/scripts/milestone_grants.py"
+
+
+@pytest.mark.parametrize("layout,probe", [
+    ("group-writable", "milestone_grants"),
+    ("hardlinked", "milestone_intake"),
+    ("shared-umask", "milestone_grants"),
+])
+def test_parity_shared_python_cache(tmp_path, layout, probe):
+    """Run the installed probes from a real Python in a disposable shared tool cache."""
+    with TemporaryDirectory(dir=tmp_path) as folder:
+        cache = Path(folder).resolve() / "hostedtoolcache"
+        prefix = cache / "Python" / "x64"
+        venv.EnvBuilder(symlinks=False).create(prefix)
+        python = prefix / "bin/python3"
+        assert not python.is_symlink() and not python.samefile(sys.executable)
+        if layout == "group-writable":
+            cache.chmod(0o775)
+        elif layout == "hardlinked":
+            (prefix / "bin/other").hardlink_to(python)
+        before = (cache.stat().st_ctime_ns, python.stat().st_ctime_ns)
+        done = run_probe(ROOT, probe, python=python, umask=0o002 if layout == "shared-umask" else 0o022)
+        assert done.returncode == 0, done.stderr
+        expected = json.loads((ROOT / CELLS).read_bytes())["observations"][probe]
+        paths = [path.replace("milestone_grants", probe) for path in GRANT_PATHS]
+        assert json.loads(done.stdout) == dict.fromkeys(paths, expected)
+        assert (cache.stat().st_ctime_ns, python.stat().st_ctime_ns) == before
+
+
+def test_parity_grant_prepare_diagnostic(repo):
+    source = repo / GRANT_SOURCE
+    original = source.read_text()
+    entry = "def main(argv=None) -> int:"
+    assert original.count(entry) == 1
+    source.write_text(original.replace(entry, entry + '\n    print("private-canary")\n    return 2'))
+    rebuild(repo)
+    done = run_probe(repo, "milestone_grants")
+    assert done.returncode == 1 and not done.stdout
+    assert "grant prepare expected exit 0, got 2" in done.stderr
+    assert "private-canary" not in done.stderr
+
+
+@pytest.mark.parametrize("path", GRANT_PATHS)
+def test_parity_milestone_grants_missing_proof(path):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases = json.loads((ROOT / CELLS).read_bytes())
+    owners = cases["features"]["milestone"]["owners"]
+    expected = [2, "milestone grant refused"]
+    assert owners.get(path) == "@milestone_grants", f"missing milestone probe for {path}"
+    assert cases["observations"]["milestone_grants"] == expected
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    assert probes[path] == ("milestone_grants", "milestone")
+    for side in SIDES:
+        assert runner["installed_probes"](side, {path: probes[path]}) == {path: expected}
+
+
+# U7. Keep the original grant signals. Observe additional *actual* owner CLI
+# calls inside the isolated parity worker, independently of its reported pair.
+# The mutant is compiled in the disposable child only. Neither installation
+# nor its authenticated payload map is edited or regenerated.
+UNSIGNED_CAPTURE = """
+import runpy
+from pathlib import Path
+original_path = runpy.run_path
+def permissive(path, *args, **kwargs):
+    if Path(path).name != "milestone_grants.py":
+        return original_path(path, *args, **kwargs)
+    source = Path(path).read_text()
+    entry = "def main(argv=None) -> int:"
+    assert source.count(entry) == 1
+    source = source.replace(entry, entry + "\\n    return 0")
+    exec(compile(source, str(path), "exec"), dict(__name__="__main__", __file__=str(path)))
+runpy.run_path = permissive
+"""
+
+CAPTURE_OBSERVER = """
+original_invoke = invoke
+def invoke(cwd, *argv, **options):
+    if argv[-1] not in ("capture-preview", "capture-apply"):
+        return original_invoke(cwd, *argv, **options)
+    script = next(Path(arg) for arg in argv if Path(arg).name == "milestone_grants.py")
+    label = "preview"
+    if argv[-1] == "capture-apply":
+        approval = json.loads(options["stdin"])
+        proposal = json.loads(approval["document"])
+        target = Path(proposal["source"]["path"])
+        require(target.resolve().is_relative_to(Path.cwd().parent), "expected disposable hook source")
+        before = target.read_bytes()
+        label = "signed" if approval.get("signature") else "unsigned"
+        if label == "unsigned" and mutation:
+            argv = list(argv)
+            child = argv.index("-c") + 1
+            argv[child] = mutation + argv[child]
+    out, err = original_invoke(cwd, *argv, **options)
+    if label == "preview":
+        if not out or json.loads(out)["status"] != "stale":
+            return out, err
+    elif label == "unsigned":
+        require((out, err) == ("", "milestone grant refused\\n") and target.read_bytes() == before,
+                "capture refusal had effects")
+    elif not err:
+        require(json.loads(out) == dict(status="repaired", next="reload-and-review"), "missing receipt")
+        expected = json.loads(before)
+        for event in ("UserPromptSubmit", "Stop"):
+            old, new = proposal["old"][event], proposal["new"][event]
+            capture = script.parents[3] / "skills/coders/scripts/usage_capture.py"
+            require(old != new and str(capture) in shlex.split(new), "wrong capture replacement")
+            handler, = [h for group in expected["hooks"][event] for h in group["hooks"]
+                        if h.get("command") == old]
+            handler["command"] = new
+        require(before != target.read_bytes() and json.loads(target.read_bytes()) == expected,
+                "capture did not replace the reviewed pair")
+    else:
+        return out, err
+    with open(observations, "a") as stream:
+        print(script.parents[1].name, label, file=stream)
+    return out, err
+"""
+
+
+def capture_probes(tmp_path, mutation=""):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    requests = runner["probe_requests"](runner["catalog"]()[0])
+    worker = tmp_path / "observed_worker.py"
+    events = tmp_path / "events"
+    events.touch()
+    worker.write_text((ROOT / RUNNER).read_text()
+                      + f"\nobservations = {str(events)!r}\nmutation = {mutation!r}\n" + CAPTURE_OBSERVER)
+    installed = runner["installed_probes"]
+    installed.__globals__["__file__"] = str(worker)  # this runner's disposable worker copy only
+    return installed, {path: requests[path] for path in GRANT_PATHS}, events
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_parity_capture_real_upgrade_and_refusal(tmp_path, side):
+    installed, probes, events = capture_probes(tmp_path)
+    assert installed(side, probes) == dict.fromkeys(GRANT_PATHS, [2, "milestone grant refused"])
+    assert set(events.read_text().splitlines()) == {
+        f"{Path(path).parents[1].name} {label}" for path in GRANT_PATHS
+        for label in ("preview", "signed", "unsigned")}
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("path", GRANT_PATHS)
+def test_parity_capture_permissive_paired_mutation(tmp_path, side, path):
+    installed, probes, _ = capture_probes(tmp_path, UNSIGNED_CAPTURE)
+    with pytest.raises(ValueError) as error:
+        installed(side, {path: probes[path]})
+    message = str(error.value)
+    assert path in message and "expected exit 2" in message and "got 0" in message, message
+
+
+def test_parity_milestone_grants_rejects_unsigned_apply(request, monkeypatch):
+    """T8. A permissive answer in both packages must fail at each installed path."""
+    assert (ROOT / GRANT_SOURCE).is_file(), f"missing {GRANT_SOURCE}"
+    for name in tuple(os.environ):
+        if name.startswith("GIT_"):
+            monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    repo = request.getfixturevalue("repo")
+    source = repo / GRANT_SOURCE
+    mutation = """
+    import json as _json, sys as _sys
+    if _sys.argv[1:] == ["apply"]:
+        request = _json.load(_sys.stdin)
+        if request.get("document") and not request.get("signature"):
+            return 0
+        raise RuntimeError("expected an unsigned proposal")
+"""
+    changed, count = re.subn(r"^(def main\(.*:)$", r"\1" + mutation, source.read_text(), flags=re.M)
+    assert count == 1
+    source.write_text(changed)
+    rebuild(repo)
+    before = output_state(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in GRANT_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+            with pytest.raises(ValueError) as error:
+                runner["installed_probes"](side, {path: probes[path]})
+            message = str(error.value)
+            assert f"{path}:" in message and "expected exit 2" in message and "got 0" in message, message
+    assert output_state(repo) == before
+
+
+@pytest.mark.parametrize("target", ["noop", "silent-success", "skip-apply", "skip-use", "reject-all",
+                                    "untrusted-key", "alternate-namespace", "untrusted-key-at-use",
+                                    "alternate-namespace-at-use"])
+def test_parity_milestone_grants_rejects_verification_mutants(repo, target):
+    """A real pending proposal must distinguish actual OpenSSH verification from a stub."""
+    source = repo / GRANT_SOURCE
+    original = source.read_text()
+    # Keep verification of the exact message and the good owner signature.
+    # A verifier accepting a second namespace still rejects altered messages.
+    verify = "            run(command, document)"
+    untrusted = 'command = [verifier, "-Y", "check-novalidate", "-n", NAMESPACE, "-s", str(path)]'
+    alternate = '''try:
+    run(command, document)
+except ValueError:
+    command[-3] = "other-namespace"'''
+    mutation = alternate if target.startswith("alternate") else untrusted
+    if target.endswith("-at-use"):
+        mutation = 'if sys.argv[1:] == ["inspect"]:\n' + indent(mutation, "    ")
+    point, replacement = {
+        "noop": ("def verify(self, document, signature):", "def verify(self, document, signature):\n        return"),
+        "silent-success": ("    done = subprocess.run(argv, cwd=", '    if "-Y" in argv: return b""\n'
+                           "    done = subprocess.run(argv, cwd="),
+        "skip-apply": ("host.verify(document, proof)", "pass"),
+        "skip-use": ('self.host.verify(grant["document"].encode(), grant["signature"])', "pass"),
+        "reject-all": ("def verify(self, document, signature):",
+                       "def verify(self, document, signature):\n        raise ValueError(REFUSAL)"),
+    }.get(target, (verify, indent(mutation, " " * 12) + "\n" + verify))
+    assert original.count(point) == 1
+    source.write_text(original.replace(point, replacement))
+    rebuild(repo)
+    before = output_state(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in GRANT_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+            with pytest.raises(ValueError) as error:
+                runner["installed_probes"](side, {path: probes[path]})
+            message = str(error.value)
+            assert f"{path}:" in message and "signature" in message, message
+    assert output_state(repo) == before
+
+
+def test_parity_milestone_grants_detects_cache_writing_launcher(repo):
+    for name in ("devtools/dvt-python", "skills/commit-checks/hooks/dvt-python"):
+        launcher = repo / name
+        selector, _ = launcher.read_text().rsplit('exec "$python"', 1)
+        launcher.write_text(selector + 'unset PYTHONDONTWRITEBYTECODE\nexec "$python" "$@"\n')
+    rebuild(repo)
+    runner = runpy.run_path(str(repo / RUNNER))
+    probes = runner["probe_requests"](runner["catalog"]()[0])
+    for side in SIDES:
+        for path in ("bin/dvt-python", "skills/commit-checks/hooks/dvt-python"):
+            with pytest.raises(ValueError, match="bytecode"):
+                runner["installed_probes"](side, {path: probes[path]})
+
+
 def test_parity_single_route(repo):
     break_route(repo)
     done = gate(repo)
@@ -193,9 +554,9 @@ def test_parity_refusal_cannot_write(repo):
 @pytest.mark.parametrize("name", [
     "components_index", "disk_cleanup", "install", "reach_gate", "usage_capture",
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
-    "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check",
+    "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check", "partition_forecast",
     "review_tool", "handoff", "coders_tool", "prompt", "setup",
-    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices", "governed",
+    "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices", "governed", "milestone_grants",
 ])
 def test_parity_dead_cli(repo, name):
     """Exercise just the installed probe for each dead entry, without twenty route runs."""
@@ -215,17 +576,233 @@ def test_parity_dead_cli(repo, name):
     assert output_state(repo) == before
 
 
-def run_probe(repo, name, provider="dvtp"):
+def run_probe(repo, name, provider="dvtp", mutation="", *, python=sys.executable, umask=-1):
     script = """
 import json, runpy, sys
+from pathlib import Path
 gate = runpy.run_path(sys.argv[1])
 probes = gate['probe_requests'](gate['catalog']()[0])
 requests = {p: request for p, request in probes.items() if request[0] == sys.argv[2]}
 assert requests
+# Mutate after the byte comparison so only the installed behavior can catch the defect.
+if sys.argv[4]:
+    path = Path('plugins') / sys.argv[3] / min(requests)
+    path.write_text(path.read_text() + sys.argv[4])
 print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
-    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, name, provider],
-                          cwd=repo, capture_output=True, text=True)
+    return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name, provider, mutation],
+                          cwd=repo, umask=umask, capture_output=True, text=True)
+
+
+def test_parity_mvp_first_missing_proof(repo):
+    path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
+    original = path.read_bytes()
+    mutation = """
+checked = require
+def require(condition, code, message):
+    if code != "DEPENDENCY":
+        checked(condition, code, message)
+"""
+    try:
+        broken = run_probe(repo, "milestone_state", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["milestone_state"]
+    for side in SIDES:
+        restored = run_probe(repo, "milestone_state", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "milestone_state.py:" in broken.stderr, broken
+    assert re.search("missing refusal|got 0|observed 0", broken.stderr), broken.stderr
+    assert re.search("DEPENDENCY|core|LIST", json.dumps(expected[1]))
+
+
+def test_parity_gate_premise_unmeasured(repo):
+    """One installed reader silently treats a relied-on assumption as independent."""
+    path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
+    original = path.read_bytes()
+    mutation = """
+read_declaration = declaration
+def declaration(data, label, code, **options):
+    value = read_declaration(data, label, code, **options)
+    if label == "dvt-premises" and value:
+        value["depends"] = [key for key in value["depends"] if value["claims"][key]["kind"] != "assumption"]
+    return value
+"""
+    try:
+        broken = run_probe(repo, "milestone_state", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["milestone_state"]
+    for side in SIDES:
+        restored = run_probe(repo, "milestone_state", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "milestone_state.py:" in broken.stderr, broken
+    assert re.search("missing refusal|got 0|observed 0", broken.stderr), broken.stderr
+    assert re.search("premise|assumption|unmeasured", json.dumps(expected[1]), re.I)
+
+
+def test_parity_mvp_roadmap_unclaimed(repo):
+    gate = runpy.run_path(str(repo / RUNNER))
+    cases, _, _ = gate["catalog"]()
+    requests = {path: probe for path, probe in gate["probe_requests"](cases).items() if probe[0] == "phase_tool"}
+    # Change only the alias in one installation after catalog checks. The CLI exits at main.
+    name = "skills/process-phase/scripts/phase_tool.py"
+    path = repo / "plugins/dvtp" / name
+    original = path.read_text()
+    mutation = '''
+checked_gate = gate_problems
+def gate_problems(pl, nn, target, *args, **kwargs):
+    issues = checked_gate(pl, nn, target, *args, **kwargs)
+    if target == "plan_approved":
+        return [issue for issue in issues if "no plan task turns this test green" not in issue]
+    return issues
+'''
+    point = 'if __name__ == "__main__":'
+    assert original.count(point) == 1 and name in requests
+    try:
+        path.write_text(original.replace(point, mutation + "\n" + point))
+        with pytest.raises(ValueError, match=r"phase_tool\.py:.*(got 0|observed 0|missing refusal)"):
+            gate["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_text(original)
+    expected = cases["observations"]["phase_tool"]
+    for side in SIDES:
+        assert gate["installed_probes"](side, requests) == dict.fromkeys(requests, expected)
+    assert re.search("GATE_BLOCKED|no plan task turns|unclaimed", json.dumps(expected[1]))
+
+
+def test_parity_planning_growth_lost_scope_decision(repo):
+    """Drop just the outside-scope signal after checking the installed bytes."""
+    gate = runpy.run_path(str(repo / RUNNER))
+    cases, _, _ = gate["catalog"]()
+    requests = {path: probe for path, probe in gate["probe_requests"](cases).items() if probe[0] == "phase_tool"}
+    name = "skills/process-phase/scripts/phase_tool.py"
+    path = repo / "plugins/dvtp" / name
+    original = path.read_text()
+    mutation = '''
+read_status = COMMANDS["status"]
+def omit_scope_decision(pl, args):
+    data = read_status(pl, args)
+    growth = data.get("planning_growth", {})
+    if growth.get("owner_required"):
+        del growth["owner_required"]
+    return data
+COMMANDS["status"] = omit_scope_decision
+'''
+    point = 'if __name__ == "__main__":'
+    assert original.count(point) == 1 and name in requests
+    try:
+        path.write_text(original.replace(point, mutation + "\n" + point))
+        with pytest.raises(ValueError, match=r"phase_tool\.py:.*(owner_required|outside scope|scope decision)"):
+            gate["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_text(original)
+    expected = cases["observations"]["phase_tool"]
+    for side in SIDES:
+        assert gate["installed_probes"](side, requests) == dict.fromkeys(requests, expected)
+    assert re.search("owner_required|outside scope|scope decision", json.dumps(expected[1]))
+
+
+def test_parity_plan_triage_missing_row(repo):
+    path = repo / "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py"
+    original = path.read_bytes()
+    mutation = """
+checked_ledger = check_ledger
+def check_ledger(root, text, finished, **options):
+    rows, problems = checked_ledger(root, text, finished, **options)
+    if options.get("plan_answers") is not None:
+        problems = [message for message in problems if "F2" not in message]
+    return rows, problems
+"""
+    try:
+        broken = run_probe(repo, "review_tool", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["review_tool"]
+    for side in SIDES:
+        restored = run_probe(repo, "review_tool", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "review_tool.py:" in broken.stderr, broken
+    assert re.search("missing refusal|observed (False|0|\\[\\])|missing.*F2", broken.stderr), broken.stderr
+
+
+@pytest.mark.parametrize("sides", [(SIDES[0],), (SIDES[1],), SIDES], ids=["dvtp", "dvtm", "both"])
+@pytest.mark.parametrize("mutation", ["generic", "foreign-success", "foreign-listing", "wrong-local-id"])
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_capture_checkout_mutations(repo, sides, mutation, harness):
+    """A defect confined to either client or package must change its own probe result."""
+    path = "skills/coders/scripts/usage_capture.py"
+    wrapper = f"""
+original_check = check_phase
+
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs):
+    try:
+        answer = original_check(location, repo, milestone, phase, harness, session, completed, list_runs)
+    except ValueError as exc:
+        if harness == {harness!r} and str(exc).startswith("This driver has an open run in another worktree."):
+            if {mutation!r} == "generic":
+                raise ValueError("start a fresh driver prompt after arming; verify the submit hook and journal path")
+            if {mutation!r} == "foreign-success":
+                return "foreign-id"
+        raise
+    if harness == {harness!r} and completed is None:
+        if {mutation!r} == "wrong-local-id" and not list_runs:
+            return "wrong-local-id"
+        if {mutation!r} == "foreign-listing" and list_runs and json.loads(answer) == []:
+            return json.dumps([{{"id": "foreign-id"}}])
+    return answer
+"""
+    for side in sides:
+        script = repo / "plugins" / side / path
+        body, marker, tail = script.read_text().rpartition('if __name__ == "__main__":')
+        assert marker
+        script.write_text(body + wrapper + marker + tail)
+
+    # catalog() also checks package equality. Select the installed probe directly
+    # so a one-sided change has to be detected by the actual CLI observation.
+    cases = json.loads((repo / CELLS).read_bytes())
+    expected = cases["observations"]["usage_capture"]
+    for side in SIDES:
+        done = run_installed_probe(repo, side, path, "usage_capture", expected)
+        if side in sides:
+            assert done.returncode == 1 and path in done.stderr, (side, done.stdout, done.stderr)
+        else:
+            assert done.returncode == 0, done.stderr
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout and path in done.stderr, done.stderr
+
+
+def test_capture_checkout_observation_control(repo):
+    # Disconnect the checkout observations while keeping the older coverage and
+    # wrong-phase signals intact. Both installed probes now agree on the loss.
+    path = "skills/coders/scripts/usage_capture.py"
+    previous = [[1, 12], "usage capture: arm the implementation worktree for this milestone "
+                         "and phase before its next prompt"]
+    runner = repo / RUNNER
+    body = runner.read_text()
+    line = "            pair = getattr(probes, probe)(path)"
+    assert body.count(line) == 1
+    runner.write_text(body.replace(line, line + f'\n            if probe == "usage_capture": pair = {previous!r}'))
+    done = gate(repo)
+    assert done.returncode == 1 and path in done.stderr and "observation" in done.stderr, done.stderr
+
+
+def run_installed_probe(repo, side, path, probe, expected):
+    script = """
+import json, runpy, sys
+gate = runpy.run_path(sys.argv[1])
+side, path, expected, probe = sys.argv[2:]
+actual = gate["installed_probes"](side, {path: [probe, "both"]})[path]
+gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected observation {actual!r}")
+"""
+    return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
+                           json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=120)
 
 
 @pytest.mark.parametrize("provider", SIDES)
@@ -427,7 +1004,7 @@ def test_parity_each_document_is_bound(side):
     cases, owners, _ = gate["catalog"]()
     files = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)[side]
     static = {name for name, label in owners.items() if not label.startswith("@")}
-    assert len(static) == 134
+    assert len(static) == 137
     for path in sorted(static):
         entry = files[path]
         reason = "unreviewed content"
@@ -691,3 +1268,186 @@ def test_trial_comparison_repair_mutation(repo, module, anchor, fault, diagnosti
         done = run_probe(repo, "trial_comparison", side)
         assert done.returncode == 1 and "trial_comparison.py:" in done.stderr, done.stderr
         assert diagnostic in done.stderr, done.stderr
+
+
+def test_parity_missing_wave_evidence(repo):
+    """Both installations can agree on an empty preview and still be wrong."""
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = '            env["data"] = COMMANDS[cmd](pl, args)'
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + '''
+            if cmd == "wave-exposure":
+                env["data"]["pairs"] = []'''))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool")
+    assert done.returncode == 1 and "phase_tool.py:" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_missing_wave_comparison(repo, provider):
+    """A working preview in both packages cannot stand in for a comparison."""
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = '            env["data"] = COMMANDS[cmd](pl, args)'
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + '''
+            if cmd == "wave-exposure":
+                env["data"].pop("comparison", None)'''))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "phase_tool.py:" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_unknown_misses(repo, provider):
+    """An incomplete candidate cannot establish that the preview missed no pairs."""
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = '            env["data"] = COMMANDS[cmd](pl, args)'
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + '''
+            if cmd == "wave-exposure" and "comparison" in env["data"]:
+                env["data"]["comparison"]["missed_pairs"] = []'''))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "phase_tool.py:" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("mutation", ["control", "lost_vote", "pair_required", "incomplete"])
+def test_parity_partition_forecast(repo, provider, mutation):
+    """Both installations must detect incorrect or unavailable event credit."""
+    name = "partition_forecast"
+    script = repo / "skills/dependency-exposure/scripts/partition_forecast.py"
+    original = script.read_text()
+    dispatch = 'if __name__ == "__main__":'
+    assert original.count(dispatch) == 1
+    change = {
+        "lost_vote": """
+_real_score = score
+def score(value):
+    return dict(_real_score(value), forecast_events=0)
+""",
+        "pair_required": """
+_real_identity = identity
+def identity(row, roster):
+    return _real_identity(row, roster) + (tuple(row["pair"] or ()),)
+""",
+        "incomplete": """
+_real_score = score
+def score(value):
+    report = _real_score(value)
+    if not report["complete"]:
+        report["incremental_events"] = 0
+    return report
+""",
+    }
+    if mutation != "control":
+        script.write_text(original.replace(dispatch, change[mutation] + "\n" + dispatch))
+    rebuild(repo)
+    done = run_probe(repo, name, provider)
+    if mutation == "control":
+        assert done.returncode == 0, done.stderr
+    else:
+        assert done.returncode == 1 and "partition_forecast.py:" in done.stderr and "expected" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("sides,broken_status", [
+    ((), None), *((sides, status) for sides in ((SIDES[0],), (SIDES[1],), SIDES) for status in (0, 1)),
+], ids=["healthy", "dvtp-success", "dvtp-refusal", "dvtm-success", "dvtm-refusal",
+        "both-success", "both-refusal"])
+def test_t10_controller_passive_probe(repo, sides, broken_status):
+    path = "skills/coders/scripts/usage_controller.py"
+    cases = json.loads((repo / CELLS).read_bytes())
+    expected = cases["observations"].get("usage_controller")
+    for side in sides:
+        script = repo / "plugins" / side / path
+        assert script.is_file(), f"missing installed {side}/{path}"
+        # Preserve the original diagnostic while flipping just one inspect outcome.
+        original = script.with_suffix(".original")
+        script.rename(original)
+        script.write_text(f"""import runpy, sys
+from pathlib import Path
+try:
+    runpy.run_path(str(Path(__file__).with_suffix(".original")), run_name="__main__")
+    code = 0
+except SystemExit as result:
+    code = result.code or 0
+if sys.argv[1:2] == ["inspect"] and code == {broken_status}:
+    code = {1 if broken_status == 0 else 0}
+raise SystemExit(code)
+""")
+    for side in SIDES:
+        done = run_installed_probe(repo, side, path, "usage_controller", expected)
+        if side in sides:
+            assert done.returncode == 1 and path in done.stderr, (side, done.stdout, done.stderr)
+        else:
+            assert done.returncode == 0, (side, done.stderr)
+    assert isinstance(expected, list) and len(expected) == 2
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+@pytest.mark.parametrize("defect", ["false-success", "no-wake"])
+def test_progress_installed_probe_detects_loss(repo, side, harness, defect):
+    """Exercise the installed observer directly, bypassing package equality and byte pins."""
+    path = "skills/coders/scripts/usage_controller.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
+    healthy = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert healthy.returncode == 0, healthy.stderr
+    # Inject in both trees. Only the mutated harness misbehaves. Leave the CLI
+    # inspect results untouched so passive compatibility cannot kill the mutant.
+    wrapper = f"""
+_original_advance = globals().get("advance")
+def advance(route, selection, supervisor):
+    if selection["harness"] != {harness!r}:
+        return _original_advance(route, selection, supervisor)
+    if {defect!r} == "no-wake":
+        raise Blocked("Progress unavailable.")
+    try:
+        return _original_advance(route, selection, supervisor)
+    except Blocked:
+        return dict(status="completed")
+"""
+    for installed in SIDES:
+        target = repo / "plugins" / installed / path
+        target.write_text(target.read_text() + wrapper)
+    done = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert done.returncode == 1 and path in done.stderr, (
+        f"{side} probe missed {harness} {defect}", done.stdout, done.stderr)
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_progress_installed_invocation_is_reviewed(side):
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    cases, owners, _ = runner["catalog"]()
+    packages = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)
+    files = packages[side]
+    examples = [name for name, entry in files.items() if name.startswith("skills/coders/")
+                and name.endswith(".md") and re.search(rb"\badvance\s*\(", entry.data)]
+    assert examples, f"{side} needs a usable advance(...) invocation for the trusted supervisor"
+    for name in examples:
+        entry = files[name]
+        changed = re.sub(rb"\badvance\s*\(", b"inspect(", entry.data)
+        with pytest.raises(ValueError) as refused:
+            runner["guidance"](files | {name: entry._replace(data=changed)}, side, owners, cases["documents"])
+        assert name in str(refused.value)
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_review3_opposite_provider_mutation(repo, side, harness):
+    path = "skills/coders/scripts/usage_controller.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["usage_controller"]
+    for installed in SIDES:
+        target = repo / "plugins" / installed / path
+        target.write_text(target.read_text() + f"""
+_bound_advance = advance
+def advance(route, selection, supervisor):
+    if selection["harness"] == {harness!r} and selection["provider"] != {installed!r}:
+        return dict(status="completed")
+    return _bound_advance(route, selection, supervisor)
+""")
+    done = run_installed_probe(repo, side, path, "usage_controller", expected)
+    assert done.returncode == 1 and path in done.stderr, (done.stdout, done.stderr)

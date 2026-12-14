@@ -1,6 +1,6 @@
 ---
 name: start-milestone
-description: Prepare or resume a development milestone plan, turning requirements and carryovers into phased deliverables, measurable gates and the first draft phase spec. Use when asked to start, plan or initialize a repository milestone. Does not execute phases or close a milestone.
+description: Prepare or resume a development milestone plan, identifying the first useful outcome, its proof and the required additions. Use when asked to start, plan or initialize a repository milestone. Does not execute phases or close a milestone.
 ---
 
 Surface any readiness action on stderr from the workflow selector even when
@@ -16,6 +16,16 @@ settings. Stop if unresolved. Silence grants no authority or exemption from fres
 
 Prepare or resume milestone planning under this repository's development protocol.
 [process-phase](../process-phase/SKILL.md) owns numbered phase execution.
+
+Planning or reporting a gate opens no permission scope. A previous milestone's
+terms never supply a new delegation or plan ruling. On explicit whole-milestone
+execution, follow [auto intake](../process-phase/SKILL.md#auto-intake) after
+resolving the active workflow and provider. Only the external host can use
+the selected plugin's `milestone_intake.py` (Claude Code `${CLAUDE_PLUGIN_ROOT}`,
+Codex resolved absolute root). Keep synced planning on ordinary one-time consent.
+An expired or revoked repository grant cannot cover a new milestone. On a
+fresh delegation, offer separate one-time consent only when the host lists
+it. Never infer approval from an earlier receipt.
 
 ## Check the existing plan gate
 
@@ -63,6 +73,8 @@ The earlier native checkpoint alone could not establish the final review.
 
 Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
 
+For an unattended walk, bind the external supervisor, installed provider, approved ordered phases, separate review capacity and checkpoint protocol at intake. When the owner also authorized execution, after the plan gate the ongoing supervisor calls the coders skill’s `advance(route, selection, supervisor)` in the approved checkout. Return a pending prerequisite if that integration is unavailable.
+
 ## Resolve the milestone and scope
 
 Accept `start-milestone <milestone>` or “plan the next milestone.” This is
@@ -92,6 +104,21 @@ project's own scaffold workflow (`references/project.md`); do not silently
 invoke another skill or create an alternative scaffold. Author new planning
 artifacts within the requested scope. Preserve PROJECT.md, other milestone
 records and unrelated user files.
+
+## Choose the first useful result
+
+Before dividing up a source, name one outcome the owner can try. Give a
+representative input, public action, observable result and cheap focused check.
+A library call, migration or document can itself be the requested outcome.
+Set a time budget and first-result checkpoint in the plan. Reserve the first
+effort for that demonstration using the smallest real asset.
+
+Start with one core phase. Remove each proposed prerequisite in turn. Keep
+and explain an extra core phase only if the example fails without it or a
+binding constraint requires it. Assign every obligation to the core, a
+required addition or an authorized deferral with a destination. Keep each
+input with its first mandatory consumer. Outline later outcomes, dependencies
+and acceptance criteria until the preceding proof is available.
 
 ## Harvest, reconcile and partition
 
@@ -160,15 +187,49 @@ unresolved rather than inventing executable gates. Distinguish proposed,
 owner-approved and explicitly delegated rulings, with dates/scope/hashes for
 actual approval. Planning authorship is not approval or publication authority.
 
-Prepare detailed contracts only for the first ready phase, at
-`notes/phase-<ID>-spec.md`, following the
-[spec note contract](../process-phase/references/spec-note-contract.md) and
-[standing rules](../process-phase/references/standing-rules.md). Authoring this
-draft does not run process-phase or record its owner gate. Retain any existing
-spec for the phase workflow. If required decisions
-or inputs are absent, retain a clearly blocked draft naming those gaps; do not
-claim execution readiness. Later phases remain actionable outlines until their
-prerequisites are known.
+For new plans put each declaration on its own physical line. For example,
+
+```text
+dvt-mvp {"version":1,"outcome":"Read a project file","core":["phase-1"],"requirement":"REQ-1","command":"pytest tests/test_reader.py","expected":"Return both lines in order","checkpoint":"first focused run"}
+dvt-plan-review {"driver":"codex"}
+```
+
+For native progress, `core` is a nonempty prefix of the unique required
+`dvt-close` phase IDs in order. Each core phase after the first depends on
+its predecessor. The last core phase must select this exact requirement
+and command. Every addition depends directly or transitively on its proof.
+The executable check must judge the output described by `expected`.
+
+Under §4 use `### Phase 1` headings and give each obligation a stable ID,
+producer and first consumer. Preserve the ID when moving it. For example,
+
+```text
+dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}
+dvt-obligation {"id":"csv","defer":"export milestone"}
+```
+
+At each retained draft, review and amendment compare the plan, phase sections
+and specs with the first and previous versions. Use the selected phase ID.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" status --planning --milestone NAME --phase phase-1 --format json
+```
+
+Use the [counting rules](../process-phase/references/review-convergence.md#planning-growth)
+by hand if a sync omits this reader. Put measurements in the review or
+record outside the measured files. Use the last phase's actual costs and
+open questions to narrow the next addition within the existing grant.
+
+Name the actual plan driver. Commit the draft before the independent review.
+Follow [plan rounds and approval](../process-phase/references/review-convergence.md#plan-rounds-and-approval).
+Classify the original seat IDs before repair. One round is the default,
+including when the project requires a Full panel.
+
+Complete plan review and obtain the plan ruling before detailing the first
+spec. Preserve existing drafts. When phase work is authorized, process-phase
+uses the [spec note contract](../process-phase/references/spec-note-contract.md)
+and [standing rules](../process-phase/references/standing-rules.md) for the
+first ready phase. Leave missing inputs and decisions explicit.
 
 A milestone-local README can link the canonical plan/spec, readiness, pending
 decisions and next action. Do not add a global STATE.md, duplicate roadmap, empty
@@ -216,7 +277,7 @@ record digests for the [phase receipt](../process-phase/SKILL.md#native-mileston
 It creates no roadmap, approval or phase start. Keep earlier records intact.
 Synced projects without this plugin command continue their existing protocol.
 
-Report the canonical plan and first draft spec, phase count, readiness, decisions
+Report the canonical plan, first example, phase count, readiness, decisions
 and next action. Default `auto=false`; implementation follows the concrete spec's
 owner gate. Existing explicit delegation remains effective within its scope.
 Hand off to process-phase only when the user selects that execution workflow;

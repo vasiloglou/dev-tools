@@ -1,0 +1,16 @@
+{
+  "action": "adapt",
+  "reason": "Reconcile PR 147 against the pre-merge component index at f46a8d58. Reuse the incoming intake, local review and permission modules. Adapt the controller and grants to the existing usage_capture.check_phase turn and completion checks.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py",
+    "skills/milestone/process-phase/scripts/local_review.py",
+    "skills/milestone/process-phase/scripts/milestone_grants.py",
+    "skills/milestone/process-phase/scripts/milestone_intake.py",
+    "skills/milestone/process-phase/scripts/milestone_permissions.py"
+  ],
+  "receipts": [
+    "deaf40639d8743ff9d053218edeca971"
+  ],
+  "version": 1,
+  "id": "1d14a63980704a038c6c58db401b0dfa"
+}

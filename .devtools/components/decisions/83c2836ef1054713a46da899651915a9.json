@@ -1,0 +1,13 @@
+{
+  "action": "reuse",
+  "reason": "Reuse PR 150's partition forecast module unchanged from main. Prior searches for reverse dependencies and importers identified phase_tool for roadmap dependencies. The separate forecast evaluates hidden partitions, and does not duplicate phase selection or alter milestone permissions.",
+  "files": [
+    "skills/dependency-exposure/scripts/partition_forecast.py"
+  ],
+  "receipts": [
+    "130c0074d83d4b688322f53c9a765500",
+    "00f4eb43cb4e41618aa61e3c0f652a27"
+  ],
+  "version": 1,
+  "id": "83c2836ef1054713a46da899651915a9"
+}

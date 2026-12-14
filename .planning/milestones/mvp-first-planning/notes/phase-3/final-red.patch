@@ -1,0 +1,87 @@
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index d8296cae..71a62ee8 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -2653,6 +2653,33 @@ def test_plan_triage_r1_regression_declarations(tmp_path, item):
+         assert any("unique finding IDs" in problem for problem in problems)
+ 
+ 
++@pytest.mark.parametrize("item", ["| F1 | blocking |\n- **F1.** Missing check",
++                                  "- **F1.** Missing check\n| F1 | blocking |",
++                                  "- **F1.** Missing check\n`F1` (see above) fails.",
++                                  "| F1 | blocking |"])
++def test_plan_triage_r2_regression_mentions(tmp_path, item):
++    import runpy
++    check = runpy.run_path(str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
++    answers = {"codex": item + "\nVERDICT: CHANGES_REQUESTED\n"}
++    assert not check(tmp_path, plan_ledger(plan_row()), True, plan_answers=answers)[1]
++    assert "codex: missing F1" in check(tmp_path, "No findings.", True, plan_answers=answers)[1]
++
++
++@pytest.mark.parametrize("field", [
++    """['REQ-CORE-001-EXTRA', XREQ-CORE-002, "REQ-CORE-003", 'REQ-CORE-004'] # REQ-NO-005""",
++    """# core\n  - REQ-CORE-001-EXTRA\n  - XREQ-CORE-002\n  - 'REQ-CORE-003' # REQ-NO-005\n  - "REQ-CORE-004" """,
++])
++def test_plan_triage_r2_regression_obligations(tmp_path, field):
++    import runpy
++    review = runpy.run_path(str(ROOT / "plugins/dvtp/skills/process-phase/scripts/review_tool.py"))
++    ids = review["plan_obligations"]({"01-01-PLAN.md": f"---\nrequirements: {field}\n---\n".encode()})
++    row = plan_row(Action="add", Obligation="REQ-CORE-001", Disposition="open")
++    problems = review["check_ledger"](tmp_path, plan_ledger(row), False, plan_answers={"codex": DEFECT},
++                                      obligations=ids)[1]
++    assert "codex/F1: cite an authorized obligation" in problems
++    assert ids == {"REQ-CORE-003", "REQ-CORE-004"}
++
++
+ def test_plan_triage_r1_regression_requirements(tmp_path):
+     import runpy
+     scripts = ROOT / "plugins/dvtp/skills/process-phase/scripts"
+@@ -2830,15 +2857,18 @@ def test_plan_triage_dispatch(project, case):
+         assert "completeness" in diagnostic.lower()
+ 
+ 
+-@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat", "repair", "r1_regression_informal"])
++@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat", "repair", "r1_regression_informal",
++                                  "r2_regression_informal", "r2_regression_draft", "r2_regression_live"])
+ def test_plan_triage_full_panel(tmp_path, panel, case, monkeypatch):
+     from test_tools import triage_draft, triage_round
+ 
+-    informal = case == "r1_regression_informal"
++    informal = case.endswith("_informal")
+     p = triage_draft(tmp_path, marker=not informal)
+     if informal:
+         monkeypatch.delenv("CLAUDECODE", raising=False)
+         p.plan = p.plan.rename(p.notes / "plan.md")
++    elif case == "r2_regression_draft":
++        p.plan = p.plan.rename(p.notes / "draft.md")
+     m, settings, seen, _, responses = panel
+     coordinator = settings["coordinator"]
+     activate_panel_fixture(panel, enlarged=True)
+@@ -2866,14 +2896,25 @@ def test_plan_triage_full_panel(tmp_path, panel, case, monkeypatch):
+     if case != "missing peer":
+         rows.append(plan_row("kimi"))
+     fixture_answer(out, DEFECT, plan_ledger(*rows))
+-    if informal:
++    if informal or case.startswith("r2_regression"):
+         import runpy
+-        commit(p.root, "retain the informal Full review")
++        commit(p.root, "retain the Full review")
+         helper = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))
+         history = helper["PlanHistory"](p.root, p.plan, "HEAD", True)
+         rounds, policy = history.rounds(), history.draft("HEAD")[1]
+         assert [row["Id"] for row in history.history(rounds, policy)[0][0]["claude"]] == ["F1"]
++        if case == "r2_regression_informal":
++            p.plan.write_text(p.plan.read_text() + "Specify sorted output.\n" + plan_selection("codex", **PLAN_GRANT))
++            commit(p.root, "amend the classified draft and select round two")
++            second = triage_round(p, 2)
++            brief = json.loads((second / "brief.json").read_bytes())
++            packet = helper["panel_caller_packet"](p.root, second, brief, "full")
++            assert not helper["plan_dispatch"](p.root, second, brief, "claude", panel=packet)
++            return
+         p.plan.write_text("Changed after review\n")
++        with pytest.raises(helper["PanelRefusal"], match="stale_subject"):
++            history.history(rounds, policy)
++        p.plan.unlink()
+         with pytest.raises(helper["PanelRefusal"], match="stale_subject"):
+             history.history(rounds, policy)
+         return

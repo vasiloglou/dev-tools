@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from test_tools import commit, new_project, state
+from test_tools import commit, new_project, pre_mvp_writer, state
 
 
 SCRIPT = ".claude/skills/process-phase/scripts/phase_tool.py"
@@ -28,7 +28,8 @@ def call(root, *args, env=None):
 def paid(tmp_path):
     root = new_project(tmp_path)
     assert call(root, "setup")[0] == 0
-    assert call(root, "init", "--phase", "1")[0] == 0
+    with pre_mvp_writer(root / ".claude/skills/process-phase"):
+        assert call(root, "init", "--phase", "1")[0] == 0
     pdir = next((root / ".planning/phases").glob("01-*"))
     (pdir / "01-CONTEXT.md").write_text("---\ntrial_home: evidence/local\n---\n")
     (root / ".planning/DECISIONS.md").write_text("| DEC-001 | Local fixture |\n")

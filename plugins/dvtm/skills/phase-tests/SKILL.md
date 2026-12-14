@@ -125,6 +125,11 @@ verification. The old green cannot establish completion for the new lock.
 - **Do not assert on** private helpers or module internals that the plan is free to reshape.
 - **Guard tests** that pin existing behaviour which must not regress may import existing modules directly. They are green at red by design; label them `guard` in NN-TESTS.md.
 
+For a roadmap with `mvp_version: 1`, assert the first public result on the
+frozen input. Put its exact pytest node in a `contract` row of the Traceability
+table and keep guards separate. Check the output even when the command exits 0.
+The first plan claims this case in a task and names it in `mvp_case`.
+
 ## Rule 4 — Determinism
 
 - **Seeds.** Use explicit seeds in every sampling call, and assert set-level properties (a count of distinct results), not exact samples, unless the test is a golden.
@@ -167,9 +172,19 @@ Import not-yet-existing modules **inside** test functions or fixtures, not at mo
 A named roadmap path runs regardless of status, even with a different
 numeric `--phase`. A milestone selection stays within its own directory.
 
+For the prototype, match `phase_planning_dir` and `phase_acceptance_dir` in
+pytest to the project's planning and acceptance roots. The authorized wave
+check uses `--phase NN` and the exact node together in the committed tree.
+
 This is why the plain suite stays green while a phase's tests are red, and why a phase's tests become regression tests after `phase_tool.py complete --phase NN`.
 
 ## Rule 7 — The TESTLOCK
+
+Check each required fact in CONTEXT's `dvt-premises` against a matching
+authorized observation in `prove.md`. See the roadmap Discuss reference.
+Keep predictions about the new behavior in the tests. A lock with
+`premises_sha256` retains the selected claims and observations through
+re-locks. A missing measurement holds only the dependent decision.
 
 For the first lock, check the red result, traceability table and checklist. If
 the calling roadmap phase has a verified `auto=true` grant for this exact phase,
@@ -184,7 +199,8 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/
 
 - `NN-TESTLOCK.json` has the shape `{"phase": "NN", "created": "YYYY-MM-DD", "files": {…}, "fixtures": {…}}`. It covers every file in the phase's acceptance directory (tests, `pNN_helpers.py`, `conftest.py`, data files) and every declared fixture (data, golds, replay cassettes, goldens), so a fixture cannot be edited to turn a test green.
 - A lock is written once; a second `--write` fails with `LOCK_EXISTS`.
-- `check --testlock NN` is gate PG3. Any edit shows up as a `testlock` issue.
+- `check --testlock NN` is gate PG3. File edits produce a `testlock` issue.
+  Changed required evidence produces a `premise` issue.
   New locks with fixtures set `fixture_inventory` to `exact`. The check verifies
   the phase ID and re-enumerates those directories to detect additions. Use
   ordinary project files without redirected paths. Older locks check the

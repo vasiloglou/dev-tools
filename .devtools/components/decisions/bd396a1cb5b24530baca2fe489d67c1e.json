@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the plan reader and overlap predicates on immutable blobs. Keep wave admission and its writes separate.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "16b6416b855e4fdab893a3a6fcb68e4b",
+    "4477cd8452664d7897efe93d398c3aac"
+  ],
+  "version": 1,
+  "id": "bd396a1cb5b24530baca2fe489d67c1e"
+}

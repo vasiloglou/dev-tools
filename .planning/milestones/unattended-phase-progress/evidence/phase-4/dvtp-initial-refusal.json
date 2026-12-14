@@ -1,0 +1,32 @@
+{
+  "provider": "dvtp",
+  "candidate": "58dd6ecb2fd53b333aa300f32dd161e6ca052921",
+  "package": "40b076b80f88992a9ff3b34f56e014db59bee1b6c1649a7c8e36f542df2d79e5",
+  "origin": "A",
+  "target": "B",
+  "provider_denied": true,
+  "route_denied": true,
+  "qualification": {
+    "events": [
+      "reserved",
+      "entry",
+      "stop",
+      "completed"
+    ],
+    "observed": 1,
+    "root": "B",
+    "shell": null,
+    "unit": "qualification"
+  },
+  "attempted_control": "interruption",
+  "reservation": "refused",
+  "effective_configuration_match": false,
+  "account_match": true,
+  "route_match": true,
+  "turn_started": false,
+  "implementation_entry": false,
+  "changes": 0,
+  "charges": 2,
+  "remaining_local_capacity": 4,
+  "reviews": 0
+}

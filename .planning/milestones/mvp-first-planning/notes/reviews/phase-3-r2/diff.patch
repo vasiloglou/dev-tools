@@ -1,0 +1,2450 @@
+diff --git a/skills/milestone/process-phase/references/review-convergence.md b/skills/milestone/process-phase/references/review-convergence.md
+index b525ee17..e025813f 100644
+--- a/skills/milestone/process-phase/references/review-convergence.md
++++ b/skills/milestone/process-phase/references/review-convergence.md
+@@ -12,7 +12,11 @@ A new milestone plan needs one independent review. Roadmap plans need none
+ unless the owner selects one. Keep the existing permissions for the tool,
+ packet and cost. A selection records scope. It cannot authorize a launch.
+ 
+-Commit the draft first. Include exactly one line for the actual driver.
++Commit the draft and any review settings first. A synced helper uses its
++own settings. The project can also require a panel and select the coordinator.
++Keep that policy in effect through approval.
++
++Include exactly one line for the actual driver.
+ For example, a Codex driver using the default milestone allowance writes
+ 
+ ```text
+@@ -60,8 +64,9 @@ The owner judges any additional stop criterion and changes in scope.
+    blocks further review. A stop leaves every blocker to be resolved.
+ 5. Commit the dispositions. If the ruled bytes differ from the latest
+    reviewed draft, the owner must account for the change. Put one line in
+-   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Replace
+-   both placeholders with full SHA-256 values. For a roadmap use the
++   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Commit the
++   ruling as a regular file and keep it clean at approval, including after
++   gaps. Replace both placeholders with full SHA-256 values. For a roadmap use the
+    existing plan-set digest over the sorted filename-to-digest mapping.
+ 
+ ```text
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index 0cbc8897..a98a43ca 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -251,13 +251,15 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
+     return settings
+ 
+ 
+-def load_runtime_settings(root: Path | None = None, *, historical: bool = False) -> dict:
++def load_runtime_settings(root: Path | None = None, *, historical: bool = False,
++                          project_raw: bytes | None = None, synced_raw: bytes | None = None) -> dict:
++    """Apply the same overlay to the live files or their retained Git blobs."""
+     project_file = checkout_root(root) / ".devtools" / "review_tool.settings.json"
+     if PLUGIN:
+-        return load_settings(project_file, historical=historical)
+-    settings = load_settings(historical=historical)
+-    if project_file.is_file():
+-        project_settings = load_settings(project_file, defaults=settings, historical=historical)
++        return load_settings(project_file, historical=historical, raw=project_raw)
++    settings = load_settings(historical=historical, raw=synced_raw)
++    if project_raw is not None or project_file.is_file():
++        project_settings = load_settings(project_file, defaults=settings, historical=historical, raw=project_raw)
+         if project_settings["panel_policy"] == "required":
+             settings["panel_policy"] = "required"
+         settings["panel_coordinator"] = project_settings["panel_coordinator"]
+@@ -2673,12 +2675,23 @@ def says_none(text: str) -> bool:
+ 
+ def declarations(answer):
+     """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels = []
++    labels, declared = [], set()
+     for line in answer.splitlines():
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
+-        if label:
+-            labels.append(label[1])
++        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
++        if not label:
++            continue
++        fid = label[1]
++        # A class summary and an inline code reference can follow a finding.
++        # Keep substantive table rows and repeated declarations for the duplicate check.
++        cells = split_row(line) if "|" in line else []
++        summary = len(cells) == 2 and cells[0] == fid and cells[1].lower() in CLASSES
++        if summary or re.match(rf"^\s*`{fid}`\s+\w", line):
++            if fid in declared:
++                continue
++        else:
++            declared.add(fid)
++        labels.append(fid)
+     return labels
+ 
+ 
+@@ -2772,9 +2785,21 @@ def plan_obligations(blobs):
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+             continue
+-        for field in re.findall(r"(?m)^requirements:([^\n]*(?:\n[ \t]*- [^\n]*)*)", front[1]):
+-            for line in field.splitlines():
+-                ids.update(re.findall(r"REQ-[A-Z]+-\d+", line.partition("#")[0]))
++        # Mirror phase_tool.frontmatter_list's flat list boundary. A synced
++        # milestone helper can run without the roadmap script beside it.
++        inside = False
++        for line in front[1].splitlines():
++            if not line.strip():
++                continue
++            if line.startswith("requirements:"):
++                value = line.partition(":")[2]
++                inside = True
++            elif inside and line.lstrip().startswith("- "):
++                value = line.lstrip()[2:]
++            else:
++                inside = False
++                continue
++            ids.update(re.findall(r"REQ-[A-Z]+-\d+", value.partition("#")[0]))
+     return ids
+ 
+ 
+@@ -2838,8 +2863,10 @@ def plan_answers(root, out, files, brief, blobs, reviewer, settings):
+         binding = plan_object(files["panel-round.json"])
+         packet = freeze_panel_packet(root, out, panel_brief(brief, "full", {}), blobs=blobs)
+         driver = "codex" if reviewer == "claude" else "claude"
++        # Informal notes have no native ruling to supersede the live subject.
++        informal = len(blobs) == 1 and Path(next(iter(blobs))).parts[-2:] == ("notes", "plan.md")
+         gate = read_panel_gate(settings, packet, binding["round_id"], driver, binding["packet_sha256"],
+-                               superseded=ReviewedPlan(brief["head"]))
++                               superseded=None if informal else ReviewedPlan(brief["head"]))
+         report = current_panel_report(configured_panel_coordinator(settings), binding["round_id"])
+         plan_require(report["eligibility"] == "eligible" and report["profile"] == "full"
+                      and set(report["seats"]) == set(PANEL_SEATS) and gate["answer"] == answer,
+@@ -2876,6 +2903,7 @@ class PlanHistory:
+         self.home = self.folder / (self.number + "-EVIDENCE" if self.number else "") / "reviews"
+         self.pattern = f"{self.number}-*-PLAN.md" if self.number else self.path.name
+         self.settings = Path(".devtools/review_tool.settings.json")
++        self.synced = SETTINGS_FILE.relative_to(root) if not PLUGIN and SETTINGS_FILE.is_relative_to(root) else None
+         self.cache = {}
+ 
+     def git(self, *args):
+@@ -2911,12 +2939,13 @@ class PlanHistory:
+         return {str(path): self.cache[oid] for path, (_, oid) in entries.items()}
+ 
+     def draft(self, rev):
++        configs = [self.settings] if self.synced is None else [self.settings, self.synced]
+         entries = {path: (mode, oid) for path, mode, oid in self.tree(rev, self.folder if self.number else self.path,
+-                                                                     self.settings)
+-                   if path == self.settings or path.parent == self.folder and path.match(self.pattern)}
++                                                                     *configs)
++                   if path in configs or path.parent == self.folder and path.match(self.pattern)}
+         blobs = self.blobs(entries)
+-        config = blobs.pop(str(self.settings), b"{}")
+-        settings = load_settings(raw=config) if PLUGIN else load_runtime_settings(self.root)
++        settings = load_runtime_settings(self.root, project_raw=blobs.pop(str(self.settings), b"{}"),
++                                         synced_raw=blobs.pop(str(self.synced), b"{}") if self.synced else None)
+         plan_require(blobs, "missing draft")
+         return blobs, settings
+ 
+@@ -3068,6 +3097,18 @@ class PlanHistory:
+                          and isinstance(delta.get("reason"), str) and delta["reason"].strip(),
+                          "account for reviewed and ruled digests with dvt-plan-delta")
+ 
++    def roadmap_ruling(self):
++        """Read the selected roadmap's ruling at the same revision as the plan set."""
++        path = self.home.parent / "plan-ruling.md"
++        entries = {p: (mode, oid) for p, mode, oid in self.tree(self.rev, path)}
++        plan_require(not entries or entries.keys() == {path}, "use a regular plan-ruling.md")
++        files = self.blobs(entries)
++        if self.live:
++            plan_require(not self.git("--no-optional-locks", "status", "--porcelain", "--", ":(literal)" + str(path)),
++                         "commit and retain a clean plan-ruling.md")
++            self.check_live(files)
++        return files.get(str(path), b"")
++
+     def validate(self, *, out=None, reviewer=None, ruling=b"", run=None, panel=None):
+         rounds = self.rounds()
+         number = self.retained(rounds, out)
+@@ -3088,7 +3129,7 @@ class PlanHistory:
+         if history:
+             plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
+         if out is None:
+-            self.check_delta(last, draft, ruling)
++            self.check_delta(last, draft, self.roadmap_ruling() if self.number else ruling)
+         else:
+             plan_require(not measured["stop"], "stop: " + measured.get("reason", ""))
+             self.launch(out, number, prior, draft, settings, reviewer, run, panel)
+@@ -3105,7 +3146,7 @@ PLAN_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexEr
+                subprocess.SubprocessError)
+ 
+ 
+-def plan_approval(root, path, rev, live, ruling, *, crlf=None, report=None):
++def plan_approval(root, path, rev, live, ruling=b"", *, crlf=None, report=None):
+     """Return an approval diagnostic without changing the project or coordinator."""
+     try:
+         history = PlanHistory(root, path, rev, live, crlf)
+diff --git a/skills/phase/process-phase/references/plan.md b/skills/phase/process-phase/references/plan.md
+index e2327e8c..e4b041a3 100644
+--- a/skills/phase/process-phase/references/plan.md
++++ b/skills/phase/process-phase/references/plan.md
+@@ -119,8 +119,9 @@ Use `review_tool.py brief` with `--subject plan` and one `--file` per plan in
+ filename order. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
+ reply and each seat's classifications before editing. Use the shared plan
+ round rules in `review-convergence.md`. Retain history through gaps. For a
+-repair, record `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
+-plan-set digests and the owner's reason. A Full panel counts once. Even in
++repair, commit `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
++plan-set digests and the owner's reason. Keep that regular file unchanged
++in the index and working tree at approval. A Full panel counts once. Even in
+ auto mode another round requires explicit owner selection, remaining budget,
+ a stop criterion and sufficient evidence that no stop has fired.
+ 
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index fd82b5e2..ea5767d8 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -4316,15 +4316,13 @@ def evidence_problems(pl: Planning, nn: str) -> list:
+     return []
+ 
+ 
+-def roadmap_plan_review(pl, paths, evidence):
++def roadmap_plan_review(pl, paths):
+     """Reuse the installed alias or a synced copy beside phase_tool."""
+     script = (PLUGIN / "skills/process-phase/scripts/review_tool.py" if PLUGIN else SCRIPT_DIR / "review_tool.py")
+     if not script.is_file():
+         return "plan review: missing review_tool.py"
+     helper = runpy.run_path(str(script))
+-    ruling = evidence.parent / "plan-ruling.md"
+-    return helper["plan_approval"](pl.root, paths[0], "HEAD", True,
+-                                   ruling.read_bytes() if ruling.is_file() else b"")
++    return helper["plan_approval"](pl.root, paths[0], "HEAD", True)
+ 
+ 
+ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=None) -> list:
+@@ -4349,7 +4347,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+                 dedup_require(contract, f"run dedup-init {nn} before plan approval")
+                 paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
+                 dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+-                if current and paths and (problem := roadmap_plan_review(pl, paths, evidence)):
++                if current and paths and (problem := roadmap_plan_review(pl, paths)):
+                     problems.append(problem)
+                 for path in paths:
+                     dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 27a26e1a..a498f440 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,8 +39,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "1b47d1c76b52ca12047420e134e52d3ea74e28298669fa78f65549d41517ea15",
+-    "tests/fixtures/plugin-parity/cells.json": "788252fa6f7442a6c36f286b85d77c4360857fbd59ebe1b130a822d1cdd3628e",
++    "devtools/plugin_parity.py": "f7ecb3735292e2e8c903097240a592f61d03d46c3331e6802edda407e24d11b6",
++    "tests/fixtures/plugin-parity/cells.json": "e1e3679e3afc9a4a4312423b537a7c5809367e9642dee69da2adfa0f3b7388e4",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 12ebd937..7185dacb 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "788252fa6f7442a6c36f286b85d77c4360857fbd59ebe1b130a822d1cdd3628e"
++CASE_SHA256 = "e1e3679e3afc9a4a4312423b537a7c5809367e9642dee69da2adfa0f3b7388e4"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap"},
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 3e28e249..cc36aa4e 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "1b47d1c76b52ca12047420e134e52d3ea74e28298669fa78f65549d41517ea15",
+-        "tests/fixtures/plugin-parity/cells.json": "788252fa6f7442a6c36f286b85d77c4360857fbd59ebe1b130a822d1cdd3628e",
++        runner: "f7ecb3735292e2e8c903097240a592f61d03d46c3331e6802edda407e24d11b6",
++        "tests/fixtures/plugin-parity/cells.json": "e1e3679e3afc9a4a4312423b537a7c5809367e9642dee69da2adfa0f3b7388e4",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 7f076e44..3b43cc49 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -405,7 +405,7 @@
+     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+     "skills/process-milestone-phase/references/milestone-record-format.md": "ef17e240adc2e80f69d37a595e3d57d2005980b33052f5db11dafcc54327ed28",
+     "skills/process-milestone-phase/references/review-and-record.md": "b8b9ce0303d8395bb2c45aacea3fe6b65af94e4f7fb7470dafb289748438c8ca",
+-    "skills/process-milestone-phase/references/review-convergence.md": "1145bcc84ad556bf5c96e524bf73e7456279db26bc870264f09a7a972d8bc805",
++    "skills/process-milestone-phase/references/review-convergence.md": "685823feb0efec76fcb7ff432ceb0e861f5c4a320dae6049c1a764b4d58d9840",
+     "skills/process-milestone-phase/references/review-tool.md": "bfc2f6ef1e3a6cca8ba9899416863834b6e4e96234cef42f28bccf983cdc14c4",
+     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-milestone-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
+@@ -436,11 +436,11 @@
+     "skills/process-phase/references/milestone-record-format.md": "ef17e240adc2e80f69d37a595e3d57d2005980b33052f5db11dafcc54327ed28",
+     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+     "skills/process-phase/references/plan.md": {
+-      "dvtp": "bc12660e0349c805a6c94015795d002b4d804d3abde207a420f4412bd8262c4c",
+-      "dvtm": "d01eaa084e9928f755ee36e3dc258cc6d26c116e6c2f3a9eeb126b2e58023667"
++      "dvtp": "3b1a049e5647ff00cd03eb2e7e1e85ec9704c97f6a01ae0695b4b7a9c7925d16",
++      "dvtm": "2616a9f2fa62b72a60038fc46fd7b96d9c02ff916fb09a41ef1764dcbb7b0c10"
+     },
+     "skills/process-phase/references/review-and-record.md": "b8b9ce0303d8395bb2c45aacea3fe6b65af94e4f7fb7470dafb289748438c8ca",
+-    "skills/process-phase/references/review-convergence.md": "1145bcc84ad556bf5c96e524bf73e7456279db26bc870264f09a7a972d8bc805",
++    "skills/process-phase/references/review-convergence.md": "685823feb0efec76fcb7ff432ceb0e861f5c4a320dae6049c1a764b4d58d9840",
+     "skills/process-phase/references/review-tool.md": "bfc2f6ef1e3a6cca8ba9899416863834b6e4e96234cef42f28bccf983cdc14c4",
+     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
+@@ -494,8 +494,8 @@
+     },
+     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+     "skills/process-roadmap-phase/references/plan.md": {
+-      "dvtp": "bc12660e0349c805a6c94015795d002b4d804d3abde207a420f4412bd8262c4c",
+-      "dvtm": "d01eaa084e9928f755ee36e3dc258cc6d26c116e6c2f3a9eeb126b2e58023667"
++      "dvtp": "3b1a049e5647ff00cd03eb2e7e1e85ec9704c97f6a01ae0695b4b7a9c7925d16",
++      "dvtm": "2616a9f2fa62b72a60038fc46fd7b96d9c02ff916fb09a41ef1764dcbb7b0c10"
+     },
+     "skills/process-roadmap-phase/references/specify.md": {
+       "dvtp": "174722c656956d48553fb789c727871c917b46b2325099d0f22be2ac3f8b7ce5",
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index b358f62e..d8296cae 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -2639,6 +2639,69 @@ def test_plan_triage_authorized_requirements(panel):
+     assert obligations(plans) == {"REQ-CORE-001", "REQ-CORE-002"}
+ 
+ 
++@pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",
++                                  "- **F1.** Missing check\n| F1 | blocking |\n`F1` also fails here."])
++def test_plan_triage_r1_regression_declarations(tmp_path, item):
++    import runpy
++    check = runpy.run_path(str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
++    answer = item + "\nVERDICT: APPROVE\n"
++    ledger = plan_ledger(plan_row())
++    assert "codex: missing F1" in check(tmp_path, "No findings.", True, plan_answers={"codex": answer})[1]
++    assert not check(tmp_path, ledger, True, plan_answers={"codex": answer})[1]
++    for duplicate in ("- **F1** Another issue", "### F1 — Second issue", "| F1 | Another issue |"):
++        problems = check(tmp_path, ledger, True, plan_answers={"codex": duplicate + "\n" + answer})[1]
++        assert any("unique finding IDs" in problem for problem in problems)
++
++
++def test_plan_triage_r1_regression_requirements(tmp_path):
++    import runpy
++    scripts = ROOT / "plugins/dvtp/skills/process-phase/scripts"
++    phase = runpy.run_path(str(scripts / "phase_tool.py"))
++    review = runpy.run_path(str(scripts / "review_tool.py"))
++    text = ("---\nrequirements: # core\n  - 'REQ-CORE-001'\n\n  - REQ-CORE-002  # REQ-NO-003\n"
++            "turns_green:\n  - REQ-NO-004\n---\n- REQ-NO-005\n")
++    expected = {"REQ-CORE-001", "REQ-CORE-002"}
++    assert set(phase["parse_plan"](text)["requirements"]) == expected
++    ids = review["plan_obligations"]({"01-01-PLAN.md": text.encode()})
++    row = plan_row(Action="add", Obligation="REQ-CORE-002", Disposition="open")
++    assert not review["check_ledger"](tmp_path, plan_ledger(row), False, plan_answers={"codex": DEFECT},
++                                      obligations=ids)[1]
++    assert ids == expected
++    for field in ("[REQ-V2-01, REQ-1]", "[\n  REQ-CORE-003\n]", "\n  # comment\n  - REQ-CORE-003"):
++        text = f"---\nrequirements: {field}\n---\n"
++        assert not phase["parse_plan"](text)["requirements"]
++        assert not review["plan_obligations"]({"01-01-PLAN.md": text.encode()})
++
++
++def test_plan_triage_r1_regression_sync_policy(project):
++    import runpy
++    script = project / SCRIPT
++    local = script.with_suffix(".settings.json")
++    local.write_text(json.dumps(dict(codex_model="project-model")))
++    overlay = project / ".devtools/review_tool.settings.json"
++    overlay.parent.mkdir(exist_ok=True)
++    coordinator = dict(database="/example/state", witness="/example/witness", project="fixture")
++    overlay.write_text(json.dumps(dict(panel_policy="required", panel_coordinator=coordinator, codex_model="other")))
++    path = project / "notes/plan.md"
++    path.write_text(plan_selection("claude"))
++    head = commit(project, "require Full over synced defaults")
++    helper = runpy.run_path(str(script))
++    policy = helper["load_runtime_settings"](project)
++    assert policy["panel_policy"] == "required" and policy["codex_model"] == "project-model"
++    assert policy["panel_coordinator"] == coordinator
++    out = project / "notes/reviews/plan-r1"
++    assert plan_brief(project, out.relative_to(project))[0] == 0
++    brief = json.loads((out / "brief.json").read_bytes())
++    overlay.write_text('{"panel_policy":"legacy"}')
++    problems = helper["plan_dispatch"](project, out, brief, "codex")
++    assert any("committed review settings" in problem for problem in problems), problems
++    local.write_text(json.dumps(dict(codex_model="replacement")))
++    commit(project, "later policy")
++    history = helper["PlanHistory"](project, path, "HEAD", False)
++    assert history.draft(head)[1] == policy
++    assert history.draft("HEAD")[1] == helper["load_runtime_settings"](project)
++
++
+ @pytest.mark.parametrize("phase", ["01", "13.5", "02.3.1", "01.2.3.4"])
+ def test_plan_triage_nested_roadmap(tmp_path, phase):
+     import runpy
+@@ -2767,11 +2830,15 @@ def test_plan_triage_dispatch(project, case):
+         assert "completeness" in diagnostic.lower()
+ 
+ 
+-@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat", "repair"])
+-def test_plan_triage_full_panel(tmp_path, panel, case):
++@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat", "repair", "r1_regression_informal"])
++def test_plan_triage_full_panel(tmp_path, panel, case, monkeypatch):
+     from test_tools import triage_draft, triage_round
+ 
+-    p = triage_draft(tmp_path)
++    informal = case == "r1_regression_informal"
++    p = triage_draft(tmp_path, marker=not informal)
++    if informal:
++        monkeypatch.delenv("CLAUDECODE", raising=False)
++        p.plan = p.plan.rename(p.notes / "plan.md")
+     m, settings, seen, _, responses = panel
+     coordinator = settings["coordinator"]
+     activate_panel_fixture(panel, enlarged=True)
+@@ -2799,6 +2866,17 @@ def test_plan_triage_full_panel(tmp_path, panel, case):
+     if case != "missing peer":
+         rows.append(plan_row("kimi"))
+     fixture_answer(out, DEFECT, plan_ledger(*rows))
++    if informal:
++        import runpy
++        commit(p.root, "retain the informal Full review")
++        helper = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))
++        history = helper["PlanHistory"](p.root, p.plan, "HEAD", True)
++        rounds, policy = history.rounds(), history.draft("HEAD")[1]
++        assert [row["Id"] for row in history.history(rounds, policy)[0][0]["claude"]] == ["F1"]
++        p.plan.write_text("Changed after review\n")
++        with pytest.raises(helper["PanelRefusal"], match="stale_subject"):
++            history.history(rounds, policy)
++        return
+     if case == "repair":
+         commit(p.root, "classify before amending")
+         reviewed = sha(p.plan)
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 185f62e4..33c87407 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -9456,6 +9456,54 @@ def test_plan_triage_roadmap_optional(roadmap_scan):
+     assert not (p.evidence / "reviews").exists()
+ 
+ 
++def test_plan_triage_r1_regression_roadmap_ruling(roadmap_scan):
++    from test_review_tool import DEFECT, fixture_answer, fixture_round, plan_ledger, plan_row, plan_selection
++
++    p = roadmap_scan
++    p.prepare_scan()
++    plans = [p.first, p.second]
++
++    def digest():
++        files = {plan.name: progress_digest(plan) for plan in plans}
++        return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
++
++    p.first.write_text(p.first.read_text() + "\n" + plan_selection("codex", decision="owner selected", rounds=[1]))
++    commit(p.root)
++    reviewed = digest()
++    out = p.evidence / "reviews/plan-r1"
++    fixture_round(p, out, files=plans, subject="plan")
++    row = plan_row("claude", Class="blocking", Action="add", Obligation="REQ-CORE-001", Disposition="open")
++    fixture_answer(out, DEFECT, plan_ledger(row))
++    commit(p.root)
++    p.second.write_text(p.second.read_text() + "\nMatch suffixes exactly.\n")
++    commit(p.root)
++    row.update(Disposition="fixed", Notes="test_filters_files", **{"Repaired at": git_in(p.root, "rev-parse", "HEAD")})
++    (out / "FINDINGS.md").write_text(plan_ledger(row))
++    commit(p.root)
++    ruling = p.evidence / "plan-ruling.md"
++    delta = dict(reviewed=reviewed, ruled=digest(), reason="F1 clarifies matching")
++    data = "dvt-plan-delta " + json.dumps(delta) + "\n"
++    p.blocked("dvt-plan-delta", *APPROVE_SCAN)
++    ruling.write_text(data)
++    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
++    target = ruling.rename(p.evidence / "other.md")
++    ruling.symlink_to(target.name)
++    commit(p.root)
++    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
++    ruling.unlink()
++    target.rename(ruling)
++    commit(p.root)
++    p.approve_scan(entry="process-roadmap-phase")
++    p.run("advance", "--to", "gaps_found")
++    ruling.write_text(data + "\n")
++    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
++    git_in(p.root, "add", "--", str(ruling))
++    ruling.write_text(data)
++    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
++    git_in(p.root, "add", "--", str(ruling))
++    assert p.run(*APPROVE_SCAN)["to"] == "plan_approved"
++
++
+ @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+ def test_mvp_roadmap_traceability_cells(side):
+     import runpy
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 8af54a4c..841ff8f2 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -142,10 +142,13 @@
+     before an addition can start. The test judges the output. In a sync-only
+     workflow the driver checks the ruling, command, exit and actual output manually.</p>
+   <p id="plan-review">New native plans include <code>dvt-plan-review {"driver":"codex"}</code>
+-    or the equivalent for Claude Code. Commit the draft for one independent
+-    review. Retain <code>notes/reviews/plan-r1</code> with the brief, completed
++    or the equivalent for Claude Code. Commit the draft and any review settings
++    for one independent review. Retain <code>notes/reviews/plan-r1</code> with the brief, completed
+     review and findings ledger. One Full panel counts as one round. Keep each
+     seat’s original finding IDs, including duplicates across seats.</p>
++  <p>A synced helper uses its own review settings. The project can also
++    require a panel and select its coordinator. The review history uses the
++    settings committed with each draft.</p>
+   <p>Before editing, reproduce and classify the findings. Record whether to
+     add, simplify, cut, defer or reject each proposal. Cite an existing obligation
+     for additions and a destination for deferrals. Commit the classification,
+diff --git a/docs/phase.html b/docs/phase.html
+index 6bcd54e0..9781fe94 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -636,8 +636,9 @@ warnings: []</pre></div>
+     <code>dvt-plan-review</code> in the first plan and review the committed set in
+     filename order. Retain the brief, replies and classifications in
+     <code>NN-EVIDENCE/reviews/plan-r1</code> before editing. The approval check
+-    covers the entire set again after gaps. Record any repair and both set
+-    digests in <code>NN-EVIDENCE/plan-ruling.md</code>.</p>
++    covers the entire set again after gaps. For a repair, commit both set
++    digests and the owner's reason in <code>NN-EVIDENCE/plan-ruling.md</code>.
++    At approval the index and working tree must match that regular file.</p>
+   <p>One Full panel counts once. The <a href="milestone.html#plan-review">same
+     review limits</a> apply to additional rounds, including in delegated work.</p>
+   <h2>Your project's own rules</h2>
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index f3d240d0..c8c419b4 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-a05f1d8ad186186890843664106347ab8566006e8a90fade73e2eeec430427c4
+\ No newline at end of file
++29876915ef4de17440e1d0bf230788a69f258cd8f32d1218fa8dec97b8f015ac
+\ No newline at end of file
+diff --git a/plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md b/plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md
+index b525ee17..e025813f 100644
+--- a/plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md
++++ b/plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md
+@@ -12,7 +12,11 @@ A new milestone plan needs one independent review. Roadmap plans need none
+ unless the owner selects one. Keep the existing permissions for the tool,
+ packet and cost. A selection records scope. It cannot authorize a launch.
+ 
+-Commit the draft first. Include exactly one line for the actual driver.
++Commit the draft and any review settings first. A synced helper uses its
++own settings. The project can also require a panel and select the coordinator.
++Keep that policy in effect through approval.
++
++Include exactly one line for the actual driver.
+ For example, a Codex driver using the default milestone allowance writes
+ 
+ ```text
+@@ -60,8 +64,9 @@ The owner judges any additional stop criterion and changes in scope.
+    blocks further review. A stop leaves every blocker to be resolved.
+ 5. Commit the dispositions. If the ruled bytes differ from the latest
+    reviewed draft, the owner must account for the change. Put one line in
+-   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Replace
+-   both placeholders with full SHA-256 values. For a roadmap use the
++   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Commit the
++   ruling as a regular file and keep it clean at approval, including after
++   gaps. Replace both placeholders with full SHA-256 values. For a roadmap use the
+    existing plan-set digest over the sorted filename-to-digest mapping.
+ 
+ ```text
+diff --git a/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
+index 0cbc8897..a98a43ca 100755
+--- a/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
++++ b/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
+@@ -251,13 +251,15 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
+     return settings
+ 
+ 
+-def load_runtime_settings(root: Path | None = None, *, historical: bool = False) -> dict:
++def load_runtime_settings(root: Path | None = None, *, historical: bool = False,
++                          project_raw: bytes | None = None, synced_raw: bytes | None = None) -> dict:
++    """Apply the same overlay to the live files or their retained Git blobs."""
+     project_file = checkout_root(root) / ".devtools" / "review_tool.settings.json"
+     if PLUGIN:
+-        return load_settings(project_file, historical=historical)
+-    settings = load_settings(historical=historical)
+-    if project_file.is_file():
+-        project_settings = load_settings(project_file, defaults=settings, historical=historical)
++        return load_settings(project_file, historical=historical, raw=project_raw)
++    settings = load_settings(historical=historical, raw=synced_raw)
++    if project_raw is not None or project_file.is_file():
++        project_settings = load_settings(project_file, defaults=settings, historical=historical, raw=project_raw)
+         if project_settings["panel_policy"] == "required":
+             settings["panel_policy"] = "required"
+         settings["panel_coordinator"] = project_settings["panel_coordinator"]
+@@ -2673,12 +2675,23 @@ def says_none(text: str) -> bool:
+ 
+ def declarations(answer):
+     """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels = []
++    labels, declared = [], set()
+     for line in answer.splitlines():
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
+-        if label:
+-            labels.append(label[1])
++        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
++        if not label:
++            continue
++        fid = label[1]
++        # A class summary and an inline code reference can follow a finding.
++        # Keep substantive table rows and repeated declarations for the duplicate check.
++        cells = split_row(line) if "|" in line else []
++        summary = len(cells) == 2 and cells[0] == fid and cells[1].lower() in CLASSES
++        if summary or re.match(rf"^\s*`{fid}`\s+\w", line):
++            if fid in declared:
++                continue
++        else:
++            declared.add(fid)
++        labels.append(fid)
+     return labels
+ 
+ 
+@@ -2772,9 +2785,21 @@ def plan_obligations(blobs):
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+             continue
+-        for field in re.findall(r"(?m)^requirements:([^\n]*(?:\n[ \t]*- [^\n]*)*)", front[1]):
+-            for line in field.splitlines():
+-                ids.update(re.findall(r"REQ-[A-Z]+-\d+", line.partition("#")[0]))
++        # Mirror phase_tool.frontmatter_list's flat list boundary. A synced
++        # milestone helper can run without the roadmap script beside it.
++        inside = False
++        for line in front[1].splitlines():
++            if not line.strip():
++                continue
++            if line.startswith("requirements:"):
++                value = line.partition(":")[2]
++                inside = True
++            elif inside and line.lstrip().startswith("- "):
++                value = line.lstrip()[2:]
++            else:
++                inside = False
++                continue
++            ids.update(re.findall(r"REQ-[A-Z]+-\d+", value.partition("#")[0]))
+     return ids
+ 
+ 
+@@ -2838,8 +2863,10 @@ def plan_answers(root, out, files, brief, blobs, reviewer, settings):
+         binding = plan_object(files["panel-round.json"])
+         packet = freeze_panel_packet(root, out, panel_brief(brief, "full", {}), blobs=blobs)
+         driver = "codex" if reviewer == "claude" else "claude"
++        # Informal notes have no native ruling to supersede the live subject.
++        informal = len(blobs) == 1 and Path(next(iter(blobs))).parts[-2:] == ("notes", "plan.md")
+         gate = read_panel_gate(settings, packet, binding["round_id"], driver, binding["packet_sha256"],
+-                               superseded=ReviewedPlan(brief["head"]))
++                               superseded=None if informal else ReviewedPlan(brief["head"]))
+         report = current_panel_report(configured_panel_coordinator(settings), binding["round_id"])
+         plan_require(report["eligibility"] == "eligible" and report["profile"] == "full"
+                      and set(report["seats"]) == set(PANEL_SEATS) and gate["answer"] == answer,
+@@ -2876,6 +2903,7 @@ class PlanHistory:
+         self.home = self.folder / (self.number + "-EVIDENCE" if self.number else "") / "reviews"
+         self.pattern = f"{self.number}-*-PLAN.md" if self.number else self.path.name
+         self.settings = Path(".devtools/review_tool.settings.json")
++        self.synced = SETTINGS_FILE.relative_to(root) if not PLUGIN and SETTINGS_FILE.is_relative_to(root) else None
+         self.cache = {}
+ 
+     def git(self, *args):
+@@ -2911,12 +2939,13 @@ class PlanHistory:
+         return {str(path): self.cache[oid] for path, (_, oid) in entries.items()}
+ 
+     def draft(self, rev):
++        configs = [self.settings] if self.synced is None else [self.settings, self.synced]
+         entries = {path: (mode, oid) for path, mode, oid in self.tree(rev, self.folder if self.number else self.path,
+-                                                                     self.settings)
+-                   if path == self.settings or path.parent == self.folder and path.match(self.pattern)}
++                                                                     *configs)
++                   if path in configs or path.parent == self.folder and path.match(self.pattern)}
+         blobs = self.blobs(entries)
+-        config = blobs.pop(str(self.settings), b"{}")
+-        settings = load_settings(raw=config) if PLUGIN else load_runtime_settings(self.root)
++        settings = load_runtime_settings(self.root, project_raw=blobs.pop(str(self.settings), b"{}"),
++                                         synced_raw=blobs.pop(str(self.synced), b"{}") if self.synced else None)
+         plan_require(blobs, "missing draft")
+         return blobs, settings
+ 
+@@ -3068,6 +3097,18 @@ class PlanHistory:
+                          and isinstance(delta.get("reason"), str) and delta["reason"].strip(),
+                          "account for reviewed and ruled digests with dvt-plan-delta")
+ 
++    def roadmap_ruling(self):
++        """Read the selected roadmap's ruling at the same revision as the plan set."""
++        path = self.home.parent / "plan-ruling.md"
++        entries = {p: (mode, oid) for p, mode, oid in self.tree(self.rev, path)}
++        plan_require(not entries or entries.keys() == {path}, "use a regular plan-ruling.md")
++        files = self.blobs(entries)
++        if self.live:
++            plan_require(not self.git("--no-optional-locks", "status", "--porcelain", "--", ":(literal)" + str(path)),
++                         "commit and retain a clean plan-ruling.md")
++            self.check_live(files)
++        return files.get(str(path), b"")
++
+     def validate(self, *, out=None, reviewer=None, ruling=b"", run=None, panel=None):
+         rounds = self.rounds()
+         number = self.retained(rounds, out)
+@@ -3088,7 +3129,7 @@ class PlanHistory:
+         if history:
+             plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
+         if out is None:
+-            self.check_delta(last, draft, ruling)
++            self.check_delta(last, draft, self.roadmap_ruling() if self.number else ruling)
+         else:
+             plan_require(not measured["stop"], "stop: " + measured.get("reason", ""))
+             self.launch(out, number, prior, draft, settings, reviewer, run, panel)
+@@ -3105,7 +3146,7 @@ PLAN_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexEr
+                subprocess.SubprocessError)
+ 
+ 
+-def plan_approval(root, path, rev, live, ruling, *, crlf=None, report=None):
++def plan_approval(root, path, rev, live, ruling=b"", *, crlf=None, report=None):
+     """Return an approval diagnostic without changing the project or coordinator."""
+     try:
+         history = PlanHistory(root, path, rev, live, crlf)
+diff --git a/plugins/dvtm/skills/process-phase/references/plan.md b/plugins/dvtm/skills/process-phase/references/plan.md
+index 70c5f9ea..c6a04cae 100644
+--- a/plugins/dvtm/skills/process-phase/references/plan.md
++++ b/plugins/dvtm/skills/process-phase/references/plan.md
+@@ -119,8 +119,9 @@ Use `review_tool.py brief` with `--subject plan` and one `--file` per plan in
+ filename order. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
+ reply and each seat's classifications before editing. Use the shared plan
+ round rules in `review-convergence.md`. Retain history through gaps. For a
+-repair, record `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
+-plan-set digests and the owner's reason. A Full panel counts once. Even in
++repair, commit `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
++plan-set digests and the owner's reason. Keep that regular file unchanged
++in the index and working tree at approval. A Full panel counts once. Even in
+ auto mode another round requires explicit owner selection, remaining budget,
+ a stop criterion and sufficient evidence that no stop has fired.
+ 
+diff --git a/plugins/dvtm/skills/process-phase/references/review-convergence.md b/plugins/dvtm/skills/process-phase/references/review-convergence.md
+index b525ee17..e025813f 100644
+--- a/plugins/dvtm/skills/process-phase/references/review-convergence.md
++++ b/plugins/dvtm/skills/process-phase/references/review-convergence.md
+@@ -12,7 +12,11 @@ A new milestone plan needs one independent review. Roadmap plans need none
+ unless the owner selects one. Keep the existing permissions for the tool,
+ packet and cost. A selection records scope. It cannot authorize a launch.
+ 
+-Commit the draft first. Include exactly one line for the actual driver.
++Commit the draft and any review settings first. A synced helper uses its
++own settings. The project can also require a panel and select the coordinator.
++Keep that policy in effect through approval.
++
++Include exactly one line for the actual driver.
+ For example, a Codex driver using the default milestone allowance writes
+ 
+ ```text
+@@ -60,8 +64,9 @@ The owner judges any additional stop criterion and changes in scope.
+    blocks further review. A stop leaves every blocker to be resolved.
+ 5. Commit the dispositions. If the ruled bytes differ from the latest
+    reviewed draft, the owner must account for the change. Put one line in
+-   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Replace
+-   both placeholders with full SHA-256 values. For a roadmap use the
++   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Commit the
++   ruling as a regular file and keep it clean at approval, including after
++   gaps. Replace both placeholders with full SHA-256 values. For a roadmap use the
+    existing plan-set digest over the sorted filename-to-digest mapping.
+ 
+ ```text
+diff --git a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+index fd82b5e2..ea5767d8 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+@@ -4316,15 +4316,13 @@ def evidence_problems(pl: Planning, nn: str) -> list:
+     return []
+ 
+ 
+-def roadmap_plan_review(pl, paths, evidence):
++def roadmap_plan_review(pl, paths):
+     """Reuse the installed alias or a synced copy beside phase_tool."""
+     script = (PLUGIN / "skills/process-phase/scripts/review_tool.py" if PLUGIN else SCRIPT_DIR / "review_tool.py")
+     if not script.is_file():
+         return "plan review: missing review_tool.py"
+     helper = runpy.run_path(str(script))
+-    ruling = evidence.parent / "plan-ruling.md"
+-    return helper["plan_approval"](pl.root, paths[0], "HEAD", True,
+-                                   ruling.read_bytes() if ruling.is_file() else b"")
++    return helper["plan_approval"](pl.root, paths[0], "HEAD", True)
+ 
+ 
+ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=None) -> list:
+@@ -4349,7 +4347,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+                 dedup_require(contract, f"run dedup-init {nn} before plan approval")
+                 paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
+                 dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+-                if current and paths and (problem := roadmap_plan_review(pl, paths, evidence)):
++                if current and paths and (problem := roadmap_plan_review(pl, paths)):
+                     problems.append(problem)
+                 for path in paths:
+                     dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
+diff --git a/plugins/dvtm/skills/process-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+index 0cbc8897..a98a43ca 100755
+--- a/plugins/dvtm/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+@@ -251,13 +251,15 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
+     return settings
+ 
+ 
+-def load_runtime_settings(root: Path | None = None, *, historical: bool = False) -> dict:
++def load_runtime_settings(root: Path | None = None, *, historical: bool = False,
++                          project_raw: bytes | None = None, synced_raw: bytes | None = None) -> dict:
++    """Apply the same overlay to the live files or their retained Git blobs."""
+     project_file = checkout_root(root) / ".devtools" / "review_tool.settings.json"
+     if PLUGIN:
+-        return load_settings(project_file, historical=historical)
+-    settings = load_settings(historical=historical)
+-    if project_file.is_file():
+-        project_settings = load_settings(project_file, defaults=settings, historical=historical)
++        return load_settings(project_file, historical=historical, raw=project_raw)
++    settings = load_settings(historical=historical, raw=synced_raw)
++    if project_raw is not None or project_file.is_file():
++        project_settings = load_settings(project_file, defaults=settings, historical=historical, raw=project_raw)
+         if project_settings["panel_policy"] == "required":
+             settings["panel_policy"] = "required"
+         settings["panel_coordinator"] = project_settings["panel_coordinator"]
+@@ -2673,12 +2675,23 @@ def says_none(text: str) -> bool:
+ 
+ def declarations(answer):
+     """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels = []
++    labels, declared = [], set()
+     for line in answer.splitlines():
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
+-        if label:
+-            labels.append(label[1])
++        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
++        if not label:
++            continue
++        fid = label[1]
++        # A class summary and an inline code reference can follow a finding.
++        # Keep substantive table rows and repeated declarations for the duplicate check.
++        cells = split_row(line) if "|" in line else []
++        summary = len(cells) == 2 and cells[0] == fid and cells[1].lower() in CLASSES
++        if summary or re.match(rf"^\s*`{fid}`\s+\w", line):
++            if fid in declared:
++                continue
++        else:
++            declared.add(fid)
++        labels.append(fid)
+     return labels
+ 
+ 
+@@ -2772,9 +2785,21 @@ def plan_obligations(blobs):
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+             continue
+-        for field in re.findall(r"(?m)^requirements:([^\n]*(?:\n[ \t]*- [^\n]*)*)", front[1]):
+-            for line in field.splitlines():
+-                ids.update(re.findall(r"REQ-[A-Z]+-\d+", line.partition("#")[0]))
++        # Mirror phase_tool.frontmatter_list's flat list boundary. A synced
++        # milestone helper can run without the roadmap script beside it.
++        inside = False
++        for line in front[1].splitlines():
++            if not line.strip():
++                continue
++            if line.startswith("requirements:"):
++                value = line.partition(":")[2]
++                inside = True
++            elif inside and line.lstrip().startswith("- "):
++                value = line.lstrip()[2:]
++            else:
++                inside = False
++                continue
++            ids.update(re.findall(r"REQ-[A-Z]+-\d+", value.partition("#")[0]))
+     return ids
+ 
+ 
+@@ -2838,8 +2863,10 @@ def plan_answers(root, out, files, brief, blobs, reviewer, settings):
+         binding = plan_object(files["panel-round.json"])
+         packet = freeze_panel_packet(root, out, panel_brief(brief, "full", {}), blobs=blobs)
+         driver = "codex" if reviewer == "claude" else "claude"
++        # Informal notes have no native ruling to supersede the live subject.
++        informal = len(blobs) == 1 and Path(next(iter(blobs))).parts[-2:] == ("notes", "plan.md")
+         gate = read_panel_gate(settings, packet, binding["round_id"], driver, binding["packet_sha256"],
+-                               superseded=ReviewedPlan(brief["head"]))
++                               superseded=None if informal else ReviewedPlan(brief["head"]))
+         report = current_panel_report(configured_panel_coordinator(settings), binding["round_id"])
+         plan_require(report["eligibility"] == "eligible" and report["profile"] == "full"
+                      and set(report["seats"]) == set(PANEL_SEATS) and gate["answer"] == answer,
+@@ -2876,6 +2903,7 @@ class PlanHistory:
+         self.home = self.folder / (self.number + "-EVIDENCE" if self.number else "") / "reviews"
+         self.pattern = f"{self.number}-*-PLAN.md" if self.number else self.path.name
+         self.settings = Path(".devtools/review_tool.settings.json")
++        self.synced = SETTINGS_FILE.relative_to(root) if not PLUGIN and SETTINGS_FILE.is_relative_to(root) else None
+         self.cache = {}
+ 
+     def git(self, *args):
+@@ -2911,12 +2939,13 @@ class PlanHistory:
+         return {str(path): self.cache[oid] for path, (_, oid) in entries.items()}
+ 
+     def draft(self, rev):
++        configs = [self.settings] if self.synced is None else [self.settings, self.synced]
+         entries = {path: (mode, oid) for path, mode, oid in self.tree(rev, self.folder if self.number else self.path,
+-                                                                     self.settings)
+-                   if path == self.settings or path.parent == self.folder and path.match(self.pattern)}
++                                                                     *configs)
++                   if path in configs or path.parent == self.folder and path.match(self.pattern)}
+         blobs = self.blobs(entries)
+-        config = blobs.pop(str(self.settings), b"{}")
+-        settings = load_settings(raw=config) if PLUGIN else load_runtime_settings(self.root)
++        settings = load_runtime_settings(self.root, project_raw=blobs.pop(str(self.settings), b"{}"),
++                                         synced_raw=blobs.pop(str(self.synced), b"{}") if self.synced else None)
+         plan_require(blobs, "missing draft")
+         return blobs, settings
+ 
+@@ -3068,6 +3097,18 @@ class PlanHistory:
+                          and isinstance(delta.get("reason"), str) and delta["reason"].strip(),
+                          "account for reviewed and ruled digests with dvt-plan-delta")
+ 
++    def roadmap_ruling(self):
++        """Read the selected roadmap's ruling at the same revision as the plan set."""
++        path = self.home.parent / "plan-ruling.md"
++        entries = {p: (mode, oid) for p, mode, oid in self.tree(self.rev, path)}
++        plan_require(not entries or entries.keys() == {path}, "use a regular plan-ruling.md")
++        files = self.blobs(entries)
++        if self.live:
++            plan_require(not self.git("--no-optional-locks", "status", "--porcelain", "--", ":(literal)" + str(path)),
++                         "commit and retain a clean plan-ruling.md")
++            self.check_live(files)
++        return files.get(str(path), b"")
++
+     def validate(self, *, out=None, reviewer=None, ruling=b"", run=None, panel=None):
+         rounds = self.rounds()
+         number = self.retained(rounds, out)
+@@ -3088,7 +3129,7 @@ class PlanHistory:
+         if history:
+             plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
+         if out is None:
+-            self.check_delta(last, draft, ruling)
++            self.check_delta(last, draft, self.roadmap_ruling() if self.number else ruling)
+         else:
+             plan_require(not measured["stop"], "stop: " + measured.get("reason", ""))
+             self.launch(out, number, prior, draft, settings, reviewer, run, panel)
+@@ -3105,7 +3146,7 @@ PLAN_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexEr
+                subprocess.SubprocessError)
+ 
+ 
+-def plan_approval(root, path, rev, live, ruling, *, crlf=None, report=None):
++def plan_approval(root, path, rev, live, ruling=b"", *, crlf=None, report=None):
+     """Return an approval diagnostic without changing the project or coordinator."""
+     try:
+         history = PlanHistory(root, path, rev, live, crlf)
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/references/plan.md b/plugins/dvtm/skills/process-roadmap-phase/references/plan.md
+index 70c5f9ea..c6a04cae 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/references/plan.md
++++ b/plugins/dvtm/skills/process-roadmap-phase/references/plan.md
+@@ -119,8 +119,9 @@ Use `review_tool.py brief` with `--subject plan` and one `--file` per plan in
+ filename order. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
+ reply and each seat's classifications before editing. Use the shared plan
+ round rules in `review-convergence.md`. Retain history through gaps. For a
+-repair, record `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
+-plan-set digests and the owner's reason. A Full panel counts once. Even in
++repair, commit `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
++plan-set digests and the owner's reason. Keep that regular file unchanged
++in the index and working tree at approval. A Full panel counts once. Even in
+ auto mode another round requires explicit owner selection, remaining budget,
+ a stop criterion and sufficient evidence that no stop has fired.
+ 
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+index fd82b5e2..ea5767d8 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -4316,15 +4316,13 @@ def evidence_problems(pl: Planning, nn: str) -> list:
+     return []
+ 
+ 
+-def roadmap_plan_review(pl, paths, evidence):
++def roadmap_plan_review(pl, paths):
+     """Reuse the installed alias or a synced copy beside phase_tool."""
+     script = (PLUGIN / "skills/process-phase/scripts/review_tool.py" if PLUGIN else SCRIPT_DIR / "review_tool.py")
+     if not script.is_file():
+         return "plan review: missing review_tool.py"
+     helper = runpy.run_path(str(script))
+-    ruling = evidence.parent / "plan-ruling.md"
+-    return helper["plan_approval"](pl.root, paths[0], "HEAD", True,
+-                                   ruling.read_bytes() if ruling.is_file() else b"")
++    return helper["plan_approval"](pl.root, paths[0], "HEAD", True)
+ 
+ 
+ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=None) -> list:
+@@ -4349,7 +4347,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+                 dedup_require(contract, f"run dedup-init {nn} before plan approval")
+                 paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
+                 dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+-                if current and paths and (problem := roadmap_plan_review(pl, paths, evidence)):
++                if current and paths and (problem := roadmap_plan_review(pl, paths)):
+                     problems.append(problem)
+                 for path in paths:
+                     dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index f3d240d0..c8c419b4 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-a05f1d8ad186186890843664106347ab8566006e8a90fade73e2eeec430427c4
+\ No newline at end of file
++29876915ef4de17440e1d0bf230788a69f258cd8f32d1218fa8dec97b8f015ac
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md b/plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md
+index b525ee17..e025813f 100644
+--- a/plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md
++++ b/plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md
+@@ -12,7 +12,11 @@ A new milestone plan needs one independent review. Roadmap plans need none
+ unless the owner selects one. Keep the existing permissions for the tool,
+ packet and cost. A selection records scope. It cannot authorize a launch.
+ 
+-Commit the draft first. Include exactly one line for the actual driver.
++Commit the draft and any review settings first. A synced helper uses its
++own settings. The project can also require a panel and select the coordinator.
++Keep that policy in effect through approval.
++
++Include exactly one line for the actual driver.
+ For example, a Codex driver using the default milestone allowance writes
+ 
+ ```text
+@@ -60,8 +64,9 @@ The owner judges any additional stop criterion and changes in scope.
+    blocks further review. A stop leaves every blocker to be resolved.
+ 5. Commit the dispositions. If the ruled bytes differ from the latest
+    reviewed draft, the owner must account for the change. Put one line in
+-   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Replace
+-   both placeholders with full SHA-256 values. For a roadmap use the
++   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Commit the
++   ruling as a regular file and keep it clean at approval, including after
++   gaps. Replace both placeholders with full SHA-256 values. For a roadmap use the
+    existing plan-set digest over the sorted filename-to-digest mapping.
+ 
+ ```text
+diff --git a/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
+index 0cbc8897..a98a43ca 100755
+--- a/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
++++ b/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
+@@ -251,13 +251,15 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
+     return settings
+ 
+ 
+-def load_runtime_settings(root: Path | None = None, *, historical: bool = False) -> dict:
++def load_runtime_settings(root: Path | None = None, *, historical: bool = False,
++                          project_raw: bytes | None = None, synced_raw: bytes | None = None) -> dict:
++    """Apply the same overlay to the live files or their retained Git blobs."""
+     project_file = checkout_root(root) / ".devtools" / "review_tool.settings.json"
+     if PLUGIN:
+-        return load_settings(project_file, historical=historical)
+-    settings = load_settings(historical=historical)
+-    if project_file.is_file():
+-        project_settings = load_settings(project_file, defaults=settings, historical=historical)
++        return load_settings(project_file, historical=historical, raw=project_raw)
++    settings = load_settings(historical=historical, raw=synced_raw)
++    if project_raw is not None or project_file.is_file():
++        project_settings = load_settings(project_file, defaults=settings, historical=historical, raw=project_raw)
+         if project_settings["panel_policy"] == "required":
+             settings["panel_policy"] = "required"
+         settings["panel_coordinator"] = project_settings["panel_coordinator"]
+@@ -2673,12 +2675,23 @@ def says_none(text: str) -> bool:
+ 
+ def declarations(answer):
+     """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels = []
++    labels, declared = [], set()
+     for line in answer.splitlines():
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
+-        if label:
+-            labels.append(label[1])
++        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
++        if not label:
++            continue
++        fid = label[1]
++        # A class summary and an inline code reference can follow a finding.
++        # Keep substantive table rows and repeated declarations for the duplicate check.
++        cells = split_row(line) if "|" in line else []
++        summary = len(cells) == 2 and cells[0] == fid and cells[1].lower() in CLASSES
++        if summary or re.match(rf"^\s*`{fid}`\s+\w", line):
++            if fid in declared:
++                continue
++        else:
++            declared.add(fid)
++        labels.append(fid)
+     return labels
+ 
+ 
+@@ -2772,9 +2785,21 @@ def plan_obligations(blobs):
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+             continue
+-        for field in re.findall(r"(?m)^requirements:([^\n]*(?:\n[ \t]*- [^\n]*)*)", front[1]):
+-            for line in field.splitlines():
+-                ids.update(re.findall(r"REQ-[A-Z]+-\d+", line.partition("#")[0]))
++        # Mirror phase_tool.frontmatter_list's flat list boundary. A synced
++        # milestone helper can run without the roadmap script beside it.
++        inside = False
++        for line in front[1].splitlines():
++            if not line.strip():
++                continue
++            if line.startswith("requirements:"):
++                value = line.partition(":")[2]
++                inside = True
++            elif inside and line.lstrip().startswith("- "):
++                value = line.lstrip()[2:]
++            else:
++                inside = False
++                continue
++            ids.update(re.findall(r"REQ-[A-Z]+-\d+", value.partition("#")[0]))
+     return ids
+ 
+ 
+@@ -2838,8 +2863,10 @@ def plan_answers(root, out, files, brief, blobs, reviewer, settings):
+         binding = plan_object(files["panel-round.json"])
+         packet = freeze_panel_packet(root, out, panel_brief(brief, "full", {}), blobs=blobs)
+         driver = "codex" if reviewer == "claude" else "claude"
++        # Informal notes have no native ruling to supersede the live subject.
++        informal = len(blobs) == 1 and Path(next(iter(blobs))).parts[-2:] == ("notes", "plan.md")
+         gate = read_panel_gate(settings, packet, binding["round_id"], driver, binding["packet_sha256"],
+-                               superseded=ReviewedPlan(brief["head"]))
++                               superseded=None if informal else ReviewedPlan(brief["head"]))
+         report = current_panel_report(configured_panel_coordinator(settings), binding["round_id"])
+         plan_require(report["eligibility"] == "eligible" and report["profile"] == "full"
+                      and set(report["seats"]) == set(PANEL_SEATS) and gate["answer"] == answer,
+@@ -2876,6 +2903,7 @@ class PlanHistory:
+         self.home = self.folder / (self.number + "-EVIDENCE" if self.number else "") / "reviews"
+         self.pattern = f"{self.number}-*-PLAN.md" if self.number else self.path.name
+         self.settings = Path(".devtools/review_tool.settings.json")
++        self.synced = SETTINGS_FILE.relative_to(root) if not PLUGIN and SETTINGS_FILE.is_relative_to(root) else None
+         self.cache = {}
+ 
+     def git(self, *args):
+@@ -2911,12 +2939,13 @@ class PlanHistory:
+         return {str(path): self.cache[oid] for path, (_, oid) in entries.items()}
+ 
+     def draft(self, rev):
++        configs = [self.settings] if self.synced is None else [self.settings, self.synced]
+         entries = {path: (mode, oid) for path, mode, oid in self.tree(rev, self.folder if self.number else self.path,
+-                                                                     self.settings)
+-                   if path == self.settings or path.parent == self.folder and path.match(self.pattern)}
++                                                                     *configs)
++                   if path in configs or path.parent == self.folder and path.match(self.pattern)}
+         blobs = self.blobs(entries)
+-        config = blobs.pop(str(self.settings), b"{}")
+-        settings = load_settings(raw=config) if PLUGIN else load_runtime_settings(self.root)
++        settings = load_runtime_settings(self.root, project_raw=blobs.pop(str(self.settings), b"{}"),
++                                         synced_raw=blobs.pop(str(self.synced), b"{}") if self.synced else None)
+         plan_require(blobs, "missing draft")
+         return blobs, settings
+ 
+@@ -3068,6 +3097,18 @@ class PlanHistory:
+                          and isinstance(delta.get("reason"), str) and delta["reason"].strip(),
+                          "account for reviewed and ruled digests with dvt-plan-delta")
+ 
++    def roadmap_ruling(self):
++        """Read the selected roadmap's ruling at the same revision as the plan set."""
++        path = self.home.parent / "plan-ruling.md"
++        entries = {p: (mode, oid) for p, mode, oid in self.tree(self.rev, path)}
++        plan_require(not entries or entries.keys() == {path}, "use a regular plan-ruling.md")
++        files = self.blobs(entries)
++        if self.live:
++            plan_require(not self.git("--no-optional-locks", "status", "--porcelain", "--", ":(literal)" + str(path)),
++                         "commit and retain a clean plan-ruling.md")
++            self.check_live(files)
++        return files.get(str(path), b"")
++
+     def validate(self, *, out=None, reviewer=None, ruling=b"", run=None, panel=None):
+         rounds = self.rounds()
+         number = self.retained(rounds, out)
+@@ -3088,7 +3129,7 @@ class PlanHistory:
+         if history:
+             plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
+         if out is None:
+-            self.check_delta(last, draft, ruling)
++            self.check_delta(last, draft, self.roadmap_ruling() if self.number else ruling)
+         else:
+             plan_require(not measured["stop"], "stop: " + measured.get("reason", ""))
+             self.launch(out, number, prior, draft, settings, reviewer, run, panel)
+@@ -3105,7 +3146,7 @@ PLAN_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexEr
+                subprocess.SubprocessError)
+ 
+ 
+-def plan_approval(root, path, rev, live, ruling, *, crlf=None, report=None):
++def plan_approval(root, path, rev, live, ruling=b"", *, crlf=None, report=None):
+     """Return an approval diagnostic without changing the project or coordinator."""
+     try:
+         history = PlanHistory(root, path, rev, live, crlf)
+diff --git a/plugins/dvtp/skills/process-phase/references/plan.md b/plugins/dvtp/skills/process-phase/references/plan.md
+index 2f7c0901..7ee914f9 100644
+--- a/plugins/dvtp/skills/process-phase/references/plan.md
++++ b/plugins/dvtp/skills/process-phase/references/plan.md
+@@ -119,8 +119,9 @@ Use `review_tool.py brief` with `--subject plan` and one `--file` per plan in
+ filename order. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
+ reply and each seat's classifications before editing. Use the shared plan
+ round rules in `review-convergence.md`. Retain history through gaps. For a
+-repair, record `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
+-plan-set digests and the owner's reason. A Full panel counts once. Even in
++repair, commit `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
++plan-set digests and the owner's reason. Keep that regular file unchanged
++in the index and working tree at approval. A Full panel counts once. Even in
+ auto mode another round requires explicit owner selection, remaining budget,
+ a stop criterion and sufficient evidence that no stop has fired.
+ 
+diff --git a/plugins/dvtp/skills/process-phase/references/review-convergence.md b/plugins/dvtp/skills/process-phase/references/review-convergence.md
+index b525ee17..e025813f 100644
+--- a/plugins/dvtp/skills/process-phase/references/review-convergence.md
++++ b/plugins/dvtp/skills/process-phase/references/review-convergence.md
+@@ -12,7 +12,11 @@ A new milestone plan needs one independent review. Roadmap plans need none
+ unless the owner selects one. Keep the existing permissions for the tool,
+ packet and cost. A selection records scope. It cannot authorize a launch.
+ 
+-Commit the draft first. Include exactly one line for the actual driver.
++Commit the draft and any review settings first. A synced helper uses its
++own settings. The project can also require a panel and select the coordinator.
++Keep that policy in effect through approval.
++
++Include exactly one line for the actual driver.
+ For example, a Codex driver using the default milestone allowance writes
+ 
+ ```text
+@@ -60,8 +64,9 @@ The owner judges any additional stop criterion and changes in scope.
+    blocks further review. A stop leaves every blocker to be resolved.
+ 5. Commit the dispositions. If the ruled bytes differ from the latest
+    reviewed draft, the owner must account for the change. Put one line in
+-   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Replace
+-   both placeholders with full SHA-256 values. For a roadmap use the
++   the numbered plan ruling or in `NN-EVIDENCE/plan-ruling.md`. Commit the
++   ruling as a regular file and keep it clean at approval, including after
++   gaps. Replace both placeholders with full SHA-256 values. For a roadmap use the
+    existing plan-set digest over the sorted filename-to-digest mapping.
+ 
+ ```text
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index fd82b5e2..ea5767d8 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -4316,15 +4316,13 @@ def evidence_problems(pl: Planning, nn: str) -> list:
+     return []
+ 
+ 
+-def roadmap_plan_review(pl, paths, evidence):
++def roadmap_plan_review(pl, paths):
+     """Reuse the installed alias or a synced copy beside phase_tool."""
+     script = (PLUGIN / "skills/process-phase/scripts/review_tool.py" if PLUGIN else SCRIPT_DIR / "review_tool.py")
+     if not script.is_file():
+         return "plan review: missing review_tool.py"
+     helper = runpy.run_path(str(script))
+-    ruling = evidence.parent / "plan-ruling.md"
+-    return helper["plan_approval"](pl.root, paths[0], "HEAD", True,
+-                                   ruling.read_bytes() if ruling.is_file() else b"")
++    return helper["plan_approval"](pl.root, paths[0], "HEAD", True)
+ 
+ 
+ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=None) -> list:
+@@ -4349,7 +4347,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+                 dedup_require(contract, f"run dedup-init {nn} before plan approval")
+                 paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
+                 dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+-                if current and paths and (problem := roadmap_plan_review(pl, paths, evidence)):
++                if current and paths and (problem := roadmap_plan_review(pl, paths)):
+                     problems.append(problem)
+                 for path in paths:
+                     dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
+diff --git a/plugins/dvtp/skills/process-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+index 0cbc8897..a98a43ca 100755
+--- a/plugins/dvtp/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+@@ -251,13 +251,15 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
+     return settings
+ 
+ 
+-def load_runtime_settings(root: Path | None = None, *, historical: bool = False) -> dict:
++def load_runtime_settings(root: Path | None = None, *, historical: bool = False,
++                          project_raw: bytes | None = None, synced_raw: bytes | None = None) -> dict:
++    """Apply the same overlay to the live files or their retained Git blobs."""
+     project_file = checkout_root(root) / ".devtools" / "review_tool.settings.json"
+     if PLUGIN:
+-        return load_settings(project_file, historical=historical)
+-    settings = load_settings(historical=historical)
+-    if project_file.is_file():
+-        project_settings = load_settings(project_file, defaults=settings, historical=historical)
++        return load_settings(project_file, historical=historical, raw=project_raw)
++    settings = load_settings(historical=historical, raw=synced_raw)
++    if project_raw is not None or project_file.is_file():
++        project_settings = load_settings(project_file, defaults=settings, historical=historical, raw=project_raw)
+         if project_settings["panel_policy"] == "required":
+             settings["panel_policy"] = "required"
+         settings["panel_coordinator"] = project_settings["panel_coordinator"]
+@@ -2673,12 +2675,23 @@ def says_none(text: str) -> bool:
+ 
+ def declarations(answer):
+     """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels = []
++    labels, declared = [], set()
+     for line in answer.splitlines():
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
+-        if label:
+-            labels.append(label[1])
++        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
++        if not label:
++            continue
++        fid = label[1]
++        # A class summary and an inline code reference can follow a finding.
++        # Keep substantive table rows and repeated declarations for the duplicate check.
++        cells = split_row(line) if "|" in line else []
++        summary = len(cells) == 2 and cells[0] == fid and cells[1].lower() in CLASSES
++        if summary or re.match(rf"^\s*`{fid}`\s+\w", line):
++            if fid in declared:
++                continue
++        else:
++            declared.add(fid)
++        labels.append(fid)
+     return labels
+ 
+ 
+@@ -2772,9 +2785,21 @@ def plan_obligations(blobs):
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+             continue
+-        for field in re.findall(r"(?m)^requirements:([^\n]*(?:\n[ \t]*- [^\n]*)*)", front[1]):
+-            for line in field.splitlines():
+-                ids.update(re.findall(r"REQ-[A-Z]+-\d+", line.partition("#")[0]))
++        # Mirror phase_tool.frontmatter_list's flat list boundary. A synced
++        # milestone helper can run without the roadmap script beside it.
++        inside = False
++        for line in front[1].splitlines():
++            if not line.strip():
++                continue
++            if line.startswith("requirements:"):
++                value = line.partition(":")[2]
++                inside = True
++            elif inside and line.lstrip().startswith("- "):
++                value = line.lstrip()[2:]
++            else:
++                inside = False
++                continue
++            ids.update(re.findall(r"REQ-[A-Z]+-\d+", value.partition("#")[0]))
+     return ids
+ 
+ 
+@@ -2838,8 +2863,10 @@ def plan_answers(root, out, files, brief, blobs, reviewer, settings):
+         binding = plan_object(files["panel-round.json"])
+         packet = freeze_panel_packet(root, out, panel_brief(brief, "full", {}), blobs=blobs)
+         driver = "codex" if reviewer == "claude" else "claude"
++        # Informal notes have no native ruling to supersede the live subject.
++        informal = len(blobs) == 1 and Path(next(iter(blobs))).parts[-2:] == ("notes", "plan.md")
+         gate = read_panel_gate(settings, packet, binding["round_id"], driver, binding["packet_sha256"],
+-                               superseded=ReviewedPlan(brief["head"]))
++                               superseded=None if informal else ReviewedPlan(brief["head"]))
+         report = current_panel_report(configured_panel_coordinator(settings), binding["round_id"])
+         plan_require(report["eligibility"] == "eligible" and report["profile"] == "full"
+                      and set(report["seats"]) == set(PANEL_SEATS) and gate["answer"] == answer,
+@@ -2876,6 +2903,7 @@ class PlanHistory:
+         self.home = self.folder / (self.number + "-EVIDENCE" if self.number else "") / "reviews"
+         self.pattern = f"{self.number}-*-PLAN.md" if self.number else self.path.name
+         self.settings = Path(".devtools/review_tool.settings.json")
++        self.synced = SETTINGS_FILE.relative_to(root) if not PLUGIN and SETTINGS_FILE.is_relative_to(root) else None
+         self.cache = {}
+ 
+     def git(self, *args):
+@@ -2911,12 +2939,13 @@ class PlanHistory:
+         return {str(path): self.cache[oid] for path, (_, oid) in entries.items()}
+ 
+     def draft(self, rev):
++        configs = [self.settings] if self.synced is None else [self.settings, self.synced]
+         entries = {path: (mode, oid) for path, mode, oid in self.tree(rev, self.folder if self.number else self.path,
+-                                                                     self.settings)
+-                   if path == self.settings or path.parent == self.folder and path.match(self.pattern)}
++                                                                     *configs)
++                   if path in configs or path.parent == self.folder and path.match(self.pattern)}
+         blobs = self.blobs(entries)
+-        config = blobs.pop(str(self.settings), b"{}")
+-        settings = load_settings(raw=config) if PLUGIN else load_runtime_settings(self.root)
++        settings = load_runtime_settings(self.root, project_raw=blobs.pop(str(self.settings), b"{}"),
++                                         synced_raw=blobs.pop(str(self.synced), b"{}") if self.synced else None)
+         plan_require(blobs, "missing draft")
+         return blobs, settings
+ 
+@@ -3068,6 +3097,18 @@ class PlanHistory:
+                          and isinstance(delta.get("reason"), str) and delta["reason"].strip(),
+                          "account for reviewed and ruled digests with dvt-plan-delta")
+ 
++    def roadmap_ruling(self):
++        """Read the selected roadmap's ruling at the same revision as the plan set."""
++        path = self.home.parent / "plan-ruling.md"
++        entries = {p: (mode, oid) for p, mode, oid in self.tree(self.rev, path)}
++        plan_require(not entries or entries.keys() == {path}, "use a regular plan-ruling.md")
++        files = self.blobs(entries)
++        if self.live:
++            plan_require(not self.git("--no-optional-locks", "status", "--porcelain", "--", ":(literal)" + str(path)),
++                         "commit and retain a clean plan-ruling.md")
++            self.check_live(files)
++        return files.get(str(path), b"")
++
+     def validate(self, *, out=None, reviewer=None, ruling=b"", run=None, panel=None):
+         rounds = self.rounds()
+         number = self.retained(rounds, out)
+@@ -3088,7 +3129,7 @@ class PlanHistory:
+         if history:
+             plan_require(measured["stop"] is not None, "incomplete history or invalid prior repair citation")
+         if out is None:
+-            self.check_delta(last, draft, ruling)
++            self.check_delta(last, draft, self.roadmap_ruling() if self.number else ruling)
+         else:
+             plan_require(not measured["stop"], "stop: " + measured.get("reason", ""))
+             self.launch(out, number, prior, draft, settings, reviewer, run, panel)
+@@ -3105,7 +3146,7 @@ PLAN_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexEr
+                subprocess.SubprocessError)
+ 
+ 
+-def plan_approval(root, path, rev, live, ruling, *, crlf=None, report=None):
++def plan_approval(root, path, rev, live, ruling=b"", *, crlf=None, report=None):
+     """Return an approval diagnostic without changing the project or coordinator."""
+     try:
+         history = PlanHistory(root, path, rev, live, crlf)
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/references/plan.md b/plugins/dvtp/skills/process-roadmap-phase/references/plan.md
+index 2f7c0901..7ee914f9 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/references/plan.md
++++ b/plugins/dvtp/skills/process-roadmap-phase/references/plan.md
+@@ -119,8 +119,9 @@ Use `review_tool.py brief` with `--subject plan` and one `--file` per plan in
+ filename order. Retain `NN-EVIDENCE/reviews/plan-r1`, including the completed
+ reply and each seat's classifications before editing. Use the shared plan
+ round rules in `review-convergence.md`. Retain history through gaps. For a
+-repair, record `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
+-plan-set digests and the owner's reason. A Full panel counts once. Even in
++repair, commit `dvt-plan-delta` in `NN-EVIDENCE/plan-ruling.md` with both
++plan-set digests and the owner's reason. Keep that regular file unchanged
++in the index and working tree at approval. A Full panel counts once. Even in
+ auto mode another round requires explicit owner selection, remaining budget,
+ a stop criterion and sufficient evidence that no stop has fired.
+ 
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+index fd82b5e2..ea5767d8 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -4316,15 +4316,13 @@ def evidence_problems(pl: Planning, nn: str) -> list:
+     return []
+ 
+ 
+-def roadmap_plan_review(pl, paths, evidence):
++def roadmap_plan_review(pl, paths):
+     """Reuse the installed alias or a synced copy beside phase_tool."""
+     script = (PLUGIN / "skills/process-phase/scripts/review_tool.py" if PLUGIN else SCRIPT_DIR / "review_tool.py")
+     if not script.is_file():
+         return "plan review: missing review_tool.py"
+     helper = runpy.run_path(str(script))
+-    ruling = evidence.parent / "plan-ruling.md"
+-    return helper["plan_approval"](pl.root, paths[0], "HEAD", True,
+-                                   ruling.read_bytes() if ruling.is_file() else b"")
++    return helper["plan_approval"](pl.root, paths[0], "HEAD", True)
+ 
+ 
+ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=None) -> list:
+@@ -4349,7 +4347,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+                 dedup_require(contract, f"run dedup-init {nn} before plan approval")
+                 paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
+                 dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+-                if current and paths and (problem := roadmap_plan_review(pl, paths, evidence)):
++                if current and paths and (problem := roadmap_plan_review(pl, paths)):
+                     problems.append(problem)
+                 for path in paths:
+                     dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 6e81ca56..333bdaf6 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -549,7 +549,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
+-- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites.
++- reread: 2026-12-13. The catalog pins the guidance on retaining roadmap rulings and applying synced review settings in both installations.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages.
+@@ -563,7 +563,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-14. The release pins cover the plan approval and missing finding controls in both packages.
++- reread: 2026-12-14. The release pins cover the updated catalog and runner for retained plan rulings and synced review settings.
+ 
+ ## Taking the skills into a project
+ 
+@@ -727,7 +727,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The milestone workflow
+ 
+ ### review.rounds
+-- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest. Verify plan review history against committed drafts and per-seat findings. Check the owner’s budget and convergence before dispatch and approval, including Full panels.
++- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest. Check each seat’s Markdown finding declarations against its ledger and scope additions to declared obligations. Replay the review policy from each committed draft, including the synced defaults and project panel settings. Check the owner’s budget and convergence before dispatch and approval, including Full panels.
+ - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples, raw review diff, review Git links, historical review packet
+ - status: canonical
+ - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py
+@@ -741,7 +741,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Validate the native dvt-mvp core declaration against the close selection. Verify the core contract and recorded dependency chain before additions, and authenticate legacy approvals at the original project pin. Require roadmap contract coverage and observe one locked prototype case on the integrated or adopted candidate before expansion. Bind plan review and the repair delta to the native milestone ruling or the selected roadmap plan set. Preserve unchanged approvals at the owner’s legacy pin.
++- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Validate the native dvt-mvp core declaration against the close selection. Verify the core contract and recorded dependency chain before additions, and authenticate legacy approvals at the original project pin. Require roadmap contract coverage and observe one locked prototype case on the integrated or adopted candidate before expansion. Bind plan review and the repair delta to the native milestone ruling or the selected roadmap plan set. Check the committed roadmap ruling against the index and working tree at initial and gap approval. Preserve unchanged approvals at the owner’s legacy pin.
+ - verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep, replay verified completion, approve roadmap prototype, trace contract coverage, observe pytest candidate, verify wave adoption
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/milestone_execution.py, skills/phase/process-phase/scripts/milestone_state.py, skills/phase/process-phase/scripts/milestone_tests.py, skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/phase_verification.py
+@@ -803,7 +803,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-14. Keep the build flow and verify the reviewed plan evidence controls before a release.
++- reread: 2026-12-14. The release check uses the same runner and catalog pins as local CI for the revised plan review guidance.
+ 
+ ### subsystem.rule_check
+ - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.
+@@ -813,7 +813,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-14. Plan review now binds the whole selected roadmap set. Existing rule facts still use the phase tool.
++- reread: 2026-12-14. The roadmap gate verifies the retained ruling through the review helper. The phase tool still supplies the same plan facts to the rule checker.
+ 
+ ### subsystem.phase_status
+ - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer.
+@@ -823,4 +823,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-12-14. Roadmap approval now checks any selected plan review, including after gaps. Wave and track limits are unchanged.
++- reread: 2026-12-14. At first approval and after gaps, a reviewed roadmap repair requires a clean, committed ruling. A roadmap without a selected review still needs no ruling.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index d0d58fdd..ae67090f 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -822,167 +822,168 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `checkout_root(start) -> Path` | function | 98 | Find the repository containing a path, or use the path outside Git. |
+ | `Stop` | class(Exception) | 202 | The command cannot run; exit 2 with this message. |
+ | `load_settings(path, *, defaults, historical, raw) -> dict` | function | 206 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+-| `load_runtime_settings(root, *, historical) -> dict` | function | 254 | (no docstring) |
+-| `require_legacy_review(settings) -> None` | function | 267 | (no docstring) |
+-| `now(precise) -> str` | function | 272 | (no docstring) |
+-| `sha256(path) -> str` | function | 277 | (no docstring) |
+-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 281 | (no docstring) |
+-| `repo_root() -> Path` | function | 286 | (no docstring) |
+-| `looks_secret(path) -> bool` | function | 294 | (no docstring) |
+-| `review_diff(root, base, head, paths)` | function | 301 | Retain raw Git bytes, with no external diff driver or text conversion. |
+-| `git_links(root, revision, paths)` | function | 310 | Return only link payloads. Never open a target or enter a submodule. |
+-| `current_link(root, label, mode)` | function | 334 | (no docstring) |
+-| `write_json(path, data) -> None` | function | 343 | (no docstring) |
+-| `read_json(path) -> dict` | function | 349 | (no docstring) |
+-| `shown(root, path) -> str` | function | 353 | A path as a brief names it: relative to the repository when inside it. |
+-| `unquote(path) -> str` | function | 361 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+-| `strip_prefix(path) -> str` | function | 381 | (no docstring) |
+-| `header_paths(line) -> list[str]` | function | 385 | Both paths of a 'diff --git' line, quoted or not. |
+-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 398 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+-| `without_secrets(text) -> tuple[str, list[str]]` | function | 423 | The diff without any block that names a credential file on either side, and every |
+-| `cmd_brief(args, settings) -> int` | function | 437 | (no docstring) |
+-| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 565 | (no docstring) |
+-| `ledger_text(out, *, plan) -> str` | function | 637 | (no docstring) |
+-| `load_brief(path) -> tuple[Path, dict]` | function | 660 | (no docstring) |
+-| `changed_files(root, out, brief) -> list[str]` | function | 668 | (no docstring) |
+-| `pick_reviewer(args, settings) -> str` | function | 683 | (no docstring) |
+-| `cmd_reviewer(args, settings) -> int` | function | 697 | Print the effective reviewer role without starting a reviewer. |
+-| `command(name, settings) -> tuple[list[str], str]` | function | 712 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+-| `preconditions(name) -> list[str]` | function | 741 | (no docstring) |
+-| `cmd_run(args, settings) -> int` | function | 752 | (no docstring) |
+-| `reviewer_command(argv, root, journal, run, sink, log)` | function | 816 | (no docstring) |
+-| `bound_packet(root, out, brief) -> str` | function | 841 | The model must receive the represented question, claims, and file inventory. |
+-| `review_packet(root, brief, *, blobs) -> str` | function | 855 | Read only allowlisted text and require that its bytes still match the brief. |
+-| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 891 | Keep provider credentials and packets on the configured endpoint. |
+-| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 894 | (no docstring) |
+-| `api_review(run, packet) -> str` | function | 898 | (no docstring) |
+-| `kimi_profile(scratch, packet, env) -> Path` | function | 921 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
+-| `unique_json_fields(fields)` | function | 975 | (no docstring) |
+-| `agy_json(raw)` | function | 982 | (no docstring) |
+-| `agy_home(home) -> None` | function | 989 | Allow only stock policy under the active Antigravity CLI configuration roots. |
+-| `agy_profile(scratch) -> None` | function | 1035 | Give both launch recipes the same packet-only agent. |
+-| `terminal_verdict(text) -> str` | function | 1073 | (no docstring) |
+-| `agy_result(run, output, *, require_agent) -> str` | function | 1077 | Validate one complete, action-free Antigravity conversation. |
+-| `kimi_result(run, home, output) -> str` | function | 1119 | (no docstring) |
+-| `packet_cli_review(run, packet) -> str` | function | 1140 | (no docstring) |
+-| `review_log(out, brief)` | function | 1189 | (no docstring) |
+-| `packet_review(root, out, run, brief) -> None` | function | 1197 | (no docstring) |
+-| `watch(root, out, journal) -> int` | function | 1216 | (no docstring) |
+-| `panel_json(value) -> bytes` | function | 1275 | (no docstring) |
+-| `panel_digest(value) -> str` | function | 1280 | (no docstring) |
+-| `PanelRefusal` | class(Stop) | 1284 | Stable refusal reason, optionally tied to one roster seat. |
+-| `FrozenPacket` | class(NamedTuple) | 1293 | (no docstring) |
+-| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1302 | (no docstring) |
+-| `panel_answer_contract(contract) -> bytes` | function | 1318 | (no docstring) |
+-| `panel_answer_instruction(contract) -> str` | function | 1337 | (no docstring) |
+-| `ReviewedPlan` | class(NamedTuple) | 1346 | (no docstring) |
+-| `panel_subject(root, inventory, *, superseded) -> None` | function | 1350 | (no docstring) |
+-| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1385 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
+-| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1436 | (no docstring) |
+-| `RoutePin` | class(NamedTuple) | 1446 | (no docstring) |
+-| `RoutePin.driver(self) -> str` | method | 1461 | A replacement can reuse a native CLI while preserving the seat's history. |
+-| `RoutePin.effort(self, profile) -> str` | method | 1465 | (no docstring) |
+-| `RoutePin.digest(self) -> str` | method | 1470 | (no docstring) |
+-| `RoutePin.validate(self) -> None` | method | 1478 | (no docstring) |
+-| `PanelRecipient` | class(NamedTuple) | 1493 | (no docstring) |
+-| `PanelAuthorization` | class(NamedTuple) | 1504 | (no docstring) |
+-| `QualificationAuthorization` | class(NamedTuple) | 1513 | (no docstring) |
+-| `SeatAdmission` | class(NamedTuple) | 1522 | (no docstring) |
+-| `PanelSeatOutcome` | class(NamedTuple) | 1532 | (no docstring) |
+-| `PreflightResult` | class(NamedTuple) | 1538 | (no docstring) |
+-| `PanelTransport` | class(NamedTuple) | 1543 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
+-| `PanelProjection` | class(NamedTuple) | 1552 | (no docstring) |
+-| `PanelGateEvidence` | class(NamedTuple) | 1562 | (no docstring) |
+-| `PanelResponse` | class(NamedTuple) | 1570 | (no docstring) |
+-| `PanelCoordinator` | class | 1582 | Serialize one project's admissions and seat holds with a separate rollback witness. |
+-| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1594 | (no docstring) |
+-| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1634 | (no docstring) |
+-| `PanelCoordinator.write_witness(self, value) -> None` | method | 1637 | (no docstring) |
+-| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1648 | (no docstring) |
+-| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1654 | Advance only an authenticated one-commit interruption, without erasing holds. |
+-| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1678 | Persist the approved packet and exact purpose at the trusted owner boundary. |
+-| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1692 | (no docstring) |
+-| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1704 | Only the coordinator's owner channel may select or readmit a pin. |
+-| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1731 | (no docstring) |
+-| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1748 | (no docstring) |
+-| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1756 | (no docstring) |
+-| `panel_check(state, admission, packet, qualification) -> None` | function | 1761 | (no docstring) |
+-| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1859 | (no docstring) |
+-| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1866 | (no docstring) |
+-| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1877 | (no docstring) |
+-| `panel_answer(packet, raw) -> bool` | function | 1884 | (no docstring) |
+-| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 1907 | (no docstring) |
+-| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 1933 | (no docstring) |
+-| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2019 | (no docstring) |
+-| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded) -> PanelG…` | function | 2045 | Return a gate-bearing result only while every admitted generation is current. |
+-| `panel_api_request(projection, seat) -> bytes` | function | 2070 | Build a single-content, tool-free API request for the pinned endpoint. |
+-| `panel_api_effort_contract(pin) -> str` | function | 2087 | Bind the accepted cap contract to the exact provider controls and backend. |
+-| `panel_api_transport(pin) -> PanelTransport` | function | 2095 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
+-| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2167 | Check the CLI's actual serialized request before it can reach the provider. |
+-| `PanelWireAdmission` | class | 2211 | Forward one exact, independently approved request, including on CLI retry. |
+-| `PanelWireAdmission.close(self) -> None` | method | 2225 | (no docstring) |
+-| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2229 | (no docstring) |
+-| `panel_wire_gateway(admission, forward)` | function | 2244 | Expose the one-use validator on an ephemeral, private loopback URL. |
+-| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2299 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
+-| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2328 | Limit files and exec to the runtime and egress to a single local gateway. |
+-| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2356 | (no docstring) |
+-| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2370 | (no docstring) |
+-| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2383 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
+-| `panel_synthesis(report, clusters) -> dict` | function | 2459 | Validate citations and derive the summary labels and coverage from retained answers. |
+-| `current_panel_report(coordinator, round_id) -> dict` | function | 2513 | Read a finalized round from the authoritative coordinator. |
+-| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2526 | (no docstring) |
+-| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2533 | Derive a caller's frozen input from its brief and the current named revisions. |
+-| `panel_brief(brief, profile, pinned, verdicts)` | function | 2561 | (no docstring) |
+-| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 2572 | (no docstring) |
+-| `cmd_panel_caller(args, settings) -> int` | function | 2584 | (no docstring) |
+-| `cmd_panel_synthesis(args, settings) -> int` | function | 2598 | (no docstring) |
+-| `rounds(paths) -> list[Path]` | function | 2610 | (no docstring) |
+-| `alive(pid) -> bool` | function | 2622 | (no docstring) |
+-| `run_state(run) -> str` | function | 2630 | (no docstring) |
+-| `split_row(line) -> list[str]` | function | 2637 | The cells of a table row, with or without its outer pipes. |
+-| `ledger_rows(text) -> list[dict]` | function | 2645 | The rows of the findings table: from its Id header to the next heading or table, |
+-| `says_none(text) -> bool` | function | 2670 | (no docstring) |
+-| `declarations(answer)` | function | 2674 | Read finding labels at the start of Markdown items, never arbitrary prose references. |
+-| `plan_convergence(history)` | function | 2685 | Measure each seat independently. Missing evidence can establish no stop or permission. |
+-| `plan_require(ok, message)` | function | 2721 | (no docstring) |
+-| `plan_object(data)` | function | 2726 | (no docstring) |
+-| `plan_marker(data, key)` | function | 2737 | (no docstring) |
+-| `plan_grant(data, number, roadmap)` | function | 2746 | (no docstring) |
+-| `plan_obligations(blobs)` | function | 2764 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
+-| `plan_git(root, *args)` | function | 2781 | (no docstring) |
+-| `selected_in_history(root, rev, pathspec)` | function | 2791 | (no docstring) |
+-| `plan_subject(root, out, brief)` | function | 2796 | Recognize the input independently of round location or a removable selection line. |
+-| `plan_run(run, reviewer, settings)` | function | 2814 | (no docstring) |
+-| `plan_answers(root, out, files, brief, blobs, reviewer, settings)` | function | 2834 | (no docstring) |
+-| `plan_ledger(root, data, answers, obligations, finished)` | function | 2859 | (no docstring) |
+-| `PlanHistory` | class | 2865 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+-| `PlanHistory.git(self, *args)` | method | 2881 | (no docstring) |
+-| `PlanHistory.ancestor(self, before, after)` | method | 2884 | (no docstring) |
+-| `PlanHistory.tree(self, rev, *paths)` | method | 2889 | (no docstring) |
+-| `PlanHistory.blobs(self, entries)` | method | 2896 | (no docstring) |
+-| `PlanHistory.draft(self, rev)` | method | 2913 | (no docstring) |
+-| `PlanHistory.check_live(self, files)` | method | 2923 | (no docstring) |
+-| `PlanHistory.rounds(self)` | method | 2934 | Track original evidence even after deletion, replacement or renumbering. |
+-| `PlanHistory.brief(self, out, files, number, prior)` | method | 2959 | (no docstring) |
+-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 2982 | (no docstring) |
+-| `PlanHistory.history(self, rounds, settings)` | method | 3015 | (no docstring) |
+-| `PlanHistory.retained(self, rounds, out)` | method | 3034 | (no docstring) |
+-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3048 | (no docstring) |
+-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3064 | (no docstring) |
+-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3071 | (no docstring) |
+-| `PlanHistory.digest(self, blobs)` | method | 3097 | (no docstring) |
+-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3108 | Return an approval diagnostic without changing the project or coordinator. |
+-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3130 | Refuse before preconditions, and again at the actual launch boundary. |
+-| `panel_plan_problem(packet, grant)` | function | 3148 | (no docstring) |
+-| `plan_rows(text, rows, answers, obligations)` | function | 3163 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3205 | (no docstring) |
+-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3212 | Use the same ledger checks on a live file and its retained Git blob. |
+-| `cmd_status(args, settings) -> int` | function | 3252 | (no docstring) |
+-| `run_gh(args) -> str` | function | 3338 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 3348 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 3354 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 3400 | (no docstring) |
+-| `main(argv) -> int` | function | 3430 | (no docstring) |
++| `load_runtime_settings(root, *, historical, project_raw, synced_raw) -> dict` | function | 254 | Apply the same overlay to the live files or their retained Git blobs. |
++| `require_legacy_review(settings) -> None` | function | 269 | (no docstring) |
++| `now(precise) -> str` | function | 274 | (no docstring) |
++| `sha256(path) -> str` | function | 279 | (no docstring) |
++| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 283 | (no docstring) |
++| `repo_root() -> Path` | function | 288 | (no docstring) |
++| `looks_secret(path) -> bool` | function | 296 | (no docstring) |
++| `review_diff(root, base, head, paths)` | function | 303 | Retain raw Git bytes, with no external diff driver or text conversion. |
++| `git_links(root, revision, paths)` | function | 312 | Return only link payloads. Never open a target or enter a submodule. |
++| `current_link(root, label, mode)` | function | 336 | (no docstring) |
++| `write_json(path, data) -> None` | function | 345 | (no docstring) |
++| `read_json(path) -> dict` | function | 351 | (no docstring) |
++| `shown(root, path) -> str` | function | 355 | A path as a brief names it: relative to the repository when inside it. |
++| `unquote(path) -> str` | function | 363 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
++| `strip_prefix(path) -> str` | function | 383 | (no docstring) |
++| `header_paths(line) -> list[str]` | function | 387 | Both paths of a 'diff --git' line, quoted or not. |
++| `split_diff(text) -> list[tuple[list[str], str]]` | function | 400 | (paths, block) for each file of a unified git diff. The paths come from the block's |
++| `without_secrets(text) -> tuple[str, list[str]]` | function | 425 | The diff without any block that names a credential file on either side, and every |
++| `cmd_brief(args, settings) -> int` | function | 439 | (no docstring) |
++| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 567 | (no docstring) |
++| `ledger_text(out, *, plan) -> str` | function | 639 | (no docstring) |
++| `load_brief(path) -> tuple[Path, dict]` | function | 662 | (no docstring) |
++| `changed_files(root, out, brief) -> list[str]` | function | 670 | (no docstring) |
++| `pick_reviewer(args, settings) -> str` | function | 685 | (no docstring) |
++| `cmd_reviewer(args, settings) -> int` | function | 699 | Print the effective reviewer role without starting a reviewer. |
++| `command(name, settings) -> tuple[list[str], str]` | function | 714 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
++| `preconditions(name) -> list[str]` | function | 743 | (no docstring) |
++| `cmd_run(args, settings) -> int` | function | 754 | (no docstring) |
++| `reviewer_command(argv, root, journal, run, sink, log)` | function | 818 | (no docstring) |
++| `bound_packet(root, out, brief) -> str` | function | 843 | The model must receive the represented question, claims, and file inventory. |
++| `review_packet(root, brief, *, blobs) -> str` | function | 857 | Read only allowlisted text and require that its bytes still match the brief. |
++| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 893 | Keep provider credentials and packets on the configured endpoint. |
++| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 896 | (no docstring) |
++| `api_review(run, packet) -> str` | function | 900 | (no docstring) |
++| `kimi_profile(scratch, packet, env) -> Path` | function | 923 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
++| `unique_json_fields(fields)` | function | 977 | (no docstring) |
++| `agy_json(raw)` | function | 984 | (no docstring) |
++| `agy_home(home) -> None` | function | 991 | Allow only stock policy under the active Antigravity CLI configuration roots. |
++| `agy_profile(scratch) -> None` | function | 1037 | Give both launch recipes the same packet-only agent. |
++| `terminal_verdict(text) -> str` | function | 1075 | (no docstring) |
++| `agy_result(run, output, *, require_agent) -> str` | function | 1079 | Validate one complete, action-free Antigravity conversation. |
++| `kimi_result(run, home, output) -> str` | function | 1121 | (no docstring) |
++| `packet_cli_review(run, packet) -> str` | function | 1142 | (no docstring) |
++| `review_log(out, brief)` | function | 1191 | (no docstring) |
++| `packet_review(root, out, run, brief) -> None` | function | 1199 | (no docstring) |
++| `watch(root, out, journal) -> int` | function | 1218 | (no docstring) |
++| `panel_json(value) -> bytes` | function | 1277 | (no docstring) |
++| `panel_digest(value) -> str` | function | 1282 | (no docstring) |
++| `PanelRefusal` | class(Stop) | 1286 | Stable refusal reason, optionally tied to one roster seat. |
++| `FrozenPacket` | class(NamedTuple) | 1295 | (no docstring) |
++| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1304 | (no docstring) |
++| `panel_answer_contract(contract) -> bytes` | function | 1320 | (no docstring) |
++| `panel_answer_instruction(contract) -> str` | function | 1339 | (no docstring) |
++| `ReviewedPlan` | class(NamedTuple) | 1348 | (no docstring) |
++| `panel_subject(root, inventory, *, superseded) -> None` | function | 1352 | (no docstring) |
++| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1387 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
++| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1438 | (no docstring) |
++| `RoutePin` | class(NamedTuple) | 1448 | (no docstring) |
++| `RoutePin.driver(self) -> str` | method | 1463 | A replacement can reuse a native CLI while preserving the seat's history. |
++| `RoutePin.effort(self, profile) -> str` | method | 1467 | (no docstring) |
++| `RoutePin.digest(self) -> str` | method | 1472 | (no docstring) |
++| `RoutePin.validate(self) -> None` | method | 1480 | (no docstring) |
++| `PanelRecipient` | class(NamedTuple) | 1495 | (no docstring) |
++| `PanelAuthorization` | class(NamedTuple) | 1506 | (no docstring) |
++| `QualificationAuthorization` | class(NamedTuple) | 1515 | (no docstring) |
++| `SeatAdmission` | class(NamedTuple) | 1524 | (no docstring) |
++| `PanelSeatOutcome` | class(NamedTuple) | 1534 | (no docstring) |
++| `PreflightResult` | class(NamedTuple) | 1540 | (no docstring) |
++| `PanelTransport` | class(NamedTuple) | 1545 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
++| `PanelProjection` | class(NamedTuple) | 1554 | (no docstring) |
++| `PanelGateEvidence` | class(NamedTuple) | 1564 | (no docstring) |
++| `PanelResponse` | class(NamedTuple) | 1572 | (no docstring) |
++| `PanelCoordinator` | class | 1584 | Serialize one project's admissions and seat holds with a separate rollback witness. |
++| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1596 | (no docstring) |
++| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1636 | (no docstring) |
++| `PanelCoordinator.write_witness(self, value) -> None` | method | 1639 | (no docstring) |
++| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1650 | (no docstring) |
++| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1656 | Advance only an authenticated one-commit interruption, without erasing holds. |
++| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1680 | Persist the approved packet and exact purpose at the trusted owner boundary. |
++| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1694 | (no docstring) |
++| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1706 | Only the coordinator's owner channel may select or readmit a pin. |
++| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1733 | (no docstring) |
++| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1750 | (no docstring) |
++| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1758 | (no docstring) |
++| `panel_check(state, admission, packet, qualification) -> None` | function | 1763 | (no docstring) |
++| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1861 | (no docstring) |
++| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1868 | (no docstring) |
++| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1879 | (no docstring) |
++| `panel_answer(packet, raw) -> bool` | function | 1886 | (no docstring) |
++| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 1909 | (no docstring) |
++| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 1935 | (no docstring) |
++| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2021 | (no docstring) |
++| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded) -> PanelG…` | function | 2047 | Return a gate-bearing result only while every admitted generation is current. |
++| `panel_api_request(projection, seat) -> bytes` | function | 2072 | Build a single-content, tool-free API request for the pinned endpoint. |
++| `panel_api_effort_contract(pin) -> str` | function | 2089 | Bind the accepted cap contract to the exact provider controls and backend. |
++| `panel_api_transport(pin) -> PanelTransport` | function | 2097 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
++| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2169 | Check the CLI's actual serialized request before it can reach the provider. |
++| `PanelWireAdmission` | class | 2213 | Forward one exact, independently approved request, including on CLI retry. |
++| `PanelWireAdmission.close(self) -> None` | method | 2227 | (no docstring) |
++| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2231 | (no docstring) |
++| `panel_wire_gateway(admission, forward)` | function | 2246 | Expose the one-use validator on an ephemeral, private loopback URL. |
++| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2301 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
++| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2330 | Limit files and exec to the runtime and egress to a single local gateway. |
++| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2358 | (no docstring) |
++| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2372 | (no docstring) |
++| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2385 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
++| `panel_synthesis(report, clusters) -> dict` | function | 2461 | Validate citations and derive the summary labels and coverage from retained answers. |
++| `current_panel_report(coordinator, round_id) -> dict` | function | 2515 | Read a finalized round from the authoritative coordinator. |
++| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2528 | (no docstring) |
++| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2535 | Derive a caller's frozen input from its brief and the current named revisions. |
++| `panel_brief(brief, profile, pinned, verdicts)` | function | 2563 | (no docstring) |
++| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 2574 | (no docstring) |
++| `cmd_panel_caller(args, settings) -> int` | function | 2586 | (no docstring) |
++| `cmd_panel_synthesis(args, settings) -> int` | function | 2600 | (no docstring) |
++| `rounds(paths) -> list[Path]` | function | 2612 | (no docstring) |
++| `alive(pid) -> bool` | function | 2624 | (no docstring) |
++| `run_state(run) -> str` | function | 2632 | (no docstring) |
++| `split_row(line) -> list[str]` | function | 2639 | The cells of a table row, with or without its outer pipes. |
++| `ledger_rows(text) -> list[dict]` | function | 2647 | The rows of the findings table: from its Id header to the next heading or table, |
++| `says_none(text) -> bool` | function | 2672 | (no docstring) |
++| `declarations(answer)` | function | 2676 | Read finding labels at the start of Markdown items, never arbitrary prose references. |
++| `plan_convergence(history)` | function | 2698 | Measure each seat independently. Missing evidence can establish no stop or permission. |
++| `plan_require(ok, message)` | function | 2734 | (no docstring) |
++| `plan_object(data)` | function | 2739 | (no docstring) |
++| `plan_marker(data, key)` | function | 2750 | (no docstring) |
++| `plan_grant(data, number, roadmap)` | function | 2759 | (no docstring) |
++| `plan_obligations(blobs)` | function | 2777 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
++| `plan_git(root, *args)` | function | 2806 | (no docstring) |
++| `selected_in_history(root, rev, pathspec)` | function | 2816 | (no docstring) |
++| `plan_subject(root, out, brief)` | function | 2821 | Recognize the input independently of round location or a removable selection line. |
++| `plan_run(run, reviewer, settings)` | function | 2839 | (no docstring) |
++| `plan_answers(root, out, files, brief, blobs, reviewer, settings)` | function | 2859 | (no docstring) |
++| `plan_ledger(root, data, answers, obligations, finished)` | function | 2886 | (no docstring) |
++| `PlanHistory` | class | 2892 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
++| `PlanHistory.git(self, *args)` | method | 2909 | (no docstring) |
++| `PlanHistory.ancestor(self, before, after)` | method | 2912 | (no docstring) |
++| `PlanHistory.tree(self, rev, *paths)` | method | 2917 | (no docstring) |
++| `PlanHistory.blobs(self, entries)` | method | 2924 | (no docstring) |
++| `PlanHistory.draft(self, rev)` | method | 2941 | (no docstring) |
++| `PlanHistory.check_live(self, files)` | method | 2952 | (no docstring) |
++| `PlanHistory.rounds(self)` | method | 2963 | Track original evidence even after deletion, replacement or renumbering. |
++| `PlanHistory.brief(self, out, files, number, prior)` | method | 2988 | (no docstring) |
++| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3011 | (no docstring) |
++| `PlanHistory.history(self, rounds, settings)` | method | 3044 | (no docstring) |
++| `PlanHistory.retained(self, rounds, out)` | method | 3063 | (no docstring) |
++| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3077 | (no docstring) |
++| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3093 | (no docstring) |
++| `PlanHistory.roadmap_ruling(self)` | method | 3100 | Read the selected roadmap's ruling at the same revision as the plan set. |
++| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3112 | (no docstring) |
++| `PlanHistory.digest(self, blobs)` | method | 3138 | (no docstring) |
++| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3149 | Return an approval diagnostic without changing the project or coordinator. |
++| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3171 | Refuse before preconditions, and again at the actual launch boundary. |
++| `panel_plan_problem(packet, grant)` | function | 3189 | (no docstring) |
++| `plan_rows(text, rows, answers, obligations)` | function | 3204 | Compare each seat separately, even when a synthesis groups duplicate reports. |
++| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3246 | (no docstring) |
++| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3253 | Use the same ledger checks on a live file and its retained Git blob. |
++| `cmd_status(args, settings) -> int` | function | 3293 | (no docstring) |
++| `run_gh(args) -> str` | function | 3379 | (no docstring) |
++| `pr_view(number) -> dict` | function | 3389 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 3395 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 3441 | (no docstring) |
++| `main(argv) -> int` | function | 3471 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
+ Components: phase.coder_pool
+@@ -1395,50 +1396,50 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `cmd_testlock(pl, args) -> dict` | function | 4257 | (no docstring) |
+ | `set_roadmap_status(pl, nn, status) -> bool` | function | 4299 | (no docstring) |
+ | `evidence_problems(pl, nn) -> list` | function | 4311 | (no docstring) |
+-| `roadmap_plan_review(pl, paths, evidence)` | function | 4319 | Reuse the installed alias or a synced copy beside phase_tool. |
+-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 4330 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 4435 | (no docstring) |
+-| `advance_locked(pl, args) -> dict` | function | 4442 | (no docstring) |
+-| `phase_registrations(state)` | function | 4545 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 4565 | Save the departing phase's primary registration before an enabled project advances. |
+-| `local_branch_tips(pl, base)` | function | 4574 | (no docstring) |
+-| `branch_facts(pl, nn, state, trials)` | function | 4584 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 4625 | Observe the supplied unit's paths, independently of its planning format. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 4660 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 4666 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 4674 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 4686 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 4721 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 4737 | (no docstring) |
+-| `protected_safety_tool(root, revision, directory)` | function | 4756 | Copy committed verifier modules before trusting code selected by a phase. |
+-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 4777 | Use the shared comparison at regular phase entry and completion. |
+-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 4814 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 4867 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+-| `cmd_complete(pl, args) -> dict` | function | 4879 | (no docstring) |
+-| `module_name(token)` | function | 4935 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 4945 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 4974 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 4988 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 4992 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 5005 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 5015 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 5050 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 5075 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 5154 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 5199 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 5250 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 5254 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 5258 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 5278 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 5328 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 5345 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 5370 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `native_adapter()` | function | 5427 | Keep partial syncs usable without the optional progress adapter. |
+-| `cmd_milestone(pl, args)` | function | 5435 | (no docstring) |
+-| `SingleValue` | class(argparse.Action) | 5439 | Reject conflicting unit selectors instead of silently using the last. |
+-| `build_parser() -> Parser` | function | 5458 | (no docstring) |
+-| `render_md(env) -> str` | function | 5593 | (no docstring) |
+-| `main(argv) -> int` | function | 5613 | (no docstring) |
++| `roadmap_plan_review(pl, paths)` | function | 4319 | Reuse the installed alias or a synced copy beside phase_tool. |
++| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 4328 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 4433 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 4440 | (no docstring) |
++| `phase_registrations(state)` | function | 4543 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 4563 | Save the departing phase's primary registration before an enabled project advances. |
++| `local_branch_tips(pl, base)` | function | 4572 | (no docstring) |
++| `branch_facts(pl, nn, state, trials)` | function | 4582 | Observe local commits relative to the base and the phase's other registered heads. |
++| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 4623 | Observe the supplied unit's paths, independently of its planning format. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 4658 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 4664 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 4672 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 4684 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 4719 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 4735 | (no docstring) |
++| `protected_safety_tool(root, revision, directory)` | function | 4754 | Copy committed verifier modules before trusting code selected by a phase. |
++| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 4775 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 4812 | Capture the reach baseline on entry and verify it before marking completion. |
++| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 4865 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
++| `cmd_complete(pl, args) -> dict` | function | 4877 | (no docstring) |
++| `module_name(token)` | function | 4933 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 4943 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 4972 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 4986 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 4990 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 5003 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 5013 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 5048 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 5073 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 5152 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 5197 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 5248 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 5252 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 5256 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 5276 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 5326 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 5343 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 5368 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `native_adapter()` | function | 5425 | Keep partial syncs usable without the optional progress adapter. |
++| `cmd_milestone(pl, args)` | function | 5433 | (no docstring) |
++| `SingleValue` | class(argparse.Action) | 5437 | Reject conflicting unit selectors instead of silently using the last. |
++| `build_parser() -> Parser` | function | 5456 | (no docstring) |
++| `render_md(env) -> str` | function | 5591 | (no docstring) |
++| `main(argv) -> int` | function | 5611 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
+ Components: phase.state
+@@ -1489,167 +1490,168 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `checkout_root(start) -> Path` | function | 98 | Find the repository containing a path, or use the path outside Git. |
+ | `Stop` | class(Exception) | 202 | The command cannot run; exit 2 with this message. |
+ | `load_settings(path, *, defaults, historical, raw) -> dict` | function | 206 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+-| `load_runtime_settings(root, *, historical) -> dict` | function | 254 | (no docstring) |
+-| `require_legacy_review(settings) -> None` | function | 267 | (no docstring) |
+-| `now(precise) -> str` | function | 272 | (no docstring) |
+-| `sha256(path) -> str` | function | 277 | (no docstring) |
+-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 281 | (no docstring) |
+-| `repo_root() -> Path` | function | 286 | (no docstring) |
+-| `looks_secret(path) -> bool` | function | 294 | (no docstring) |
+-| `review_diff(root, base, head, paths)` | function | 301 | Retain raw Git bytes, with no external diff driver or text conversion. |
+-| `git_links(root, revision, paths)` | function | 310 | Return only link payloads. Never open a target or enter a submodule. |
+-| `current_link(root, label, mode)` | function | 334 | (no docstring) |
+-| `write_json(path, data) -> None` | function | 343 | (no docstring) |
+-| `read_json(path) -> dict` | function | 349 | (no docstring) |
+-| `shown(root, path) -> str` | function | 353 | A path as a brief names it: relative to the repository when inside it. |
+-| `unquote(path) -> str` | function | 361 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+-| `strip_prefix(path) -> str` | function | 381 | (no docstring) |
+-| `header_paths(line) -> list[str]` | function | 385 | Both paths of a 'diff --git' line, quoted or not. |
+-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 398 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+-| `without_secrets(text) -> tuple[str, list[str]]` | function | 423 | The diff without any block that names a credential file on either side, and every |
+-| `cmd_brief(args, settings) -> int` | function | 437 | (no docstring) |
+-| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 565 | (no docstring) |
+-| `ledger_text(out, *, plan) -> str` | function | 637 | (no docstring) |
+-| `load_brief(path) -> tuple[Path, dict]` | function | 660 | (no docstring) |
+-| `changed_files(root, out, brief) -> list[str]` | function | 668 | (no docstring) |
+-| `pick_reviewer(args, settings) -> str` | function | 683 | (no docstring) |
+-| `cmd_reviewer(args, settings) -> int` | function | 697 | Print the effective reviewer role without starting a reviewer. |
+-| `command(name, settings) -> tuple[list[str], str]` | function | 712 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+-| `preconditions(name) -> list[str]` | function | 741 | (no docstring) |
+-| `cmd_run(args, settings) -> int` | function | 752 | (no docstring) |
+-| `reviewer_command(argv, root, journal, run, sink, log)` | function | 816 | (no docstring) |
+-| `bound_packet(root, out, brief) -> str` | function | 841 | The model must receive the represented question, claims, and file inventory. |
+-| `review_packet(root, brief, *, blobs) -> str` | function | 855 | Read only allowlisted text and require that its bytes still match the brief. |
+-| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 891 | Keep provider credentials and packets on the configured endpoint. |
+-| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 894 | (no docstring) |
+-| `api_review(run, packet) -> str` | function | 898 | (no docstring) |
+-| `kimi_profile(scratch, packet, env) -> Path` | function | 921 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
+-| `unique_json_fields(fields)` | function | 975 | (no docstring) |
+-| `agy_json(raw)` | function | 982 | (no docstring) |
+-| `agy_home(home) -> None` | function | 989 | Allow only stock policy under the active Antigravity CLI configuration roots. |
+-| `agy_profile(scratch) -> None` | function | 1035 | Give both launch recipes the same packet-only agent. |
+-| `terminal_verdict(text) -> str` | function | 1073 | (no docstring) |
+-| `agy_result(run, output, *, require_agent) -> str` | function | 1077 | Validate one complete, action-free Antigravity conversation. |
+-| `kimi_result(run, home, output) -> str` | function | 1119 | (no docstring) |
+-| `packet_cli_review(run, packet) -> str` | function | 1140 | (no docstring) |
+-| `review_log(out, brief)` | function | 1189 | (no docstring) |
+-| `packet_review(root, out, run, brief) -> None` | function | 1197 | (no docstring) |
+-| `watch(root, out, journal) -> int` | function | 1216 | (no docstring) |
+-| `panel_json(value) -> bytes` | function | 1275 | (no docstring) |
+-| `panel_digest(value) -> str` | function | 1280 | (no docstring) |
+-| `PanelRefusal` | class(Stop) | 1284 | Stable refusal reason, optionally tied to one roster seat. |
+-| `FrozenPacket` | class(NamedTuple) | 1293 | (no docstring) |
+-| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1302 | (no docstring) |
+-| `panel_answer_contract(contract) -> bytes` | function | 1318 | (no docstring) |
+-| `panel_answer_instruction(contract) -> str` | function | 1337 | (no docstring) |
+-| `ReviewedPlan` | class(NamedTuple) | 1346 | (no docstring) |
+-| `panel_subject(root, inventory, *, superseded) -> None` | function | 1350 | (no docstring) |
+-| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1385 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
+-| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1436 | (no docstring) |
+-| `RoutePin` | class(NamedTuple) | 1446 | (no docstring) |
+-| `RoutePin.driver(self) -> str` | method | 1461 | A replacement can reuse a native CLI while preserving the seat's history. |
+-| `RoutePin.effort(self, profile) -> str` | method | 1465 | (no docstring) |
+-| `RoutePin.digest(self) -> str` | method | 1470 | (no docstring) |
+-| `RoutePin.validate(self) -> None` | method | 1478 | (no docstring) |
+-| `PanelRecipient` | class(NamedTuple) | 1493 | (no docstring) |
+-| `PanelAuthorization` | class(NamedTuple) | 1504 | (no docstring) |
+-| `QualificationAuthorization` | class(NamedTuple) | 1513 | (no docstring) |
+-| `SeatAdmission` | class(NamedTuple) | 1522 | (no docstring) |
+-| `PanelSeatOutcome` | class(NamedTuple) | 1532 | (no docstring) |
+-| `PreflightResult` | class(NamedTuple) | 1538 | (no docstring) |
+-| `PanelTransport` | class(NamedTuple) | 1543 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
+-| `PanelProjection` | class(NamedTuple) | 1552 | (no docstring) |
+-| `PanelGateEvidence` | class(NamedTuple) | 1562 | (no docstring) |
+-| `PanelResponse` | class(NamedTuple) | 1570 | (no docstring) |
+-| `PanelCoordinator` | class | 1582 | Serialize one project's admissions and seat holds with a separate rollback witness. |
+-| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1594 | (no docstring) |
+-| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1634 | (no docstring) |
+-| `PanelCoordinator.write_witness(self, value) -> None` | method | 1637 | (no docstring) |
+-| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1648 | (no docstring) |
+-| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1654 | Advance only an authenticated one-commit interruption, without erasing holds. |
+-| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1678 | Persist the approved packet and exact purpose at the trusted owner boundary. |
+-| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1692 | (no docstring) |
+-| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1704 | Only the coordinator's owner channel may select or readmit a pin. |
+-| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1731 | (no docstring) |
+-| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1748 | (no docstring) |
+-| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1756 | (no docstring) |
+-| `panel_check(state, admission, packet, qualification) -> None` | function | 1761 | (no docstring) |
+-| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1859 | (no docstring) |
+-| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1866 | (no docstring) |
+-| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1877 | (no docstring) |
+-| `panel_answer(packet, raw) -> bool` | function | 1884 | (no docstring) |
+-| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 1907 | (no docstring) |
+-| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 1933 | (no docstring) |
+-| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2019 | (no docstring) |
+-| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded) -> PanelG…` | function | 2045 | Return a gate-bearing result only while every admitted generation is current. |
+-| `panel_api_request(projection, seat) -> bytes` | function | 2070 | Build a single-content, tool-free API request for the pinned endpoint. |
+-| `panel_api_effort_contract(pin) -> str` | function | 2087 | Bind the accepted cap contract to the exact provider controls and backend. |
+-| `panel_api_transport(pin) -> PanelTransport` | function | 2095 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
+-| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2167 | Check the CLI's actual serialized request before it can reach the provider. |
+-| `PanelWireAdmission` | class | 2211 | Forward one exact, independently approved request, including on CLI retry. |
+-| `PanelWireAdmission.close(self) -> None` | method | 2225 | (no docstring) |
+-| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2229 | (no docstring) |
+-| `panel_wire_gateway(admission, forward)` | function | 2244 | Expose the one-use validator on an ephemeral, private loopback URL. |
+-| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2299 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
+-| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2328 | Limit files and exec to the runtime and egress to a single local gateway. |
+-| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2356 | (no docstring) |
+-| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2370 | (no docstring) |
+-| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2383 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
+-| `panel_synthesis(report, clusters) -> dict` | function | 2459 | Validate citations and derive the summary labels and coverage from retained answers. |
+-| `current_panel_report(coordinator, round_id) -> dict` | function | 2513 | Read a finalized round from the authoritative coordinator. |
+-| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2526 | (no docstring) |
+-| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2533 | Derive a caller's frozen input from its brief and the current named revisions. |
+-| `panel_brief(brief, profile, pinned, verdicts)` | function | 2561 | (no docstring) |
+-| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 2572 | (no docstring) |
+-| `cmd_panel_caller(args, settings) -> int` | function | 2584 | (no docstring) |
+-| `cmd_panel_synthesis(args, settings) -> int` | function | 2598 | (no docstring) |
+-| `rounds(paths) -> list[Path]` | function | 2610 | (no docstring) |
+-| `alive(pid) -> bool` | function | 2622 | (no docstring) |
+-| `run_state(run) -> str` | function | 2630 | (no docstring) |
+-| `split_row(line) -> list[str]` | function | 2637 | The cells of a table row, with or without its outer pipes. |
+-| `ledger_rows(text) -> list[dict]` | function | 2645 | The rows of the findings table: from its Id header to the next heading or table, |
+-| `says_none(text) -> bool` | function | 2670 | (no docstring) |
+-| `declarations(answer)` | function | 2674 | Read finding labels at the start of Markdown items, never arbitrary prose references. |
+-| `plan_convergence(history)` | function | 2685 | Measure each seat independently. Missing evidence can establish no stop or permission. |
+-| `plan_require(ok, message)` | function | 2721 | (no docstring) |
+-| `plan_object(data)` | function | 2726 | (no docstring) |
+-| `plan_marker(data, key)` | function | 2737 | (no docstring) |
+-| `plan_grant(data, number, roadmap)` | function | 2746 | (no docstring) |
+-| `plan_obligations(blobs)` | function | 2764 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
+-| `plan_git(root, *args)` | function | 2781 | (no docstring) |
+-| `selected_in_history(root, rev, pathspec)` | function | 2791 | (no docstring) |
+-| `plan_subject(root, out, brief)` | function | 2796 | Recognize the input independently of round location or a removable selection line. |
+-| `plan_run(run, reviewer, settings)` | function | 2814 | (no docstring) |
+-| `plan_answers(root, out, files, brief, blobs, reviewer, settings)` | function | 2834 | (no docstring) |
+-| `plan_ledger(root, data, answers, obligations, finished)` | function | 2859 | (no docstring) |
+-| `PlanHistory` | class | 2865 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+-| `PlanHistory.git(self, *args)` | method | 2881 | (no docstring) |
+-| `PlanHistory.ancestor(self, before, after)` | method | 2884 | (no docstring) |
+-| `PlanHistory.tree(self, rev, *paths)` | method | 2889 | (no docstring) |
+-| `PlanHistory.blobs(self, entries)` | method | 2896 | (no docstring) |
+-| `PlanHistory.draft(self, rev)` | method | 2913 | (no docstring) |
+-| `PlanHistory.check_live(self, files)` | method | 2923 | (no docstring) |
+-| `PlanHistory.rounds(self)` | method | 2934 | Track original evidence even after deletion, replacement or renumbering. |
+-| `PlanHistory.brief(self, out, files, number, prior)` | method | 2959 | (no docstring) |
+-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 2982 | (no docstring) |
+-| `PlanHistory.history(self, rounds, settings)` | method | 3015 | (no docstring) |
+-| `PlanHistory.retained(self, rounds, out)` | method | 3034 | (no docstring) |
+-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3048 | (no docstring) |
+-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3064 | (no docstring) |
+-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3071 | (no docstring) |
+-| `PlanHistory.digest(self, blobs)` | method | 3097 | (no docstring) |
+-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3108 | Return an approval diagnostic without changing the project or coordinator. |
+-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3130 | Refuse before preconditions, and again at the actual launch boundary. |
+-| `panel_plan_problem(packet, grant)` | function | 3148 | (no docstring) |
+-| `plan_rows(text, rows, answers, obligations)` | function | 3163 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3205 | (no docstring) |
+-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3212 | Use the same ledger checks on a live file and its retained Git blob. |
+-| `cmd_status(args, settings) -> int` | function | 3252 | (no docstring) |
+-| `run_gh(args) -> str` | function | 3338 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 3348 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 3354 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 3400 | (no docstring) |
+-| `main(argv) -> int` | function | 3430 | (no docstring) |
++| `load_runtime_settings(root, *, historical, project_raw, synced_raw) -> dict` | function | 254 | Apply the same overlay to the live files or their retained Git blobs. |
++| `require_legacy_review(settings) -> None` | function | 269 | (no docstring) |
++| `now(precise) -> str` | function | 274 | (no docstring) |
++| `sha256(path) -> str` | function | 279 | (no docstring) |
++| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 283 | (no docstring) |
++| `repo_root() -> Path` | function | 288 | (no docstring) |
++| `looks_secret(path) -> bool` | function | 296 | (no docstring) |
++| `review_diff(root, base, head, paths)` | function | 303 | Retain raw Git bytes, with no external diff driver or text conversion. |
++| `git_links(root, revision, paths)` | function | 312 | Return only link payloads. Never open a target or enter a submodule. |
++| `current_link(root, label, mode)` | function | 336 | (no docstring) |
++| `write_json(path, data) -> None` | function | 345 | (no docstring) |
++| `read_json(path) -> dict` | function | 351 | (no docstring) |
++| `shown(root, path) -> str` | function | 355 | A path as a brief names it: relative to the repository when inside it. |
++| `unquote(path) -> str` | function | 363 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
++| `strip_prefix(path) -> str` | function | 383 | (no docstring) |
++| `header_paths(line) -> list[str]` | function | 387 | Both paths of a 'diff --git' line, quoted or not. |
++| `split_diff(text) -> list[tuple[list[str], str]]` | function | 400 | (paths, block) for each file of a unified git diff. The paths come from the block's |
++| `without_secrets(text) -> tuple[str, list[str]]` | function | 425 | The diff without any block that names a credential file on either side, and every |
++| `cmd_brief(args, settings) -> int` | function | 439 | (no docstring) |
++| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 567 | (no docstring) |
++| `ledger_text(out, *, plan) -> str` | function | 639 | (no docstring) |
++| `load_brief(path) -> tuple[Path, dict]` | function | 662 | (no docstring) |
++| `changed_files(root, out, brief) -> list[str]` | function | 670 | (no docstring) |
++| `pick_reviewer(args, settings) -> str` | function | 685 | (no docstring) |
++| `cmd_reviewer(args, settings) -> int` | function | 699 | Print the effective reviewer role without starting a reviewer. |
++| `command(name, settings) -> tuple[list[str], str]` | function | 714 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
++| `preconditions(name) -> list[str]` | function | 743 | (no docstring) |
++| `cmd_run(args, settings) -> int` | function | 754 | (no docstring) |
++| `reviewer_command(argv, root, journal, run, sink, log)` | function | 818 | (no docstring) |
++| `bound_packet(root, out, brief) -> str` | function | 843 | The model must receive the represented question, claims, and file inventory. |
++| `review_packet(root, brief, *, blobs) -> str` | function | 857 | Read only allowlisted text and require that its bytes still match the brief. |
++| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 893 | Keep provider credentials and packets on the configured endpoint. |
++| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 896 | (no docstring) |
++| `api_review(run, packet) -> str` | function | 900 | (no docstring) |
++| `kimi_profile(scratch, packet, env) -> Path` | function | 923 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
++| `unique_json_fields(fields)` | function | 977 | (no docstring) |
++| `agy_json(raw)` | function | 984 | (no docstring) |
++| `agy_home(home) -> None` | function | 991 | Allow only stock policy under the active Antigravity CLI configuration roots. |
++| `agy_profile(scratch) -> None` | function | 1037 | Give both launch recipes the same packet-only agent. |
++| `terminal_verdict(text) -> str` | function | 1075 | (no docstring) |
++| `agy_result(run, output, *, require_agent) -> str` | function | 1079 | Validate one complete, action-free Antigravity conversation. |
++| `kimi_result(run, home, output) -> str` | function | 1121 | (no docstring) |
++| `packet_cli_review(run, packet) -> str` | function | 1142 | (no docstring) |
++| `review_log(out, brief)` | function | 1191 | (no docstring) |
++| `packet_review(root, out, run, brief) -> None` | function | 1199 | (no docstring) |
++| `watch(root, out, journal) -> int` | function | 1218 | (no docstring) |
++| `panel_json(value) -> bytes` | function | 1277 | (no docstring) |
++| `panel_digest(value) -> str` | function | 1282 | (no docstring) |
++| `PanelRefusal` | class(Stop) | 1286 | Stable refusal reason, optionally tied to one roster seat. |
++| `FrozenPacket` | class(NamedTuple) | 1295 | (no docstring) |
++| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1304 | (no docstring) |
++| `panel_answer_contract(contract) -> bytes` | function | 1320 | (no docstring) |
++| `panel_answer_instruction(contract) -> str` | function | 1339 | (no docstring) |
++| `ReviewedPlan` | class(NamedTuple) | 1348 | (no docstring) |
++| `panel_subject(root, inventory, *, superseded) -> None` | function | 1352 | (no docstring) |
++| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1387 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
++| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1438 | (no docstring) |
++| `RoutePin` | class(NamedTuple) | 1448 | (no docstring) |
++| `RoutePin.driver(self) -> str` | method | 1463 | A replacement can reuse a native CLI while preserving the seat's history. |
++| `RoutePin.effort(self, profile) -> str` | method | 1467 | (no docstring) |
++| `RoutePin.digest(self) -> str` | method | 1472 | (no docstring) |
++| `RoutePin.validate(self) -> None` | method | 1480 | (no docstring) |
++| `PanelRecipient` | class(NamedTuple) | 1495 | (no docstring) |
++| `PanelAuthorization` | class(NamedTuple) | 1506 | (no docstring) |
++| `QualificationAuthorization` | class(NamedTuple) | 1515 | (no docstring) |
++| `SeatAdmission` | class(NamedTuple) | 1524 | (no docstring) |
++| `PanelSeatOutcome` | class(NamedTuple) | 1534 | (no docstring) |
++| `PreflightResult` | class(NamedTuple) | 1540 | (no docstring) |
++| `PanelTransport` | class(NamedTuple) | 1545 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
++| `PanelProjection` | class(NamedTuple) | 1554 | (no docstring) |
++| `PanelGateEvidence` | class(NamedTuple) | 1564 | (no docstring) |
++| `PanelResponse` | class(NamedTuple) | 1572 | (no docstring) |
++| `PanelCoordinator` | class | 1584 | Serialize one project's admissions and seat holds with a separate rollback witness. |
++| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1596 | (no docstring) |
++| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1636 | (no docstring) |
++| `PanelCoordinator.write_witness(self, value) -> None` | method | 1639 | (no docstring) |
++| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1650 | (no docstring) |
++| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1656 | Advance only an authenticated one-commit interruption, without erasing holds. |
++| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1680 | Persist the approved packet and exact purpose at the trusted owner boundary. |
++| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1694 | (no docstring) |
++| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1706 | Only the coordinator's owner channel may select or readmit a pin. |
++| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1733 | (no docstring) |
++| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1750 | (no docstring) |
++| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1758 | (no docstring) |
++| `panel_check(state, admission, packet, qualification) -> None` | function | 1763 | (no docstring) |
++| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1861 | (no docstring) |
++| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1868 | (no docstring) |
++| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1879 | (no docstring) |
++| `panel_answer(packet, raw) -> bool` | function | 1886 | (no docstring) |
++| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 1909 | (no docstring) |
++| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 1935 | (no docstring) |
++| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2021 | (no docstring) |
++| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded) -> PanelG…` | function | 2047 | Return a gate-bearing result only while every admitted generation is current. |
++| `panel_api_request(projection, seat) -> bytes` | function | 2072 | Build a single-content, tool-free API request for the pinned endpoint. |
++| `panel_api_effort_contract(pin) -> str` | function | 2089 | Bind the accepted cap contract to the exact provider controls and backend. |
++| `panel_api_transport(pin) -> PanelTransport` | function | 2097 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
++| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2169 | Check the CLI's actual serialized request before it can reach the provider. |
++| `PanelWireAdmission` | class | 2213 | Forward one exact, independently approved request, including on CLI retry. |
++| `PanelWireAdmission.close(self) -> None` | method | 2227 | (no docstring) |
++| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2231 | (no docstring) |
++| `panel_wire_gateway(admission, forward)` | function | 2246 | Expose the one-use validator on an ephemeral, private loopback URL. |
++| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2301 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
++| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2330 | Limit files and exec to the runtime and egress to a single local gateway. |
++| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2358 | (no docstring) |
++| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2372 | (no docstring) |
++| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2385 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
++| `panel_synthesis(report, clusters) -> dict` | function | 2461 | Validate citations and derive the summary labels and coverage from retained answers. |
++| `current_panel_report(coordinator, round_id) -> dict` | function | 2515 | Read a finalized round from the authoritative coordinator. |
++| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2528 | (no docstring) |
++| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2535 | Derive a caller's frozen input from its brief and the current named revisions. |
++| `panel_brief(brief, profile, pinned, verdicts)` | function | 2563 | (no docstring) |
++| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 2574 | (no docstring) |
++| `cmd_panel_caller(args, settings) -> int` | function | 2586 | (no docstring) |
++| `cmd_panel_synthesis(args, settings) -> int` | function | 2600 | (no docstring) |
++| `rounds(paths) -> list[Path]` | function | 2612 | (no docstring) |
++| `alive(pid) -> bool` | function | 2624 | (no docstring) |
++| `run_state(run) -> str` | function | 2632 | (no docstring) |
++| `split_row(line) -> list[str]` | function | 2639 | The cells of a table row, with or without its outer pipes. |
++| `ledger_rows(text) -> list[dict]` | function | 2647 | The rows of the findings table: from its Id header to the next heading or table, |
++| `says_none(text) -> bool` | function | 2672 | (no docstring) |
++| `declarations(answer)` | function | 2676 | Read finding labels at the start of Markdown items, never arbitrary prose references. |
++| `plan_convergence(history)` | function | 2698 | Measure each seat independently. Missing evidence can establish no stop or permission. |
++| `plan_require(ok, message)` | function | 2734 | (no docstring) |
++| `plan_object(data)` | function | 2739 | (no docstring) |
++| `plan_marker(data, key)` | function | 2750 | (no docstring) |
++| `plan_grant(data, number, roadmap)` | function | 2759 | (no docstring) |
++| `plan_obligations(blobs)` | function | 2777 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
++| `plan_git(root, *args)` | function | 2806 | (no docstring) |
++| `selected_in_history(root, rev, pathspec)` | function | 2816 | (no docstring) |
++| `plan_subject(root, out, brief)` | function | 2821 | Recognize the input independently of round location or a removable selection line. |
++| `plan_run(run, reviewer, settings)` | function | 2839 | (no docstring) |
++| `plan_answers(root, out, files, brief, blobs, reviewer, settings)` | function | 2859 | (no docstring) |
++| `plan_ledger(root, data, answers, obligations, finished)` | function | 2886 | (no docstring) |
++| `PlanHistory` | class | 2892 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
++| `PlanHistory.git(self, *args)` | method | 2909 | (no docstring) |
++| `PlanHistory.ancestor(self, before, after)` | method | 2912 | (no docstring) |
++| `PlanHistory.tree(self, rev, *paths)` | method | 2917 | (no docstring) |
++| `PlanHistory.blobs(self, entries)` | method | 2924 | (no docstring) |
++| `PlanHistory.draft(self, rev)` | method | 2941 | (no docstring) |
++| `PlanHistory.check_live(self, files)` | method | 2952 | (no docstring) |
++| `PlanHistory.rounds(self)` | method | 2963 | Track original evidence even after deletion, replacement or renumbering. |
++| `PlanHistory.brief(self, out, files, number, prior)` | method | 2988 | (no docstring) |
++| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3011 | (no docstring) |
++| `PlanHistory.history(self, rounds, settings)` | method | 3044 | (no docstring) |
++| `PlanHistory.retained(self, rounds, out)` | method | 3063 | (no docstring) |
++| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3077 | (no docstring) |
++| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3093 | (no docstring) |
++| `PlanHistory.roadmap_ruling(self)` | method | 3100 | Read the selected roadmap's ruling at the same revision as the plan set. |
++| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3112 | (no docstring) |
++| `PlanHistory.digest(self, blobs)` | method | 3138 | (no docstring) |
++| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3149 | Return an approval diagnostic without changing the project or coordinator. |
++| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3171 | Refuse before preconditions, and again at the actual launch boundary. |
++| `panel_plan_problem(packet, grant)` | function | 3189 | (no docstring) |
++| `plan_rows(text, rows, answers, obligations)` | function | 3204 | Compare each seat separately, even when a synthesis groups duplicate reports. |
++| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3246 | (no docstring) |
++| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3253 | Use the same ledger checks on a live file and its retained Git blob. |
++| `cmd_status(args, settings) -> int` | function | 3293 | (no docstring) |
++| `run_gh(args) -> str` | function | 3379 | (no docstring) |
++| `pr_view(number) -> dict` | function | 3389 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 3395 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 3441 | (no docstring) |
++| `main(argv) -> int` | function | 3471 | (no docstring) |
+ 
+ ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
+ Components: phase.test_selection
+diff --git a/.planning/milestones/mvp-first-planning/notes/phase-3/repair-red.patch b/.planning/milestones/mvp-first-planning/notes/phase-3/repair-red.patch
+new file mode 100644
+index 00000000..7a16ed51
+--- /dev/null
++++ b/.planning/milestones/mvp-first-planning/notes/phase-3/repair-red.patch
+@@ -0,0 +1,170 @@
++diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
++index b358f62e..d8296cae 100644
++--- a/tests/test_review_tool.py
+++++ b/tests/test_review_tool.py
++@@ -2639,6 +2639,69 @@ def test_plan_triage_authorized_requirements(panel):
++     assert obligations(plans) == {"REQ-CORE-001", "REQ-CORE-002"}
++ 
++ 
+++@pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",
+++                                  "- **F1.** Missing check\n| F1 | blocking |\n`F1` also fails here."])
+++def test_plan_triage_r1_regression_declarations(tmp_path, item):
+++    import runpy
+++    check = runpy.run_path(str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
+++    answer = item + "\nVERDICT: APPROVE\n"
+++    ledger = plan_ledger(plan_row())
+++    assert "codex: missing F1" in check(tmp_path, "No findings.", True, plan_answers={"codex": answer})[1]
+++    assert not check(tmp_path, ledger, True, plan_answers={"codex": answer})[1]
+++    for duplicate in ("- **F1** Another issue", "### F1 — Second issue", "| F1 | Another issue |"):
+++        problems = check(tmp_path, ledger, True, plan_answers={"codex": duplicate + "\n" + answer})[1]
+++        assert any("unique finding IDs" in problem for problem in problems)
+++
+++
+++def test_plan_triage_r1_regression_requirements(tmp_path):
+++    import runpy
+++    scripts = ROOT / "plugins/dvtp/skills/process-phase/scripts"
+++    phase = runpy.run_path(str(scripts / "phase_tool.py"))
+++    review = runpy.run_path(str(scripts / "review_tool.py"))
+++    text = ("---\nrequirements: # core\n  - 'REQ-CORE-001'\n\n  - REQ-CORE-002  # REQ-NO-003\n"
+++            "turns_green:\n  - REQ-NO-004\n---\n- REQ-NO-005\n")
+++    expected = {"REQ-CORE-001", "REQ-CORE-002"}
+++    assert set(phase["parse_plan"](text)["requirements"]) == expected
+++    ids = review["plan_obligations"]({"01-01-PLAN.md": text.encode()})
+++    row = plan_row(Action="add", Obligation="REQ-CORE-002", Disposition="open")
+++    assert not review["check_ledger"](tmp_path, plan_ledger(row), False, plan_answers={"codex": DEFECT},
+++                                      obligations=ids)[1]
+++    assert ids == expected
+++    for field in ("[REQ-V2-01, REQ-1]", "[\n  REQ-CORE-003\n]", "\n  # comment\n  - REQ-CORE-003"):
+++        text = f"---\nrequirements: {field}\n---\n"
+++        assert not phase["parse_plan"](text)["requirements"]
+++        assert not review["plan_obligations"]({"01-01-PLAN.md": text.encode()})
+++
+++
+++def test_plan_triage_r1_regression_sync_policy(project):
+++    import runpy
+++    script = project / SCRIPT
+++    local = script.with_suffix(".settings.json")
+++    local.write_text(json.dumps(dict(codex_model="project-model")))
+++    overlay = project / ".devtools/review_tool.settings.json"
+++    overlay.parent.mkdir(exist_ok=True)
+++    coordinator = dict(database="/example/state", witness="/example/witness", project="fixture")
+++    overlay.write_text(json.dumps(dict(panel_policy="required", panel_coordinator=coordinator, codex_model="other")))
+++    path = project / "notes/plan.md"
+++    path.write_text(plan_selection("claude"))
+++    head = commit(project, "require Full over synced defaults")
+++    helper = runpy.run_path(str(script))
+++    policy = helper["load_runtime_settings"](project)
+++    assert policy["panel_policy"] == "required" and policy["codex_model"] == "project-model"
+++    assert policy["panel_coordinator"] == coordinator
+++    out = project / "notes/reviews/plan-r1"
+++    assert plan_brief(project, out.relative_to(project))[0] == 0
+++    brief = json.loads((out / "brief.json").read_bytes())
+++    overlay.write_text('{"panel_policy":"legacy"}')
+++    problems = helper["plan_dispatch"](project, out, brief, "codex")
+++    assert any("committed review settings" in problem for problem in problems), problems
+++    local.write_text(json.dumps(dict(codex_model="replacement")))
+++    commit(project, "later policy")
+++    history = helper["PlanHistory"](project, path, "HEAD", False)
+++    assert history.draft(head)[1] == policy
+++    assert history.draft("HEAD")[1] == helper["load_runtime_settings"](project)
+++
+++
++ @pytest.mark.parametrize("phase", ["01", "13.5", "02.3.1", "01.2.3.4"])
++ def test_plan_triage_nested_roadmap(tmp_path, phase):
++     import runpy
++@@ -2767,11 +2830,15 @@ def test_plan_triage_dispatch(project, case):
++         assert "completeness" in diagnostic.lower()
++ 
++ 
++-@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat", "repair"])
++-def test_plan_triage_full_panel(tmp_path, panel, case):
+++@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat", "repair", "r1_regression_informal"])
+++def test_plan_triage_full_panel(tmp_path, panel, case, monkeypatch):
++     from test_tools import triage_draft, triage_round
++ 
++-    p = triage_draft(tmp_path)
+++    informal = case == "r1_regression_informal"
+++    p = triage_draft(tmp_path, marker=not informal)
+++    if informal:
+++        monkeypatch.delenv("CLAUDECODE", raising=False)
+++        p.plan = p.plan.rename(p.notes / "plan.md")
++     m, settings, seen, _, responses = panel
++     coordinator = settings["coordinator"]
++     activate_panel_fixture(panel, enlarged=True)
++@@ -2799,6 +2866,17 @@ def test_plan_triage_full_panel(tmp_path, panel, case):
++     if case != "missing peer":
++         rows.append(plan_row("kimi"))
++     fixture_answer(out, DEFECT, plan_ledger(*rows))
+++    if informal:
+++        import runpy
+++        commit(p.root, "retain the informal Full review")
+++        helper = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))
+++        history = helper["PlanHistory"](p.root, p.plan, "HEAD", True)
+++        rounds, policy = history.rounds(), history.draft("HEAD")[1]
+++        assert [row["Id"] for row in history.history(rounds, policy)[0][0]["claude"]] == ["F1"]
+++        p.plan.write_text("Changed after review\n")
+++        with pytest.raises(helper["PanelRefusal"], match="stale_subject"):
+++            history.history(rounds, policy)
+++        return
++     if case == "repair":
++         commit(p.root, "classify before amending")
++         reviewed = sha(p.plan)
++diff --git a/tests/test_tools.py b/tests/test_tools.py
++index 185f62e4..33c87407 100644
++--- a/tests/test_tools.py
+++++ b/tests/test_tools.py
++@@ -9456,6 +9456,54 @@ def test_plan_triage_roadmap_optional(roadmap_scan):
++     assert not (p.evidence / "reviews").exists()
++ 
++ 
+++def test_plan_triage_r1_regression_roadmap_ruling(roadmap_scan):
+++    from test_review_tool import DEFECT, fixture_answer, fixture_round, plan_ledger, plan_row, plan_selection
+++
+++    p = roadmap_scan
+++    p.prepare_scan()
+++    plans = [p.first, p.second]
+++
+++    def digest():
+++        files = {plan.name: progress_digest(plan) for plan in plans}
+++        return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+++
+++    p.first.write_text(p.first.read_text() + "\n" + plan_selection("codex", decision="owner selected", rounds=[1]))
+++    commit(p.root)
+++    reviewed = digest()
+++    out = p.evidence / "reviews/plan-r1"
+++    fixture_round(p, out, files=plans, subject="plan")
+++    row = plan_row("claude", Class="blocking", Action="add", Obligation="REQ-CORE-001", Disposition="open")
+++    fixture_answer(out, DEFECT, plan_ledger(row))
+++    commit(p.root)
+++    p.second.write_text(p.second.read_text() + "\nMatch suffixes exactly.\n")
+++    commit(p.root)
+++    row.update(Disposition="fixed", Notes="test_filters_files", **{"Repaired at": git_in(p.root, "rev-parse", "HEAD")})
+++    (out / "FINDINGS.md").write_text(plan_ledger(row))
+++    commit(p.root)
+++    ruling = p.evidence / "plan-ruling.md"
+++    delta = dict(reviewed=reviewed, ruled=digest(), reason="F1 clarifies matching")
+++    data = "dvt-plan-delta " + json.dumps(delta) + "\n"
+++    p.blocked("dvt-plan-delta", *APPROVE_SCAN)
+++    ruling.write_text(data)
+++    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+++    target = ruling.rename(p.evidence / "other.md")
+++    ruling.symlink_to(target.name)
+++    commit(p.root)
+++    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+++    ruling.unlink()
+++    target.rename(ruling)
+++    commit(p.root)
+++    p.approve_scan(entry="process-roadmap-phase")
+++    p.run("advance", "--to", "gaps_found")
+++    ruling.write_text(data + "\n")
+++    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+++    git_in(p.root, "add", "--", str(ruling))
+++    ruling.write_text(data)
+++    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+++    git_in(p.root, "add", "--", str(ruling))
+++    assert p.run(*APPROVE_SCAN)["to"] == "plan_approved"
+++
+++
++ @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
++ def test_mvp_roadmap_traceability_cells(side):
++     import runpy

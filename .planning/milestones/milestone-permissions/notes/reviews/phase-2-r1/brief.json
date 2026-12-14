@@ -1,0 +1,197 @@
+{
+  "base": "e3b53e11660ce959e589f1cf924bba264e32da0a",
+  "base_commit": "e3b53e11660ce959e589f1cf924bba264e32da0a",
+  "claims": [
+    "The helper requires authenticated finite terms, a fresh owner signature and exact enrolled tree, branch, provider and client. A repository cannot establish its own authority.",
+    "Expired, denied, altered, stale and interrupted states refuse reuse. Recovery preserves restrictions and conservative balances. Inspection and revocation can work without a live checkout.",
+    "Both installations and both canonical and stable paths enforce the missing-proof check. No action is dispatched."
+  ],
+  "created": "2026-12-14T03:02:03.398410+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "16fcb3597beb621a96690134ca53d282e1cc52f6142f453a6114ceead2c8220b"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "dde3629513f1d029a8711c170be40d58e1e5c508a94c4d94cf959495f5f2999a"
+    },
+    {
+      "path": ".devtools/components/decisions/6914d91b4f3141c29dfc1e23c2d2a073.json",
+      "sha256": "b39f0b61e01e6516186f87e92b75a1ace09f7351b221c18815c186ae0a978f07"
+    },
+    {
+      "path": ".devtools/components/decisions/ad7cff41fd1e44d595adf6e3a197b698.json",
+      "sha256": "75864d743e1432ac68396665dbb41067f318748b6f90938a53ddcf506fe34eb2"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "46cc4cf9c4c72d89a89a75dc38897c40fde5fe8d1b0d67416fdc4141ad2adddb"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "ccd8644d3a86214ba8f411b60be04b7bfad8cb8f2a44d30c1ad291aa7723da28"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "23f54491aa57633e49b6924500da8c193fef18b42336850848ea4ef2ae938881"
+    },
+    {
+      "path": ".devtools/components/receipts/39988931b32f4a3fa6c52699d1570de3.json",
+      "sha256": "d433c9d03ce30d8635afd9a68e24c0c9c95a1cf84cbaa5a3ff42ecf9ea1c8dab"
+    },
+    {
+      "path": ".devtools/components/receipts/47c8d152d1694204af643c0009566f36.json",
+      "sha256": "5e5a5735aebc5723a2a97cdf7a507242dbc545038af514ecc8f01d86d43ecc91"
+    },
+    {
+      "path": ".devtools/components/receipts/77179c5c26f24e809c386960d5610a88.json",
+      "sha256": "2ae0852dbcf142ea0b90d7b873ac0b80fec3bcb0c62aa8285f00268a8ae402ef"
+    },
+    {
+      "path": ".devtools/components/receipts/86ca91c898084412bceebfda658c7606.json",
+      "sha256": "9290f3c35ab25bcdfb641735fa4dec8d187c489417923a459020fd857e9e561c"
+    },
+    {
+      "path": ".devtools/components/receipts/8806c488dd684c0397cd71c0695db012.json",
+      "sha256": "2d3f7efabdb4b6cb7b45823ac4bf411a2a5bbe9a6b1a8ef63fc3bd521ed31c2c"
+    },
+    {
+      "path": ".devtools/components/receipts/8af91a8be6cc4a64860927638480512e.json",
+      "sha256": "dc2b49bb0fe7e0474421afc9a8c67c493dfe2b5284e0f0026affbe798f2065a8"
+    },
+    {
+      "path": ".devtools/components/receipts/e6c74d0c62854dd4941ec679a3f872a2.json",
+      "sha256": "4771e3f6765b27332887920f608801e42413e47ea34721b0329e45a578675464"
+    },
+    {
+      "path": ".devtools/components/receipts/f9f57f9381574e76b988e6bb13fbc30b.json",
+      "sha256": "b51deb6d27e4f0241cef4826eb551ab3a9c4449ea6568a835de04a0d17ec5b6d"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "6a34e1533d031d4289993805e20c7e9442a63e51f6ae872c42d1d30ca8944f17"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/evidence/phase-2-reach-initial.json",
+      "sha256": "ca170568fe9ae00a1dd6595083e2314266c70ff4a8b1d1c5d40d5e1ed52b7813"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/evidence/phase-2-reach-replay.json",
+      "sha256": "1a41513fa9c61f4f02e51dd10bcfca3c73650d3d2a7e0dc7b4d34bf31d754e05"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-2-answers.md",
+      "sha256": "ebda2c168419e946bc09c6b7897a07bb34a9b0d3e05dd100cbcbccb7fdcc7092"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-2-corpus.md",
+      "sha256": "4a2174850650928865a8b5f1d4a1547e0991063eb0e67175fbf4b0f5763feb87"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-2-reach-start.json",
+      "sha256": "8b2e67dd4fdd0fd95f0c837bd1da3a3f44fdba6d76cfad0ce30e89a5b99e583d"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-2-readiness.json",
+      "sha256": "e01f66d1b0f66dca7ffc4a23ac7e65d9c80b3fb040d5b9cf282ecefc3af68b37"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-2-ruling.md",
+      "sha256": "a8d7154356af11b1950c9b741fa7dfabc68d125c225b6fdb2cf93c55f601c255"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-2-spec.md",
+      "sha256": "f2fb74d7af519c569d17ea76c9f48a57c6bd7a6bb335da8d08646f18a52a7ac5"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "40c43ab8e7ce30cc40918279add8264f655245245092136cf31362f990100836"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "e0a30f49c294b0f370ff22c3135b8863b701f115d8d0c843096823a3dfca556c"
+    },
+    {
+      "path": "devtools/plugin_inventory.json",
+      "sha256": "14a3076e75392405d0004e49594a644a777429f3e594d8fd0750cde37d6a65fc"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "f9dd181df5b57098ba8e4586f3a8f02293c1f1682e0c5a2a5389c1e7af6f7e4a"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "bd63e18946b2e28a249ca1fe2bc79f29633e5821d947295ee1c0fa79ad7437cd"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "29ced60260fef0a20eb1f26f53c49dbfdd8efb40c1f80ceb22f180c3757f7ba1"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "19e59db9954b5111cbb02818a971412446a97e6b5434a3d9c38ee66eed846a79"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/scripts/milestone_grants.py",
+      "sha256": "3a7b30be8e0177c5636107a04d0d1c4a54ae67ae37ce95752ba6720efb60d514"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/milestone_grants.py",
+      "sha256": "3a7b30be8e0177c5636107a04d0d1c4a54ae67ae37ce95752ba6720efb60d514"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "9ce17f085a30cdfc8580a4d963b424d751907cf7c2a83703956a22e396452f94"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/scripts/milestone_grants.py",
+      "sha256": "3a7b30be8e0177c5636107a04d0d1c4a54ae67ae37ce95752ba6720efb60d514"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/milestone_grants.py",
+      "sha256": "3a7b30be8e0177c5636107a04d0d1c4a54ae67ae37ce95752ba6720efb60d514"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/milestone_grants.py",
+      "sha256": "3a7b30be8e0177c5636107a04d0d1c4a54ae67ae37ce95752ba6720efb60d514"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "671cff21cfe61449ca33d4f02695c1cd4548ece6c5b2a2fc95d358982d813de6"
+    },
+    {
+      "path": "tests/test_milestone_grants.py",
+      "sha256": "032675892d70d8f0b847e7a5bb5191e6df40dae3285126c816f2c35b69b2fa88"
+    },
+    {
+      "path": "tests/test_own_index.py",
+      "sha256": "741a6c1946eafd64f440947cce0c63f4b9817f9df80eb9c8e2cc79d548124597"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "b505a947fce802c3a944e408911008b744bd0bbb676e7941c0cd07f15514d7aa"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "f6e23598c883025e12f405a4ff45d279e8ddbcaeafec67a03867860eacefda31"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "8913082af9cb3c52d534d2a673462d181651161ff79157b5c2f494f4b5f7bbdc"
+    },
+    {
+      "path": "tests/test_toolchain.py",
+      "sha256": "d7c3d10c9907cb05cef56c62c1b4170aef0b1b1d6aa8f4b2703e5ed365860726"
+    }
+  ],
+  "head": "a7a760371ef42ea34f85a174bf19b76376089463",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute grant authenticity, scope, single-store rollback, revocation, identity and privacy for the supported POSIX operator in phase 2. Check legal interactions, test independence, alternate entry paths and whether a checkout can widen a decision. Separate unqualified claims from later dispatch, upgrade and intake work.",
+  "subject": "phase",
+  "version": 1
+}

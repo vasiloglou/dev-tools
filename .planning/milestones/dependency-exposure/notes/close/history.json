@@ -1,0 +1,48 @@
+[
+  {
+    "path": ".planning/milestones/dependency-exposure/001-plan.md",
+    "revision": "05b496ee4f2957838599497333d0cd57a5d06dcf",
+    "sha256": "dbdede83f2c87dbee9b49b18a160199725b69eb0cde7b915b50dedf93542778f",
+    "verified": 3
+  },
+  {
+    "path": ".planning/milestones/dependency-exposure/002-phase-1.md",
+    "revision": "4fd34f6df0a09e9e152bbf049ab2b550dead7cc2",
+    "sha256": "91de5c6bf7a3d0627a5512d39e3d4221f57506fc7a66bdf5bf9caad4595bc57c",
+    "verified": 21,
+    "frozen": 5,
+    "ruling_commit": "bf83a17fced678a2939ceb02eea26c7352068bc1",
+    "observations": 84,
+    "review": "54417e2289557b840c74a0918958a07ad4c08ecb89213e5ecc6be79e11458d95"
+  },
+  {
+    "path": ".planning/milestones/dependency-exposure/003-phase-2.md",
+    "revision": "6559521f6a719ae7b9cba2623c270a634b982f79",
+    "sha256": "17fa8c9f39b08b6b5ba7ec993d4e6162e8de4c8b874f486afc3d2a95f6a26bca",
+    "verified": 67,
+    "frozen": 5,
+    "ruling_commit": "af722dc801469a092ab199294704f842917c68ca",
+    "observations": 195,
+    "review": "4d063d2a365701f4c8d378bee47bb87a11ec83522a73a042d485ff5e9d79ee56"
+  },
+  {
+    "path": ".planning/milestones/dependency-exposure/004-phase-3.md",
+    "revision": "d60687a9a848434a534f03b7046adec5c57ec90d",
+    "sha256": "d3c67d98f4ba66522a8dbb40131ba4c4f7c4fc7b065412283c172b2a9e608978",
+    "verified": 52,
+    "frozen": 6,
+    "ruling_commit": "d840b9a43e20af88accaa7899a2023784f7c567f",
+    "observations": 188,
+    "review": "b006e14daa9ff402a15774339fead4f7b9f8442b7b38656a713252b7b0df8280"
+  },
+  {
+    "path": ".planning/milestones/dependency-exposure/005-phase-4.md",
+    "revision": "eff2c082e8f45e878d9d2f1be7a4c1cd164f3b30",
+    "sha256": "c7c73060a84b2a827c60f4d47e52ad37851c462440e82fc789c04e668170395e",
+    "verified": 73,
+    "frozen": 6,
+    "ruling_commit": "fd3d3b50d0a6ec65bb3e13b0ca506f11ca9500be",
+    "observations": 193,
+    "review": "b33299a911fb6788a240b5d9e5f64eb2a40ac45cabd8b88f14610cad836913c1"
+  }
+]

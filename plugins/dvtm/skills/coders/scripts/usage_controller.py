@@ -1,0 +1,1054 @@
+#!/usr/bin/env python3
+"""Drive one authorized, measured Codex App Server turn from a trusted supervisor."""
+
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import secrets
+import select
+import signal
+import stat
+import subprocess
+import sys
+import time
+import uuid
+from copy import deepcopy
+from contextlib import ExitStack, contextmanager
+
+import usage_capture as capture
+import usage_accounting as history
+
+
+VERSION = "0.177.4"
+REQUIRED_OFF = {"hooks", "apps", "plugins"}
+# Keep only local shell facilities and protections. Discover available keys on the
+# pinned server so a newly enabled optional capability cannot enter a prompt.
+LOCAL_FEATURES = {"shell_tool", "unified_exec", "credential_masking", "safe_image_decoder",
+                  "use_linux_sandbox_bwrap", "windows_sandbox_service", "secret_auth_storage",
+                  "sqlite", "enable_request_compression", "remote_models", "responses_websockets",
+                  "responses_websockets_v2"}
+PINNED_STAGES = dict.fromkeys(("terminal_resize_reflow", "worktrees", "tool_search_always_defer_mcp_tools",
+                               "resize_all_images", "item_ids", "realtime_conversation", "tui_app_server"), "removed")
+PINNED_STAGES["daemon_updates"] = "stable"
+INCONCLUSIVE = {"reserved", "starting", "uncertain"}
+AUDIT_FLAGS = {"driver_stopped", "effects_known", "spend_reconciled", "files_audited", "authorized"}
+ROUTE = set("repo branch executable version model state trace_root producer max_turns timeout reviews".split())
+WORK = set("milestone phase purpose prompt files reviews".split())
+ENV = "PATH HOME USER LANG TMPDIR SHELL LC_ALL LOGNAME TERM".split()
+WRITE = dict(type="function", name="dvt_write", description="Replace the contents of an approved file.",
+             inputSchema=dict(type="object", required=["path", "text"], additionalProperties=False,
+                              properties={key: {"type": "string"} for key in ("path", "text")}))
+
+
+class Blocked(Exception):
+    """A public, redacted pending condition."""
+
+
+def require(ok, correction):
+    if not ok:
+        raise Blocked(correction)
+
+
+# Historical imports memoize owner discovery. A controller decision must ask Git
+# again even when this supervisor already visited exactly the same directory.
+fresh_owner = history.git_owner.__wrapped__
+
+
+def at_checkout(repo, branch, project=None, *, directory=None):
+    correction = "Reopen the approved checkout and branch."
+    require(Path.cwd().resolve() == repo, correction)
+    # Bind the root, common Git directory and branch in one fresh lookup.
+    directory = repo if directory is None else directory
+    query = ("rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir")
+    try:
+        root, common, ref = history.git(directory, *query, "--symbolic-full-name", "HEAD").splitlines()
+    except subprocess.CalledProcessError:
+        # An unborn branch has a symbolic HEAD but no revision for rev-parse.
+        root, common = history.git(directory, *query).splitlines()
+        ref = history.git(directory, "symbolic-ref", "HEAD").rstrip(b"\n")
+    observed = history.digest(str(Path(os.fsdecode(common)).resolve()))
+    require(Path(os.fsdecode(root)).resolve() == repo and (project is None or project == observed)
+            and os.fsdecode(ref) == f"refs/heads/{branch}", correction)
+    return observed
+
+
+def outside_git(directory):
+    # A Git failure such as dubious ownership cannot establish an external directory.
+    lookup = subprocess.run(["git", "-C", directory, "rev-parse", "--show-toplevel"],
+                            capture_output=True, env=dict(os.environ, LC_ALL="C"))
+    return (lookup.returncode == 128 and
+            any(line.startswith(b"fatal: not a git repository") for line in lookup.stderr.splitlines()))
+
+
+def safe_name(name):
+    return (isinstance(name, str) and name and "\0" not in name and
+            all(part.casefold() not in {"", ".", "..", ".git"} for part in name.split("/")))
+
+
+def _route_fields(route):
+    require(type(route) is dict and route.keys() == ROUTE, "Supply the supported route and work fields.")
+    require(all(isinstance(route[k], str) and route[k].strip() for k in ROUTE - {"reviews", "max_turns", "timeout"})
+            and history.MODEL.fullmatch(route["model"]) and route["model"].startswith(("gpt-", "codex-", "o"))
+            and "/" not in route["model"] and route["version"] == VERSION and route["producer"] == "controller"
+            and Path(route["executable"]).is_absolute()
+            and type(route["reviews"]) is int and route["reviews"] >= 0
+            and type(route["max_turns"]) is int and route["max_turns"] > 0
+            and type(route["timeout"]) in (int, float) and 0 < route["timeout"] <= 3600,
+            "Select a supported bounded controller route.")
+
+
+def validate(route, work):
+    _route_fields(route)
+    require(type(work) is dict and work.keys() == WORK, "Supply the supported route and work fields.")
+    require(type(work["reviews"]) is int
+            and 0 <= work["reviews"] <= route["reviews"], "Insufficient review capacity.")
+    require(capture.SLUG.fullmatch(work["milestone"]) and capture.PHASE.fullmatch(work["phase"])
+            and work["purpose"] in {"qualification", "implementation", "recovery"}
+            and isinstance(work["prompt"], str) and work["prompt"].strip()
+            and type(work["files"]) is list and all(map(safe_name, work["files"]))
+            and (work["purpose"] != "qualification" or not work["files"]), "Supply scoped work.")
+    require(all(str(Path(route[k]).resolve(strict=True)) == route[k] for k in ("repo", "state", "trace_root")),
+            "Select canonical directory strings.")
+    repo = Path(route["repo"])
+    project = at_checkout(repo, route["branch"])
+    check_directories(route, history.worktree_roots(repo))
+    return project
+
+
+def check_directories(route, roots=()):
+    state, traces = (Path(route[k]) for k in ("state", "trace_root"))
+    for directory in (state, traces):
+        require(directory.resolve(strict=True) == directory and directory.is_dir()
+                and outside_git(directory) and all(not directory.is_relative_to(r) for r in roots),
+                "Select canonical directories outside all worktrees.")
+    require(not state.is_relative_to(traces) and not traces.is_relative_to(state)
+            and state.stat().st_uid == os.getuid() and not state.stat().st_mode & 0o077,
+            "Select a separate owner-private state directory.")
+
+
+def replace_file(root, relative, data, authorize_edit=None):
+    """Replace at an anchored parent descriptor, including across authority rechecks."""
+    path = root / relative
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    with ExitStack() as stack:
+        directory = os.open(root, flags)
+        stack.callback(os.close, directory)
+        for part in Path(relative).parts[:-1]:
+            directory = os.open(part, flags, dir_fd=directory)
+            stack.callback(os.close, directory)
+
+        def check_parent():
+            require(path.parent.resolve() == path.parent and
+                    os.path.samestat(path.parent.stat(), os.fstat(directory)), "Recheck the approved directory.")
+
+            if authorize_edit is None:
+                info = os.fstat(directory)
+                require(outside_git(root) and info.st_uid == os.getuid() and not info.st_mode & 0o077,
+                        "Select a separate owner-private state directory.")
+            else:
+                require(fresh_owner(path.parent) == root, "Select a file in the approved checkout.")
+
+        def target_info():
+            try:
+                return os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+            except FileNotFoundError:
+                return None
+
+        check_parent()
+        mode = 0o600
+        if authorize_edit is not None:
+            authorize_edit(path.parent)
+            check_parent()
+            info = target_info()
+            if info is None:
+                mode = 0o644
+            else:
+                require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                        and not os.path.samestat(info, (root / ".git").stat()),
+                        "Select a regular unaliased project file.")
+                mode = info.st_mode & 0o777
+        pending = ".dvt-" + secrets.token_hex(16)
+        fd = os.open(pending, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
+        try:
+            with os.fdopen(fd, "wb") as out:
+                out.write(data)
+                os.fchmod(out.fileno(), mode)
+                out.flush()
+                os.fsync(out.fileno())
+            if authorize_edit is not None:
+                authorize_edit(path.parent)
+            check_parent()
+            if authorize_edit is not None:
+                current = target_info()
+                require((info is None and current is None) or
+                        (info is not None and current is not None and os.path.samestat(info, current)
+                         and current.st_mode == info.st_mode and current.st_nlink == 1),
+                        "Recheck the approved project file.")
+            os.replace(pending, path.name, src_dir_fd=directory, dst_dir_fd=directory)
+            os.fsync(directory)
+        finally:
+            try:
+                os.unlink(pending, dir_fd=directory)
+            except FileNotFoundError:
+                pass
+
+
+def save(state, book):
+    replace_file(state, "controller.json", history.serialize(book))
+
+
+@contextmanager
+def ledger(state, limit, *, settling=False):
+    lock = state / "controller.lock"
+    fd = os.open(lock, (0 if settling else os.O_CREAT) | os.O_NOFOLLOW | os.O_RDWR, 0o600)
+    with os.fdopen(fd, "rb+") as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Blocked("Another supervisor holds the controller reservation.") from None
+        for path in state.iterdir():
+            info = path.lstat()
+            require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and info.st_nlink == 1
+                    and not info.st_mode & 0o077 and path.name in {
+                        lock.name, "controller.json", "qualification.json", "qualification.json.lock",
+                        "implementation.json", "implementation.json.lock"}, "Inspect private controller state.")
+        marker = stream.read(2)
+        if not marker:
+            require(not settling and set(state.iterdir()) == {lock}, "Reconcile the existing private state.")
+            stream.write(b"1")
+            stream.flush()
+            os.fsync(stream.fileno())
+            book = dict(version=1, limit=limit, attempts=[])
+            save(state, book)
+        else:
+            require(marker == b"1", "Inspect the retained launch marker.")
+            book = history.decode((state / "controller.json").read_bytes())
+        require(book.keys() == {"version", "limit", "attempts"} and book["version"] == 1
+                and type(book["limit"]) is int and type(book["attempts"]) is list,
+                "Inspect the retained launch ledger.")
+        # Account for every retained run. A truncated ledger cannot open a new
+        # budget while its journal still contains evidence of earlier launches.
+        runs = {}
+        for name in ("qualification.json", "implementation.json"):
+            for run in history.read_capture_state(state / name)["runs"]:
+                key = (name, run["id"])
+                require(key not in runs, "Reconcile duplicate journal records.")
+                runs[key] = run
+        for number, row in enumerate(book["attempts"], 1):
+            require(row["journal"] in {"qualification.json", "implementation.json"}
+                    and (row["purpose"] == "recovery" or row["journal"] == row["purpose"] + ".json"),
+                    "Reconcile the reservation and its journal.")
+            if "settlement" in row:
+                original = row.copy()
+                settlement = original.pop("settlement")
+                original["status"] = settlement["prior_status"]
+                require(row["status"] == "gap" and original["status"] in INCONCLUSIVE,
+                        "Reconcile inconsistent settlement evidence.")
+                check_audit(settlement["receipt"], number, original)
+            status = row["status"]
+            pending = status in INCONCLUSIVE
+            require(status in {"qualified", "completed", "gap", "refused"}
+                    or (pending and settling and row is book["attempts"][-1]),
+                    "Reconcile the uncertain launch before dispatch.")
+            if status == "refused":
+                require("run" not in row, "Reconcile the refused launch.")
+                continue
+            if "run" not in row and (pending or status == "gap" and "settlement" in row):
+                continue
+            key = (row["journal"], row["run"])
+            # The process may die between recording the turn ID and its submit.
+            # Only this explicit window can account for an absent journal entry.
+            if key not in runs and row.get("entering") is True and (pending or "settlement" in row):
+                continue
+            run = runs.pop(key)
+            require(run["milestone"] == row["milestone"] and run["phase"] == row["phase"]
+                    and run["worktree"] == history.digest(row["repo"])
+                    and run["session"] == capture.identifier("codex", row["session"])
+                    and run["turn"] == capture.identifier("codex", row["turn"])
+                    and run["role"] == "implementation" and run["project"] == row.get("project", run["project"]),
+                    "Reconcile mismatched private evidence.")
+            if not pending and status != "gap":
+                require((status == "qualified") == (row["journal"] == "qualification.json")
+                        and run["status"] == "completed" and run["measurement"] == "observed"
+                        and not any(run["issues"].values()) and run["observations"]
+                        and all(r["model"] == row["model"] for r in run["observations"]),
+                        "Reconcile missing completion evidence.")
+        require(not runs, "Reconcile the retained journal with the launch ledger.")
+        if not settling:
+            require(len(book["attempts"]) < min(limit, book["limit"]), "Controller launch cap reached.")
+        book["limit"] = min(limit, book["limit"])
+        yield book
+
+
+class Peer:
+    """Nonblocking newline framing with one deadline across all reads and writes."""
+
+    def __init__(self, process, deadline):
+        self.proc = process
+        self.deadline = deadline
+        self.serial = 0
+        self.buffer = bytearray()
+        for stream in (process.stdin, process.stdout):
+            os.set_blocking(stream.fileno(), False)
+
+    def ready(self, write):
+        left = self.deadline - time.monotonic()
+        require(left > 0, "Controller deadline reached.")
+        read, writable, _ = select.select([] if write else [self.proc.stdout],
+                                          [self.proc.stdin] if write else [], [], left)
+        require(read or writable, "Controller deadline reached.")
+
+    def send(self, message):
+        data = memoryview(json.dumps(message).encode() + b"\n")
+        while data:
+            self.ready(True)
+            try:
+                sent = os.write(self.proc.stdin.fileno(), data)
+            except BlockingIOError:
+                continue
+            data = data[sent:]
+
+    def read(self):
+        require(time.monotonic() < self.deadline, "Controller deadline reached.")
+        while b"\n" not in self.buffer:
+            self.ready(False)
+            try:
+                chunk = os.read(self.proc.stdout.fileno(), 65536)
+            except BlockingIOError:
+                continue
+            require(chunk and len(self.buffer) + len(chunk) <= (16 << 20), "Controller stream unavailable.")
+            self.buffer.extend(chunk)
+        line, _, rest = self.buffer.partition(b"\n")
+        self.buffer = rest
+        return history.decode(line)
+
+    def call(self, method, **params):
+        self.serial += 1
+        self.send(dict(id=self.serial, method=method, params=params))
+        while True:
+            message = self.read()
+            if "method" in message and "id" not in message:
+                require(message["method"] not in {"turn/completed", "item/tool/call", "error"},
+                        "Unexpected lifecycle before response.")
+                continue
+            require(type(message.get("id")) is int and message["id"] == self.serial and "method" not in message
+                    and isinstance(message.get("result"), dict) and "error" not in message,
+                    "App Server refused the requested operation.")
+            return message["result"]
+
+
+@contextmanager
+def connect(cli, repo, env, deadline):
+    proc = subprocess.Popen([cli, "--disable", "hooks", "--disable", "apps", "app-server", "--stdio"],
+                            cwd=repo, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        yield Peer(proc, deadline)
+    finally:
+        proc.stdin.close()
+        proc.stdout.close()
+        try:
+            proc.wait(timeout=0.25)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                # Some hosts permit signalling only the direct child.
+                proc.kill()
+            proc.wait(timeout=2)
+
+
+def catalog(peer, method, **params):
+    cursors = set()
+    cursor = None
+    while True:
+        page = peer.call(method, cursor=cursor, **params)
+        require(isinstance(page.get("data"), list), "Unconfirmed capability catalog.")
+        yield from page["data"]
+        cursor = page["nextCursor"]
+        if cursor is None:
+            return
+        require(isinstance(cursor, str) and cursor and cursor not in cursors, "Invalid capability pagination.")
+        cursors.add(cursor)
+
+
+def feature_list(peer, session=None):
+    features = {}
+    for feature in catalog(peer, "experimentalFeature/list", threadId=session):
+        name = feature["name"]
+        require(isinstance(name, str) and name and name not in features and type(feature["enabled"]) is bool,
+                "Unconfirmed effective feature list.")
+        if name in PINNED_STAGES and feature["enabled"]:
+            require(feature.get("stage") == PINNED_STAGES[name], "Unconfirmed feature lifecycle.")
+        features[name] = feature["enabled"]
+    return features
+
+
+def server_list(peer, session=None, discovered=None):
+    servers = {}
+    for server in catalog(peer, "mcpServerStatus/list", detail="full", threadId=session):
+        name, plugin = server["name"], server.get("pluginId")
+        require(isinstance(name, str) and name.strip() and name not in servers
+                and (plugin is None or isinstance(plugin, str) and plugin.strip()), "Unconfirmed MCP registration.")
+        if session is not None:
+            require(name in discovered and discovered[name] == plugin and server.get("runtimeStatus") == "disabled"
+                    and all(server.get(key) in ([], {}) for key in ("tools", "resourceTemplates", "resources"))
+                    and server.get("serverCapabilities") in (None, {}) and server.get("toolsError") is None,
+                    "Disable external MCP tools.")
+        servers[name] = plugin
+    return servers
+
+
+def trace_ready(trace, route, session):
+    """Return false only for an absent rollout or an unfinished first line."""
+    require(trace.resolve() == trace and trace.is_relative_to(route["trace_root"]), "Unconfirmed native trace.")
+    try:
+        fd = os.open(trace, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        return False
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and info.st_nlink == 1
+                and trace.resolve(strict=True) == trace and os.path.samestat(info, trace.stat()),
+                "Unconfirmed native trace.")
+        line = stream.readline((1 << 20) + 1)
+    require(len(line) <= 1 << 20, "Invalid native trace header.")
+    if not line.endswith(b"\n"):
+        return False
+    header = history.decode(line)
+    meta = header["payload"]
+    require(header["type"] == "session_meta" and meta["id"] == session and meta["cwd"] == route["repo"]
+            and meta["cli_version"] == VERSION and meta["model_provider"] == "openai", "Unconfirmed native session.")
+    return True
+
+
+def verified_thread(peer, route, qualification, previous, row, persist):
+    peer.call("initialize", clientInfo=dict(name="dvt_controller", version="1"),
+              capabilities=dict(experimentalApi=True))
+    peer.send(dict(method="initialized"))
+    account = peer.call("account/read", refreshToken=False)["account"]
+    require(account["type"] == "chatgpt" and isinstance(account.get("email"), str) and account["email"],
+            "Select the approved ChatGPT account.")
+    row["account"] = history.digest(account["email"])
+    if not qualification or (row["purpose"] == "recovery" and previous.get("account")):
+        require(previous["account"] == row["account"], "Qualify the current account.")
+    # The global catalog supplies override names only. Verify effective values on
+    # the new thread below, including capabilities inherited from the checkout.
+    allowed = LOCAL_FEATURES | PINNED_STAGES.keys()
+    disabled = {name for name, on in feature_list(peer).items() if on and name not in allowed} | REQUIRED_OFF
+    discovered = server_list(peer)
+    overrides = {name: {"command": "/usr/bin/false", "enabled": False}
+                 for name, plugin in discovered.items() if plugin is None}
+    config = dict(features=dict(dict.fromkeys(disabled, False), shell_tool=True), mcp_servers=overrides, agents={"enabled": False},
+                  web_search="disabled")
+    row["status"] = "starting"
+    persist()
+    check_location(route, row["project"])
+    result = peer.call("thread/start", cwd=route["repo"], model=route["model"], modelProvider="openai",
+                       approvalPolicy="never", sandbox="read-only", allowProviderModelFallback=False,
+                       ephemeral=False, config=config,
+                       dynamicTools=[] if qualification else [WRITE])
+    thread = result["thread"]
+    session = thread["id"]
+    require(isinstance(session, str) and str(uuid.UUID(session)) == session, "Unconfirmed new session.")
+    row.update(session=session, status="reserved")
+    persist()
+    require(result["cwd"] == thread["cwd"] == route["repo"] and result["model"] == route["model"]
+            and result["modelProvider"] == "openai" and result["approvalPolicy"] == "never"
+            and result["sandbox"]["type"] == "readOnly" and result["sandbox"]["networkAccess"] is False,
+            "Unconfirmed model, checkout or read-only sandbox.")
+    trace = Path(thread["path"])
+    require(str(trace) == thread["path"] and
+            re.fullmatch(r"rollout-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}-"
+                         + re.escape(session) + r"\.jsonl", trace.name), "Unconfirmed native rollout path.")
+    ready = trace_ready(trace, route, session)
+    require(ready or not trace.exists(), "Unconfirmed native session.")
+    effective = feature_list(peer, session)
+    require(REQUIRED_OFF <= effective.keys() and not any(on and key not in allowed
+                                                          for key, on in effective.items()),
+            "Unconfirmed effective feature restrictions.")
+    servers = server_list(peer, session, discovered)
+    row["features"] = history.digest(json.dumps([effective, discovered, servers], sort_keys=True))
+    if qualification and row["purpose"] == "qualification" and previous.get("status") == "gap":
+        require(any(previous.get(k) != row[k] for k in ("route", "account", "features")),
+                "Recover the pending qualification on this route.")
+    require(qualification or previous["features"] == row["features"], "Qualify the effective configuration.")
+    return session, trace
+
+
+def write_request(peer, message, event, work, authorize_now):
+    params = message["params"]
+    require(work["purpose"] != "qualification" and message.get("method") == "item/tool/call"
+            and params["tool"] == "dvt_write" and params["threadId"] == event["session_id"]
+            and params["turnId"] == event["turn_id"] and params["callId"], "Unapproved tool request.")
+    args = params["arguments"]
+    require(args.keys() == {"path", "text"} and args["path"] in work["files"] and isinstance(args["text"], str),
+            "Edit outside the approved files.")
+    repo = Path(event["cwd"])
+    replace_file(repo, args["path"], args["text"].encode(), authorize_now)
+    peer.send(dict(id=message["id"], result=dict(success=True, contentItems=[dict(type="inputText", text="Written.")])))
+
+
+def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now):
+    repo, session = Path(route["repo"]), row["session"]
+    binding = (journal, repo, work["milestone"], work["phase"])
+    check_location(route, row["project"])
+    capture.arm(*binding, "implementation")
+    row["status"] = "uncertain"
+    persist()
+    authorize_now()
+    turn = peer.call("turn/start", threadId=session, input=[dict(type="text", text=work["prompt"])])["turn"]
+    require(turn["status"] == "inProgress" and capture.SLUG.fullmatch(turn["id"]), "Unconfirmed turn entry.")
+    key = history.digest(json.dumps([history.digest(str(repo)), "codex", capture.identifier("codex", session),
+                                    capture.identifier("codex", turn["id"]), None]))
+    require(all(run["id"] != key for run in history.read_capture_state(journal)["runs"]), "Reused turn.")
+    event = dict(session_id=session, turn_id=turn["id"], cwd=str(repo), transcript_path=str(trace))
+    row.update(run=key, trace=str(trace), turn=turn["id"], entering=True)
+    persist()
+
+    def report(name):
+        check_location(route, row["project"])
+        capture.hook(journal, "codex", dict(event, hook_event_name=name), Path(route["trace_root"]))
+
+    report("UserPromptSubmit")
+    check = (*binding, "codex", session)
+    require(capture.check_phase(*check, None, False, current_turn=turn["id"]) == key, "Measure a fresh implementation entry.")
+    del row["entering"]
+    persist()
+    while not trace_ready(trace, route, session):
+        remaining = peer.deadline - time.monotonic()
+        require(remaining > 0, "Controller deadline reached waiting for the native trace.")
+        time.sleep(min(0.025, remaining))
+    events = ["reserved", "entry"]
+    calls = set()
+    while True:
+        message = peer.read()
+        method = message["method"]
+        if "id" in message:
+            call = message["params"]["callId"]
+            require(isinstance(call, str) and call and call not in calls, "Unconfirmed tool request.")
+            calls.add(call)
+            require(capture.check_phase(*check, None, False, current_turn=turn["id"]) == key, "Restore the active entry.")
+            require(trace_ready(trace, route, session), "Unconfirmed native session.")
+            write_request(peer, message, event, work, authorize_now)
+            events.append("edit")
+        elif method == "turn/started":
+            start = message["params"]
+            require(start["threadId"] == session and start["turn"]["id"] == turn["id"], "Foreign turn entry.")
+        elif method == "turn/completed":
+            end = message["params"]
+            require(end["threadId"] == session and end["turn"]["id"] == turn["id"], "Foreign terminal event.")
+            status = end["turn"]["status"]
+            if status in {"interrupted", "failed"}:
+                report("Interrupt" if status == "interrupted" else "StopFailure")
+                row["status"] = "gap"
+                persist()
+                raise Blocked("Reverify interrupted work in an authorized recovery.")
+            require(status == "completed" and end["turn"].get("error") is None, "Unconfirmed terminal state.")
+            # The matching terminal settles dispatch even if measurement fails.
+            # Keep that known gap until a new authorized turn verifies the unit.
+            require(trace_ready(trace, route, session), "Unconfirmed native session.")
+            report("Stop")
+            row["status"] = "gap"
+            persist()
+            try:
+                proof = json.loads(capture.check_phase(*check, key, False))
+            except ValueError:
+                raise Blocked("Completion evidence unavailable. Reverify in an authorized recovery.") from None
+            run, = [r for r in history.read_capture_state(journal)["runs"] if r["id"] == key]
+            require(not proof["trace_issues"] and all(r["model"] == route["model"] for r in run["observations"]),
+                    "Unconfirmed native usage for the approved model.")
+            return dict(status="qualified" if row["journal"] == "qualification.json" else "completed",
+                        observed=proof["observations"], events=events + ["stop", "completed"])
+        else:
+            require(method not in {"error", "item/tool/call", "model/rerouted", "account/updated"}, "Unconfirmed driver outcome.")
+
+
+def route_digest(route, project, cli, inode, mtime_ns):
+    return history.digest(json.dumps([route[k] for k in sorted(ROUTE - {"reviews", "max_turns", "timeout"})]
+                                     + [str(cli), inode, mtime_ns, project]))
+
+
+def route_id(route, cli, project):
+    info = cli.stat()
+    return route_digest(route, project, cli, info.st_ino, info.st_mtime_ns)
+
+
+def check_location(route, project):
+    at_checkout(Path(route["repo"]), route["branch"], project)
+    check_directories(route)
+
+
+def check_audit(receipt, number, row):
+    require(type(receipt) is dict and receipt.keys() == AUDIT_FLAGS | {"attempt", "row_sha256", "evidence_sha256"}
+            and all(receipt[k] is True for k in AUDIT_FLAGS)
+            and type(receipt["attempt"]) is int and receipt["attempt"] == number
+            and receipt["row_sha256"] == history.digest(history.serialize(row))
+            and isinstance(receipt["evidence_sha256"], str) and history.SHA.fullmatch(receipt["evidence_sha256"]),
+            "Confirm the exact private audit.")
+
+
+def bound_unit(row, route, work, project, fingerprint, prior_route):
+    if (row["repo"], row["milestone"], row["phase"]) != (route["repo"], work["milestone"], work["phase"]):
+        return False
+    if "branch" in row:
+        return (row["branch"], row["project"]) == (route["branch"], project)
+    # Older rows bind project and branch only through the original fingerprint.
+    if row["route"] == fingerprint:
+        return True
+    if prior_route is None:
+        return False
+    old = prior_route["route"]
+    return (old["repo"] == route["repo"] and old["branch"] == route["branch"]
+            and row["route"] == route_digest(old, project, prior_route["cli"], prior_route["inode"],
+                                             prior_route["mtime_ns"]))
+
+
+def settle(route, work, confirm, *, prior_route=None):
+    """Record a trusted private audit of the exact last reservation, without dispatch."""
+    try:
+        project = validate(route, work)
+        require(work["purpose"] == "recovery", "Supply the pending recovery unit.")
+        state, repo = Path(route["state"]), Path(route["repo"])
+        with ledger(state, route["max_turns"], settling=True) as book:
+            rows = book["attempts"]
+            row = rows[-1]
+            fingerprint = None
+            if "branch" not in row and prior_route is None:
+                fingerprint = route_id(route, Path(route["executable"]).resolve(strict=True), project)
+            require(row["status"] in INCONCLUSIVE
+                    and bound_unit(row, route, work, project, fingerprint, prior_route),
+                    "Confirm the exact pending reservation.")
+            try:
+                proof = confirm(route, work)
+            except Exception:
+                raise Blocked("Private settlement confirmation unavailable.") from None
+            check_audit(proof, len(rows), row)
+            check_location(route, project)
+            if "run" in row:
+                trace_root = (prior_route["route"]["trace_root"] if "branch" not in row and row["route"] != fingerprint
+                              else row.get("trace_root", route["trace_root"]))
+                require(trace_root == route["trace_root"],
+                        "Select the authorized trace root for this reservation.")
+                journal = state / row["journal"]
+                # A crash after the journal update can resume this same settlement.
+                runs = {r["id"]: r for r in history.read_capture_state(journal)["runs"]}
+                run = runs.get(row["run"])
+                if run is None:
+                    require(row.get("entering") is True, "Reconcile the missing journal entry.")
+                else:
+                    require(run["project"] == project and run["status"] in {"open", "completed", "interrupted", "failed"},
+                            "Reconcile the interrupted journal entry.")
+                    if run["status"] == "open":
+                        event = dict(hook_event_name="Interrupt", cwd=str(repo), session_id=row["session"],
+                                     turn_id=row["turn"], transcript_path=row["trace"])
+                        capture.hook(journal, "codex", event, Path(route["trace_root"]))
+                        require(any(r["id"] == row["run"] and r["status"] == "interrupted"
+                                    for r in history.read_capture_state(journal)["runs"]),
+                                "Verify the interrupted journal entry.")
+            check_location(route, project)
+            row.update(settlement=dict(receipt=proof, prior_status=row["status"]), status="gap")
+            save(state, book)
+    except Blocked:
+        raise
+    except Exception:
+        raise Blocked("Inspect the pending reservation and private settlement evidence.") from None
+
+
+def drive(route, work, authorize, *, prior_route=None):
+    """Reserve one launch, mediate its writes and return only measured public evidence."""
+    try:
+        project = validate(route, work)
+        repo, state = Path(route["repo"]), Path(route["state"])
+        deadline = time.monotonic() + route["timeout"]
+
+        def authorize_now(parent=None):
+            try:
+                allowed = authorize(route, work)
+            except Exception:
+                raise Blocked("Current authority unavailable.") from None
+            check_location(route, project)
+            if parent is not None and parent != repo:
+                at_checkout(repo, route["branch"], project, directory=parent)
+            require(allowed is True, "Renew scoped authority.")
+            require(time.monotonic() < deadline, "Controller deadline reached.")
+
+        authorize_now()
+        cli = Path(route["executable"]).resolve(strict=True)
+        env = {key: os.environ[key] for key in ENV if key in os.environ}
+        version = subprocess.check_output([cli, "--version"], env=env, stdin=subprocess.DEVNULL,
+                                          stderr=subprocess.DEVNULL, timeout=route["timeout"])
+        require(version.strip() == f"codex-cli {VERSION}".encode(), "Select the approved executable version.")
+        fingerprint = route_id(route, cli, project)
+        purpose = work["purpose"]
+        check_directories(route)
+        with ledger(state, route["max_turns"]) as book:
+            rows = book["attempts"]
+            # Each journal retains its pending unit across activity in the other.
+            latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
+            previous = latest.get("qualification.json", {})
+            gaps = [r for r in latest.values() if r["status"] == "gap"]
+            require(all(bound_unit(r, route, work, project, fingerprint, prior_route) for r in gaps)
+                    and (purpose != "implementation" or not gaps) and (purpose != "recovery" or gaps),
+                    "Reconcile the pending unit with an authorized recovery.")
+            qualification = purpose == "qualification" or purpose == "recovery" and previous.get("status") == "gap"
+            if purpose == "recovery" and qualification:
+                require(previous["route"] == fingerprint, "Qualify the changed route.")
+            require(qualification or previous.get("status") == "qualified" and previous["route"] == fingerprint,
+                    "Qualify the current route first.")
+            require(not qualification or not work["files"], "Use an empty file list for qualification.")
+            name = "qualification.json" if qualification else "implementation.json"
+            row = dict(reservation=secrets.token_hex(16), purpose=purpose, route=fingerprint,
+                       work_sha256=history.digest(history.serialize(work)), milestone=work["milestone"],
+                       phase=work["phase"], repo=str(repo), branch=route["branch"], project=project,
+                       trace_root=route["trace_root"], model=route["model"], journal=name, status="reserved")
+            authorize_now()
+            rows.append(row)
+
+            def persist():
+                save(state, book)
+
+            persist()
+            at_checkout(repo, route["branch"], project)
+            with connect(cli, repo, env, deadline) as peer:
+                try:
+                    session, trace = verified_thread(peer, route, qualification, previous, row, persist)
+                    require(all(r.get("session") != session for r in rows[:-1]), "Reused controller session.")
+                    result = measured_turn(peer, route, work, row, trace, state / name, persist, authorize_now)
+                except Exception:
+                    if row["status"] == "reserved":
+                        row["status"] = "refused"
+                        persist()
+                    raise
+            row["status"] = result["status"]
+            persist()
+            return result
+    except Blocked:
+        raise
+    except Exception:
+        raise Blocked("Inspect private controller state and the approved route.") from None
+
+
+def _verify_provider(provider):
+    # Resolve from this script, independent of cwd, environment and install folder name.
+    script = Path(__file__).absolute()
+    root = script.parents[3].resolve()
+    manifest = root / ".claude-plugin/plugin.json"
+    skill = script.parents[1] / "SKILL.md"
+    marker = "> **Installed from the `"
+    body = skill.read_text(encoding="utf-8").partition("\n---\n")[2].lstrip() if skill.is_file() else ""
+    if not body.startswith(marker) and not os.path.lexists(manifest):
+        return  # Source and sync deliveries obtain live authority from the host.
+    resolver = root / "skills/workflow-routing/scripts/setup.py"
+    require(script.resolve(strict=True) == root / "skills/coders/scripts/usage_controller.py"
+            and skill.resolve(strict=True) == root / "skills/coders/SKILL.md"
+            and manifest.resolve(strict=True) == manifest and resolver.resolve(strict=True) == resolver
+            and body.startswith(f"{marker}{provider}` plugin.**"), "Restore the selected installation.")
+    routing = runpy.run_path(str(resolver))
+    require(routing["verified_provider"](routing["read_object"](manifest)) == provider,
+            "Verify the provider manifest.")
+
+
+def _progress_route(route, measured):
+    paths = ("repo",)
+    if measured or type(route) is not dict or route.keys() != {"repo", "branch"}:
+        _route_fields(route)
+        paths = ("repo", "state", "trace_root", "executable")
+    require(all(type(value) is str and value and value == value.strip() and "\0" not in value
+                for key, value in route.items() if key not in {"reviews", "max_turns", "timeout"})
+            and all(Path(route[k]).is_absolute() and str(Path(route[k])) == route[k]
+                    and ".." not in Path(route[k]).parts for k in paths),
+            "Supply canonical route strings.")
+    if measured:
+        require(all(str(Path(route[k]).resolve(strict=True)) == route[k] for k in ("repo", "state", "trace_root")),
+                "Select canonical directory strings.")
+
+
+def _verify_selection(selected):
+    fields = {"scope", "phase", "phases", "milestone", "verification", "provider", "harness"}
+    require(type(selected) is dict and selected.keys() == fields
+            and selected["provider"] in {"dvtp", "dvtm"} and selected["harness"] in {"codex", "claude"},
+            "Confirm the installed workflow selection.")
+    verify = selected["verification"]
+    require(type(verify) is dict and verify.keys() == {"native", "capture", "review", "refactoring"}
+            and all(type(v) is bool for v in verify.values()), "Restore the saved verification selection.")
+    require(not verify["capture"] or selected["harness"] == "codex", "Select the qualified measured harness.")
+    scope, phases, unit = selected["scope"], selected["phases"], selected["phase"]
+    require(type(phases) is list and phases and len(set(phases)) == len(phases), "Restore the ordered plan.")
+    if scope == "roadmap":
+        require(selected["milestone"] is None and phases == [unit]
+                and re.fullmatch(r"(?:[0-9]{2}|[1-9][0-9]{2,})(?:\.(?:0|[1-9][0-9]*)){0,3}", unit)
+                and (verify["native"] or not any(verify[k] for k in ("capture", "review", "refactoring"))),
+                "Confirm one explicit roadmap phase and its saved selection.")
+    else:
+        require(capture.SLUG.fullmatch(selected["milestone"]) and all(capture.PHASE.fullmatch(p) for p in phases)
+                and (scope == "milestone" and unit is None or scope == "direct" and unit in phases)
+                and all(verify[k] for k in ("capture", "review", "refactoring")),
+                "Confirm the named milestone scope and required verification.")
+
+
+def _measured_proof(route, work, project, before, result):
+    require(result["status"] == "completed" and result["events"][:2] == ["reserved", "entry"]
+            and result["events"][-2:] == ["stop", "completed"]
+            and all(e == "edit" for e in result["events"][2:-2]), "Verify the stopped implementation.")
+    check_location(route, project)
+    state = Path(route["state"])
+    with ledger(state, route["max_turns"], settling=True) as book:
+        rows = book["attempts"]
+        require(rows and rows[:-1] == before, "Verify the new controller reservation.")
+        row = rows[-1]
+        expected = dict(status="completed", repo=route["repo"], branch=route["branch"], project=project,
+                        journal="implementation.json", purpose=work["purpose"], model=route["model"],
+                        milestone=work["milestone"], phase=work["phase"],
+                        route=route_id(route, Path(route["executable"]).resolve(strict=True), project),
+                        work_sha256=history.digest(history.serialize(work)))
+        require(all(row[k] == v for k, v in expected.items())
+                and re.fullmatch(r"[a-f0-9]{32}", row["reservation"])
+                and all(row["reservation"] != old["reservation"] and row["session"] != old.get("session")
+                        for old in before), "Verify the exact fresh implementation reservation.")
+        journal = state / row["journal"]
+        require(history.read_capture_state(journal)["runs"][-1]["id"] == row["run"],
+                "Verify the latest implementation run.")
+        coverage = json.loads(capture.check_phase(journal, Path(route["repo"]), work["milestone"],
+                                                  work["phase"], "codex", row["session"], row["run"], False))
+        require(not coverage["trace_issues"] and type(result["observed"]) is int
+                and coverage["observations"] == result["observed"] > 0,
+                "Verify observed completion before advancing.")
+        return dict(journal=str(journal), session=row["session"], completed=row["run"])
+
+
+class _Progress:
+    """Run one approved walk. Durable checkpoints and all workflow effects belong to the host."""
+
+    def __init__(self, route, selection, host):
+        self.sources = route, selection
+        self.route, self.selection = deepcopy(self.sources)
+        self.approved = history.serialize(self.sources)
+        _verify_selection(self.selection)
+        _verify_provider(self.selection["provider"])
+        self.verify = self.selection["verification"]
+        _progress_route(self.route, self.verify["capture"])
+        self.expected_recovery = None if self.verify["capture"] else False
+        self.host = host
+        require(all(callable(getattr(host, name, None)) for name in
+                    ("authorize", "state", "receipt", "reconcile", "work", "stage", "review")),
+                "Supply the trusted supervisor operations.")
+        self.project = at_checkout(Path(self.route["repo"]), self.route["branch"])
+        self.phases = self.selection["phases"]
+        self.roadmap = self.selection["scope"] == "roadmap"
+        self.boundary = "admission"
+
+    def current(self):
+        require(history.serialize(self.sources) == self.approved, "Restore the authorized inputs.")
+        at_checkout(Path(self.route["repo"]), self.route["branch"], self.project)
+
+    def authorize(self, unit, stage, work=None):
+        self.boundary = stage
+        self.current()
+        approved = (self.route, self.selection, unit, stage, work)
+        args = deepcopy(approved)
+        allowed = self.host.authorize(*args)
+        self.current()
+        require(allowed is True and history.serialize(args) == history.serialize(approved),
+                f"Renew current authority for {stage}.")
+        return True
+
+    def state(self, *, repair=False):
+        state = deepcopy(self.host.state())
+        require(type(state) is dict and state.keys() == {"completed", "closed", "repair", "recovery"},
+                "Restore the checkpoint fields.")
+        done = state["completed"]
+        require(type(done) is list and done == self.phases[:len(done)]
+                and all(type(state[k]) is bool for k in ("closed", "repair", "recovery"))
+                and (self.expected_recovery is None or state["recovery"] is self.expected_recovery)
+                and not (state["recovery"] and state["repair"])
+                and (repair is None or state["repair"] is repair)
+                and (not state["closed"] or not self.roadmap and done == self.phases),
+                "Reconcile the ordered workflow checkpoint.")
+        for unit in self.phases:
+            require(self.host.receipt(unit) is (unit in done), "Verify the current phase receipts.")
+        require(self.host.receipt(None) is state["closed"], "Verify the close receipt.")
+        require(history.serialize(self.host.state()) == history.serialize(state),
+                "Reconcile the checkpoint changed during receipt verification.")
+        self.current()
+        if not state["recovery"]:
+            self.expected_recovery = False
+        return state
+
+    def effect(self, unit, stage, evidence=None):
+        self.authorize(unit, stage)
+        self.eligible(repair=None if stage == "affected-gates" else stage == "repair")
+        # A review, repair or host checkpoint may have invalidated the original proof.
+        proof = _measured_proof(*evidence) if evidence else None
+        if stage in {"diff", "close-review"}:
+            ok = self.host.review(stage, unit)
+        else:
+            expected = proof if stage == "attest" else None
+            supplied = deepcopy(expected)
+            ok = self.host.stage(stage, unit, supplied)
+            require(supplied == expected, "Restore the verified completion proof.")
+        self.current()
+        require(ok is True, f"Reconcile the {stage} checkpoint.")
+
+        if stage in {"complete", "local-close"}:
+            self.prefix.append(unit)
+        saved = self.state(repair=None if stage in {"diff", "repair"} else False)
+        require(saved["completed"] == self.prefix and saved["closed"] is (stage == "close"),
+                "Verify the expected workflow receipt.")
+        return saved
+
+    def eligible(self, *, repair=False):
+        state = self.state(repair=repair)
+        require(state["completed"] == self.prefix and not state["closed"], "Reconcile changed eligibility.")
+        return state
+
+    def runway(self, unit, recovery):
+        route = self.route
+        check_location(route, self.project)
+        fingerprint = route_id(route, Path(route["executable"]).resolve(strict=True), self.project)
+        with ledger(Path(route["state"]), route["max_turns"], settling=True) as book:
+            rows = book["attempts"]
+            latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
+            qual = latest.get("qualification.json", {})
+            require(qual.get("status") == "qualified" and qual["route"] == fingerprint
+                    and len(rows) < book["limit"] and all(r["status"] not in INCONCLUSIVE for r in rows),
+                    "Reconcile qualification and remaining controller capacity.")
+            last = latest.get("implementation.json", {})
+            require((last.get("status") == "gap") == recovery, "Reconcile the pending measured unit.")
+            if recovery:
+                milestone, phase = self.binding(unit)
+                require(bound_unit(last, route, dict(milestone=milestone, phase=phase),
+                                   self.project, fingerprint, None),
+                        "Recover the pending unit first.")
+            return rows
+
+    def binding(self, unit):
+        if self.roadmap:
+            return "roadmap." + unit, "phase-" + unit.split(".")[0]
+        return self.selection["milestone"], unit
+
+    def worker(self, unit, stage):
+        if not self.verify["capture"]:
+            self.effect(unit, {"implementation": "ordinary", "repair": "repair"}[stage])
+            return None
+        self.boundary = stage
+        work = deepcopy(self.host.work(unit, stage))
+        purpose = "recovery" if stage == "recovery" else "implementation"
+        require((work["milestone"], work["phase"]) == self.binding(unit) and work["purpose"] == purpose,
+                "Restore the authorized measured unit.")
+        validate(self.route, work)
+
+        def authorized(route, proposed):
+            require(route == self.route and proposed == work, "Restore the authorized measured work.")
+            self.authorize(unit, stage, work)
+            self.eligible(repair=stage == "repair")
+            return True
+
+        authorized(self.route, work)
+        require(self.host.reconcile(unit) is True, "Reconcile the workflow before dispatch.")
+        self.eligible(repair=stage == "repair")
+        before = self.runway(unit, stage == "recovery")
+        result = drive(deepcopy(self.route), deepcopy(work), authorized)
+        self.current()
+        evidence = self.route, work, self.project, before, result
+        _measured_proof(*evidence)
+        if stage == "recovery":
+            self.expected_recovery = None  # The verified gap can now be cleared by the host.
+        self.eligible(repair=None if stage == "repair" else False)
+        return evidence
+
+    def phase(self, unit):
+        for stage in ("prepare", "ready"):
+            self.effect(unit, stage)
+        evidence = self.worker(unit, "recovery" if self.state()["recovery"] else "implementation")
+        self.effect(unit, "gates")
+        if self.verify["review"] and self.effect(unit, "diff")["repair"]:
+            evidence = self.worker(unit, "repair")
+            self.effect(unit, "affected-gates")
+
+        if self.verify["refactoring"]:
+            self.effect(unit, "refactoring")
+        if self.roadmap:
+            self.effect(unit, "regression")
+        if self.verify["native"]:
+            self.effect(unit, "attest", evidence)
+        for stage in (("local-close",) if self.roadmap else ("record", "commit", "complete")):
+            self.effect(unit, stage, evidence)
+        self.expected_recovery = False
+
+    def run(self):
+        self.authorize(None, "admission")
+        checkpoint = self.state()
+        self.prefix = checkpoint["completed"]
+        self.expected_recovery = checkpoint["recovery"]
+        direct = self.selection["scope"] == "direct"
+        target = self.selection["phase"]
+        require(not checkpoint["recovery"] or self.prefix != self.phases and target not in self.prefix,
+                "Reconcile recovery at the completed boundary.")
+        if checkpoint["closed"] or target in self.prefix:
+            if target is None:
+                self.boundary = "close-reconciliation"
+            require(self.host.reconcile(target) is True, "Reconcile the completed workflow boundary.")
+            require(self.state() == checkpoint, "Verify the reconciled completion receipt.")
+            return
+        remaining = self.phases[len(self.prefix):]
+        if direct:
+            require(remaining[:1] == [target], "Complete the named phase prerequisites.")
+            remaining = [target]
+        for index, unit in enumerate(remaining):
+            self.authorize(unit, "admission")
+            require(self.host.reconcile(unit) is True, "Reconcile the pending workflow effects.")
+            pending = self.eligible()
+            if self.verify["capture"]:
+                self.runway(unit, pending["recovery"])
+            if index == 0 and not self.roadmap:
+                self.effect(None, "plan")
+            self.phase(unit)
+        if not self.roadmap and not direct:
+            self.boundary = "close-reconciliation"
+            require(self.host.reconcile(None) is True, "Reconcile the close checkpoint.")
+            self.eligible()
+            if not remaining:
+                self.effect(None, "plan")
+            for stage in ("exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close"):
+                self.effect(None, stage)
+
+
+def advance(route, selection, supervisor):
+    """Advance one selected workflow under fresh authority in the supervisor's process."""
+    walk = None
+    try:
+        walk = _Progress(route, selection, supervisor)
+        walk.run()
+        return dict(status="completed")
+    except Exception:
+        stage = walk.boundary if walk else "admission"
+        raise Blocked(f"Progress pending at {stage}. Reconcile the checkpoint and current authority.") from None
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    inspect = parser.add_subparsers(dest="command", required=True).add_parser("inspect")
+    inspect.add_argument("--repo", required=True, type=Path)
+    inspect.add_argument("--client", required=True)
+    args = parser.parse_args(argv)
+    if args.client != "codex":
+        print("Select the supported Codex client.", file=sys.stderr)
+    elif fresh_owner(args.repo.resolve()) != args.repo.resolve():
+        print("Select a Git checkout root.", file=sys.stderr)
+    elif Path.cwd().resolve() != args.repo.resolve():
+        print("Checkout mismatch. Change directory to the target checkout root.", file=sys.stderr)
+    else:
+        print("Codex checkout available. Qualification pending.")
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

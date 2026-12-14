@@ -181,7 +181,7 @@ setup command: it needs the planning folder with a `PROJECT.md`, which the proje
 scaffold step writes (its `references/project.md` names it).
 
 dev-tools requires Python 3.11 or newer.
-Set `DVT_PYTHON` to the executable name or path of the interpreter to use. The synced launcher is `.devtools/bin/dvt-python`, and each plugin ships it at `bin/dvt-python`. A single-script installation can invoke a supported interpreter directly.
+Set `DVT_PYTHON` to the executable name or path of the interpreter to use. The synced launcher is `.devtools/bin/dvt-python`, and each plugin ships it at `bin/dvt-python`. It starts Python with `-B` and exports `PYTHONDONTWRITEBYTECODE=1` to prevent bytecode writes by ordinary child interpreters. For direct Python calls or children that ignore the environment, use `-B` explicitly.
 
 ## Or install it as a Claude Code plugin
 
@@ -197,7 +197,7 @@ claude plugin marketplace add vasiloglou/dev-tools
 claude plugin install dvtp@dvt
 ```
 
-Both packages contain 18 skills, five helper agents, the 23 roadmap templates
+Both packages contain 19 skills, five helper agents, the 23 roadmap templates
 and pytest support. Use the installed namespace for skills and agents such as
 `/dvtp:review-pr`, `/dvtm:review-pr` or `dvtm:phase-researcher`.
 The retired `phase-implementer` role remains for compatibility. The supervisor
@@ -224,6 +224,13 @@ also consult the sync receipt and existing planning history. An unbound project
 defaults to roadmap with `dvtp` and milestone with `dvtm`. Conflicting choices or
 ambiguous histories require reconciliation. Switching packages never converts
 planning files or grants permission to start trials or capture usage.
+
+An ongoing supervisor can advance an approved milestone, one direct phase or one
+explicit roadmap phase from either standalone installation. It checks current
+authority and completion receipts before advancing. Measured work requires a
+qualified Codex controller and separate authority for the independent review.
+An ordinary roadmap can run from either harness without capture.
+[Supervisor interface and resume](https://vasiloglou.github.io/dev-tools/coders.html#advance-workflow).
 
 When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, refresh the
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project

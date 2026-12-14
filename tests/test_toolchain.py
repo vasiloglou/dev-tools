@@ -31,6 +31,23 @@ def test_runtime_selector_propagates_arguments_and_status(tmp_path):
         assert json.loads(result.stdout) == ["one argument", "$literal"]
 
 
+@pytest.mark.parametrize("launcher", [LAUNCH, ROOT / "skills/commit-checks/hooks/dvt-python"])
+def test_launcher_disables_bytecode_for_isolated_python_and_children(tmp_path, launcher):
+    assert launcher.read_bytes() == LAUNCH.read_bytes()
+    (tmp_path / "sibling.py").write_text("value = 42\n")
+    # The selected interpreter ignores Python environment flags. Its ordinary
+    # child inherits only the environment, not the parent's interpreter flags.
+    child = "import sibling, sys; print(sibling.value, sys.dont_write_bytecode)"
+    program = ("import subprocess, sys\n"
+               "print(sys.dont_write_bytecode, flush=True)\n"
+               f"subprocess.run([sys.executable, '-c', {child!r}], check=True)")
+    result = run(launcher, "-I", "-S", "-c", program, env={"DVT_PYTHON": sys.executable, "PATH": os.defpath},
+                 cwd=tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "True\n42 True\n"
+    assert not (tmp_path / "__pycache__").exists()
+
+
 def test_missing_selection_refuses_before_starting_script(tmp_path):
     script = tmp_path / "consumer.py"
     marker = tmp_path / "touched"
@@ -86,35 +103,37 @@ def test_shipped_entry_inventory_smoke(tmp_path):
     plugin_entries = list((ROOT / "plugins").glob("**/scripts/*.py"))
     for side in ("dvtp", "dvtm"):
         plugin = ROOT / "plugins" / side
-        expected = {"phase_tool.py", "milestone_execution.py", "milestone_state.py", "milestone_tests.py",
-                    "codex_gate.py", "coder_pool.py", "review_tool.py", "phase_verification.py"}
+        expected = {"phase_tool.py", "local_review.py", "milestone_execution.py", "milestone_grants.py",
+                    "milestone_intake.py", "milestone_permissions.py", "milestone_state.py",
+                    "milestone_tests.py", "codex_gate.py", "coder_pool.py", "review_tool.py", "phase_verification.py"}
         scripts = plugin / "skills/process-phase/scripts"
         assert {path.name for path in scripts.glob("*.py")} == expected
         assert (plugin / "skills/process-phase/pytest/phase_selection.py").is_file()
         assert (plugin / "bin/dvt-python").read_bytes() == LAUNCH.read_bytes()
+        assert (plugin / "skills/commit-checks/hooks/dvt-python").read_bytes() == LAUNCH.read_bytes()
     entries = [p for p in root_entries + skill_entries + plugin_entries
                if 'if __name__ == ' in p.read_text()]
     assert entries
     checked = []
     for entry in entries:
         if entry.name == "python_reach.py":
-            result = run(sys.executable, entry, input=json.dumps({"root": str(tmp_path)}))
+            result = run(sys.executable, "-B", entry, input=json.dumps({"root": str(tmp_path)}))
             assert result.returncode == 2, (entry, result.stderr)
             assert json.loads(result.stdout)["status"] == "incomplete"
         elif entry.parts[-3:] == ("workflow-routing", "scripts", "prompt.py"):
             # The hook reads an event on stdin and stays silent outside an opted-in worktree.
             event = {"hook_event_name": "UserPromptSubmit", "cwd": str(tmp_path), "prompt": "status"}
             for harness in ("codex", "claude"):
-                result = run(sys.executable, entry, harness, input=json.dumps(event), cwd=tmp_path)
+                result = run(sys.executable, "-B", entry, harness, input=json.dumps(event), cwd=tmp_path)
                 assert result.returncode == 0, (entry, harness, result.stderr)
                 assert result.stdout == "", (entry, harness, result.stdout)
         elif entry.name == "reach_probe.py":
             request = {"dirs": [], "entry": {"name": "", "path": "missing.py"}}
-            result = run(sys.executable, entry, "--retired", input=json.dumps(request), cwd=tmp_path)
+            result = run(sys.executable, "-B", entry, "--retired", input=json.dumps(request), cwd=tmp_path)
             assert result.returncode == 0, (entry, result.stderr)
             assert json.loads(result.stdout)["outcome"] == "missing script missing.py"
         else:
-            result = run(sys.executable, entry, "--help")
+            result = run(sys.executable, "-B", entry, "--help")
             assert result.returncode == 0, (entry, result.stderr)
             assert result.stdout.strip(), entry
         checked.append(entry)

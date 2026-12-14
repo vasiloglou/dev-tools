@@ -1,0 +1,39 @@
+{
+  "base": "afdf96466811893158f38bb79035b715063a5d5a",
+  "base_commit": "afdf96466811893158f38bb79035b715063a5d5a",
+  "claims": [
+    "A known stale pair can be replaced exactly once after approval over the entire observed impact set. Ambiguity, disabled settings, drift, other scopes and invalid proof refuse.",
+    "Identical authenticated relocation retains the original grant, restrictions and counters. No repair grants client trust or supplies a missing usage observation.",
+    "Both installed providers have symmetric positive and negative evidence. The tests exercise the repaired pair using synthetic driver turns only."
+  ],
+  "created": "2026-12-14T05:25:21.685078+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-3-r2/diff.patch",
+      "sha256": "a522662818d35b744aeaa536b2200c360b5a40d36b7047ef4fd31a617ca1bea5"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-spec.md",
+      "sha256": "b6553c078017139637e23aa2f1614fb9a109fed56262b458873716ecae3ee550"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/milestone_grants.py",
+      "sha256": "bb96689b7eecd1d25a491fd69de2854090b9fa9517d0aca1071793af42fae483"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "80d7e0d5aea640c20cdae1c852f14dbb6173446c1c1a5669e6c1598bdeb8cb32"
+    }
+  ],
+  "head": "d17ef2cdc25b161a7259c64ff6f172f3579cdfec",
+  "left_out": [],
+  "notes": [
+    "Canonical phase diff from exact base to head. It includes all changed source, tests, site documentation and release controls under skills, devtools, tests, docs and agents. Additional whole files are context. Generated copies, component metadata, reach dispositions and planning history are checked separately."
+  ],
+  "pr": null,
+  "question": "Try to refute the claims using only this packet. The first file is the exact canonical diff. No tool use. Give numbered findings F1 etc with precise locations, reproducible input and consequence, then verified claims, limits and the verdict. Distinguish actual failures under the documented assumptions from conjectures. Refute the U1 to U7 capture claims. Focus on loaded/inherited sources, changed installation identity, denial, signature and replay, exact commands, changes between preview and write, preserving routing and old usage gates, and installed probe reach. Separate a breaking input within the declared quiescent operator and trusted inventory assumptions from a residual outside them. Examine shared sources once when generated copies are equal. Give specific input, path, outcome and claim for every finding.",
+  "subject": "phase",
+  "version": 1
+}

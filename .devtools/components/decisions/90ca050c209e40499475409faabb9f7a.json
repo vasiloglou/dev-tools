@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing review runner and packet boundary. Retain one-time and panel handling.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "36e4bb1bfd874e778d90932c55964e5f",
+    "feaa0daaf0ee422fbb8070062ca6001e"
+  ],
+  "version": 1,
+  "id": "90ca050c209e40499475409faabb9f7a"
+}

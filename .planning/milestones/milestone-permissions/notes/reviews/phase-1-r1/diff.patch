@@ -1,0 +1,2103 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 9ec24d30..ad89a1f7 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -47,6 +47,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - bind worktree phase: coders.capture
+ - bind worktree state: routing.prompt
+ - branch registration: phase.state
++- budget exhaustion: milestone.permissions
+ - build output: cleanup.scan
+ - build plugins: plugins.build
+ - bump and rebuild plugins: subsystem.release
+@@ -91,9 +92,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - coding assistants: phase.coder_pool
+ - coding round gate: phase.codex_gate
+ - command override: commits.check
++- compare alternatives: milestone.permissions
+ - compare before replacing: sync.copies
+ - compare planning roots: routing.setup
+ - compare plugin exports: plugins.build
++- compare scope: milestone.permissions
+ - compare trials: coders.attribution
+ - compare workflow setup: plugins.parity
+ - complete phase: phase.state
+@@ -232,6 +235,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - map requirement ids: migrate.from_gsd
+ - mark an entry reread: components.index
+ - marketplace json: plugins.build
++- match permission terms: milestone.permissions
+ - max added: phase.codex_gate
+ - max tracks: phase.coder_pool
+ - measure scope refusals: phase.codex_gate
+@@ -239,6 +243,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - migrate gsd: migrate.from_gsd
+ - migration check: phase.state
+ - milestone override path: commits.check
++- milestone permissions: milestone.permissions
+ - milestone phase rollup: coders.usage
+ - milestone pytest selection: phase.test_selection
+ - milestone testlock: phase.state
+@@ -313,6 +318,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - preview installed routing: plugins.parity
+ - previous release bundle: commits.install
+ - private module rule: components.rules
++- probe installed milestone permission comparisons: plugins.parity
+ - process working directory: cleanup.scan
+ - project behind dev-tools: sync.copies
+ - project commands: commits.check
+@@ -357,6 +363,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - replace client provider: routing.setup
+ - replay milestone acceptance: phase.state
+ - replay verified completion: phase.state
++- report changed fields: milestone.permissions
+ - report repairs: coders.attribution
+ - report rewrites: coders.attribution
+ - repository discovery: cleanup.scan
+@@ -460,6 +467,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - upstream commit: sync.copies
+ - uv cache clean: cleanup.scan
+ - validate catalog: components.index
++- validate scope: milestone.permissions
+ - verify committed phase approval: routing.prompt
+ - verify committed workflow: plugins.release
+ - verify isolated plugin: plugins.parity
+@@ -535,16 +543,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ 
+ ### plugins.parity
+ - does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
+-- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest
++- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.permissions, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
++- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, probe installed milestone permission comparisons
+ - status: canonical
+ - modules: devtools/plugin_parity.py
+ - uses: (none)
+ - used_by: (none)
+-- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
++- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.permissions, … +8 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
+-- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites.
++- reread: 2026-12-13. Check an exact commit request and a changed branch at both installed paths in each plugin.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
+@@ -558,7 +566,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-13. Verify the reviewed runner hash, including its PR workflow assertion, on the committed preflight input.
++- reread: 2026-12-13. The release preflight still checks the committed runner and catalog. It now requires 178 paths and 44 executable pairs.
+ 
+ ## Taking the skills into a project
+ 
+@@ -721,6 +729,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ 
+ ## The milestone workflow
+ 
++### milestone.permissions
++- does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
++- verbs: compare scope, validate scope, milestone permissions, match permission terms, compare alternatives, report changed fields, budget exhaustion
++- status: canonical
++- modules: skills/milestone/process-phase/scripts/milestone_permissions.py
++- uses: (none)
++- used_by: (none)
++- run_by: plugins.parity
++- tests: tests/test_milestone_permissions.py, tests/test_plugin_parity.py
++- notes: The caller supplies normalized field digests and eligibility flags. The closest complete alternative determines differences before budget exhaustion is applied.
++
+ ### review.rounds
+ - does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest.
+ - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples, raw review diff, review Git links, historical review packet
+@@ -798,7 +817,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-13. Run the independent workflow check at both local and release boundaries after a policy change.
++- reread: 2026-12-13. The two additional permission probes change the expected parity summary. The build and release order remains the same.
+ 
+ ### subsystem.rule_check
+ - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.
+diff --git a/.devtools/components/decisions/2226a2bcb01b482291ad4355ca16a2cc.json b/.devtools/components/decisions/2226a2bcb01b482291ad4355ca16a2cc.json
+new file mode 100644
+index 00000000..a906f8a6
+--- /dev/null
++++ b/.devtools/components/decisions/2226a2bcb01b482291ad4355ca16a2cc.json
+@@ -0,0 +1,15 @@
++{
++  "action": "new",
++  "reason": "Panel authorization is packet-specific and trial pool settings do not compare complete owner alternatives. Keep an independent pure action comparator.",
++  "files": [
++    "skills/milestone/process-phase/scripts/milestone_permissions.py"
++  ],
++  "receipts": [
++    "04a371f1f65f42cab27cf72490671e36",
++    "1fa46674c4df4b298c9c8baf7a77bd44",
++    "578a310346ee427ebeb0df8ca112915a",
++    "3f10a57a4d7b4c04888ea84b597e501a"
++  ],
++  "version": 1,
++  "id": "2226a2bcb01b482291ad4355ca16a2cc"
++}
+diff --git a/.devtools/components/decisions/b0f2c53a747040f99de476ff50759e0a.json b/.devtools/components/decisions/b0f2c53a747040f99de476ff50759e0a.json
+new file mode 100644
+index 00000000..ab127206
+--- /dev/null
++++ b/.devtools/components/decisions/b0f2c53a747040f99de476ff50759e0a.json
+@@ -0,0 +1,13 @@
++{
++  "action": "adapt",
++  "reason": "Use the existing installed parity runner, loader and reviewed control cells for both paths. Reuse build and release checks.",
++  "files": [
++    "devtools/plugin_parity.py"
++  ],
++  "receipts": [
++    "8506c78bd8964cecb45e1409aad3c526",
++    "1d6a4ae2fd4a4fe48a529f0482896c51"
++  ],
++  "version": 1,
++  "id": "b0f2c53a747040f99de476ff50759e0a"
++}
+diff --git a/.devtools/components/graph.md b/.devtools/components/graph.md
+index 180cec30..1cce7f5d 100644
+--- a/.devtools/components/graph.md
++++ b/.devtools/components/graph.md
+@@ -113,6 +113,10 @@ Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ #### migrate.from_gsd => sync.copies (runs)
+ - `devtools/from_gsd.py => devtools/sync.py`
+ 
++### milestone.permissions
++- uses: (none)
++- used_by: (none)
++
+ ### phase.coder_pool
+ - uses: (none)
+ - used_by: (none)
+@@ -208,6 +212,9 @@ Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ #### plugins.parity => handoff.notes (runs)
+ - stated in the entry (`also_runs`)
+ 
++#### plugins.parity => milestone.permissions (runs)
++- stated in the entry (`also_runs`)
++
+ #### plugins.parity => phase.coder_pool (runs)
+ - stated in the entry (`also_runs`)
+ 
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 99ee4d65..8512a6d0 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -125,68 +125,69 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `preview(provider, workflow, harness, *, both) -> int` | function | 44 | Check one read-only setup preview, optionally leaving two providers unbound. |
+-| `require(condition, message)` | function | 115 | (no docstring) |
+-| `digest(data)` | function | 120 | (no docstring) |
+-| `matrix(dual)` | function | 124 | (no docstring) |
+-| `required_pr_step(workflow)` | function | 129 | Diagnose PR wiring errors before checking the entire reviewed workflow. |
+-| `catalog()` | function | 147 | Load the builder only for the full gate. Never use its render as a case list. |
+-| `check_document(path, body, signal)` | function | 198 | (no docstring) |
+-| `document_digest(path, data)` | function | 212 | (no docstring) |
+-| `guidance(files, provider, owners, documents)` | function | 221 | Check structure and references separately from reviewed content. |
+-| `environment(root)` | function | 279 | (no docstring) |
+-| `install(root, provider)` | function | 285 | (no docstring) |
+-| `invoke(cwd, *argv, code, env, stdin, reason)` | function | 290 | (no docstring) |
+-| `project_at(root)` | function | 298 | (no docstring) |
+-| `route_cell(cell, dual)` | function | 308 | One independent project per cell. Exercise both readers for unbound delivery. |
+-| `exercise_route(project, plugins, provider, mode, client)` | function | 328 | (no docstring) |
+-| `milestone_setup(project, plugin, client)` | function | 483 | Read a native plan gate, then request an unapproved unit in the same checkout. |
+-| `observed(value, expected)` | function | 535 | (no docstring) |
+-| `refused(reason, function, *args, error, **kwargs)` | function | 540 | (no docstring) |
+-| `load(path, **shared)` | function | 549 | (no docstring) |
+-| `command(path, *args, **kwargs)` | function | 553 | (no docstring) |
+-| `Probes` | class | 559 | One isolated interpreter and Git fixture per installed provider. |
+-| `Probes.dvt_python(self, path)` | method | 579 | (no docstring) |
+-| `Probes.setup(self, path)` | method | 586 | (no docstring) |
+-| `Probes.hook_setup(self, path)` | method | 596 | (no docstring) |
+-| `Probes.prompt(self, path)` | method | 601 | (no docstring) |
+-| `Probes.save_route(self, mode)` | method | 612 | (no docstring) |
+-| `Probes.modes(self, reader)` | method | 617 | (no docstring) |
+-| `Probes.coders_tool(self, path)` | method | 627 | (no docstring) |
+-| `Probes.usage_accounting(self, path)` | method | 635 | (no docstring) |
+-| `Probes.usage_capture(self, path)` | method | 653 | (no docstring) |
+-| `Probes.check(self, path)` | method | 674 | (no docstring) |
+-| `Probes.pre_commit(self, path)` | method | 687 | (no docstring) |
+-| `Probes.worktree(self)` | method | 707 | (no docstring) |
+-| `Probes.install(self, path)` | method | 712 | (no docstring) |
+-| `Probes.python_contracts(self, path)` | method | 730 | (no docstring) |
+-| `Probes.reach_adopt(self, path)` | method | 744 | (no docstring) |
+-| `Probes.reach_upgrade(self, path)` | method | 755 | (no docstring) |
+-| `Probes.reach_changes(self, path)` | method | 771 | (no docstring) |
+-| `Probes.reach_evidence(self, path)` | method | 781 | (no docstring) |
+-| `Probes.reach_gate(self, path)` | method | 801 | (no docstring) |
+-| `Probes.reach_probe(self, path)` | method | 811 | (no docstring) |
+-| `Probes.python_reach(self, path)` | method | 821 | (no docstring) |
+-| `Probes.ontology_snapshot(self, path)` | method | 830 | (no docstring) |
+-| `Probes.ontology_admission(self, path)` | method | 852 | (no docstring) |
+-| `Probes.components_index(self, path)` | method | 861 | (no docstring) |
+-| `Probes.rules_check(self, path)` | method | 874 | (no docstring) |
+-| `Probes.handoff(self, path)` | method | 892 | (no docstring) |
+-| `Probes.disk_cleanup(self, path)` | method | 908 | (no docstring) |
+-| `Probes.phase_tool(self, path)` | method | 927 | (no docstring) |
+-| `Probes.milestone_state(self, path)` | method | 943 | (no docstring) |
+-| `Probes.coder_pool(self, path)` | method | 949 | (no docstring) |
+-| `Probes.codex_gate(self, path)` | method | 965 | (no docstring) |
+-| `Probes.milestone_execution(self, path)` | method | 978 | (no docstring) |
+-| `Probes.milestone_tests(self, path)` | method | 988 | (no docstring) |
+-| `Probes.phase_selection(self, path)` | method | 1004 | (no docstring) |
+-| `Probes.review_tool(self, path)` | method | 1025 | (no docstring) |
+-| `Probes.phase_verification(self, path)` | method | 1037 | (no docstring) |
+-| `probe_requests(cases)` | function | 1048 | (no docstring) |
+-| `worker()` | function | 1053 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+-| `installed_probes(provider, requests)` | function | 1082 | (no docstring) |
+-| `route_observations(lane, cell, result)` | function | 1103 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+-| `check()` | function | 1139 | (no docstring) |
+-| `main()` | function | 1177 | (no docstring) |
++| `require(condition, message)` | function | 117 | (no docstring) |
++| `digest(data)` | function | 122 | (no docstring) |
++| `matrix(dual)` | function | 126 | (no docstring) |
++| `required_pr_step(workflow)` | function | 131 | Diagnose PR wiring errors before checking the entire reviewed workflow. |
++| `catalog()` | function | 149 | Load the builder only for the full gate. Never use its render as a case list. |
++| `check_document(path, body, signal)` | function | 200 | (no docstring) |
++| `document_digest(path, data)` | function | 214 | (no docstring) |
++| `guidance(files, provider, owners, documents)` | function | 223 | Check structure and references separately from reviewed content. |
++| `environment(root)` | function | 281 | (no docstring) |
++| `install(root, provider)` | function | 287 | (no docstring) |
++| `invoke(cwd, *argv, code, env, stdin, reason)` | function | 292 | (no docstring) |
++| `project_at(root)` | function | 300 | (no docstring) |
++| `route_cell(cell, dual)` | function | 310 | One independent project per cell. Exercise both readers for unbound delivery. |
++| `exercise_route(project, plugins, provider, mode, client)` | function | 330 | (no docstring) |
++| `milestone_setup(project, plugin, client)` | function | 485 | Read a native plan gate, then request an unapproved unit in the same checkout. |
++| `observed(value, expected)` | function | 537 | (no docstring) |
++| `refused(reason, function, *args, error, **kwargs)` | function | 542 | (no docstring) |
++| `load(path, **shared)` | function | 551 | (no docstring) |
++| `command(path, *args, **kwargs)` | function | 555 | (no docstring) |
++| `Probes` | class | 561 | One isolated interpreter and Git fixture per installed provider. |
++| `Probes.dvt_python(self, path)` | method | 581 | (no docstring) |
++| `Probes.setup(self, path)` | method | 588 | (no docstring) |
++| `Probes.hook_setup(self, path)` | method | 598 | (no docstring) |
++| `Probes.prompt(self, path)` | method | 603 | (no docstring) |
++| `Probes.save_route(self, mode)` | method | 614 | (no docstring) |
++| `Probes.modes(self, reader)` | method | 619 | (no docstring) |
++| `Probes.coders_tool(self, path)` | method | 629 | (no docstring) |
++| `Probes.usage_accounting(self, path)` | method | 637 | (no docstring) |
++| `Probes.usage_capture(self, path)` | method | 655 | (no docstring) |
++| `Probes.check(self, path)` | method | 676 | (no docstring) |
++| `Probes.pre_commit(self, path)` | method | 689 | (no docstring) |
++| `Probes.worktree(self)` | method | 709 | (no docstring) |
++| `Probes.install(self, path)` | method | 714 | (no docstring) |
++| `Probes.python_contracts(self, path)` | method | 732 | (no docstring) |
++| `Probes.reach_adopt(self, path)` | method | 746 | (no docstring) |
++| `Probes.reach_upgrade(self, path)` | method | 757 | (no docstring) |
++| `Probes.reach_changes(self, path)` | method | 773 | (no docstring) |
++| `Probes.reach_evidence(self, path)` | method | 783 | (no docstring) |
++| `Probes.reach_gate(self, path)` | method | 803 | (no docstring) |
++| `Probes.reach_probe(self, path)` | method | 813 | (no docstring) |
++| `Probes.python_reach(self, path)` | method | 823 | (no docstring) |
++| `Probes.ontology_snapshot(self, path)` | method | 832 | (no docstring) |
++| `Probes.ontology_admission(self, path)` | method | 854 | (no docstring) |
++| `Probes.components_index(self, path)` | method | 863 | (no docstring) |
++| `Probes.rules_check(self, path)` | method | 876 | (no docstring) |
++| `Probes.handoff(self, path)` | method | 894 | (no docstring) |
++| `Probes.disk_cleanup(self, path)` | method | 910 | (no docstring) |
++| `Probes.phase_tool(self, path)` | method | 929 | (no docstring) |
++| `Probes.milestone_permissions(self, path)` | method | 945 | Check an exact commit request and a change to just its branch. |
++| `Probes.milestone_state(self, path)` | method | 965 | (no docstring) |
++| `Probes.coder_pool(self, path)` | method | 971 | (no docstring) |
++| `Probes.codex_gate(self, path)` | method | 987 | (no docstring) |
++| `Probes.milestone_execution(self, path)` | method | 1000 | (no docstring) |
++| `Probes.milestone_tests(self, path)` | method | 1010 | (no docstring) |
++| `Probes.phase_selection(self, path)` | method | 1026 | (no docstring) |
++| `Probes.review_tool(self, path)` | method | 1047 | (no docstring) |
++| `Probes.phase_verification(self, path)` | method | 1059 | (no docstring) |
++| `probe_requests(cases)` | function | 1070 | (no docstring) |
++| `worker()` | function | 1075 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
++| `installed_probes(provider, requests)` | function | 1104 | (no docstring) |
++| `route_observations(lane, cell, result)` | function | 1125 | Require actual diagnostics, outcomes and effects for the selected workflow. |
++| `check()` | function | 1161 | (no docstring) |
++| `main()` | function | 1199 | (no docstring) |
+ 
+ ## devtools.release_plugins — `devtools/release_plugins.py`
+ Components: plugins.release
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 122948d4..b7b64254 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -812,6 +812,14 @@ disk_cleanup.py: say what coding agents have left on the disk, and what removing
+ | `main_remove(parser, args, *, machine, probe, free) -> int` | function | 1663 | (no docstring) |
+ | `main(argv, *, machine, probe, free) -> int` | function | 1689 | (no docstring) |
+ 
++## skills.milestone.process-phase.scripts.milestone_permissions — `skills/milestone/process-phase/scripts/milestone_permissions.py`
++Components: milestone.permissions
++Compare one milestone action with complete alternatives without granting permission.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `compare_scope(*, action, requested, alternatives, blocked, exhausted) -> tuple[str, tuple[str, ...]]` | function | 33 | Report eligibility or the ordered differences from one nearest alternative. |
++
+ ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
+ Components: review.rounds
+ review_tool.py: the independent review of the milestone workflow (process-phase skill).
+diff --git a/.devtools/components/receipts/04a371f1f65f42cab27cf72490671e36.json b/.devtools/components/receipts/04a371f1f65f42cab27cf72490671e36.json
+new file mode 100644
+index 00000000..caed0713
+--- /dev/null
++++ b/.devtools/components/receipts/04a371f1f65f42cab27cf72490671e36.json
+@@ -0,0 +1,82 @@
++{
++  "query": "grant permission",
++  "time": "2026-12-14T01:38:40.611237+00:00",
++  "head": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "devtools/from_gsd.py",
++      "symbols": [
++        "devtools.from_gsd.gsd_entries",
++        "devtools.from_gsd.hook_files"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/milestone/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator.authorize",
++        "skills.milestone.process-phase.scripts.review_tool._panel_preflight",
++        "skills.milestone.process-phase.scripts.review_tool.refuse_pending_panel_seats"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.review_tool.PanelCoordinator.authorize",
++        "skills.phase.process-phase.scripts.review_tool._panel_preflight",
++        "skills.phase.process-phase.scripts.review_tool.refuse_pending_panel_seats"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/workflow-routing/scripts/setup.py",
++      "symbols": [
++        "skills.workflow-routing.scripts.setup.routing_fields"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "04a371f1f65f42cab27cf72490671e36"
++}
+diff --git a/.devtools/components/receipts/1d6a4ae2fd4a4fe48a529f0482896c51.json b/.devtools/components/receipts/1d6a4ae2fd4a4fe48a529f0482896c51.json
+new file mode 100644
+index 00000000..278c8e1c
+--- /dev/null
++++ b/.devtools/components/receipts/1d6a4ae2fd4a4fe48a529f0482896c51.json
+@@ -0,0 +1,72 @@
++{
++  "query": "installed behavior",
++  "time": "2026-12-14T01:38:41.400567+00:00",
++  "head": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "plugins.parity"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/release_plugins.py",
++      "symbols": [
++        "devtools.release_plugins.check_behavior"
++      ]
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.release"
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.rule_check"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    }
++  ],
++  "version": 1,
++  "id": "1d6a4ae2fd4a4fe48a529f0482896c51"
++}
+diff --git a/.devtools/components/receipts/1fa46674c4df4b298c9c8baf7a77bd44.json b/.devtools/components/receipts/1fa46674c4df4b298c9c8baf7a77bd44.json
+new file mode 100644
+index 00000000..167114e0
+--- /dev/null
++++ b/.devtools/components/receipts/1fa46674c4df4b298c9c8baf7a77bd44.json
+@@ -0,0 +1,74 @@
++{
++  "query": "authorize consent",
++  "time": "2026-12-14T01:38:40.766155+00:00",
++  "head": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "phase.coder_pool"
++    },
++    {
++      "kind": "module",
++      "id": "skills/milestone/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.milestone.process-phase.scripts.review_tool.PanelCoordinator.authorize"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/milestone_execution.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.milestone_execution.Execution.released"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.review_tool.PanelCoordinator.authorize"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "1fa46674c4df4b298c9c8baf7a77bd44"
++}
+diff --git a/.devtools/components/receipts/3f10a57a4d7b4c04888ea84b597e501a.json b/.devtools/components/receipts/3f10a57a4d7b4c04888ea84b597e501a.json
+new file mode 100644
+index 00000000..7640639e
+--- /dev/null
++++ b/.devtools/components/receipts/3f10a57a4d7b4c04888ea84b597e501a.json
+@@ -0,0 +1,69 @@
++{
++  "query": "compare authorization",
++  "time": "2026-12-14T01:38:41.084105+00:00",
++  "head": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "subsystem",
++      "id": "subsystem.release"
++    },
++    {
++      "kind": "component",
++      "id": "coders.attribution"
++    },
++    {
++      "kind": "component",
++      "id": "components.index"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.parity"
++    }
++  ],
++  "version": 1,
++  "id": "3f10a57a4d7b4c04888ea84b597e501a"
++}
+diff --git a/.devtools/components/receipts/578a310346ee427ebeb0df8ca112915a.json b/.devtools/components/receipts/578a310346ee427ebeb0df8ca112915a.json
+new file mode 100644
+index 00000000..0446abf8
+--- /dev/null
++++ b/.devtools/components/receipts/578a310346ee427ebeb0df8ca112915a.json
+@@ -0,0 +1,97 @@
++{
++  "query": "validate scope",
++  "time": "2026-12-14T01:38:40.924892+00:00",
++  "head": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/coders_tool.py",
++      "symbols": [
++        "skills.coders.scripts.coders_tool.validate_round",
++        "skills.coders.scripts.coders_tool.measured_outcome"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_accounting.py",
++      "symbols": [
++        "skills.coders.scripts.usage_accounting.scope",
++        "skills.coders.scripts.usage_accounting.unresolved_local_scope",
++        "skills.coders.scripts.usage_accounting.validate_observations",
++        "skills.coders.scripts.usage_accounting.scope_totals"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/components_index.py",
++      "symbols": [
++        "skills.components.scripts.components_index.validate",
++        "skills.components.scripts.components_index.validate_subsystem",
++        "skills.components.scripts.components_index.scope_parameters",
++        "skills.components.scripts.components_index.bind_names",
++        "skills.components.scripts.components_index.validate_search_record"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/ontology_admission.py",
++      "symbols": [
++        "skills.components.scripts.ontology_admission.validate_policy",
++        "skills.components.scripts.ontology_admission.selected_scope",
++        "skills.components.scripts.ontology_admission.validate_ruling"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/python_reach.py",
++      "symbols": [
++        "skills.components.scripts.python_reach.forwarding_paths",
++        "skills.components.scripts.python_reach.AnalysisLimit.__init__",
++        "skills.components.scripts.python_reach.possible_module_bindings",
++        "skills.components.scripts.python_reach.console_scenario"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "578a310346ee427ebeb0df8ca112915a"
++}
+diff --git a/.devtools/components/receipts/8506c78bd8964cecb45e1409aad3c526.json b/.devtools/components/receipts/8506c78bd8964cecb45e1409aad3c526.json
+new file mode 100644
+index 00000000..b5b0550f
+--- /dev/null
++++ b/.devtools/components/receipts/8506c78bd8964cecb45e1409aad3c526.json
+@@ -0,0 +1,82 @@
++{
++  "query": "plugin parity",
++  "time": "2026-12-14T01:38:41.243245+00:00",
++  "head": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.parity"
++    },
++    {
++      "kind": "component",
++      "id": "plugins.release"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/build_plugins.py",
++      "symbols": [
++        "devtools.build_plugins.note",
++        "devtools.build_plugins.rewrite",
++        "devtools.build_plugins.build_plugin",
++        "devtools.build_plugins.parity_errors",
++        "devtools.build_plugins.parity_base_errors"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "devtools/plugin_parity.py",
++      "symbols": [
++        "devtools.plugin_parity.exercise_route",
++        "devtools.plugin_parity.milestone_setup",
++        "devtools.plugin_parity.Probes.__init__",
++        "devtools.plugin_parity.worker"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "8506c78bd8964cecb45e1409aad3c526"
++}
+diff --git a/.planning/milestones/milestone-permissions/README.md b/.planning/milestones/milestone-permissions/README.md
+index 78ab4240..93a2db2b 100644
+--- a/.planning/milestones/milestone-permissions/README.md
++++ b/.planning/milestones/milestone-permissions/README.md
+@@ -1,14 +1,14 @@
+ # Milestone permissions
+ 
+-[Issue #144](https://github.com/vasiloglou/dev-tools/issues/144) · December 13, 2026 · **[Plan approved by the owner](001-plan.md)** · No phase started
++[Issue #144](https://github.com/vasiloglou/dev-tools/issues/144) · December 13, 2026 · **[Plan approved by the owner](001-plan.md)** · Phase 1 in progress
+ 
+ The owner approved five phases to let users remember limited permissions across auto milestones in one repository. The current workflow is unchanged.
+ 
+ ## Owner reading order
+ 
+ 1. [Approved plan](notes/milestone-permissions-plan.md) · SHA-256 `e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513`. The plan record supersedes the draft status in these exact bytes.
+-2. [Claude Code review](notes/reviews/plan-r1/review.md) and [findings ledger](notes/reviews/plan-r1/FINDINGS.md). The authorized review requested changes on `d2350ce85bb4f5337afe60f06dadcdadd42be35690bcbcd37184391fdcbb3a26`. The [reverse patch](notes/reviews/plan-r1/plan-to-reviewed.patch) reproduces those bytes. The approved plan includes local revisions for all nine findings. They remain open without committed repairs. The review helper reports the revision as unreviewed.
+-3. [Phase 1 draft spec](notes/phase-1-spec.md), [16 owner cases](notes/phase-1-corpus/README.md) and [answer key](notes/phase-1-answers.md). These belong to a later, separate phase owner gate.
++2. [Claude Code review](notes/reviews/plan-r1/review.md) and [findings ledger](notes/reviews/plan-r1/FINDINGS.md). The authorized review requested changes on `d2350ce85bb4f5337afe60f06dadcdadd42be35690bcbcd37184391fdcbb3a26`. The [reverse patch](notes/reviews/plan-r1/plan-to-reviewed.patch) reproduces those bytes. The approved plan includes local revisions for all nine findings. The plan repairs are in ab3a259a. The review helper reports the revision as unreviewed.
++3. [Phase 1 spec](notes/phase-1-spec.md), [16 owner cases](notes/phase-1-corpus/README.md) and [answer key](notes/phase-1-answers.md). See the [delegated ruling](notes/phase-1-ruling.md).
+ 
+ ## What the owner approved
+ 
+@@ -21,11 +21,11 @@ The owner approved five phases to let users remember limited permissions across
+ 
+ | Phase | Outcome | Prerequisite |
+ |---|---|---|
+-| 1 | Compare action scopes | Phase admission, search evidence and a separate spec gate |
++| 1 | Compare action scopes | Admission, searches and delegated gate complete |
+ | 2 | Enroll, inspect and revoke | Phase 1 and trusted owner verification |
+ | 3 | Diagnose and migrate capture hooks | Phase 2 and explicit setup boundaries |
+ | 4 | Enforce launch and commit limits | Phase 3 and a demonstrably bounded launch route |
+ | 5 | Integrate and exercise two consecutive milestones | Phases 1–4 |
+ | Close | Reconcile all four acceptance cases and outstanding questions | All records, independent close review and owner ruling |
+ 
+-Phase 1 is next when the owner selects execution. Its spec remains a draft. The plan ruling grants no authority for additional reviews, implementation, commits or publication.
++The owner invoked auto mode and separately authorized the [measured driver, reviews and local commits](notes/auto-intake.md). No remote action is authorized.
+diff --git a/.planning/milestones/milestone-permissions/notes/phase-1-reach-start.json b/.planning/milestones/milestone-permissions/notes/phase-1-reach-start.json
+new file mode 100644
+index 00000000..9ef4583e
+--- /dev/null
++++ b/.planning/milestones/milestone-permissions/notes/phase-1-reach-start.json
+@@ -0,0 +1 @@
++{"base": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "start": "ab3a259ab5d5940510f351c4982ada16ea2a0d4e", "target": "origin/main", "target_sha": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/milestone-permissions/notes/phase-1-readiness.json b/.planning/milestones/milestone-permissions/notes/phase-1-readiness.json
+new file mode 100644
+index 00000000..8d3a5af3
+--- /dev/null
++++ b/.planning/milestones/milestone-permissions/notes/phase-1-readiness.json
+@@ -0,0 +1 @@
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "f1b498de7c8d80d83f45ecbb13eaf9a70c10c516", "detail": "reachability: enabled in f1b498de7c8d80d83f45ecbb13eaf9a70c10c516"}}
+diff --git a/.planning/milestones/milestone-permissions/notes/phase-1-ruling.md b/.planning/milestones/milestone-permissions/notes/phase-1-ruling.md
+new file mode 100644
+index 00000000..bab02702
+--- /dev/null
++++ b/.planning/milestones/milestone-permissions/notes/phase-1-ruling.md
+@@ -0,0 +1,14 @@
++# Phase 1 · Delegated approval (auto=true)
++
++December 13, 2026. The owner invoked `@dvtm:process-milestone milestone-permissions auto=true` after the personal plan ruling. I approve D1–D5 by delegation for this phase only. Compare complete alternatives deterministically, with a bound and a closed vocabulary. A match produces no authority. I read C01–C16 then checked the answer key, including C09's stable tie and C16's first choice. Adopt those exact drafts and require failing executable cases before implementation. The owner must rule on any changed oracle.
++
++| Input | SHA-256 |
++|---|---|
++| [Approved plan](milestone-permissions-plan.md) | `e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513` |
++| [Spec](phase-1-spec.md) | `46866b856751b40ca208c09ccc2a610c371d176e16c7d5cd2a33f829f0107e8b` |
++| [Cases](phase-1-corpus/README.md) | `0663f54c33cfafddb19b14ce053484ec6046a41ab7ae0a8346a5155bfb8ed8c3` |
++| [Answers](phase-1-answers.md) | `38b2c3ddaf0a6253750f2dadaf9fdc897a9344afbbfb6585e74dcf15884766b3` |
++
++Phase base `ab3a259ab5d5940510f351c4982ada16ea2a0d4e` on `codex/milestone-permissions`. Routing returned milestone. Phase admission `milestone-permissions/phase-01` exited 0 with ID `81fdc43192cccc7c945a40927b058a56826198dd6b88ea6dea7077185828192d`. The [readiness check](phase-1-readiness.json), GND doctor, [reach start](phase-1-reach-start.json), searches and decisions exited 0. No hook exception. Use the standard protocol and the [separate execution authority](auto-intake.md). The released review helper reports the nine plan dispositions and exits 1 for a changed plan. The personal plan ruling accepts that revision. No optional spec review.
++
++Execute T1–T6 and G1–G6 as selected, with an observed Codex turn for each implementation, then independent Claude Code diff review and refactoring review. Keep the original unamended 168-path union. Review all changed pins. Preserve the project slow cadence. Run the released components script with `changed --base ab3a259ab5d5940510f351c4982ada16ea2a0d4e --strict`, the released reach gate with `phase --target origin/main --state .planning/milestones/milestone-permissions/notes/phase-1-reach-start.json --summary`, project commit checks with `--staged` and `--range origin/main..HEAD` and coder checks against this base. No grant enrollment, host changes or publication.
+diff --git a/.planning/milestones/milestone-permissions/notes/phase-1-spec.md b/.planning/milestones/milestone-permissions/notes/phase-1-spec.md
+index 25413f4f..993cd661 100644
+--- a/.planning/milestones/milestone-permissions/notes/phase-1-spec.md
++++ b/.planning/milestones/milestone-permissions/notes/phase-1-spec.md
+@@ -2,11 +2,11 @@
+ 
+ ## 1. Status
+ 
+-Awaiting owner review. Draft only. The plan gate, phase admission, search receipts for the implementation, approval instrument and spec ruling are outstanding.
++Delegated approval (auto=true) on December 13, 2026. See [phase 1 ruling](phase-1-ruling.md).
+ 
+ ## 2. Provenance
+ 
+-[Issue #144](https://github.com/vasiloglou/dev-tools/issues/144), requested behavior 1–3 and acceptance cases 1, 3 and 4. [Milestone plan](milestone-permissions-plan.md) §§0–10, baseline `f1b498de7c8d80d83f45ecbb13eaf9a70c10c516`, released dvtm 0.2.14. Plan round 1 reads only the plan at SHA-256 `d2350ce85bb4f5337afe60f06dadcdadd42be35690bcbcd37184391fdcbb3a26`. The revised plan is `e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513` (r1). This spec incorporates D2’s worktree boundary and grouped differences. No review opinion covers these spec bytes or the revised plan. There is no owner ruling or prior phase record.
++[Issue #144](https://github.com/vasiloglou/dev-tools/issues/144), requested behavior 1–3 and acceptance cases 1, 3 and 4. [Milestone plan](milestone-permissions-plan.md) §§0–10, baseline `f1b498de7c8d80d83f45ecbb13eaf9a70c10c516`, released dvtm 0.2.14. Plan round 1 reads only the plan at SHA-256 `d2350ce85bb4f5337afe60f06dadcdadd42be35690bcbcd37184391fdcbb3a26`. The revised plan is `e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513` (r1). This spec incorporates D2’s worktree boundary and grouped differences. No review opinion covers these spec bytes or the revised plan. The owner approved the revised plan in 001-plan. There is no prior phase record.
+ 
+ ## 3. Obligations
+ 
+@@ -48,10 +48,10 @@ The focused tests and unmodified paired gate exit 0. Every valid comparison prod
+ 
+ | Capability | Planning searches and observed components | Decision |
+ |---|---|---|
+-| Compare requested actions to bounded alternatives | `search grant permission`, `search authorize consent`, `search validate scope`, `search compare authorization`. `review.rounds` binds a single panel packet. `phase.coder_pool` merges trial settings. `phase.state` checks phase obligations. `git grep` found no general standing permission matcher in skills or devtools on main or the earlier intake, hook and parity branches. | New comparison module. Reject reuse of panel or trial authorization for this purpose. Both have their own, narrower meanings. |
+-| Verify installed semantics | `search plugin parity`, `search installed behavior`. `plugins.build` copies canonical resources and stable paths. `plugins.parity` loads helpers in isolation. `plugins.release` checks the summary before tagging. | Adapt `Probes` and the existing control counts. Reuse the builder and release checks. |
++| Compare requested actions to bounded alternatives | `search grant permission`, `search authorize consent`, `search validate scope`, `search compare authorization`. `review.rounds` binds a single panel packet. `phase.coder_pool` merges trial settings. `phase.state` checks phase obligations. `git grep` found no general standing permission matcher in skills or devtools on main or the earlier intake, hook and parity branches. | Decision 2226a2bcb01b482291ad4355ca16a2cc on receipts 04a371f1f65f42cab27cf72490671e36, 1fa46674c4df4b298c9c8baf7a77bd44, 578a310346ee427ebeb0df8ca112915a and 3f10a57a4d7b4c04888ea84b597e501a. New comparison module. Reject reuse of panel or trial authorization for this purpose. Both have their own, narrower meanings. |
++| Verify installed semantics | `search plugin parity`, `search installed behavior`. `plugins.build` copies canonical resources and stable paths. `plugins.parity` loads helpers in isolation. `plugins.release` checks the summary before tagging. | Decision b0f2c53a747040f99de476ff50759e0a on receipts 8506c78bd8964cecb45e1409aad3c526 and 1d6a4ae2fd4a4fe48a529f0482896c51. Adapt `Probes` and the existing control counts. Reuse the builder and release checks. |
+ 
+-The index covers 38/38 modules and lists no external entries. These were read-only planning searches. At phase entry repeat both sets with `search --record` from the project’s plugin copy. Add receipt and decision IDs to these rows before the spec ruling, with the new module still absent. Stage that evidence with its change. The draft cannot stand in for those receipts.
++The index covers 38/38 modules and lists no external entries. The six project plugin searches with `--record` exited 0 before the module existed. Keep the evidence with the change.
+ 
+ ### One comparison per requested action
+ 
+@@ -98,9 +98,9 @@ Recount the entire path and probe sets during execution. Baseline assertions are
+ 
+ ## 7. Decisions
+ 
+-Each row is open. These choices do not establish a grant.
++D1–D5 approved by delegation (auto=true). These choices do not establish a grant.
+ 
+-| ID | Proposed ruling | Alternative and cost |
++| ID | Delegated ruling | Alternative and cost |
+ |---|---|---|
+ | D1 · plan D1 | Scope reuse to explicitly delegated milestones. Direct and manual calls keep existing choices. | Extending to manual calls changes their permission behavior and needs a separate policy decision. |
+ | D2 · plan D2 | Return only ordered changed field names for a complete alternative. Keep exact and subset behavior. | One yes/no decision per workflow repeats the checklist. Combining fields can turn an unapproved tuple into a match. |
+@@ -133,7 +133,7 @@ Commands G1–G6 below run from the project root. G1 prepares the change once un
+ | G4 | Run · build, base comparison, offline installed parity | Generated bytes, modes, merge base, active providers and required expectations. No inheritance after regeneration. |
+ | G5 | Run · strict index check | Index settings, generated graph and release versions. Repeat on module or version changes. |
+ | G6 | Run · sync and installed compatibility | Script distribution paths and skill selection. Revisit if availability, links or invocation controls change. |
+-| Phase protocol | Run at entry and before recording | Resolve the actual base, paths, branch and measured driver at admission. Retain hook readiness, reach start and phase checks, strict component change check, staged/range checks and attribution per project rules. Exact base-dependent commands are pending that admission. |
++| Phase protocol | Run at entry and before recording | Resolve the actual base, paths, branch and measured driver at admission. Retain hook readiness, reach start and phase checks, strict component change check, staged/range checks and attribution per project rules. See the ruling for the exact phase base and commands. |
+ | Full regression | Cadence · CI on the numbered close reaching main | No full-suite result inherited. The focused set covers the helper and its delivery. No historical replay, production credentials, real hook change or paid test is selected. |
+ 
+ G1
+@@ -177,7 +177,7 @@ G6
+ uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_sync.py tests/test_plugins.py -q
+ ```
+ 
+-Proposed driver and slow cadence for an installed version 2 selection. Reconfirm at the spec gate. No native adoption or execution is implied.
++Approved driver and slow cadence. No native adoption or execution is implied.
+ 
+ ```text
+ dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"CI when the numbered close record reaches main","reason":"Focused tests and installed parity cover each phase"}}
+@@ -185,7 +185,7 @@ dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --pyth
+ 
+ ### Readiness
+ 
+-The comparison uses only built-in data, no later phase state, and the existing builder has both destinations. Control counts and consumers are identifiable. G2 names planned tests. No gate result, measured usage or known red is asserted. Resolve phase-specific paths, receipt IDs and owner choices before implementation. Arm the actual driver and require entry and completed observations for each implementation turn. Obtain separate authorization for the independent diff review, then record the refactoring review, boundaries, evidence digests and actual exits.
++The comparison uses only built-in data, no later phase state, and the existing builder has both destinations. Control counts and consumers are identifiable. G2 names planned tests. No gate result, measured usage or known red is asserted. See the ruling for entry evidence. Arm the actual driver and require entry and completed observations for each implementation turn. Use the separately authorized independent diff review, then record the refactoring review, boundaries, evidence digests and actual exits.
+ 
+ ## 9. Out of scope for this phase
+ 
+@@ -197,4 +197,13 @@ Estimate 90–140 lines of comparison code, 20–40 lines of probe logic, 20–5
+ 
+ ## 11. Approval instrument
+ 
+-Proposed corpus-first approval. Read the [narrated cases](phase-1-corpus/README.md) before the [separate answer key](phase-1-answers.md). The case digest is `0663f54c33cfafddb19b14ce053484ec6046a41ab7ae0a8346a5155bfb8ed8c3` and the answer digest is `38b2c3ddaf0a6253750f2dadaf9fdc897a9344afbbfb6585e74dcf15884766b3`. Both are drafts for an owner decision. Bind their final digests and this spec at the phase gate. Preserve the initial failing tests before implementing the helper. Any later change of an expected answer returns to the owner. Optional independent spec review, local commits and the implementation workflow each retain their own authority.
++Delegated corpus-first approval. Read the [narrated cases](phase-1-corpus/README.md) before the [separate answer key](phase-1-answers.md). The case digest is `0663f54c33cfafddb19b14ce053484ec6046a41ab7ae0a8346a5155bfb8ed8c3` and the answer digest is `38b2c3ddaf0a6253750f2dadaf9fdc897a9344afbbfb6585e74dcf15884766b3`. The ruling adopts those exact drafts. Preserve the initial failing tests before implementing the helper. Any later change of an expected answer returns to the owner. Optional independent spec review, local commits and the implementation workflow each retain their own authority.
++
++## Implementation findings · December 13, 2026
++
++The preceding spec is the exact input at 4719d205. The [ruling](phase-1-ruling.md) binds that revision. I accept these impact findings by delegation under auto=true. No criterion, API, expected answer or review authority changed.
++
++- At ede50ca1 all 52 selected cases failed for absent files or probes. At f0416feb the installed gate exercised the intended mutations. Changing just one provider's bytes stops at the shared payload guard. To also prove the behavioral control, the disposable mutation uses the installed path to change the answer while keeping shared bytes equal.
++- Adding two paths also affects the migration inventory in tests/test_plugins.py. Registering the parity call changes the graph and count in tests/test_own_index.py. G6 already includes the inventory. Add the graph consumer with `uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_own_index.py -q`. The original 168-path union and two empty transitional maps remain binding.
++- The component check suggested three possible overlaps. Reject reusing check_rule_decs, which checks declarations, for an installed behavior probe. ignored_inventory selects hand-off files and cannot replace a release preflight. bind_names tracks Python names and cannot compare permission alternatives. Keep the two recorded decisions.
++- The release diagnostic returned exit 0 with untracked exports. On the committed candidate it exited 1 and reported 0.2.15 ready after merge. Use the latter for this phase. No tag was created.
+diff --git a/.planning/milestones/milestone-permissions/notes/reviews/plan-r1/FINDINGS.md b/.planning/milestones/milestone-permissions/notes/reviews/plan-r1/FINDINGS.md
+index 47949505..f5d9b139 100644
+--- a/.planning/milestones/milestone-permissions/notes/reviews/plan-r1/FINDINGS.md
++++ b/.planning/milestones/milestone-permissions/notes/reviews/plan-r1/FINDINGS.md
+@@ -2,18 +2,18 @@
+ 
+ Claude Code `claude-fable-5-2` at high effort returned `CHANGES_REQUESTED` on December 13, 2026. The [review](review.md) covers only the [brief](brief.json) plan digest `d2350ce85bb4f5337afe60f06dadcdadd42be35690bcbcd37184391fdcbb3a26`. The [reverse patch](plan-to-reviewed.patch) applied to a disposable copy of the [revised plan](../../milestone-permissions-plan.md) at `e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513` reproduced that digest. The authorized one-round budget is exhausted. One reviewer is one reviewer.
+ 
+-The owner [approved the revised plan](../../../001-plan.md) on December 13, 2026. The nine findings remain open in the helper because the revisions have no repair commit. The owner has not requested a commit. F4 also has a separate implementation prerequisite. No opinion transfers to the revised bytes. Reproduction here concerns defects or omissions in a plan. It does not establish a live product failure.
++The owner [approved the revised plan](../../../001-plan.md) on December 13, 2026. Commit ab3a259ab5d5940510f351c4982ada16ea2a0d4e contains all nine plan repairs. The plan record binds the original ledger at that commit. F4 also has a separate implementation prerequisite. No opinion transfers to the revised bytes. Reproduction here concerns defects or omissions in a plan. It does not establish a live product failure.
+ 
+ | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+ |---|---|---|---|---|---|---|
+-| F1 | A fresh worktree falls outside the first approval | yes | hardening | open | Pending | The worktree list confirms multiple topic branches. Issue #144 A1 explicitly limits repetition-free starts to allowed worktrees. No rule requires a new one per milestone. §§2 and 9 now test two enrolled trees, one tree with two authorized refs, and a new tree with one scoped addition. No automatic trust. |
+-| F2 | No concrete verifier or independent root of trust | yes | blocking | open | Pending | Source search found no grant signing path. Routing accepts an installation candidate and the panel accepts a caller assertion. Neither verifies this owner choice. §3 proposes a pinned external OpenSSH verifier and independent enrollment. The disposable signature check exited 0, altered input exited 255. Phase 2 must test absent tools, wrong principal, replacement and replay. |
+-| F3 | Mutable counters and rollback boundary unclear | yes | blocking | open | Pending | The existing panel witness records the revision and digest in another file. Restoring both old values satisfies that comparison. §§2–3 now separate signed terms, transactional usage and a second witness. §9 requires independent restore failures. D3 explicitly excludes a joint rollback by a privileged actor. |
+-| F4 | No qualified launch route | yes | blocking | open | Pending | The current reviewer recipe has no monetary bound and the watcher reads saved argv. Local Claude help lists a print-mode cap. This alone cannot prove enforcement. §§3–4 name the candidate, the substituted-command control and the refusal if no bounded route qualifies. D5 leaves phase 4B and A1 pending without actual evidence. |
+-| F5 | Offline and native evidence conflated | yes | blocking | open | Pending | The prior capture record limits native claims. The first draft delayed the evidence choice until phase 5. The completion predicates and D6 now put offline scenario evidence before the plan gate. Live implementation measurements remain mandatory. |
+-| F6 | Scope denial may disappear with an intake note | yes | hardening | open | Pending | Current Auto intake falls back to local-only without verified history. The draft did not preserve a decline independently of the checkout. §§2 and 4 require private restrictions, loss-of-state refusal and tests with the note removed. |
+-| F7 | Coupled changes may require two fields | yes | hardening | open | Pending | The same recipient change can alter the cost boundary. A3 now fixes all other inputs for each single-change control. §§2 and 9 also require exact grouped differences for two coupled cases. |
+-| F8 | Dual installations lack grant cases | yes | completeness | open | Pending | The existing 12 dual routing controls contain six milestone configurations. §9 now tests conflicting versions, transfers, unbound refusal, revocation and conserved balances on those six. Include now because this changes what qualifies as cross-provider evidence. |
+-| F9 | Missing acceptance 2 label and draft link target | yes | completeness | open | Pending | The reviewed source table referred to behavior 4 without the acceptance number. §1 now names A2. The spec, outside the brief, was written during review. Its link resolves. Include now so the owner can trace all four cases before ruling. |
++| F1 | A fresh worktree falls outside the first approval | yes | hardening | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | The worktree list confirms multiple topic branches. Issue #144 A1 explicitly limits repetition-free starts to allowed worktrees. No rule requires a new one per milestone. §§2 and 9 now test two enrolled trees, one tree with two authorized refs, and a new tree with one scoped addition. No automatic trust. |
++| F2 | No concrete verifier or independent root of trust | yes | blocking | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | Source search found no grant signing path. Routing accepts an installation candidate and the panel accepts a caller assertion. Neither verifies this owner choice. §3 proposes a pinned external OpenSSH verifier and independent enrollment. The disposable signature check exited 0, altered input exited 255. Phase 2 must test absent tools, wrong principal, replacement and replay. |
++| F3 | Mutable counters and rollback boundary unclear | yes | blocking | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | The existing panel witness records the revision and digest in another file. Restoring both old values satisfies that comparison. §§2–3 now separate signed terms, transactional usage and a second witness. §9 requires independent restore failures. D3 explicitly excludes a joint rollback by a privileged actor. |
++| F4 | No qualified launch route | yes | blocking | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | The current reviewer recipe has no monetary bound and the watcher reads saved argv. Local Claude help lists a print-mode cap. This alone cannot prove enforcement. §§3–4 name the candidate, the substituted-command control and the refusal if no bounded route qualifies. D5 leaves phase 4B and A1 pending without actual evidence. |
++| F5 | Offline and native evidence conflated | yes | blocking | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | The prior capture record limits native claims. The first draft delayed the evidence choice until phase 5. The completion predicates and D6 now put offline scenario evidence before the plan gate. Live implementation measurements remain mandatory. |
++| F6 | Scope denial may disappear with an intake note | yes | hardening | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | Current Auto intake falls back to local-only without verified history. The draft did not preserve a decline independently of the checkout. §§2 and 4 require private restrictions, loss-of-state refusal and tests with the note removed. |
++| F7 | Coupled changes may require two fields | yes | hardening | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | The same recipient change can alter the cost boundary. A3 now fixes all other inputs for each single-change control. §§2 and 9 also require exact grouped differences for two coupled cases. |
++| F8 | Dual installations lack grant cases | yes | completeness | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | The existing 12 dual routing controls contain six milestone configurations. §9 now tests conflicting versions, transfers, unbound refusal, revocation and conserved balances on those six. Include now because this changes what qualifies as cross-provider evidence. |
++| F9 | Missing acceptance 2 label and draft link target | yes | completeness | fixed | ab3a259ab5d5940510f351c4982ada16ea2a0d4e | The reviewed source table referred to behavior 4 without the acceptance number. §1 now names A2. The spec, outside the brief, was written during review. Its link resolves. Include now so the owner can trace all four cases before ruling. |
+ 
+ The reviewer confirmed the existing helper names, component IDs, package baseline, standing rules and native close declaration shape. The reviewer could not inspect the live issue, admission run, index observations, native event sources, billing controls or spec. The driver read the issue, checked admission and the index, verified the declarative command selections and inspected local tool help. No paid experiment, native client test or second review ran.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 769ed6ae..b005e307 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.14
++0.2.15
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index c529c078..6346f88f 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,14 +39,14 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "1b97bf905e786296abf58655db49aab0e744c1898ba34dbee78ce441fbad1f33",
+-    "tests/fixtures/plugin-parity/cells.json": "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762",
++    "devtools/plugin_parity.py": "dafa0b25151d9a62933e3bc7c8b81d6e772ac3775a6cdf8e05a296121c2c0420",
++    "tests/fixtures/plugin-parity/cells.json": "c86e1fa257b4c575f29b03bcec97d6e5d0d9671cb1cf7ee63e49075c2cb79959",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+         sys.exit(f"plugin parity: missing or unreviewed {name}")
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 178 paths, 44 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+     echo "plugin parity failed or returned incomplete evidence" >&2
+     exit 1
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index 9d29045c..e502dc70 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -67,6 +67,7 @@
+     "skills/process-milestone-phase/references/spec-note-contract.md",
+     "skills/process-milestone-phase/references/standing-rules.md",
+     "skills/process-milestone-phase/references/verification-selection.md",
++    "skills/process-milestone-phase/scripts/milestone_permissions.py",
+     "skills/process-milestone-phase/scripts/review_tool.py",
+     "skills/process-milestone/SKILL.md",
+     "skills/process-phase/SKILL.md",
+@@ -96,6 +97,7 @@
+     "skills/process-phase/scripts/codex_gate.py",
+     "skills/process-phase/scripts/gates.json",
+     "skills/process-phase/scripts/milestone_execution.py",
++    "skills/process-phase/scripts/milestone_permissions.py",
+     "skills/process-phase/scripts/milestone_state.py",
+     "skills/process-phase/scripts/milestone_tests.py",
+     "skills/process-phase/scripts/phase_tool.py",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index dac74e3c..e0bfad34 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762"
++CASE_SHA256 = "c86e1fa257b4c575f29b03bcec97d6e5d0d9671cb1cf7ee63e49075c2cb79959"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap"},
+@@ -110,6 +110,8 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
+ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
+              for entry in ("process-phase", "process-roadmap-phase")
+              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
++ADDITIONS |= {"skills/process-milestone-phase/scripts/milestone_permissions.py",
++              "skills/process-phase/scripts/milestone_permissions.py"}
+ 
+ 
+ def require(condition, message):
+@@ -940,6 +942,26 @@ class Probes:
+         planning.rmdir()
+         return entry["id"], denied["error"]["code"]
+ 
++    def milestone_permissions(self, path):
++        """Check an exact commit request and a change to just its branch."""
++        compare = load(path)["compare_scope"]
++        terms = {"branch": "a" * 64, "commit_scope": "b" * 64}
++        exact = compare(
++            action="commit",
++            requested=terms.copy(),
++            alternatives=(terms,),
++            blocked=False,
++            exhausted=False,
++        )
++        changed = compare(
++            action="commit",
++            requested=dict(terms, branch="c" * 64),
++            alternatives=(terms,),
++            blocked=False,
++            exhausted=False,
++        )
++        return observed(exact, ("matched", ())), observed(changed, ("changed", ("branch",)))
++
+     def milestone_state(self, path):
+         read = load(path)["record_header"]
+         header = "---\nstation: phase-1\ngates:\n  - command: check\n    exit: 0\n"
+@@ -1139,7 +1161,7 @@ def route_observations(lane, cell, result):
+ def check():
+     cases, owners, inputs = catalog()
+     requests = probe_requests(cases)
+-    require(len(requests) == 42, "coverage: expected 42 executable probes")
++    require(len(requests) == 44, "coverage: expected 44 executable probes")
+     with ThreadPoolExecutor(max_workers=4) as pool:
+         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
+         tools = {p: worker.result() for p, worker in workers.items()}
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 6b92f484..cf16ca90 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "1b97bf905e786296abf58655db49aab0e744c1898ba34dbee78ce441fbad1f33",
+-        "tests/fixtures/plugin-parity/cells.json": "4d98625d6860dfa723794ad6fb70a22ba8c006e5e466d4b9e1d9ee551a26d762",
++        runner: "dafa0b25151d9a62933e3bc7c8b81d6e772ac3775a6cdf8e05a296121c2c0420",
++        "tests/fixtures/plugin-parity/cells.json": "c86e1fa257b4c575f29b03bcec97d6e5d0d9671cb1cf7ee63e49075c2cb79959",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
+         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
+                               capture_output=True, text=True)
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 178 paths, 44 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
+         print(done.stdout, end="")
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 43037b2b..7b2a7c9f 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -82,6 +82,14 @@
+         <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off. Auto mode alone gives no permission to publish or merge.</li>
+         <li>It covers this milestone only and ends when you revoke it. In a new chat that cannot verify your earlier external choices, work resumes local-only. You can restate those choices to restore them.</li>
+       </ul>
++      <h3>What a permission comparison tells you</h3>
++      <p>Both plugins include an internal helper that compares a request for one
++        action with complete sets of terms. For example, if only the branch
++        changes, the helper reports <code>branch</code>. It never combines a
++        branch from one alternative with a commit scope from another.</p>
++      <p>A match grants no permission and triggers no action. The workflow
++        still asks for your choices for each milestone. Standing consent
++        across milestones is unavailable.</p>
+     </div>
+   </div>
+ </div></section>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index a3bbc5c8..4116845d 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.14",
++  "version": "0.2.15",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/process-milestone-phase/scripts/milestone_permissions.py b/plugins/dvtm/skills/process-milestone-phase/scripts/milestone_permissions.py
+new file mode 100644
+index 00000000..ebfdf4f5
+--- /dev/null
++++ b/plugins/dvtm/skills/process-milestone-phase/scripts/milestone_permissions.py
+@@ -0,0 +1,83 @@
++"""Compare one milestone action with complete alternatives without granting permission.
++
++The caller verifies the context and supplies separate digests for the normalized
++fields. Only fixed result labels and field names leave this module.
++"""
++
++_FIELDS = {
++    "capture": ("source", "data"),
++    "setup": ("source", "data", "commands"),
++    "controller": ("source", "data", "commands", "budget"),
++    "review": ("reviewer", "data", "budget"),
++    "commit": ("branch", "commit_scope"),
++}
++_MAX_ALTERNATIVES = 128
++_INVALID = "invalid scope comparison"
++
++
++def _validate_row(row: dict[str, str], fields: tuple[str, ...]) -> None:
++    """Check the exact keys and lowercase SHA-256 format before any lookup."""
++    if type(row) is not dict or len(row) != len(fields):
++        raise ValueError(_INVALID)
++    for key, value in row.items():
++        if (
++            type(key) is not str
++            or key not in fields
++            or type(value) is not str
++            or len(value) != 64
++            or any(char not in "0123456789abcdef" for char in value)
++        ):
++            raise ValueError(_INVALID)
++
++
++def compare_scope(
++    *,
++    action: str,
++    requested: dict[str, str] | None,
++    alternatives: tuple[dict[str, str], ...],
++    blocked: bool,
++    exhausted: bool,
++) -> tuple[str, tuple[str, ...]]:
++    """Report eligibility or the ordered differences from one nearest alternative.
++
++    Each alternative stands alone. The caller must bind any amendment to the
++    entire request, even when only one field differs.
++    """
++    if (
++        type(action) is not str
++        or action not in _FIELDS
++        or type(blocked) is not bool
++        or type(exhausted) is not bool
++        or type(alternatives) is not tuple
++        or len(alternatives) > _MAX_ALTERNATIVES
++    ):
++        raise ValueError(_INVALID)
++
++    fields = _FIELDS[action]
++    if exhausted and "budget" not in fields:
++        raise ValueError(_INVALID)
++    if requested is not None:
++        _validate_row(requested, fields)
++    for row in alternatives:
++        _validate_row(row, fields)
++
++    if requested is None:
++        return "omitted", ()
++    if blocked:
++        return "blocked", ()
++    if not alternatives:
++        return "unselected", ()
++
++    # Rank by distance, then by field positions in the action's schema.
++    differences = (
++        tuple(i for i, field in enumerate(fields) if requested[field] != row[field])
++        for row in alternatives
++    )
++    nearest = min(differences, key=lambda positions: (len(positions), positions))
++
++    # The current balance cannot affect which set of terms is nearest.
++    changed = tuple(
++        field for i, field in enumerate(fields)
++        if i in nearest or (exhausted and field == "budget")
++    )
++    return ("changed", changed) if changed else ("matched", ())
+diff --git a/plugins/dvtm/skills/process-phase/scripts/milestone_permissions.py b/plugins/dvtm/skills/process-phase/scripts/milestone_permissions.py
+new file mode 100644
+index 00000000..ebfdf4f5
+--- /dev/null
++++ b/plugins/dvtm/skills/process-phase/scripts/milestone_permissions.py
+@@ -0,0 +1,83 @@
++"""Compare one milestone action with complete alternatives without granting permission.
++
++The caller verifies the context and supplies separate digests for the normalized
++fields. Only fixed result labels and field names leave this module.
++"""
++
++_FIELDS = {
++    "capture": ("source", "data"),
++    "setup": ("source", "data", "commands"),
++    "controller": ("source", "data", "commands", "budget"),
++    "review": ("reviewer", "data", "budget"),
++    "commit": ("branch", "commit_scope"),
++}
++_MAX_ALTERNATIVES = 128
++_INVALID = "invalid scope comparison"
++
++
++def _validate_row(row: dict[str, str], fields: tuple[str, ...]) -> None:
++    """Check the exact keys and lowercase SHA-256 format before any lookup."""
++    if type(row) is not dict or len(row) != len(fields):
++        raise ValueError(_INVALID)
++    for key, value in row.items():
++        if (
++            type(key) is not str
++            or key not in fields
++            or type(value) is not str
++            or len(value) != 64
++            or any(char not in "0123456789abcdef" for char in value)
++        ):
++            raise ValueError(_INVALID)
++
++
++def compare_scope(
++    *,
++    action: str,
++    requested: dict[str, str] | None,
++    alternatives: tuple[dict[str, str], ...],
++    blocked: bool,
++    exhausted: bool,
++) -> tuple[str, tuple[str, ...]]:
++    """Report eligibility or the ordered differences from one nearest alternative.
++
++    Each alternative stands alone. The caller must bind any amendment to the
++    entire request, even when only one field differs.
++    """
++    if (
++        type(action) is not str
++        or action not in _FIELDS
++        or type(blocked) is not bool
++        or type(exhausted) is not bool
++        or type(alternatives) is not tuple
++        or len(alternatives) > _MAX_ALTERNATIVES
++    ):
++        raise ValueError(_INVALID)
++
++    fields = _FIELDS[action]
++    if exhausted and "budget" not in fields:
++        raise ValueError(_INVALID)
++    if requested is not None:
++        _validate_row(requested, fields)
++    for row in alternatives:
++        _validate_row(row, fields)
++
++    if requested is None:
++        return "omitted", ()
++    if blocked:
++        return "blocked", ()
++    if not alternatives:
++        return "unselected", ()
++
++    # Rank by distance, then by field positions in the action's schema.
++    differences = (
++        tuple(i for i, field in enumerate(fields) if requested[field] != row[field])
++        for row in alternatives
++    )
++    nearest = min(differences, key=lambda positions: (len(positions), positions))
++
++    # The current balance cannot affect which set of terms is nearest.
++    changed = tuple(
++        field for i, field in enumerate(fields)
++        if i in nearest or (exhausted and field == "budget")
++    )
++    return ("changed", changed) if changed else ("matched", ())
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 2f36574c..b3dee96d 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.14",
++  "version": "0.2.15",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/process-milestone-phase/scripts/milestone_permissions.py b/plugins/dvtp/skills/process-milestone-phase/scripts/milestone_permissions.py
+new file mode 100644
+index 00000000..ebfdf4f5
+--- /dev/null
++++ b/plugins/dvtp/skills/process-milestone-phase/scripts/milestone_permissions.py
+@@ -0,0 +1,83 @@
++"""Compare one milestone action with complete alternatives without granting permission.
++
++The caller verifies the context and supplies separate digests for the normalized
++fields. Only fixed result labels and field names leave this module.
++"""
++
++_FIELDS = {
++    "capture": ("source", "data"),
++    "setup": ("source", "data", "commands"),
++    "controller": ("source", "data", "commands", "budget"),
++    "review": ("reviewer", "data", "budget"),
++    "commit": ("branch", "commit_scope"),
++}
++_MAX_ALTERNATIVES = 128
++_INVALID = "invalid scope comparison"
++
++
++def _validate_row(row: dict[str, str], fields: tuple[str, ...]) -> None:
++    """Check the exact keys and lowercase SHA-256 format before any lookup."""
++    if type(row) is not dict or len(row) != len(fields):
++        raise ValueError(_INVALID)
++    for key, value in row.items():
++        if (
++            type(key) is not str
++            or key not in fields
++            or type(value) is not str
++            or len(value) != 64
++            or any(char not in "0123456789abcdef" for char in value)
++        ):
++            raise ValueError(_INVALID)
++
++
++def compare_scope(
++    *,
++    action: str,
++    requested: dict[str, str] | None,
++    alternatives: tuple[dict[str, str], ...],
++    blocked: bool,
++    exhausted: bool,
++) -> tuple[str, tuple[str, ...]]:
++    """Report eligibility or the ordered differences from one nearest alternative.
++
++    Each alternative stands alone. The caller must bind any amendment to the
++    entire request, even when only one field differs.
++    """
++    if (
++        type(action) is not str
++        or action not in _FIELDS
++        or type(blocked) is not bool
++        or type(exhausted) is not bool
++        or type(alternatives) is not tuple
++        or len(alternatives) > _MAX_ALTERNATIVES
++    ):
++        raise ValueError(_INVALID)
++
++    fields = _FIELDS[action]
++    if exhausted and "budget" not in fields:
++        raise ValueError(_INVALID)
++    if requested is not None:
++        _validate_row(requested, fields)
++    for row in alternatives:
++        _validate_row(row, fields)
++
++    if requested is None:
++        return "omitted", ()
++    if blocked:
++        return "blocked", ()
++    if not alternatives:
++        return "unselected", ()
++
++    # Rank by distance, then by field positions in the action's schema.
++    differences = (
++        tuple(i for i, field in enumerate(fields) if requested[field] != row[field])
++        for row in alternatives
++    )
++    nearest = min(differences, key=lambda positions: (len(positions), positions))
++
++    # The current balance cannot affect which set of terms is nearest.
++    changed = tuple(
++        field for i, field in enumerate(fields)
++        if i in nearest or (exhausted and field == "budget")
++    )
++    return ("changed", changed) if changed else ("matched", ())
+diff --git a/plugins/dvtp/skills/process-phase/scripts/milestone_permissions.py b/plugins/dvtp/skills/process-phase/scripts/milestone_permissions.py
+new file mode 100644
+index 00000000..ebfdf4f5
+--- /dev/null
++++ b/plugins/dvtp/skills/process-phase/scripts/milestone_permissions.py
+@@ -0,0 +1,83 @@
++"""Compare one milestone action with complete alternatives without granting permission.
++
++The caller verifies the context and supplies separate digests for the normalized
++fields. Only fixed result labels and field names leave this module.
++"""
++
++_FIELDS = {
++    "capture": ("source", "data"),
++    "setup": ("source", "data", "commands"),
++    "controller": ("source", "data", "commands", "budget"),
++    "review": ("reviewer", "data", "budget"),
++    "commit": ("branch", "commit_scope"),
++}
++_MAX_ALTERNATIVES = 128
++_INVALID = "invalid scope comparison"
++
++
++def _validate_row(row: dict[str, str], fields: tuple[str, ...]) -> None:
++    """Check the exact keys and lowercase SHA-256 format before any lookup."""
++    if type(row) is not dict or len(row) != len(fields):
++        raise ValueError(_INVALID)
++    for key, value in row.items():
++        if (
++            type(key) is not str
++            or key not in fields
++            or type(value) is not str
++            or len(value) != 64
++            or any(char not in "0123456789abcdef" for char in value)
++        ):
++            raise ValueError(_INVALID)
++
++
++def compare_scope(
++    *,
++    action: str,
++    requested: dict[str, str] | None,
++    alternatives: tuple[dict[str, str], ...],
++    blocked: bool,
++    exhausted: bool,
++) -> tuple[str, tuple[str, ...]]:
++    """Report eligibility or the ordered differences from one nearest alternative.
++
++    Each alternative stands alone. The caller must bind any amendment to the
++    entire request, even when only one field differs.
++    """
++    if (
++        type(action) is not str
++        or action not in _FIELDS
++        or type(blocked) is not bool
++        or type(exhausted) is not bool
++        or type(alternatives) is not tuple
++        or len(alternatives) > _MAX_ALTERNATIVES
++    ):
++        raise ValueError(_INVALID)
++
++    fields = _FIELDS[action]
++    if exhausted and "budget" not in fields:
++        raise ValueError(_INVALID)
++    if requested is not None:
++        _validate_row(requested, fields)
++    for row in alternatives:
++        _validate_row(row, fields)
++
++    if requested is None:
++        return "omitted", ()
++    if blocked:
++        return "blocked", ()
++    if not alternatives:
++        return "unselected", ()
++
++    # Rank by distance, then by field positions in the action's schema.
++    differences = (
++        tuple(i for i, field in enumerate(fields) if requested[field] != row[field])
++        for row in alternatives
++    )
++    nearest = min(differences, key=lambda positions: (len(positions), positions))
++
++    # The current balance cannot affect which set of terms is nearest.
++    changed = tuple(
++        field for i, field in enumerate(fields)
++        if i in nearest or (exhausted and field == "budget")
++    )
++    return ("changed", changed) if changed else ("matched", ())
+diff --git a/skills/milestone/process-phase/scripts/milestone_permissions.py b/skills/milestone/process-phase/scripts/milestone_permissions.py
+new file mode 100644
+index 00000000..ebfdf4f5
+--- /dev/null
++++ b/skills/milestone/process-phase/scripts/milestone_permissions.py
+@@ -0,0 +1,83 @@
++"""Compare one milestone action with complete alternatives without granting permission.
++
++The caller verifies the context and supplies separate digests for the normalized
++fields. Only fixed result labels and field names leave this module.
++"""
++
++_FIELDS = {
++    "capture": ("source", "data"),
++    "setup": ("source", "data", "commands"),
++    "controller": ("source", "data", "commands", "budget"),
++    "review": ("reviewer", "data", "budget"),
++    "commit": ("branch", "commit_scope"),
++}
++_MAX_ALTERNATIVES = 128
++_INVALID = "invalid scope comparison"
++
++
++def _validate_row(row: dict[str, str], fields: tuple[str, ...]) -> None:
++    """Check the exact keys and lowercase SHA-256 format before any lookup."""
++    if type(row) is not dict or len(row) != len(fields):
++        raise ValueError(_INVALID)
++    for key, value in row.items():
++        if (
++            type(key) is not str
++            or key not in fields
++            or type(value) is not str
++            or len(value) != 64
++            or any(char not in "0123456789abcdef" for char in value)
++        ):
++            raise ValueError(_INVALID)
++
++
++def compare_scope(
++    *,
++    action: str,
++    requested: dict[str, str] | None,
++    alternatives: tuple[dict[str, str], ...],
++    blocked: bool,
++    exhausted: bool,
++) -> tuple[str, tuple[str, ...]]:
++    """Report eligibility or the ordered differences from one nearest alternative.
++
++    Each alternative stands alone. The caller must bind any amendment to the
++    entire request, even when only one field differs.
++    """
++    if (
++        type(action) is not str
++        or action not in _FIELDS
++        or type(blocked) is not bool
++        or type(exhausted) is not bool
++        or type(alternatives) is not tuple
++        or len(alternatives) > _MAX_ALTERNATIVES
++    ):
++        raise ValueError(_INVALID)
++
++    fields = _FIELDS[action]
++    if exhausted and "budget" not in fields:
++        raise ValueError(_INVALID)
++    if requested is not None:
++        _validate_row(requested, fields)
++    for row in alternatives:
++        _validate_row(row, fields)
++
++    if requested is None:
++        return "omitted", ()
++    if blocked:
++        return "blocked", ()
++    if not alternatives:
++        return "unselected", ()
++
++    # Rank by distance, then by field positions in the action's schema.
++    differences = (
++        tuple(i for i, field in enumerate(fields) if requested[field] != row[field])
++        for row in alternatives
++    )
++    nearest = min(differences, key=lambda positions: (len(positions), positions))
++
++    # The current balance cannot affect which set of terms is nearest.
++    changed = tuple(
++        field for i, field in enumerate(fields)
++        if i in nearest or (exhausted and field == "budget")
++    )
++    return ("changed", changed) if changed else ("matched", ())
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 44e4127a..f2574873 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -137,12 +137,14 @@
+     },
+     "milestone": {
+       "mode": "milestone",
+-      "positive": "Resolve the two coordinators and read the gate of a native numbered record",
+-      "negative": "Refuse duplicate record fields and missing spec or ruling instructions",
++      "positive": "Resolve the two coordinators, read the gate of a native numbered record and match an exact commit scope",
++      "negative": "Refuse duplicate record fields and missing spec or ruling instructions. Report a changed branch as a scope difference",
+       "owners": {
+         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
+         "skills/process-milestone/SKILL.md": "attest-close",
+         "skills/process-milestone-phase/SKILL.md": "milestone-phase/2",
++        "skills/process-phase/scripts/milestone_permissions.py": "@milestone_permissions",
++        "skills/process-milestone-phase/scripts/milestone_permissions.py": "@milestone_permissions",
+         "skills/process-phase/scripts/milestone_state.py": "@milestone_state",
+         "skills/process-roadmap-phase/scripts/milestone_state.py": "@milestone_state",
+         "skills/process-phase/references/agent-delegation.md": "The one rule",
+@@ -580,6 +582,18 @@
+       "01",
+       "UNKNOWN_PHASE"
+     ],
++    "milestone_permissions": [
++      [
++        "matched",
++        []
++      ],
++      [
++        "changed",
++        [
++          "branch"
++        ]
++      ]
++    ],
+     "milestone_state": [
+       {
+         "station": "phase-1",
+diff --git a/tests/test_milestone_permissions.py b/tests/test_milestone_permissions.py
+new file mode 100644
+index 00000000..b46dda39
+--- /dev/null
++++ b/tests/test_milestone_permissions.py
+@@ -0,0 +1,223 @@
++"""Phase 1 scope comparisons, using the approved C01–C16 rows and answers."""
++from copy import deepcopy
++from itertools import combinations
++import os
++from pathlib import Path
++import runpy
++
++import pytest
++
++
++ROOT = Path(__file__).resolve().parents[1]
++SOURCE = "skills/milestone/process-phase/scripts/milestone_permissions.py"
++INSTALLED = [f"plugins/{side}/skills/{entry}/scripts/milestone_permissions.py"
++             for side in ("dvtp", "dvtm") for entry in ("process-milestone-phase", "process-phase")]
++pytestmark = pytest.mark.parametrize("script", [SOURCE, *INSTALLED])
++
++# Keep the field order and answers independent of the helper and the plugin catalog.
++A, B, C, D, E, F = (letter * 64 for letter in "abcdef")
++ROWS = {
++    "capture": dict(source=A, data=B),
++    "setup": dict(source=A, data=B, commands=C),
++    "controller": dict(source=A, data=B, commands=C, budget=D),
++    "review": dict(reviewer=A, data=B, budget=D),
++    "commit": dict(branch=A, commit_scope=B),
++}
++MATCH = ("matched", ())
++BLOCK = ("blocked", ())
++OMIT = ("omitted", ())
++UNSELECTED = ("unselected", ())
++INVALID = None
++
++
++def load(script):
++    path = ROOT / script
++    assert path.is_file(), f"missing {script}"
++    return runpy.run_path(str(path))["compare_scope"]
++
++
++def check(compare, base_action, expected, **changes):
++    row = ROWS[base_action]
++    args = dict(action=base_action, requested=row.copy(), alternatives=(row.copy(),), blocked=False, exhausted=False)
++    args.update(changes)
++    before = deepcopy(args)
++    if expected is INVALID:
++        with pytest.raises(ValueError) as error:
++            compare(**args)
++        assert type(error.value) is ValueError
++        assert error.value.args == ("invalid scope comparison",)
++        assert str(error.value) == "invalid scope comparison"
++    else:
++        result = compare(**args)
++        assert result == expected, (base_action, changes)
++        assert type(result) is tuple and type(result[1]) is tuple
++        assert all(type(label) is str for label in (result[0], *result[1]))
++    assert args == before
++
++
++class Text(str):
++    pass
++
++
++class Row(dict):
++    pass
++
++
++class Alternatives(tuple):
++    pass
++
++
++def test_validate_every_field_even_after_a_match(script):
++    compare = load(script)
++    for action, row in ROWS.items():
++        invalid = [Row(row), list(row.items()), dict(row, extra=E)]
++        for field, value in row.items():
++            rest = row.copy()
++            del rest[field]
++            invalid.extend([rest, {**rest, Text(field): value}, {**rest, field.encode(): value}])
++            for bad in (value[:-1], value + "0", value.upper(), value + "\n", "g" * 64,
++                        "１" * 64, Text(value), value.encode(), None, 0):
++                invalid.append({**rest, field: bad})
++        for bad in invalid:
++            check(compare, action, INVALID, requested=bad)
++            check(compare, action, INVALID, alternatives=(row.copy(), bad))
++        # C11. Neither omission nor denial short-circuits validation.
++        bad = dict(row, extra=E)
++        check(compare, action, INVALID, requested=None, alternatives=(row.copy(), bad))
++        check(compare, action, INVALID, blocked=True, alternatives=(row.copy(), bad))
++        check(compare, action, INVALID, alternatives=(None,))
++
++
++def test_validate_action_flags_and_containers(script):
++    compare = load(script)
++    for action, row in ROWS.items():
++        check(compare, action, INVALID, action=Text(action))
++        for bad in (None, row.copy(), [], [row.copy()], Alternatives((row.copy(),))):
++            check(compare, action, INVALID, alternatives=bad)
++        for flag in ("blocked", "exhausted"):
++            for bad in (0, 1, None, "false"):
++                check(compare, action, INVALID, **{flag: bad})
++        if "budget" not in row:
++            check(compare, action, INVALID, exhausted=True)
++        check(compare, action, MATCH, alternatives=tuple(row.copy() for _ in range(128)))
++        check(compare, action, INVALID, alternatives=tuple(row.copy() for _ in range(129)))
++    # C12. Try unsupported actions with an otherwise complete commit request.
++    for bad in ("push", "publish", "merge", "tag", "Commit", None, []):
++        check(compare, "commit", INVALID, action=bad)
++
++
++def test_eligibility_precedes_scope_and_budget(script):
++    compare = load(script)
++    # C01, C08. Only these exact actions are requested.
++    for action in ("capture", "review"):
++        check(compare, action, MATCH)
++    for action, row in ROWS.items():
++        check(compare, action, MATCH)
++        check(compare, action, MATCH, alternatives=(row.copy(), row.copy()))
++        for exhausted in (False, True) if "budget" in row else (False,):
++            for blocked in (False, True):
++                flags = dict(blocked=blocked, exhausted=exhausted)
++                check(compare, action, OMIT, requested=None, **flags)  # C02
++                check(compare, action, BLOCK if blocked else UNSELECTED, alternatives=(), **flags)  # C07, C16
++            check(compare, action, BLOCK, blocked=True, exhausted=exhausted)  # C06, C15
++            check(compare, action, BLOCK, blocked=True, requested=dict.fromkeys(row, F), exhausted=exhausted)
++
++
++def test_independent_changes_and_exhaustion(script):
++    compare = load(script)
++    review = ROWS["review"]
++    for field, value in (("data", C), ("reviewer", C), ("budget", E)):  # C03, C04
++        check(compare, "review", ("changed", (field,)), requested={**review, field: value})
++    check(compare, "commit", ("changed", ("branch",)), requested=dict(ROWS["commit"], branch=C))
++    for budget in (D, E):  # C05
++        check(compare, "review", ("changed", ("reviewer", "budget")), exhausted=True,
++              requested=dict(review, reviewer=C, budget=budget))
++    check(compare, "setup", ("changed", ("commands",)), requested=dict(ROWS["setup"], commands=F))  # C08
++    check(compare, "controller", ("changed", ("source", "data", "budget")), exhausted=True,
++          requested=dict(ROWS["controller"], source=F, data=E))  # C13
++
++
++def test_every_field_combination_in_contract_order(script):
++    compare = load(script)
++    for action, row in ROWS.items():
++        if "budget" in row:
++            check(compare, action, ("changed", ("budget",)), exhausted=True)
++        for size in range(1, len(row) + 1):
++            for fields in combinations(row, size):
++                request = dict(reversed(row.items()))
++                request.update({key: f"{i:064x}" for i, key in enumerate(fields, 1)})
++                args = dict(requested=request, alternatives=(dict(reversed(row.items())),))
++                check(compare, action, ("changed", fields), **args)
++                if "budget" in row:
++                    labels = fields if "budget" in fields else (*fields, "budget")
++                    check(compare, action, ("changed", labels), exhausted=True, **args)
++
++
++def test_correlated_alternatives_and_bound(script):
++    compare = load(script)
++    review = ROWS["review"]
++    request = dict(review, data=E)
++    pair = (review.copy(), dict(review, reviewer=C, data=E))
++    for rows in (pair, pair[::-1]):  # C09
++        check(compare, "review", ("changed", ("reviewer",)), requested=request, alternatives=rows)
++        check(compare, "review", MATCH, requested=request, alternatives=(*rows, request.copy()))
++    full = pair + tuple(request.copy() for _ in range(126))  # C10
++    check(compare, "review", MATCH, requested=request, alternatives=full)
++    check(compare, "review", INVALID, requested=request, alternatives=(*full, request.copy()))
++    check(compare, "review", MATCH, requested=request, alternatives=pair * 63 + pair[:1] + (request.copy(),))
++
++
++def test_distance_then_field_positions_then_exhaustion(script):
++    compare = load(script)
++    row = ROWS["controller"]
++    tie = (dict(row, source=F, commands=E), dict(row, source=E, data=F))
++    for rows in (tie, tie[::-1]):
++        check(compare, "controller", ("changed", ("source", "data")), alternatives=rows)
++        closer = dict(row, commands=F)
++        check(compare, "controller", ("changed", ("commands",)), alternatives=(*rows, closer))
++    # Apply exhaustion only after selecting the nearest complete alternative.
++    review = ROWS["review"]
++    check(compare, "review", ("changed", ("reviewer", "budget")), exhausted=True,
++          alternatives=(dict(review, budget=E), dict(review, reviewer=C)))
++
++
++def test_private_inputs_stay_local(script, tmp_path, monkeypatch, capfd, caplog):
++    assert (ROOT / script).is_file(), f"missing {script}"
++    code = compile((ROOT / script).read_bytes(), script, "exec")
++    monkeypatch.chdir(tmp_path)
++
++    def forbidden(*args, **kwargs):
++        pytest.fail("scope comparison attempted external access")
++
++    # Guard module initialization too, including directly imported I/O functions.
++    with monkeypatch.context() as guard:
++        for name in ("builtins.open", "io.open", "os.open", "os.stat", "os.listdir", "os.scandir", "os.getcwd",
++                     "os.mkdir", "os.remove", "os.unlink", "os.rename", "os.chdir", "os.putenv", "os.unsetenv",
++                     "os.system", "os.fork", "os.posix_spawn", "os.posix_spawnp", "os.execv", "os.execve",
++                     "subprocess.Popen", "socket.socket",
++                     "socket.create_connection", "socket.getaddrinfo", "socket.gethostbyname"):
++            guard.setattr(name, forbidden)
++        for name in ("__getitem__", "__setitem__", "__delitem__", "__iter__", "__len__"):
++            guard.setattr(type(os.environ), name, forbidden)
++        namespace = {"__name__": "milestone_permissions", "__file__": script}
++        exec(code, namespace)
++        compare = namespace["compare_scope"]
++        for action, row in ROWS.items():
++            check(compare, action, MATCH)
++            check(compare, action, OMIT, requested=None)
++            check(compare, action, BLOCK, blocked=True)
++            check(compare, action, UNSELECTED, alternatives=())
++            check(compare, action, ("changed", tuple(row)), requested=dict.fromkeys(row, "decafbad" * 8))
++        for secret in ("/synthetic/private/branch", A.upper(), A + "\n", "token-canary", "session-canary",
++                       "transcript-canary", "key-canary"):  # C14
++            check(compare, "commit", INVALID, requested=dict(ROWS["commit"], branch=secret))
++    assert not list(tmp_path.iterdir())
++    assert capfd.readouterr() == ("", "")
++    assert not caplog.records
++
++
++def test_shared_module_bytes_and_mode(script):
++    path = ROOT / script
++    assert path.is_file() and not path.is_symlink(), f"missing regular file {script}"
++    assert not path.stat().st_mode & 0o111
++    assert path.read_bytes() == (ROOT / SOURCE).read_bytes()
+diff --git a/tests/test_own_index.py b/tests/test_own_index.py
+index 431901f4..348db23c 100644
+--- a/tests/test_own_index.py
++++ b/tests/test_own_index.py
+@@ -148,14 +148,14 @@ def test_the_index_shows_which_script_runs_which():
+     installed_targets = [
+         "cleanup.scan", "coders.attribution", "coders.capture", "coders.usage", "commits.check", "commits.install",
+         "components.index", "components.ontology", "components.reach", "components.rules", "handoff.notes",
+-        "phase.coder_pool", "phase.codex_gate", "phase.state", "phase.test_selection", "review.rounds",
+-        "routing.prompt", "routing.setup",
++        "milestone.permissions", "phase.coder_pool", "phase.codex_gate", "phase.state", "phase.test_selection",
++        "review.rounds", "routing.prompt", "routing.setup",
+     ]
+     parity = entry("plugins.parity")
+     assert f"- also_runs: {', '.join(installed_targets)}\n" in parity
+     # The catalog abbreviates the parity worker's runs. The graph lists every target.
+     parity_targets = sorted([*installed_targets, "plugins.build"])
+-    assert f"- runs: {', '.join(parity_targets[:12])}, … +7 more (graph.md)\n" in parity
++    assert f"- runs: {', '.join(parity_targets[:12])}, … +8 more (graph.md)\n" in parity
+     graph = (ROOT / INDEX / "graph.md").read_text()
+     assert re.findall(r"^#### plugins\.parity => (\S+) \(runs\)$", graph, re.MULTILINE) == parity_targets
+     release = entry("plugins.release")
+@@ -163,7 +163,8 @@ def test_the_index_shows_which_script_runs_which():
+     assert "- also_runs: plugins.parity\n" in release
+     assert reverse_edges("plugins.build") == ["plugins.parity", "plugins.release"]
+     assert reverse_edges("plugins.parity") == ["plugins.release"]
+-    for target in ("cleanup.scan", "components.ontology", "components.reach", "phase.test_selection", "routing.prompt"):
++    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.permissions",
++                   "phase.test_selection", "routing.prompt"):
+         assert reverse_edges(target) == ["plugins.parity"]
+     assert reverse_edges("commits.check") == ["commits.install", "plugins.parity", "sync.copies"]
+     assert reverse_edges("commits.install") == ["handoff.notes", "plugins.parity"]
+@@ -208,7 +209,7 @@ def test_the_index_shows_which_script_runs_which():
+     review = result.stdout
+     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
+     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
+-    assert "## Run-time loads an entry states and the code does not show (39)\n" in review
++    assert "## Run-time loads an entry states and the code does not show (40)\n" in review
+     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
+         f"phase.state: also_runs {target}" for target in state_targets
+         if target not in ("phase.coder_pool", "review.rounds")]
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 12b6e4f9..62d6eedc 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -27,7 +27,7 @@ def gate(root):
+ 
+ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 178 paths, 44 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+ 
+ 
+@@ -50,7 +50,7 @@ def test_offline_parity():
+ def test_independent_cases_cover_the_verified_union():
+     cases = json.loads((ROOT / CELLS).read_bytes())
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 176
++    assert len(paths) == len(set(paths)) == 178
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+     for side in SIDES:
+         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
+@@ -152,6 +152,58 @@ def test_parity_one_sided(repo):
+     assert done.returncode == 1 and "shared payload differs" in done.stderr, done.stderr
+ 
+ 
++PERMISSION_PATHS = ("skills/process-milestone-phase/scripts/milestone_permissions.py",
++                    "skills/process-phase/scripts/milestone_permissions.py")
++
++
++def test_parity_milestone_permissions_probes():
++    runner = runpy.run_path(str(ROOT / RUNNER))
++    cases = json.loads((ROOT / CELLS).read_bytes())
++    owners = cases["features"]["milestone"]["owners"]
++    expected = [["matched", []], ["changed", ["branch"]]]
++    for path in PERMISSION_PATHS:
++        assert owners.get(path) == "@milestone_permissions", f"missing milestone probe for {path}"
++    assert cases["observations"]["milestone_permissions"] == expected
++    assert hashlib.sha256((ROOT / CELLS).read_bytes()).hexdigest() == runner["CASE_SHA256"]
++    probes = runner["probe_requests"](cases)
++    selected = {path: probes[path] for path in PERMISSION_PATHS}
++    assert set(selected.values()) == {("milestone_permissions", "milestone")}
++    for side in SIDES:
++        assert runner["installed_probes"](side, selected) == dict.fromkeys(PERMISSION_PATHS, expected)
++
++
++@pytest.mark.parametrize("path", PERMISSION_PATHS)
++@pytest.mark.parametrize("affected", [("dvtp",), ("dvtm",), SIDES], ids=["dvtp", "dvtm", "both"])
++def test_parity_milestone_permissions_rejects_permissive_branch(request, path, affected):
++    for side in affected:
++        assert (ROOT / "plugins" / side / path).is_file(), f"missing export {side}/{path}"
++    repo = request.getfixturevalue("repo")
++    source = repo / "skills/milestone/process-phase/scripts/milestone_permissions.py"
++    # Keep the two packages byte-identical so the mutation reaches the behavioral check.
++    targets = tuple(f"/{side}/{path}" for side in affected)
++    source.write_text(source.read_text() + f"""
++
++if __file__.endswith({targets!r}):
++    original = compare_scope
++
++    def compare_scope(**kwargs):
++        answer = original(**kwargs)
++        if answer == ("changed", ("branch",)):
++            return ("matched", ())
++        return answer
++""")
++    rebuild(repo)
++    before = output_state(repo)
++    done = gate(repo)
++    assert done.returncode == 1 and not done.stdout, done.stderr
++    assert path in done.stderr, done.stderr
++    reason = "unexpected milestone observation" if affected == SIDES else "divergent probe"
++    # A probe may also reject the observed answer before the two results reach check().
++    assert reason in done.stderr or ("observed" in done.stderr and "changed" in done.stderr
++                                     and "matched" in done.stderr), done.stderr
++    assert output_state(repo) == before
++
++
+ def test_parity_single_route(repo):
+     break_route(repo)
+     done = gate(repo)
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 735d472c..ea25ab11 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1045,6 +1045,8 @@ def test_paired_catalog(installed, side):
+         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
+         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
+         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
++    for entry in ("process-phase", "process-milestone-phase"):
++        paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
+     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
+               if path.is_file() and "__pycache__" not in path.parts}
+     assert assets == paths
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 4eae02ae..ea87d47a 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -304,7 +304,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     preview = release(repo, "tag", "--dry-run")
+     assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 178 paths, 44 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
+     done = release(repo, "tag")
+@@ -556,7 +556,7 @@ def corrupt_behavior(repo, fault):
+         cases["features"]["usage"]["positive"] = "Skipped until later"
+         fixture.write_text(json.dumps(cases, indent=2) + "\n")
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 178 paths, 44 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+             summary = summary.replace("0 skipped", "1 skipped")
+         elif fault == "incomplete":
+diff --git a/tests/test_toolchain.py b/tests/test_toolchain.py
+index c7aeedeb..56b9c609 100644
+--- a/tests/test_toolchain.py
++++ b/tests/test_toolchain.py
+@@ -86,8 +86,8 @@ def test_shipped_entry_inventory_smoke(tmp_path):
+     plugin_entries = list((ROOT / "plugins").glob("**/scripts/*.py"))
+     for side in ("dvtp", "dvtm"):
+         plugin = ROOT / "plugins" / side
+-        expected = {"phase_tool.py", "milestone_execution.py", "milestone_state.py", "milestone_tests.py",
+-                    "codex_gate.py", "coder_pool.py", "review_tool.py", "phase_verification.py"}
++        expected = {"phase_tool.py", "milestone_execution.py", "milestone_permissions.py", "milestone_state.py",
++                    "milestone_tests.py", "codex_gate.py", "coder_pool.py", "review_tool.py", "phase_verification.py"}
+         scripts = plugin / "skills/process-phase/scripts"
+         assert {path.name for path in scripts.glob("*.py")} == expected
+         assert (plugin / "skills/process-phase/pytest/phase_selection.py").is_file()

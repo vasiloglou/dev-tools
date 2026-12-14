@@ -3,6 +3,8 @@ phase: "{{PHASE}}"
 plan: "{{PHASE}}-01"
 title: "<plan title>"
 wave: 1
+# NN-01 only. Replace the example with the exact locked contract node and claim it in a task.
+mvp_case: tests/acceptance/p{{PHASE}}_<slug>/test_<capability>.py::test_<behaviour>
 depends_on: []
 requirements: []            # REQ ids, non-empty
 turns_green: []             # locked acceptance test ids this plan makes pass
@@ -24,8 +26,17 @@ autonomous: true
 
 # Plan {{PHASE}}-01: <title> (Phase {{PHASE}}: {{TITLE}})
 
+<!-- Independent review defaults to zero rounds. If selected, put the owner's
+     dvt-plan-review line in NN-01 only. See references/plan.md §5. -->
+
 ## Objective
 <!-- What this plan delivers, in one paragraph, and which acceptance tests it turns green. -->
+
+## Obligations and estimated additions
+<!-- Replace the examples with one line per stable ID and one dvt-estimate for this plan.
+     Omit unknown categories. A zero upper bound means no additions expected.
+     dvt-obligation {"id":"list","producer":"01","consumer":"01"}
+     dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[0,0],"generated":[0,0]} -->
 
 ## Reuse
 <!-- components skill, Consult. `check --plan` requires searched: and external:, plus reuse: with existing COMPONENTS.md ids or new_component: with a reason. -->

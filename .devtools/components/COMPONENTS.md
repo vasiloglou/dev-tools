@@ -25,6 +25,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - adopt existing copies: sync.copies
 - adopt plugin or sync delivery: routing.setup
 - advance phase: phase.state
+- advance verified milestone: coders.controller
 - after_apply: sync.copies
 - agent versions: coders.attribution
 - agy coder: phase.coder_pool
@@ -35,26 +36,36 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.index
 - antigravity cli coder: phase.coder_pool
 - api equivalent provider token pricing: coders.usage
+- append history: milestone.intake
 - apply sync: sync.copies
+- approval history: phase.state
+- approve roadmap prototype: phase.state
 - architecture ontology: components.ontology
 - archive gsd files: migrate.from_gsd
 - arm phase journal: coders.capture
 - as-is: sync.copies
 - assume-unchanged: sync.copies
+- attest a controller session: subsystem.measured_turn
 - attest phase checks: phase.state
 - attribution range: commits.audit
 - audit checkout: commits.audit
 - audit selected worktrees: commits.audit
+- authenticate private intake: milestone.grants
+- auto intake: milestone.intake
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
+- bind background watcher: review.rounds
+- bind measured observations: phase.state
 - bind worktree phase: coders.capture
 - bind worktree state: routing.prompt
 - branch registration: phase.state
+- budget exhaustion: milestone.permissions
 - build output: cleanup.scan
 - build plugins: plugins.build
 - bump and rebuild plugins: subsystem.release
 - bump version: plugins.release
 - bytes changed since brief: review.rounds
+- cache marker: milestone.grants
 - call graph: components.reach
 - callback target: components.reach
 - canonical component has a test: components.rules
@@ -65,11 +76,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - capture model responses: coders.capture
 - capture reviewer usage: coders.capture
 - carry ignored files: handoff.notes
+- carry permission forward: subsystem.milestone_intake
 - changed paths: phase.codex_gate
 - changed since base: components.index
 - changed since the scan: cleanup.scan
 - check callback provider: routing.prompt
 - check commit attribution: coders.attribution
+- check commit hooks: milestone.grants
+- check commit scope: milestone.grants
 - check copies: sync.copies
 - check index stale: components.index
 - check installer and capture cli: plugins.parity
@@ -79,6 +93,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - check plugins stale: plugins.build
 - check question sweep: phase.state
 - check round diff: phase.codex_gate
+- check signed worktree coverage for inherited codex edits: milestone.grants
 - check strict: sync.copies
 - check task commits: coders.attribution
 - check trial inputs: plugins.parity
@@ -88,6 +103,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - claude_plugin_root: plugins.build
 - client delivery: commits.check
 - close review: review.rounds
+- close scopes: milestone.grants
 - coder accounts: phase.coder_pool
 - coder effort: phase.coder_pool
 - coder model: phase.coder_pool
@@ -98,9 +114,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - coding assistants: phase.coder_pool
 - coding round gate: phase.codex_gate
 - command override: commits.check
+- compare alternatives: milestone.permissions
 - compare before replacing: sync.copies
+- compare first candidate: phase.state
 - compare planning roots: routing.setup
 - compare plugin exports: plugins.build
+- compare retained drafts: phase.state
+- compare scope: milestone.permissions
 - compare trials: coders.attribution
 - compare workflow setup: plugins.parity
 - complete phase: phase.state
@@ -116,24 +136,38 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - conversion record: migrate.from_gsd
 - convert planning folder: migrate.from_gsd
 - copy skills into project: sync.copies
+- count added lines: phase.state
 - count extra dirs: components.index
 - coverage: components.index
 - credential files left out: review.rounds
+- cutoff decision: phase.forecast
 - dead code candidates: components.reach
+- decide: milestone.intake
+- declared symbols: phase.state
 - declined units: sync.copies
 - deferred ledger: phase.state
+- delegated milestone: milestone.intake
 - delete files no longer shipped: sync.copies
 - deleted reread line: components.index
 - dependency paths: components.reach
+- dependency preview: phase.state
 - deselect tests: phase.test_selection
 - detect hollow probes: plugins.parity
+- detect substituted delegation: plugins.parity
 - devtools token: plugins.build
 - devtools-receipt: sync.copies
 - devtools.toml: sync.copies
+- diagnose journal directory permissions: milestone.grants
+- disable bytecode writes: commits.install
 - disk cleanup: cleanup.scan
+- dispatch commit: milestone.grants
+- dispatch local: review.rounds
+- dispatch review: milestone.grants
+- distinguish inherited and local capture hooks: milestone.grants
 - doctor: commits.install, handoff.notes
 - does the project already have: components.index
 - draft entries: components.index
+- drive measured turn: coders.controller
 - dry run: cleanup.scan
 - dry run conversion: migrate.from_gsd
 - dry run sync: sync.copies
@@ -144,11 +178,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - dvtp: plugins.build
 - edited line that is no field: components.index
 - effective tracks: phase.coder_pool
+- emergency revocation: milestone.grants
+- enforce spending limits: milestone.grants
 - entries to reread: components.index
 - escape a name in output: components.index
+- estimate actual: phase.state
 - evidence check: phase.state
 - exclude files: sync.copies
+- exercise installed roadmap approval: plugins.parity
+- exercise planning status: plugins.parity
 - exercise plugin parity: plugins.parity
+- exercise premise approval: plugins.parity
 - existing hooks: commits.install
 - external libraries: components.index
 - facts for rules: components.index
@@ -190,6 +230,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - governed phase entry: phase.state
 - governed takeover: handoff.notes
 - graph freshness: commits.audit
+- group permission questions: milestone.intake
 - gsd hooks in settings: migrate.from_gsd
 - gsd requirements: migrate.from_gsd
 - gsd roadmap: migrate.from_gsd
@@ -214,18 +255,23 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - import historical token usage: coders.usage
 - import loop rule: components.rules
 - import loops: components.index
+- import sites: phase.state
 - import trial result: coders.attribution
 - independent review: review.rounds
 - inferred co-author: coders.attribution
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
+- inspect checkout restrictions: milestone.grants
 - inspect client delivery: commits.audit
+- inspect grant: milestone.grants
 - inspect inherited handlers: routing.setup
+- inspect passive checkout: coders.controller
 - inspect roadmap phase: routing.setup
 - inspect sync dependencies: commits.choices
 - install commit hook: commits.install
 - install native write guard: routing.setup
 - install skills: sync.copies
+- installation payload: milestone.grants
 - installed from plugin note: plugins.build
 - interrupted apply: sync.copies
 - is a release due: plugins.release
@@ -247,24 +293,34 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - list handoffs: handoff.notes
 - liveness: cleanup.scan
 - loads the script cannot read: components.index
+- local packet: review.rounds
+- local review verdict: plugins.parity
 - local trials: commits.install
+- local-only: milestone.intake
 - major version: plugins.release
 - map requirement ids: migrate.from_gsd
 - mark an entry reread: components.index
 - marketplace json: plugins.build
+- match permission terms: milestone.permissions
 - matched brief: coders.attribution
 - max added: phase.codex_gate
 - max tracks: phase.coder_pool
+- measure a driver turn: subsystem.measured_turn
 - measure scope refusals: phase.codex_gate
+- mediate file write: coders.controller
 - merge toml settings: phase.coder_pool
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
+- milestone grants: milestone.grants
+- milestone intake flow: subsystem.milestone_intake
 - milestone override path: commits.check
+- milestone permissions: milestone.permissions
 - milestone phase rollup: coders.usage
 - milestone pytest selection: phase.test_selection
 - milestone testlock: phase.state
 - minor version: plugins.release
 - missing judge: commits.check
+- missing role: phase.forecast
 - module moved to another component: components.index
 - module removed from a component: components.index
 - module_runs fact: components.index
@@ -274,7 +330,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - near misses: components.rules
 - nearest pytest config: commits.check
 - nested worktree: cleanup.scan
+- never remember: milestone.intake
 - new caller of deprecated component: components.index
+- new imported definitions: phase.state
 - new public names not in verbs: components.index
 - new units since last sync: sync.copies
 - new violation since base: components.rules
@@ -283,15 +341,21 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - normative document ownership: phase.state
 - normative_for frontmatter: phase.state
 - not current: sync.copies
+- obligation transfers: phase.state
+- observe entry: milestone.grants
 - observe milestone record: routing.prompt
+- observe pytest candidate: phase.state
+- offline review: review.rounds
 - one script runs another: components.index
 - one-line git answer (one_line): cleanup.scan
+- one-time approval: milestone.intake
 - ontology snapshot: components.ontology
 - outside allowlist: phase.codex_gate
 - owner proposal: commits.choices
 - ownership mode: components.ontology
 - ownership warning: phase.state
 - package cache: cleanup.scan
+- pair recall: phase.forecast
 - paired catalog: plugins.build
 - paired release gate: subsystem.release
 - parallel tracks: phase.coder_pool
@@ -299,6 +363,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - parity base: plugins.build
 - parked phases: migrate.from_gsd
 - parse cache: components.index
+- parse literal shell arguments: milestone.grants
+- partition forecast: phase.forecast
 - passive feature report: commits.install
 - passive routing: commits.check
 - patch version: plugins.release
@@ -309,6 +375,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - phase diff review: review.rounds
 - phase state: phase.state
 - phase status: phase.state
+- pin git executable: milestone.grants
 - pinned behavior checks: subsystem.release
 - pip cache purge: cleanup.scan
 - plan facts: phase.state
@@ -317,6 +384,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - plan review: review.rounds
 - plan scope drift: phase.state
 - plan waves: subsystem.phase_status
+- planning growth: phase.state
+- planning status: subsystem.phase_status
 - plugin agents: plugins.build
 - plugin copy of a skill: plugins.build
 - plugin inventory: plugins.build
@@ -339,8 +408,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - preview installed routing: plugins.parity
 - previous release bundle: commits.install
 - private module rule: components.rules
+- private scope restrictions: milestone.grants
 - probe governed completion: plugins.parity
+- probe installed milestone intake: plugins.parity
+- probe installed milestone permission comparisons: plugins.parity
 - probe matched trials: plugins.parity
+- probe supervisor progress: plugins.parity
 - process working directory: cleanup.scan
 - project behind dev-tools: sync.copies
 - project commands: commits.check
@@ -351,14 +424,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - public module inventory: commits.audit
 - public projection: commits.audit
 - public report: commits.audit
+- publish scope marker: milestone.grants
 - pull ignored files: handoff.notes
 - pull request range: commits.check
 - push release tag: plugins.release
 - pytest 8.0 locator: commits.check
 - pytest phase option: phase.test_selection
 - pytest plugin: phase.test_selection
+- python launcher: commits.install
 - python reachability: components.reach
 - python safety contracts: commits.check
+- qualify controller route: coders.controller
 - quoted home paths: commits.install
 - qwen coder: phase.coder_pool
 - raise version: plugins.release
@@ -374,15 +450,21 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reconcile evidence: components.ontology
 - reconcile prompt hook settings: routing.setup
 - reconcile release: commits.choices
+- record: milestone.intake
 - record feature choices: commits.choices
 - record interrupted turn: coders.capture
 - record rounds: coders.attribution
 - recover development tokens: coders.usage
+- recover interrupted phase: coders.controller
+- recover interrupted publication: milestone.grants
 - recover routing upgrade: routing.setup
 - recovery receipts: commits.audit
 - refuse a baseline: components.index
+- refuse replay: milestone.grants
+- refuse unsigned grants: plugins.parity
 - regenerate plugins: plugins.build
 - registry declaration: components.reach
+- reject bytecode: milestone.grants
 - release acknowledgement: commits.choices
 - release flow: subsystem.release
 - release notes: plugins.release
@@ -390,22 +472,32 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - release preflight: plugins.release
 - release status: plugins.release
 - remedy: components.rules
+- remember repository: milestone.intake
 - remove rows: cleanup.scan
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
+- repair event: phase.forecast
+- repair manifest: phase.state
 - replace client provider: routing.setup
 - replay gaps: commits.audit
 - replay milestone acceptance: phase.state
+- replay prototype evidence: phase.state
 - replay verified completion: phase.state
+- report changed fields: milestone.permissions
 - report repairs: coders.attribution
 - report rewrites: coders.attribution
 - repository discovery: cleanup.scan
 - require reviewed workflow: subsystem.release
 - requirements coverage: phase.state
+- reserve launch: coders.controller, milestone.grants
 - reserve trial: coders.attribution
 - resolve workflow: routing.setup
 - restarted phase numbering: migrate.from_gsd
+- restore named scope: milestone.grants
+- resume a delegated milestone: subsystem.milestone_intake
 - resume native track: phase.state
+- resume permissions: milestone.intake
+- resume selected roadmap: coders.controller
 - review brief: review.rounds
 - review git links: review.rounds
 - review round: review.rounds
@@ -413,9 +505,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - review status: review.rounds
 - review the index: components.index
 - reviewed or unreviewed: review.rounds
+- revoke grant: milestone.grants
 - rewrite script paths: plugins.build
 - roadmap: phase.state
 - roadmap lint: phase.state
+- rollback witness: milestone.grants
 - round evidence: phase.codex_gate
 - row id fits its path (id_key: cleanup.scan
 - rsync over ssh: handoff.notes
@@ -423,6 +517,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - rule check flow: subsystem.rule_check
 - rules json: components.rules
 - run a named acceptance test: phase.test_selection
+- run automatic: review.rounds
 - run reviewer: review.rounds
 - run tests of one phase: phase.test_selection
 - run-time loads: components.index
@@ -432,11 +527,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - sanitize review: review.rounds
 - scan report json: cleanup.scan
 - scoped hook exception: commits.choices
+- score forecast: phase.forecast
 - scratch folders: cleanup.scan
+- seal packet: phase.forecast
 - search components: components.index
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
 - select installed workflow: routing.setup
+- select interpreter: commits.install
 - select plan rules: components.rules
 - select pool model: coders.attribution
 - select upgrade provider: commits.install
@@ -445,7 +543,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - session start: routing.setup
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
+- settle audited reservation: coders.controller
 - sha256 repository: components.index
+- shadow experiment: phase.forecast
+- shared scopes: phase.state
 - show component: components.index
 - show note: handoff.notes
 - skill lint: phase.state
@@ -490,39 +591,55 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - to-merge drafts: migrate.from_gsd
 - token observations: coders.usage
 - toml without tomllib: phase.coder_pool
+- trace contract coverage: phase.state
+- track attribution: phase.state
 - track cap: subsystem.phase_status
 - tracked files never replaced: handoff.notes
 - trial coverage: coders.attribution
 - trial policy: phase.coder_pool
 - trial_of: coders.attribution
+- two of three vote: phase.forecast
 - unanswered reread line: components.index
 - unassigned baseline: components.index
 - unassigned modules: components.index
 - unfinished phase: migrate.from_gsd
 - units not taken: sync.copies
 - unlink without following links: cleanup.scan
+- unowned reads: phase.state
 - unregistered phase work: phase.state
 - untracked files: phase.codex_gate
 - untracked files are own work: sync.copies
 - upstream commit: sync.copies
 - uv cache clean: cleanup.scan
 - validate catalog: components.index
+- validate scope: milestone.permissions
 - validate worktree pointers: commits.audit
+- verify action limits: plugins.parity
 - verify committed phase approval: routing.prompt
 - verify committed workflow: plugins.release
+- verify driver observation: milestone.grants
+- verify edit ordering: subsystem.measured_turn
 - verify feature doctor rows: plugins.parity
+- verify gate premises: phase.state
+- verify hand-off: milestone.intake
+- verify invocation: milestone.grants
 - verify isolated plugin: plugins.parity
 - verify locked acceptance evidence: phase.state
 - verify milestone approvals: phase.state
 - verify milestone dependencies: phase.state
 - verify offline runner: plugins.release
+- verify owner signature: milestone.grants
 - verify paired behavior: plugins.parity
 - verify phase capture: coders.capture
 - verify phase evidence: phase.state
 - verify plugin provider: routing.setup
+- verify runtime: milestone.grants
+- verify unrelated hook groups: milestone.grants
+- verify wave adoption: phase.state
 - verify workflow digest: plugins.parity
 - version cadence: coders.attribution
 - watched module origin: commits.check
+- wave exposure: phase.state
 - what removing it would lose: cleanup.scan
 - what would be lost: handoff.notes
 - where an entry ends: components.index
@@ -531,6 +648,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - whole number in a plan (whole): cleanup.scan
 - workflow guard: plugins.build
 - workstreams: migrate.from_gsd
+- worktree identity: milestone.grants
 - wrong type in config: sync.copies
 <!-- verbs:end -->
 
@@ -544,10 +662,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: coders.usage, components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- run_by: commits.audit, phase.state, plugins.parity
+- run_by: commits.audit, milestone.grants, phase.state, plugins.parity
 - also_runs: coders.usage, components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- tests: tests/test_coders.py, tests/test_plugins.py, tests/test_trial_comparison.py
 - reread: 2026-12-14. Check committed contract selection, primary tool policy and full-index replay for unchanged trees, empty regular files and executable bits. Keep wave assignment and counted history checks separate.
+- tests: tests/test_coders.py, tests/test_plugins.py, tests/test_trial_comparison.py
 
 ### coders.usage
 - does: Import bounded historical Claude Code and Codex token evidence, from versioned writer rows with validated usage fields, merge opted-in phase journals by observation window, reconcile identity and overlap, and emit sanitized rollups from protected snapshots with optional dated API-equivalent pricing. Verify opted-in post-upgrade backfills for closed UTC windows by replaying immutable snapshot versions against retained digest receipts, using window-scoped trace fingerprints and bounded artifact filenames (usage_accounting.py) Shared-journal reports disclose project-local capture coverage.
@@ -557,17 +675,32 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - run_by: coders.attribution, commits.check, phase.state, plugins.parity
+- part_of: subsystem.measured_turn
 - tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
 
 ### coders.capture
-- does: Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion (usage_capture.py). Require an independent current turn and prevent unmatched stops from closing another prompt. Replace prior implementation admission on fresh entry across sessions in the same activation while preserving measured runs for historical inspection.
+- does: Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. Preserve historical queries and verify governed admission separately.
 - verbs: capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn, verify phase capture, fresh driver turn
 - status: canonical
 - modules: skills/coders/scripts/usage_capture.py
 - uses: (none)
 - used_by: (none)
-- run_by: commits.check, phase.state, plugins.parity
+- run_by: commits.check, milestone.grants, phase.state, plugins.parity
+- part_of: subsystem.measured_turn
 - tests: tests/test_usage_capture.py, tests/test_governed_completion.py
+
+### coders.controller
+- does: Qualify and drive one bounded Codex turn, verify native phase evidence and mediate writes to authorized files. Bind the installed provider and validate the route before admission. Check fresh private completion, receipt consistency and the current repair or recovery stage before advancing the workflow through independent review and close. Settle audited reservations before recovery.
+- verbs: drive measured turn, qualify controller route, inspect passive checkout, reserve launch, mediate file write, recover interrupted phase, settle audited reservation, advance verified milestone, resume selected roadmap
+- status: canonical
+- modules: skills/coders/scripts/usage_controller.py
+- uses: (none)
+- used_by: (none)
+- runs: routing.setup
+- run_by: plugins.parity
+- part_of: subsystem.measured_turn
+- tests: tests/test_usage_controller.py, tests/test_usage_progress.py
+- notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
 
 ### plugins.build
 - does: Render dvtp, dvtm and the marketplace from the skills, agents and plugin version. Check the exported paths, modes, source ownership, invocation settings and shared content against devtools/plugin_inventory.json. Detect stale copies with --check and lost exports against a Git revision with --parity-base.
@@ -580,23 +713,23 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
+- reread: 2026-12-14. The build still ships the same Python launcher in both locations. Both copies suppress bytecode writes in the selected interpreter and export the setting to child processes. forecast_link now checks for a usable inline experiment link in skill prose. A comment or example alone is insufficient.
 
 ### plugins.parity
-- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Exercise feature reports with and without local consent, including text guidance, implicit Git hooks and missing module pages. Compare the shared and installed checkers in a disposable preview. Check that both deliveries accept out-of-scope completion examples, refuse unverified planning records and require fresh launcher turns on both clients. Exercise installed readiness approval, stale proposals and the SessionStart permission boundary. Identify the provider, workflow and client when a startup probe fails. Verify graph drift and forged ownership refusals and check that effective views preserve duplicate producers and exclude extra startup handlers. Check matched outcomes, partial usage, zero-line changes, unrelated contracts and refusals for missing consent, scope, repeated identities, absent tests, forged metadata, disabled primaries and empty contract paths.
-- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.choices, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows, probe governed completion, probe matched trials, check trial inputs
+- does: Verify both isolated plugin installations against independent export and behavior cases. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations.
+- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.choices, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup, coders.controller, milestone.grants, milestone.intake, milestone.permissions, phase.forecast
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows, probe governed completion, probe matched trials, check trial inputs, probe supervisor progress, probe installed milestone permission comparisons, refuse unsigned grants, local review verdict, verify action limits, probe installed milestone intake, detect substituted delegation, exercise installed roadmap approval, exercise premise approval, exercise planning status
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
 - used_by: (none)
-- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, components.rules, … +9 more (graph.md)
+- runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
 - run_by: plugins.release
-- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-14. Replay real Git metadata and check installed contract selection and pre-reservation refusals for both deliveries.
+- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+- reread: 2026-12-14. Combine the reviewed feature, permission and trial cases. Supply an independent turn for local capture and retain the foreign checkout diagnostic.
 
 ### plugins.release
-- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before tagging, verify the pinned parity runner and case catalog against the committed candidate and require complete results for both plugins, including the governed planning scope and launcher checks. Require reviewed startup observations for both deliveries and preserve route diagnostics on refusal. Pin the startup checks for reviewed graph status, duplicate inheritance and handler ownership. Require 181 paths and 46 paired executable checks including trial contract selection and zero-line comparison.
+- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks.
 - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior, verify offline runner, verify committed workflow
 - status: canonical
 - modules: devtools/release_plugins.py
@@ -607,7 +740,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. Pin the reviewed trial admission and Git evidence probes and their expected results, preserving the paired export counts.
+- reread: 2026-12-14. Check the same catalog and runner pins in both callers for 194 paths and 56 executable pairs.
 
 ## Taking the skills into a project
 
@@ -646,7 +779,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: commits.choices, commits.install
-- run_by: coders.attribution, commits.check, commits.choices, components.rules, phase.state, plugins.parity
+- run_by: coders.attribution, coders.controller, commits.check, commits.choices, components.rules, milestone.grants, phase.state, plugins.parity
 - also_runs: commits.choices, commits.install
 - tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_consumer_startup.py
 - reread: 2026-12-14. Bind readiness approval to the proposed route, target and input bytes. Check choices and feature setup only after scoped permission on startup. Preserve custom handlers, support interrupted writes and keep execution trust unverified.
@@ -704,8 +837,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-14. Reuse phase decisions and live capture, replay only public data in Git views and keep the protected PR reader outside the proposed tree.
 
 ### commits.install
-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner. Deliver scripts/governed.py with the hook runtime and verify its bytes when reusing an existing installation. Report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Report nine passive feature observations for one checkout and client, separating intent, setup, evidence, verification limits and safe next actions. Check generator groups and local module links, Git hook bindings, visible capture overrides and trial role defaults. Supply public doctor observations for readiness preview and stale approval checks against the same proposed delivery. Resolve the checkout, Git directory, hook path and HEAD together on each inspection, retaining explicit checks for unborn branches and target drift.
-- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Deliver governed completion checks and the feature inventory. Report passive consumer readiness without activating clients.
+- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials, Python launcher, select interpreter, disable bytecode writes
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
 - uses: (none)
@@ -713,7 +846,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: commits.check, components.index
 - run_by: commits.audit, commits.check, handoff.notes, plugins.parity, routing.setup
 - also_runs: components.index
-- tests: tests/test_commit_install.py, tests/test_commit_checks.py, tests/test_reach_upgrade.py
+- tests: tests/test_commit_install.py, tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_toolchain.py
 - reread: 2026-12-13. Check generator module groups and explicit hook bindings. Combine consented capture declarations, distinguish unsupported commands from broken pairs, check exact progress filenames and redact invalid feature arguments.
 
 ### components.index
@@ -799,34 +932,77 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## The milestone workflow
 
+### milestone.grants
+- does: Manage signed milestone permissions, authenticate installed actions, inspect a single producer and verify the live driver entry and completion. Reserve launches once against both limits and check exact local commits with hooks and coder attribution. Preserve private denials, ledger, witness, readiness, emergency hold and separately signed capture path repair.
+- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable, distinguish inherited and local capture hooks, check signed worktree coverage for inherited Codex edits, parse literal shell arguments, verify unrelated hook groups, diagnose journal directory permissions, observe entry, verify runtime, reserve launch, dispatch review, dispatch commit, check commit scope, check commit hooks, verify driver observation, verify invocation, enforce spending limits, refuse replay, authenticate private intake, inspect checkout restrictions, publish scope marker
+- status: canonical
+- modules: skills/milestone/process-phase/scripts/milestone_grants.py, skills/milestone/process-phase/scripts/local_review.py
+- uses: (none)
+- used_by: (none)
+- runs: coders.attribution, coders.capture, phase.state, review.rounds, routing.setup
+- run_by: milestone.intake, plugins.parity, review.rounds
+- part_of: subsystem.milestone_intake
+- also_runs: routing.setup, coders.attribution, coders.capture, phase.state, review.rounds
+- tests: tests/test_milestone_grants.py, tests/test_capture_upgrade.py, tests/test_plugin_parity.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py
+- notes: Load helpers only from a verified installation. The private launcher supplies independently bound active scope evidence. A signed comparison alone cannot authorize dispatch.
+- reread: 2026-12-14. Carry the launcher turn privately at entry and require the latest completed observation at dispatch.
+
+### milestone.intake
+- does: Compare a delegated milestone request with signed permissions, group differences and preserve private choices and public history.
+- verbs: decide, record, append history, auto intake, delegated milestone, group permission questions, resume permissions, remember repository, verify hand-off, one-time approval, never remember, local-only
+- status: canonical
+- modules: skills/milestone/process-phase/scripts/milestone_intake.py
+- uses: (none)
+- used_by: (none)
+- runs: milestone.grants, milestone.permissions, review.rounds
+- run_by: plugins.parity
+- part_of: subsystem.milestone_intake
+- tests: tests/test_milestone_permissions_journey.py
+- notes: A verified external host binds each request. A decision or public receipt cannot trigger an effect.
+- reread: 2026-12-14. A new standing scope requires positive matches for all remaining actions. On resume, both the offer and recording of one-time consent respect every exclusion in the standing selection.
+
+### milestone.permissions
+- does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
+- verbs: compare scope, validate scope, milestone permissions, match permission terms, compare alternatives, report changed fields, budget exhaustion
+- status: canonical
+- modules: skills/milestone/process-phase/scripts/milestone_permissions.py
+- uses: (none)
+- used_by: (none)
+- run_by: milestone.intake, plugins.parity
+- part_of: subsystem.milestone_intake
+- tests: tests/test_milestone_permissions.py, tests/test_plugin_parity.py, tests/test_milestone_permissions_journey.py
+- notes: The caller supplies normalized field digests and eligibility flags. The closest complete alternative determines differences before budget exhaustion is applied.
+- reread: 2026-12-14. Intake selects whole rows for the same branch when available before comparing field digests. The comparison API remains unchanged.
+
 ### review.rounds
-- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest.
-- verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples, raw review diff, review Git links, historical review packet
+- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest. Check each seat’s Markdown finding declarations against its ledger and scope additions to declared obligations. Replay the review policy from each committed draft, including the synced defaults and project panel settings. Check the owner’s budget and convergence before dispatch and approval, including Full panels.
+- verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples, raw review diff, review Git links, historical review packet, run automatic, local packet, dispatch local, offline review, bind background watcher
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py
 - uses: (none)
 - used_by: (none)
-- run_by: coders.attribution, phase.state, plugins.parity
-- tests: tests/test_review_tool.py
+- runs: milestone.grants
+- run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
+- tests: tests/test_review_tool.py, tests/test_milestone_actions.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-12-13. Read the bound patch as bytes, preserve product link metadata, keep phase diagnostics private and validate historical panels.
+- reread: 2026-12-14. Separate synchronous MLX packet review from ordinary launches. Recheck the parent invocation in the one-time watcher. Preserve the panel requirement. Validate a pending start before any watcher mutation. Completed rounds remain closed. Verified that Full panel replay binds the complete draft inventory to its Git revision and standalone reads check live files. Plan ledgers distinguish declarations from summaries and authorize additions only for whole requirement IDs.
 
 ## The phase workflow
 
 ### phase.state
-- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Call governed entry and completion on native milestone and roadmap transitions. Check the admitted driver run, diagnose missing base state and replay divergent landings against the protected target while preserving pre-adoption history.
-- verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep, replay verified completion, governed phase entry
+- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Validate the native dvt-mvp core declaration against the close selection. Verify the core contract and recorded dependency chain before additions, and authenticate legacy approvals at the original project pin. Require roadmap contract coverage and observe one locked prototype case on the integrated or adopted candidate before expansion. Bind plan review and the repair delta to the native milestone ruling or the selected roadmap plan set. Check the committed roadmap ruling against the index and working tree at initial and gap approval. Preserve unchanged approvals at the owner’s legacy pin. Require authorized observations for declared spec and roadmap test lock dependencies. Replay historical spec evidence at approval, retain the selected observations through re-locks and use the candidate’s ancestry for prototype checks. Keep the first plan fixed at gap approval when wave admission, acceptance or integration evidence remains. Use unfenced_lines to skip fenced examples when reading declarations and gates. Use planning_headings to locate phase and spec §10 boundaries in the original bytes. Use status --planning to compare first and previous Git drafts, count gates and track stable obligation IDs. Replay native approval history, retained prose bindings and roadmap plan sets to measure actual added lines against approved estimates without changing state. Surface cost questions and scope decisions separately from authority. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes. Apply governed entry and completion checks to opted-in work. Preserve measured implementation evidence across administrative prompts.
+- verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep, replay verified completion, governed phase entry, approve roadmap prototype, trace contract coverage, observe pytest candidate, verify wave adoption, verify gate premises, bind measured observations, replay prototype evidence, planning growth, compare retained drafts, obligation transfers, estimate actual, count added lines, approval history, wave exposure, dependency preview, import sites, declared symbols, unowned reads, shared scopes, compare first candidate, track attribution, repair manifest, new imported definitions
 - status: canonical
 - modules: skills/phase/process-phase/scripts/milestone_execution.py, skills/phase/process-phase/scripts/milestone_state.py, skills/phase/process-phase/scripts/milestone_tests.py, skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/phase_verification.py
 - uses: (none)
 - used_by: (none)
 - runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- run_by: commits.check, components.rules, phase.codex_gate, plugins.parity
+- run_by: commits.check, components.rules, milestone.grants, phase.codex_gate, plugins.parity
 - part_of: subsystem.phase_status, subsystem.rule_check
 - also_runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- tests: tests/test_tools.py, tests/test_phase_branches.py, tests/test_governed_completion.py
+- tests: tests/test_tools.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
-- reread: 2026-12-13. Recheck verified closure against the recorded review policy and public proof. Keep the private driver check live. Support a later review after a committed refusal.
+- reread: 2026-12-14. Status retains planning measurements and Git comparisons. The optional wave preview and its candidate comparison use separate commands and preserve partial evidence.
 
 ### phase.coder_pool
 - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
@@ -854,6 +1030,19 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_tools.py, tests/test_phase_round_checks.py
 - reread: 2026-12-13. Share scope and added-line checks between roadmap rounds and native milestone candidates with exact approved paths.
 
+### phase.forecast
+- does: Build a partition forecast packet, seal numbered submissions and score directed pairs and repair events against independent evidence. Calculate the advisory decision for a hidden comparison offline.
+- verbs: partition forecast, shadow experiment, seal packet, score forecast, pair recall, missing role, repair event, two of three vote, cutoff decision
+- in: Approved snapshot, submissions, preview witnesses, first integration, adjudicated repairs and separate digests on stdin
+- out: JSON packet, digest, scores or decision without model calls or dispatch
+- status: experimental
+- modules: skills/dependency-exposure/scripts/partition_forecast.py
+- uses: (none)
+- used_by: (none)
+- run_by: plugins.parity
+- tests: tests/test_partition_forecast.py, tests/test_dependency_exposure.py, tests/test_plugin_parity.py
+- reread: 2026-12-14. free_text permits multiline explanations. Repair votes use interface, affected role and mechanism. Pair direction is scored separately. Repeated waves and incomplete attempts cannot qualify.
+
 ### phase.test_selection
 - does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py) Selects an exact phase ID of up to four numeric segments using underscore-separated package names.
 - verbs: select acceptance tests, acceptance tests by phase, pytest plugin, pytest phase option, deselect tests, completed phases, conftest, run tests of one phase, run a named acceptance test, inserted phase, milestone pytest selection
@@ -868,18 +1057,38 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## Where one script runs another
 
+### subsystem.milestone_intake
+- does: Verify active milestone delegation and scope before reporting permission differences or retaining a restrictive marker.
+- verbs: milestone intake flow, carry permission forward, resume a delegated milestone
+- status: canonical
+- components: milestone.intake, milestone.grants, milestone.permissions
+- members_uses: (none)
+- flow: milestone.intake -> milestone.grants -> milestone.permissions
+- notes: Intake runs both helpers. The trusted parent separately supplies measured entry, completion and effect requests to the action dispatcher.
+- reread: 2026-12-14. Both installations bind the selected actions under the grant lock. A one-time receipt conveys no authority to the standing dispatcher.
+
+### subsystem.measured_turn
+- does: Advance the approved workflow by reserving each authorized turn, binding its checkout and session, and verifying entry, writes and measured completion.
+- verbs: measure a driver turn, attest a controller session, verify edit ordering
+- status: canonical
+- components: coders.controller, coders.usage, coders.capture
+- members_uses: (none)
+- flow: coders.controller -> coders.usage -> coders.capture
+- notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
+- reread: 2026-12-14. Settlement checks the exact last reservation and records a real interruption for an open run. Qualification and implementation gaps use separate journals. Workflow recovery requires an audited gap for the pending measured unit. A diff finding opens one repair followed by affected gates.
+
 ### subsystem.release
-- does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
+- does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior.
 - verbs: release flow, bump and rebuild plugins, paired release gate, pinned behavior checks, require reviewed workflow
 - status: canonical
 - components: plugins.release, plugins.build
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. Both callers pin the same runner and catalog for startup, including stale graph, forged receipt and inherited handler refusals. They retain the failing route and setup error. The paired inventory remains at 181 paths. Both callers now check the same trial measurements, metadata refusals and admission rules in both deliveries.
+- reread: 2026-12-14. Both callers check the merged catalog of 194 paths and 56 executable pairs.
 
 ### subsystem.rule_check
-- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.
+- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments.
 - verbs: rule check flow, judge rules over facts
 - status: canonical
 - components: components.rules, components.index, phase.state
@@ -889,8 +1098,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-14. Target-aware completion replay uses the approved base branch. The facts supplied by the phase tool to rule checks are unchanged.
 
 ### subsystem.phase_status
-- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer.
-- verbs: track cap, plan waves, coder tracks
+- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch.
+- verbs: track cap, plan waves, coder tracks, planning status
 - status: canonical
 - components: phase.state, phase.coder_pool
 - members_uses: (none)

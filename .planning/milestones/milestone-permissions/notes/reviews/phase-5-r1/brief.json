@@ -1,0 +1,39 @@
+{
+  "base": "06d1ace34c27c9bb4e7d9bdbcdede63f90838e74",
+  "base_commit": "06d1ace34c27c9bb4e7d9bdbcdede63f90838e74",
+  "claims": [
+    "A1 and A2 retain explicit delegation and independent measurement while reducing repeat consent and isolating trust changes.",
+    "A3 and A4 group only real differences and never convert missing authority or a refusal into standing use.",
+    "Dual installations resolve the active provider before intake and retain the private accounting lineage."
+  ],
+  "created": "2026-12-14T08:16:30.128788+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-5-r1/diff.patch",
+      "sha256": "195d95ca4a5f9affa63113a3b19b7d147acd94ed39e1d06acd2d32ce88cceb29"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-5-spec.md",
+      "sha256": "00f73e78c883e64581bc9d92f036f570f95e10a1d5ee24ea7f579d1677c61f2b"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/milestone-permissions-plan.md",
+      "sha256": "e8e910ee0b36137e3ddc96b8ee866629fec6a1173a8f22ffce4c2efac5fd4513"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/milestone_permissions.py",
+      "sha256": "db45398235a413165e6adb7c1b478f14f193c5f911cd43dc958f541656dcbe1d"
+    }
+  ],
+  "head": "54e267112954f7cd68af016ff4369e7e43a0e9dd",
+  "left_out": [],
+  "notes": [
+    "Canonical phase diff from exact base to head. It includes all changed source, tests, site documentation and release controls under skills, devtools, tests, docs and agents. Additional whole files are context. Generated copies, component metadata, reach dispositions and planning history are checked separately."
+  ],
+  "pr": null,
+  "question": "Review the phase 5 canonical diff and context for installed permission intake. Examine behavior, compatibility, prompt fields, signed scope, balanced accounting, privacy, documentation and test coverage against the approved phase 5 spec and plan. Use only this packet. No tools or external activity. Report numbered findings F1, F2 etc with precise locations, expected and observed behavior and user impact. Identify limitations. Generated copies, reach and historical evidence are checked separately. Offline-only MLX is qualified. Live native client behavior remains outside scope. End with a supported verdict.",
+  "subject": "phase",
+  "version": 1
+}

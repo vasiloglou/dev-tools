@@ -1,0 +1,15 @@
+{
+  "action": "new",
+  "reason": "Panel authorization is packet-specific and trial pool settings do not compare complete owner alternatives. Keep an independent pure action comparator.",
+  "files": [
+    "skills/milestone/process-phase/scripts/milestone_permissions.py"
+  ],
+  "receipts": [
+    "04a371f1f65f42cab27cf72490671e36",
+    "1fa46674c4df4b298c9c8baf7a77bd44",
+    "578a310346ee427ebeb0df8ca112915a",
+    "3f10a57a4d7b4c04888ea84b597e501a"
+  ],
+  "version": 1,
+  "id": "2226a2bcb01b482291ad4355ca16a2cc"
+}

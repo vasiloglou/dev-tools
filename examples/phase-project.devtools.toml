@@ -230,6 +230,13 @@ dest = ".claude/skills/review-panel"
 source = "skills/workflow-routing"
 dest = ".claude/skills/workflow-routing"
 
+# Optional roadmap preview, comparison and offline forecast scoring.
+# Keep workflow-routing above. The helper grants no model access.
+# Invoke dependency-exposure explicitly or omit this block to use manual checks.
+[[sync]]
+source = "skills/dependency-exposure"
+dest = ".claude/skills/dependency-exposure"
+
 [[sync]]
 source = "skills/route-roadmap-phase"
 dest = ".claude/skills/route-roadmap-phase"

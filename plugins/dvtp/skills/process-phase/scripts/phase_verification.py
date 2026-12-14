@@ -134,17 +134,6 @@ def begin(m, pl, receipt, args):
     db.tool.phase_reach_evidence(pl, m.phase, receipt, "begin", args.safety_python, folder=db.root / m.notes)
 
 
-def declarations(answer):
-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
-    labels = []
-    for line in answer.splitlines():
-        item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):|\-–—]|\s+\||$)", item)
-        if label:
-            labels.append(label[1])
-    return labels
-
-
 def findings(helper, db, ledger, answer, reviewed, tested):
     code = "FINDINGS"
     rows, problems = helper["check_ledger"](db.root, ledger, True)
@@ -153,7 +142,7 @@ def findings(helper, db, ledger, answer, reviewed, tested):
     verdicts = {helper["terminal_verdict"](line.lstrip("# ")) for line in answer.splitlines()}
     require(not problems and verdict in helper["VERDICTS"] and len(set(ids)) == len(ids)
             and verdicts & helper["VERDICTS"] == {verdict}
-            and sorted(ids) == sorted(declarations(answer))
+            and sorted(ids) == sorted(helper["declarations"](answer))
             and (rows or verdict == "VERDICT: APPROVE") and bool(rows) != helper["says_none"](ledger),
             code, "require a terminal verdict and one closed ledger row per finding, or No findings.")
     for row in rows:
@@ -525,14 +514,9 @@ def question_sweep(questions, sweep):
 def close_check(m, state, rev):
     db = m.git
     plan = m.read(rev, m.plan, BAD)
-    declarations = [line for line in plan.decode().split("\n") if line.strip().startswith("dvt-close")]
-    require(len(declarations) == 1 and declarations[0].startswith("dvt-close "), BAD,
-            "bind one dvt-close selection in the approved milestone plan")
-    contract = document(declarations[0].removeprefix("dvt-close ").encode(), BAD)
+    contract = close_selection(plan, BAD)
     require(contract.keys() == {"phases", "requirements", "questions", "slow"}
-            and isinstance(contract["phases"], list) and contract["phases"] and contract["phases"][-1] == m.phase
-            and all(text(p) and re.fullmatch(PHASE, p) for p in contract["phases"])
-            and len(set(contract["phases"])) == len(contract["phases"])
+            and contract["phases"][-1] == m.phase
             and isinstance(contract["questions"], list) and all(map(text, contract["questions"])),
             BAD, "name the required phases, terminal phase, questions and exit gates")
     validate_commands(contract["requirements"], contract["slow"])
@@ -555,6 +539,9 @@ def close_check(m, state, rev):
             peer = Milestone(db, m.unit["planning_dir"], m.name, scope)
             proof = peer.completion()
             require(proof.details["record_sha256"] == digest(m.read(rev, path, BAD)), BAD, "stale phase record")
+            core = m.contracts[rev]
+            if core and scope == core["core"][-1]:
+                require(proof.core == core, "DEPENDENCY", "the completed core must prove the approved dvt-mvp")
         body = m.read(rev, path, BAD).decode().replace("\r\n", "\n").partition("\n---\n")[2]
         section = check_sections(body, scope if scope in phases else "plan")["## Open questions"]
         questions.update(line.strip() for line in section.splitlines() if line.strip() not in ("", "None."))

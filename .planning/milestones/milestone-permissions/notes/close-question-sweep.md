@@ -1,0 +1,44 @@
+# Milestone permissions · Question sweep
+
+December 14, 2026. The original [plan](milestone-permissions-plan.md) is retained byte for byte. [001-plan](../001-plan.md) supplies the personal plan ruling. Later execution and close are separately delegated. These decisions apply to #144.
+
+| Source and question | Disposition | Evidence and limits |
+|---|---|---|
+| 001 and D1–2. Which decisions can carry forward? | Resolved | [002](../002-phase-1.md) fixes the comparison order and separates eligibility from authority. The spec gate selected no optional review. Each new milestone still needs its own delegation. No plan, spec, close ruling or usage record transfers. |
+| 002 and phase-1-r1/F2. Does exhaustion add an unnecessary field? | Resolved within the signed contract | Grant validation requires the same budget across every authorized alternative. Different budgets in one grant are invalid. Exhaustion therefore adds the same budget requirement for every candidate. The journey checks the exhausted reviewer change, whole commit combinations and a signed increase preserving earlier spend. Keep the general comparator's specified order. |
+| D3 and 003. Which proof and installation qualify? | Resolved for provisioned hosts | [003](../003-phase-2.md) requires an independent owner signature on the exact challenge, installation and account pins, reciprocal Git membership, a private ledger, separate witness and emergency hold. Settings or a receipt alone cannot qualify. Emergency recovery preserves known debits. |
+| 003 and phase-2-r1/F4. Can a caller rename an existing scope to bypass an earlier choice? | Resolved within the host boundary | [005](../005-phase-4.md) authenticates the active invocation at dispatch. [006](../006-phase-5.md) requires an independently verified fresh delegation and the private marker on resume across trees. The A4 tests remove the note, active proof and state. Unverified hand-off remains local. |
+| D4 and 003–004. How does a moved installation affect trust? | Resolved for the installed helper | [004](../004-phase-3.md) distinguishes equivalent literal commands from a new trust decision, checks all inheritors and keeps a single producer. A2 migrates disposable sources. Different commands, unsupported sources and missing observations stay pending. |
+| D5 and 001–005. What bounds a launch? | Resolved for offline MLX alone | The [real installed observation](phase-4-local-result.md) used an existing local model and denied networking. Reservations enforce calls and microdollars before launch at both levels. A short answer was insufficient for a full packet. The local cap is 1024 generation tokens. Paid and unverified automatic routes and automatic controllers remain unavailable. No provider bill is inferred. |
+| 005 and D6. What proves the owner experience? | Installed behavior only | [006](../006-phase-5.md) counts questions separately from diagnostics, driver observations and owner gates. It uses both plugin names and clients, a controlled transport and real Git. No claim of model quality, human approval or account discovery. |
+| Prior capture milestones, D6 and 004. Do real client hooks fire? | Accepted residual | Native Codex and interactive Claude Code discovery, reload, trust and firing remain unobserved. The owner controls future live verification. Measured implementation turns used their own authorized producer. |
+| D3. What if all trust stores roll back together? | Accepted residual | Joint privileged rollback, clock compromise, unrestricted owner-level execution and unverified installation trust remain outside the model. Disable reuse after known joint restore. Require an independent authority for stronger protection. |
+| Plan §§6–7. Are unrelated changes included? | Retired from this scope | #142, a general permissions doctor, paid qualification, publishing and GitHub issue updates remain separate owner decisions. |
+
+## Premises and refactoring
+
+The phase 1 and 2 mutation checks show why matching copies and refusal alone cannot prove behavior. Keep independent success cases and refusal mutations. Phase 2 recovery separates unpublished intent from a durable write. Phase 3 distinguishes sibling visibility from inherited impact. Phase 4 distinguishes zero remaining money from an overrun. These refine the controls already required by the plan. No earlier record calls for editing a numbered record or replacing a plan premise. No deferred refactoring obligation was found in the first four records.
+
+Phase 5 found that an empty set of changes could represent total refusal. Intake now requires a positive selected set. The owner may choose separate one-time scope when a prior standing allowance is unavailable. This never converts a refused standing action into a new permission. The preview and record paths use the same exclusion check. The first parity diagnostic moved earlier, so the test now asserts both refusals. The [phase 5 record](../006-phase-5.md) retains the review boundary. There is no remaining refactoring assignment or required plan repair.
+
+## Review history and operational limits
+
+The plan ledger now identifies the revision for all nine plan findings. The personal plan ruling is distinct from the review of earlier bytes. The owner changed the independent reviewer after the interrupted phase 3 attempt. There were ten phase launches including that interruption. The initial close review uses launch 11 of 12. One follow-up is available only for a blocking repair. The owner authorized local commits only. The coordinator verified 17 measured turns of 20, each with separate successful entry and completion checks and positive observations. The close does not authorize another implementation, installation, review or release.
+
+The superseded test snapshot at 56805eeb finished with the single known diagnostic mismatch and 92 other successes. The same selection on c8336359 exited 0 with all 93 successful. The branch range and reach replays on that test-only correction exited 0. The product scripts did not change.
+
+## Close review corrections and residuals
+
+The original packet remains at 0d72d69a. This appendix supersedes the earlier qualification boundary for the final grant bytes only. See the [verdict and status table](close-evidence.md) and [repeat MLX observation](close-local-result.md). The following rows are explicit residuals for the owner at the delegated close. Independent opinions cover exactly their original inputs. Reproduced faults have test and commit evidence. No independent approval of later repairs is inferred.
+
+| Source | Disposition and evidence |
+|---|---|
+| close-r1 F1 | Resolved. A real network-denied local review on 0.2.26 completed, returned the expected verdict and refused replay. The three observed digests match the final scripts. |
+| close-r1 F2, plan and 002 | The plan revision has personal owner approval. Phase 1 hardening at 5ee6f266 followed the only opinion. Six mutation failures before the repair and focused tests after it support the change. Accept the absence of an additional independent phase opinion. |
+| close-r1 F2, 003 | Phase 2 round 2 requested changes. 38555090 addressed two blocking findings about launcher caches and lost emergency holds plus three hardening findings. The signed recovery, cache, hold and verifier controls are recorded in 003. The follow-up limit and five self-inflicted findings ended review. Accept the residual that no independent phase opinion reviewed this final repair. |
+| close-r1 F2, 004 | Phase 3 round 3 requested changes. fb166136 fixed the blocking inherited-edit membership omission after the failing signed coverage case. The follow-up budget ended there. Accept the lack of a further phase opinion on this fix. |
+| close-r1 F2, 005–006 | Phase 4's approved packet predates the changed grant bytes. Phase 5's approval predates 56805eeb and the c8336359 test correction. The ten exclusion checks, 78 installed journeys, 93 parity cases and final MLX rerun support these revisions. Accept the absence of subsequent independent phase opinions. |
+| close-r1 F3, 006 | One parallel roadmap routing assertion failed. The same 158 routing and capture cases exited 0 in isolation. The cause is unknown. Accept the isolated result and carry any recurrence to the owner during CI investigation. |
+| close-r1 F3, plan §9 | The full suite has not run on 9206455e. The owner retains the CI result at merge. Existing CI runs the full matrix when 007-close.md reaches main. No early matrix or publication is claimed. |
+
+Close round 1 returned CHANGES_REQUESTED with two blocking evidence findings and one completeness finding, none caused by an earlier close repair. The delegated ruling permits the one follow-up for these blocking corrections, launch 12 of 12. Stop after that opinion. No additional credentials, reviewers or external qualification.

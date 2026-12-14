@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Extend the locked ledger for action limits and exact local commit approval. Usage is evidence only.",
+  "files": [
+    "skills/milestone/process-phase/scripts/milestone_grants.py"
+  ],
+  "receipts": [
+    "825edcce221a49c2847a8ca23ac968a3",
+    "279b7db6e52d495dafce91ef5920935c",
+    "90817fb5e763496ab27ba0de7279221f",
+    "c879e970c449463f88b6364b4e03b8c3"
+  ],
+  "version": 1,
+  "id": "36aa7292ed32417aa8daed5c49d3f950"
+}

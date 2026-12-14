@@ -21,6 +21,7 @@ from typing import NamedTuple
 PHASE = r"phase-([1-9][0-9]{0,3})([a-z]?)"
 NAME = r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"
 RECORD = r"([0-9]{3})-([A-Za-z0-9_.-]+)\.md"
+LEGACY_PIN = re.compile(rb"(?:\A|(?<=[\r\n]))(dvt-legacy-base [ \t]*\{[^\r\n]*)(?:\r\n?|\n|\Z)")
 SHA = r"[0-9a-f]{64}"
 DECISIONS = ("owner approved", "delegated (auto=true) approved")
 ACTIONS = {"start": ("ready", "active"), "pause": ("active", "paused"),
@@ -55,6 +56,8 @@ class Completion(NamedTuple):
     state: State
     details: dict
     artifacts: frozenset[str]
+    prerequisites: dict
+    core: dict | None
 
 
 def require(condition, code, message):
@@ -86,6 +89,168 @@ def document(data, code):
     return value
 
 
+def declaration(data, label, code, *, optional=False, prose=False):
+    """Only physical Markdown line endings delimit JSON, even inside a Unicode document."""
+    # Keep the prose keyword for spec callers. The same grammar applies to all documents.
+    # The phase tool supplies its scanner. Standalone readers load it once on first use.
+    global _declaration_lines
+    if "_declaration_lines" not in globals():
+        _declaration_lines = Milestone.companion("phase_tool.py")["_declaration_lines"]
+    lines = _declaration_lines(data, label)
+    if optional and not lines:
+        return None
+    require(len(lines) == 1 and lines[0].startswith(label + " "), code, f"bind exactly one {label} line")
+    try:
+        return document(lines[0][len(label)+1:].encode(), code)
+    except Refusal as exc:
+        raise Refusal(code, f"invalid {label}: {exc.args[1]}") from exc
+
+
+PREMISE = "BAD_PREMISE"
+
+
+def premise_claims(data):
+    """Select just the existing behavior this gate relies on."""
+    decision = declaration(data, "dvt-premises", PREMISE, optional=True)
+    if decision is None:
+        return {}
+    claims, depends = decision.get("claims"), decision.get("depends")
+    require(decision.keys() == {"claims", "depends"} and isinstance(claims, dict)
+            and isinstance(depends, list) and all(isinstance(k, str) and k in claims for k in depends)
+            and len(set(depends)) == len(depends), PREMISE, "invalid or duplicate premise dependencies")
+    for key, row in claims.items():
+        require(re.fullmatch(NAME, key) and isinstance(row, dict)
+                and isinstance(row.get("statement"), str) and row["statement"].strip(),
+                PREMISE, "expected a premise ID and a nonempty statement")
+        if row.get("kind") == "assumption":
+            require(row.keys() == {"kind", "statement"}, PREMISE, f"invalid assumption for premise {key}")
+        else:
+            require(row.keys() == {"kind", "statement", "input", "command", "observation", "expected"}
+                    and row["kind"] == "measured" and isinstance(row["input"], dict)
+                    and all(isinstance(row[k], str) and row[k].strip() for k in ("command", "expected", "observation"))
+                    and re.fullmatch(NAME, row["observation"]), PREMISE, f"invalid measured premise {key}")
+    for key in depends:
+        require(claims[key]["kind"] == "measured", PREMISE, f"premise {key} depends on an assumption")
+    return {key: claims[key] for key in depends}
+
+
+def premise_asset(root, asset, read):
+    """Use the approval's Git snapshot for a spec and regular project files for a roadmap."""
+    require(isinstance(asset, dict) and asset.keys() == {"path", "sha256"}
+            and isinstance(asset["sha256"], str) and re.fullmatch(SHA, asset["sha256"]),
+            PREMISE, "expected a premise asset path and SHA-256")
+    name = asset["path"]
+    if read is None:
+        path = safe(root, name)
+        require(path.is_file() and path.stat().st_nlink == 1, PREMISE, f"missing or unsafe premise file {name}")
+        content = path.read_bytes()
+    else:
+        literal_path(root, name)
+        content = read(name)
+    require(digest(content) == asset["sha256"], PREMISE, f"changed premise asset {name}")
+    return content
+
+
+def premise_revision(asset, root, rev):
+    commit = asset["revision"]
+    require(asset.keys() == {"revision"} and isinstance(commit, str)
+            and re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", commit)
+            and git(root, "merge-base", commit, rev).decode().strip() == commit,
+            PREMISE, "premise needs a full commit in the project history at this decision")
+
+
+def premise_observation(key, claim, row):
+    require(isinstance(row, dict)
+            and row.keys() == {"claim", "statement", "command", "input", "actual", "authorized", "artifact"}
+            and row["claim"] == key and row["authorized"] is True
+            and all(row[k] == claim[k] for k in ("statement", "command", "input"))
+            and row["actual"] == claim["expected"], PREMISE, f"missing or mismatched authorized observation for {key}")
+
+
+def premise_binding(root, decision, proof, *, history, read=None):
+    """Bind only selected claims and observations. Commands in notes are inert strings."""
+    claims = premise_claims(decision)
+    if not claims:
+        return None
+    if isinstance(proof, Path):  # A roadmap can leave unrelated proof work in draft.
+        proof = proof.read_bytes() if proof.is_file() else b""
+    observations = declaration(proof, "dvt-observations", PREMISE, optional=True) or {}
+    require(all(re.fullmatch(NAME, name) for name in observations), PREMISE, "invalid observation ID")
+    selected = {}
+    for key, claim in claims.items():
+        row = observations.get(claim["observation"])
+        premise_observation(key, claim, row)
+        try:
+            if "revision" in claim["input"]:
+                premise_revision(claim["input"], *history)
+            else:
+                premise_asset(root, claim["input"], read)
+            content = premise_asset(root, row["artifact"], read)
+            require(content == row["actual"].encode(), PREMISE, "artifact differs from the actual result")
+        except (OSError, ValueError) as exc:
+            reason = exc.args[1] if isinstance(exc, Refusal) else str(exc)
+            raise Refusal(PREMISE, f"premise {key}: {reason}") from exc
+        selected[key] = dict(claim=claim, observation=row)
+    return digest(encode(selected))
+
+
+def _pin_only(old, project):
+    """Remove just the pin and, for an unterminated last line, its required separator."""
+    pin = LEGACY_PIN.search(project)
+    if not pin:
+        return False
+    before, after = project[:pin.start()], project[pin.end():]
+    if before + after == old:
+        return not (before.endswith(b"\r") and after.startswith(b"\n"))
+    return (bool(old) and not after and not old.endswith((b"\r", b"\n")) and before.startswith(old)
+            and before[len(old):] in (b"\r", b"\n", b"\r\n"))
+
+
+def close_selection(plan, code):
+    contract = declaration(plan, "dvt-close", code)
+    phases = contract.get("phases")
+    require(isinstance(phases, list) and phases and all(isinstance(p, str) and re.fullmatch(PHASE, p) for p in phases)
+            and len(set(phases)) == len(phases), code, "name unique required phase IDs in dvt-close order")
+    return contract
+
+
+def core_contract(plan, phase):
+    mvp = declaration(plan, "dvt-mvp", "BAD_PLAN", optional=True)
+    if mvp is None:
+        return None
+    phases = close_selection(plan, "BAD_PLAN")["phases"]
+    core = mvp.get("core")
+    fields = {"outcome", "requirement", "command", "expected", "checkpoint"}
+    require(mvp.keys() == fields | {"version", "core"} and type(mvp["version"]) is int and mvp["version"] == 1
+            and all(isinstance(mvp[k], str) and mvp[k].strip() for k in fields)
+            and re.fullmatch(r"[a-zA-Z0-9]+(?:[_.-][a-zA-Z0-9]+)*", mvp["requirement"])
+            and mvp["command"] == mvp["command"].strip() and run_command(mvp["command"]),
+            "BAD_PLAN", "bind dvt-mvp version 1, outcome, requirement, command, expected result and checkpoint")
+    require(isinstance(core, list) and core and core == phases[:len(core)],
+            "BAD_PLAN", "dvt-mvp core must be a nonempty prefix of dvt-close phases")
+    require(phase is None or phase in phases, "BAD_PLAN", f"{phase} is not selected by dvt-close")
+    return mvp
+
+
+def verify_core(mvp, phase, receipt, proofs):
+    """Walk only verified dependency edges of this approval, starting at the consumer."""
+    if mvp is None:
+        return
+    core = mvp["core"]
+    if phase not in core:
+        terminal = proofs.get(core[-1])
+        require(terminal is not None and terminal.core == mvp,
+                "DEPENDENCY", f"need verified core proof for {core[-1]} under this dvt-mvp declaration")
+        return
+    if phase == core[-1]:
+        require(receipt["requirements"].get(mvp["requirement"]) == mvp["command"],
+                "COVERAGE", "bind the exact dvt-mvp core requirement and command")
+    for prior in reversed(core[:core.index(phase)]):
+        require(prior in receipt["dependencies"] and prior in proofs,
+                "DEPENDENCY", f"{phase} requires core dependency {prior}")
+        phase, receipt = prior, proofs[prior].state.receipt
+
+
 def literal_path(root, name):
     require(isinstance(name, str) and not re.search(r"[\x00-\x1f\\]", name) and not PureWindowsPath(name).drive
             and all(p.casefold() not in ("", ".", "..", ".git") for p in name.split("/")),
@@ -114,14 +279,16 @@ def git(root, *args, data=None):
 def route(pl, args, tool, workflow="milestone"):
     """Use the invoking installation's existing provider and workflow checks."""
     root = pl.root
+    preview = workflow == "phase" and getattr(args, "cmd", None) == "wave-exposure"
+    read_git = tool._exposure_git if preview else git
     require(root == tool.PROJECT_ROOT and not any(os.environ.get(k) for k in
             ("GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
              "GIT_LITERAL_PATHSPECS", "GIT_ICASE_PATHSPECS", "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS"))
-            and Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve() == root,
+            and Path(os.fsdecode(read_git(root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve() == root,
             "BAD_PROJECT", "run from the selected Git worktree without Git path overrides")
     safe(root, tool.PLANNING)
     require(not re.search(r"[:*?\[\]]", tool.PLANNING), "UNSAFE_PATH", "expected a literal planning directory")
-    require(tool.PLUGIN is not None, "WORKFLOW", "use the selected command from an installed plugin")
+    require(tool.PLUGIN is not None or preview, "WORKFLOW", "use the selected command from an installed plugin")
     for name in (".devtools/phase_tool.settings.json", ".devtools/workflow-routing.json",
                  ".devtools/workflow-routing/hooks.json", ".devtools-receipt.json", ".devtools.toml"):
         path = safe(root, name)
@@ -129,11 +296,14 @@ def route(pl, args, tool, workflow="milestone"):
     if tool.SETTINGS_FILE.is_file():
         document(tool.SETTINGS_FILE.read_bytes(), "SETTINGS")
     require(tool.load_settings() == tool.SETTINGS, "STALE", "phase settings changed during the check")
-    script = safe(tool.PLUGIN, "skills/workflow-routing/scripts/setup.py")
+    script = (safe(tool.PLUGIN, "skills/workflow-routing/scripts/setup.py") if tool.PLUGIN
+              else tool._exposure_sync_router(root, args.harness, safe))
     require(script.is_file(), "WORKFLOW", "missing workflow routing companion")
     routing = runpy.run_path(str(script))
     try:
-        routing["resolve_workflow"](root, plugin=tool.PLUGIN, harness=args.harness, requested=workflow)
+        clients = tool._exposure_clients(root, args.harness, routing, safe) if preview else [args.harness]
+        for client in clients:
+            routing["resolve_workflow"](root, plugin=tool.PLUGIN, harness=client, requested=workflow)
         _, state = routing["saved_route"](root)
         if state and state["planning_dir"] != tool.PLANNING:
             raise ValueError("planning_dir conflicts with the routing receipt")
@@ -144,16 +314,17 @@ def route(pl, args, tool, workflow="milestone"):
 class Checkout:
     """One Git snapshot with byte checks independent of filters or assume-unchanged."""
 
-    def __init__(self, root, tool):
+    def __init__(self, root, tool, *, revision=None):
         self.root = root
         self.tool = tool
-        self.head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
+        self.live = revision is None
+        self.head = revision or git(root, "rev-parse", "--verify", "HEAD").decode().strip()
         roots = git(root, "rev-list", "--max-parents=0", self.head).decode().splitlines()
         require(len(roots) == 1 and git(root, "rev-parse", "--is-shallow-repository").strip() == b"false",
                 "HISTORY", "need complete Git history with a single project root")
         self.project = roots[0]
         self.branch = git(root, "branch", "--show-current").decode().strip()
-        require(self.branch, "BAD_BRANCH", "detached HEAD cannot own a milestone phase")
+        require(not self.live or self.branch, "BAD_BRANCH", "detached HEAD cannot own a milestone phase")
         self.files = {}
         self.trees = {}
         self.blobs = {}
@@ -161,6 +332,7 @@ class Checkout:
         self.completed = {}
         self.visiting = set()
         self.inventories = {}
+        self.plan_reviews = {}
 
     def history(self, rev, path):
         """Follow the branch that introduced the file through ordinary merges."""
@@ -198,6 +370,10 @@ class Checkout:
         return self.blobs[entry[1]]
 
     def read(self, path, code="BAD_RECORD", optional=False):
+        if not self.live:
+            if optional and not self.tree(self.head, path):
+                return None
+            return self.historical(self.head, path, code)
         if path in self.files:
             return self.files[path]
         source = safe(self.root, path)
@@ -444,7 +620,7 @@ def decision_note(raw, expected, *, decisions=None):
 def verification():
     return Milestone.companion("phase_verification.py", record_header=record_header,
                                check_sections=check_sections, Milestone=Milestone, PHASE=PHASE,
-                               run_command=run_command)
+                               run_command=run_command, close_selection=close_selection)
 
 
 def roadmap(pl, args, tool, nn, state, path, replay):
@@ -478,7 +654,11 @@ class Milestone:
         self.target = f"{name}/phase-{int(number):02d}{suffix}"
         safe(checkout.root, self.notes)
         self.unit = dict(project=checkout.project, planning_dir=planning, milestone=name, phase=phase)
-        self.prerequisites = set()
+        self.prerequisites = {}
+        self.contracts = {}
+        self.legacy_base = None
+        self.legacy_reviews = set()
+        self.review_report = {}
         self._tests = None
         self._execution = None
 
@@ -527,7 +707,65 @@ class Milestone:
                 and cells[4:] == ["owner approved", ""], code, f"need one human-approved {dec} row for {marker}")
         return rows[0]
 
-    def binding(self, rev):
+    def legacy(self, rev, record, *, optional=False):
+        """Verify the first committed pin and the unchanged pair, including during replay."""
+        code = "LEGACY"
+        if self.legacy_base is None:
+            original = None
+            for change in self.git.history(self.git.head, self.project):
+                data = self.git.historical(change, self.project, code) if self.git.tree(change, self.project) else b""
+                pin = declaration(data, "dvt-legacy-base", code, optional=True)
+                if pin is None and original is None:
+                    continue
+                require(pin is not None and pin.keys() == {"commit"} and isinstance(pin["commit"], str)
+                        and re.fullmatch(r"[0-9a-f]{%d}" % len(self.git.head), pin["commit"]),
+                        code, "preserve one full dvt-legacy-base commit ID")
+                line = LEGACY_PIN.search(data).group(1)
+                if original is None:
+                    base = pin["commit"]
+                    self.ancestor(base, self.git.parent(change, code))
+                    original = line
+                require(line == original, code, "the original dvt-legacy-base pin changed")
+            if not original and optional:
+                return False
+            require(original, code, "missing dvt-mvp and no committed legacy pin")
+            self.legacy_base = base
+        base = self.legacy_base
+        project = self.read(rev, self.project, code)
+        if declaration(project, "dvt-legacy-base", code, optional=True) is None:
+            self.ancestor(rev, base)
+        else:
+            self.ancestor(base, rev)
+        pair = (self.plan, f"{self.home}/{record}")
+        unchanged = (all(self.git.tree(rev, p) == self.git.tree(base, p) for p in pair)
+                     and record == self.latest(base, "plan", code))
+        require(unchanged or optional, code, "only the unchanged legacy plan and ruling at the pin may omit dvt-mvp")
+        return unchanged
+
+    def plan_review(self, revision, path, live):
+        """Verify the ruling at introduction. Later evidence cannot backfill it."""
+        db = self.git
+        key = revision, path
+        if db.plan_reviews.get(key) or not live and key in db.plan_reviews:
+            return
+        script = safe(db.tool.PLUGIN, "skills/process-phase/scripts/review_tool.py")
+        require(script.is_file(), "MISSING_HELPER", "install review_tool.py for plan review")
+        helper = runpy.run_path(str(script))
+        ruling = self.read(revision, path, "BAD_RECORD")
+        problem = helper["plan_approval"](db.root, db.root / self.plan, revision, live, ruling,
+                                          crlf=db.crlf_checkout, report=self.review_report)
+        require(not problem, "PLAN_REVIEW", problem)
+        db.plan_reviews[key] = live
+
+    def ancestor(self, before, after):
+        message = "the legacy pin must establish pre-upgrade ancestry"
+        try:
+            common = git(self.git.root, "merge-base", before, after).decode().strip()
+        except Refusal as exc:
+            raise Refusal("LEGACY", message) from exc
+        require(common == before, "LEGACY", message)
+
+    def binding(self, rev, *, replay=False):
         project = self.read(rev, self.project, "NO_PROJECT")
         plan = self.read(rev, self.plan, "NO_PLAN")
         record = self.latest(rev, "plan", "MISSING_PLAN_GATE")
@@ -544,6 +782,11 @@ class Milestone:
             decision_note(self.read(revision, self.intake, "BAD_APPROVAL"),
                           dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
+        self.contracts[rev] = core_contract(plan, None if replay else self.phase)
+        if self.legacy(rev, record, optional=self.contracts[rev] is not None):
+            self.legacy_reviews.add(rev)
+        else:
+            self.plan_review(revision, path, self.git.live and rev == self.git.head)
         return dict(**self.unit, project_sha256=digest(project), plan_sha256=digest(plan),
                     plan_record=record, plan_record_sha256=digest(self.read(rev, path, "BAD_RECORD")))
 
@@ -559,7 +802,7 @@ class Milestone:
         require(all(re.fullmatch(RECORD, p) and not p.startswith("000-") for p in names)
                 and len({p[:3] for p in names}) == len(names) and names == sorted(names),
                 "BAD_RECORD", "invalid, duplicate, rewritten or out-of-order numbered record")
-        if rev == self.git.head:
+        if self.git.live and rev == self.git.head:
             folder = safe(self.git.root, self.home)
             current = sorted(p.name for p in folder.glob("[0-9]*-*.md"))
             staged = git(self.git.root, "ls-files", "-z", "--", pattern)
@@ -668,7 +911,10 @@ class Milestone:
         if "verification" in state.receipt:
             result["verification"] = verification()["replay"](self, state, rev, path, evidence)
         self.git.visiting.remove(self.target)
-        self.git.completed[self.target] = Completion(state, result, frozenset(retained | self.prerequisites | {path}))
+        for proof in self.prerequisites.values():
+            retained.update(proof.artifacts)
+        self.git.completed[self.target] = Completion(state, result, frozenset(retained | {path}),
+                                                     self.prerequisites, self.contracts[rev])
         return self.git.completed[self.target]
 
     def coverage(self, rev, receipt, spec):
@@ -702,6 +948,7 @@ class Milestone:
                 safe(self.git.root, path)
         deps = receipt["dependencies"]
         require(isinstance(deps, dict), "DEPENDENCY", "expected phase to record digest mapping")
+        proofs = {}
         for phase, sha in deps.items():
             require(re.fullmatch(PHASE, phase) and phase != self.phase,
                     "DEPENDENCY", f"invalid or cyclic dependency: {phase}")
@@ -720,7 +967,10 @@ class Milestone:
             for source in proof.artifacts:
                 require(self.git.tree(rev, source) == self.git.tree(self.git.head, source),
                         "BAD_RECORD", f"changed prerequisite evidence at the cited revision: {source}")
-            self.prerequisites.update(proof.artifacts)
+            proofs[phase] = proof
+            proofs.update(proof.prerequisites)
+        verify_core(self.contracts[rev], self.phase, receipt, proofs)
+        self.prerequisites.update(proofs)
 
     def approval_at(self, rev):
         """Validate a receipt against the plan gate, ruling and dependencies then present."""
@@ -728,23 +978,26 @@ class Milestone:
         receipt = document(raw, "BAD_APPROVAL")
         spec = self.read(rev, self.spec, "NO_SPEC")
         ruling = self.read(rev, self.ruling, "BAD_APPROVAL")
+        require(receipt.get("project") == self.git.project, "BAD_APPROVAL", "wrong project for this approval")
         binding = self.binding(rev)
         version = "milestone-phase/2" if "verification" in receipt else "milestone-phase/1"
         expected = dict(binding, format=version, spec_sha256=digest(spec), ruling_sha256=digest(ruling))
+        if rev in self.legacy_reviews and receipt.get("project_sha256") != binding["project_sha256"]:
+            # Only an existing receipt can retain the project digest from before the pin.
+            base = self.legacy_base
+            old = self.read(base, self.project, "LEGACY")
+            project = self.read(rev, self.project, "LEGACY")
+            require(self.git.tree(rev, self.approval) == self.git.tree(base, self.approval)
+                    and _pin_only(old, project),
+                    "BAD_APPROVAL", "only the legacy pin may change the approved project")
+            expected["project_sha256"] = digest(old)
         keys = expected.keys() | {"branch", "base_branch", "decision", "delegation_sha256", "hook_exception",
                                   "previous", "dependencies", "paths", "obligations", "requirements"}
-        # Markdown decoration cannot hide a declaration. A sentence about the option is prose.
-        # Only physical Markdown line endings delimit declarations. JSON strings
-        # can contain raw NEL, line separator and paragraph separator characters.
-        lines = re.split(r"\r\n?|\n", spec.decode())
         for field in ("acceptance", "execution", "verification"):
             label, code = "dvt-" + field, "BAD_" + field.upper()
-            declarations = [line for line in lines
-                            if re.search(rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*[\[{{]", line)
-                            or re.fullmatch(rf"\s*{label}(?:\s+(?:null|true|false))?\s*", line)]
-            if field in receipt or declarations:
-                require(len(declarations) == 1 and declarations[0].startswith(label + " ")
-                        and encode(document(declarations[0][len(label)+1:].encode(), code)) == encode(receipt.get(field)),
+            selection = declaration(spec, label, code, optional=True, prose=True)
+            if field in receipt or selection is not None:
+                require(selection is not None and encode(selection) == encode(receipt.get(field)),
                         code, f"bind exactly one {label} line in the spec and the approval")
                 keys.add(field)
         require(receipt.keys() == keys and all(receipt[k] == v for k, v in expected.items()),
@@ -763,6 +1016,12 @@ class Milestone:
         require(all(isinstance(receipt[k], str) and receipt[k].strip() for k in ("branch", "base_branch"))
                 and receipt["branch"] != receipt["base_branch"], "BAD_BRANCH", "expected distinct topic and base branches")
         self.coverage(rev, receipt, spec.decode())
+        def evidence(path):
+            if rev == self.git.head:
+                return self.git.read(path, PREMISE)
+            return self.git.historical(rev, path, PREMISE)
+
+        premise_binding(self.git.root, spec, spec, history=(self.git.root, rev), read=evidence)
         if "verification" in receipt:
             verification()["validate"](receipt)
         if "acceptance" in receipt:
@@ -771,7 +1030,8 @@ class Milestone:
             self.execution.validate(receipt, rev)
         return binding, receipt, digest(raw)
 
-    def state(self, revision):
+    def approval_history(self, revision):
+        """Validate the approval chain independently of later execution checkpoints."""
         binding, receipt, latest = self.approval_at(revision)
         previous, versions = None, {}
         clarified = set()
@@ -812,6 +1072,10 @@ class Milestone:
             previous = sha
             versions[sha] = row
         require(previous == latest, "BAD_APPROVAL", "approval not in the current history")
+        return binding, receipt, latest, versions, clarified
+
+    def state(self, revision):
+        binding, receipt, latest, versions, clarified = self.approval_history(revision)
         status, checkpoint, start, activation = self.checkpoint(revision, versions, latest)
         return State(binding, receipt, latest, status, checkpoint, start, activation, frozenset(clarified))
 
@@ -915,10 +1179,14 @@ def observe(pl, args, tool):
     records = milestone.inventory(checkout.head)
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
-        return dict(result, **milestone.binding(checkout.head), status="plan_approved")
+        return dict(result, **milestone.binding(checkout.head), status="plan_approved",
+                    legacy=milestone.contracts[checkout.head] is None,
+                    legacy_plan_review=checkout.head in milestone.legacy_reviews,
+                    plan_review=milestone.review_report or None)
     recorded = any(r[4:] == args.phase + ".md" for r in records)
     if recorded:
-        milestone.binding(checkout.head)
+        # The latest ruling must still be valid. Membership belongs to the record's own plan.
+        milestone.binding(checkout.head, replay=True)
         proof = milestone.completion()
         state = proof.state
         result.update(proof.details)
@@ -927,6 +1195,8 @@ def observe(pl, args, tool):
         require(args.action != "complete", "MISSING_RECORD", f"missing committed NNN-{args.phase}.md")
         result.update(status=state.status)
     receipt, latest, previous = state.receipt, state.approval, state.checkpoint
+    if milestone.contracts[result.get("record_revision", checkout.head)] is None:
+        result["legacy"] = True
     if not recorded or args.action == "branch" or args.action in ACTIONS:
         require(checkout.branch == receipt["branch"], "BAD_BRANCH", "use the approved local topic branch")
     result.update(state.binding, spec_sha256=receipt["spec_sha256"], approval_sha256=latest,

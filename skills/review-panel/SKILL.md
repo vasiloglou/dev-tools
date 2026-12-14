@@ -27,6 +27,12 @@ After a Full round, use `panel-gate` from the same project and with the
 same brief, pinned refs and approved digest. The driving harness determines
 the independent gate seat. Use Light for advisory reviews.
 
+For a selected plan review one Full panel consumes one round. Keep the
+numbered plan folder and bind `panel-round.json` to the actual round ID and
+packet SHA-256. Preserve each original Seat and Id in the ledger even when
+the synthesis groups reports. Transport permission cannot extend the plan
+budget. Keep the different-harness gate seat and all roster outcomes.
+
 ## Synthesize
 
 Prepare a JSON array of comparisons, each with an `id`, a `claim`, and `citations`. Each citation names a `seat`, the answer's `sha256`, a verbatim `quote`, and `stance` of `support` or `refute`. Set `unresolved` on ambiguous groupings. Run the shared helper's local validation command:

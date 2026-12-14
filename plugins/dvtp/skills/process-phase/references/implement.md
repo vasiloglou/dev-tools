@@ -54,6 +54,23 @@ not rerun the same tests merely to establish independence. Independent code
 review is optional, not part of every write round. The validation policy in
 `../SKILL.md` supersedes older review/rerun requirements.
 
+## First result on a version 1 roadmap
+
+After the audits below, use `phase_tool.py wave-accept NN 1 --candidate FULL_SHA --run-pytest`
+with the required tracks and explicit permission to execute project tests.
+The tool runs only the locked `mvp_case` with `--phase NN` in a temporary copy
+of the committed candidate. It needs exit 0 and a successful call. A skip,
+collection alone or a missing case blocks the fast-forward. Approval, a
+review, delegation and an override each leave execution permissions unchanged.
+
+At the first checkpoint show the input, action, expected and observed result,
+elapsed time, evidence and outstanding obligations. On failure or a missed
+checkpoint stop expansion, report the blocker and try the smallest authorized
+repair. Audit the repaired candidate before retry. After success, commit
+the integration and acceptance receipts. They bind the candidate, first plan,
+lock and node. Reuse the proof on retries and gap approval. Add one approved
+outcome at a time and keep the original example green.
+
 ## 1. Orchestration
 
 - **Test-driven, no replanning.** Once the plan is approved, implement to the locked tests and the approved plan. Do not redesign, re-plan, rewrite plans or open new design decisions. When a plan detail turns out wrong (a file list, a home, a task split), take the smallest change that turns the locked tests green, and record it as a deviation in the SUMMARY. Only a **critical** issue — a locked test that cannot go green as written, or an invariant (goldens, locked CX, or a project invariant in `.devtools/project.md`) that the plan would break — goes to the user, as one short question with a recommendation, before anything else changes.
@@ -64,7 +81,11 @@ review is optional, not part of every write round. The validation policy in
 - **3× stop rule.** If a paid run of a step exceeds its proven `prove.md` cost or time by more than 3×, stop fixing forward. Compare the implemented method with the proven one, replace or simplify it, and tell the user in one line. After any failed paid run, and before the second fix to the same step, write one retro line: "is this still the proven method?" The budget is the method-record row on the same asset; a step also stops with a retro line when it used under a third of that budget while items it was given stayed unprocessed (the driver records `coverage = items reviewed / items given`), and when any previously passing item is lost.
 
 - Plans run in `wave` order; tasks within a plan run strictly in sequence.
+- **Optional before admission.** Only on explicit request, use the [dependency-exposure skill](../../dependency-exposure/SKILL.md) on the committed roadmap plans. Ask about shared interfaces, including readers a solo plan may have missed. Check the preview against the actual admission before relying on it. Skip it to continue the usual caller search and manual checks. A refusal ends only the preview. Native milestones keep their own assignments.
+
+- **Hidden forecasts.** If the owner separately selects the [offline experiment](../../dependency-exposure/references/forecast.md), a separate operator keeps the preview and forecasts hidden from the supervisor and workers. Never start a trial, call a model or change dispatch on this instruction. For a renamed sync locate the skill by source in `.devtools-receipt.json`.
 - **Admit work before dispatch.** Run `phase_tool.py wave-start NN W` from the registered phase checkout before any adopted plan, direct supervisor task or coder starts. Commit approved plans, their contract and acceptance receipts first. The command creates and names the integration branch. Check out that branch for a solo plan. For parallel plans start tracks from the admitted base, then cherry-pick their commits onto the integration branch. Where branch registration is enabled, register each local integration and track branch with `branch --register NAME --phase NN` before dispatch. Registration-only edits to STATE can remain pending during acceptance. Keep concurrent work within the admitted wave and its track limit. A later-wave task waits even if its inputs appear ready. Never commit provisional work to the phase branch.
+- **Optional at first integration.** Only on explicit request, follow the [comparison instructions](../../dependency-exposure/SKILL.md#compare-the-first-candidate-or-a-repair). Before repairs, keep the assembled commit and each track tip with the original preview and admission. Use the supervisor's pinned manifest. Append `--candidate FULL_SHA --stage first --manifest FILE --manifest-sha256 HEX` to the same `wave-exposure` command. Use a separate pin and `--stage repair` for a later observation. If the first evidence is unavailable, append only `--missing-first` and keep it unknown. A refusal ends only this check. Check readers separately and continue normal audits and acceptance.
 - When Verify finds a gap, commit the active phase’s `NN-VERIFICATION.md`, enter `gaps_found`, register the added plan and approve the expanded plan set. For that boundary, `wave-start` accepts a new or updated report and a new or appended `NN-DISCUSSION-LOG.md`. Preserve the log’s existing bytes. Commit new search receipts directly under the configured component index’s `receipts/` directory with the exact IDs and contents recorded in the added plan’s approval. Where the index does not set `require_search`, approval binds no receipt. A new receipt named on the added plan’s `searched:` line is then admitted when it was committed with or before the plan’s approval and is unchanged since. Use ordinary, non-executable files for these artifacts. Unrelated product edits block the wave.
 - Between waves, `wave-start` also admits append-only edits to the phase's own `NN-CONTEXT.md`, `NN-TESTS.md`, `NN-INVENTORY.md` and `NN-DISCUSSION-LOG.md`. Keep their existing bytes; a rewrite of an earlier line blocks the wave. To amend an approved plan whose wave is not admitted yet (for example to add a file its track needs), edit it, enter `gaps_found`, run `dedup-init NN --gap-plan NN-MM --base COMMIT`, re-approve and commit; the plan-set manifest then records the new digest. A plan of an admitted or accepted wave stays fixed: add a gap plan instead. `wave-start` refuses a wave already admitted with other plan bytes, wave 1 included, and a plan already admitted in another wave. A plan approved before fenced `searched:` examples stopped counting keeps its recorded evidence: approvals replay it as it was read then.
 - When `advance --to implemented` reports `dedup: phase branch moved after reviewed integration` and the movement since the last accepted integration touches only the planning folder, test locks and acceptance-test packages, the owner may waive it: record a DEC row and pass `--override DEC-NNN`. The output's `moved_override` and STATE's `dedup_moved_overrides` record the DEC, the two commits and the unadmitted paths. Movement of any product path is never waivable; reconcile it through a wave.
@@ -322,6 +343,37 @@ For a project using coders, the supervisor stamps the re-lock commit with its ow
 
 ## 6. Summary, pausing, leaving
 
+For committed work, use the full IDs of the approved set before the work
+and its measured descendant. Run from the project root
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" status --planning --phase NN --base BASE --candidate TIP --format json
+```
+
+Check `ok` and copy `data.estimate_actual` into the summary outside the
+plans. Cite `base`, `candidate`, `original_sha256`, `estimate_sha256` and
+`approvals`. The state pointer and manifest at BASE must match every plan.
+Use the sum across that set, including later waves. A missing range in
+one plan leaves that category unestimated. Label partial work. Cite a
+shared observation once across summaries and avoid adding it twice.
+
+For each category give `original`, applicable `estimate`, `added`, `paths`
+and `ratio`. Check the classification against the project. Git numstat
+counts added lines once per destination, including edits in detected
+renames (50% similarity). Pure renames and deletions add zero. Separate
+the planning folder. Generated, build, dist and plugins directories and
+`.generated.` filenames take priority over fixture or fixtures directories,
+then test or tests directories and `test_` files. The remainder is source.
+Preserve `reason` and `unknown` paths. A ratio requires complete counts
+and a known positive ceiling.
+
+Copy `questions` with IDs and consumers for results above twice a positive
+upper bound. For example, 9,500 fixture lines against 2,700 raise
+`cost-fixtures`. Exactly 5,400 do not. At the next planning decision or
+close, explain the difference and how to narrow the method, for example
+by reusing a representative fixture. Keep the approved contract and
+budget checkpoints intact.
+
 - Record material deviations briefly. One that changes a LOCKED CX, a thesis or a test needs a human gate. DISCRETION choices get a one-line rationale.
 - Per plan, write `NN-MM-SUMMARY.md` (`templates/SUMMARY.md`): commits, focused tests/results, material deviations and unresolved failures. Do not create per-round evidence packets. Commit `docs(NN-MM): summary`.
 - For a counted WIP commit in a project using coders, stamp the coder or coders who wrote the staged work and immediately check `--base HEAD~1`. Resolve unknown authorship with the owner before committing.
@@ -352,7 +404,9 @@ Run `phase_tool.py wave-adopt NN --propose` to get the reviewed head and decisio
 marker. Put that exact marker in the Decision cell of a new owner-approved DEC
 in `.planning/DECISIONS.md`. Commit just the added DEC row.
 
-Run `phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN`, then
+Use `phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN`.
+For version 1, add `--run-pytest` with separate permission to observe the case
+on the reviewed head. A retry can reuse the bound receipt. Then run
 `phase_tool.py advance --to implemented` before making any further commits.
 Commit the adoption receipt with the state transition. The receipt binds the
 reviewed commit, approved plan set and DEC and states that adoption ran no wave

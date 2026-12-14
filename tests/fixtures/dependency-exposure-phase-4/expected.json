@@ -1,0 +1,48 @@
+{
+  "bookshop": [
+    {
+      "wave": 1,
+      "roster": ["01-01","01-02","01-03"],
+      "possible": 6,
+      "first": [],
+      "repair_only": [["01-01","01-02"]],
+      "prerequisites": [],
+      "overlap": [],
+      "read": [["01-01","01-02"]],
+      "import": [["01-01","01-02"]],
+      "symbol": [],
+      "union": [["01-01","01-02"]],
+      "forecast_vote": [["01-01","01-02"]],
+      "forecast_and_union": [["01-01","01-02"]],
+      "hits": 0,
+      "extra": 1,
+      "misses": 0,
+      "precision": 0,
+      "recall": null,
+      "rule_events": 0,
+      "forecast_events": 0,
+      "verified_statements": 1,
+      "statements": 3
+    },
+    {
+      "wave": 2,
+      "roster": ["01-04"],
+      "possible": 0,
+      "first": [],
+      "all_method_pairs": [],
+      "precision": null,
+      "recall": null,
+      "rule_events": 0,
+      "forecast_events": 1,
+      "verified_statements": 2,
+      "statements": 3
+    }
+  ],
+  "control": {
+    "roster": ["A", "B", "C"],
+    "first": [["A","B"],["B","C"]],
+    "union": [["A","B"],["C","A"]],
+    "vote": [["B","C"],["C","A"]],
+    "union_plus_vote": {"hits":2,"extra":1,"misses":0,"possible":6,"precision":0.6666666666666666,"recall":1}
+  }
+}

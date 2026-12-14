@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Merge the existing unattended controller from main unchanged. Reuse the accounting and capture helpers identified on the dependency-exposure parent. Preserve separate preview and controller probes in both plugins.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py"
+  ],
+  "receipts": [
+    "c557e63961984446b2de2bba8230bf92"
+  ],
+  "version": 1,
+  "id": "6e1aed619899437e933542d4d4dfe376"
+}

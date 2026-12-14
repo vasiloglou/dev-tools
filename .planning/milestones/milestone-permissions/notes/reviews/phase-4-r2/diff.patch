@@ -1,0 +1,832 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 109a20f1..521eb3d6 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.22
++0.2.23
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index e122bc50..fa6e1778 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,8 +39,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "1e1589ae5112c0bcf37129b88762e72c1269d8ab423d0a14df24f01e388c098f",
+-    "tests/fixtures/plugin-parity/cells.json": "36dbbc66d49bcc6fefbc7fd5e9dc73a7e57b36289ffa2882c860650f99b7c1ed",
++    "devtools/plugin_parity.py": "1297e805608b82a68f9b341913dff4e9aba91ba6e81cf2d82bf6fa7bbd1ca692",
++    "tests/fixtures/plugin-parity/cells.json": "7e44b34df6672d1bd26035712582148d323575cc01f9bcee4fc68542e5bbd106",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index f34210e9..86e76adf 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "36dbbc66d49bcc6fefbc7fd5e9dc73a7e57b36289ffa2882c860650f99b7c1ed"
++CASE_SHA256 = "7e44b34df6672d1bd26035712582148d323575cc01f9bcee4fc68542e5bbd106"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap"},
+@@ -963,8 +963,11 @@ print(sys.argv[1])
+         observed(adapter["PROFILE"], "(version 1)(allow default)(deny network*)")
+         observed(verdict(b"VERDICT: CHANGES_REQUESTED"), "VERDICT: CHANGES_REQUESTED")
+         valid = observed(verdict(answer.encode()), answer)
++        crlf = answer.replace("\n", "\r\n")
++        observed(verdict(crlf.encode()), crlf)
+         invalid = refused("local review refused", verdict, answer.encode() + b"more")
+         refused("local review refused", verdict, b"VERDICT: CHANGES_REQUESTED\n" + answer.encode())
++        refused("local review refused", verdict, b"Check VERDICT: handling.\r\n" + crlf.encode())
+         return valid, invalid
+ 
+     def milestone_grants(self, path):
+@@ -1044,6 +1047,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+             left = dict(calls=1, micro_usd=0)
+             observed(store.inspect()["remaining"], dict(cumulative=left, milestones=dict(first=left)))
+             before = _snapshot(home)
++            # The fixture route has no verified zero-cost runtime.
++            refused("milestone grant refused", store.check, **args)
+             # A free replay would fit. A new paid launch would not.
+             for identifier, amount in (("b", 0), ("c", 1)):
+                 with grants["locked"]() as tx:
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 617151fb..98e63d44 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "1e1589ae5112c0bcf37129b88762e72c1269d8ab423d0a14df24f01e388c098f",
+-        "tests/fixtures/plugin-parity/cells.json": "36dbbc66d49bcc6fefbc7fd5e9dc73a7e57b36289ffa2882c860650f99b7c1ed",
++        runner: "1297e805608b82a68f9b341913dff4e9aba91ba6e81cf2d82bf6fa7bbd1ca692",
++        "tests/fixtures/plugin-parity/cells.json": "7e44b34df6672d1bd26035712582148d323575cc01f9bcee4fc68542e5bbd106",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/docs/coders.html b/docs/coders.html
+index 0cce4b39..4502a6ec 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -108,8 +108,11 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+   <p>Token totals and API-equivalent prices describe observed use. A provider
+     quota or estimated cap cannot establish the cost of an entire future
+     launch. Only the opted-in offline MLX packet route can reserve zero
+-    additional provider spend. No automatic paid reviewer or controller
+-    qualifies. Private reservations count launches separately from requests
++    additional provider spend. Even with a zero dollar balance, the verified
++    route needs an unused call at both levels and spending within both ceilings.
++    Its 1,024-token generation limit leaves the 64 KiB output limit in force.
++    No automatic paid reviewer or controller qualifies.
++    Private reservations count launches separately from requests
+     and measured driver turns.</p>
+   <ol>
+     <li>Confirm the event worktree, active session and private journal against the
+diff --git a/docs/milestone.html b/docs/milestone.html
+index e5902d26..01bfde33 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -300,8 +300,12 @@ PY
+     client and stable milestone across trees and resumes. A separately delegated new milestone
+     may reuse matching standing terms without another grant signature while the
+     history is certain. Only <code>check</code> reads eligibility on resume.
+-    Never create a fresh marker to
+-    repair missing evidence. In that case stay local-only. A one-time choice carries
++    With zero money remaining at either level, it requires a call at both
++    levels and verifies every signed review alternative against the current
++    offline MLX runtime. A mixed set of routes, an overrun or a controller
++    request fails this check. Checking reserves nothing.
++    Never create a fresh marker to repair missing evidence. In that case
++    stay local-only. A one-time choice carries
+     no saved approval. A decline blocks the listed
+     actions across trees. Never remember blocks repository reuse while leaving separate
+     one-time choices available. Only a new signature on <code>prepare --restore @repository</code>
+@@ -402,9 +406,12 @@ PY
+     with canonical request bytes and an empty <code>io.BytesIO</code>. The
+     synchronous adapter uses a private working directory, a fixed offline
+     environment and a sandbox denying networking. It accepts up to 128 KiB
+-    including instructions and limits generation to 64 tokens and output to
+-    64 KiB. A missing or conflicting terminal verdict fails the call. Inspect
+-    the answer privately and close the buffer immediately. The response supplies
++    including instructions and limits generation to 1,024 tokens and output to
++    64 KiB. It preserves UTF-8 text and LF or CRLF endings verbatim. The last
++    line must be exactly <code>VERDICT: APPROVE</code> or
++    <code>VERDICT: CHANGES_REQUESTED</code>, with an optional final line ending.
++    A second <code>VERDICT:</code> anywhere, even in prose, fails the call.
++    Inspect the answer privately and close the buffer immediately. The response supplies
+     no automatic gate approval or assurance of review quality.</p>
+   <p>One launch consumes one call and its maximum incremental provider cost
+     at both levels before startup. A call counts a launch regardless of the
+@@ -421,8 +428,25 @@ PY
+     newline-terminated <code>message</code>, local Git <code>config_sha256</code>
+     and <code>hooks</code>, a map of active hook names to executable pins.
+     Verify the hook code and its dependencies independently. Use a self-contained
+-    local Git configuration with an executable pre-commit hook, local identity
+-    and no reliance on global settings. Unsupported configuration blocks use.</p>
++    local Git configuration and local identity. Global settings do not apply.</p>
++  <p>The helper accepts only <code>user.name</code>, <code>user.email</code>,
++    <code>core.repositoryFormatVersion</code> (0), <code>core.fileMode</code>,
++    <code>core.bare</code> (false), <code>core.logAllRefUpdates</code>,
++    <code>core.ignoreCase</code>, <code>core.precomposeUnicode</code>,
++    <code>core.hooksPath</code>, remote URL and fetch keys, and branch remote
++    and merge keys. Remote names cannot contain dots. Each full key must be
++    unique after lowercasing, including its subsection. Multiple fetch refspecs
++    for one remote or matching keys on branches named <code>Main</code> and
++    <code>main</code> block the action.</p>
++  <p>Git resolves the active directory, including a local <code>core.hooksPath</code>.
++    It must be the common Git hooks directory or inside the authorized worktree.
++    No symlink entries are allowed. Pin every executable file there except
++    <code>*.sample</code>. An executable <code>pre-commit</code> is mandatory.
++    The only optional executables are <code>prepare-commit-msg</code>,
++    <code>commit-msg</code> and the shared dev-tools launcher <code>dvt-python</code>.
++    The launcher is a hook dependency. Git runs the applicable hooks. An extra
++    executable such as <code>pre-push</code> blocks this action even though
++    Git would skip it during commit. Leave existing protections in place.</p>
+   <p>Keep other writers stopped. The helper verifies the attached topic,
+     parent, staged tree, paths and coder attribution and runs ordinary Git commit
+     with hooks enabled. It checks the resulting commit again. An uncertain
+diff --git a/skills/milestone/process-phase/references/review-and-record.md b/skills/milestone/process-phase/references/review-and-record.md
+index 90189bf8..07016057 100644
+--- a/skills/milestone/process-phase/references/review-and-record.md
++++ b/skills/milestone/process-phase/references/review-and-record.md
+@@ -202,6 +202,15 @@ obligation does not retroactively widen what the phase established.
+ For a separately authorized [private local commit](https://vasiloglou.github.io/dev-tools/milestone.html#actions),
+ verify the attached topic ref, current parent, exact staged tree, literal paths,
+ complete message, hooks and coder checks at use. Keep other writers stopped.
++Use only the supported local Git keys listed in the private action contract.
++Repeated keys (including multiple fetch refspecs), keys that collide after
++lowercasing and dotted remote names block the action. Git resolves the active
++hooks directory, including `core.hooksPath`. It must be the common hooks
++directory or inside the authorized worktree, with no symlink entries. Pin
++the mandatory executable `pre-commit` and any executable `prepare-commit-msg`,
++`commit-msg` or shared `dvt-python` launcher there. Except for `*.sample`,
++any other executable file blocks the action, even an unrelated `pre-push`.
++Keep the existing hooks and verify their dependencies independently.
+ On refusal do not retry by running Git directly. An uncertain result can mean
+ the branch already moved. Inspect its tip, parent, tree and message before
+ requesting any new operation. This authority covers no staging, hook bypass,
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index 1d6c5ff0..79635a62 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -183,8 +183,22 @@ settings and separate panel policy. No local answer supplies panel evidence,
+ qualifies an independent reviewer or approves a gate. Required panels still
+ need their own authorization and coordinator evidence.
+ 
++Allow up to 128 KiB including instructions. Generation stops at 1,024 tokens
++and the output limit is 64 KiB. The adapter preserves UTF-8 and LF or CRLF
++line endings verbatim. End with exactly `VERDICT: APPROVE` or
++`VERDICT: CHANGES_REQUESTED` on its own line, with at most one final line
++ending. A second `VERDICT:` marker anywhere, even in prose, fails the call.
++
++On resume, a zero dollar balance at either level requires verification of
++every signed review alternative against the current offline MLX runtime.
++Both levels must have calls left and neither may be over budget. The check
++reserves nothing. Dispatch consumes one call at each level and zero provider
++micro-USD.
++
+ Never start `_watch` directly. The ordinary one-time runner binds the watcher to
+-its original launch in memory or through a private pipe. No automatic request,
++its original launch in memory or through a private pipe. Only a matching pending
++launch in the `starting` state can record file drift or start a reviewer.
++A completed round stays closed. No automatic request,
+ command or permission can be recovered from `run.json`. Check the private
+ balances after interruption. A reserved launch remains charged even when the
+ result is unavailable. A fresh request for another launch needs its own scope
+diff --git a/skills/milestone/process-phase/scripts/local_review.py b/skills/milestone/process-phase/scripts/local_review.py
+index d2deed3b..34698396 100644
+--- a/skills/milestone/process-phase/scripts/local_review.py
++++ b/skills/milestone/process-phase/scripts/local_review.py
+@@ -93,7 +93,8 @@ def verdict(raw):
+         text = raw.decode("utf-8")
+     except UnicodeError:
+         raise ValueError(REFUSAL) from None
+-    last = text.removesuffix("\n").split("\n")[-1]
++    body = text[:-2] if text.endswith("\r\n") else text.removesuffix("\n")
++    last = body.rsplit("\n", 1)[-1]
+     require(last in ("VERDICT: APPROVE", "VERDICT: CHANGES_REQUESTED") and text.count("VERDICT:") == 1)
+     return text
+ 
+@@ -118,7 +119,7 @@ def _generate(host, approved, checks, packet, recheck):
+     sandbox, python, model = verify_runtime(host, approved, checks)
+     require(type(packet) is bytes and 0 < len(packet) <= INPUT_LIMIT)
+     command = [sandbox, "-p", PROFILE, python, "-I", "-B", "-m", "mlx_lm", "generate",
+-               "--model", model, "--prompt", "-", "--max-tokens", "64", "--temp", "0",
++               "--model", model, "--prompt", "-", "--max-tokens", "1024", "--temp", "0",
+                "--chat-template-config", '{"enable_thinking":false}', "--verbose", "false"]
+     # A private unlinked input avoids blocking on a full pipe while enforcing the output bound.
+     with tempfile.TemporaryDirectory(dir=host.state) as home, tempfile.TemporaryFile(dir=home) as source:
+diff --git a/skills/milestone/process-phase/scripts/milestone_grants.py b/skills/milestone/process-phase/scripts/milestone_grants.py
+index 830cc8c7..ec3359e7 100644
+--- a/skills/milestone/process-phase/scripts/milestone_grants.py
++++ b/skills/milestone/process-phase/scripts/milestone_grants.py
+@@ -746,6 +746,19 @@ def remaining(state, terms):
+                             for key in state["restrictions"]})
+ 
+ 
++def launch_capacity(state, terms, milestone):
++    """Require a call at both levels and distinguish an exact balance from an overrun."""
++    require(not state.get("uncertain"))
++    budget = validate_terms(terms)
++    spent = state["spent"]
++    local = spent["milestones"].get(milestone, dict.fromkeys(COUNTERS, 0))
++    balances = []
++    for level, row in (("milestone", local), ("cumulative", spent["cumulative"])):
++        require(row["calls"] < budget[level]["calls"] and row["micro_usd"] <= budget[level]["micro_usd"])
++        balances.append(budget[level]["micro_usd"] - row["micro_usd"])
++    return min(balances)
++
++
+ def sync_dir(path):
+     fd = os.open(path, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+     try:
+@@ -878,9 +891,13 @@ class Transaction:
+         denied.update(row["denied"])
+         if repairing:
+             require("setup" not in denied)
+-        if action in ("controller", "review") and not dispatch:
+-            balances = remaining(self.state, terms)
+-            require(all(balances["cumulative"].values()) and all(balances["milestones"][milestone].values()))
++        if action in ("controller", "review") and not dispatch and launch_capacity(self.state, terms, milestone) == 0:
++            # check() returns the whole action, without selecting a request.
++            # Every alternative it exposes must qualify for zero provider cost.
++            require(action == "review")
++            adapter, checks = local_adapter()
++            for approved in terms["actions"][action]:
++                adapter["verify_runtime"](self.host, approved, checks)
+         require(time.time() < terms["expires"])
+         return terms, router, denied
+ 
+@@ -894,12 +911,9 @@ class Transaction:
+         receipts = state.setdefault("reservations", {})
+         require(key not in receipts)
+         if action == "review":
+-            budget = validate_terms(terms)
++            require(maximum <= launch_capacity(state, terms, milestone))
+             spent = state["spent"]
+             local = spent["milestones"].setdefault(milestone, dict.fromkeys(COUNTERS, 0))
+-            for level, row in (("milestone", local), ("cumulative", spent["cumulative"])):
+-                require(row["calls"] < budget[level]["calls"]
+-                        and row["micro_usd"] + maximum <= budget[level]["micro_usd"])
+             for row in (local, spent["cumulative"]):
+                 row["calls"] += 1
+                 row["micro_usd"] += maximum
+@@ -1622,15 +1636,18 @@ def verified_action(tx, request, session):
+     return fresh
+ 
+ 
+-def dispatch_review(tx, request, terms, session, response):
+-    # Import siblings only after the complete installation and current grant
+-    # have been verified. Neither module consults PATH or a checkout for code.
++def local_adapter():
++    """Load the offline adapter only after verifying the installation and current grant."""
+     checks = SimpleNamespace(directory=directory, fields=fields, path_value=path_value, require=require,
+                              canonical=canonical, digest=digest, version=version, decode=decode, read=read,
+                              exists=exists, items=items, number=number, executable=executable, reader=reader,
+                              safe_mode=safe_mode, pinned_binary=pinned_binary, separate=separate, outside_git=outside_git)
++    return runpy.run_path(str(Path(__file__).with_name("local_review.py"))), checks
++
++
++def dispatch_review(tx, request, terms, session, response):
++    adapter, checks = local_adapter()
+     tool = runpy.run_path(str(Path(__file__).with_name("review_tool.py")))
+-    adapter = runpy.run_path(str(Path(__file__).with_name("local_review.py")))
+     packet = tool["local_packet"](tx.host, request, checks)
+     require(len(packet) <= adapter["INPUT_LIMIT"])
+     adapter["verify_runtime"](tx.host, request["approved"], checks)
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index b855c450..3be4c963 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -1293,6 +1293,15 @@ def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
+     name = run.get("reviewer")
+     if name not in REVIEWERS or "automatic" in run or "reservation" in run:
+         raise Stop("unsupported review launch")
++    if not pending or run.get("state") != "starting":
++        raise Stop("no pending review")
++    settings = load_runtime_settings(root)
++    require_legacy_review(settings)
++    expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
++    if (pending != _launch_digest(root, out, run, journal, settings)
++            or (run.get("argv"), run.get("stdout")) != expected
++            or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
++        raise Stop("no matching pending review")
+     brief = read_json(out / "brief.json")
+     changed = changed_files(root, out, brief)
+     if changed:  # the bytes moved between run's check and this start
+@@ -1300,19 +1309,7 @@ def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
+                    note="not started: " + "; ".join(changed))
+         write_json(out / "run.json", run)
+         return 1
+-    settings = load_runtime_settings(root)
+-    require_legacy_review(settings)
+-    argv = None
+-    if pending is not None:
+-        expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
+-        if (run.get("state") != "starting" or pending != _launch_digest(root, out, run, journal, settings)
+-                or (run.get("argv"), run.get("stdout")) != expected
+-                or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
+-            raise Stop("no matching pending review")
+-        argv = [part.replace("{dir}", str(out.resolve())) for part in expected[0]]
+-    elif (name in MODELS or run.get("state") != "done"
+-          or (run.get("argv"), run.get("stdout")) != command(name, settings)):
+-        raise Stop("no pending review")
++    argv = [part.replace("{dir}", str(out.resolve())) for part in expected[0]]
+     run.update(state="running", pid=os.getpid())
+     write_json(out / "run.json", run)
+     note, code = "", None
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 62b64e06..a144ed07 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -137,8 +137,8 @@
+     },
+     "milestone": {
+       "mode": "milestone",
+-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Accept a single terminal offline verdict and reserve a bounded launch once",
+-      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject conflicting verdicts, paid fallback and duplicate reservations",
++      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once",
++      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations",
+       "owners": {
+         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
+         "skills/process-milestone/SKILL.md": "attest-close",
+@@ -410,9 +410,9 @@
+     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+     "skills/process-milestone-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
+-    "skills/process-milestone-phase/references/review-and-record.md": "1bdde5de0a180b51996631a4b5490042d1c43c8a77b8b9040712d4a7351aac08",
++    "skills/process-milestone-phase/references/review-and-record.md": "16ffb54262ba35e04d9f0fa3694799c641456127fc6c793691965210a646ba6f",
+     "skills/process-milestone-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
+-    "skills/process-milestone-phase/references/review-tool.md": "86b2a5b20e064247861f841f234d510d15eb6bbce47566cf9aaf53482badbf5a",
++    "skills/process-milestone-phase/references/review-tool.md": "bd9c2bea6585facb3e5bdfabeec9599b8e30f98147ec7f2e7f0bce245c0dfc2b",
+     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-milestone-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
+     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+@@ -445,9 +445,9 @@
+       "dvtp": "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
+       "dvtm": "cf11d3f80214ef757e450008d0a58b981dd2cf5a779c79ba53afdc1a5fbe55ee"
+     },
+-    "skills/process-phase/references/review-and-record.md": "1bdde5de0a180b51996631a4b5490042d1c43c8a77b8b9040712d4a7351aac08",
++    "skills/process-phase/references/review-and-record.md": "16ffb54262ba35e04d9f0fa3694799c641456127fc6c793691965210a646ba6f",
+     "skills/process-phase/references/review-convergence.md": "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
+-    "skills/process-phase/references/review-tool.md": "86b2a5b20e064247861f841f234d510d15eb6bbce47566cf9aaf53482badbf5a",
++    "skills/process-phase/references/review-tool.md": "bd9c2bea6585facb3e5bdfabeec9599b8e30f98147ec7f2e7f0bce245c0dfc2b",
+     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-phase/references/spec-note-contract.md": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156",
+     "skills/process-phase/references/specify.md": {
+diff --git a/tests/test_milestone_actions.py b/tests/test_milestone_actions.py
+index a5747806..c2391e96 100644
+--- a/tests/test_milestone_actions.py
++++ b/tests/test_milestone_actions.py
+@@ -56,7 +56,11 @@ store = grants["GrantStore"]()
+ session = sys.stdin.buffer.read(32)
+ data = sys.stdin.buffer.read()
+ try:
+-    if args[0] == "account":
++    if args[0] == "check":
++        req = json.loads(data)
++        result = store.check(repo=Path(req["repo"]), client=req["client"],
++                             milestone=req["milestone"], action=req["action"])
++    elif args[0] == "account":
+         with grants["locked"]() as tx:
+             req = json.loads(data)
+             tx.reserve(req, tx.proof(), req["inputs"]["cost"])
+@@ -203,10 +207,13 @@ cat {shlex.quote(str(self.base / 'answer'))}
+                       settings_sha256=digest(canonical(tool["DEFAULT_SETTINGS"])))
+         return self.request(repo, "review", self.review, inputs, milestone)
+ 
+-    def staged(self, hook="exit 0", message=MESSAGE):
++    def staged(self, hook="exit 0", message=MESSAGE, *, local_hooks=False):
+         self.git(self.a, "config", "user.name", "Fixture")
+         self.git(self.a, "config", "user.email", "fixture@example.invalid")
+         directory = self.main / ".git/hooks"
++        if local_hooks:
++            self.git(self.a, "config", "core.hooksPath", ".githooks")
++            directory = self.a / ".githooks"
+         directory.mkdir(exist_ok=True)
+         check = directory / "pre-commit"
+         check.write_text(f"#!/bin/sh\necho ran >> {shlex.quote(str(self.log))}\n{hook}\n")
+@@ -234,6 +241,7 @@ def test_local_only_installed_and_replay(sandbox, provider, entry, client):
+     assert len(lab.log.read_text().splitlines()) == 1
+     assert "(version 1)(allow default)(deny network*)" in lab.log.read_text()
+     assert " -I -B -m mlx_lm generate --model " in lab.log.read_text()
++    assert " --prompt - --max-tokens 1024 --temp 0 " in lab.log.read_text()
+     assert ' --chat-template-config {"enable_thinking":false} --verbose false' in lab.log.read_text()
+     assert b"return a - b" in (lab.base / "input").read_bytes()
+     assert CANARY.encode() not in (lab.base / "input").read_bytes()
+@@ -326,6 +334,19 @@ def test_refuse_before_transport(sandbox, problem):
+         assert lab.inspect()["spent"]["cumulative"]["calls"] == int(problem == "drift")
+ 
+ 
++@pytest.mark.parametrize("provider", PROVIDERS)
++def test_local_verdict_preserves_line_endings_and_requires_one_marker(provider):
++    adapter = ROOT / "plugins" / provider / "skills" / ENTRIES[0] / "scripts" / LOCAL
++    verdict = runpy.run_path(str(adapter))["verdict"]
++    for raw in (ANSWER, b"VERDICT: APPROVE", b"No findings.\r\nVERDICT: APPROVE\r\n",
++                b"F1. Wrong sum.\r\nVERDICT: CHANGES_REQUESTED\r\n"):
++        assert verdict(raw).encode() == raw
++    for raw in (b"Check VERDICT: handling.\r\nVERDICT: CHANGES_REQUESTED\r\n",
++                b"VERDICT: APPROVE\r", b"VERDICT: APPROVE\r\n\r\n"):
++        with pytest.raises(ValueError, match="local review refused"):
++            verdict(raw)
++
++
+ @pytest.mark.parametrize("answer", [b"", b"VERDICT: APPROVE\nmore", b"**VERDICT: APPROVE**",
+                                     b"VERDICT: APPROVE\nVERDICT: CHANGES_REQUESTED", b"x"*65537 + ANSWER, b"\xff"])
+ def test_bad_output_is_charged_once(sandbox, answer):
+@@ -362,6 +383,29 @@ def test_interrupted_after_debit_no_reissue_or_single_store_restore(sandbox):
+     assert not lab.log.exists()
+ 
+ 
++@pytest.mark.parametrize("provider", PROVIDERS)
++def test_zero_balance_resume_requires_verified_local_review(sandbox, provider):
++    lab = Actions(sandbox, provider, budget=dict.fromkeys(("milestone", "cumulative"), dict(calls=1, micro_usd=0)))
++    scope = dict(repo=str(lab.a), client=lab.client, milestone="first", action="review")
++    before = lab.inspect()
++    assert lab.invoke(scope, mode="check") == lab.terms
++    assert lab.inspect() == before and not lab.log.exists()
++    # Route text alone cannot qualify an unverified runtime, or another alternative.
++    private(lab.config, canonical(dict(lab.runtime, endpoint="remote")))
++    lab.invoke(scope, mode="check", code=2)
++    private(lab.config, canonical(lab.runtime))
++    other = deepcopy(lab.review)
++    other["reviewer"]["route"] = "fixture"
++    lab.terms["actions"]["review"].append(other)
++    lab.terms["actions"]["controller"] = [dict(lab.terms["actions"]["capture"][0],
++        budget=lab.review["budget"], commands=[dict(executable=executable(lab.producer), argv=["observe"])])]
++    doc = lab.prepare("amend")
++    lab.apply(doc, lab.sign(doc))
++    lab.invoke(scope, mode="check", code=2)
++    lab.invoke(dict(scope, action="controller"), mode="check", code=2)
++    assert not lab.log.exists()
++
++
+ def test_last_free_call_across_worktrees(sandbox):
+     lab = Actions(sandbox, budget=dict.fromkeys(("milestone", "cumulative"), dict(calls=1, micro_usd=0)))
+     lab.driver(lab.a)
+@@ -373,6 +417,7 @@ def test_last_free_call_across_worktrees(sandbox):
+     assert sorted(r.returncode for r in done) == [0, 2], [r.stderr for r in done]
+     assert len(lab.log.read_text().splitlines()) == 1
+     assert lab.inspect()["remaining"]["cumulative"] == dict(calls=0, micro_usd=0)
++    lab.invoke(requests[0], mode="check", code=2)
+ 
+ 
+ def test_integer_accounting_exact_over_and_both_levels(sandbox):
+@@ -384,6 +429,10 @@ def test_integer_accounting_exact_over_and_both_levels(sandbox):
+                                   ("second", 3, 2), ("second", 2, 0), ("second", 0, 2)]:
+         req = lab.request(lab.a, "review", lab.review, {"cost": cost}, milestone)
+         lab.invoke(req, mode="account", code=code)
++        if cost == 5:
++            assert lab.invoke(req, mode="check") == lab.terms
++        if cost == 0:
++            lab.invoke(req, mode="check", code=2)
+     assert lab.inspect()["remaining"] == dict(cumulative=dict(calls=0, micro_usd=0),
+         milestones=dict(first=dict(calls=0, micro_usd=0), second=dict(calls=1, micro_usd=3)))
+     lab.terms["actions"]["review"][0]["budget"] = dict.fromkeys(("milestone", "cumulative"),
+@@ -391,13 +440,26 @@ def test_integer_accounting_exact_over_and_both_levels(sandbox):
+     doc = lab.prepare("amend")
+     lab.apply(doc, lab.sign(doc))
+     lab.invoke(lab.request(lab.a, "review", lab.review, {"cost": 0}, "second"), mode="account", code=2)
++    second = lab.request(lab.a, "review", lab.review, {}, "second")
++    lab.invoke(second, mode="check", code=2)
++    # After raising the cumulative ceiling to exactly the spend, only the first
++    # milestone has an overrun. Both have calls left under the amended terms.
++    lab.review["budget"] = dict(milestone=dict(calls=10, micro_usd=4), cumulative=dict(calls=10, micro_usd=7))
++    doc = lab.prepare("amend")
++    lab.apply(doc, lab.sign(doc))
++    lab.invoke(dict(second, milestone="first"), mode="check", code=2)
++    assert lab.invoke(second, mode="check") == lab.terms
+ 
+ 
+ @pytest.mark.parametrize("provider,entry", list(zip(PROVIDERS, ENTRIES)))
+-def test_exact_commit_with_hooks_and_no_replay(sandbox, provider, entry):
++@pytest.mark.parametrize("local_hooks", [False, True])
++def test_exact_commit_with_hooks_and_no_replay(sandbox, provider, entry, local_hooks):
+     lab = Actions(sandbox, provider, entry)
+     lab.driver()
+-    req = lab.staged()
++    req = lab.staged(local_hooks=local_hooks)
++    if local_hooks:
++        effective = lab.git(lab.a, "rev-parse", "--path-format=absolute", "--git-path", "hooks")
++        assert Path(effective) == lab.a / ".githooks"
+     assert lab.invoke(req) == dict(action="commit", decision="completed")
+     lab.invoke(req, code=2)
+     assert lab.log.read_text() == "ran\n"
+@@ -463,8 +525,12 @@ def test_watcher_cannot_reconstruct_dispatch_from_checkout(sandbox):
+ 
+ 
+ @pytest.mark.parametrize("provider", PROVIDERS)
+-def test_paired_probe_rejects_permissive_verdict(sandbox, provider):
+-    """Keep both installations identical. The installed refusal itself must catch this edit."""
++@pytest.mark.parametrize("mutation,diagnostic", [
++    ("lambda raw: raw.decode()", "missing refusal"),
++    (r"lambda raw: verdict(raw).replace('\r\n', '\n')", "expected"),
++])
++def test_paired_probe_rejects_permissive_verdict(sandbox, provider, mutation, diagnostic):
++    """Keep both installations identical. The installed verdict checks must catch both edits."""
+     runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
+     probes = runner["probe_requests"](json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes()))
+     local = {key: value for key, value in probes.items() if value[0] == "local_review"}
+@@ -475,12 +541,13 @@ original = load
+ def load(path, **shared):
+     namespace = original(path, **shared)
+     if path.name == "local_review.py":
+-        namespace["verdict"] = lambda raw: raw.decode()
++        verdict = namespace["verdict"]
++        namespace["verdict"] = """ + mutation + """
+     return namespace
+ """)
+     installed = runner["installed_probes"]
+     installed.__globals__["__file__"] = str(worker)
+-    with pytest.raises(ValueError, match="missing refusal"):
++    with pytest.raises(ValueError, match=diagnostic):
+         installed(provider, local)
+ 
+ 
+diff --git a/tests/test_own_index.py b/tests/test_own_index.py
+index 42dee6a3..591bcbb6 100644
+--- a/tests/test_own_index.py
++++ b/tests/test_own_index.py
+@@ -163,9 +163,10 @@ def test_the_index_shows_which_script_runs_which():
+     assert "- also_runs: plugins.parity\n" in release
+     assert reverse_edges("plugins.build") == ["plugins.parity", "plugins.release"]
+     assert reverse_edges("plugins.parity") == ["plugins.release"]
+-    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.grants", "milestone.permissions",
++    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.permissions",
+                    "phase.test_selection", "routing.prompt"):
+         assert reverse_edges(target) == ["plugins.parity"]
++    assert reverse_edges("milestone.grants") == ["plugins.parity", "review.rounds"]
+     assert reverse_edges("commits.check") == ["commits.install", "plugins.parity", "sync.copies"]
+     assert reverse_edges("commits.install") == ["handoff.notes", "plugins.parity"]
+     assert reverse_edges("handoff.notes") == ["cleanup.scan", "plugins.parity"]
+@@ -183,15 +184,18 @@ def test_the_index_shows_which_script_runs_which():
+                      "phase.codex_gate", "review.rounds", "routing.setup"]
+     for field in ("runs", "also_runs"):
+         assert f"- {field}: {', '.join(state_targets)}\n" in state
+-    assert reverse_edges("phase.state") == ["commits.check", "components.rules", "phase.codex_gate", "plugins.parity"]
+-    assert reverse_edges("coders.attribution") == ["phase.state", "plugins.parity"]
+-    assert reverse_edges("coders.capture") == ["phase.state", "plugins.parity"]
++    assert reverse_edges("phase.state") == [
++        "commits.check", "components.rules", "milestone.grants", "phase.codex_gate", "plugins.parity"]
++    assert reverse_edges("coders.attribution") == ["milestone.grants", "phase.state", "plugins.parity"]
++    assert reverse_edges("coders.capture") == ["milestone.grants", "phase.state", "plugins.parity"]
+     assert reverse_edges("coders.usage") == ["commits.check", "phase.state", "plugins.parity"]
+     assert reverse_edges("components.index") == [
+         "coders.attribution", "commits.check", "commits.install", "components.rules", "phase.codex_gate",
+         "phase.state", "plugins.parity"]
+-    for target in ("phase.coder_pool", "phase.codex_gate", "review.rounds"):
++    for target in ("phase.coder_pool", "phase.codex_gate"):
+         assert reverse_edges(target) == ["coders.attribution", "phase.state", "plugins.parity"]
++    assert reverse_edges("review.rounds") == ["coders.attribution", "milestone.grants", "phase.state", "plugins.parity"]
++    assert "- runs: milestone.grants\n" in entry("review.rounds")
+     rules = entry("components.rules")
+     for field in ("runs", "also_runs"):
+         assert f"- {field}: components.index, phase.state, routing.setup\n" in rules
+@@ -205,16 +209,19 @@ def test_the_index_shows_which_script_runs_which():
+         "commits.check", "components.index", "handoff.notes", "phase.codex_gate", "phase.state", "plugins.parity"]
+     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
+     grant_script = "skills/milestone/process-phase/scripts/milestone_grants.py"
+-    assert f"- modules: {grant_script}\n" in entry("milestone.grants")
+-    for field in ("runs", "also_runs"):
+-        assert f"- {field}: routing.setup\n" in entry("milestone.grants")
++    adapter = "skills/milestone/process-phase/scripts/local_review.py"
++    assert f"- modules: {grant_script}, {adapter}\n" in entry("milestone.grants")
++    grant_targets = ["routing.setup", "coders.attribution", "coders.capture", "phase.state", "review.rounds"]
++    assert f"- runs: {', '.join(sorted(grant_targets))}\n" in entry("milestone.grants")
++    assert f"- also_runs: {', '.join(grant_targets)}\n" in entry("milestone.grants")
+     result = index(ROOT, "review", "--all")
+     assert result.returncode == 0, result.stderr
+     review = result.stdout
+     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
+     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
+-    assert "## Run-time loads an entry states and the code does not show (42)\n" in review
+-    assert "milestone.grants: also_runs routing.setup\n" in review
++    assert "## Run-time loads an entry states and the code does not show (45)\n" in review
++    assert [row for row in review.splitlines() if row.startswith("milestone.grants: also_runs ")] == [
++        f"milestone.grants: also_runs {target}" for target in sorted(grant_targets) if target != "review.rounds"]
+     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
+         f"phase.state: also_runs {target}" for target in state_targets
+         if target not in ("phase.coder_pool", "review.rounds")]
+@@ -223,13 +230,14 @@ def test_the_index_shows_which_script_runs_which():
+         f"plugins.parity: also_runs {target}" for target in installed_targets if target != "routing.setup"]
+     assert [row for row in review.splitlines() if row.startswith("plugins.release: also_runs ")] == [
+         "plugins.release: also_runs plugins.parity"]
+-    assert "## Run-time loads the script cannot read (a setting, a computed path) (30)\n" in review
++    assert "## Run-time loads the script cannot read (a setting, a computed path) (31)\n" in review
+     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
+     rules_script = "skills/components/scripts/rules_check.py"
+     parity_script = "devtools/plugin_parity.py"
+     release_script = "devtools/release_plugins.py"
+     execution_calls = []
+     verification_calls = []
++    grant_calls = []
+     found = []
+     for row in unread:  # path:line (component): how
+         place, _, how = row.rpartition(": ")
+@@ -239,7 +247,7 @@ def test_the_index_shows_which_script_runs_which():
+         if path == parity_script:
+             assert "runpy.run_path(str(path), init_globals=shared)" in call
+         if path == grant_script:
+-            assert "runpy.run_path(str(self.plugin / ROUTER))" in call
++            grant_calls.append(call.strip())
+         if path == release_script:
+             assert 'subprocess.run([sys.executable, "-I", "-S", "-B", runner]' in call
+         if path == milestone_script:
+@@ -250,12 +258,15 @@ def test_the_index_shows_which_script_runs_which():
+             verification_calls.append(call)
+         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
+     assert len({row.split(" ")[0] for row in unread}) == len(unread), "each run-time call site should occupy its own line"
++    assert grant_calls == ["router = runpy.run_path(str(self.plugin / ROUTER))",
++                           'check = runpy.run_path(str(verification))["PRIVATE_CHECK"]']
+     assert sum("runpy.run_path(" in call for call in execution_calls) == 1
+     assert sum("subprocess.run([sys.executable," in call for call in execution_calls) == 1
+     # Both computed paths use review_tool.py. The private capture check runs inline with Python -c.
+     assert sum("runpy.run_path(" in call for call in verification_calls) == 1
+     assert sum("subprocess.run([sys.executable," in call and '"status"' in call for call in verification_calls) == 1
+     assert sorted(found) == sorted([(parity_script, "(plugins.parity)", "runs", False, True),
++                                    (grant_script, "(milestone.grants)", "runs", False, True),
+                                     (grant_script, "(milestone.grants)", "runs", False, True),
+                                     (release_script, "(plugins.release)", "runs", False, True),
+                                     ("skills/components/scripts/ontology_admission.py", "(components.ontology)", "runs", False, False),
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index dc77eb99..edd76b3b 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1046,6 +1046,7 @@ def test_paired_catalog(installed, side):
+         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
+         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
+     for entry in ("process-phase", "process-milestone-phase"):
++        paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
+         paths[f"skills/{entry}/scripts/milestone_grants.py"] = "100644"
+         paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
+     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
+@@ -1101,11 +1102,15 @@ def test_paired_invocation(installed, side):
+             # Pin the revised capture instructions independently, leaving all
+             # other protocol bytes subject to the original migration control.
+             start = b"## Required phase token recording\n"
++            driver = b"### Driver evidence for a private action\n"
+             end = b"## Reachability evidence for enabled projects\n"
+-            capture = body[body.index(start):body.index(end)]
++            capture = body[body.index(start):body.index(driver)]
++            evidence = body[body.index(driver):body.index(end)]
+             assert hashlib.sha256(capture).hexdigest() == (
+                 "b169479f6eca76c1826838fb34a0810b5a596eceed51d9a3f64a5577c3a99b93")
+-            protocol = protocol[:protocol.index(start)] + capture + protocol[protocol.index(end):]
++            assert hashlib.sha256(evidence).hexdigest() == (
++                "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
++            protocol = protocol[:protocol.index(start)] + capture + evidence + protocol[protocol.index(end):]
+         assert body.endswith(protocol)
+         assert ("allowed-tools" in fields) == (origin == "dvtp")
+         policy = plugin / POLICY.replace("process-phase", entry)
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index a53e4b5f..50ec5135 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -67,7 +67,7 @@ def project(tmp_path):
+     (root / "notes/plan.md").write_text("# Plan\n\nPhase 1 adds totals.\n")
+     (root / ".devtools.toml").write_text((ROOT / "examples/milestone-project.devtools.toml").read_text())
+     subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+-    assert sync.main(["apply", "--project", str(root)]) == 0
++    assert sync.main(["apply", "--as-is", "--project", str(root)]) == 0
+     with (root / "docs/components/COMPONENTS.md").open("a") as catalog:
+         catalog.write("\n### app.total\n- does: Compute the total\n- verbs: total\n"
+                       "- status: canonical\n- modules: src/app.py\n")
+@@ -416,19 +416,54 @@ def test_f3_a_changed_file_stops_the_run_before_any_command(project):
+     assert code == 1 and calls(project) == []
+ 
+ 
+-def test_f3_the_watcher_checks_the_bytes_again_before_it_starts_the_reviewer(project):
++def test_f3_the_watcher_checks_the_bytes_again_before_it_starts_the_reviewer(project, monkeypatch):
++    import runpy
+     plan_brief(project)
+     out_dir = project / "reviews/plan-r1"
+-    run = {"state": "starting", "reviewer": "codex", "argv": ["codex", "exec", "-o", "{dir}/review.md", "x"],
+-           "stdout": "review.log", "timeout_minutes": 1, "brief_sha256": sha(out_dir / "BRIEF.md")}
++    tool = runpy.run_path(str(project / SCRIPT))
++    settings = tool["load_runtime_settings"](project)
++    argv, stdout = tool["command"]("codex", settings)
++    run = {"state": "starting", "reviewer": "codex", "argv": argv,
++           "stdout": stdout, "timeout_minutes": 1, "brief_sha256": sha(out_dir / "BRIEF.md")}
+     (out_dir / "run.json").write_text(json.dumps(run))
++    pending = tool["_launch_digest"](project, out_dir, run, None, settings)
+     (project / "notes/plan.md").write_text("changed after run checked it\n")
++    before = (out_dir / "run.json").read_bytes()
+     code, out = review(project, "_watch", str(out_dir))
+-    assert code == 1 and calls(project) == []
++    assert code == 2 and calls(project) == []
++    monkeypatch.setitem(tool["watch"].__globals__, "reviewer_command", lambda *args: pytest.fail("launched"))
++    with pytest.raises(tool["Stop"], match="no matching pending review"):
++        tool["watch"](project, out_dir, pending=b"wrong")
++    assert (out_dir / "run.json").read_bytes() == before
++    assert tool["watch"](project, out_dir, pending=pending) == 1
++    assert calls(project) == []
+     run = json.loads((out_dir / "run.json").read_text())
+     assert run["state"] == "failed" and "changed since the brief: notes/plan.md" in run["note"]
+ 
+ 
++@pytest.mark.parametrize("drift", [False, True])
++def test_watcher_never_reenters_completed_round(project, monkeypatch, drift):
++    import runpy
++    assert plan_brief(project)[0] == 0
++    out = project / "reviews/plan-r1"
++    assert review(project, "run", str(out), "--reviewer", "claude", "--wait")[0] == 0
++    tool = runpy.run_path(str(project / SCRIPT))
++    run = json.loads((out / "run.json").read_bytes())
++    assert run["state"] == "done"
++    settings = tool["load_runtime_settings"](project)
++    digest = tool["_launch_digest"](project, out, run, None, settings)
++    before = {path: path.read_bytes() for path in out.iterdir()}
++    if drift:
++        (project / "notes/plan.md").write_text("later change\n")
++    assert review(project, "_watch", str(out))[0] == 2
++    monkeypatch.setitem(tool["watch"].__globals__, "reviewer_command", lambda *args: pytest.fail("relaunched"))
++    for pending in (None, digest):
++        with pytest.raises(tool["Stop"], match="pending review"):
++            tool["watch"](project, out, pending=pending)
++    assert {path: path.read_bytes() for path in out.iterdir()} == before
++    assert len(calls(project)) == 1
++
++
+ def test_f4_an_unfinished_round_fails_status_even_with_nothing_to_cover(project):
+     review(project, "brief", "reviews/pr7", "--subject", "pr", "--pr", "7", "--question", "q")
+     code, out = review(project, "status", "reviews/pr7")
+@@ -2593,15 +2628,21 @@ def test_verified_native_private_log(tmp_path, side, monkeypatch):
+     from test_usage_capture import fixture_driver
+     p = ProgressProject(tmp_path, side, "milestone")
+     _, path, out = verified_candidate(p)
+-    watch = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))["watch"]
++    # Keep the verified brief, but let the ordinary runner produce both results
++    # in place of the completed fixture supplied by verified_candidate.
++    (out / "run.json").unlink()
++    (out / "review.md").unlink()
++    monkeypatch.chdir(p.root)
++    main = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))["main"]
+ 
+     def fixture_command(argv, root, journal, run, sink, log):
+         sink.write(b"No findings.\nVERDICT: APPROVE\n")
+         log.write(b"fixture diagnostics")
+         return 0
+ 
+-    monkeypatch.setitem(watch.__globals__, "reviewer_command", fixture_command)
+-    assert watch(p.root, out) == 0
++    monkeypatch.setitem(main.__globals__, "preconditions", lambda name: [])
++    monkeypatch.setitem(main.__globals__, "reviewer_command", fixture_command)
++    assert main(["run", str(out), "--reviewer", "claude", "--wait"]) == 0
+     git_in(p.root, "add", "--", str(out / "run.json"))
+     git_in(p.root, "commit", "-qm", "fixture command completed")
+     private = fixture_driver(p)
+diff --git a/tests/test_toolchain.py b/tests/test_toolchain.py
+index 8cb37bd9..132309d7 100644
+--- a/tests/test_toolchain.py
++++ b/tests/test_toolchain.py
+@@ -103,7 +103,7 @@ def test_shipped_entry_inventory_smoke(tmp_path):
+     plugin_entries = list((ROOT / "plugins").glob("**/scripts/*.py"))
+     for side in ("dvtp", "dvtm"):
+         plugin = ROOT / "plugins" / side
+-        expected = {"phase_tool.py", "milestone_execution.py", "milestone_grants.py",
++        expected = {"phase_tool.py", "local_review.py", "milestone_execution.py", "milestone_grants.py",
+                     "milestone_permissions.py", "milestone_state.py",
+                     "milestone_tests.py", "codex_gate.py", "coder_pool.py", "review_tool.py", "phase_verification.py"}
+         scripts = plugin / "skills/process-phase/scripts"
+diff --git a/tests/test_usage_capture.py b/tests/test_usage_capture.py
+index 3edfde34..ea0eb6bc 100644
+--- a/tests/test_usage_capture.py
++++ b/tests/test_usage_capture.py
+@@ -240,21 +240,25 @@ class CaptureTest(unittest.TestCase):
+         self.assertEqual(report["totals"]["fresh_input"]["known"], 80)
+ 
+     def test_review_usage_on_older_python_preserves_the_plain_review(self):
++        from contextlib import chdir
++
+         review = runpy.run_path(str(REVIEW))
+         folder = self.repo / "legacy-round"
+         folder.mkdir()
+         (folder / "brief.json").write_text(json.dumps({"files": []}))
+-        (folder / "run.json").write_text(json.dumps({
+-            "state": "starting", "argv": [sys.executable, "-c", "print('Plain review')"],
+-            "stdout": "review.md", "reviewer": "claude", "model": "synthetic", "timeout_minutes": 1,
+-        }))
++        (folder / "BRIEF.md").write_text("Plain review fixture\n")
++        command = [sys.executable, "-c", "print('Plain review')"]
+ 
+         # This module cannot be imported on Python 3.9. Simulate that boundary
+         # without requiring a legacy interpreter on the test runner.
+-        with mock.patch.object(sys, "version_info", (3, 9, 6)), mock.patch.dict(
+-            sys.modules, {"usage_capture": None},
++        with chdir(self.repo), mock.patch.object(sys, "version_info", (3, 9, 6)), mock.patch.dict(
++            sys.modules, {"usage_capture": None}
++        ), mock.patch.dict(
++            review["main"].__globals__, preconditions=lambda name: [],
++            command=lambda name, settings: (command, "review.md"),
+         ):
+-            self.assertEqual(review["watch"](self.repo, folder, self.journal), 0)
++            self.assertEqual(review["main"](["run", str(folder), "--reviewer", "claude", "--wait",
++                                             "--usage-journal", str(self.journal)]), 0)
+         self.assertEqual((folder / "review.md").read_text(), "Plain review\n")
+         state = json.loads((folder / "run.json").read_bytes())
+         self.assertEqual(state["state"], "done")

@@ -88,13 +88,13 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+WORKFLOW_SHA256 = "b10e819c50b2d5e5753657730f32cc7433477c43c0db6f7e98029dbe15a9f987"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "9f2e3a7dd1fa14bca62e485dc8667df34f17e83797167254748a656955919036"
+CASE_SHA256 = "862e980d8764316f77b9e8c6c7b0ec54ec6901b273c74cdd70e3fb35cf4ea19c"
 CLIENTS = ("codex", "claude")
 MODES = {
-    "phase": {"planning", "roadmap"},
+    "phase": {"planning", "roadmap", "exposure"},
     "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
              "components", "ownership", "audit", "choices", "governance", "commits", "reach", "upgrade", "handoff", "cleanup"},
@@ -115,6 +115,14 @@ ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
                   "skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
                   "skills/commit-checks/references/feature-inventory.json"})
 
+ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
+              for entry in ("process-phase", "process-milestone-phase")
+              for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
+ADDITIONS.add("skills/coders/scripts/usage_controller.py")
+ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
+                  "skills/dependency-exposure/scripts/partition_forecast.py",
+                  "skills/dependency-exposure/references/forecast.md"})
+
 
 def require(condition, message):
     if not condition:
@@ -123,6 +131,10 @@ def require(condition, message):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def owner_json(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
 def matrix(dual):
@@ -251,11 +263,11 @@ def guidance(files, provider, owners, documents):
             name = Path(path).parent.name
             require(f"name: {name}\n" in body and f"Installed from the `{provider}` plugin" in body,
                     f"{path}: missing installed identity")
-            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-phase"):
+            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-phase", "dependency-exposure"):
                 guard = ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python", "${CLAUDE_PLUGIN_ROOT}/" + ROUTER,
                          "resolve", "--project", ".", "--harness", "HARNESS"]
                 if name != "process-phase":
-                    guard.extend(["--requested", "phase" if name == ENTRIES["phase"] else "milestone"])
+                    guard.extend(["--requested", "phase" if name in (ENTRIES["phase"], "dependency-exposure") else "milestone"])
                 commands = [shlex.split(line) for line in body.splitlines()
                             if line.lstrip().lstrip("\"'").startswith(guard[0]) and ROUTER in line]
                 require([args for args in commands if args[1:3] == guard[1:3]] == [guard]
@@ -286,16 +298,38 @@ def environment(root):
                 PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", LC_ALL="C")
 
 
+def fixture_python(root):
+    """Run and pin the same private executable even when CI shares its Python cache."""
+    source = Path(sys.executable).resolve(strict=True)
+    prefix = root / "fixture-python"
+    prefix.mkdir(mode=0o700)
+    (prefix / "bin").mkdir(mode=0o700)
+    python = prefix / "bin/python3"
+    # Keep the base runtime's standard library and relative libpython lookup.
+    (prefix / "lib").symlink_to(Path(sys.base_prefix) / "lib", target_is_directory=True)
+    expected = digest(source.read_bytes())
+    shutil.copyfile(source, python)
+    python.chmod(0o500)
+    require(python.stat().st_nlink == 1 and digest(python.read_bytes()) == expected,
+            "fixture Python copy differs from the running interpreter")
+    return python
+
+
 def install(root, provider):
+    (root / "installed plugins").mkdir(mode=0o700, exist_ok=True)
     return shutil.copytree(ROOT / "plugins" / provider, root / "installed plugins" / provider,
                            symlinks=True, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
 
 
-def invoke(cwd, *argv, code=0, env=None, stdin="", reason=""):
+def invoke(cwd, *argv, code=0, env=None, stdin="", reason="", private_stage=""):
     result = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=30)
-    require(result.returncode == code and reason in result.stderr,
-            f"{Path(argv[0]).name} expected exit {code} {reason}, got {result.returncode} "
-            f"{(result.stderr.strip() or result.stdout[:120])!r}")
+    if private_stage:
+        # Owner commands can return a private proposal. Report only the stage and status.
+        message = f"{private_stage} expected exit {code}, got {result.returncode}"
+    else:
+        message = (f"{Path(argv[0]).name} expected exit {code} {reason}, got {result.returncode} "
+                   f"{result.stderr.strip() or result.stdout[:120]}")
+    require(result.returncode == code and reason in result.stderr, message)
     return result.stdout, result.stderr
 
 
@@ -484,16 +518,49 @@ def exercise_route(project, plugins, provider, mode, client):
     return normalized, effects
 
 
-def milestone_setup(project, plugin, client):
-    """Read a native plan gate, then request an unapproved unit in the same checkout."""
+SAMPLE_PLAN = """# Plan
+## 4. Phase 1
+O1 List tracked sources
+dvt-mvp {"version":1,"outcome":"List sources","core":["phase-1"],"requirement":"LIST","command":"git ls-files src/sample.py","expected":"src/sample.py","checkpoint":"first run"}
+dvt-close {"phases":["phase-1","phase-2"],"questions":[],"requirements":{"exit":"git ls-files"},"slow":{"command":"pytest tests"}}
+"""
+
+
+def build_offline_plan_review(project, plugin, client, plan, question):
+    """Use the installed brief command and simulate a no-findings reply for a committed plan."""
+    helper = plugin / "skills/process-milestone-phase/scripts/review_tool.py"
+    folder = plan.parent / "reviews/plan-r1"
+    invoke(project, sys.executable, "-I", "-S", "-B", helper, "brief", folder, "--subject", "plan",
+           "--question", question, "--file", plan.relative_to(project), env=environment(project.parent))
+    review = load(helper)
+    reviewer = "claude" if client == "codex" else "codex"
+    settings = review["load_settings"](project / ".devtools/review_tool.settings.json")
+    argv, stdout = review["command"](reviewer, settings)
+    (folder / "review.md").write_text("No findings.\nVERDICT: APPROVE\n")
+    (folder / "FINDINGS.md").write_text("No findings.\n")
+    run = dict(state="done", exit=0, reviewer=reviewer, argv=argv, stdout=stdout,
+               model=settings[reviewer + "_model"] or "codex default",
+               effort=settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"],
+               brief_sha256=digest((folder / "BRIEF.md").read_bytes()),
+               review_sha256=digest((folder / "review.md").read_bytes()))
+    (folder / "run.json").write_text(json.dumps(run))
+    return folder
+
+
+def milestone_plan(project, plugin, client):
+    """Prepare a reviewed native plan in a disposable checkout."""
     env = environment(project.parent)
     home = project / ".planning/milestones/sample"
     (home / "notes").mkdir(parents=True)
     (project / ".planning/PROJECT.md").write_text("# Disposable project\n")
     plan = home / "notes/sample-plan.md"
-    plan.write_text("# Plan\n## 4. Phase 1\nO1 Read Git state\n")
+    plan.write_text(SAMPLE_PLAN + "dvt-plan-review " + json.dumps(dict(driver=client)) + "\n")
     name = plan.relative_to(project)
     checksum = digest(plan.read_bytes())
+    invoke(project, "git", "add", ".planning", env=env)
+    invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+           "commit", "-qm", "Commit draft", env=env)
+    folder = build_offline_plan_review(project, plugin, client, plan, "Can the first listing be demonstrated?")
     (home / "001-plan.md").write_text(f"""---
 milestone: sample
 station: plan
@@ -519,21 +586,53 @@ None
     invoke(project, "git", "add", ".planning", env=env)
     invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
            "commit", "-qm", "Record fixture plan", env=env)
+    return folder, checksum
+
+
+def milestone_setup(project, plugin, client):
+    """Read a native plan gate, then request an unapproved unit in the same checkout."""
+    env = environment(project.parent)
+    folder, checksum = milestone_plan(project, plugin, client)
     before = _snapshot(project.parent)
     answers = []
-    for unit, code in (("sample", 0), ("missing", 1)):
+    for unit, phase, refusal in (("sample", "phase-1", None), ("missing", "phase-1", "NO_PLAN"),
+                                 ("sample", "phase-3", "BAD_PLAN")):
         tool = plugin / "skills/process-phase/scripts/phase_tool.py"
         out, _ = invoke(project, sys.executable, "-I", "-S", "-B", tool, "milestone", "setup", "--name", unit,
-                        "--phase", "phase-1", "--harness", client, "--format", "json", env=env, code=code)
+                        "--phase", phase, "--harness", client, "--format", "json", env=env, code=int(bool(refusal)))
         require(_snapshot(project.parent) == before, "milestone setup changed project files")
         reply = json.loads(out)
-        if code:
-            answers.append(observed(reply["error"]["code"], "NO_PLAN"))
+        if refusal:
+            answers.append(observed(reply["error"]["code"], refusal))
         else:
             data = reply["data"]
+            observed(data["legacy"], False)
             answers.append(observed([data["target"], data["status"], data["plan_sha256"]],
                                     ["sample/phase-01", "plan_approved", checksum]))
+    (folder / "review.md").unlink()
+    before = _snapshot(project.parent)
+    out, _ = invoke(project, sys.executable, "-I", "-S", "-B", tool, "milestone", "setup", "--name", "sample",
+                    "--phase", "phase-1", "--harness", client, "--format", "json", env=env, code=1)
+    require(_snapshot(project.parent) == before, "missing plan review changed project files")
+    answers.append(observed(json.loads(out)["error"]["code"], "PLAN_REVIEW"))
     return {"milestone": answers}
+
+
+def premise_example(project):
+    """Observe once in the fixture. Both decisions rely on the same existing behavior."""
+    command = "git rev-parse --is-inside-work-tree"
+    actual = observed(invoke(project, *command.split())[0], "true\n")
+    artifact = project / "inside.txt"
+    artifact.write_bytes(actual.encode())
+    revision = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+    assumption = dict(kind="assumption", statement="Git recognizes the worktree.")
+    shared = dict(statement=assumption["statement"], command=command, input=dict(revision=revision))
+    claim = dict(shared, kind="measured", observation="inside", expected="true\n")
+    row = dict(shared, claim="git", authorized=True, actual=actual,
+               artifact=dict(path=artifact.name, sha256=digest(artifact.read_bytes())))
+    assumed, measured = ["dvt-premises " + json.dumps(dict(claims=dict(git=c), depends=["git"])) + "\n"
+                         for c in (assumption, claim)]
+    return assumed, measured, "dvt-observations " + json.dumps(dict(inside=row)) + "\n"
 
 
 def observed(value, expected):
@@ -612,6 +711,39 @@ def sync_feature_tools(project, plugin):
     (project / ".codex/hooks.json").write_text(json.dumps(dict(hooks=hooks)))
     return skills / "process-phase/SKILL.md"
 
+class _RoadmapProbe:
+    """A disposable, unmeasured roadmap. Observe the last effect before a revocation."""
+
+    def __init__(self, denied):
+        self.denied = denied
+        self.decisions = []
+        self.stages = []
+
+    def authorize(self, route, selected, unit, stage, work=None):
+        self.decisions.append(stage)
+        return stage != self.denied
+
+    def state(self):
+        done = ["02.1"] if "local-close" in self.stages else []
+        return dict(completed=done, closed=False, repair=False, recovery=False)
+
+    def reconcile(self, unit):
+        return True
+
+    def receipt(self, unit):
+        return unit in self.state()["completed"]
+
+    def stage(self, stage, unit, proof=None):
+        require(unit == "02.1" and proof is None, "unexpected roadmap binding")
+        self.stages.append(stage)
+        return True
+
+    def work(self, unit, stage):
+        raise AssertionError("unselected capture")
+
+    def review(self, stage, unit):
+        raise AssertionError("unselected review")
+
 
 class Probes:
     """One isolated interpreter and Git fixture per installed provider.
@@ -634,9 +766,17 @@ class Probes:
             sys.path.insert(0, str(plugin / "skills" / name / "scripts"))
 
     def dvt_python(self, path):
-        args = ["-I", "-S", "-B", "-c", "import sys; print(sys.argv[1])", "one argument"]
-        out, _ = invoke(self.root, path, *args)
-        _, err = invoke(self.root, path, *args, code=2, env=dict(os.environ, DVT_PYTHON="missing-interpreter"),
+        env = dict(os.environ)
+        env.pop("PYTHONDONTWRITEBYTECODE", None)
+        program = """import subprocess, sys
+child = subprocess.check_output([sys.executable, "-c", "import sys; print(sys.dont_write_bytecode)"])
+if not sys.dont_write_bytecode or child.strip() != b"True":
+    sys.exit("launcher allowed bytecode")
+print(sys.argv[1])
+"""
+        args = ["-I", "-S", "-c", program, "one argument"]
+        out, _ = invoke(self.root, path, *args, env=env)
+        _, err = invoke(self.root, path, *args, code=2, env=dict(env, DVT_PYTHON="missing-interpreter"),
                         reason="Set DVT_PYTHON")
         return observed(out, "one argument\n"), err
 
@@ -877,8 +1017,52 @@ class Probes:
             require(_snapshot(Path(folder)) == before, "digest refusal changed snapshot")
             return [values, json.loads(out)["coverage"]["observations"]], err.strip()
 
+    def _capture_checkout(self, path, journal, sibling, binding, harness):
+        key = digest(os.fsencode(self.root))
+        worktrees = {key: binding, digest(os.fsencode(sibling)): binding}
+        run = dict(binding, id=f"{harness}-local", status="open", worktree=key, harness=harness,
+                   turn=digest(f"{harness}:entry".encode()), session=digest(f"{harness}:fixture".encode()), observations=[])
+        journal.write_text(json.dumps(dict(version=1, worktrees=worktrees, runs=[run])))
+        before = _snapshot(journal.parent)
+        args = ["check", "--journal", journal, "--milestone", "fixture", "--phase", "phase-1",
+                "--harness", harness, "--session", "fixture"]
+        local = command(path, *args, env=dict(os.environ, DVT_CURRENT_TURN="entry"))
+        foreign = command(path, *args, "--repo", sibling, code=1)
+        listing = command(path, *args, "--repo", sibling, "--runs")
+        require(_snapshot(journal.parent) == before, "checkout check changed the synthetic fixture")
+        return dict(local=local, foreign=foreign, listing=listing)
+
+    def usage_controller(self, path):
+        args = ["inspect", "--repo", str(self.root), "--client"]
+        before = self.worktree()
+        out, _ = command(path, *args, "codex")
+        _, err = command(path, *args, "claude", code=1, reason="Select the supported Codex client.")
+        require(self.worktree() == before, "controller inspect changed the checkout")
+        tool = load(path)
+        route = dict(repo=str(self.root), branch=invoke(self.root, "git", "branch", "--show-current")[0].strip())
+        walks = {}
+        for harness in CLIENTS:
+            selected = dict(provider=self.plugin.name, scope="roadmap", harness=harness, milestone=None,
+                            phases=["02.1"], phase="02.1", verification=dict.fromkeys(
+                                ("native", "capture", "review", "refactoring"), False))
+            host = _RoadmapProbe(None)
+            observed(tool["advance"](route, selected, host), {"status": "completed"})
+            observed(tool["advance"](route, selected, host), {"status": "completed"})
+            stages = ["prepare", "ready", "ordinary", "gates", "regression", "local-close"]
+            positive = observed(host.stages, stages)
+            host = _RoadmapProbe("local-close")
+            refused("local-close", tool["advance"], route, selected, host, error=tool["Blocked"])
+            revoked = observed(host.stages, stages[:-1])
+            host = _RoadmapProbe(None)
+            opposite = "dvtm" if self.plugin.name == "dvtp" else "dvtp"
+            refused("admission", tool["advance"], route, selected | {"provider": opposite}, host,
+                    error=tool["Blocked"])
+            walks[harness] = [positive, revoked, observed([host.decisions, host.stages], [[], []])]
+        require(self.worktree() == before, "progress probe changed the checkout")
+        return [out.strip(), walks], err.strip()
+
     def usage_capture(self, path):
-        # Read synthetic completed coverage only. Never arm capture or invoke a hook.
+        # Read synthetic journal states. Never arm capture or invoke a hook.
         key = digest(os.fsencode(self.root))
         binding = dict(project=digest(os.fsencode(self.root / ".git")), milestone="fixture",
                        phase="phase-1", role="implementation", activation="fixture")
@@ -896,7 +1080,15 @@ class Probes:
             actual, = json.loads(command(path, *args, "phase-1")[0])
             _, err = command(path, *args, "phase-2", code=1, reason="arm the implementation worktree")
             require(_snapshot(Path(folder)) == before, "check changed synthetic journal")
-            return [actual["observations"], actual["tokens"]["fresh_input"]["known"]], err.strip()
+            sibling = Path(folder) / "linked checkout"
+            invoke(self.root, "git", "worktree", "add", "--quiet", "--detach", sibling)
+            try:
+                checks = {h: self._capture_checkout(path, journal, sibling, binding, h)
+                          for h in ("claude", "codex")}
+            finally:
+                invoke(self.root, "git", "worktree", "remove", sibling)
+            coverage = [actual["observations"], actual["tokens"]["fresh_input"]["known"]]
+            return [coverage, checks], err.strip()
 
     def governed(self, path):
         """Exercise one protected PR and both clients without client hooks or settings."""
@@ -1574,15 +1766,714 @@ class Probes:
         before = _snapshot(self.root)
         denied = json.loads(command(path, "roadmap", "get", "2", "--format", "json", code=1)[0])
         require(_snapshot(self.root) == before, "missing phase changed files")
-        (planning / "ROADMAP.md").unlink()
-        planning.rmdir()
-        return entry["id"], denied["error"]["code"]
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as scratch:
+            project = project_at(Path(scratch))
+            shutil.copyfile(self.root / CONFIG, project / CONFIG)
+            planning.rename(project / ".planning")
+            with chdir(project):
+                approved, refusal = self.roadmap_approval(path, project)
+        with tempfile.TemporaryDirectory() as temp:
+            found, refused = self._exposure(path, project_at(Path(temp)))
+        return [entry["id"], *approved, found], [denied["error"]["code"], *refusal, refused]
+
+    def planning_probe(self, path, project, plan):
+        """Keep approval separate from both advisory thresholds and outside scope."""
+        def retain(name, *files):
+            invoke(project, "git", "add", "--", *files)
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", name)
+            return invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+
+        def report(*bounds):
+            before = _snapshot(project)
+            result = json.loads(command(path, "status", "--planning", "--phase", "01",
+                                        "--format", "json", *bounds)[0])
+            require(before == _snapshot(project) and result["ok"], "planning status wrote files or failed")
+            return result["data"]
+
+        base = retain("Approved plan", ".planning")
+        original = plan.read_text()
+        plan.write_text(original + "detail " * len(original.split()) + "\n")
+        growth = report()["planning_growth"]
+        require(growth["owner_required"] is False, "growth alone exceeded authority")
+        warning = observed(growth["items"]["plan"]["growth_warnings"], ["initial", "previous"])
+        plan.write_text(original + 'dvt-obligation {"id":"CSV","scope":"outside","producer":"01","consumer":"02"}\n')
+        outside = report()["planning_growth"]
+        require(outside.get("owner_required") is True and outside["outside"] == ["CSV"],
+                "missing owner_required for outside scope")
+        stale = retain("Unapproved draft", plan)
+        (project / "scan.py").write_text("a = 1\nb = 2\nc = 3\n")
+        end = retain("Measure source", "scan.py")
+        cost = report("--base", base, "--candidate", end)["estimate_actual"]
+        question, = cost["questions"]
+        ratio = observed(cost["categories"]["source"]["ratio"], 3.0)
+        observed(question["category"], "source")
+        unbound = report("--base", stale, "--candidate", end)["estimate_actual"]
+        require(unbound["reason"] and unbound["categories"]["source"]["ratio"] is None
+                and not unbound["questions"], "unapproved estimate supplied a ratio")
+        return [warning, ratio], {"owner_required": outside["owner_required"], "ratio": None}
+
+    def roadmap_approval(self, path, project):
+        """Remove only one task claim, then restore it under the same test lock."""
+        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "commit", "-qm", "Before planning", "--allow-empty")
+        state = project / ".planning/STATE.md"
+        state.write_text('---\ncurrent_phase: "01"\nphase_status: tests_approved\nbase_branch: main\n---\n')
+        folder = project / json.loads(command(path, "init", "--phase", "01", "--format", "json")[0])["data"]["phase_dir"]
+        tests = project / "tests/acceptance/p01_scan/test_scan.py"
+        tests.parent.mkdir(parents=True)
+        cases = ["test_lists_files", "test_skips_hidden"]
+        tests.write_text("".join(f"def {name}(): assert False\n" for name in cases))
+        nodes = [tests.relative_to(project).as_posix() + "::" + name for name in cases]
+        (folder / "01-TESTS.md").write_text(
+            "## Traceability\n| # | Criterion | Test ids | Red reason | Kind |\n|---|---|---|---|---|\n"
+            + "".join(f"| {i} | Scan | `{node}` | AssertionError | contract |\n" for i, node in enumerate(nodes, 1)))
+        (folder / "01-EVIDENCE/red.txt").write_text("Fixture failures\n")
+        assumption, measured, proof = premise_example(project)
+        context = folder / "01-CONTEXT.md"
+        original = context.read_text()
+        template = (path.parents[1] / "templates/PROVE.md").read_text()
+        (folder / "01-EVIDENCE/prove.md").write_text(template.split("| G1 | | | | | | | | | | | |")[0] + proof)
+        lock = ("testlock", "--phase", "01", "--write", "--format", "json")
+        context.write_text(original + "\n" + assumption)
+        before = _snapshot(project)
+        refused_lock = json.loads(command(path, *lock, code=1)[0])
+        require(before == _snapshot(project), "unsupported premise changed test lock")
+        context.write_text(original + "\n" + measured)
+        command(path, *lock)
+        binding = json.loads((folder / "01-TESTLOCK.json").read_bytes())["premises_sha256"]
+        require(re.fullmatch("[0-9a-f]{64}", binding), "missing premise binding")
+        command(path, "dedup-init", "01")
+        plan = folder / "01-01-PLAN.md"
+        approve = ("advance", "--to", "plan_approved", "--format", "json")
+        for count in (1, 2):
+            claims = nodes[:count]
+            plan.write_text(
+                f"---\nwave: 1\nmvp_case: {nodes[0]}\nrequirements: [REQ-CORE-001]\nturns_green: {json.dumps(claims)}\n---\n"
+                "## Reuse\nsearched: list files\nexternal: none\nnew_component: fs.scan because none exists\n"
+                'dvt-estimate {"source":[1,1]}\n'
+                "<tasks>\n### 01-01-T1\n- **files:** `scan.py`\n- **turns_green:** "
+                + ", ".join(f"`{node}`" for node in claims) + "\n- **verify:** `pytest --phase 01`\n</tasks>\n")
+            if count == 1:
+                before = _snapshot(project)
+                denied = json.loads(command(path, *approve, code=1)[0])
+                require(before == _snapshot(project), "unclaimed test changed approval state")
+                reason, = denied["data"]["hard"]
+        approved = json.loads(command(path, *approve)[0])
+        receipt = folder / "01-EVIDENCE/dedup/accepted/01-01" / (digest(plan.read_bytes()) + ".json")
+        require(receipt.is_file() and "phase_status: plan_approved" in state.read_text(), "missing plan approval")
+        refusal = observed(refused_lock["error"]["code"], "BAD_PREMISE")
+        measured, unbound = self.planning_probe(path, project, plan)
+        return [approved["data"]["to"], *measured], [denied["error"]["code"], reason, refusal, unbound]
+
+    def _exposure(self, path, project):
+        """Exercise preview and comparison in both clients on separate sibling histories."""
+        folder = project / ".planning/phases/03-sample"
+        folder.mkdir(parents=True)
+        (project / ".planning/milestones").mkdir()
+        (project / "src").mkdir()
+        (project / "src/common.py").write_text("STEP = 1\n")
+        (project / "src/report.py").write_text("from common import STEP as size\n")
+        for name, file in (("03-01", "common"), ("03-02", "report")):
+            (folder / f"{name}-PLAN.md").write_text(
+                f"---\nphase: 03\nplan: {name}\nwave: 1\n---\n<tasks>\n### {name}-T1\n"
+                f"- **files:** `src/{file}.py`\n- **adds:** []\n</tasks>\n")
+        def git(*args):
+            return invoke(project, project.parent / "bin/git", "-c", "core.hooksPath=" + os.devnull,
+                          "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", *args,
+                          env=environment(project.parent))[0].strip()
+
+        git("add", ".")
+        git("commit", "-qm", "Draft plans")
+        base = git("rev-parse", "HEAD")
+        (project / "src/common.py").write_text("STEP = 1\ndef scale(): pass\nconvert = scale\n")
+        (project / "src/report.py").write_text("from common import STEP as size\nfrom common import scale as factor\n")
+
+        def assemble(*files):
+            git("read-tree", base)
+            git("add", "--", *files)
+            return git("commit-tree", git("write-tree"), "-p", base, "-m", "sample")
+
+        tracks = {"03-01": assemble("src/common.py"), "03-02": assemble("src/report.py")}
+        candidate = assemble("src/common.py", "src/report.py")
+        (project / "src/report.py").write_text("from common import convert\n")
+        indirect_tracks = {**tracks, "03-02": assemble("src/report.py")}
+        indirect = assemble("src/common.py", "src/report.py")
+        (project / "src/report.py").write_text("pass\n")
+        owner = self.plugin.name
+        other, = set(PROVIDERS) - {owner}
+        found, refused = {}, {}
+        for client in CLIENTS:
+            def check(*options, code=0):
+                before = _snapshot(project)
+                out, _ = invoke(project, sys.executable, "-I", "-S", "-B", path, "--format", "json",
+                                "wave-exposure", "03", "1", "--base", base, "--harness", client, *options, code=code)
+                require(_snapshot(project) == before, "wave evidence changed the project")
+                report = json.loads(out)
+                observed(report["ok"], code == 0)
+                return report["error"]["code"] if code else report["data"]
+
+            refused[client] = []
+            for mode, provider, code in (("phase", owner, 0), ("milestone", owner, 1), ("phase", other, 1)):
+                config = dict(version=1, workflow=mode, providers={client: provider},
+                              delivery={c: "plugin" if c == client else "disabled" for c in CLIENTS})
+                (project / CONFIG).write_text(json.dumps(config))
+                if code:
+                    refused[client].append(observed(check(code=code), "WORKFLOW"))
+                    refused[client].append(observed(check(*options, code=code), "WORKFLOW"))
+                    continue
+                data = check()
+                observed(data["base"], base)
+                require("comparison" not in data, "comparison ran without a request")
+                require("forecast" not in data, "forecast ran without a request")
+                pair, = data["pairs"]
+                site, = pair["witnesses"]
+                found[client] = observed([data["coverage"], pair["producer"], pair["consumer"], site["kind"],
+                                          site["path"], site["line"], site["module"], site["name"]],
+                                         ["complete", "03-01", "03-02", "import", "src/report.py", 1, "common", "STEP"])
+                record = dict(version=1, input_id=data["input_id"], attempt="sample-1", stage="first", base=base,
+                              candidate=candidate, phase="03", wave=1, tracks=tracks)
+                raw = json.dumps(record).encode()
+                manifest = project / "sample.json"
+                manifest.write_bytes(raw)
+                options = ["--manifest", manifest.name, "--manifest-sha256", digest(raw),
+                           "--candidate", candidate, "--stage", "first"]
+                result = check(*options)["comparison"]
+                observed([result["manifest_sha256"], result["candidate"], result["tracks"]],
+                         [digest(raw), candidate, tracks])
+                link, = result["sites"]
+                expected = [["03-01", "03-02"]]
+                found[client].extend(observed(
+                    [result["stage"], result["coverage"], result["planned"], result["tracked"], result["first_matches"],
+                     link["target"], link["definition_line"], link["name"], link["path"], link["line"]],
+                    ["first", "complete", expected, expected, expected, "src/common.py", 2, "scale", "src/report.py", 2]))
+                refused[client].append(observed(check(*options[:-1], "repair", code=1), "WAVE_INPUT"))
+                swapped = {"03-01": tracks["03-02"], "03-02": tracks["03-01"]}
+                manifest.write_text(json.dumps(dict(record, tracks=swapped)))
+                refused[client].append(observed(check(*options, code=1), "WAVE_INPUT"))
+                alias = json.dumps(dict(record, attempt="sample-2", candidate=indirect, tracks=indirect_tracks)).encode()
+                manifest.write_bytes(alias)
+                partial = check("--manifest", manifest.name, "--manifest-sha256", digest(alias),
+                                "--candidate", indirect, "--stage", "first")["comparison"]
+                found[client].append(observed(
+                    [partial["coverage"], partial["tracked"], partial["first_matches"], partial["extra_alerts"],
+                     partial["missed_pairs"], partial["lower_bounds"]["missed_pairs"]],
+                    ["partial", [], None, None, None, []]))
+                manifest.write_bytes(raw)
+        return found, refused
+
+    def partition_forecast(self, path):
+        """Score a direction separately from a repair reported with and without a pair."""
+        def pin(value):
+            return digest((json.dumps(value, indent=2, sort_keys=True) + "\n").encode())
+
+        def run(action, value, refusal=""):
+            out, err = command(path, action, stdin=json.dumps(value), code=2 if refusal else 0, reason=refusal)
+            if refusal:
+                observed(out, "")
+                return observed(err.strip(), "partition forecast: " + refusal)
+            observed(err, "")
+            return json.loads(out)
+
+        pair = ["03-01", "03-02"]
+        binding = dict(phase="03", wave=1, repository="a" * 64, base="b" * 40, source_root="src",
+                       plans=[dict(id=p, path=f"plans/{p}.md", sha256=pin(p)) for p in pair])
+        snap = dict(binding=binding, input_id=pin(binding), attempt="trial-1", first_attempt=True,
+                    project="sample", source="synthetic", files={pair[0]: ["src/a.py"], pair[1]: ["src/b.py"]})
+        request = dict(snapshot=snap, snapshot_sha256=pin(snap))
+        prepared = run("packet", request)
+        question = ("Which plans may need a shared primitive, or which role is missing? "
+                    "Suggest a grouping or order with a falsifiable reason. Use no tools. "
+                    "Give at most two risks or abstain.")
+        packet = dict(method="partition-v1", slots=[1, 2, 3], question=question, snapshot=snap)
+        checksum = pin(packet)
+        observed(prepared, dict(packet=packet, packet_sha256=checksum))
+        key = dict(pair=None, interface="job", role="loader", mechanism="unknown_field")
+        missing = dict(key, reason="Loading fails.\nThe reader rejects the new key.",
+                       partition="First\tadd a reader test.")
+        shared = dict(pair=pair, interface="src/a.py", role="caller", mechanism="missing_export",
+                      reason="A new import needs the export.", partition="Agree on its name first.")
+        calls = []
+        paired = dict(missing, pair=pair[::-1])
+        for number, risks in enumerate(([shared, missing], [paired, shared], []), 1):
+            call = dict(packet_sha256=checksum, submission=dict(call=number, status="ok", risks=risks))
+            observed(run("seal", dict(call, packet=packet)), dict(sha256=pin(call)))
+            calls.append(call)
+        common = dict(packet_sha256=checksum, coverage="complete")
+        data = dict(packet=packet, rules=dict(common, prerequisites=[], overlap=[], witnesses=[]),
+                    first=dict(common, stage="first", candidate="c" * 40, pairs=[pair],
+                               tracks={pair[0]: "d" * 40, pair[1]: "e" * 40}),
+                    repairs=dict(common, stage="repair",
+                                 events=[dict(key, evidence="f" * 64, verdict="verified", second=None)]))
+        pins = {k: pin(v) for k, v in data.items()}
+        attempt = dict(data, calls=calls, pins=dict(pins, calls=list(map(pin, calls))))
+        report = run("score", attempt)
+        vote = report["methods"]["forecast_vote"]
+        decision = run("decision", dict(waves=[attempt], packets=[checksum], source="synthetic",
+                                        privacy_breach=False, budget_breach=False))
+        mapped = dict(data["rules"], witnesses=[dict(key, pair=pair, kind="read")])
+        warned = run("score", dict(attempt, rules=mapped, pins=dict(attempt["pins"], rules=pin(mapped))))
+        failed = calls[:2] + [dict(calls[2], submission=dict(call=3, status="failed", risks=[]))]
+        failed_pins = dict(attempt["pins"], calls=list(map(pin, failed)))
+        partial = run("score", dict(attempt, calls=failed, pins=failed_pins))
+        positive = observed([vote["pairs"], vote["hits"], vote["possible"], report["statements"],
+                             report["verified_statements"], report["forecast_events"], report["incremental_events"],
+                             warned["rule_events"], warned["incremental_events"], decision["status"],
+                             partial["forecast_events"], partial["incremental_events"]],
+                            [[pair], 1, 2, 4, 2, 1, 1, 1, 0, "inconclusive", None, None])
+        event = data["repairs"]["events"][0]
+        duplicate = dict(data["repairs"], events=[event, dict(event, pair=pair, evidence="9" * 64)])
+        repeated = dict(attempt, repairs=duplicate, pins=dict(attempt["pins"], repairs=pin(duplicate)))
+        refusal = run("score", repeated, "duplicate event")
+        calls[0]["submission"]["risks"] = [shared]
+        return positive, [run("score", attempt, "digest mismatch"),
+                          run("packet", dict(request, answer=[]), "missing or unexpected fields"), refusal]
+
+    def local_review(self, path):
+        """Exercise the strict response contract without any model, client or account."""
+        adapter = load(path)
+        verdict = adapter["verdict"]
+        answer = "No findings.\nVERDICT: APPROVE\n"
+        observed(adapter["PROFILE"], "(version 1)(allow default)(deny network*)")
+        observed(verdict(b"VERDICT: CHANGES_REQUESTED"), "VERDICT: CHANGES_REQUESTED")
+        valid = observed(verdict(answer.encode()), answer)
+        crlf = answer.replace("\n", "\r\n")
+        observed(verdict(crlf.encode()), crlf)
+        invalid = refused("local review refused", verdict, answer.encode() + b"more")
+        refused("local review refused", verdict, b"VERDICT: CHANGES_REQUESTED\n" + answer.encode())
+        refused("local review refused", verdict, b"Check VERDICT: handling.\r\n" + crlf.encode())
+        return valid, invalid
+
+    def milestone_grants(self, path):
+        """Bind a real challenge to its bytes, principal and namespace at apply and use."""
+        harness = """
+import os, pwd, runpy, sys
+home = sys.argv.pop(1)
+pwd.getpwuid = lambda uid: pwd.struct_passwd(("fixture", "x", uid, os.getgid(), "", home, "/bin/false"))
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
+            home = Path(private) / "account"
+            previous = shutil.copytree(self.plugin, home.parent / "previous" / self.plugin.name)
+            repo = home.parent / "topic"
+            terms, signer, owner, other = self.grant_fixture(home, repo, previous)
+            cli = [sys.executable, "-I", "-S", "-B", "-c", harness, home, previous / path.relative_to(self.plugin)]
+            document, err = invoke(home, *cli, "prepare", stdin=terms, private_stage="grant prepare")
+            require(not err and json.loads(document)["terms"] == json.loads(terms), "missing grant proposal")
+
+            def request(signature):
+                return owner_json(dict(document=document, signature=signature))
+
+            pending = _snapshot(home)
+            out, error = invoke(home, *cli, "apply", code=2, stdin=request(""))
+            require(not out and pending == _snapshot(home), "unsigned apply produced output or state")
+            observed(error, "milestone grant refused\n")
+
+            def sign(message, key, namespace="dev-tools-milestone-grant"):
+                return invoke(home, signer, "-Y", "sign", "-n", namespace, "-f", key, stdin=message)[0]
+
+            valid = sign(document, owner)
+            invalid = (sign(document + "\n", owner), sign(document, other),
+                       sign(document, owner, "other-namespace"))
+            require(valid and all(invalid) and len({valid, *invalid}) == 4, "missing signature controls")
+            try:
+                for wrong in invalid:
+                    observed(invoke(home, *cli, "apply", code=2, stdin=request(wrong)), ("", error))
+                    require(pending == _snapshot(home), "invalid signature changed the pending grant")
+                observed(invoke(home, *cli, "apply", stdin=request(valid)), ("", ""))
+                observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], True)
+
+                # Isolate use-time verification by keeping every state digest valid.
+                ledger = home / ".devtools-grants/ledger.json"
+                witness = home / ".devtools-grant-witness/head.json"
+                state = json.loads(ledger.read_bytes())
+                observed(state["grant"], json.loads(request(valid)))
+                for wrong in invalid:
+                    state["grant"]["signature"] = wrong
+                    self.grant_pair(ledger, witness, state)
+                    observed(json.loads(invoke(home, *cli, "inspect")[0])["active"], False)
+            except (ValueError, KeyError, TypeError):
+                raise ValueError("grant signature controls failed") from None
+            # Reuse the verified fixture and signer. Model a prior delegated start.
+            state["grant"]["signature"] = valid
+            state["restrictions"]["first"] = dict(choice="standing", denied=[])
+            state["revision"] += 1
+            self.grant_pair(ledger, witness, state)
+            cli[-1] = path
+            self.capture_upgrade(home, repo, previous, cli, lambda data: sign(data, owner, "dev-tools-capture-repair"))
+            self.action_limits(home, repo, path)
+            return 2, error.strip()
+
+    def action_limits(self, home, repo, path):
+        """Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores."""
+        import pwd
+
+        grants = load(path)
+        account = pwd.struct_passwd(("fixture", "x", os.getuid(), os.getgid(), "", str(home), "/bin/false"))
+        with patch.object(pwd, "getpwuid", return_value=account):
+            store = grants["GrantStore"]()
+            args = dict(repo=repo, client="codex", milestone="first", action="review")
+            terms = store.check(**args)
+            request = dict(id="b" * 64, action="review", milestone="first", approved=terms["actions"]["review"][0])
+            with grants["locked"]() as tx:
+                tx.reserve(request, tx.proof(), 7)
+            left = dict(calls=1, micro_usd=0)
+            observed(store.inspect()["remaining"], dict(cumulative=left, milestones=dict(first=left)))
+            before = _snapshot(home)
+            # The fixture route has no verified zero-cost runtime.
+            refused("milestone grant refused", store.check, **args)
+            # A free replay would fit. A new paid launch would not.
+            for identifier, amount in (("b", 0), ("c", 1)):
+                with grants["locked"]() as tx:
+                    refused("milestone grant refused", tx.reserve, dict(request, id=identifier * 64),
+                            tx.proof(), amount)
+            refused("milestone grant refused", store.dispatch, owner_json(request).encode(), session=bytes(32))
+            observed(_snapshot(home) == before, True)
+            with grants["locked"]() as tx:
+                tx.reserve(dict(request, id="c" * 64), tx.proof(), 0)
+            zero = dict(calls=0, micro_usd=0)
+            observed(store.inspect()["remaining"], dict(cumulative=zero, milestones=dict(first=zero)))
+            with grants["locked"]() as tx:
+                refused("milestone grant refused", tx.reserve, dict(request, id="d" * 64), tx.proof(), 0)
+
+    def capture_upgrade(self, home, repo, previous, cli, sign):
+        """Require the actual reviewed edit and an unsigned refusal at each installed entry."""
+        store = home / ".devtools-grants"
+        pins = json.loads((store / "host.json").read_bytes())
+        pins["previous_root"] = pins["installation"]["root"]
+        pins["installation"]["root"] = str(self.plugin)
+        (store / "host.json").write_text(owner_json(pins))
+        shutil.rmtree(previous)
+        request = dict(repo=str(repo), client="codex", milestone="first")
+        source = repo / ".codex/hooks.json"
+        source.parent.mkdir()
+        sources = dict(project=[str(source)], user=[], managed=[], plugin=[], parent=[], other=[])
+        inventory = dict(version=1, complete=True, quiescent=True, request=request,
+                         sources=sources, controllers=[], unrelated=[])
+        (store / "capture-inventory.json").write_text(owner_json(inventory))
+        (store / "capture-inventory.json").chmod(0o600)
+        capture = "skills/coders/scripts/usage_capture.py"
+        args = ["hook", "--harness", "codex", "--journal", str(home / "journal"), "--trace-root", str(home / "traces")]
+        python = str(Path(sys.executable).resolve())
+        old = shlex.join([python, str(previous / capture), *args])
+        new = shlex.join([python, "-E", "-s", "-S", "-B", str(self.plugin / capture), *args])
+
+        def settings(value):
+            return dict(preserve=True, hooks={event: [dict(hooks=[dict(type="command", command=value)])]
+                                              for event in ("UserPromptSubmit", "Stop")})
+
+        source.write_text(owner_json(settings(old)))
+        source.chmod(0o600)
+        before = _snapshot(home.parent)
+        out, err = invoke(home, *cli, "capture-preview", stdin=owner_json(request), private_stage="capture preview")
+        view = json.loads(out)
+        plan = view["proposal"]
+        require(not err and view["status"] == "stale" and view["next"] == "review-exact-edit"
+                and plan["source"]["path"] == str(source) and plan["inventory"] == inventory
+                and plan["old"] == dict.fromkeys(settings(old)["hooks"], old)
+                and plan["new"] == dict.fromkeys(settings(new)["hooks"], new), "wrong capture proposal")
+        proof = dict(request=request, document=owner_json(plan), signature="")
+        observed(invoke(home, *cli, "capture-apply", code=2, stdin=owner_json(proof)), ("", "milestone grant refused\n"))
+        require(_snapshot(home.parent) == before, "capture preview or refusal changed files")
+        proof["signature"] = sign(proof["document"])
+        out, err = invoke(home, *cli, "capture-apply", stdin=owner_json(proof), private_stage="signed capture apply")
+        require(not err and json.loads(out) == dict(status="repaired", next="reload-and-review")
+                and json.loads(source.read_bytes()) == settings(new), "missing capture repair")
+        after = _snapshot(home.parent)
+        for snapshot in (before, after):
+            del snapshot[source.relative_to(home.parent)]
+        require(after == before, "capture repair changed unrelated files")
+
+    @staticmethod
+    def grant_pair(ledger, witness, state):
+        raw = json.dumps(state, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        head = dict(version=1, revision=state["revision"], sha256=hashlib.sha256(raw).hexdigest())
+        ledger.write_bytes(raw)
+        ready = ledger.with_name("ready.json")
+        witness.write_text(json.dumps(head, sort_keys=True, separators=(",", ":")))
+        ready.write_bytes(witness.read_bytes())
+        for path in (ledger, witness, ready):
+            path.chmod(0o600)
+
+    def grant_fixture(self, home, repo, previous):
+        """Provision independently of the code under test, in the isolated worker only."""
+        state, witness = home / ".devtools-grants", home / ".devtools-grant-witness"
+        for directory in (home, state, witness):
+            directory.mkdir(mode=0o700)
+        signer = Path(shutil.which("ssh-keygen", path=os.defpath)).resolve(strict=True)
+        git = Path(invoke(home, "/usr/bin/xcrun", "--find", "git")[0].strip()
+                   if sys.platform == "darwin" else shutil.which("git", path=os.defpath)).resolve(strict=True)
+        owner, other = home.parent / "fixture", home.parent / "other"
+        allowed = b""
+        for key in (owner, other):
+            invoke(home, signer, "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", key)
+            allowed += key.name.encode() + b" " + key.with_suffix(".pub").read_bytes()
+        (state / "allowed_signers").write_bytes(allowed)
+        (state / "allowed_signers").chmod(0o600)
+
+        def identity(path):
+            info = path.stat()
+            return dict(path=str(path), device=info.st_dev, inode=info.st_ino)
+
+        def pin(path):
+            return dict(path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+        ref = "refs/heads/topic"
+        repo.mkdir()
+        invoke(repo, git, "init", "-q", "--template=", "-b", "topic")
+        invoke(repo, git, "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "commit", "-qm", "Capture fixture", "--allow-empty")
+        (repo / CONFIG).parent.mkdir()
+        shutil.copyfile(self.root / CONFIG, repo / CONFIG)
+        clone = identity(repo / ".git")
+        trees = [dict(root=identity(repo), admin=clone, refs=[ref])]
+        payload = {p.relative_to(previous).as_posix(): pin(p)["sha256"]
+                   for p in previous.rglob("*") if p.is_file()}
+        host = dict(version=1, principal="fixture", signers_sha256=hashlib.sha256(allowed).hexdigest(),
+                    git=pin(git), verifier=pin(signer), clone=clone, provider=self.plugin.name,
+                    installation=dict(root=str(previous), payload=payload), worktrees=trees, denied=[])
+        (state / "host.json").write_text(json.dumps(host, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+        (state / "host.json").chmod(0o600)
+        seed = dict(version=1, lineage=os.urandom(32).hex(), revision=0, generation=0, grant=None,
+                    revoked=False, pending=None, restrictions={}, opt_out=False,
+                    spent=dict(cumulative=dict(calls=0, micro_usd=0), milestones={}))
+        self.grant_pair(state / "ledger.json", witness / "head.json", seed)
+        commit = dict(branch=ref, commit_scope=dict(operation="commit", paths=["src/sample.py"]))
+        journal, traces = home / "journal", home / "traces"
+        journal.write_text(owner_json(dict(version=1, runs=[], worktrees={})))
+        journal.chmod(0o600)
+        traces.mkdir(mode=0o700)
+        capture = dict(source=dict(kind="native", executable=pin(Path(sys.executable).resolve())),
+                       data=dict(read=["usage"], send=[], private_paths=[str(journal), str(traces)], retention_days=7))
+        limit = dict(calls=2, micro_usd=7)
+        review = dict(reviewer=dict(route="fixture", recipient="fixture", model="fixture",
+                                    effort="fixed", subjects=["plan"]),
+                      data=dict(read=["packet"], send=[], private_paths=[], retention_days=0),
+                      budget=dict(milestone=limit, cumulative=limit))
+        terms = dict(client="codex", worktrees=trees, expires=4_102_444_800,
+                     actions=dict(commit=[commit], capture=[capture], review=[review]))
+        return owner_json(terms), signer, owner, other
+
+    def milestone_intake(self, path):
+        """Check signed comparisons, private exclusions and independent one-time consent."""
+        import pwd
+        import time
+
+        api = load(path)
+        decide = api["decide"]
+        grants = load(path.with_name("milestone_grants.py"))
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
+            home, repo = Path(private) / "account", Path(private) / "topic"
+            raw, signer, owner, _ = self.grant_fixture(home, repo, self.plugin)
+            state = home / ".devtools-grants"
+            account = pwd.struct_passwd(("fixture", "x", os.getuid(), os.getgid(), "", str(home), "/bin/false"))
+            terms = json.loads(raw)
+            del terms["actions"]["review"]
+            with patch.object(pwd, "getpwuid", return_value=account), chdir(home):
+                store = grants["GrantStore"]()
+                document = store.prepare(terms)
+                signature, _ = invoke(home, signer, "-Y", "sign", "-n", "dev-tools-milestone-grant",
+                                      "-f", owner, stdin=document.decode())
+                store.apply(document, signature.encode())
+                store.restrict("first", "standing")
+                context = dict(repo=str(repo), milestone="first", client="codex")
+                source = repo / ".codex/hooks.json"
+                source.parent.mkdir()
+                cmd = shlex.join([str(Path(sys.executable).resolve()), "-E", "-s", "-S", "-B",
+                                  str(self.plugin / "skills/coders/scripts/usage_capture.py"), "hook",
+                                  "--harness", "codex", "--journal", str(home / "journal"),
+                                  "--trace-root", str(home / "traces")])
+                pair = {event: [dict(hooks=[dict(type="command", command=cmd)])]
+                        for event in ("UserPromptSubmit", "Stop")}
+                source.write_text(owner_json(dict(hooks=pair)))
+                sources = dict(project=[str(source)], user=[], managed=[], plugin=[], parent=[], other=[])
+                inventory = dict(version=1, request=context, complete=True, quiescent=True,
+                                 sources=sources, controllers=[], unrelated=[])
+                session = os.urandom(32)
+                request = dict(version=1, **context, provider=self.plugin.name, mode="resume", ref="refs/heads/topic",
+                               id="1"*64, authority=digest(session), required=["capture", "commit"],
+                               terms=terms, answer=None)
+                exact = owner_json(request).encode()
+                terms["actions"]["commit"][0]["commit_scope"]["paths"] = ["src/other.py"]
+                changed = owner_json(request).encode()
+                now = int(time.time())
+                proof = dict(version=1, uid=os.getuid(), parent=os.getppid(), client="codex", milestone="first",
+                             generation=1, lineage=json.loads(document)["lineage"], session_sha256=digest(session),
+                             issued_at=now, expires=now+120, requests=[digest(exact), digest(changed)])
+                for filename, value in (("capture-" + digest(owner_json(context).encode()) + ".json", inventory),
+                                        ("active-actions.json", proof)):
+                    (state / filename).write_text(owner_json(value))
+                    (state / filename).chmod(0o600)
+                before = _snapshot(home.parent)
+                match = decide(exact, session=session)
+                observed(match["questions"], [])
+                observed(match["receipt"]["actions"], ["capture", "commit"])
+                result = decide(changed, session=session)
+                observed(result["questions"], [["commit_scope"]])
+                observed(result["pending"], ["commit"])
+                altered = owner_json(dict(request, mode="handoff")).encode()
+                refusal = refused("milestone grant refused", decide, altered, session=session)
+                require(_snapshot(home.parent) == before, "intake changed files")
+
+                def intake(name, answer=None, mode="fresh", *, proposal=None):
+                    scope = dict(context, milestone=name)
+                    if proposal is None:
+                        proposal = dict(terms, actions={"capture": terms["actions"]["capture"]})
+                    value = dict(request, **scope, id=os.urandom(32).hex(), mode=mode,
+                                 terms=proposal, required=["capture"], answer=answer)
+                    raw = owner_json(value).encode()
+                    inventory_path = state / ("capture-" + digest(owner_json(scope).encode()) + ".json")
+                    inventory_path.write_text(owner_json(dict(inventory, request=scope)))
+                    inventory_path.chmod(0o600)
+                    active = dict(proof, milestone=name, requests=[digest(raw)])
+                    (state / "active-actions.json").write_text(owner_json(active))
+                    call = api["record"] if answer and mode == "fresh" else decide
+                    return call(raw, session=session)
+
+                check = dict(repo=repo, client="codex", action="commit")
+                declined = intake("decline", dict(choice="declined", denied=["capture"]))
+                observed(declined["receipt"]["source"], "local-only")
+                refused(refusal, store.check, milestone="decline", **check)
+                subset = intake("subset", dict(choice="standing", denied=[]))
+                observed(subset["receipt"]["actions"], ["capture"])
+                observed(store.check(repo=repo, client="codex", milestone="subset", action="capture"),
+                         json.loads(exact)["terms"])
+                refused(refusal, store.check, milestone="subset", **check)
+                proposal = json.loads(exact)["terms"]
+                proposal["actions"]["capture"][0]["data"]["retention_days"] += 1
+                mixed = intake("subset", mode="resume", proposal=proposal)
+                observed(mixed["questions"], [["data"]])
+                observed(mixed["diagnostics"], {"commit": "denied"})
+                observed(mixed["choices"], ["standing", "local-only", "never"])
+                del proposal["actions"]["commit"]
+                trimmed = intake("subset", mode="resume", proposal=proposal)
+                observed(trimmed["questions"], [["data"]])
+                observed(trimmed["choices"], ["once", "standing", "local-only", "never"])
+                once = dict(choice="once", denied=[])
+                observed(intake("independent", once)["receipt"]["source"], "once")
+                refused(refusal, store.check, repo=repo, client="codex", milestone="independent", action="capture")
+                store.revoke()
+                observed(intake("subset", mode="resume")["diagnostics"], {"scope": "revoked"})
+                observed(intake("independent", once, "resume")["receipt"]["actions"], ["capture"])
+                observed(intake("separate")["choices"], ["once", "local-only", "never"])
+                observed(intake("separate", once)["receipt"]["source"], "once")
+                observed(intake("separate", once, "resume")["receipt"]["actions"], ["capture"])
+                observed(intake("separate", mode="resume")["diagnostics"], {"scope": "owner-proof-required"})
+                refused(refusal, store.check, milestone="separate", **check)
+                return result["questions"][0], refusal
+
+    def milestone_permissions(self, path):
+        """Check commit and review refusals while returning the published branch pair."""
+        compare = load(path)["compare_scope"]
+        a, b, c, d, e = (letter * 64 for letter in "abcde")
+        commit = dict(branch=a, commit_scope=b)
+        review = dict(reviewer=a, data=b, budget=d)
+
+        def scope(action, requested, *alternatives, blocked=False, exhausted=False):
+            return compare(action=action, requested=requested, alternatives=alternatives,
+                           blocked=blocked, exhausted=exhausted)
+
+        exact = observed(scope("commit", commit.copy(), commit), ("matched", ()))
+        changed = observed(scope("commit", dict(commit, branch=c), commit), ("changed", ("branch",)))
+        observed(scope("commit", dict(commit, commit_scope=c), commit), ("changed", ("commit_scope",)))
+        observed(scope("commit", commit.copy(), commit, blocked=True), ("blocked", ()))
+
+        # C09 has the same answer as a reviewer-only change, but no row covers the request.
+        pair = (review, dict(review, reviewer=c, data=e))
+        for case, request, rows in (
+            ("changed reviewer", dict(review, reviewer=c), (review,)),
+            ("cross-row review", dict(review, data=e), pair),
+            ("cross-row review", dict(review, data=e), pair[::-1]),
+        ):
+            answer = scope("review", request, *rows)
+            try:
+                observed(answer, ("changed", ("reviewer",)))
+            except ValueError as exc:
+                raise ValueError(f"{case}: {exc}") from exc
+        observed(scope("review", review.copy(), review, exhausted=True), ("changed", ("budget",)))
+
+        # C11 requires validation even after an exact alternative. Never echo a rejected row.
+        try:
+            scope("commit", commit.copy(), commit, dict(commit, extra=e))
+        except ValueError as exc:
+            require(type(exc) is ValueError and exc.args == ("invalid scope comparison",),
+                    "unsafe refusal: invalid scope comparison")
+        else:
+            raise ValueError("missing refusal: invalid scope comparison")
+        return exact, changed
 
     def milestone_state(self, path):
-        read = load(path)["record_header"]
+        state = load(path)
+        read = state["record_header"]
         header = "---\nstation: phase-1\ngates:\n  - command: check\n    exit: 0\n"
-        return (observed(read(header), {"station": "phase-1", "gates": [{"command": "check", "exit": "0"}]}),
-                refused("duplicate or misplaced", read, header + "station: phase-2\n"))
+        good = observed(read(header), {"station": "phase-1", "gates": [{"command": "check", "exit": "0"}]})
+        duplicate = refused("duplicate or misplaced", read, header + "station: phase-2\n")
+        db = state["Checkout"](self.root, None)
+        receipt = dict(obligations={"O1": ["LIST"]}, requirements={"LIST": "git ls-files src/sample.py"},
+                       dependencies={}, paths=["src/sample.py"])
+        spec = "O1 LIST\ngit ls-files src/sample.py\n"
+        first, later = [state["Milestone"](db, ".planning", "sample", p) for p in ("phase-1", "phase-2")]
+        for unit in (first, later):
+            unit.contracts[db.head] = state["core_contract"](SAMPLE_PLAN.encode(), unit.phase)
+        observed(first.coverage(db.head, receipt, spec), None)
+        try:
+            later.coverage(db.head, receipt, spec)
+        except state["Refusal"] as exc:
+            missing = observed(exc.args[0], "DEPENDENCY")
+        else:
+            raise ValueError("missing refusal: DEPENDENCY")
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as scratch:
+            project = project_at(Path(scratch))
+            client = "codex" if path.parents[1].name == "process-phase" else "claude"
+            route = dict(version=1, workflow="milestone", providers={client: self.plugin.name},
+                         delivery=dict.fromkeys(CLIENTS, "disabled") | {client: "plugin"})
+            (project / CONFIG).write_text(json.dumps(route))
+            with chdir(project):
+                ready, refusal = self.premise_approval(path.with_name("phase_tool.py"), project, client, receipt, spec)
+        return [good, first.contracts[db.head]["requirement"], ready], [duplicate, missing, refusal]
+
+    def premise_approval(self, tool, project, client, receipt, spec):
+        # Background packing after a fixture commit can change .git/objects
+        # during the read. Keep the full snapshot stable in this disposable repo.
+        invoke(project, "git", "config", "--local", "maintenance.auto", "false")
+        invoke(project, "git", "config", "--local", "gc.auto", "0")
+        folder, plan = milestone_plan(project, self.plugin, client)
+        notes = folder.parent.parent
+        record = notes.parent / "001-plan.md"
+        invoke(project, "git", "branch", "base")
+        root = invoke(project, "git", "rev-list", "--max-parents=0", "HEAD")[0].strip()
+        assumption, measured, proof = premise_example(project)
+        selection = dict(driver=client, slow=dict(command="pytest tests"))
+        spec += "dvt-verification " + json.dumps(selection) + "\n"
+        results = []
+        for decision, code in ((assumption, 1), (measured, 0)):
+            body = spec + decision + proof
+            (notes / "phase-1-spec.md").write_text(body)
+            scope = dict(project=root, planning_dir=".planning", milestone="sample", phase="phase-1",
+                         decision="owner approved", plan_sha256=plan, spec_sha256=digest(body.encode()),
+                         hook_exception=None, delegation_sha256=None)
+            ruling = "dvt-decision " + json.dumps(dict(scope, scope="spec")) + "\n"
+            (notes / "phase-1-ruling.md").write_text(ruling)
+            row = dict(receipt, **scope, format="milestone-phase/2", verification=selection,
+                       previous=None, branch="main", base_branch="base",
+                       project_sha256=digest((project / ".planning/PROJECT.md").read_bytes()),
+                       plan_record=record.name, plan_record_sha256=digest(record.read_bytes()),
+                       ruling_sha256=digest(ruling.encode()))
+            (notes / "phase-1-approval.json").write_text(json.dumps(row))
+            invoke(project, "git", "add", ".planning", "inside.txt")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Fixture ruling", *([] if code else ["--amend"]))
+            before = _snapshot(project)
+            reply = json.loads(command(tool, "milestone", "check", "--name", "sample", "--phase", "phase-1",
+                                       "--harness", client, "--format", "json", code=code)[0])
+            after = _snapshot(project)
+            if before != after:
+                changed = sorted(str(p) for p in before.keys() | after.keys() if before.get(p) != after.get(p))
+                raise ValueError(f"reading the spec changed the project: {changed}")
+            results.append(observed(reply["error"]["code"], "BAD_PREMISE") if code
+                           else observed(reply["data"]["status"], "ready"))
+        return results[1], results[0]
 
     def coder_pool(self, path):
         tool = load(path)
@@ -1662,6 +2553,7 @@ class Probes:
 
     def review_tool(self, path):
         tool = load(path)
+        refused("unknown reviewer", tool["command"], "mlx-local", tool["DEFAULT_SETTINGS"], error=tool["Stop"])
         choices = [json.loads(command(path, "reviewer", "--driver", driver)[0])["tool"] for driver in CLIENTS]
         _, err = command(path, "reviewer", code=2, reason="pass --reviewer")
         packet = SimpleNamespace(answer_contract=json.dumps(dict(form="text_final_verdict", allowed_verdicts=["accept"])))
@@ -1670,7 +2562,16 @@ class Probes:
         observed(check(self.root, "No findings.", True), ([], []))
         ledger = "| Id | Finding | Reproduced | Class | Disposition |\n| F1 | defect | yes | blocking | open |"
         observed(check(self.root, ledger, True)[1], ["F1: still open"])
-        return observed(choices, ["claude", "codex"]), err
+        header = ("| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat | Action |"
+                  " Obligation | Target | Why now | Prior repair |\n")
+        first = "| F1 | Missing case | yes | hardening | deferred | | sample | codex | defer | | phase-2 | | none |\n"
+        replies = {"codex": "F1. Missing case\nF2. Missing flag\nVERDICT: CHANGES_REQUESTED\n"}
+        complete = header + first + first.replace("F1", "F2").replace("case", "flag")
+        rows, problems = check(self.root, complete, True, plan_answers=replies)
+        observed(problems, [])
+        ids = observed([r["Id"] for r in rows], ["F1", "F2"])
+        missing = check(self.root, header + first, True, plan_answers=replies)[1]
+        return [observed(choices, ["claude", "codex"]), ids], [err, observed(missing, ["codex: missing F2"])]
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))
@@ -1711,6 +2612,8 @@ def probe_requests(cases):
 def worker():
     """Run only from the disposable copy, with no sibling plugin or checkout on sys.path."""
     plugin = Path(sys.argv[1])
+    require(Path(sys.executable).resolve(strict=True) == Path(os.environ["DVT_PYTHON"]),
+            "fixture Python identity changed at startup")
     probes = Probes(plugin)
     outcomes = {}
     # Leave the intentional staged/worktree mismatch until all clean-tree checks finish.
@@ -1732,7 +2635,10 @@ def worker():
                 (probes.root / CONFIG).unlink()
             outcomes[name] = pair
         except (Exception, SystemExit) as exc:
-            raise ValueError(f"{name}: {exc}") from exc
+            # The parent reads the final line. Keep the owning script and exit
+            # mismatch visible even when the CLI printed indented JSON.
+            detail = " ".join(str(exc).splitlines())
+            raise ValueError(f"{name}: {detail}") from exc
     identity = json.loads((plugin / ".claude-plugin/plugin.json").read_bytes())["name"]
     print(json.dumps({"provider": identity, "results": outcomes}, sort_keys=True))
 
@@ -1743,11 +2649,13 @@ def installed_probes(provider, requests):
         plugin = install(root, provider)
         project = project_at(root)
         runner = shutil.copyfile(__file__, root / "probe.py")
+        python = fixture_python(root)
         before = _snapshot(plugin)
-        proc = subprocess.run([sys.executable, "-I", "-S", "-B", "-c",
+        # Keep new Git files and directories private even on group-sharing hosts.
+        proc = subprocess.run([python, "-I", "-S", "-B", "-c",
                                'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
-                              cwd=project, env=environment(root), text=True, input=json.dumps(requests),
-                              capture_output=True, timeout=90)
+                              cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
+                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=90)
         require(not proc.returncode, f"{provider}: {proc.stderr.strip().splitlines()[-1:]}")
         require(_snapshot(plugin) == before, f"{provider}: changed the installed tools")
         report = json.loads(proc.stdout)
@@ -1780,8 +2688,8 @@ def route_observations(lane, cell, result):
     for event in events:
         if isinstance(event, dict):
             if "milestone" in event:
-                positive, negative = event["milestone"]
-                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == "NO_PLAN",
+                positive, *negative = event["milestone"]
+                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == ["NO_PLAN", "BAD_PLAN", "PLAN_REVIEW"],
                         "missing native setup controls")
                 actual.append(("milestone", 0))
             else:
@@ -1797,7 +2705,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 46, "coverage: expected 46 executable probes")
+    require(len(requests) == 56, "coverage: expected 56 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

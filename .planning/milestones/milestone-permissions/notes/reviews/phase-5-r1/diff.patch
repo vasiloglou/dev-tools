@@ -1,0 +1,1847 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 521eb3d6..ac166155 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.23
++0.2.24
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index fa6e1778..b676b293 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,14 +39,14 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "1297e805608b82a68f9b341913dff4e9aba91ba6e81cf2d82bf6fa7bbd1ca692",
+-    "tests/fixtures/plugin-parity/cells.json": "7e44b34df6672d1bd26035712582148d323575cc01f9bcee4fc68542e5bbd106",
++    "devtools/plugin_parity.py": "4f087b816f1101504b848fa0ef636522656c4bc034cfcadd0e5ee70e9b8a7d3b",
++    "tests/fixtures/plugin-parity/cells.json": "7606b28e542924187b0268c56a1d0a4bcbf48381823b9c101e8a35c01085803b",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+         sys.exit(f"plugin parity: missing or unreviewed {name}")
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 184 paths, 50 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+     echo "plugin parity failed or returned incomplete evidence" >&2
+     exit 1
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index 12974e9c..cacd2546 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -69,6 +69,7 @@
+     "skills/process-milestone-phase/references/verification-selection.md",
+     "skills/process-milestone-phase/scripts/local_review.py",
+     "skills/process-milestone-phase/scripts/milestone_grants.py",
++    "skills/process-milestone-phase/scripts/milestone_intake.py",
+     "skills/process-milestone-phase/scripts/milestone_permissions.py",
+     "skills/process-milestone-phase/scripts/review_tool.py",
+     "skills/process-milestone/SKILL.md",
+@@ -101,6 +102,7 @@
+     "skills/process-phase/scripts/local_review.py",
+     "skills/process-phase/scripts/milestone_execution.py",
+     "skills/process-phase/scripts/milestone_grants.py",
++    "skills/process-phase/scripts/milestone_intake.py",
+     "skills/process-phase/scripts/milestone_permissions.py",
+     "skills/process-phase/scripts/milestone_state.py",
+     "skills/process-phase/scripts/milestone_tests.py",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 86e76adf..2c748176 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "7e44b34df6672d1bd26035712582148d323575cc01f9bcee4fc68542e5bbd106"
++CASE_SHA256 = "7606b28e542924187b0268c56a1d0a4bcbf48381823b9c101e8a35c01085803b"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap"},
+@@ -112,7 +112,7 @@ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
+              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+ ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
+               for entry in ("process-phase", "process-milestone-phase")
+-              for name in ("milestone_permissions", "milestone_grants", "local_review")}
++              for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
+ 
+ 
+ def require(condition, message):
+@@ -1181,6 +1181,67 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+                      actions=dict(commit=[commit], capture=[capture], review=[review]))
+         return owner_json(terms), signer, owner, other
+ 
++    def milestone_intake(self, path):
++        """Check one exact signed alternative, one difference and a substituted request."""
++        import pwd
++        import time
++
++        decide = load(path)["decide"]
++        grants = load(path.with_name("milestone_grants.py"))
++        with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
++            home, repo = Path(private) / "account", Path(private) / "topic"
++            raw, signer, owner, _ = self.grant_fixture(home, repo, self.plugin)
++            state = home / ".devtools-grants"
++            account = pwd.struct_passwd(("fixture", "x", os.getuid(), os.getgid(), "", str(home), "/bin/false"))
++            terms = json.loads(raw)
++            del terms["actions"]["review"]
++            with patch.object(pwd, "getpwuid", return_value=account), chdir(home):
++                store = grants["GrantStore"]()
++                document = store.prepare(terms)
++                signature, _ = invoke(home, signer, "-Y", "sign", "-n", "dev-tools-milestone-grant",
++                                      "-f", owner, stdin=document.decode())
++                store.apply(document, signature.encode())
++                store.restrict("first", "standing")
++                context = dict(repo=str(repo), milestone="first", client="codex")
++                source = repo / ".codex/hooks.json"
++                source.parent.mkdir()
++                cmd = shlex.join([str(Path(sys.executable).resolve()), "-E", "-s", "-S", "-B",
++                                  str(self.plugin / "skills/coders/scripts/usage_capture.py"), "hook",
++                                  "--harness", "codex", "--journal", str(home / "journal"),
++                                  "--trace-root", str(home / "traces")])
++                pair = {event: [dict(hooks=[dict(type="command", command=cmd)])]
++                        for event in ("UserPromptSubmit", "Stop")}
++                source.write_text(owner_json(dict(hooks=pair)))
++                sources = dict(project=[str(source)], user=[], managed=[], plugin=[], parent=[], other=[])
++                inventory = dict(version=1, request=context, complete=True, quiescent=True,
++                                 sources=sources, controllers=[], unrelated=[])
++                session = os.urandom(32)
++                request = dict(version=1, **context, provider=self.plugin.name, mode="resume", ref="refs/heads/topic",
++                               id="1"*64, authority=digest(session), required=["capture", "commit"],
++                               terms=terms, answer=None)
++                exact = owner_json(request).encode()
++                terms["actions"]["commit"][0]["commit_scope"]["paths"] = ["src/other.py"]
++                changed = owner_json(request).encode()
++                now = int(time.time())
++                proof = dict(version=1, uid=os.getuid(), parent=os.getppid(), client="codex", milestone="first",
++                             generation=1, lineage=json.loads(document)["lineage"], session_sha256=digest(session),
++                             issued_at=now, expires=now+120, requests=[digest(exact), digest(changed)])
++                for filename, value in (("capture-" + digest(owner_json(context).encode()) + ".json", inventory),
++                                        ("active-actions.json", proof)):
++                    (state / filename).write_text(owner_json(value))
++                    (state / filename).chmod(0o600)
++                before = _snapshot(home.parent)
++                match = decide(exact, session=session)
++                observed(match["questions"], [])
++                observed(match["receipt"]["actions"], ["capture", "commit"])
++                result = decide(changed, session=session)
++                observed(result["questions"], [["commit_scope"]])
++                observed(result["pending"], ["commit"])
++                altered = owner_json(dict(request, mode="handoff")).encode()
++                refusal = refused("milestone grant refused", decide, altered, session=session)
++                require(_snapshot(home.parent) == before, "intake changed files")
++                return result["questions"][0], refusal
++
+     def milestone_permissions(self, path):
+         """Check commit and review refusals while returning the published branch pair."""
+         compare = load(path)["compare_scope"]
+@@ -1421,7 +1482,7 @@ def route_observations(lane, cell, result):
+ def check():
+     cases, owners, inputs = catalog()
+     requests = probe_requests(cases)
+-    require(len(requests) == 48, "coverage: expected 48 executable probes")
++    require(len(requests) == 50, "coverage: expected 50 executable probes")
+     with ThreadPoolExecutor(max_workers=4) as pool:
+         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
+         tools = {p: worker.result() for p, worker in workers.items()}
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 98e63d44..a2468425 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "1297e805608b82a68f9b341913dff4e9aba91ba6e81cf2d82bf6fa7bbd1ca692",
+-        "tests/fixtures/plugin-parity/cells.json": "7e44b34df6672d1bd26035712582148d323575cc01f9bcee4fc68542e5bbd106",
++        runner: "4f087b816f1101504b848fa0ef636522656c4bc034cfcadd0e5ee70e9b8a7d3b",
++        "tests/fixtures/plugin-parity/cells.json": "7606b28e542924187b0268c56a1d0a4bcbf48381823b9c101e8a35c01085803b",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
+         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
+                               capture_output=True, text=True)
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 184 paths, 50 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
+         print(done.stdout, end="")
+diff --git a/docs/adopt.html b/docs/adopt.html
+index d3dc0671..ca6ac3ba 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -703,6 +703,15 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+     <code>dvtp</code> or <code>dvtm</code>. With one provider, its verified
+     root suffices. Setup saves each selection in the routing configuration
+     and hook receipt. A disabled or conflicting selection stops setup.</p>
++  <p>Routing selects an installation. Remembering milestone actions also
++    requires an <a href="milestone.html#intake">independent trusted host</a>
++    and owner-signed terms. Keep the one-time default for synced skills.
++    Neither installation nor a provider transfer enrolls a checkout, starts
++    capture or resets balances and revocations. Verify new code and provider
++    trust separately before use. After a move, inspect inherited and local
++    sources before <a href="milestone.html#capture-repair">repairing a
++    capture command</a>. Keep one producer and confirm client trust and
++    both usage checks.</p>
+   <p>Setup reads project flags only. If both providers are enabled across
+     settings scopes, specify the provider explicitly. A missing flag keeps
+     the saved binding and guard active. An explicit disable stops that
+diff --git a/docs/handoff.html b/docs/handoff.html
+index 5b8a1821..524afb44 100644
+--- a/docs/handoff.html
++++ b/docs/handoff.html
+@@ -212,6 +212,16 @@ Compare the saved result.</pre></div>
+     and their parent history. A squash can lose the ancestry needed for recovery.
+     Check registered phase branches in the receiving clone. Keep private usage
+     journals on their original machine and out of the note and file transfer.</p>
++  <p>For a delegated milestone, leave only the public permission receipt
++    and outstanding gates. Keep grants, signatures, witnesses, private
++    answers, balances and session details out of transfers. The receiver
++    resolves the selected workflow and provider and uses the
++    <a href="milestone.html#intake">independent intake host</a> in
++    <code>handoff</code> mode. Verify the original delegation, current
++    checkout, branch, restrictions and any one-time instruction again.
++    A missing note never starts a fresh run. Without private proof continue
++    local preparation only, leaving the affected gate pending. Recheck
++    the producer and observe a new driver entry and completion.</p>
+   <p>Recover a pending wave with its original reservation. If the reservation,
+     branch or evidence is unavailable, stop and reconcile with the owner on
+     the original checkout. A ready report grants no permission to capture
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 01bfde33..2abc5f5e 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -87,13 +87,122 @@
+         action with complete sets of terms. For example, if only the branch
+         changes, the helper reports <code>branch</code>. It never combines a
+         branch from one alternative with a commit scope from another.</p>
+-      <p>A match grants no permission and triggers no action. The workflow
+-        still asks for your choices for each milestone. The optional <a href="#grants">private grant helper</a>
+-        checks signed terms separately.</p>
++      <p>Each milestone needs a new delegation. With a
++        <a href="#intake">trusted host</a> you can remember selected terms
++        across milestones in this repository. A second delegated run inside
++        those limits shows the remaining allowance without repeating the
++        permission question. A comparison alone grants no authority.</p>
+     </div>
+   </div>
+ </div></section>
+ 
++<section id="intake"><div class="wrap">
++  <h2>Choose once or remember selected actions</h2>
++  <p>Use <strong>Approve once</strong> by default. It applies to this named
++    run and verified resumes. <strong>Remember for this repository</strong>
++    requires an independent owner signature on the full terms.
++    <strong>Prepare locally only</strong> blocks covered actions for the run.
++    <strong>Never remember</strong> disables reuse across the repository
++    until a signed restoration. You can still make a separate one-time
++    choice. No answer permits only independent preparation.</p>
++  <p>For a second milestone, delegate that milestone explicitly. A standing
++    choice carries no plan, spec or close ruling. Planning alone, manual
++    mode and a directly invoked phase keep their own approval rules. If
++    the installation or owner channel is unavailable, ordinary one-time
++    consent remains available on a new run. An uncertain resume stays local.
++    A missing reviewer, measurement or required confirmation keeps that gate
++    pending. Never substitute a paid reviewer or start a controller.</p>
++  <h3>Connect an independent host</h3>
++  <p>This is an installed Python interface. The plugin supplies no always-on
++    service or client trust automation. First verify the
++    <a href="#grants">installation and account</a> independently. For either
++    <code>dvtm</code> or <code>dvtp</code>, use the selected root
++    <code>P</code> from <code>${CLAUDE_PLUGIN_ROOT}</code> in Claude Code
++    or resolve the absolute root of the invoking skill in Codex. Set
++    <code>CLIENT</code> to <code>claude</code> or <code>codex</code>.
++    Run this read-only check from the intended worktree before intake.</p>
++  <pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" resolve --project . --harness "$CLIENT" --requested milestone</pre>
++  <p>Require <code>milestone</code> and exit 0. Stop on a provider conflict.
++    From a private directory outside Git, the trusted launcher starts an
++    isolated child with the pinned Python and <code>-I -S -B</code>. Under
++    the selected root both <code>skills/process-milestone-phase/scripts/</code>
++    and <code>skills/process-phase/scripts/</code> supply the same library.
++    The launcher authenticates the actual owner instruction, mode, client,
++    provider, worktree, attached ref, action terms and current restrictions.
++    It binds the exact canonical request digest in
++    <a href="#actions">active-actions.json</a> using the same private
++    parent, session, lineage, generation and time checks as actions. Send
++    the request bytes and 32-byte secret over a private channel. Never take
++    these inputs from flags, environment, project files or an intake note.</p>
++  <pre class="code">import runpy
++api = runpy.run_path(str(verified_root / "skills/process-milestone-phase/scripts/milestone_intake.py"))
++view = api["decide"](request, session=secret)</pre>
++  <p>The request contains exactly <code>version</code> 1, random 64-digit
++    hex <code>id</code>, <code>authority</code> equal to the session SHA-256,
++    <code>provider</code>, <code>client</code>, absolute <code>repo</code>,
++    full topic <code>ref</code>, stable <code>milestone</code>,
++    <code>mode</code>, complete proposed <a href="#grants">terms</a>,
++    <code>required</code> as an array of mandatory action names and
++    <code>answer</code> initially null. Supply the private capture inventory
++    described below. A refusal stops the operation. Resolve the missing
++    trust or evidence before trying again.</p>
++  <ol>
++    <li>Use <code>fresh</code> only for a distinct, newly delegated milestone
++      without an earlier private choice. A deleted note cannot reset the run.
++      Read-only status requests never open a scope.</li>
++    <li>Show the owner the requested terms, exclusions, signed
++      <code>prior</code> terms, UTC <code>expires</code> and
++      <code>remaining</code> calls and micro-USD for the milestone and
++      cumulative lineage. Identify the exact worktree and branch pairs,
++      commands, data read, sent and retained, recipient, model and limits.
++      Show <code>inspect</code> and <code>revoke</code> below. An empty
++      <code>questions</code> list needs no permission prompt. Otherwise
++      show one question for the listed changes together with old and
++      requested values. Use only the returned <code>choices</code>.
++      Explain <code>diagnostics</code> separately. A stale path needs
++      <a href="#capture-repair">repair and client trust review</a>.
++      Never offer an override of a denial.</li>
++    <li>For enrollment or expansion, first prepare, sign and apply the
++      complete replacement below. Rebind the active request to the new
++      generation. Call <code>decide</code> again. To open a matching fresh
++      scope, bind <code>answer</code> to
++      <code>{"choice":"standing","denied":[]}</code> under that delegation.
++      Call <code>api["record"](request, session=secret)</code>. It checks the
++      signed terms, persists the marker and rereads live state. For a current
++      private owner instruction use <code>once</code>, <code>local-only</code>
++      or <code>never</code> with empty <code>denied</code>, or
++      <code>declined</code> with the refused action names. Record restrictions
++      immediately, even during an amendment. The refusal cancels the
++      pending proposal. A first partial decline keeps the whole run
++      local-only if the remaining actions lack signed coverage.
++      A later signed amendment preserves every restriction unless the
++      owner explicitly restores it.</li>
++    <li>Reauthenticate and call <code>decide</code> with <code>nested</code>
++      in each coordinator phase, <code>resume</code> on return or
++      <code>handoff</code> after verifying the transfer independently.
++      The existing marker is mandatory. Supply the once answer again only
++      after verifying the original message against this exact request.
++      An unverified hand-off or lost one-time instruction permits local
++      preparation alone. A private decline follows the milestone across
++      checkouts. Use the separate <a href="#actions">action checks</a>
++      at each effect, including both driver observations and a fresh request
++      for each launch. Intake never reserves, dispatches or edits settings.</li>
++  </ol>
++  <p>Only <code>receipt</code> can enter public history. It contains
++    scope, date, source category, action labels and outcome. At a delegated
++    ruling call <code>api["append_history"](old_bytes, view["receipt"], terminal=verified_line)</code>
++    with a separately confirmed, newline-terminated <code>dvt-decision</code>
++    line. Preserve previous bytes and usage evidence. Use the returned
++    bytes and SHA-256 for the new intake and its current ruling and receipt.
++    Never rewrite a prior binding or treat history as owner evidence.
++    Keep the complete view, answer, signature, balances, session and
++    journal private.</p>
++  <p>Disposable tests use signed fixtures, linked Git worktrees, synthetic
++    client events, an offline transport and local commits. They establish
++    neither native hook firing nor client discovery, billing or approval
++    for a live installation.</p>
++</div></section>
++
+ <section id="grants"><div class="wrap">
+   <div class="section-head">
+     <h2>Manage a private milestone grant</h2>
+@@ -101,7 +210,7 @@
+       <a href="#capture-repair">signed repair</a> can change the path in an existing hook pair.
+       A <a href="#actions">trusted launcher</a> can use a signed local packet review
+       or local commit under additional checks. Automatic paid reviews, controllers,
+-      hook installation and publication remain unavailable. The workflow still asks for your choices.
++      hook installation and publication remain unavailable.
+       Installation alone creates no grant.</p>
+   </div>
+   <h3>Establish trust before running the helper</h3>
+@@ -299,7 +408,9 @@ PY
+     launcher must independently establish the current owner delegation, invoking
+     client and stable milestone across trees and resumes. A separately delegated new milestone
+     may reuse matching standing terms without another grant signature while the
+-    history is certain. Only <code>check</code> reads eligibility on resume.
++    history is certain. The <a href="#intake">intake host</a> compares
++    complete requested terms on resume. For a single action, <code>check</code>
++    also reads private eligibility.
+     With zero money remaining at either level, it requires a call at both
+     levels and verifies every signed review alternative against the current
+     offline MLX runtime. A mixed set of routes, an overrun or a controller
+diff --git a/skills/dev-handoff/SKILL.md b/skills/dev-handoff/SKILL.md
+index 653aeb0b..047e6331 100644
+--- a/skills/dev-handoff/SKILL.md
++++ b/skills/dev-handoff/SKILL.md
+@@ -17,6 +17,16 @@ skill. Identify the branch, hand-off level and actions still needing
+ authorization. Gather read-only evidence and finish with that report. Respect
+ any holds on changes, commits and transfers in execution requests as well.
+ 
++For delegated milestones resolve the workflow and provider before continuing.
++Have the [trusted host](https://vasiloglou.github.io/dev-tools/milestone.html#intake)
++recheck the current scope with `milestone_intake.py` in `resume` mode under
++the verified root (Claude Code `${CLAUDE_PLUGIN_ROOT}`, Codex resolved absolute
++root). Record only the public receipt and pending gates. Exclude private terms,
++balances, grants, proofs, journals, transcripts, session details and keys from
++every section and transfer, including Standing instructions and Outside git.
++The receiver needs an independently verified hand-off. Local commit scope
++never covers a push or file transfer.
++
+ The script is `{{devtools:skill_root}}/dev-handoff/scripts/handoff.py`, run with `python3`
+ from the project root; below, `<tool>` is that script. It needs only Python and
+ git, commits and pushes nothing, and copies files only with `--yes`. Levels, the
+diff --git a/skills/dev-takeover/SKILL.md b/skills/dev-takeover/SKILL.md
+index f0cf8415..1f879784 100644
+--- a/skills/dev-takeover/SKILL.md
++++ b/skills/dev-takeover/SKILL.md
+@@ -10,6 +10,15 @@ The receiving side of a hand-off. The leaving side wrote a note for the branch
+ with `dev-handoff`; this skill finds it, checks it against the code and this
+ machine, and continues from its next step.
+ 
++For a delegated milestone resolve workflow and provider first. The note cannot
++transfer permission. Ask the [trusted host](https://vasiloglou.github.io/dev-tools/milestone.html#intake)
++to verify the original delegation and call the selected `milestone_intake.py`
++with `handoff` from the verified root (Claude Code `${CLAUDE_PLUGIN_ROOT}`,
++Codex resolved absolute root). Recheck the worktree, ref, source and private
++restrictions. Never copy a grant store, proof or journal. Missing proof,
++including a lost one-time instruction, means local preparation only. Keep
++the affected gate pending and obtain fresh driver evidence before use.
++
+ Find [handoff.py](../dev-handoff/scripts/handoff.py) in the installed sibling
+ `dev-handoff` skill. Below, `<tool>` is that script and `<launcher>` is the
+ delivered Python launcher.
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index d7c25f97..7e4436e9 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -57,6 +57,16 @@ approval rather than asking again for the same scope and bytes.
+ 
+ With `auto=true`, complete the [auto intake](../process-phase/SKILL.md#auto-intake)
+ once for the named milestone and pass that decision to each nested phase.
++Resolve the active provider first. A new delegation may reuse matching signed
++terms through the [external host](https://vasiloglou.github.io/dev-tools/milestone.html#intake).
++Use its installed `milestone_intake.py` from the selected root (Claude Code
++`${CLAUDE_PLUGIN_ROOT}`, Codex resolved absolute root). Use `decide` in
++`fresh` mode only on a new start. Have the host `record` the private choice
++before acting. Repeat `decide` with `nested`, `resume` or verified `handoff`
++as appropriate. Ask only for the returned differences. Keep technical
++diagnostics, each driver's two usage checks and each owner gate separate.
++If a required action lacks proof, continue local preparation with that gate
++pending. Never repeat a full questionnaire to repair a missing installation.
+ Explicit owner delegation covers plan/spec/close approval
+ rulings and amendments within this named milestone. Complete each artifact's
+ implementability/verification sweep before recording a **delegated approval
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 820b5f30..f62d88d1 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -463,6 +463,50 @@ names; this table is the contract.
+ Resolve the named milestone or standalone phase and read the owner’s current
+ instructions. An existing intake for that scope, or evidence the scoped run already
+ started, makes this a resume. Use the resume rule below even in a new chat.
++
++**Installed milestone permission.** A wider invocation needs its own delegation.
++A missing capture command needs its own diagnosis even when the owner’s
++choices still apply. After the read-only workflow and provider check, use the
++[trusted host procedure](https://vasiloglou.github.io/dev-tools/milestone.html#intake)
++for an explicitly delegated whole milestone when available. In either plugin
++the host loads `skills/process-milestone-phase/scripts/milestone_intake.py`
++or its stable `skills/process-phase/scripts/` copy from the verified root
++(`${CLAUDE_PLUGIN_ROOT}` in Claude Code, the resolved absolute root in Codex).
++Only the external host may call these installed Python functions. Never
++construct private requests, sign terms or infer authority from this checkout.
++
++1. Ask the host to call `decide` with the current delegation, exact checkout,
++   ref and complete requested terms. Use `fresh` only for a new named run,
++   `nested` for its phases, `resume` on return and `handoff` after an
++   independently authenticated transfer. A missing note never resets a scope.
++   If the installation, delegation, prior marker on resume or hand-off proof
++   is missing, keep covered actions pending and continue local preparation.
++2. Show actions, exclusions, tree/ref pairs, recipient and model, source,
++   data read, sent and retained, UTC expiry, both call and spend balances and
++   inspect/revoke commands privately. Ask only the single group in `questions`,
++   showing old and requested values together. No differences means no repeat
++   question. Explain denied dependencies and technical diagnostics separately.
++   Use the capture repair procedure above for a stale command.
++3. Offer **Approve once** by default, **Remember for this repository** only
++   when available, **Prepare locally only** and **Never remember**. Silence
++   permits preparation alone. Require independent owner signing and apply
++   for enrollment or expansion. Have the host `record` the initial marker
++   or a restriction and reread the decision. Prior signed coverage can open
++   a separately delegated fresh run without another signature. A decline
++   survives a worktree switch. Never remember suppresses future standing
++   reuse. A once marker requires the original verified instruction again on
++   resume and never permits fallback to standing terms.
++4. Append only the host's public `receipt` to the existing intake history.
++   Preserve earlier entries and usage evidence. End a delegated gate with
++   its independently verified `dvt-decision` and renew the whole intake
++   digest for the current ruling and receipt. Keep prior bindings intact.
++   Revalidate each effect with the private action helper. No comparison
++   replaces driver evidence, a required reviewer, a ruling or a reservation.
++
++**Ordinary intake.** Keep one-time choices for sync, standalone phases and
++work without a trusted host. Manual and planning requests gain no automatic
++scope. Never treat a refusal as a reason to switch routes.
++
+ For a fresh scope, take intake once. List required external actions and genuinely relevant
+ optional ones together (for example the review tool, packet, recipients and budget).
+ Use choices the owner already made for this scope. If choices remain, offer one
+diff --git a/skills/milestone/process-phase/scripts/milestone_grants.py b/skills/milestone/process-phase/scripts/milestone_grants.py
+index ec3359e7..e73ad3bb 100644
+--- a/skills/milestone/process-phase/scripts/milestone_grants.py
++++ b/skills/milestone/process-phase/scripts/milestone_grants.py
+@@ -593,6 +593,12 @@ class Host:
+     def live(self, terms, repo=None, action=None, *, repairing=False):
+         """Check all identities and sources, and the current tree's exact attached pair at use."""
+         require(time.time() < terms["expires"] and action not in self.denied)
++        router, denied = self._context(terms, repo, action, repairing=repairing)
++        require(not denied.intersection(terms["actions"] if repo is None else {action}))
++        return router, denied
++
++    def _context(self, terms, repo=None, action=None, *, repairing=False):
++        """Collect restrictions even on trees outside a narrower intake request."""
+         trees = tree_map(terms["worktrees"])
+         require(repo is None or (isinstance(repo, Path) and repo in trees))
+         router = runpy.run_path(str(self.plugin / ROUTER))
+@@ -615,7 +621,6 @@ class Host:
+                 ref = attached(git, common, admin, tree["refs"])
+                 if action == "commit":
+                     require(any(row["branch"] == ref for row in terms["actions"][action]))
+-        require(not denied.intersection(terms["actions"] if repo is None else {action}))
+         if repairing and terms["client"] == "codex" and common.parent not in trees:
+             route(router, self.plugin, self.pins["provider"], common.parent, "codex", repairing=True)
+         return router, denied
+@@ -1054,30 +1059,35 @@ class GrantStore:
+     def restrict(self, milestone: str, choice: str, denied: tuple[str, ...] = ()) -> None:
+         """Trusted intake binds the delegation and stable scope. Resume only calls check."""
+         with locked("read" if choice == "standing" else "restrict") as tx:
+-            scope(milestone)
+-            require(type(denied) is tuple)
+-            row = dict(choice=choice, denied=list(denied))
+-            marker(row)
+-            state = tx.state
+-            old = state["restrictions"].get(milestone)
+-            if choice == "standing":
+-                require(old is None and not state["opt_out"] and not state["revoked"] and not state.get("uncertain"))
+-                require(time.time() < tx.proof()["expires"])
+-            elif choice == "declined":
+-                if old:
+-                    require(old["choice"] not in CLOSED)
+-                    row["denied"] = sorted(set(denied).union(old["denied"]))
+-                elif state.get("uncertain"):
+-                    # A partial decline would implicitly open the other actions
+-                    # on a scope whose first restrictive marker may be missing.
+-                    row = dict(choice="local-only", denied=[])
+-            elif choice == "never":
+-                state["opt_out"] = True
+-            elif old and old["choice"] in CLOSED:
+-                require(choice == old["choice"] or choice == "local-only")
+-            state["restrictions"][milestone] = row
+-            state["pending"] = None
+-            tx.save()
++            self._restrict(tx, milestone, choice, denied)
++
++    @staticmethod
++    def _restrict(tx, milestone, choice, denied):
++        """Publish while the caller still holds the lock used to check the decision."""
++        scope(milestone)
++        require(type(denied) is tuple)
++        row = dict(choice=choice, denied=list(denied))
++        marker(row)
++        state = tx.state
++        old = state["restrictions"].get(milestone)
++        if choice == "standing":
++            require(old is None and not state["opt_out"] and not state["revoked"] and not state.get("uncertain"))
++            require(time.time() < tx.proof()["expires"])
++        elif choice == "declined":
++            if old:
++                require(old["choice"] not in CLOSED)
++                row["denied"] = sorted(set(denied).union(old["denied"]))
++            elif state.get("uncertain"):
++                # A partial decline would implicitly open the other actions
++                # on a scope whose first restrictive marker may be missing.
++                row = dict(choice="local-only", denied=[])
++        elif choice == "never":
++            state["opt_out"] = True
++        elif old and old["choice"] in CLOSED:
++            require(choice == old["choice"] or choice == "local-only")
++        state["restrictions"][milestone] = row
++        state["pending"] = None
++        tx.save()
+ 
+     def check(self, *, repo: Path, client: str, milestone: str, action: str) -> dict:
+         """Return private terms for comparison only. The caller must recheck at each effect."""
+@@ -1546,8 +1556,15 @@ def capture_apply(request: dict, approval: dict) -> dict:
+ # This is an in-process interface for the trusted launcher, never a grant CLI
+ # accepting a proof, account path, executable or pending command from a project.
+ def invocation(tx, request, session):
+-    outside_git(Path.cwd())
+     fields(request, "version action repo client milestone id authority approved inputs driver")
++    proof = _active_invocation(tx, request, session)
++    require(not tx.state["uncertain"] and tx.state["pending"] is None)
++    return proof
++
++
++def _active_invocation(tx, request, session):
++    """Authenticate the exact private envelope after its caller checks the schema."""
++    outside_git(Path.cwd())
+     version(request)
+     hex_id(request["id"])
+     require(type(session) is bytes and len(session) == 32 and request["authority"] == digest(session))
+@@ -1564,7 +1581,6 @@ def invocation(tx, request, session):
+     for fingerprint in items(proof["requests"]):
+         hex_id(fingerprint)
+     require(digest(canonical(request)) in proof["requests"])
+-    require(not tx.state["uncertain"] and tx.state["pending"] is None)
+     return proof
+ 
+ 
+diff --git a/skills/milestone/process-phase/scripts/milestone_intake.py b/skills/milestone/process-phase/scripts/milestone_intake.py
+new file mode 100644
+index 00000000..c07744f0
+--- /dev/null
++++ b/skills/milestone/process-phase/scripts/milestone_intake.py
+@@ -0,0 +1,326 @@
++"""Private milestone intake for an independently authenticated installed host.
++
++Run outside Git with isolated Python. The trusted parent binds the complete
++request, including mode and any current owner answer, in active-actions.json.
++A comparison, an appended line and a scope marker are never launch credentials.
++"""
++
++from datetime import date, datetime, timezone
++from pathlib import Path
++import re
++import runpy
++import time
++from types import SimpleNamespace
++
++
++# The parent authenticates the package before loading any Python. The grant
++# transaction then verifies the entire installation again on every invocation.
++g = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("milestone_grants.py"))))
++ORDER = ("worktree", "branch", "expires", *g.ACTIONS, "source", "reviewer", "data",
++         "commands", "budget", "commit_scope")
++SOURCES = ("none", "repository", "declined", "never", "local-only", "once")
++
++
++def _request(tx, raw, session, stage):
++    value = g.decode(raw)
++    g.fields(value, "version id authority provider client milestone repo ref mode terms required answer")
++    g._active_invocation(tx, value, session)
++    host = tx.host
++    g.require(value["provider"] == host.pins["provider"] and value["mode"] in
++              ("fresh", "resume", "nested", "handoff"))
++    name = value["milestone"]
++    g.scope(name)
++    marker = tx.state["restrictions"].get(name)
++    g.require((marker is None) == (value["mode"] == "fresh" and stage != "reread"))
++    terms = value["terms"]
++    g.validate_terms(terms)
++    g.require(value["client"] == terms["client"])
++    g.denials(value["required"])
++    answer = value["answer"]
++    if answer is not None:
++        g.marker(answer)
++        if stage == "read":
++            # Never show an old positive decision over an unrecorded refusal.
++            g.require(answer["choice"] == "once" and answer == marker)
++    if stage == "record":
++        g.require(answer is not None)
++    restricting = stage == "record" and answer["choice"] != "standing"
++    g.require(not tx.state.get("uncertain") and (tx.state["pending"] is None or restricting))
++    repo = g.path_value(value["repo"])
++    # Inspect the live checkout even for an expired proposal. Report expiry
++    # separately, without changing the time check at any effect.
++    router, denied = host._context(terms, repo)
++    # _context verified reciprocal membership and an existing trusted topic ref.
++    admin = Path(host.trees[repo]["admin"]["path"])
++    g.require(value["ref"] in g.tree_map(terms["worktrees"])[repo]["refs"]
++              and g.read(admin / "HEAD", 4096) == f'ref: {value["ref"]}\n'.encode())
++    return value, marker, router, denied
++
++
++def _location(terms, prior):
++    """A known ref on a different enrolled tree is still a new pair."""
++    if prior is None:
++        return {"worktree", "branch"}
++    approved = g.tree_map(prior["worktrees"])
++    known = {ref for tree in approved.values() for ref in tree["refs"]}
++    changes = set()
++    for root, tree in g.tree_map(terms["worktrees"]).items():
++        if root not in approved:
++            changes.add("worktree")
++            refs = known
++        else:
++            # Both sides have been independently matched against the host pins.
++            refs = approved[root]["refs"]
++        if set(tree["refs"]).difference(refs):
++            changes.add("branch")
++    if terms["expires"] > prior["expires"]:
++        changes.add("expires")
++    return changes
++
++
++def _differences(action, requested, prior, exhausted):
++    """Compare every proposed combination with whole alternatives, never column unions."""
++    compare = runpy.run_path(str(Path(__file__).with_name("milestone_permissions.py")))["compare_scope"]
++
++    def hashes(row):
++        return {field: g.digest(g.canonical(value)) for field, value in row.items()}
++
++    alternatives = tuple(map(hashes, prior))
++    fields = set()
++    for row in requested:
++        target = hashes(row)
++        candidates = alternatives
++        if action == "commit":
++            # A path change on an approved branch must not become a request
++            # to switch to another branch that happens to allow that path.
++            same = tuple(a for a in alternatives if a["branch"] == target["branch"])
++            candidates = same or alternatives
++        status, changed = compare(action=action, requested=target, alternatives=candidates,
++                                  blocked=False, exhausted=exhausted)
++        if status == "unselected":
++            return {action}
++        fields.update(changed)
++    return fields
++
++
++def _capture(host, router, request, prior):
++    context = {key: request[key] for key in ("client", "repo", "milestone")}
++    terms = request["terms"]
++    try:
++        view = g.capture_inventory(host, context, at_use=True)
++        # A narrower request still inherits the main checkout's handlers.
++        # Inspect the full verified registration without widening the action.
++        coverage = terms
++        if prior and g.tree_map(terms["worktrees"]).keys() <= g.tree_map(prior["worktrees"]).keys():
++            coverage = prior
++        _, projects = g.project_sources(host, coverage, Path(request["repo"]))
++        *_, args = g.inspect_sources(host, router, request["client"], projects, view)
++        g.capture_binding(host, terms, args)
++        if host.previous and args[1] == host.previous / g.CAPTURE and not g.exists(host.previous):
++            return "stale"
++        if args[1] != host.plugin / g.CAPTURE or not args[-1]:
++            return "changed"
++    except g.CaptureIssue as issue:
++        return issue.result["status"]
++
++
++def _review(host, request):
++    """An unavailable mandatory reviewer is a diagnostic, never a paid fallback."""
++    tool = runpy.run_path(str(Path(__file__).with_name("review_tool.py")))
++    try:
++        for project in host.projects:
++            path = project / ".devtools/review_tool.settings.json"
++            raw = g.read(path) if g.exists(path) else b"{}"
++            g.decode(raw, exact=False)
++            settings = tool["load_settings"](path, raw=raw)
++            tool["require_legacy_review"](settings)
++            if project == Path(request["repo"]) and settings["reviewer"] != "auto":
++                return "denied"
++        adapter, checks = g.local_adapter()
++        for row in request["terms"]["actions"]["review"]:
++            adapter["verify_runtime"](host, row, checks)
++    except tool["Stop"]:
++        return "denied"
++    except (OSError, ValueError, KeyError, TypeError):
++        return "unavailable"
++
++
++def _balances(state, prior, name):
++    if not prior:
++        return None, None
++    # Include a prospective new scope without creating it, even temporarily.
++    view = dict(state, restrictions={name: None})
++    left = g.remaining(view, prior)
++    expiry = datetime.fromtimestamp(prior["expires"], timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++    return dict(milestone=left["milestones"][name], cumulative=left["cumulative"]), expiry
++
++
++def _compare(tx, request, router, denied, prior, diagnostics):
++    terms = request["terms"]
++    actions = terms["actions"]
++    missing = set(request["required"]) - actions.keys()
++    diagnostics.update(dict.fromkeys(missing, "missing"))
++    matched, changes = [], set()
++    location = _location(terms, prior)
++    for action in g.ACTIONS:
++        if action not in actions:
++            continue
++        issue = None
++        if action in denied:
++            issue = "denied"
++        elif action == "capture":
++            issue = _capture(tx.host, router, request, prior)
++        elif action == "controller":
++            issue = "unavailable"
++        elif action in ("commit", "review"):
++            if "capture" not in actions or "capture" in diagnostics:
++                issue = "capture-required"
++            elif action == "review":
++                issue = _review(tx.host, request)
++            elif not any(row["branch"] == request["ref"] for row in actions[action]):
++                issue = "missing"
++        if issue:
++            diagnostics[action] = issue
++            continue
++        alternatives = prior["actions"].get(action, []) if prior else []
++        exhausted = False
++        if action == "review" and alternatives:
++            try:
++                g.launch_capacity(tx.state, prior, request["milestone"])
++            except ValueError:
++                exhausted = True
++        delta = _differences(action, actions[action], alternatives, exhausted)
++        changes.update(location | delta)
++        if not location and not delta:
++            if action in ("review", "commit") and "capture" not in matched:
++                diagnostics[action] = "capture-required"
++            else:
++                matched.append(action)
++    return matched, [key for key in ORDER if key in changes]
++
++
++def _decision(tx, request, marker, router, denied):
++    state = tx.state
++    name, answer = request["milestone"], request["answer"]
++    choice = marker["choice"] if marker else None
++    source = "none"
++    diagnostics = {}
++    matched, changes = [], []
++    prior = None
++    if state["revoked"]:
++        diagnostics["scope"] = "revoked"
++    elif time.time() >= request["terms"]["expires"]:
++        diagnostics["scope"] = "expired"
++    elif choice in ("never", "local-only") or (state["opt_out"] and marker and choice != "once"):
++        source = choice if choice in g.CLOSED else "never"
++        diagnostics["scope"] = source
++    elif choice == "once":
++        source = "once"
++        if answer != marker:
++            diagnostics["scope"] = "owner-proof-required"
++        else:
++            # The parent reverified the exact original one-time instruction.
++            # This path supplies no affirmative state for the dispatcher.
++            matched, _ = _compare(tx, request, router, denied, request["terms"], diagnostics)
++    else:
++        if not state["opt_out"] and tx.signed:
++            prior = tx.proof()
++            g.require(prior["client"] == request["client"])
++            if time.time() >= prior["expires"]:
++                diagnostics["scope"] = "expired"
++            elif prior != request["terms"]:
++                _, existing = tx.host._context(prior)
++                denied.update(existing)
++        if marker:
++            denied.update(marker["denied"])
++        if not diagnostics:
++            matched, changes = _compare(tx, request, router, denied, prior, diagnostics)
++            if matched:
++                source = "declined" if choice == "declined" else "repository"
++    pending = [a for a in g.ACTIONS if a in request["required"] and a not in matched]
++    choices = []
++    if changes:
++        choices = ["once", "local-only", "never"]
++        if not state["opt_out"]:
++            choices.insert(1, "standing")
++    remaining, expires = _balances(state, prior, name)
++    waiting = pending or changes or "scope" in diagnostics
++    receipt = dict(scope=name, date=datetime.fromtimestamp(time.time(), timezone.utc).date().isoformat(),
++                   source=source, actions=matched, outcome="pending" if waiting else "ready")
++    return dict(receipt=receipt, questions=[changes] if changes else [], choices=choices, pending=pending,
++                diagnostics=diagnostics, remaining=remaining, expires=expires, prior=prior)
++
++
++def _read(raw, session, stage):
++    with g.locked() as tx:
++        request, marker, router, denied = _request(tx, raw, session, stage)
++        result = _decision(tx, request, marker, router, denied)
++        g._active_invocation(tx, request, session)
++        return result
++
++
++def decide(request: bytes, *, session: bytes) -> dict:
++    """Read a private fresh, nested, resumed or authenticated hand-off request."""
++    return _read(request, session, "read")
++
++
++def record(request: bytes, *, session: bytes) -> dict:
++    """Persist a scope marker, then reopen and reverify. Sign amendments separately."""
++    with g.locked() as tx:
++        value, marker, router, denied = _request(tx, request, session, "record")
++        answer = value["answer"]
++        choice, refused = answer["choice"], tuple(answer["denied"])
++        if choice == "standing" or (choice == "declined" and not marker):
++            # A first partial decline also opens the other actions. It needs
++            # the same live signed match for them as a standing start.
++            denied.update(refused)
++            result = _decision(tx, value, marker, router, denied)
++            covered = (result["prior"] and not result["questions"] and
++                       set(value["terms"]["actions"]) - denied == set(result["receipt"]["actions"])
++                       and "scope" not in result["diagnostics"])
++            if choice == "standing":
++                g.require(covered)
++            elif not covered:
++                # No proven authority for the remainder. A later enrollment
++                # must not silently turn this refusal into a positive scope.
++                choice, refused = "local-only", ()
++        g._active_invocation(tx, value, session)
++        g.GrantStore._restrict(tx, value["milestone"], choice, refused)
++    return _read(request, session, "reread")
++
++
++def _validate_history(history, receipt, terminal):
++    g.require(type(history) is bytes and type(terminal) is bytes)
++    g.fields(receipt, "scope date source actions outcome")
++    g.scope(receipt["scope"])
++    g.require(receipt["source"] in SOURCES and receipt["outcome"] in ("ready", "pending"))
++    g.denials(receipt["actions"])
++    g.require(type(receipt["date"]) is str and date.fromisoformat(receipt["date"]).isoformat() == receipt["date"])
++    prefix = b"dvt-decision "
++    if history.rstrip().rsplit(b"\n", 1)[-1].startswith(prefix):
++        g.require(terminal)
++    if terminal:
++        g.require(terminal.startswith(prefix) and terminal.endswith(b"\n") and terminal.count(b"\n") == 1)
++        decision = g.decode(terminal[len(prefix):-1], exact=False)
++        keys = "project planning_dir milestone scope plan_sha256 decision"
++        g.require(decision.get("scope") in ("plan", "spec"))
++        g.fields(decision, keys + (" phase spec_sha256" if decision["scope"] == "spec" else ""))
++        g.require(re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", decision["project"]))
++        g.path_value(decision["planning_dir"], relative=True)
++        g.hex_id(decision["plan_sha256"])
++        if decision["scope"] == "spec":
++            g.require(re.fullmatch(r"phase-[1-9][0-9]{0,3}[a-z]?", decision["phase"]))
++            g.hex_id(decision["spec_sha256"])
++        g.require(decision["milestone"] == receipt["scope"] and decision["decision"] == "owner delegated (auto=true)")
++
++
++def append_history(history: bytes, receipt: dict, *, terminal: bytes = b"") -> tuple[bytes, str]:
++    """Return append-only bytes and their new digest. Never derive a ruling from history."""
++    try:
++        _validate_history(history, receipt, terminal)
++    except (ValueError, TypeError, RecursionError, OverflowError):
++        # Date and JSON parsing errors can quote rejected private input.
++        raise ValueError(g.REFUSAL) from None
++    updated = history + (b"\n" if history and not history.endswith(b"\n") else b"")
++    updated += b"dvt-permission " + g.canonical(receipt) + b"\n" + terminal
++    return updated, g.digest(updated)
+diff --git a/skills/milestone/start-milestone/SKILL.md b/skills/milestone/start-milestone/SKILL.md
+index 332ed2f4..e821ec01 100644
+--- a/skills/milestone/start-milestone/SKILL.md
++++ b/skills/milestone/start-milestone/SKILL.md
+@@ -8,6 +8,13 @@ description: Prepare or resume a development milestone plan, turning requirement
+ Prepare or resume milestone planning under this repository's development protocol.
+ [process-phase](../process-phase/SKILL.md) owns numbered phase execution.
+ 
++Planning or reporting a gate opens no permission scope. A previous milestone's
++terms never supply a new delegation or plan ruling. On explicit whole-milestone
++execution, follow [auto intake](../process-phase/SKILL.md#auto-intake) after
++resolving the active workflow and provider. Only the external host can use
++the selected plugin's `milestone_intake.py` (Claude Code `${CLAUDE_PLUGIN_ROOT}`,
++Codex resolved absolute root). Keep synced planning on ordinary one-time consent.
++
+ ## Check the existing plan gate
+ 
+ Resolve the requested milestone and its canonical plan path under
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index a144ed07..855ff905 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -137,8 +137,8 @@
+     },
+     "milestone": {
+       "mode": "milestone",
+-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once",
+-      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations",
++      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path",
++      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation",
+       "owners": {
+         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
+         "skills/process-milestone/SKILL.md": "attest-close",
+@@ -147,6 +147,8 @@
+         "skills/process-milestone-phase/scripts/local_review.py": "@local_review",
+         "skills/process-phase/scripts/milestone_grants.py": "@milestone_grants",
+         "skills/process-milestone-phase/scripts/milestone_grants.py": "@milestone_grants",
++        "skills/process-phase/scripts/milestone_intake.py": "@milestone_intake",
++        "skills/process-milestone-phase/scripts/milestone_intake.py": "@milestone_intake",
+         "skills/process-phase/scripts/milestone_permissions.py": "@milestone_permissions",
+         "skills/process-milestone-phase/scripts/milestone_permissions.py": "@milestone_permissions",
+         "skills/process-phase/scripts/milestone_state.py": "@milestone_state",
+@@ -373,14 +375,14 @@
+     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
+     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+     "skills/dev-handoff/SKILL.md": {
+-      "dvtp": "c30b0a12cf2a5dd1de94d20dc25912b11bab4de958ddda31e4a9e48e24374d8f",
+-      "dvtm": "f90f836ffbe6180d3bdbc3f83662844b9edadb62feaf6c1e52b19505385a6ae2"
++      "dvtp": "356e6d5d6ff69fa5ca7ebce8b56b7f726d918d5dd1fac62f7607d55ffcdfce61",
++      "dvtm": "bb5d7164d58a980b23e994e687b2311ad7f25d6851d322f49824b14f2d5b79bc"
+     },
+     "skills/dev-handoff/references/handoff.md": "cb617247bde6520cc80833af5a5d5e0c5fb38266ce873119a77fa9b08235f5d5",
+     "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
+     "skills/dev-takeover/SKILL.md": {
+-      "dvtp": "a869efd020902a28211a32a287f7bac51a71d8eecb2a4fcede72a14707597ab7",
+-      "dvtm": "63ca96ecc1ea8fd8ede1c754b6b8e486eda622ae4d80b9b6cd3aefd25e6f2019"
++      "dvtp": "2194a1983b625cb9f511aa23bc4f0b1c9674f687f13ee6ab0a9759cffa544c93",
++      "dvtm": "f4c458a1c1ee1dc4f78dd8eec318eb5289f0d6c1eccf5f2102f70cd3f6e0c997"
+     },
+     "skills/disk-cleanup/SKILL.md": {
+       "dvtp": "6ba0d7cc1e4b2d5613df8b5ecdb50e28547d3ce2c37897152454621bde303364",
+@@ -404,8 +406,8 @@
+     },
+     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
+     "skills/process-milestone-phase/SKILL.md": {
+-      "dvtp": "d2e3003ea34fb12c3f1cb67c0cc606cd760cd0911f5bb240a25bf6d91ae50372",
+-      "dvtm": "7956a46abcaa693c6f58082fe8ba1afe29f285afef312434520602f413acd1e6"
++      "dvtp": "92d1291ae3d9423f906fe06ef1427ba1a9141788c7d96eb6486a2ec0293b23d0",
++      "dvtm": "013d9aaec8b96d7cce0652468c6983922f7b174d3d030d3a95be8f47794f36bb"
+     },
+     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+@@ -418,8 +420,8 @@
+     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+     "skills/process-milestone-phase/references/verification-selection.md": "1a772a1e4d1a5afffd5a2c01938d7fd8ecc2b28a8650cc0d49ede34eb4022977",
+     "skills/process-milestone/SKILL.md": {
+-      "dvtp": "50eeec2c248fcd295eee9360cb4d7be4a7d7d7a9080c778c1407d6df4a99530e",
+-      "dvtm": "cbc6446e383076dd6104ed41290df52f5868bc5bb913855d31ad2ee869043e2e"
++      "dvtp": "5a2620d29d94fd3a08a76af887ad6606f71cc5aeec7767be626cecb9a7766b0d",
++      "dvtm": "3970c13aa0bc05a90fdbeab6ead8446c19dc51591e411ec84db09b617906c810"
+     },
+     "skills/process-phase/SKILL.md": {
+       "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf",
+@@ -550,8 +552,8 @@
+     },
+     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
+     "skills/start-milestone/SKILL.md": {
+-      "dvtp": "2b8d92ee2d40cbc1abdb46da50198ff9719a9bcc88fea0ba932d402e48924f2f",
+-      "dvtm": "c5b34e422150944660a6635b8ba6752d0a65a2bcfe525771e2d38e96d1d0b162"
++      "dvtp": "ee8456e81e221075b906cec39380ca10ec81298a9df050454ddec7e76db12e20",
++      "dvtm": "f4948b7a0ad24f1a5196e06d3ad120444323c44efe5cbaeb169e3eba1be8678b"
+     },
+     "skills/workflow-routing/SKILL.md": {
+       "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
+@@ -594,6 +596,12 @@
+       2,
+       "milestone grant refused"
+     ],
++    "milestone_intake": [
++      [
++        "commit_scope"
++      ],
++      "milestone grant refused"
++    ],
+     "milestone_permissions": [
+       [
+         "matched",
+diff --git a/tests/test_milestone_permissions_journey.py b/tests/test_milestone_permissions_journey.py
+new file mode 100644
+index 00000000..ead289e6
+--- /dev/null
++++ b/tests/test_milestone_permissions_journey.py
+@@ -0,0 +1,661 @@
++"""Installed permission journeys. All owner, client, transport and Git state is disposable."""
++from copy import deepcopy
++import json
++import os
++from pathlib import Path
++import runpy
++import shlex
++import shutil
++import subprocess
++from types import SimpleNamespace
++
++import pytest
++
++from test_capture_upgrade import (
++    CAPTURE, CLIENTS, EVENTS, FLAGS, PYTHON, ROUTER, Upgrade, exercise_driver, files, trace,
++)
++from test_milestone_actions import Actions, CHILD, MESSAGE
++from test_milestone_grants import (
++    CANARY, ENTRIES, GIT, KEYGEN, Lab, NOW, PROVIDERS, REFS, REFUSAL, ROOT, ROUTE,
++    canonical, digest, executable, identity, prior_debit, private, sandbox,
++)
++
++
++INTAKE = "milestone_intake.py"
++ACTIONS = ["capture", "review", "commit"]
++FIRST = [["worktree", "branch", "capture", "review", "commit"]]
++CHOICES = ["once", "standing", "local-only", "never"]
++# Same isolated owner and offline sandbox as the action tests. Only the trusted
++# parent has the live session. Test neither a CLI switch nor checkout consent.
++CALL = CHILD.split("grants = load(script)")[0] + """
++def audit(event, args):
++    if event in ("os.system", "socket.connect") or (
++        event == "subprocess.Popen" and str(args[0]) not in sys.argv[-2:]):
++        os._exit(94)
++sys.addaudithook(audit)
++api = load(script)
++session = sys.stdin.buffer.read(32)
++try:
++    print(json.dumps(api[args[0]](sys.stdin.buffer.read(), session=session)))
++except ValueError as error:
++    print(error, file=sys.stderr)
++    sys.exit(2)
++"""
++
++
++def selection(name, *denied):
++    return dict(choice=name, denied=list(denied))
++
++
++def inventory(lab, repo, milestone, projects):
++    scope = dict(repo=str(repo), client=lab.client, milestone=milestone)
++    sources = dict(project=list(map(str, projects)), user=[], managed=[], plugin=[], parent=[], other=[])
++    private(lab.state / ("capture-" + digest(canonical(scope)) + ".json"), canonical(dict(
++        version=1, request=scope, complete=True, quiescent=True, sources=sources, controllers=[], unrelated=[])))
++
++
++def evaluate(lab, request, *, write=False, refuse=False, now=NOW, session=None, script=None):
++    before = files(lab.projects if write else lab.base)
++    done = subprocess.run([PYTHON, "-I", "-S", "-B", "-c", CALL, lab.home, str(now), "-",
++                           script or lab.script.with_name(INTAKE), "record" if write else "decide", GIT, KEYGEN],
++                          cwd=lab.base, env=lab.env, input=(session or lab.secret) + canonical(request),
++                          capture_output=True, timeout=30)
++    assert files(lab.projects if write else lab.base) == before
++    if refuse:
++        assert (done.returncode, done.stdout, done.stderr) == (2, b"", REFUSAL)
++        return
++    assert (done.returncode, done.stderr) == (0, b""), done.stderr
++    result = json.loads(done.stdout)
++    public = result["receipt"]
++    assert public.keys() == {"scope", "date", "source", "actions", "outcome"}
++    assert public["scope"] == request["milestone"] and public["date"] == "2030-03-17"
++    assert public["source"] in ("repository", "once", "local-only", "never", "declined", "none")
++    assert public["outcome"] in ("pending", "ready")
++    assert set(public["actions"]) <= set(ACTIONS)
++    for secret in (CANARY, str(lab.base), lab.secret.hex(), "PRIVATE-SESSION", "ssh-ed25519"):
++        assert secret not in canonical(public).decode()
++    return result
++
++
++def intake(lab, name="first", mode="resume", *, repo=None, terms=None, answer=None, required=ACTIONS, **options):
++    repo = repo or lab.a
++    request = dict(version=1, id=os.urandom(32).hex(), authority=digest(lab.secret), provider=lab.plugin.name,
++                   repo=str(repo), ref=lab.git(repo, "symbolic-ref", "HEAD"), client=lab.client, milestone=name,
++                   mode=mode, terms=terms or lab.terms, answer=answer, required=required)
++    now = options.get("now", NOW)
++    lab.authorize(request, issued_at=now, expires=now+120)
++    return evaluate(lab, request, **options)
++
++
++class Journey(Actions):
++    def enroll(self):
++        # Begin with a provisioned account but no permission, unlike phase 4.
++        if self.client == "claude":
++            (self.b / ".claude").mkdir()
++            shutil.copyfile(self.hooks, self.b / ".claude/settings.local.json")
++
++    def source(self, repo):
++        return self.hooks if self.client == "codex" else repo / ".claude/settings.local.json"
++
++    def prepare_scope(self, repo, name):
++        paths = [self.source(repo)]
++        routing = repo / (".codex/hooks.json" if self.client == "codex" else ".claude/settings.json")
++        if routing.is_file():
++            paths.append(routing)
++        inventory(self, repo, name, paths)
++
++    def measure(self, repo, name):
++        session, turn = "PRIVATE-SESSION-" + name, name + "-turn"
++        cli = [PYTHON, *FLAGS, self.plugin / CAPTURE]
++        scope = ["--repo", repo, "--journal", self.journal, "--milestone", name, "--phase", "phase-1"]
++        check = [*cli, "check", *scope, "--harness", self.client, "--session", session]
++        self.tool(*cli, "arm", *scope, "--role", "implementation")
++        for event in EVENTS:
++            pair = json.loads(self.source(repo).read_bytes())["hooks"][event]
++            command, = [h["command"] for group in pair for h in group["hooks"] if CAPTURE in h["command"]]
++            assert shlex.split(command) == list(map(str, [*cli, "hook", "--harness", self.client,
++                                                          "--journal", self.journal, "--trace-root", self.traces]))
++            data = dict(hook_event_name=event, cwd=str(repo), session_id=session, prompt=CANARY,
++                        turn_id=turn if self.client == "codex" else None)
++            if event == "Stop":
++                data["transcript_path"] = trace(SimpleNamespace(a=repo, traces=self.traces, client=self.client),
++                                                 session, turn)
++            assert self.tool(*shlex.split(command), data=canonical(data)) == b""
++            if event == "UserPromptSubmit":
++                run = self.tool(*check).decode().strip()
++                self.drivers[repo] = dict(phase="phase-1", session=session, entry=run)
++                entry = self.request(repo, "capture", self.terms["actions"]["capture"][0], {}, name)
++                self.authorize(entry)
++                assert self.invoke(entry, mode="entry") == dict(action="capture", decision="observed")
++        completed = json.loads(self.tool(*check, "--completed", run))
++        assert completed["observations"] == 1 and completed["id"] == run
++        return run
++
++    def commit_request(self, repo, name, number):
++        if number == 1:
++            return self.staged()
++        path = repo / "src/item.py"
++        path.parent.mkdir(exist_ok=True)
++        path.write_text(f"item = {number}\n")
++        self.git(repo, "add", "src/item.py")
++        inputs = dict(parent=self.git(repo, "rev-parse", "HEAD"), tree=self.git(repo, "write-tree"),
++                      message=MESSAGE, hooks={"pre-commit": executable(self.main / ".git/hooks/pre-commit")},
++                      config_sha256=digest((self.main / ".git/config").read_bytes()))
++        ref = self.git(repo, "symbolic-ref", "HEAD")
++        row, = (r for r in self.terms["actions"]["commit"] if r["branch"] == ref)
++        return self.request(repo, "commit", row, inputs, name)
++
++
++@pytest.fixture(params=[(p, c) for p in PROVIDERS for c in CLIENTS])
++def installed(sandbox, request):
++    provider, client = request.param
++    entry = ENTRIES[CLIENTS.index(client)]
++    assert (ROOT / "plugins" / provider / "skills" / entry / "scripts" / INTAKE).is_file()
++    return sandbox, provider, entry, client
++
++
++def balances(result, local, total):
++    assert result["remaining"] == dict(milestone=dict(calls=local, micro_usd=700),
++                                       cumulative=dict(calls=total, micro_usd=2000))
++    assert result["expires"] == "2030-03-17T18:46:40Z"
++    assert result["questions"] == []
++
++
++@pytest.mark.parametrize("same", [False, True], ids=["linked", "second-ref"])
++def test_a1_fresh_delegation_and_real_actions(installed, same):
++    lab = Journey(*installed)
++    prompts, drivers, rulings = [], set(), set()
++    first = None
++    for number, name in enumerate(("first", "second"), 1):
++        repo = lab.a if number == 1 or same else lab.b
++        if number == 2 and same:
++            lab.git(repo, "switch", "-qc", "future")
++        lab.prepare_scope(repo, name)
++        if number == 2:
++            # Neither the first invocation nor its completed turn transfers.
++            lab.authorize(first)
++            evaluate(lab, dict(first, milestone=name), refuse=True)
++            lab.secret = os.urandom(32)
++        preview = intake(lab, name, "fresh", repo=repo)
++        prompts.extend(preview["questions"])
++        if number == 1:
++            assert prompts == FIRST and preview["choices"] == CHOICES
++            proposal = lab.prepare()
++            lab.apply(proposal, lab.sign(proposal, "other"), refuse=True)
++            lab.apply(proposal, lab.sign(proposal))
++        else:
++            balances(preview, 3, 9)
++        result = intake(lab, name, "fresh", repo=repo, write=True, answer=selection("standing"))
++        balances(result, 3, 11-number)
++        assert result["receipt"] == dict(scope=name, date="2030-03-17", source="repository",
++                                         actions=ACTIONS, outcome="ready")
++        # A new delegated decision and digest are required for each named plan.
++        note = repo / ".planning/milestones" / name / "notes/auto-intake.md"
++        note.parent.mkdir(parents=True)
++        decision = dict(milestone=name, scope="plan", planning_dir=".planning", decision="owner delegated (auto=true)",
++                        project=lab.git(repo, "rev-list", "--max-parents=0", "HEAD"), plan_sha256=digest(name.encode()))
++        line = b"dvt-decision " + canonical(decision) + b"\n"
++        old = b"Earlier usage evidence.\n" + line
++        api = runpy.run_path(str(lab.script.with_name(INTAKE)))
++        data, binding = api["append_history"](old, result["receipt"], terminal=line)
++        assert data == old + b"dvt-permission " + canonical(result["receipt"]) + b"\n" + line
++        assert binding == digest(data) != digest(old)
++        note.write_bytes(data)
++        state = runpy.run_path(str(lab.plugin / "skills/process-phase/scripts/milestone_state.py"))
++        state["decision_note"](note.read_bytes(), decision)
++        rulings.add(binding)
++        with pytest.raises(ValueError):
++            api["append_history"](old, dict(result["receipt"], private=CANARY))
++        for mode in ("resume", "nested", "handoff"):
++            nested = intake(lab, name, mode, repo=repo)
++            balances(nested, 3, 11-number)
++            prompts.extend(nested["questions"])
++        if number == 1:
++            first = dict(version=1, id="a"*64, authority=digest(lab.secret), provider=lab.plugin.name,
++                         repo=str(repo), ref=REFS[0], client=lab.client, milestone=name, mode="resume",
++                         terms=lab.terms, answer=None, required=ACTIONS)
++            lab.authorize(first)
++            balances(evaluate(lab, first), 3, 10)
++        drivers.add(lab.measure(repo, name))
++        balances(intake(lab, name, repo=repo), 3, 11-number)
++        review = lab.packet(repo, name, f"reviews/{name}-r1")
++        if number == 2:
++            old_driver = dict(review, driver=previous)
++            lab.authorize(old_driver)
++            lab.invoke(old_driver, code=2)
++        previous = lab.drivers[repo]
++        lab.authorize(review)
++        assert lab.invoke(review) == dict(action="review", decision="completed")
++        balances(intake(lab, name, repo=repo), 2, 10-number)
++        commit = lab.commit_request(repo, name, number)
++        lab.authorize(commit)
++        assert lab.invoke(commit) == dict(action="commit", decision="completed")
++        assert lab.git(repo, "rev-parse", "HEAD^") == commit["inputs"]["parent"]
++        assert lab.git(repo, "rev-parse", "HEAD^{tree}") == commit["inputs"]["tree"]
++        assert not lab.git(repo, "remote")
++        balances(intake(lab, name, repo=repo), 2, 10-number)
++        lines = lab.log.read_text().splitlines()
++        assert len(lines) == 2*number and lines.count("ran") == number
++        assert sum("mlx_lm generate" in row for row in lines) == number
++        assert CANARY.encode() not in (lab.base / "input").read_bytes()
++        assert b"PRIVATE-SESSION" not in data and str(lab.base).encode() not in data
++    assert prompts == FIRST and len(drivers) == len(rulings) == 2
++    assert len(json.loads(lab.ledger.read_bytes())["entries"]) == 2
++    assert len(json.loads(lab.journal.read_bytes())["runs"]) == 2
++
++
++def test_a2_eviction_and_separate_trust(installed):
++    base, provider, entry, client = installed
++    lab = Upgrade(base, client, provider, entry)
++    lab.secret, lab.active = os.urandom(32), lab.state / "active-actions.json"
++    lab.authorize = Actions.authorize.__get__(lab)
++    private(lab.state / ("capture-" + digest(canonical(lab.request)) + ".json"), canonical(lab.view))
++    assert not lab.original_root.exists()
++    result = intake(lab)
++    assert result["questions"] == [] and result["diagnostics"]["capture"] == "stale"
++    plan = lab.preview()
++    assert plan["trust"] == "reload-and-review" and plan["stale_path"] == str(lab.original_root / CAPTURE)
++    assert plan["old"] == dict.fromkeys(EVENTS, lab.old) and plan["new"] == dict.fromkeys(EVENTS, lab.new)
++    lab.invoke("capture-apply", lab.approve(plan, key="other"), refuse=True)
++    lab.repair()
++    lab.diagnostic("current", "verify-client-trust")
++    after = intake(lab)
++    assert after["questions"] == [] and "capture" not in after["diagnostics"]
++    assert after["pending"] == ["review"] and lab.inspect() == lab.prior
++    exercise_driver(lab)  # one pair on disk, missing Stop and usage, fresh entry and completion
++    assert lab.inspect() == lab.prior
++
++
++def test_a3_exact_differences_and_denials(installed):
++    lab = Journey(*installed)
++    Lab.enroll(lab)
++    lab.prepare_scope(lab.a, "first")
++    narrower = deepcopy(lab.terms)
++    narrower["worktrees"] = [dict(narrower["worktrees"][0], refs=[REFS[0]])]
++    narrower["actions"]["commit"] = narrower["actions"]["commit"][:1]
++    narrower["expires"] -= 1
++    result = intake(lab, terms=narrower)
++    assert result["receipt"]["actions"] == ACTIONS and not result["questions"]
++    # The actual authenticated model changes while all other fields stay fixed.
++    runtime = deepcopy(lab.runtime)
++    replacement = shutil.copytree(lab.base / "model", lab.base / "replacement")
++    runtime["model"]["path"] = str(replacement)
++    private(lab.config, canonical(runtime))
++    changed = deepcopy(lab.terms)
++    reviewer = changed["actions"]["review"][0]["reviewer"]
++    reviewer["model"] = reviewer["model"].split("@")[0] + "@" + digest(canonical(runtime))
++    assert intake(lab, terms=changed)["questions"] == [["reviewer"]]
++    private(lab.config, canonical(lab.runtime))
++    for expected in (["reviewer"], ["budget"], ["data"], ["reviewer", "budget"]):
++        terms = deepcopy(lab.terms)
++        review, = terms["actions"]["review"]
++        if "reviewer" in expected:
++            review["reviewer"]["subjects"] = ["phase"]
++        if "budget" in expected:
++            review["budget"]["cumulative"]["calls"] += 1
++        if "data" in expected:
++            terms["actions"]["capture"][0]["data"]["retention_days"] += 1
++        view = intake(lab, terms=terms)
++        assert view["questions"] == [expected]
++        if "data" in expected:
++            assert view["pending"] == ACTIONS
++    policy = lab.b / ".devtools/milestone-grants.json"
++    private(policy, canonical(dict(version=1, denied=["review"])))
++    blocked = intake(lab, terms=terms)
++    assert blocked["questions"] == [] and blocked["pending"] == ["review"]
++    assert blocked["diagnostics"] == {"review": "denied"}
++    policy.unlink()
++    lab.git(lab.a, "switch", "-qc", "extra")
++    ref = "refs/heads/extra"
++    host = deepcopy(lab.pins)
++    host["worktrees"][0]["refs"].append(ref)
++    private(lab.host, canonical(host))
++    terms = deepcopy(lab.terms)
++    terms["worktrees"] = host["worktrees"]
++    terms["actions"]["commit"].append(dict(terms["actions"]["commit"][0], branch=ref))
++    assert intake(lab, terms=terms)["questions"] == [["branch"]]
++    third = lab.projects / "third"
++    lab.git(lab.main, "worktree", "add", "-q", "-b", "third", str(third))
++    (third / ROUTE).parent.mkdir()
++    shutil.copyfile(lab.a / ROUTE, third / ROUTE)
++    if lab.client == "claude":
++        lab.source(third).parent.mkdir()
++        shutil.copyfile(lab.hooks, lab.source(third))
++    lab.prepare_scope(third, "first")
++    intake(lab, repo=third, refuse=True)  # not independently trusted
++    new = "refs/heads/third"
++    admin = Path(lab.git(third, "rev-parse", "--absolute-git-dir"))
++    tree = dict(root=identity(third), admin=identity(admin), refs=[new])
++    host["worktrees"].append(tree)
++    private(lab.host, canonical(host))
++    terms = deepcopy(lab.terms)
++    terms["worktrees"].append(tree)
++    terms["actions"]["commit"].append(dict(terms["actions"]["commit"][0], branch=new))
++    assert intake(lab, repo=third, terms=terms)["questions"] == [["worktree", "branch"]]
++    # Same branch name, different checkout. A known ref cannot enroll a tree.
++    lab.git(lab.a, "switch", "-q", "topic-a")
++    lab.git(third, "switch", "-qc", "future")
++    tree["refs"] = [REFS[2]]
++    private(lab.host, canonical(host))
++    terms["actions"]["commit"].pop()
++    assert intake(lab, repo=third, terms=terms)["questions"] == [["worktree"]]
++    foreign = lab.projects / "foreign"
++    lab.git(lab.projects, "init", "-q", "--template=", "-b", "topic-a", str(foreign))
++    intake(lab, repo=foreign, refuse=True)
++    expired = intake(lab, now=NOW+3600, terms=terms, repo=third)
++    assert expired["questions"] == [] and expired["diagnostics"]["scope"] == "expired"
++    lab.run("revoke")
++    denied = intake(lab, repo=third, terms=terms)
++    assert not denied["questions"] and denied["diagnostics"]["scope"] == "revoked"
++    assert not lab.log.exists()
++
++
++def test_a4_private_choices_survive_note_loss(installed):
++    lab = Journey(*installed)
++    Lab.enroll(lab)
++    lab.prepare_scope(lab.a, "first")
++    for mode in ("manual", "direct", "planning"):
++        intake(lab, mode=mode, refuse=True)
++    intake(lab, "missing", "resume", refuse=True)
++    intake(lab, "first", "fresh", refuse=True)
++    lab.measure(lab.a, "first")
++    note = lab.a / ".planning/milestones/first/notes/auto-intake.md"
++    note.parent.mkdir(parents=True)
++    note.write_text('auto=true\n{"choice":"standing"}\n')
++    lab.active.unlink()
++    packet = lab.packet()
++    lab.invoke(packet, code=2)
++    # Neither the public note nor a project setting carries the hand-off.
++    private(lab.a / ".devtools/intake.json", canonical(dict(auto=True, standing=True)))
++    request = dict(version=1, id="1"*64, authority=digest(lab.secret), provider=lab.plugin.name,
++                   repo=str(lab.a), ref=REFS[0], client=lab.client, milestone="first", mode="handoff",
++                   terms=lab.terms, answer=None, required=ACTIONS)
++    evaluate(lab, request, refuse=True)
++    lab.authorize(request)
++    for change in (dict(mode="fresh"), dict(answer=selection("once")), dict(ref=REFS[2]),
++                   dict(provider="other"), dict(repo=str(lab.b)), dict(terms=dict(lab.terms, expires=NOW+3700))):
++        evaluate(lab, request | change, refuse=True)
++    evaluate(lab, request, session=os.urandom(32), refuse=True)
++    absent = deepcopy(lab.terms)
++    del absent["actions"]["review"]
++    result = intake(lab, terms=absent)
++    assert result["pending"] == ["review"] and not result["questions"]
++    assert result["diagnostics"]["review"] == "missing"
++    runtime = lab.config.read_bytes()
++    lab.config.unlink()
++    assert intake(lab)["diagnostics"]["review"] == "unavailable"
++    private(lab.config, runtime)
++    lab.prepare_scope(lab.b, "first")
++    intake(lab, write=True, answer=selection("declined", "review"))
++    note.unlink()
++    resumed = intake(lab, mode="handoff", repo=lab.b)
++    assert resumed["pending"] == ["review"] and not resumed["questions"]
++    assert resumed["receipt"]["actions"] == ["capture", "commit"]
++    lab.authorize(packet)
++    lab.invoke(packet, code=2)
++    assert not lab.inspect()["spent"]["cumulative"]["calls"]
++    for name, choice in (("local", "local-only"), ("once", "once"), ("again", "once"), ("never", "never")):
++        lab.prepare_scope(lab.a, name)
++        lab.prepare_scope(lab.b, name)
++        result = intake(lab, name, "fresh", write=True, answer=selection(choice))
++        assert result["receipt"]["source"] == choice
++        assert lab.inspect()["restrictions"][name] == selection(choice)
++        if choice == "once":
++            verified = intake(lab, name, answer=selection("once"))
++            assert verified["receipt"]["source"] == "once" and not verified["questions"]
++        pending = intake(lab, name, "resume", repo=lab.b)
++        assert pending["pending"] == ACTIONS and pending["questions"] == []
++        assert pending["receipt"]["actions"] == []
++        lab.check("review", repo=lab.b, milestone=name, refuse=True)
++    assert lab.inspect()["opt_out"]
++    lab.prepare_scope(lab.a, "after")
++    proposal = intake(lab, "after", "fresh")
++    assert proposal["choices"] == ["once", "local-only", "never"]
++    assert proposal["questions"] == FIRST
++    intake(lab, "after", "fresh", answer=selection("standing"), write=True, refuse=True)
++    intake(lab, "after", "fresh", answer=selection("once"), write=True)
++    lab.check("review", refuse=True)
++    old = lab.ledger.read_bytes()
++    lab.authorize(request)
++    lab.ledger.unlink()
++    evaluate(lab, request, refuse=True)
++    lab.invoke(packet, code=2)
++    private(lab.ledger, old)
++    lab.script.with_name("milestone_permissions.py").unlink()
++    evaluate(lab, request, refuse=True)
++    assert not lab.log.exists()
++
++
++def test_exhaustion_and_whole_amendment(sandbox):
++    lab = Journey(sandbox)
++    lab.prepare_scope(lab.a, "first")
++    # A change to the path on one branch cannot borrow the other branch's path.
++    lab.terms["actions"]["commit"][1]["commit_scope"]["paths"] = ["src/second.py"]
++    lab.review["budget"]["milestone"]["calls"] = 2
++    Lab.enroll(lab)
++    prior_debit(lab)
++    changed = deepcopy(lab.terms)
++    changed["actions"]["review"][0]["reviewer"]["subjects"] = ["phase"]
++    result = intake(lab, terms=changed)
++    assert result["questions"] == [["reviewer", "budget"]]
++    assert result["remaining"]["milestone"] == dict(calls=0, micro_usd=300)
++    changed["actions"]["commit"][0]["commit_scope"]["paths"] = ["src/second.py"]
++    assert intake(lab, terms=changed)["questions"] == [["reviewer", "budget", "commit_scope"]]
++    # A real amendment must still be signed and reread with a fresh active binding.
++    changed["actions"]["review"][0]["budget"]["milestone"]["calls"] = 3
++    lab.terms = changed
++    proposal = lab.prepare("amend")
++    lab.apply(proposal, lab.sign(proposal))
++    result = intake(lab)
++    assert not result["questions"] and result["receipt"]["actions"] == ACTIONS
++    assert result["remaining"] == dict(milestone=dict(calls=1, micro_usd=300),
++                                        cumulative=dict(calls=8, micro_usd=1600))
++    private(lab.b / ".devtools/review_tool.settings.json", canonical(dict(panel_policy="required")))
++    assert intake(lab)["diagnostics"] == {"review": "denied"}
++    assert not lab.log.exists()
++
++
++def test_history_rejects_extra_private_fields_and_keeps_terminal_decision():
++    api = runpy.run_path(str(ROOT / "plugins/dvtp/skills/process-phase/scripts" / INTAKE))
++    public = dict(scope="second", date="2030-03-17", source="repository", actions=ACTIONS, outcome="ready")
++    spec = dict(project="a"*40, planning_dir=".planning", milestone="second", phase="phase-2", scope="spec",
++                plan_sha256="b"*64, spec_sha256="c"*64, decision="owner delegated (auto=true)")
++    line = b"dvt-decision " + canonical(spec) + b"\n"
++    prior = b"Usage check exited 0.\n" + line
++    for terminal in (b"", b"dvt-decision " + canonical(dict(spec, extra=CANARY)) + b"\n",
++                     line + line, line.replace(b"second", b"first")):
++        with pytest.raises(ValueError):
++            api["append_history"](prior, public, terminal=terminal)
++    # Parser exceptions can echo the rejected input. No private byte may
++    # leave the host on a failed append, including malformed owner history.
++    for receipt, terminal in ((dict(public, date=CANARY), line),
++                              (public, b"dvt-decision " + CANARY.encode() + b"\n"),
++                              (public, b"dvt-decision " + canonical(dict(spec, project=[CANARY])) + b"\n")):
++        with pytest.raises(ValueError) as failure:
++            api["append_history"](prior, receipt, terminal=terminal)
++        assert str(failure.value) == "milestone grant refused"
++    updated, bound = api["append_history"](prior, public, terminal=line)
++    assert updated.startswith(prior) and updated.endswith(line) and bound == digest(updated)
++    assert CANARY.encode() not in updated
++
++
++def test_no_standing_choice_without_owner_signature(sandbox):
++    lab = Journey(sandbox)
++    lab.prepare_scope(lab.a, "first")
++    intake(lab, mode="fresh", write=True, answer=selection("standing"), refuse=True)
++    assert not lab.inspect()["restrictions"]
++    result = intake(lab, mode="fresh", write=True, answer=selection("once"))
++    assert result["receipt"]["actions"] == ACTIONS and not result["questions"]
++    assert lab.inspect()["terms"] is None and lab.inspect()["restrictions"] == {"first": selection("once")}
++    lost = intake(lab)
++    assert lost["pending"] == ACTIONS and lost["diagnostics"] == {"scope": "owner-proof-required"}
++    lab.check(refuse=True)
++    assert not lab.log.exists()
++
++
++def test_decline_cancels_pending_amendment_without_opening_any_scope(sandbox):
++    lab = Journey(sandbox)
++    lab.prepare_scope(lab.a, "first")
++    Lab.enroll(lab)
++    # A read must never report a previous positive result over a new refusal.
++    intake(lab, answer=selection("declined", "review"), refuse=True)
++    proposed = lab.prepare("amend")
++    signature = lab.sign(proposed)
++    intake(lab, refuse=True)
++    intake(lab, "second", "fresh", write=True, answer=selection("standing"), refuse=True)
++    result = intake(lab, write=True, answer=selection("declined", "review"))
++    assert result["pending"] == ["review"] and not result["questions"]
++    lab.apply(proposed, signature, refuse=True)
++    assert lab.inspect()["restrictions"] == {"first": selection("declined", "review")}
++    lab.check("review", repo=lab.b, refuse=True)
++    lab.check("capture", repo=lab.b)
++    assert not lab.log.exists()
++
++
++def test_fresh_decline_does_not_open_unselected_rights(sandbox):
++    lab = Journey(sandbox)
++    lab.prepare_scope(lab.a, "first")
++    result = intake(lab, mode="fresh", write=True, answer=selection("declined", "review"))
++    assert result["pending"] == ACTIONS and not result["questions"]
++    # A later enrollment for another milestone cannot turn a first refusal
++    # into standing use of any other action in this scope.
++    proposal = lab.prepare()
++    lab.apply(proposal, lab.sign(proposal))
++    assert intake(lab)["pending"] == ACTIONS
++    for action in ACTIONS:
++        lab.check(action, repo=lab.b, refuse=True)
++    assert not lab.log.exists()
++
++
++def second_install(base, provider):
++    """Render another version into the fixture, leaving the checkout installations intact."""
++    builder = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))
++    other = base / provider
++    source = ROOT / "plugins" / provider
++    for path, data in builder["build"](release="0.3.99").items():
++        if path.is_relative_to(source):
++            target = other / path.relative_to(source)
++            target.parent.mkdir(parents=True, exist_ok=True)
++            target.write_bytes(data)
++            target.chmod(builder["MODES"].get(path, 0o644))
++    return other
++
++
++@pytest.mark.parametrize("client", CLIENTS)
++@pytest.mark.parametrize("binding", [*PROVIDERS, "unbound"])
++def test_dual_active_provider_and_lineage(sandbox, client, binding):
++    provider = PROVIDERS[0] if binding == "unbound" else binding
++    peer, = set(PROVIDERS) - {provider}
++    lab = Journey(sandbox, provider, ENTRIES[0], client)
++    other = second_install(sandbox, peer)
++    assert len({json.loads((p / ".claude-plugin/plugin.json").read_bytes())["version"]
++                for p in (lab.plugin, other)}) == 2
++    repo = lab.a
++    (repo / ROUTE).unlink()
++    (repo / ".devtools/project.md").write_text("# Fixture policy\n")
++    config = repo / f".{client}"
++    config.mkdir(exist_ok=True)
++    if client == "codex":
++        (config / "config.toml").write_text(''.join(f'[plugins."{p}@dvt"]\nenabled = true\n' for p in PROVIDERS))
++    else:
++        (config / "settings.json").write_text(json.dumps({"enabledPlugins": {p+"@dvt": True for p in PROVIDERS}}))
++
++    def route(plugin, action, *args, code=0):
++        before = files(lab.base)
++        options = ["--harness", client, "--requested", "milestone"] if action == "resolve" else [
++            "--workflow", "milestone", f"--{client}", "plugin", f"--{client}-plugin-root", plugin, *args]
++        env = dict(lab.env, PATH=f"{GIT.parent}:{os.defpath}")
++        if client == "claude":
++            env["CLAUDE_PLUGIN_ROOT"] = str(plugin)
++        result = subprocess.run([PYTHON, "-I", "-S", "-B", plugin / ROUTER, action, "--project", repo, *options],
++                                cwd=repo, env=env, capture_output=True, text=True, timeout=15)
++        assert result.returncode == code, result.stderr
++        if code or action == "resolve":
++            assert files(lab.base) == before
++        if action == "resolve" and not code:
++            assert result.stdout == "milestone\n"
++        if code and binding == "unbound":
++            assert "multiple enabled providers" in result.stderr
++
++    if binding == "unbound":
++        for plugin in (lab.plugin, other):
++            route(plugin, "apply", code=1)
++            route(plugin, "resolve", code=1)
++        assert not lab.active.exists() and not lab.log.exists() and lab.inspect()["revision"] == 0
++        return
++    route(lab.plugin, "apply", f"--{client}-provider", provider)
++    route(lab.plugin, "resolve")
++    route(other, "resolve", code=1)
++    lab.prepare_scope(repo, "first")
++    Lab.enroll(lab)
++    balances(intake(lab), 3, 10)
++    lab.measure(repo, "first")
++    packet = lab.packet()
++    lab.authorize(packet)
++    assert lab.invoke(packet)["decision"] == "completed"
++    balances(intake(lab), 2, 9)
++    before = lab.inspect()
++    route(other, "apply", "--replace-provider", client, provider, peer)
++    route(other, "resolve")
++    route(lab.plugin, "resolve", code=1)
++    intake(lab, refuse=True)
++    untrusted = dict(packet, id="a"*64)
++    lab.authorize(untrusted)
++    lab.invoke(untrusted, code=2)
++    other_script = other / lab.script.relative_to(lab.plugin)
++    intake(lab, script=other_script.with_name(INTAKE), refuse=True)
++    assert lab.inspect() == before
++    # Even independent trust in the new package cannot transfer the old signature.
++    pins = dict(root=str(other), payload={p.relative_to(other).as_posix(): digest(p.read_bytes())
++                                           for p in other.rglob("*") if p.is_file()})
++    private(lab.host, canonical(dict(lab.pins, installation=pins, provider=peer)))
++    transferred = json.loads(lab.run("inspect", script=other_script))
++    assert not transferred["active"] and transferred["remaining"] == before["remaining"]
++    private(lab.host, canonical(lab.pins))
++    for event in EVENTS:
++        handlers = json.loads(lab.source(repo).read_bytes())["hooks"][event]
++        assert sum(CAPTURE in h["command"] for group in handlers for h in group["hooks"]) == 1
++    route(lab.plugin, "apply", "--replace-provider", client, peer, provider)
++    route(lab.plugin, "resolve")
++    route(other, "resolve", code=1)
++    balances(intake(lab), 2, 9)
++    assert lab.inspect() == before
++    lab.run("revoke")
++    route(other, "apply", "--replace-provider", client, provider, peer)
++    route(lab.plugin, "apply", "--replace-provider", client, peer, provider)
++    assert intake(lab)["diagnostics"]["scope"] == "revoked"
++    fresh = dict(packet, id="d"*64)
++    lab.authorize(fresh)
++    lab.invoke(fresh, code=2)
++    assert len(lab.log.read_text().splitlines()) == 1
++    assert lab.inspect()["remaining"] == before["remaining"]
++
++
++@pytest.mark.parametrize("provider", PROVIDERS)
++def test_paired_intake_probe_and_permissive_mutation(sandbox, provider):
++    runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
++    catalog = json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes())
++    selected = {path: spec for path, spec in runner["probe_requests"](catalog).items() if path.endswith(INTAKE)}
++    assert selected == {f"skills/{entry}/scripts/{INTAKE}": ("milestone_intake", "milestone") for entry in ENTRIES}
++    expected = [["commit_scope"], "milestone grant refused"]
++    assert catalog["observations"]["milestone_intake"] == expected
++    installed = runner["installed_probes"]
++    assert installed(provider, selected) == dict.fromkeys(selected, expected)
++    worker = sandbox / "mutant.py"
++    worker.write_text((ROOT / "devtools/plugin_parity.py").read_text() + """
++original = load
++def load(path, **shared):
++    result = original(path, **shared)
++    if path.name == "milestone_intake.py":
++        decide = result["decide"]
++        def permissive(*args, **kwargs):
++            try:
++                return decide(*args, **kwargs)
++            except ValueError:
++                return {"questions": [], "receipt": {"outcome": "ready"}}
++        result["decide"] = permissive
++    return result
++""")
++    installed.__globals__["__file__"] = str(worker)
++    with pytest.raises(ValueError, match="missing refusal"):
++        installed(provider, selected)
+diff --git a/tests/test_own_index.py b/tests/test_own_index.py
+index 591bcbb6..fb3f366b 100644
+--- a/tests/test_own_index.py
++++ b/tests/test_own_index.py
+@@ -148,14 +148,15 @@ def test_the_index_shows_which_script_runs_which():
+     installed_targets = [
+         "cleanup.scan", "coders.attribution", "coders.capture", "coders.usage", "commits.check", "commits.install",
+         "components.index", "components.ontology", "components.reach", "components.rules", "handoff.notes",
+-        "milestone.grants", "milestone.permissions", "phase.coder_pool", "phase.codex_gate", "phase.state", "phase.test_selection",
++        "milestone.grants", "milestone.intake", "milestone.permissions", "phase.coder_pool", "phase.codex_gate",
++        "phase.state", "phase.test_selection",
+         "review.rounds", "routing.prompt", "routing.setup",
+     ]
+     parity = entry("plugins.parity")
+     assert f"- also_runs: {', '.join(installed_targets)}\n" in parity
+     # The catalog abbreviates the parity worker's runs. The graph lists every target.
+     parity_targets = sorted([*installed_targets, "plugins.build"])
+-    assert f"- runs: {', '.join(parity_targets[:12])}, … +9 more (graph.md)\n" in parity
++    assert f"- runs: {', '.join(parity_targets[:12])}, … +10 more (graph.md)\n" in parity
+     graph = (ROOT / INDEX / "graph.md").read_text()
+     assert re.findall(r"^#### plugins\.parity => (\S+) \(runs\)$", graph, re.MULTILINE) == parity_targets
+     release = entry("plugins.release")
+@@ -163,10 +164,12 @@ def test_the_index_shows_which_script_runs_which():
+     assert "- also_runs: plugins.parity\n" in release
+     assert reverse_edges("plugins.build") == ["plugins.parity", "plugins.release"]
+     assert reverse_edges("plugins.parity") == ["plugins.release"]
+-    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.permissions",
++    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.intake",
+                    "phase.test_selection", "routing.prompt"):
+         assert reverse_edges(target) == ["plugins.parity"]
+-    assert reverse_edges("milestone.grants") == ["plugins.parity", "review.rounds"]
++    assert reverse_edges("milestone.grants") == ["milestone.intake", "plugins.parity", "review.rounds"]
++    assert reverse_edges("milestone.permissions") == ["milestone.intake", "plugins.parity"]
++    assert "- runs: milestone.grants, milestone.permissions, review.rounds\n" in entry("milestone.intake")
+     assert reverse_edges("commits.check") == ["commits.install", "plugins.parity", "sync.copies"]
+     assert reverse_edges("commits.install") == ["handoff.notes", "plugins.parity"]
+     assert reverse_edges("handoff.notes") == ["cleanup.scan", "plugins.parity"]
+@@ -194,7 +197,8 @@ def test_the_index_shows_which_script_runs_which():
+         "phase.state", "plugins.parity"]
+     for target in ("phase.coder_pool", "phase.codex_gate"):
+         assert reverse_edges(target) == ["coders.attribution", "phase.state", "plugins.parity"]
+-    assert reverse_edges("review.rounds") == ["coders.attribution", "milestone.grants", "phase.state", "plugins.parity"]
++    assert reverse_edges("review.rounds") == [
++        "coders.attribution", "milestone.grants", "milestone.intake", "phase.state", "plugins.parity"]
+     assert "- runs: milestone.grants\n" in entry("review.rounds")
+     rules = entry("components.rules")
+     for field in ("runs", "also_runs"):
+@@ -219,7 +223,7 @@ def test_the_index_shows_which_script_runs_which():
+     review = result.stdout
+     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
+     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
+-    assert "## Run-time loads an entry states and the code does not show (45)\n" in review
++    assert "## Run-time loads an entry states and the code does not show (46)\n" in review
+     assert [row for row in review.splitlines() if row.startswith("milestone.grants: also_runs ")] == [
+         f"milestone.grants: also_runs {target}" for target in sorted(grant_targets) if target != "review.rounds"]
+     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index dd068779..0f655576 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -28,7 +28,7 @@ def gate(root):
+ 
+ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 184 paths, 50 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+ 
+ 
+@@ -51,7 +51,7 @@ def test_offline_parity():
+ def test_independent_cases_cover_the_verified_union():
+     cases = json.loads((ROOT / CELLS).read_bytes())
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 182
++    assert len(paths) == len(set(paths)) == 184
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+     for side in SIDES:
+         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index edd76b3b..96377414 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1048,6 +1048,7 @@ def test_paired_catalog(installed, side):
+     for entry in ("process-phase", "process-milestone-phase"):
+         paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
+         paths[f"skills/{entry}/scripts/milestone_grants.py"] = "100644"
++        paths[f"skills/{entry}/scripts/milestone_intake.py"] = "100644"
+         paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
+     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
+               if path.is_file() and "__pycache__" not in path.parts}
+@@ -1111,6 +1112,13 @@ def test_paired_invocation(installed, side):
+             assert hashlib.sha256(evidence).hexdigest() == (
+                 "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
+             protocol = protocol[:protocol.index(start)] + capture + evidence + protocol[protocol.index(end):]
++            # Insert only the new installed guidance. Keep every byte of
++            # ordinary intake and both earlier capture assertions above.
++            ordinary = b"For a fresh scope, take intake once."
++            intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
++            assert hashlib.sha256(intake).hexdigest() == (
++                "976191acdb4624483ab1d722ced405cd2f32598bca5b4ca0bbf4e1a52396a2d5")
++            protocol = protocol.replace(ordinary, intake + ordinary, 1)
+         assert body.endswith(protocol)
+         assert ("allowed-tools" in fields) == (origin == "dvtp")
+         policy = plugin / POLICY.replace("process-phase", entry)
+@@ -1387,6 +1395,11 @@ def test_verified_native_guidance(installed, side):
+         assert "--usage-stdin" in skill(name) and "verification.json" in skill(name)
+     assert "attest-close" in skill("process-milestone")
+     assert "milestone-phase/2" in skill("process-milestone-phase")
++    for name in ("start-milestone", "process-milestone", "process-milestone-phase", "dev-handoff", "dev-takeover"):
++        text = skill(name).split("\n# ", 1)[1]
++        assert "milestone_intake.py" in text and "${CLAUDE_PLUGIN_ROOT}" in text and "Codex" in text
++    for name in ("process-milestone", "process-milestone-phase"):
++        assert all(f"`{mode}`" in skill(name) for mode in ("fresh", "nested", "resume", "handoff"))
+     issue = skill("handle-issue")
+     offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
+     assert "verification" in offline and "approval" in offline and "gh " not in offline
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 43663512..5f9ecac6 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -304,7 +304,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     preview = release(repo, "tag", "--dry-run")
+     assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 184 paths, 50 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
+     done = release(repo, "tag")
+@@ -556,7 +556,7 @@ def corrupt_behavior(repo, fault):
+         cases["features"]["usage"]["positive"] = "Skipped until later"
+         fixture.write_text(json.dumps(cases, indent=2) + "\n")
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 182 paths, 48 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 184 paths, 50 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+             summary = summary.replace("0 skipped", "1 skipped")
+         elif fault == "incomplete":
+diff --git a/tests/test_toolchain.py b/tests/test_toolchain.py
+index 132309d7..5ac1cfe6 100644
+--- a/tests/test_toolchain.py
++++ b/tests/test_toolchain.py
+@@ -104,7 +104,7 @@ def test_shipped_entry_inventory_smoke(tmp_path):
+     for side in ("dvtp", "dvtm"):
+         plugin = ROOT / "plugins" / side
+         expected = {"phase_tool.py", "local_review.py", "milestone_execution.py", "milestone_grants.py",
+-                    "milestone_permissions.py", "milestone_state.py",
++                    "milestone_intake.py", "milestone_permissions.py", "milestone_state.py",
+                     "milestone_tests.py", "codex_gate.py", "coder_pool.py", "review_tool.py", "phase_verification.py"}
+         scripts = plugin / "skills/process-phase/scripts"
+         assert {path.name for path in scripts.glob("*.py")} == expected

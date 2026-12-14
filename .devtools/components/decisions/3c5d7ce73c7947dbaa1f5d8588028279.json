@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "An isolated synthetic writer and strict reader teach a schema change. Existing project validators govern other contracts and cannot be shipped as the fictional application.",
+  "files": [
+    "examples/dependency-exposure/round_trip.py"
+  ],
+  "receipts": [
+    "8292addb4be84a2db6a6698143b8c439"
+  ],
+  "version": 1,
+  "id": "3c5d7ce73c7947dbaa1f5d8588028279"
+}

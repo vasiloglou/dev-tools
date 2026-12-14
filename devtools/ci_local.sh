@@ -26,7 +26,7 @@ python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --r
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
-uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -p no:cacheprovider'
+uv run --no-project --python "$PY" --with pytest python -m pytest tests -v --tb=short -rs -p no:cacheprovider'
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -39,14 +39,14 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "7716e2fe577b73d248e31d3f91ff11fc43a2384a4407775dff8312ca78ea3448",
-    "tests/fixtures/plugin-parity/cells.json": "9f2e3a7dd1fa14bca62e485dc8667df34f17e83797167254748a656955919036",
+    "devtools/plugin_parity.py": "fffdbb2fc195fb66e65df7e26b397a754d882bb5e85ae45503575d7041eb1ac0",
+    "tests/fixtures/plugin-parity/cells.json": "862e980d8764316f77b9e8c6c7b0ec54ec6901b273c74cdd70e3fb35cf4ea19c",
 }.items():
     path = Path(name)
     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
         sys.exit(f"plugin parity: missing or unreviewed {name}")
 PY
-  expected='^plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+  expected='^plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
     echo "plugin parity failed or returned incomplete evidence" >&2
     exit 1
@@ -93,7 +93,7 @@ linux() {  # $1: the Python version
       set -e; cp -a /src /work; cd /work
       pip install -q --root-user-action=ignore uv
       uv tool install -q --python "$PY" "$GND_PIN"; export PATH="$HOME/.local/bin:$PATH"
-      apt-get -qq update >/dev/null && apt-get -qq install -y rsync >/dev/null
+      apt-get -qq update >/dev/null && apt-get -qq install -y rsync zsh ripgrep libdigest-sha-perl >/dev/null
       git config --global user.name "dev-tools CI"; git config --global user.email ci@example.invalid
       git config --global init.defaultBranch main; git config --global --add safe.directory "*"
       bash -c "$GATES"'

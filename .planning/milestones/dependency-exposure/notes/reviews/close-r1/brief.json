@@ -1,0 +1,103 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The four phases deliver the advisory roadmap capability and an offline scoring experiment with verified controls and no claim of live benefit. Prospective evaluation stays with the owner. No deployment or tag."
+  ],
+  "created": "2026-12-14T06:23:48.685041+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/dependency-exposure-plan.md",
+      "sha256": "c816323acef77976bf0adc5189303a024f1119fb02e6dcf2b6553a78c2cf7773"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/001-plan.md",
+      "sha256": "dbdede83f2c87dbee9b49b18a160199725b69eb0cde7b915b50dedf93542778f"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/002-phase-1.md",
+      "sha256": "91de5c6bf7a3d0627a5512d39e3d4221f57506fc7a66bdf5bf9caad4595bc57c"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/003-phase-2.md",
+      "sha256": "17fa8c9f39b08b6b5ba7ec993d4e6162e8de4c8b874f486afc3d2a95f6a26bca"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/004-phase-3.md",
+      "sha256": "d3c67d98f4ba66522a8dbb40131ba4c4f7c4fc7b065412283c172b2a9e608978"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/005-phase-4.md",
+      "sha256": "c7c73060a84b2a827c60f4d47e52ad37851c462440e82fc789c04e668170395e"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/close/verification.json",
+      "sha256": "980716bd9ca6039629e378718dc8066140ec095ff4c1a71429ed95203209ecd5"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/close/history.json",
+      "sha256": "8f36f2e085940b95c1837dffa4bc6716c8f0b0ae291bf717ccd3da2e7465228a"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/close/sweep.md",
+      "sha256": "684bb11e41fb1e901823b68c525eea9af071ee18689d112d4862722a56671391"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/phase-4/decision.md",
+      "sha256": "c0d1ab96571d34b0488df6430dafa31b4cbdcd7ac169464b29475d5435fa7251"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/phase-4/reviewer-selection.md",
+      "sha256": "78e48c2f6a2ecffa3c0a96d4236545c6fe04159ecc1d76cdade2cac4d0438194"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/phase-4-spec.md",
+      "sha256": "06409175a4ef20fb39fbf9fc4f63cba3c2f4d4ecc93006e1a9e2268ae4018739"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-4-r1/FINDINGS.md",
+      "sha256": "df75c12877c6fed2d37c07097f69088e52f523e5adddd348ab131cbb25a1f543"
+    },
+    {
+      "path": "skills/dependency-exposure/SKILL.md",
+      "sha256": "99ed0a755f4fb2b1bb31cd1a6720707234c32cdc26a7e4b0e7c052b4c1639425"
+    },
+    {
+      "path": "skills/dependency-exposure/references/forecast.md",
+      "sha256": "40a0b87bcd45402a0d3bc73ba9e9b479459a9dd5a1f80f28e47bf6044f3ff92d"
+    },
+    {
+      "path": "skills/dependency-exposure/scripts/partition_forecast.py",
+      "sha256": "0b4d682a72d738f022c44b5c6c494b7574efec17b4a4ef8429d909debe69d8c5"
+    },
+    {
+      "path": "examples/dependency-exposure/README.md",
+      "sha256": "bd64651d50cf31896fe7d07bc799a9d3bf43abdf64a0a4b141777afb526fd76c"
+    },
+    {
+      "path": "examples/dependency-exposure/forecast.py",
+      "sha256": "3556b9e5eef3d642f11f368a98b46ff6b667aa7091adc9411355624eeecc1bcd"
+    },
+    {
+      "path": "examples/dependency-exposure/compare.py",
+      "sha256": "db56aec335c4a5dcb0553d53cd9836615a00da523edfcdfd81111b102b2d84e4"
+    },
+    {
+      "path": "tests/test_partition_forecast.py",
+      "sha256": "c6f4986b3b13d5bf16ea4b6d7149edd49bf6a1ddd255635e1d5157641c340fa8"
+    },
+    {
+      "path": "docs/dependency-exposure.html",
+      "sha256": "bf3db11f4dc113722be8e0d3452fc9017cb0a46429e52d97f530cc830de901bd"
+    }
+  ],
+  "head": "eff2c082e8f45e878d9d2f1be7a4c1cd164f3b30",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the evidence support closing dependency-exposure under the record-based protocol with an offline qualification only? Check the supplied evidence for the phase claims and historical hash checks, all required gates, scoring repairs, opt-in limits and question sweep. Identify material blockers or inaccurate claims with reproducible evidence. Stay read-only, no remote requests or subagents. Separate acceptance from any future trial or publication. Be concise.",
+  "subject": "close",
+  "version": 1
+}

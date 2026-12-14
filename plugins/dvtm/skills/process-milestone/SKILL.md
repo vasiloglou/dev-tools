@@ -81,6 +81,22 @@ approval rather than asking again for the same scope and bytes.
 
 With `auto=true`, complete the [auto intake](../process-milestone-phase/SKILL.md#auto-intake)
 once for the named milestone and pass that decision to each nested phase.
+Resolve the active provider first. A new delegation may reuse matching signed
+terms through the [external host](https://vasiloglou.github.io/dev-tools/milestone.html#intake).
+Use its installed `milestone_intake.py` from the selected root (Claude Code
+`${CLAUDE_PLUGIN_ROOT}`, Codex resolved absolute root). Use `decide` in
+`fresh` mode only on a new start. Have the host `record` the private choice
+before acting. Repeat `decide` with `nested`, `resume` or verified `handoff`
+as appropriate. Ask only for the returned differences. Keep technical
+diagnostics, each driver's two usage checks and each owner gate separate.
+Carry forward only matched actions. A total decline on a fresh run keeps
+it local-only. A later grant cannot enable omitted actions in that run.
+Standing expiry or revocation blocks reuse. A fresh delegation can still
+ask for separate one-time consent. Recheck its original proof and limits
+on resume. Never switch automatically, spend a standing balance under a
+once marker or treat the receipt as authority to launch.
+If a required action lacks proof, continue local preparation with that gate
+pending. Never repeat a full questionnaire to repair a missing installation.
 Explicit owner delegation covers plan/spec/close approval
 rulings and amendments within this named milestone. Complete each artifact's
 implementability/verification sweep before recording a **delegated approval
@@ -147,6 +163,9 @@ If a required instrument is missing after auto intake, report the affected gate
 as blocked and continue independent preparation. In manual mode request the missing choice. Follow the
 [review convergence rules](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-convergence.md)
 and never relabel one reviewer as a multi-reviewer review.
+On resume preserve every `plan-rK` and check the ruling against its review.
+Even with `auto=true`, an additional round requires explicit owner selection,
+a remaining budget, a stop criterion and evidence that no stop has fired.
 
 ## Ontology admission
 
@@ -171,13 +190,45 @@ Observe `complete` after the record commit before dispatching dependents.
 Keep all independent admission, capture, review and close gates. Installation
 alone changes no existing project or synced workflow.
 
+Start or resume with the approved `dvt-mvp` core. Finish plan review and
+the plan ruling before detailing the first spec. Preserve prior drafts.
+Before selecting an addition, verify the terminal core record and its
+prerequisites against the approved example. In sync-only or other prose
+runs the driver checks the ruling, exact command, exit and observed output.
+Native progress checks the declared links and evidence. The owner judges
+usefulness and the test judges the output.
+
+At the checkpoint report the input, action, expected and observed results,
+evidence, elapsed time if measured and outstanding commitments. On a miss
+or a failed example, hold additions. Show the blocker and shortest recovery.
+Repair the core, simplify the method or seek a scope ruling. Extra reviews
+and speculative preparation cannot supply missing evidence.
+
+Read the last record's original estimate, actual additions and open cost
+questions before planning the next addition. Narrow the method where costs
+grew, preserving the promised outcome. An outside-scope change needs the
+owner. Carry unresolved questions to the close sweep, including any false
+alarms from growth, transfers or estimates.
+
+After success choose the smallest ready required addition. Give it one
+observable change and retain the earlier example as a regression. Reuse
+current proof within the existing grant, including under `auto=true`.
+Optional work needs separate selection. Only the owner can narrow remaining
+commitments. One proof can cover the whole scope. Keep the final gates.
+
 Select the first unfinished phase whose hard prerequisites are discharged.
 Follow the plan's dependency order; do not launch parallel implementation merely
 because phases look independent. Optional phases cannot supply required inputs.
 For a completed requested milestone, report its recorded result unless the owner
 explicitly asks to reopen it.
 
-For each phase, use `process-milestone-phase PHASE MILESTONE` with the effective auto setting:
+For an authorized unattended milestone, the ongoing trusted supervisor calls the installed
+coders `advance(route, selection, supervisor)` once for the walk. Its callbacks carry
+out the plan, nested phase and close operations below. On hand-off, reconcile the
+last effect and check the saved selection before resuming. A missing controller
+grant or measured completion leaves the phase pending.
+
+For each phase, follow `process-milestone-phase PHASE MILESTONE` with the effective auto setting:
 
 1. Harvest all phase, cross-cutting and carryover obligations, including the
    plan's sections 0, 4, 9 and 10 and relevant review/compatibility inventories.
@@ -186,14 +237,9 @@ For each phase, use `process-milestone-phase PHASE MILESTONE` with the effective
    refactoring, and record/commit under process-milestone-phase's contracts.
 4. Audit every criterion against measured evidence. Skipped lanes,
    collection-only checks and missing reviewer results are not completed gates.
-5. Recompute readiness. With auto=true, approval carries forward, but each native
-   implementation phase still needs a fresh driver prompt after arming and a
-   completed measured turn before advancing. Require explicit owner approval
-   for the stream controller in this scope before using or launching it. Once
-   authorized, that controller can launch later turns within the approval
-   without asking again. Without an authorized controller, stop at the prompt
-   boundary and resume on the next owner message. Do not
-   treat auto approval as capture evidence.
+5. Recompute readiness from the committed phase record and verified receipt.
+   In explicitly manual native capture, start a fresh implementation prompt
+   after arming the target checkout for the next eligible phase.
 
 If a phase is blocked, name the exact missing input/decision/evidence and continue
 independent work the plan authorizes. Do not bypass a dependency or mark a phase

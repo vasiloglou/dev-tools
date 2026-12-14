@@ -1059,6 +1059,56 @@ def test_parity_union_permissions(union_files, fault):
     assert any(path in error for error in build_plugins.union_controls("dvtp", files))
 
 
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("file,old,new", [
+    ("SKILL.md", b"disable-model-invocation: true", b"disable-model-invocation: false"),
+    ("SKILL.md", b"description:", b"allowed-tools: Bash\ndescription:"),
+    ("agents/openai.yaml", b"allow_implicit_invocation: false", b"allow_implicit_invocation: true"),
+])
+def test_paired_exposure_permissions(side, file, old, new):
+    files = build_plugins.disk_packages(ROOT)[side]
+    path = "skills/dependency-exposure/" + file
+    before = files[path]
+    assert old in before.data
+    files[path] = before._replace(data=before.data.replace(old, new))
+    assert any("dependency-exposure" in error for error in build_plugins.union_controls(side, files))
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("file", ["references/forecast.md", "scripts/partition_forecast.py"])
+def test_paired_forecast_delivery(side, file):
+    files = build_plugins.disk_packages(ROOT)[side]
+    del files["skills/dependency-exposure/" + file]
+    assert any("incomplete forecast" in error for error in build_plugins.union_controls(side, files))
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("replacement", [
+    b"shadow experiment <!-- references/forecast.md -->",
+    b"<!--\nLINK\n-->",
+    b"`LINK`",
+    b"\n\n```md\nLINK\n```\n",
+    b"\n\n~~~markdown\nLINK\n~~~\n",
+    b"\n\n> ~~~\n> LINK\n> ~~~\n",
+    b"\n\n    LINK\n",
+    b"<code>LINK</code>",
+    b'<div title="LINK">Example</div>',
+    b"[ ](references/forecast.md)",
+    b"!LINK",
+    b"\\LINK",
+    b"[guide](references/forecast.md.old)",
+])
+def test_paired_forecast_link(side, replacement):
+    files = build_plugins.disk_packages(ROOT)[side]
+    assert not build_plugins.union_controls(side, files)
+    path = "skills/dependency-exposure/SKILL.md"
+    link = b"[shadow experiment](references/forecast.md)"
+    before = files[path]
+    assert before.data.count(link) == 1
+    files[path] = before._replace(data=before.data.replace(link, replacement.replace(b"LINK", link)))
+    assert any("incomplete forecast" in error for error in build_plugins.union_controls(side, files))
+
+
 def mode_install(directory, side, layout):
     """Run today's shared readers with either the original or combined payload."""
     tree = directory / "delivery"
@@ -1158,7 +1208,12 @@ def test_paired_catalog(installed, side):
     paths = {path: mode for files in baseline.values() for path, (mode, _) in files.items()}
     assert len(paths) == 117
     expected = {Path(p).parent.name for p in paths if p.endswith("/SKILL.md")} | set(CANONICAL.values())
-    assert len(expected) == 18
+    expected.add("dependency-exposure")
+    assert len(expected) == 19
+    paths["skills/dependency-exposure/SKILL.md"] = "100644"
+    paths["skills/dependency-exposure/agents/openai.yaml"] = "100644"
+    paths["skills/dependency-exposure/references/forecast.md"] = "100644"
+    paths["skills/dependency-exposure/scripts/partition_forecast.py"] = "100644"
     assert {p.parent.name for p in (package / "skills").glob("*/SKILL.md")} == expected
     shared = set(baseline["dvtp"]) & set(baseline["dvtm"])
     for origin, canonical in CANONICAL.items():
@@ -1179,10 +1234,18 @@ def test_paired_catalog(installed, side):
     paths["skills/commit-checks/scripts/governed.py"] = "100644"
     paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
     paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
+
+    for entry in ("process-phase", "process-milestone-phase"):
+        paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_grants.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_intake.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
+    paths["skills/coders/scripts/usage_controller.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
+    assert len(inventory["shared"]) == 193 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1224,12 +1287,68 @@ def test_paired_invocation(installed, side):
         path = PHASE.replace("process-phase", entry)
         data = (plugin / path).read_bytes()
         original = guarded_file(f"plugins/{origin}/{PHASE}")
-        _, original_header, protocol = build_plugins.skill_parts(original, origin, PHASE)
+        _, original_header, _ = build_plugins.skill_parts(original, origin, PHASE)
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
+        assert b"dvt-premises" in body and b"dvt-observations" in body
+        assert b"Never run commands" in body
+        assert b"dvt-obligation" in body and b"dvt-estimate" in body
+        assert b"--base BASE --candidate TIP" in body
         if origin == "dvtm":
-            protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
-        assert body.endswith(protocol)
+            # Check each permission addition independently of the full protocol.
+            start = b"## Required phase token recording\n"
+            driver = b"### Driver evidence for a private action\n"
+            end = b"## Reachability evidence for enabled projects\n"
+            capture = body[body.index(start):body.index(driver)]
+            evidence = body[body.index(driver):body.index(end)]
+            assert hashlib.sha256(capture).hexdigest() == (
+                "b2b72e0d8c023274f245384cfdb58650ac6c07d6eca4d0e9bae145e4cb56934a")
+            assert hashlib.sha256(evidence).hexdigest() == (
+                "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
+            ordinary = b"For a fresh scope, take intake once."
+            intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
+            limits = intake.index(b"**Limits on reuse.**")
+            after_limits = intake.index(b"**Ordinary intake.**")
+            assert hashlib.sha256(intake[limits:after_limits]).hexdigest() == (
+                "d78f58505d5c2c6d2b92dbb94c7b1567d74588fb001f31c82ab2216a48526dbc")
+            assert hashlib.sha256(intake[:limits] + intake[after_limits:]).hexdigest() == (
+                "976191acdb4624483ab1d722ced405cd2f32598bca5b4ca0bbf4e1a52396a2d5")
+            # Retain the canonical call and the plan review boundary in the migrated suffix.
+            boundary = b"\n# Process Phase\n\n"
+            assert body.count(boundary) == 1
+            suffix = body[body.index(boundary):]
+            assert suffix.count(capture + evidence) == 1
+            assert suffix.count(intake + ordinary) == 1
+            assert b"process-milestone-phase PHASE MILESTONE" in suffix
+            assert b"status --planning --milestone NAME --phase phase-N" in suffix
+            assert b"plan-rK" in suffix and b"cannot discharge a blocker" in suffix
+            assert b"fresh submit after arming for manual native capture" in suffix
+            assert b"use the selected capture path above" in suffix
+            assert b"For manual native capture, begin the fresh turn in the armed checkout." in suffix
+            assert b"For supervised progress, return control to the authorized supervisor." in suffix
+            assert hashlib.sha256(suffix).hexdigest() == (
+                "faa606c3038169ed1c292770b040798f17c71a39ca5d8694b355120aac91ada2"
+            )
+        else:
+            progress = (
+                b"For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the "
+                b"installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved "
+                b"verification choices and the full padded phase ID. Without capture run ordinary implementation. "
+                b"Complete the final regression and local close, then return to the supervisor.\n\n"
+            )
+            assert body.count(progress + b"# process-phase\n") == 1
+            # Keep the historical first transition above intact. Specify now binds
+            # measurements before the test lock, alongside the earlier plan checks.
+            boundary = b"\n# process-phase\n\n"
+            assert body.count(boundary) == 1
+            suffix = body[body.index(boundary):]
+            assert b"mvp_case" in suffix and b"wave-accept NN 1 --candidate FULL_SHA --run-pytest" in suffix
+            assert b"only with permission to execute project tests" in suffix
+            assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
+            assert b"status --planning --phase NN" in suffix
+            assert hashlib.sha256(suffix).hexdigest() == (
+                "40bcd8af264a049ccf74027a3996e54c9fc1ca8d42eadeaee6d4a6e518451b7a"
+            )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
         assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")
@@ -1446,6 +1565,7 @@ def test_paired_hint_from_header_only(tmp_path, monkeypatch):
 @pytest.mark.parametrize("side", SIDES)
 @pytest.mark.parametrize("entry,mode", [
     ("process-roadmap-phase", "phase"), ("process-milestone-phase", "milestone"),
+    ("dependency-exposure", "phase"),
     ("start-milestone", "milestone"), ("process-milestone", "milestone"),
 ])
 def test_paired_workflow_guard(installed, side, entry, mode):
@@ -1455,7 +1575,7 @@ def test_paired_workflow_guard(installed, side, entry, mode):
     guard, heading, _ = body.decode().partition("\n# ")
     assert heading and "read-only" in guard and "before" in guard
     assert "stop" in guard and "without writing" in guard and "verbatim" in guard
-    assert ("allowed-tools" in fields) == (mode == "phase")
+    assert ("allowed-tools" in fields) == (entry == "process-roadmap-phase")
     assert (fields.get("disable-model-invocation") == "true") == (mode == "phase")
     command, = re.findall(r"^(.+setup\.py.* resolve .+)$", guard, re.M)
     args = shlex.split(command)
@@ -1505,6 +1625,11 @@ def test_verified_native_guidance(installed, side):
         assert "--usage-stdin" in skill(name) and "verification.json" in skill(name)
     assert "attest-close" in skill("process-milestone")
     assert "milestone-phase/2" in skill("process-milestone-phase")
+    for name in ("start-milestone", "process-milestone", "process-milestone-phase", "dev-handoff", "dev-takeover"):
+        text = skill(name).split("\n# ", 1)[1]
+        assert "milestone_intake.py" in text and "${CLAUDE_PLUGIN_ROOT}" in text and "Codex" in text
+    for name in ("process-milestone", "process-milestone-phase"):
+        assert all(f"`{mode}`" in skill(name) for mode in ("fresh", "nested", "resume", "handoff"))
     issue = skill("handle-issue")
     offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
     assert "verification" in offline and "approval" in offline and "gh " not in offline

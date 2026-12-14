@@ -2,6 +2,7 @@
 """Bind and retain opt-in local usage for interactive turns and reviews."""
 
 import argparse
+from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import fcntl
@@ -90,6 +91,44 @@ def driver_coverage(run):
             "trace_issues": {key: count for key, count in run.get("issues", {}).items() if count}}
 
 
+def _other_worktree_open(state, *, worktree, project, harness, identity) -> bool:
+    local_key = history.digest(str(worktree))
+    rows = Counter()
+    expected = dict(status="open", role="implementation", project=project, harness=harness, session=identity)
+    for run in state["runs"]:
+        if not isinstance(run, dict) or any(run.get(k) != v for k, v in expected.items()):
+            continue
+        key = run.get("worktree")
+        if not isinstance(key, str) or key == local_key:
+            continue
+        binding = state["worktrees"].get(key)
+        if isinstance(binding, dict) and run.get("activation") and all(
+                k in binding and k in run and binding[k] == run[k]
+                for k in ("project", "milestone", "phase", "role", "activation")):
+            rows[key] += 1
+    if not rows:
+        return False
+
+    matches = 0
+    try:
+        for root in history.worktree_roots(worktree):
+            try:
+                key = history.digest(str(root))
+            except UnicodeEncodeError:
+                continue  # This path cannot have a journal key.
+            count = rows[key]
+            if not count or not root.is_dir():
+                continue
+            owner = history.git_owner(root)
+            if owner is None:
+                return False
+            if owner == root and history.project_identity(root) == project:
+                matches += count
+    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError):
+        return False
+    return matches == 1
+
+
 def peers(state, run):
     """Other sessions can take over only within the same implementation activation."""
     keys = ("project", "worktree", "milestone", "phase", "activation", "role")
@@ -107,7 +146,7 @@ def admit(state, run, scope, revision):
     run["governed"] = dict(scope=scope, revision=revision)
 
 
-def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final=None):
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final=None, current_turn=None):
     worktree = history.git_owner(repo.resolve())
     if worktree is None:
         raise ValueError("phase check requires a Git worktree")
@@ -132,13 +171,19 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
         return json.dumps([driver_coverage(run) for run in candidates])
     if completed is None:
         active = [run for run in candidates if run["status"] == "open"]
-        if len(active) != 1:
-            raise ValueError("start a fresh driver prompt after arming; verify the submit hook and journal path")
-        current = identifier(harness, os.environ.get("DVT_CURRENT_TURN"))
-        if current is None or active[0].get("turn") != current:
-            raise ValueError("missing or different current turn. Start a fresh prompt with a trusted "
-                             "launcher supplying DVT_CURRENT_TURN and matching submit and stop events")
-        return active[0]["id"]
+        if len(active) == 1:
+            current = identifier(harness, os.environ.get("DVT_CURRENT_TURN") if current_turn is None else current_turn)
+            if current is None or active[0].get("turn") != current:
+                raise ValueError("missing or different current turn. Start a fresh prompt with a trusted "
+                                 "launcher supplying DVT_CURRENT_TURN and matching submit and stop events")
+            return active[0]["id"]
+        if active:
+            raise ValueError("Multiple open runs match this driver. Inspect --runs before resuming.")
+        if _other_worktree_open(state, worktree=worktree, project=expected["project"],
+                                harness=harness, identity=identity):
+            raise ValueError("This driver has an open run in another worktree. "
+                             "Reopen the requested worktree as the driver's checkout.")
+        raise ValueError("No matching open run in this worktree. Check the driver's submit location, hook and journal.")
     for run in candidates:
         if run["id"] == completed:
             # Historical --completed reads remain available. Native legacy finalization

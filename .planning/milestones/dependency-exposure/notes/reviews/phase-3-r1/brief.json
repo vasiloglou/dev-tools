@@ -1,0 +1,171 @@
+{
+  "base": "d840b9a43e20af88accaa7899a2023784f7c567f",
+  "base_commit": "d840b9a43e20af88accaa7899a2023784f7c567f",
+  "claims": [
+    "The two snapshots, track identities, candidate attribution and import witnesses are verifiable and exclude retroactive credit. Preview and admission behavior remain intact."
+  ],
+  "created": "2026-12-14T03:01:30.677002+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "b4265bc605a771111e57e423ea407ff722d8777850933ca4a14372ad2a11513c"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "8a1596701328654302599c395392035d8c9938439ec1a3d0e1848ed9c7a0249e"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "b9b54c0bdf1f040f399b8d55e88fd9b44fcb9763c3853dc00968db51b51f04b1"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "d3fc50146bc3eb796a4051a5b7e26929b8f27e1c776f5ada8ef348605302e48f"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "40c43ab8e7ce30cc40918279add8264f655245245092136cf31362f990100836"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "083f8eb8a622413175132e3db55d54851520324d1f74a551e5be050afb22a947"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "e48ebd97164a3295d55be8f6de0de0bef9fc854297cb753d5d53cd1f9eba43ed"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "eca852e20cd00eb47204a131034011cb509b6259751064632277f51556b48f98"
+    },
+    {
+      "path": "docs/dependency-exposure.html",
+      "sha256": "d585949e8bf8b02d30de2a935f3751ca69b6e3b39fb07f8939e6f34e2ab32c0c"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "93bb698efc85424f4abec70a45553aa6ee67726313c5b3bfccb989d4a1126776"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "8603aea0aca85ab27c126405a974ccfc5052d6725dae2875bb90be27b62bfb39"
+    },
+    {
+      "path": "examples/dependency-exposure/README.md",
+      "sha256": "189c160756defb199904be67caa70438d89dfdbd2387e97ff037770baab0cd9b"
+    },
+    {
+      "path": "examples/dependency-exposure/compare.py",
+      "sha256": "db56aec335c4a5dcb0553d53cd9836615a00da523edfcdfd81111b102b2d84e4"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "19e59db9954b5111cbb02818a971412446a97e6b5434a3d9c38ee66eed846a79"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "c35d40344327a2e1eb721312dccc0161b7247f844d569e83c8dc68ad83a33749"
+    },
+    {
+      "path": "plugins/dvtm/skills/dependency-exposure/SKILL.md",
+      "sha256": "1178b3fc0e17ef7715e05f2be0ed69aa1eadf9ba15df352997d745c2634ec315"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/implement.md",
+      "sha256": "b5f71a900650210765e7390802cc13bd1d20fd7b49916a077bfcb26ce697e1a3"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "8cabc6db08acfff605068a2440b786fbdf37a9855188dcbf1a6d9a92757dc361"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "f642aac95e1c057a8f497ef44a6b1e2686405a8eac393ebae507897968056267"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/implement.md",
+      "sha256": "b5f71a900650210765e7390802cc13bd1d20fd7b49916a077bfcb26ce697e1a3"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "8cabc6db08acfff605068a2440b786fbdf37a9855188dcbf1a6d9a92757dc361"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "9ce17f085a30cdfc8580a4d963b424d751907cf7c2a83703956a22e396452f94"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "c35d40344327a2e1eb721312dccc0161b7247f844d569e83c8dc68ad83a33749"
+    },
+    {
+      "path": "plugins/dvtp/skills/dependency-exposure/SKILL.md",
+      "sha256": "0e8322dea547e4e2a1c2f454147d9b9db8e89c3d07f4896475b8e42868870325"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/implement.md",
+      "sha256": "318de8d397074fcf8b3a442a52de26f4b4c116cf5a0523d5923018f8faeafcff"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "8cabc6db08acfff605068a2440b786fbdf37a9855188dcbf1a6d9a92757dc361"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "2e582cd216f1fa2af3012557a20c39051a1cd18e056586770b7adb7b39b4aded"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/implement.md",
+      "sha256": "318de8d397074fcf8b3a442a52de26f4b4c116cf5a0523d5923018f8faeafcff"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "8cabc6db08acfff605068a2440b786fbdf37a9855188dcbf1a6d9a92757dc361"
+    },
+    {
+      "path": "skills/dependency-exposure/SKILL.md",
+      "sha256": "5a6c6f80880b0cf56e741bf728334b4af2e3c214b2987f0c060ea295079f8ffd"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "ab7390da3d5c890793bd9ab659c90b53dc261b3fb89c98c402b46504dc46e7c4"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "976e7068735b7949c55db77fd5db1f3ec0e0823aa824bb266cc99ff57d66e8b6"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "8cabc6db08acfff605068a2440b786fbdf37a9855188dcbf1a6d9a92757dc361"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "577bc61187701a748403fc2894a4d1820ba7f86c78dd62745292746c3423c25f"
+    },
+    {
+      "path": "tests/test_dependency_exposure.py",
+      "sha256": "af33d8001f588a0b2cb2a03bb3dc851d2364f394c52e0fa9c0eeda6835fc6b8e"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "3bd9ef2adc5eb0a271ff73cb25a901d8f9b539177c6e06a8afac46b91ba2e8e8"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/phase-3-spec.md",
+      "sha256": "802c506b9aa5b88ad7620daa4e35a79f2e5b3dfca298f751f20184a87df66f1c"
+    },
+    {
+      "path": ".planning/milestones/dependency-exposure/notes/dependency-exposure-plan.md",
+      "sha256": "c816323acef77976bf0adc5189303a024f1119fb02e6dcf2b6553a78c2cf7773"
+    }
+  ],
+  "head": "dce2d4773fe6ed5de98578c2d12a1b7df458cc75",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the phase 3 diff meet the current spec and plan without breaking its consumers? Prioritize reproducible material failures. Inspect the scoped feature, test and documentation paths. Use read-only checks only. No other agents, no live services. Return a concise review.",
+  "subject": "phase",
+  "version": 1
+}

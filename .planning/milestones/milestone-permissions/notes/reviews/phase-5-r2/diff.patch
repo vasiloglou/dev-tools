@@ -1,0 +1,868 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index ac166155..8cf7c24c 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.24
++0.2.25
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index b676b293..4c27c252 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -39,8 +39,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "4f087b816f1101504b848fa0ef636522656c4bc034cfcadd0e5ee70e9b8a7d3b",
+-    "tests/fixtures/plugin-parity/cells.json": "7606b28e542924187b0268c56a1d0a4bcbf48381823b9c101e8a35c01085803b",
++    "devtools/plugin_parity.py": "22d4fefa112b9cf292fb97551bc07cb16957bdc67d256a65d846cd93ffdcd02c",
++    "tests/fixtures/plugin-parity/cells.json": "a8971b54cc3ac1c542a32091c738ffd6fdc081fc1a1163a481e7b6adfa6d9279",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 2c748176..4590eeee 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "7606b28e542924187b0268c56a1d0a4bcbf48381823b9c101e8a35c01085803b"
++CASE_SHA256 = "a8971b54cc3ac1c542a32091c738ffd6fdc081fc1a1163a481e7b6adfa6d9279"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap"},
+@@ -1182,11 +1182,12 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+         return owner_json(terms), signer, owner, other
+ 
+     def milestone_intake(self, path):
+-        """Check one exact signed alternative, one difference and a substituted request."""
++        """Check signed comparisons, private exclusions and independent one-time consent."""
+         import pwd
+         import time
+ 
+-        decide = load(path)["decide"]
++        api = load(path)
++        decide = api["decide"]
+         grants = load(path.with_name("milestone_grants.py"))
+         with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
+             home, repo = Path(private) / "account", Path(private) / "topic"
+@@ -1240,6 +1241,41 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+                 altered = owner_json(dict(request, mode="handoff")).encode()
+                 refusal = refused("milestone grant refused", decide, altered, session=session)
+                 require(_snapshot(home.parent) == before, "intake changed files")
++
++                def intake(name, answer=None, mode="fresh"):
++                    scope = dict(context, milestone=name)
++                    capture = dict(terms, actions={"capture": terms["actions"]["capture"]})
++                    value = dict(request, **scope, id=os.urandom(32).hex(), mode=mode,
++                                 terms=capture, required=["capture"], answer=answer)
++                    raw = owner_json(value).encode()
++                    inventory_path = state / ("capture-" + digest(owner_json(scope).encode()) + ".json")
++                    inventory_path.write_text(owner_json(dict(inventory, request=scope)))
++                    inventory_path.chmod(0o600)
++                    active = dict(proof, milestone=name, requests=[digest(raw)])
++                    (state / "active-actions.json").write_text(owner_json(active))
++                    call = api["record"] if answer and mode == "fresh" else decide
++                    return call(raw, session=session)
++
++                check = dict(repo=repo, client="codex", action="commit")
++                declined = intake("decline", dict(choice="declined", denied=["capture"]))
++                observed(declined["receipt"]["source"], "local-only")
++                refused(refusal, store.check, milestone="decline", **check)
++                subset = intake("subset", dict(choice="standing", denied=[]))
++                observed(subset["receipt"]["actions"], ["capture"])
++                observed(store.check(repo=repo, client="codex", milestone="subset", action="capture"),
++                         json.loads(exact)["terms"])
++                refused(refusal, store.check, milestone="subset", **check)
++                once = dict(choice="once", denied=[])
++                observed(intake("independent", once)["receipt"]["source"], "once")
++                refused(refusal, store.check, repo=repo, client="codex", milestone="independent", action="capture")
++                store.revoke()
++                observed(intake("subset", mode="resume")["diagnostics"], {"scope": "revoked"})
++                observed(intake("independent", once, "resume")["receipt"]["actions"], ["capture"])
++                observed(intake("separate")["choices"], ["once", "local-only", "never"])
++                observed(intake("separate", once)["receipt"]["source"], "once")
++                observed(intake("separate", once, "resume")["receipt"]["actions"], ["capture"])
++                observed(intake("separate", mode="resume")["diagnostics"], {"scope": "owner-proof-required"})
++                refused(refusal, store.check, milestone="separate", **check)
+                 return result["questions"][0], refusal
+ 
+     def milestone_permissions(self, path):
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index a2468425..2403f4a2 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "4f087b816f1101504b848fa0ef636522656c4bc034cfcadd0e5ee70e9b8a7d3b",
+-        "tests/fixtures/plugin-parity/cells.json": "7606b28e542924187b0268c56a1d0a4bcbf48381823b9c101e8a35c01085803b",
++        runner: "22d4fefa112b9cf292fb97551bc07cb16957bdc67d256a65d846cd93ffdcd02c",
++        "tests/fixtures/plugin-parity/cells.json": "a8971b54cc3ac1c542a32091c738ffd6fdc081fc1a1163a481e7b6adfa6d9279",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/docs/adopt.html b/docs/adopt.html
+index ca6ac3ba..fdf91f1f 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -706,6 +706,9 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+   <p>Routing selects an installation. Remembering milestone actions also
+     requires an <a href="milestone.html#intake">independent trusted host</a>
+     and owner-signed terms. Keep the one-time default for synced skills.
++    A revoked or expired standing grant supplies no authority. A distinct
++    delegated milestone can still request one-time consent with its own
++    limits. Never switch automatically or use a standing balance for it.
+     Neither installation nor a provider transfer enrolls a checkout, starts
+     capture or resets balances and revocations. Verify new code and provider
+     trust separately before use. After a move, inspect inherited and local
+diff --git a/docs/handoff.html b/docs/handoff.html
+index 524afb44..5c6c8984 100644
+--- a/docs/handoff.html
++++ b/docs/handoff.html
+@@ -219,6 +219,10 @@ Compare the saved result.</pre></div>
+     <a href="milestone.html#intake">independent intake host</a> in
+     <code>handoff</code> mode. Verify the original delegation, current
+     checkout, branch, restrictions and any one-time instruction again.
++    Omitted actions stay off even under a larger grant. Standing revocation
++    or expiry blocks reuse. A separate one-time choice can continue within
++    its own limits while its original owner proof and terms remain current.
++    The receipt cannot authorize a launch or transfer a balance.
+     A missing note never starts a fresh run. Without private proof continue
+     local preparation only, leaving the affected gate pending. Recheck
+     the producer and observe a new driver entry and completion.</p>
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 2abc5f5e..e0723baa 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -173,8 +173,14 @@ view = api["decide"](request, session=secret)</pre>
+       or <code>never</code> with empty <code>denied</code>, or
+       <code>declined</code> with the refused action names. Record restrictions
+       immediately, even during an amendment. The refusal cancels the
+-      pending proposal. A first partial decline keeps the whole run
+-      local-only if the remaining actions lack signed coverage.
++      pending proposal. A fresh standing choice requires at least one
++      match and signed coverage of every remaining allowed action, including
++      the requested worktrees, branches and expiry. Declining everything
++      keeps the run local-only, even for a request that names just one
++      action from a larger grant. A partial decline without full coverage
++      of the remainder also keeps the run local-only. The host records
++      omitted and denied actions as private exclusions for this milestone,
++      even when the project later lifts a restriction or the grant grows.
+       A later signed amendment preserves every restriction unless the
+       owner explicitly restores it.</li>
+     <li>Reauthenticate and call <code>decide</code> with <code>nested</code>
+@@ -188,6 +194,26 @@ view = api["decide"](request, session=secret)</pre>
+       at each effect, including both driver observations and a fresh request
+       for each launch. Intake never reserves, dispatches or edits settings.</li>
+   </ol>
++  <p>Ordinary revocation or expiry ends standing reuse. An existing
++    standing run stays blocked. For a distinct fresh delegation with
++    current terms, the host can offer <strong>Approve once</strong>,
++    <strong>Prepare locally only</strong> and <strong>Never remember</strong>
++    for eligible actions. An existing one-time run can resume with its
++    original verified instruction until its own terms expire. An owner
++    refusal, host or project denial, emergency hold, uncertain history or
++    missing proof still blocks the affected use. Never relabel a blocked
++    standing run as a one-time approval.</p>
++  <p>One-time consent is independent of standing calls and spend. An
++    exhausted grant never switches routes automatically. The host checks
++    both one-time ceilings and reports <code>budget</code> for a review
++    with no calls allowed. Zero additional spend requires the verified
++    offline route. A one-time view has no standing <code>prior</code>,
++    <code>remaining</code> or <code>expires</code> values. Show the owner
++    the expiry and limits of the separate instruction. A ready receipt
++    reports only consent and current checks. A once marker blocks the
++    standing dispatcher. Any controlled launch still needs independent
++    driver evidence and an enforceable reservation against both call
++    and spend limits before dispatch. Without those controls keep it pending.</p>
+   <p>Only <code>receipt</code> can enter public history. It contains
+     scope, date, source category, action labels and outcome. At a delegated
+     ruling call <code>api["append_history"](old_bytes, view["receipt"], terminal=verified_line)</code>
+@@ -417,7 +443,9 @@ PY
+     request fails this check. Checking reserves nothing.
+     Never create a fresh marker to repair missing evidence. In that case
+     stay local-only. A one-time choice carries
+-    no saved approval. A decline blocks the listed
++    no saved approval. On a fresh selection the ledger's <code>denied</code>
++    list can include exclusions even for a <code>standing</code> marker.
++    The standing answer still takes an empty list. A decline blocks the listed
+     actions across trees. Never remember blocks repository reuse while leaving separate
+     one-time choices available. Only a new signature on <code>prepare --restore @repository</code>
+     can lift that opt-out. A separate <code>prepare --restore MILESTONE</code> can reopen
+diff --git a/skills/dev-handoff/SKILL.md b/skills/dev-handoff/SKILL.md
+index 047e6331..36206aa1 100644
+--- a/skills/dev-handoff/SKILL.md
++++ b/skills/dev-handoff/SKILL.md
+@@ -24,8 +24,9 @@ the verified root (Claude Code `${CLAUDE_PLUGIN_ROOT}`, Codex resolved absolute
+ root). Record only the public receipt and pending gates. Exclude private terms,
+ balances, grants, proofs, journals, transcripts, session details and keys from
+ every section and transfer, including Standing instructions and Outside git.
+-The receiver needs an independently verified hand-off. Local commit scope
+-never covers a push or file transfer.
++The receiver needs an independently verified hand-off. A receipt cannot
++replace the original one-time instruction or reopen an omitted or denied
++action. Local commit scope never covers a push or file transfer.
+ 
+ The script is `{{devtools:skill_root}}/dev-handoff/scripts/handoff.py`, run with `python3`
+ from the project root; below, `<tool>` is that script. It needs only Python and
+diff --git a/skills/dev-takeover/SKILL.md b/skills/dev-takeover/SKILL.md
+index 1f879784..dc3b5e12 100644
+--- a/skills/dev-takeover/SKILL.md
++++ b/skills/dev-takeover/SKILL.md
+@@ -18,6 +18,11 @@ Codex resolved absolute root). Recheck the worktree, ref, source and private
+ restrictions. Never copy a grant store, proof or journal. Missing proof,
+ including a lost one-time instruction, means local preparation only. Keep
+ the affected gate pending and obtain fresh driver evidence before use.
++Keep omitted and denied actions closed. Standing expiry or revocation
++blocks that route. A separate one-time choice can continue only within
++its own current terms and limits after the host verifies the original
++owner instruction. Never use the receipt to launch or draw on standing
++balances for a one-time choice.
+ 
+ Find [handoff.py](../dev-handoff/scripts/handoff.py) in the installed sibling
+ `dev-handoff` skill. Below, `<tool>` is that script and `<launcher>` is the
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index 7e4436e9..95db57ae 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -65,6 +65,12 @@ Use its installed `milestone_intake.py` from the selected root (Claude Code
+ before acting. Repeat `decide` with `nested`, `resume` or verified `handoff`
+ as appropriate. Ask only for the returned differences. Keep technical
+ diagnostics, each driver's two usage checks and each owner gate separate.
++Carry forward only matched actions. A total decline on a fresh run keeps
++it local-only. A later grant cannot enable omitted actions in that run.
++Standing expiry or revocation blocks reuse. A fresh delegation can still
++ask for separate one-time consent. Recheck its original proof and limits
++on resume. Never switch automatically, spend a standing balance under a
++once marker or treat the receipt as authority to launch.
+ If a required action lacks proof, continue local preparation with that gate
+ pending. Never repeat a full questionnaire to repair a missing installation.
+ Explicit owner delegation covers plan/spec/close approval
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index f62d88d1..465f3c6b 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -503,6 +503,24 @@ construct private requests, sign terms or infer authority from this checkout.
+    Revalidate each effect with the private action helper. No comparison
+    replaces driver evidence, a required reviewer, a ruling or a reservation.
+ 
++**Limits on reuse.** A fresh standing choice needs at least one signed
++match and full coverage of every requested action still allowed, including
++the worktree, branch and expiry. A first decline without that coverage keeps
++the run local-only. Omitted and denied actions stay off for that milestone
++across resumes and ordinary grant amendments.
++
++Revoking a repository grant or reaching its expiry blocks standing use.
++For a distinct fresh delegation the host can still offer **Approve once**.
++For a one-time resume, verify the original instruction and its own current
++terms again. Honor every owner refusal, host and project restriction.
++An emergency hold, uncertain ledger or missing proof stops covered use.
++
++One-time consent has separate limits. Never infer it from an exhausted
++balance. A once marker cannot use the standing dispatcher. The receipt
++reports consent only. Keep any controlled launch pending until its own
++enforceable call and spend limits, reservation and driver evidence are
++verified independently.
++
+ **Ordinary intake.** Keep one-time choices for sync, standalone phases and
+ work without a trusted host. Manual and planning requests gain no automatic
+ scope. Never treat a refusal as a reason to switch routes.
+diff --git a/skills/milestone/process-phase/scripts/milestone_grants.py b/skills/milestone/process-phase/scripts/milestone_grants.py
+index e73ad3bb..4dec4268 100644
+--- a/skills/milestone/process-phase/scripts/milestone_grants.py
++++ b/skills/milestone/process-phase/scripts/milestone_grants.py
+@@ -648,11 +648,16 @@ def proposal(raw):
+     return value
+ 
+ 
+-def marker(row):
++def marker(row, *, stored=False):
+     fields(row, "choice denied")
+     choice = row["choice"]
+     require(choice in CLOSED | {"standing", "declined"})
+     denied = denials(row["denied"])
++    if stored and choice == "standing":
++        # Intake can narrow a standing scope. Incoming standing answers
++        # still require an empty denial list.
++        require(denied < ACTIONS.keys())
++        return
+     require((choice == "declined") == bool(denied))
+ 
+ 
+@@ -679,7 +684,7 @@ def validate_ledger(state, host):
+     require(type(restrictions) is dict and len(restrictions) <= 4096)
+     for milestone, row in restrictions.items():
+         scope(milestone)
+-        marker(row)
++        marker(row, stored=True)
+     spent = state["spent"]
+     fields(spent, "cumulative milestones")
+     counts(spent["cumulative"])
+@@ -1062,7 +1067,7 @@ class GrantStore:
+             self._restrict(tx, milestone, choice, denied)
+ 
+     @staticmethod
+-    def _restrict(tx, milestone, choice, denied):
++    def _restrict(tx, milestone, choice, denied, *, selected=None):
+         """Publish while the caller still holds the lock used to check the decision."""
+         scope(milestone)
+         require(type(denied) is tuple)
+@@ -1070,6 +1075,12 @@ class GrantStore:
+         marker(row)
+         state = tx.state
+         old = state["restrictions"].get(milestone)
++        if selected is not None:
++            # Persist exclusions even for actions absent from today's grant.
++            # An ordinary amendment must never opt this milestone into them.
++            require(old is None and choice in ("standing", "declined")
++                    and selected and selected <= ACTIONS.keys() - set(denied))
++            row["denied"] = sorted(ACTIONS.keys() - selected)
+         if choice == "standing":
+             require(old is None and not state["opt_out"] and not state["revoked"] and not state.get("uncertain"))
+             require(time.time() < tx.proof()["expires"])
+diff --git a/skills/milestone/process-phase/scripts/milestone_intake.py b/skills/milestone/process-phase/scripts/milestone_intake.py
+index c07744f0..6ab5275f 100644
+--- a/skills/milestone/process-phase/scripts/milestone_intake.py
++++ b/skills/milestone/process-phase/scripts/milestone_intake.py
+@@ -44,7 +44,7 @@ def _request(tx, raw, session, stage):
+             g.require(answer["choice"] == "once" and answer == marker)
+     if stage == "record":
+         g.require(answer is not None)
+-    restricting = stage == "record" and answer["choice"] != "standing"
++    restricting = stage == "record" and answer["choice"] in ("declined", "local-only", "never")
+     g.require(not tx.state.get("uncertain") and (tx.state["pending"] is None or restricting))
+     repo = g.path_value(value["repo"])
+     # Inspect the live checkout even for an expired proposal. Report expiry
+@@ -155,13 +155,31 @@ def _balances(state, prior, name):
+     return dict(milestone=left["milestones"][name], cumulative=left["cumulative"]), expiry
+ 
+ 
+-def _compare(tx, request, router, denied, prior, diagnostics):
++def _standing(tx, request, denied):
++    """Return usable standing terms or the reason reuse is off for this scope."""
++    if tx.state["opt_out"]:
++        return None, "never"
++    if tx.state["revoked"]:
++        return None, "revoked"
++    if not tx.signed:
++        return None, None
++    prior = tx.proof()
++    g.require(prior["client"] == request["client"])
++    if time.time() >= prior["expires"]:
++        return None, "expired"
++    if prior != request["terms"]:
++        _, existing = tx.host._context(prior)
++        denied.update(existing)
++    return prior, None
++
++
++def _compare(tx, request, router, denied, prior, diagnostics, *, once=False):
+     terms = request["terms"]
+     actions = terms["actions"]
+     missing = set(request["required"]) - actions.keys()
+     diagnostics.update(dict.fromkeys(missing, "missing"))
+     matched, changes = [], set()
+-    location = _location(terms, prior)
++    location = set() if once else _location(terms, prior)
+     for action in g.ACTIONS:
+         if action not in actions:
+             continue
+@@ -177,11 +195,20 @@ def _compare(tx, request, router, denied, prior, diagnostics):
+                 issue = "capture-required"
+             elif action == "review":
+                 issue = _review(tx.host, request)
++                # validate_terms checked both finite, consistent ceilings.
++                # The only available route has zero incremental charge.
++                if not issue and not all(level["calls"] for level in actions[action][0]["budget"].values()):
++                    issue = "budget"
+             elif not any(row["branch"] == request["ref"] for row in actions[action]):
+                 issue = "missing"
+         if issue:
+             diagnostics[action] = issue
+             continue
++        if once:
++            # The parent verified these exact terms independently. Report
++            # consent only, without consulting or simulating a launch ledger.
++            matched.append(action)
++            continue
+         alternatives = prior["actions"].get(action, []) if prior else []
+         exhausted = False
+         if action == "review" and alternatives:
+@@ -207,12 +234,11 @@ def _decision(tx, request, marker, router, denied):
+     diagnostics = {}
+     matched, changes = [], []
+     prior = None
+-    if state["revoked"]:
+-        diagnostics["scope"] = "revoked"
+-    elif time.time() >= request["terms"]["expires"]:
++    inactive = None
++    if time.time() >= request["terms"]["expires"]:
+         diagnostics["scope"] = "expired"
+-    elif choice in ("never", "local-only") or (state["opt_out"] and marker and choice != "once"):
+-        source = choice if choice in g.CLOSED else "never"
++    elif choice in ("never", "local-only"):
++        source = choice
+         diagnostics["scope"] = source
+     elif choice == "once":
+         source = "once"
+@@ -221,28 +247,29 @@ def _decision(tx, request, marker, router, denied):
+         else:
+             # The parent reverified the exact original one-time instruction.
+             # This path supplies no affirmative state for the dispatcher.
+-            matched, _ = _compare(tx, request, router, denied, request["terms"], diagnostics)
++            matched, changes = _compare(tx, request, router, denied, None, diagnostics, once=True)
+     else:
+-        if not state["opt_out"] and tx.signed:
+-            prior = tx.proof()
+-            g.require(prior["client"] == request["client"])
+-            if time.time() >= prior["expires"]:
+-                diagnostics["scope"] = "expired"
+-            elif prior != request["terms"]:
+-                _, existing = tx.host._context(prior)
+-                denied.update(existing)
++        prior, inactive = _standing(tx, request, denied)
+         if marker:
+             denied.update(marker["denied"])
+-        if not diagnostics:
++        if marker and inactive:
++            diagnostics["scope"] = inactive
++            if inactive == "never":
++                source = "never"
++        else:
++            # A distinct delegation can ask for independent consent. An
++            # inactive standing grant supplies neither terms nor balances.
+             matched, changes = _compare(tx, request, router, denied, prior, diagnostics)
+             if matched:
+                 source = "declined" if choice == "declined" else "repository"
+     pending = [a for a in g.ACTIONS if a in request["required"] and a not in matched]
+     choices = []
+     if changes:
+-        choices = ["once", "local-only", "never"]
+-        if not state["opt_out"]:
+-            choices.insert(1, "standing")
++        choices = ["local-only", "never"]
++        if not inactive:
++            choices.insert(0, "standing")
++        if choice != "declined":
++            choices.insert(0, "once")
+     remaining, expires = _balances(state, prior, name)
+     waiting = pending or changes or "scope" in diagnostics
+     receipt = dict(scope=name, date=datetime.fromtimestamp(time.time(), timezone.utc).date().isoformat(),
+@@ -270,22 +297,33 @@ def record(request: bytes, *, session: bytes) -> dict:
+         value, marker, router, denied = _request(tx, request, session, "record")
+         answer = value["answer"]
+         choice, refused = answer["choice"], tuple(answer["denied"])
++        selected = None
++        if choice == "once":
++            g.require(time.time() < value["terms"]["expires"])
++            if marker and marker["choice"] != "once":
++                # Do not turn an existing refusal or a lapsed standing run
++                # into a fresh one-time scope by writing over its marker.
++                g.require(marker["choice"] == "standing"
++                          and not set(marker["denied"]).intersection(value["terms"]["actions"]))
++                prior, _ = _standing(tx, value, denied)
++                g.require(prior)
+         if choice == "standing" or (choice == "declined" and not marker):
+             # A first partial decline also opens the other actions. It needs
+             # the same live signed match for them as a standing start.
++            g.require(marker is None)
+             denied.update(refused)
+-            result = _decision(tx, value, marker, router, denied)
+-            covered = (result["prior"] and not result["questions"] and
+-                       set(value["terms"]["actions"]) - denied == set(result["receipt"]["actions"])
+-                       and "scope" not in result["diagnostics"])
+-            if choice == "standing":
+-                g.require(covered)
+-            elif not covered:
++            prior, _ = _standing(tx, value, denied)
++            if prior and time.time() < value["terms"]["expires"]:
++                matched, changes = _compare(tx, value, router, denied, prior, {})
++                if matched and not changes and set(matched) == value["terms"]["actions"].keys() - denied:
++                    selected = set(matched)
++            if selected is None:
++                g.require(choice == "declined")
+                 # No proven authority for the remainder. A later enrollment
+                 # must not silently turn this refusal into a positive scope.
+                 choice, refused = "local-only", ()
+         g._active_invocation(tx, value, session)
+-        g.GrantStore._restrict(tx, value["milestone"], choice, refused)
++        g.GrantStore._restrict(tx, value["milestone"], choice, refused, selected=selected)
+     return _read(request, session, "reread")
+ 
+ 
+diff --git a/skills/milestone/start-milestone/SKILL.md b/skills/milestone/start-milestone/SKILL.md
+index e821ec01..540635e7 100644
+--- a/skills/milestone/start-milestone/SKILL.md
++++ b/skills/milestone/start-milestone/SKILL.md
+@@ -14,6 +14,9 @@ execution, follow [auto intake](../process-phase/SKILL.md#auto-intake) after
+ resolving the active workflow and provider. Only the external host can use
+ the selected plugin's `milestone_intake.py` (Claude Code `${CLAUDE_PLUGIN_ROOT}`,
+ Codex resolved absolute root). Keep synced planning on ordinary one-time consent.
++An expired or revoked repository grant cannot cover a new milestone. On a
++fresh delegation, offer separate one-time consent only when the host lists
++it. Never infer approval from an earlier receipt.
+ 
+ ## Check the existing plan gate
+ 
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 855ff905..0ce97a21 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -137,8 +137,8 @@
+     },
+     "milestone": {
+       "mode": "milestone",
+-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path",
+-      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation",
++      "positive": "Resolve the two coordinators, read the gate of a native numbered record, match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation",
++      "negative": "Refuse duplicate record fields, missing spec or ruling instructions, an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof",
+       "owners": {
+         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
+         "skills/process-milestone/SKILL.md": "attest-close",
+@@ -375,14 +375,14 @@
+     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
+     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+     "skills/dev-handoff/SKILL.md": {
+-      "dvtp": "356e6d5d6ff69fa5ca7ebce8b56b7f726d918d5dd1fac62f7607d55ffcdfce61",
+-      "dvtm": "bb5d7164d58a980b23e994e687b2311ad7f25d6851d322f49824b14f2d5b79bc"
++      "dvtp": "261b893d08e97a55ba7fc7ab95d9f1d91d167e8c8a5cde9a2e1ba05a17fafc4d",
++      "dvtm": "aed5e1dfa92a791689e5539e3b98104e829029a7b0869c75ee0bb5f5c8c2bb84"
+     },
+     "skills/dev-handoff/references/handoff.md": "cb617247bde6520cc80833af5a5d5e0c5fb38266ce873119a77fa9b08235f5d5",
+     "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
+     "skills/dev-takeover/SKILL.md": {
+-      "dvtp": "2194a1983b625cb9f511aa23bc4f0b1c9674f687f13ee6ab0a9759cffa544c93",
+-      "dvtm": "f4c458a1c1ee1dc4f78dd8eec318eb5289f0d6c1eccf5f2102f70cd3f6e0c997"
++      "dvtp": "cd2c19195e745d3508b9840ee2f270e5dfb3c2f52832f822e9748168fee68318",
++      "dvtm": "b7bbd4723d89f8164d1dde6ca70e1695dd1c9a68a7b5558253a91321af4c59f7"
+     },
+     "skills/disk-cleanup/SKILL.md": {
+       "dvtp": "6ba0d7cc1e4b2d5613df8b5ecdb50e28547d3ce2c37897152454621bde303364",
+@@ -406,8 +406,8 @@
+     },
+     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
+     "skills/process-milestone-phase/SKILL.md": {
+-      "dvtp": "92d1291ae3d9423f906fe06ef1427ba1a9141788c7d96eb6486a2ec0293b23d0",
+-      "dvtm": "013d9aaec8b96d7cce0652468c6983922f7b174d3d030d3a95be8f47794f36bb"
++      "dvtp": "ab584390d82a02851de52b88daf88f0e85f94c29b311c806aad873a4220541fa",
++      "dvtm": "e891c88795b0cab6cfa5cc493ea05f5977eb5658221e417b423805812c8c061e"
+     },
+     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+@@ -420,8 +420,8 @@
+     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+     "skills/process-milestone-phase/references/verification-selection.md": "1a772a1e4d1a5afffd5a2c01938d7fd8ecc2b28a8650cc0d49ede34eb4022977",
+     "skills/process-milestone/SKILL.md": {
+-      "dvtp": "5a2620d29d94fd3a08a76af887ad6606f71cc5aeec7767be626cecb9a7766b0d",
+-      "dvtm": "3970c13aa0bc05a90fdbeab6ead8446c19dc51591e411ec84db09b617906c810"
++      "dvtp": "ab527cd41cc7d573385eefb580c8670e1b141298162c262fcf0ac4422458cc6a",
++      "dvtm": "ea6778a01757e479835d336173838ba10b2bd6562d4ea241f1d3730c6d29ca69"
+     },
+     "skills/process-phase/SKILL.md": {
+       "dvtp": "783ca3f5a3a09dbbb7c47943d625195b65c2900c06aa4dabc4641534deb8c3bf",
+@@ -552,8 +552,8 @@
+     },
+     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
+     "skills/start-milestone/SKILL.md": {
+-      "dvtp": "ee8456e81e221075b906cec39380ca10ec81298a9df050454ddec7e76db12e20",
+-      "dvtm": "f4948b7a0ad24f1a5196e06d3ad120444323c44efe5cbaeb169e3eba1be8678b"
++      "dvtp": "3b7d9cfbf445d33e097c0452bbc94e87e2b0e2352d53caf794c3c1137fd4d0b7",
++      "dvtm": "1f9645688e3928132e23dd2ac3c57dfb5e9b9e56868d24002aae572468fb4d44"
+     },
+     "skills/workflow-routing/SKILL.md": {
+       "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
+diff --git a/tests/test_milestone_permissions_journey.py b/tests/test_milestone_permissions_journey.py
+index ead289e6..4dd90348 100644
+--- a/tests/test_milestone_permissions_journey.py
++++ b/tests/test_milestone_permissions_journey.py
+@@ -527,6 +527,239 @@ def test_fresh_decline_does_not_open_unselected_rights(sandbox):
+     assert not lab.log.exists()
+ 
+ 
++def test_r1_total_decline_of_a_subset_closes_the_fresh_scope(installed):
++    lab = Journey(*installed)
++    Lab.enroll(lab)
++    subset = dict(lab.terms, actions={"review": [lab.review]})
++    result = intake(lab, "second", "fresh", terms=subset, required=["review"],
++                    write=True, answer=selection("declined", "review"))
++    for action in ACTIONS:
++        lab.check(action, repo=lab.b, milestone="second", refuse=True)
++    assert lab.inspect()["restrictions"]["second"] == selection("local-only")
++    assert result["receipt"]["source"] == "local-only" and not result["receipt"]["actions"]
++    assert intake(lab, "second", "handoff", repo=lab.b)["pending"] == ACTIONS
++    intake(lab, "second", "fresh", refuse=True)
++    lab.check("capture")
++    assert not lab.log.exists()
++
++
++def test_r1_all_project_denied_cannot_hide_a_changed_ref(installed):
++    lab = Journey(*installed)
++    Lab.enroll(lab)
++    extra = "refs/heads/extra"
++    host = deepcopy(lab.pins)
++    host["worktrees"][0]["refs"].append(extra)
++    private(lab.host, canonical(host))
++    lab.git(lab.a, "switch", "-qc", "extra")
++    terms = dict(lab.terms, worktrees=host["worktrees"], actions={"capture": lab.terms["actions"]["capture"]})
++    lab.prepare_scope(lab.a, "second")
++    policy = lab.b / ".devtools/milestone-grants.json"
++    private(policy, canonical(dict(version=1, denied=["capture"])))
++    preview = intake(lab, "second", "fresh", terms=terms, required=["capture"])
++    assert preview["diagnostics"] == {"capture": "denied"} and not preview["questions"]
++    intake(lab, "second", "fresh", terms=terms, write=True, answer=selection("standing"), refuse=True)
++    assert "second" not in lab.inspect()["restrictions"]
++    policy.unlink()
++    assert intake(lab, "second", "fresh", terms=terms)["questions"] == [["branch"]]
++    intake(lab, "second", "fresh", terms=terms, write=True, answer=selection("standing"), refuse=True)
++    lab.check("review", repo=lab.b, milestone="second", refuse=True)
++
++
++@pytest.mark.parametrize("choice", ["standing", "declined"])
++def test_r1_only_matched_actions_survive_a_larger_grant(installed, choice):
++    lab = Journey(*installed)
++    commits = lab.terms["actions"].pop("commit")
++    Lab.enroll(lab)
++    lab.prepare_scope(lab.a, "second")
++    lab.prepare_scope(lab.b, "second")
++    subset = deepcopy(lab.terms)
++    if choice == "standing":
++        del subset["actions"]["review"]
++        answer = selection("standing")
++    else:
++        answer = selection("declined", "review")
++    accepted = intake(lab, "second", "fresh", terms=subset, answer=answer, write=True)
++    assert accepted["receipt"]["actions"] == ["capture"] and not accepted["questions"]
++    lab.check("capture", milestone="second")
++    lab.check("review", milestone="second", refuse=True)
++    lab.terms["actions"]["commit"] = commits
++    amendment = lab.prepare("amend")
++    lab.apply(amendment, lab.sign(amendment))
++    lab.check("commit", repo=lab.b)  # The larger grant itself is valid.
++    lab.check("commit", repo=lab.b, milestone="second", refuse=True)
++    resumed = intake(lab, "second", "nested", repo=lab.b)
++    assert resumed["receipt"]["actions"] == ["capture"]
++    assert resumed["diagnostics"] == {"commit": "denied", "review": "denied"}
++    assert resumed["pending"] == ["review", "commit"] and not resumed["questions"]
++    intake(lab, "second", write=True, answer=selection("standing"), refuse=True)
++    assert not lab.log.exists()
++
++
++def test_r1_project_denial_stays_closed_after_policy_lifts(sandbox):
++    lab = Journey(sandbox)
++    Lab.enroll(lab)
++    lab.prepare_scope(lab.a, "second")
++    policy = lab.a / ".devtools/milestone-grants.json"
++    private(policy, canonical(dict(version=1, denied=["review"])))
++    saved = intake(lab, "second", "fresh", write=True, answer=selection("standing"))
++    assert saved["receipt"]["actions"] == ["capture", "commit"]
++    policy.unlink()
++    lab.check("review", milestone="second", refuse=True)
++    lab.check("commit", milestone="second")
++    # A new, wholly matched delegation can still use the full signed selection.
++    lab.prepare_scope(lab.a, "third")
++    full = intake(lab, "third", "fresh", write=True, answer=selection("standing"))
++    assert full["receipt"]["source"] == "repository" and full["receipt"]["actions"] == ACTIONS
++    assert lab.inspect()["restrictions"]["third"]["choice"] == "standing"
++    lab.check("review", milestone="third")
++    # A later setup grant also needs an explicit selection in this scope.
++    lab.terms["actions"]["setup"] = [dict(lab.terms["actions"]["capture"][0],
++                                           commands=[dict(executable=executable(PYTHON), argv=["-V"])])]
++    document = lab.prepare("amend")
++    lab.apply(document, lab.sign(document))
++    lab.check("setup", milestone="third", refuse=True)
++    lab.check("review", milestone="third")
++    intake(lab, "fourth", "fresh", write=True, answer=selection("standing", "commit"), refuse=True)
++    lab.run("restrict", "fourth", "standing", "commit", refuse=True)
++
++
++def test_r1_once_consent_is_independent_of_standing_spend(installed):
++    lab = Journey(*installed)
++    lab.review["budget"]["milestone"]["calls"] = lab.review["budget"]["cumulative"]["calls"] = 2
++    Lab.enroll(lab)
++    prior_debit(lab)
++    lab.prepare_scope(lab.a, "second")
++    preview = intake(lab, "second", "fresh")
++    assert preview["questions"] == [["budget"]] and preview["pending"] == ["review"]
++    assert preview["remaining"]["cumulative"]["calls"] == 0
++    intake(lab, "second", "fresh", write=True, answer=selection("standing"), refuse=True)
++    before = lab.inspect()
++    terms = deepcopy(lab.terms)
++    for level in terms["actions"]["review"][0]["budget"].values():
++        level.update(calls=1, micro_usd=0)  # Separately bounded offline review.
++    once = selection("once")
++    recorded = intake(lab, "second", "fresh", terms=terms, write=True, answer=once)
++    verified = intake(lab, "second", "handoff", terms=terms, answer=once)
++    for view in (recorded, verified):
++        assert view["receipt"] == dict(scope="second", date="2030-03-17", source="once",
++                                       actions=ACTIONS, outcome="ready")
++        assert not view["pending"] and not view["questions"] and not view["diagnostics"]
++        assert view["remaining"] is view["prior"] is None
++    lost = intake(lab, "second", terms=terms)
++    assert lost["pending"] == ACTIONS and lost["diagnostics"] == {"scope": "owner-proof-required"}
++    lab.check("capture", milestone="second", refuse=True)
++    lab.check("review", milestone="second", refuse=True)
++    after = lab.inspect()
++    assert after["spent"] == before["spent"] and after["remaining"]["cumulative"] == before["remaining"]["cumulative"]
++    assert not lab.log.exists()
++
++
++def test_r1_once_still_needs_usable_bounds_and_cannot_dispatch(sandbox):
++    lab = Journey(sandbox)
++    Lab.enroll(lab)
++    lab.driver()
++    packet = lab.packet()
++    before = lab.inspect()["spent"]
++    # Even a valid measured standing request cannot spend after an explicit switch.
++    once = selection("once")
++    assert intake(lab, write=True, answer=once)["receipt"]["actions"] == ACTIONS
++    lab.authorize(packet)
++    lab.invoke(packet, code=2)
++    assert lab.inspect()["spent"] == before and not lab.log.exists()
++    lab.prepare_scope(lab.a, "zero")
++    terms = deepcopy(lab.terms)
++    budget = terms["actions"]["review"][0]["budget"]
++    budget["milestone"]["calls"] = 0
++    disabled = intake(lab, "zero", "fresh", terms=terms, write=True, answer=once)
++    assert disabled["pending"] == ["review"] and disabled["diagnostics"] == {"review": "budget"}
++    assert "review" not in disabled["receipt"]["actions"] and not disabled["questions"]
++    budget["milestone"]["calls"], budget["cumulative"]["calls"] = 1, 0
++    intake(lab, "invalid", "fresh", terms=terms, write=True, answer=once, refuse=True)
++
++
++@pytest.mark.parametrize("reason", ["revoked", "expired"])
++def test_r1_fresh_once_after_standing_ends(installed, reason):
++    lab = Journey(*installed)
++    Lab.enroll(lab)
++    lab.prepare_scope(lab.a, "first")
++    lab.prepare_scope(lab.a, "second")
++    if reason == "revoked":
++        lab.run("revoke")
++    now = NOW if reason == "revoked" else lab.terms["expires"]
++    current = dict(lab.terms, expires=NOW+7200)
++    standing = intake(lab, terms=current, now=now)
++    assert standing["diagnostics"] == {"scope": reason} and standing["pending"] == ACTIONS
++    assert not standing["questions"] and not standing["choices"]
++    lab.check(now=now, refuse=True)
++    proposal = intake(lab, "second", "fresh", terms=current, now=now)
++    assert proposal["questions"] == FIRST and proposal["choices"] == ["once", "local-only", "never"]
++    assert proposal["prior"] is proposal["remaining"] is None and not proposal["receipt"]["actions"]
++    intake(lab, "second", "fresh", terms=current, now=now, answer=selection("standing"), write=True, refuse=True)
++    once = selection("once")
++    result = intake(lab, "second", "fresh", terms=current, now=now, answer=once, write=True)
++    assert result["receipt"]["source"] == "once" and result["receipt"]["actions"] == ACTIONS
++    assert not result["questions"] and not result["pending"]
++    lab.check(milestone="second", now=now, refuse=True)
++    assert not lab.log.exists()
++
++
++@pytest.mark.parametrize("reason", ["revoked", "expired"])
++def test_r1_original_once_proof_outlives_only_standing_terms(sandbox, reason):
++    lab = Journey(sandbox)
++    Lab.enroll(lab)
++    lab.prepare_scope(lab.a, "second")
++    current = dict(lab.terms, expires=NOW+7200)
++    once = selection("once")
++    saved = intake(lab, "second", "fresh", terms=current, answer=once, write=True)
++    assert saved["receipt"]["actions"] == ACTIONS
++    if reason == "revoked":
++        lab.run("revoke")
++    now = NOW if reason == "revoked" else lab.terms["expires"]
++    verified = intake(lab, "second", terms=current, now=now, answer=once)
++    assert verified["receipt"]["source"] == "once" and verified["receipt"]["actions"] == ACTIONS
++    assert intake(lab, "second", terms=current, now=now)["diagnostics"] == {"scope": "owner-proof-required"}
++    private(lab.b / ".devtools/milestone-grants.json", canonical(dict(version=1, denied=["review"])))
++    blocked = intake(lab, "second", "nested", terms=current, now=now, answer=once)
++    assert blocked["diagnostics"] == {"review": "denied"} and blocked["pending"] == ["review"]
++    expired = intake(lab, "second", terms=current, now=current["expires"], answer=once)
++    assert expired["pending"] == ACTIONS and expired["diagnostics"] == {"scope": "expired"}
++    assert not expired["questions"] and not expired["choices"]
++    private(lab.hold, b"revoked\n")
++    intake(lab, "second", terms=current, now=now, answer=once, refuse=True)
++    lab.hold.unlink()
++    lab.run("revoke", "--uncertain")
++    intake(lab, "third", "fresh", terms=current, now=now, answer=once, write=True, refuse=True)
++    assert not lab.log.exists()
++
++
++@pytest.mark.parametrize("reason", ["revoked", "expired"])
++def test_r1_inactive_standing_resume_cannot_be_relabelled_once(sandbox, reason):
++    lab = Journey(sandbox)
++    Lab.enroll(lab)
++    lab.prepare_scope(lab.a, "first")
++    if reason == "revoked":
++        lab.run("revoke")
++    now = NOW if reason == "revoked" else lab.terms["expires"]
++    current = dict(lab.terms, expires=NOW+7200)
++    before = lab.ledger.read_bytes()
++    intake(lab, mode="resume", terms=current, now=now, answer=selection("once"), write=True, refuse=True)
++    intake(lab, "second", "fresh", terms=dict(current, expires=now), now=now,
++           answer=selection("once"), write=True, refuse=True)
++    assert lab.ledger.read_bytes() == before
++    assert not lab.log.exists()
++
++
++def test_r1_once_does_not_override_a_private_decline(sandbox):
++    lab = Journey(sandbox)
++    Lab.enroll(lab)
++    lab.prepare_scope(lab.a, "first")
++    intake(lab, write=True, answer=selection("declined", "review"))
++    intake(lab, write=True, answer=selection("once"), refuse=True)
++    assert intake(lab)["diagnostics"] == {"review": "denied"}
++    lab.check("review", refuse=True)
++    assert not lab.log.exists()
++
++
+ def second_install(base, provider):
+     """Render another version into the fixture, leaving the checkout installations intact."""
+     builder = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))
+@@ -659,3 +892,29 @@ def load(path, **shared):
+     installed.__globals__["__file__"] = str(worker)
+     with pytest.raises(ValueError, match="missing refusal"):
+         installed(provider, selected)
++
++
++@pytest.mark.parametrize("provider", PROVIDERS)
++def test_r1_paired_probe_rejects_silent_standing_fallback(sandbox, provider):
++    runner = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))
++    catalog = json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes())
++    selected = {path: spec for path, spec in runner["probe_requests"](catalog).items() if path.endswith(INTAKE)}
++    worker = sandbox / "mutant.py"
++    worker.write_text((ROOT / "devtools/plugin_parity.py").read_text() + """
++original = load
++def load(path, **shared):
++    result = original(path, **shared)
++    if path.name == "milestone_intake.py":
++        record = result["record"]
++        def fallback(*args, **kwargs):
++            view = record(*args, **kwargs)
++            if view["receipt"]["source"] == "once":
++                view["receipt"]["source"] = "repository"
++            return view
++        result["record"] = fallback
++    return result
++""")
++    installed = runner["installed_probes"]
++    installed.__globals__["__file__"] = str(worker)
++    with pytest.raises(ValueError, match="expected 'once', observed 'repository'"):
++        installed(provider, selected)
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 96377414..ef450d73 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1116,7 +1116,11 @@ def test_paired_invocation(installed, side):
+             # ordinary intake and both earlier capture assertions above.
+             ordinary = b"For a fresh scope, take intake once."
+             intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
+-            assert hashlib.sha256(intake).hexdigest() == (
++            limits = intake.index(b"**Limits on reuse.**")
++            after_limits = intake.index(b"**Ordinary intake.**")
++            assert hashlib.sha256(intake[limits:after_limits]).hexdigest() == (
++                "d78f58505d5c2c6d2b92dbb94c7b1567d74588fb001f31c82ab2216a48526dbc")
++            assert hashlib.sha256(intake[:limits] + intake[after_limits:]).hexdigest() == (
+                 "976191acdb4624483ab1d722ced405cd2f32598bca5b4ca0bbf4e1a52396a2d5")
+             protocol = protocol.replace(ordinary, intake + ordinary, 1)
+         assert body.endswith(protocol)

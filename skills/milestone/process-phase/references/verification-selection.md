@@ -1,5 +1,12 @@
 # Verification selection and inheritance
 
+Before approving the spec, check each dependency in `dvt-premises` against
+the matching authorized result in `dvt-observations` as described in
+[the spec contract](spec-note-contract.md#existing-behavior-the-decision-needs).
+Reuse a valid measurement. Leave unrelated assumptions out of the gate.
+Keep tests for intended changes in the verification selection. A declared
+probe grants no execution permission and cannot replace those tests.
+
 ## Installed verification
 
 For the installed native commands, commit one `verification.json` per unit.
@@ -68,6 +75,8 @@ the repository. Keep the journal outside every worktree. Use the latest
 completed observed implementation turn for the active binding. Retain
 interruption gaps and re-verify affected work before retrying. An
 attestation reports only the observation result for the unit.
+
+For an unattended walk, the trusted supervisor supplies the latest verified proof to the attest operation. Recheck the native selection, exact reviewed revision and current gate results there. For ordinary milestone verification retain the measured completion and review evidence with the ordinary record.
 
 ### Live checks and public replay
 

@@ -1,0 +1,438 @@
+# Close evidence for a bounded review
+
+The owner approved one additional read-only, anonymized Gemini 4 Neon high review on 2026-12-14. This increases the earlier close allowance in verification.json from one to two. The first reviewer reported 319,231 bytes omitted in phase 3, before phase 4 or the close evidence. The locally reconstructed first input contained 510,813 bytes with packet rules. A complete local input does not establish provider visibility.
+
+This extract leaves the numbered records intact. The phase command table uses exact distinct command strings. Each phase lists every exit in order, checked against both the front matter and output. Long JSON witnesses and the per-file manifests stay in the original records. The history rows in verification.json report the coordinator's Git checks at each introducing commit, not a request to reconstruct the repository from this packet. See the individual ledgers for repair evidence and the phase reviews for their historical scope. No second diff review is claimed.
+
+## Proposed close, pending independent review and ruling
+
+# Dependency exposure · local close
+
+## Claim
+
+All four planned phases have records. The three selected close commands exited 0 on eff2c082. The independent review and the [delegated ruling](notes/close-ruling.md) are separate from those results. The proposed scope is a local milestone close on codex/dependency-exposure. No pull request, push, merge, tag, deployment or live forecasting trial is part of it.
+
+| Record | Established |
+|---|---|
+| [001](001-plan.md) | The owner approved the revised plan with anonymous attribution and delegated the subsequent rulings. |
+| [002](002-phase-1.md) | The offline bookshop reproduces two different issues. A producer supplies a dependency through a directory. A strict reader rejects an added notice. Both the refusal and the corrected payload can be replayed. |
+| [003](003-phase-2.md) | An explicit request on a committed roadmap wave yields direction and witnesses for shared reads, exact declared symbols and absolute Python imports. No dispatch or change of defaults. |
+| [004](004-phase-3.md) | The first candidate and a subsequent repair have distinct identities. Exact new import sites and qualified ownership show why the later helper earns no first credit. |
+| [005](005-phase-4.md) | A standalone offline scorer and operating protocol separate risk statements, directed pairs, votes and verified events. Both plugins and relocated sync have coverage. |
+
+## Results and decisions
+
+The bookshop preview found one ordered pair among six potential directions. Its first candidate contained no new cross-plan import. The repair added one. A second wave had only a writer. Two scripted calls identified the missing reader and unknown field, earning one verified additional repair event and zero pairs. Three of six statements across the exercise verified. These counts are tests of the instrument. They are not model estimates. The [experiment decision](notes/phase-4/decision.md) leaves live benefit unproven and the prospective decision with the owner.
+
+The [question sweep](notes/close/sweep.md) covers the two plan questions and the open questions from all records. Implementation assumptions about label matching, directory reads, direct definitions, moved names, event identity and repeated inputs were corrected within the phases. The approved plan already required these distinctions. No plan repair is owed. There is no new milestone or live budget.
+
+## Impact and verification
+
+The [history check](notes/close/history.json) verified 216 recorded artifact hashes at their introducing commits. Later phases deliberately changed some files. It also checked the frozen inputs at the phase rulings and confirmed completed entry and exit checks across eight measured driver turns with 660 observations and no reported trace issues. The raw journal and driver identifiers stay private. [Exit evidence](notes/close/verification.json) includes the commands, output summaries, impact checks and hashes. It separates the check on the product branch from the recheck on the phase 4 record. Project policy runs the full Linux and macOS test matrix when a numbered close reaches main.
+
+The last phase ran the expanded packaging and release selection, 532 checks, and the existing wave selection, 66 checks, both with exit 0. Both isolated installations exercised 180 paths and 43 executable pairs without skips. The [walkthrough observations](notes/phase-4/layout.md) cover local keyboard operation and layout at 375 and 1280 pixels. The product is built at 0.2.17 in this branch.
+
+The additional release status exited 1 because 0.2.17 differs from the latest published version, 0.2.14. This is the informational result for an already bumped build awaiting merge. The builder and guarded export checks exited 0. See devtools/release_plugins.py lines 125–144. No tag or publication was requested.
+
+
+## Plan excerpts
+
+dependency-exposure-plan.md L57–92 · full SHA-256 c816323acef77976bf0adc5189303a024f1119fb02e6dcf2b6553a78c2cf7773
+
+## 4. Phases, deliverables and criteria
+
+### Phase 1 · A shared stop helper and a reader left behind
+
+Build the [first draft spec](phase-1-spec.md). A fictional bookshop import stops at a spending limit. Show why independent catalog and translation edits share a stop helper. Then add a field to a saved run configuration and watch an unchanged reader reject it.
+
+- **E1a** Two independently authored plan snapshots and an unrelated control exercise the existing parser. Separate base, first integration, repair and expected answers. No private data.
+- **E1b** A standalone standard-library round trip shows the old success, policy-only failure, default failure after adding a notice, repaired success and unknown-key refusal. The same reader handles every key in each schema revision.
+- **E1c** A linked GitHub Pages walkthrough uses real output and an accessible before/after diagram. A clean checkout reproduces it without credentials or a model.
+
+### Phase 2 · Show dependency evidence before the wave
+
+- **E2a** Ship the preview and explicit skill from §2. A user can run it against the example from a disposable checkout. Compare each signal, union, direction, line and control against the independent key. Extend the corpus at the phase 2 spec gate with a separately approved key. Include a declared symbol named in another plan with no read or import evidence, a similar but distinct identifier, renamed modules and alternate paths.
+- **E2b** Prove read-only operation and stable evidence for the same commit with a dirty checkout. Test invalid roots, scope ambiguity, missing inputs, syntax failures, unsupported imports and a solo wave. No implicit gating, suppression or configuration migration.
+- **E2c** Integrate the skill and optional roadmap prompt, document the unchanged milestone workflow and verify §5 distribution and Pages gates.
+
+### Phase 3 · Compare the first candidate and the repair
+
+- **E3a** Implement the comparison in §2. At the phase 3 spec gate extend the corpus with a separately approved track manifest and key. In disposable repositories construct separate sibling track commits and integrated snapshots from the same base, including unlisted and overlapping edits. Pin identities independently of the analyzer, then exchange two labels as a negative control. Reject mismatched identities and non-descendant candidates. Show a new cross-track import, an existing-name control, a new helper with no consumer and a duplicate use counted once. Separate exact import sites from plan-pair hits.
+- **E3b** Run the example through both snapshots. A later corrective plan cannot earn first-dispatch credit. A missing owner is recorded separately. Include an unlisted consumer and overlapping tracks with a visible attribution limit.
+- **E3c** Add the comparison to the skill, optional integration guidance and public example, with distribution gates. Keep schema checks as explicit project tests. The analyzer does not run them.
+
+### Phase 4 · Test predictive work partitioning in shadow
+
+- **E4a** Add a documented optional experiment protocol to the skill, plus a reproducible offline packet builder and scorer. Freeze method version, eligible roster, attempt, wave inputs and question before observation. Validate independent sealed submissions against hashes. Prevent later plans, answer keys, outcomes and reviewer findings entering inputs. A seal is an integrity check. Use separate access-controlled storage and a separate evaluator for concealment. No autonomous provider calls.
+- **E4b** Compare current declared prerequisites and write overlap, the phase 2 rules individually and combined, forecasts alone and forecasts added to that union. Use the same snapshots. Score deterministic controls and prewritten synthetic forecast submissions including misses, abstentions, duplicate guesses, false alarms, flipped order, missing attempts, matched and unmatched missing roles and a later repair. In the second wave of E1 the missing reader forecast matches the documented repair only when its artifact, role and failure mechanism all equal the independent event key. Change each field alone and require no match. Neither outcome changes any pair count. Include the solo case offline even though the live sampling frame excludes it. Demonstrate a failed integrity check and both outcomes of each decision rule. Record synthetic results as instrumentation evidence only.
+- **E4c** Deliver a ready-to-run prospective protocol, Pages example, paired checks and a decision record. Without an authorized, complete live sample the recommendation stays unproven. Never count a scripted answer as model performance.
+
+#### Proposed prospective design and budget
+
+With separate owner approval, preselect the next ten eligible multi-plan roadmap waves in named consenting projects. Count first working admissions once. Log every exclusion and restart. Freeze before dispatch and preserve the first integrated candidate before repairs. Keep both report and forecast hidden in this arm. The regular supervisor receives only the usual checks. Register model, prompt, access and fixed per-call input limit, price ceiling and total currency cap before any external transfer. Proposed maximum three independent no-tool forecasts per wave, 30 calls total, two risks per response, no replacements. Current live authorization and spend are zero.
+
+A prediction names a directed pair among the initial roster or a missing role. Score only roster pairs on the first candidate. Report hits, extra alerts, misses, possible ordered pairs, precision and recall with zero denominators marked unavailable. For repeated forecasts report each separately and a prespecified two-of-three vote per pair. Never pool three calls as three waves. Keep missing-role predictions in the risk ledger only. An invented plan ID is invalid. Track later repairs separately. A reviewer unaware of the forecasting arm matches each risk to a documented amendment, duplicate finding, refused wave, gap or reader failure by affected interface and mechanism. Count each event once per method and wave. Require a second adjudicator for disputed matches. Record unverified claims, ties, unavailable outcomes, calls, tokens, elapsed time and review minutes. No savings claim from a hidden intervention.
+
+Proposed cutoffs after ten complete waves, subject to owner ruling before launch. Stop the deterministic approach for revision if it flags over half of eligible ordered pairs or anticipates no verified repairs. Drop the model arm if it adds fewer than two distinct verified repair events beyond the deterministic union or fewer than one third of all submitted risk statements verify. For event credit, at least two distinct calls in the wave must independently identify the same documented repair by interface, affected role and failure mechanism. A single call naming two events earns no event credit. Subtract events already flagged by the deterministic union using the same predeclared witness-to-event key. Require a rule witness naming the affected interface and the relevant ownership or import relation. A pair alone cannot claim a schema failure. Lock this mapping before exposing predictions to adjudicators. Count a distinct event once per wave regardless of duplicate warnings. For statement precision count each submitted risk separately, including duplicates. Only a matching documented repair verifies a statement, even when just one call found it. A correct first-candidate pair without a repair counts only in pair metrics. Include boundary cases at one vs two votes, one vs two additional events, exactly one third verified and exactly half of possible pairs flagged. Zero submitted risks fails the model criterion. Missing required evidence or failed calls make promotion inconclusive, with failures retained. Stop on privacy or budget breach. If warranted, propose a separately approved visible comparison before considering scheduling. No automatic promotion.
+
+
+
+dependency-exposure-plan.md L119–151 · full SHA-256 c816323acef77976bf0adc5189303a024f1119fb02e6dcf2b6553a78c2cf7773
+
+## 8. Execution, approval and review
+
+Use released dvtm. Use `review_tool.py` with one independent reviewer in the other tool from the driver at configured high effort for plan, each phase diff and close. Codex drives this plan. Claude Code reviews it. Record the actual model and hashes. Budget two plan rounds total. Apply [the stop rule](../../../../skills/milestone/process-phase/references/review-convergence.md#the-stop-rule) and its majority-completeness condition before repeating. See the [convergence ledger](../README.md#independent-plan-review). Reproduce findings, assess consequence and preserve dispositions. Changed bytes get no inherited opinion. Unresolved blockers return to the owner.
+
+Record the plan gate only after a ruling. Each phase requires phase admission, hook readiness, harvest, spec and separate owner gate, approved corpus where applicable, failing control, implementation, verification, independent diff review, refactoring review, record and authorized commit. Record required private token capture for every numbered phase, arm and check the live driver before implementation and verify completion before advancement. Proposed driver Codex. Select actual driver, paths, gates and slow cadence at each spec ruling. No approval, delegation or commit authority is assumed.
+
+Close requires actual gate exits and impact evidence, all phase records, question sweep, independent close review, separate close ruling and record. D6 selects the existing record-based workflow for all four phases and close. Use the released phase and close instructions for that workflow. Do not invoke native milestone progress, create native phase receipts or mix protocols. The selection below specifies the required exit checks, questions and cadence as plan data. It does not opt into native commands. Require these same checks in the numbered close record. Any switch to version 2 requires an explicit plan amendment before phase 1 begins. The slow matrix runs once at close on main under project policy.
+
+dvt-close {"phases":["phase-1","phase-2","phase-3","phase-4"],"questions":["Does forecasting add verified repair warnings beyond the deterministic union?","Who owns any authorized prospective evaluation?"],"requirements":{"example":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_dependency_exposure.py -q","experiment":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_partition_forecast.py -q","parity":"bash devtools/ci_local.sh parity"},"slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"numbered close merged into main","reason":"project close CI matrix"}}
+
+## 9. Verification and impact
+
+T means `uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_dependency_exposure.py -q`. P means the three commands in CONTRIBUTING “Every feature ships in both plugins”, plus focused `tests/test_plugin_parity.py`, `tests/test_plugins.py`, `tests/test_release_plugins.py`, `tests/test_sync.py` with the same pytest prefix. Expected outer exit 0. Inner refusals must be asserted. Use project index and change checks at each applicable boundary. Later CLI details and exact site checks are proposals to bind in their owning specs.
+
+| Phase | Required proof | Affected consumers |
+|---|---|---|
+| 1 | T verifies parsed ownership, an unrelated control, all reader outcomes and public reproduction. Run the shared navigation test in the phase 1 spec. Separately retain keyboard, desktop and narrow layout observations. | Example users and Pages |
+| 2 | T plus P and focused plan-order and admission cases in test_tools.py. Compare independent rows and hashes, refuse unsafe paths and show unchanged refs, plans and receipts. | Supervisors, sync and both clients |
+| 3 | T plus P. Replay first and repaired candidates, compare exact witnesses and excluded scopes. Deliberately swap track and candidate bindings and require refusal. | Supervisors, reviewers and existing wave acceptance |
+| 4 | T plus P and `uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_partition_forecast.py -q`. Test scoring boundaries, matched and unmatched missing roles excluded from pair metrics, attempt loss, access separation and a tampered forecast. | Experiment operators, reviewers and public readers |
+
+## 10. Owner decisions and open questions
+
+| ID | Owner gate | Proposed ruling and trade-off |
+|---|---|---|
+| D1 | Plan | Roadmap-first, advisory in both packages. This defers native milestone ordering and limits evidence to one workflow. |
+| D2 | Phase 1 | Use a fictional bookshop under a spending limit and publish only synthetic inputs. Approve the independent corpus before implementing the demo. |
+| D3 | Phase 2 | Keep broad imports visible with witnesses. Filtering common dependencies can reduce noise and hide true pairs. |
+| D4 | Phase 3 | Grade first integration separately even if accepted code is easier to recover. Missing first candidates lose coverage. |
+| D5 | Phase 4 | Treat offline qualification as the deliverable. Bind the event vote, statement precision and thresholds from E4 at the spec gate before any separately funded trial. The project owner retains prospective evaluation until a named operator accepts it. |
+| D6 | Plan | Use existing numbered records throughout, with the mandatory checks in §8. Native v2 adds machine-checked receipt replay and would require adopting it before the first phase. No automatic transition. |
+
+D1 and D6 approved by the owner. D2 requires anonymization. Resolve the phase details under delegation. At close explicitly answer the two questions in the close selection, including an honest unmeasured result where applicable.
+
+## Phase commands and results
+
+    1 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_dependency_exposure.py -q
+    2 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_disk_cleanup.py::test_t83_every_page_has_the_same_navigation -q
+    3 uv run --no-project --python 3.11 python devtools/build_plugins.py --check
+    4 uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
+    5 uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base f1b498de7c8d80d83f45ecbb13eaf9a70c10c516
+    6 bash devtools/ci_local.sh parity
+    7 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_plugins.py tests/test_release_plugins.py tests/test_sync.py -q
+    8 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_partition_forecast.py -q
+    9 uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_tools.py -k 'wave or plan_order or same_file' -q
+    10 python3 INSTALL/skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/dependency-exposure/notes/phase-4/reach-start.json --output .planning/milestones/dependency-exposure/notes/phase-4/reach.json
+    11 python3 plugins/dvtm/skills/components/scripts/components_index.py changed --base d60687a9a848434a534f03b7046adec5c57ec90d --strict
+    12 python3 INSTALL/skills/coders/scripts/coders_tool.py check --base d60687a9a848434a534f03b7046adec5c57ec90d --pending PRIVATE_MESSAGE
+    13 python3 INSTALL/skills/commit-checks/scripts/install.py --phase-readiness --root . --target origin/main
+    14 python3 INSTALL/skills/commit-checks/scripts/reach_gate.py begin --target origin/main --state .planning/milestones/dependency-exposure/notes/phase-4/reach-start.json
+    15 python3 INSTALL/skills/process-phase/scripts/review_tool.py run .planning/milestones/dependency-exposure/notes/reviews/phase-4-r1 --reviewer claude --wait
+    16 python3 INSTALL/skills/coders/scripts/usage_capture.py arm --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-4
+    17 python3 INSTALL/skills/coders/scripts/usage_capture.py check --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-4 --harness codex --session REDACTED
+    18 python3 INSTALL/skills/coders/scripts/usage_capture.py check --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-4 --harness codex --session REDACTED --completed REDACTED
+    19 python3 INSTALL/skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/dependency-exposure/notes/phase-3/reach-start.json --output .planning/milestones/dependency-exposure/notes/phase-3/reach.json
+    20 python3 plugins/dvtm/skills/components/scripts/components_index.py changed --base 6559521f6a719ae7b9cba2623c270a634b982f79 --strict
+    21 python3 INSTALL/skills/coders/scripts/coders_tool.py check --base 6559521f6a719ae7b9cba2623c270a634b982f79 --pending PRIVATE_MESSAGE
+    22 python3 INSTALL/skills/commit-checks/scripts/reach_gate.py begin --target origin/main --state .planning/milestones/dependency-exposure/notes/phase-3/reach-start.json
+    23 python3 INSTALL/skills/process-phase/scripts/review_tool.py run .planning/milestones/dependency-exposure/notes/reviews/phase-3-r1 --reviewer claude --wait
+    24 python3 INSTALL/skills/coders/scripts/usage_capture.py arm --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-3
+    25 python3 INSTALL/skills/coders/scripts/usage_capture.py check --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-3 --harness codex --session REDACTED
+    26 python3 INSTALL/skills/coders/scripts/usage_capture.py check --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-3 --harness codex --session REDACTED --completed REDACTED
+    27 python3 INSTALL/skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/dependency-exposure/notes/phase-2/reach-start.json --output .planning/milestones/dependency-exposure/notes/phase-2/reach.json
+    28 python3 plugins/dvtm/skills/components/scripts/components_index.py changed --base 4fd34f6df0a09e9e152bbf049ab2b550dead7cc2 --strict
+    29 python3 INSTALL/skills/coders/scripts/coders_tool.py check --base 4fd34f6df0a09e9e152bbf049ab2b550dead7cc2 --pending PRIVATE_MESSAGE
+    30 python3 INSTALL/skills/commit-checks/scripts/reach_gate.py begin --target origin/main --state .planning/milestones/dependency-exposure/notes/phase-2/reach-start.json
+    31 python3 INSTALL/skills/process-phase/scripts/review_tool.py run .planning/milestones/dependency-exposure/notes/reviews/phase-2-r1 --reviewer claude --wait
+    32 python3 INSTALL/skills/coders/scripts/usage_capture.py arm --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-2
+    33 python3 INSTALL/skills/coders/scripts/usage_capture.py check --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-2 --harness codex --session REDACTED
+    34 python3 INSTALL/skills/coders/scripts/usage_capture.py check --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-2 --harness codex --session REDACTED --completed REDACTED
+    35 python3 INSTALL/skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/dependency-exposure/notes/phase-1/reach-start.json --output .planning/milestones/dependency-exposure/notes/phase-1/reach.json
+    36 python3 plugins/dvtm/skills/components/scripts/components_index.py changed --base f1b498de --strict
+    37 python3 INSTALL/skills/coders/scripts/coders_tool.py check --base f1b498de --pending PRIVATE_MESSAGE
+    38 python3 INSTALL/skills/commit-checks/scripts/reach_gate.py begin --target origin/main --state .planning/milestones/dependency-exposure/notes/phase-1/reach-start.json
+    39 python3 INSTALL/skills/process-phase/scripts/review_tool.py run .planning/milestones/dependency-exposure/notes/reviews/phase-1-r1 --reviewer claude --wait
+    40 python3 INSTALL/skills/coders/scripts/usage_capture.py arm --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-1
+    41 python3 INSTALL/skills/coders/scripts/usage_capture.py check --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-1 --harness codex --session REDACTED
+    42 python3 INSTALL/skills/coders/scripts/usage_capture.py check --repo WORKTREE --journal PRIVATE --milestone dependency-exposure --phase phase-1 --harness codex --session REDACTED --completed REDACTED
+
+### 005-phase-4.md · 21 gates
+
+Command number=exit in order
+
+1=0, 2=0, 3=0, 4=0, 5=0, 6=0, 7=0, 8=0, 9=0, 10=0, 11=0, 12=0, 13=0, 14=0, 15=0, 16=0, 17=0, 18=0, 16=0, 17=0, 18=0
+
+    152 passed in 300.67s (0:05:00)
+    1 passed in 0.16s
+    plugin parity: 8 solo, 12 dual, 180 paths, 43 executable pairs, 0 skipped, sha256=5d2da97a749a05e8e7c18d78b732cf4983c8ce21c75dcb2c98b6021636203cc3
+    532 passed in 3155.83s (0:52:35)
+    31 passed in 11.46s
+    66 passed, 559 deselected in 2457.35s (0:40:57)
+
+## What shipped
+
+The explicit dependency-exposure skill and its [experiment reference](../../../skills/dependency-exposure/references/forecast.md) describe registration, concealment, event matching, the limits of manual labels and the release decision. The independent partition_forecast.py helper accepts packet, seal, score and decision requests over standard input. No autonomous provider calls or dispatch. Both local plugin builds at 0.2.17 include the same helper and reference and retain explicit invocation controls. The example, site and roadmap pointers show when to opt in and how to skip the experiment.
+
+## Registered measurement and decision
+
+The [approved spec](notes/phase-4-spec.md) fixed an offline qualification before implementation. The example runs against checked projections and stable content hashes. These are synthetic submissions and repaired outcomes. The results are not estimates of a model's effectiveness.
+
+| Offline case | Ordered possibilities | First hits | Extra voted pairs | Verified statements | Additional voted repair events |
+|---|---:|---:|---:|---:|---:|
+| Catalog, translation and covers | 6 | 0 | 1 | 1/3 | 0 |
+| Writer without a reader plan | 0 | 0 | 0 | 2/3 | 1 |
+
+The first wave's import and planned read both name the existing policy. Two calls name the same pair but only one describes the helper repair. The reverse guess is extra in its own call. No predicted pair becomes a first hit. The first candidate has no new pair, so recall is undefined. For the solo wave both precision and recall are unavailable. The exact run.json, reader, unknown_field prediction earns one repair event from two calls without changing any pair count.
+
+The separate three-plan control has two first links. The three-rule union and the vote each find one. Together they find two with one extra, precision 2/3 and recall 1. Synthetic ten-wave controls at 30/60 directions, one verified rule event, two additional voted events and 4/12 statements verify the boundaries. A single extra event, zero statements, below one third, over half and no rule event exercise the other outcomes. Incomplete attempts are inconclusive. Breaches stop evaluation.
+
+**Decision under D5.** The offline instrument qualifies. Model benefit is unproven. There are zero authorized prospective waves, model calls or forecast charges. No recommendation for automatic scheduling or promotion. The owner retains any future evaluation and must separately authorize its operators, projects, privacy boundary and cost limits.
+
+## Verification
+
+The original focused controls exited 1 with 23 failures before implementation. Both generated packages, independent observations and mutation tests cover the new surface. The G7 and G8 runs during review were stopped at exit 143 to repair the implementation. Their results do not count. The recorded gates concern the repaired version. G8 hides only the current branch's upstream for the process so disposable sync uses local files. The tests use separate temporary directories. The project rules hook was unconfigured and the optional phase branch checker absent.
+
+Repairs 2d179cbc keep event identity independent of a pair. The explicit skill link now has a mutation control for both installations. The first staged repair was refused because several component descriptions still reflected the original behavior. I reread plugins.build, plugins.parity, plugins.release, phase.forecast and subsystem.release and updated the catalog. The repeated hook exited 0. The first reach check on the repaired implementation exited 1 for seven phase-local and seven cumulative branches. The retained report and 14 dispositions in 2c5ec5b3 show the gaps and replay responses. The delivered scorer has 410 lines, the public script 124 and its dedicated suite 567. Both driver turns completed without reported trace issues.
+
+The owner changed the remaining close reviewer to Gemini 4 Neon after this phase review. See [the selection](notes/phase-4/reviewer-selection.md).
+
+## Independent review
+
+[Fable 5.2 high](notes/reviews/phase-4-r1/review.md) requested changes. The reviewer verified the original 57 hashes, ran build and strict index checks, ten forecast tests, the demo and in-memory controls. It confirmed the public capture and no hidden file, socket or process activity in the command bodies. It did not run the full delivery, temporary-copy, admission or browser tests. Manual custody, chronology, consent and blinding cannot be established by code. [All six findings](notes/reviews/phase-4-r1/FINDINGS.md) were reproduced. The corrections have local verification only.
+
+## Refuted premises
+
+Adding a pair to the event identity did not merely enrich the explanation. It allowed one repair to qualify twice. The frozen three-field key resolved this error. A project label was also insufficient to detect a repeated input. Neither correction changes the synthetic case outcomes.
+
+## Refactoring review
+
+None needed. The helper isolates stdin validation and content checks from per-wave evaluation and the sample decision. It runs on an independently installed copy. Moving adjudication into wave admission would change the opt-in boundary and make the hidden arm visible. Public script data and independent controls remain separate. No structural change is deferred.
+
+## Boundary
+
+A seal cannot establish provenance, protect a secret or prove a blind evaluation. A filename can reveal private material even under a strict allowlist. The scorer relies on a trusted custodian, independently retained pins, truthful labels, an approved event mapping and an evaluator. The bookshop is synthetic. No causal, savings or live accuracy claim follows. For this phase one reviewer is one reviewer. Its opinion covers the original bytes only.
+
+## Open questions
+
+Do forecasts add verified repair warnings beyond the deterministic union in real development? No prospective data are available. The owner retains any future authorization. The close must record the distinction between the scripted example and that unresolved empirical question.
+
+
+### 004-phase-3.md · 20 gates
+
+Command number=exit in order
+
+1=0, 2=0, 3=0, 4=0, 5=0, 6=0, 7=0, 9=0, 19=0, 20=0, 21=0, 13=0, 22=0, 23=0, 24=0, 25=0, 26=0, 24=0, 25=0, 26=0
+
+    150 passed in 227.30s (0:03:47)
+    1 passed in 0.07s
+    plugin parity: 8 solo, 12 dual, 178 paths, 42 executable pairs, 0 skipped, sha256=e0b89200939ac89106c28f62b1864360c5e0ec96c23b11b2e4a90c27eddda818
+    Full local output SHA-256 2eb9af9afde7083cfce503161a6829e9664b1d0c2540f74b755bc52fc484c677
+    66 passed, 559 deselected in 2470.32s (0:41:10)
+
+## What shipped
+
+On the bookshop's three plans the preview reports 01-01 → 01-02. The first integration has no new direct import across tracks. The repair has one. The definition is ask_limit in src/books/stops/offers.py at line 4. The import is in src/books/translate.py at line 2. The repaired match is excluded from first credit.
+
+- The comparison in phase_tool.py takes the existing preview, a pinned snapshot, an explicit stage and an independent manifest hash. It checks ancestry, original labels and identities, separates planned scopes from observed changes and records exact import sites. A missing first observation remains unknown.
+- examples/dependency-exposure/compare.py builds a disposable project and sibling histories from the existing inputs. The separate cross case has five import sites, one uniquely planned pair and two uniquely tracked pairs. Neither method awards a unique owner to the overlap or integration-only edit. Two import statements in the same consumer do not increase the pair count.
+- The shared skill and roadmap pointers describe capture timing, optional extraction of matching identifiers from a receipt, opt-out, and the limits of the evidence. The README and Pages walkthrough reproduce the command. [Browser evidence](notes/phase-3/layout.md) covers the keyboard controls and two widths. The paired installation probes, inventory checks, pins and generated copies ship locally at 0.2.16. Existing workflow settings and admission remain unchanged.
+
+### 003-phase-2.md · 20 gates
+
+Command number=exit in order
+
+1=0, 2=0, 3=0, 4=0, 5=0, 6=0, 7=0, 9=0, 27=0, 28=0, 29=0, 13=0, 30=0, 31=0, 32=0, 33=0, 34=0, 32=0, 33=0, 34=0
+
+    109 passed in 45.11s
+    1 passed in 0.06s
+    plugin parity: 8 solo, 12 dual, 178 paths, 42 executable pairs, 0 skipped, sha256=e5536ef7a0d1d6303d4584fdd583afeb21614bb2ac172104c162201bb21d7180
+    489 passed in 698.19s (0:11:38)
+    66 passed, 559 deselected in 544.59s (0:09:04)
+
+## What shipped
+
+The frozen bookshop roster has three plans and six possible directions. The preview reports 01-01 → 01-02 once, supported by a read and an existing import. The unrelated cover plan stays separate. There is no ordered pair for the solo writer. The two new frozen cases recover one exact declaration without a read or import, and one different path where a unit test imports the producer through a pattern.
+
+- Regression commit 764dbe01 preceded implementation. The focused command and missing-evidence mutation both failed. All 30 original preview cases in isolation also failed. Implementation 5bb5a4e9 and review repairs bac0f40c retain the original cases.
+- The phase.state command in phase_tool.py reads frozen Git blobs. The route in milestone_state.py checks delivery without calling the wave transition. The final source change there and in the command adds 419 lines and deletes 14. No default scan. The operator checks the actual admission and records a distinct attempt.
+- The 64-line explicit skill, invocation policy and roadmap pointers ship through both generated plugins at 0.2.15. The build, inventory, required cells, probes, local and release pins and sync example move together. Declining the preview leaves the existing flow. A saved milestone receives guidance. No native roadmap is fabricated.
+- The example README and workflow pages link to a real JSON projection. [Local visual checks](notes/phase-2/layout.md) cover the new content and both disclosures. The two main regression files add 525 lines including review controls above the estimate. The phase.state, plugins.build, plugins.parity and plugins.release entries and affected callers were checked against the refreshed index. Project rules are unconfigured and the optional phase branch checker was absent.
+
+### 002-phase-1.md · 16 gates
+
+Command number=exit in order
+
+1=0, 2=0, 3=0, 4=0, 35=0, 36=0, 37=0, 13=0, 38=0, 39=0, 40=0, 41=0, 42=0, 40=0, 41=0, 42=0
+
+    28 passed in 7.24s
+    1 passed in 0.09s
+
+## What shipped
+
+Before diff review the phase 1 focused suite exited 0 on 17 tests. Independent parsed plan evidence ties the translation to the catalog directory through a declared read and an existing import. The covers plan is unrelated. There are six possible directions. The later helper import occurs only in the repair. In wave two the original writer has no peer, so a pair score cannot measure the missing reader.
+
+- Frozen synthetic inputs, parser controls and answer key at bf83a17f. The 577 lines include the manifest, separate snapshots and expected outcomes. The larger fixture keeps the revisions independently replayable.
+- Regression controls at 6d6a0660. The initial G1 exited 1 with 13 failures and four successes before implementation. The 288 test lines include relocation and offline controls.
+- At 7eff1962, round_trip.py (78 lines) exercises the same reader within each schema. The original accepts the base payload and refuses either addition with exit 1. The revised reader accepts both and still refuses an unrelated key. The 160-line walkthrough and 85-line README include runnable commands. The index links to the walkthrough.
+- [Browser observations](notes/phase-1/layout.md) cover both viewports, disclosures and text alternatives. No page overflow was observed. G2, G3 and G4 exited 0. The component comparison found no changed indexed entry to reread. The example leaves package exports unchanged.
+
+## Regression test excerpts
+
+test_partition_forecast.py L198–216 · full SHA-256 c6f4986b3b13d5bf16ea4b6d7149edd49bf6a1ddd255635e1d5157641c340fa8
+
+def test_forecast_free_text_is_sealed_but_never_scored_or_echoed():
+    note = dict(risk(), reason="PRIVATE Line one.\nLine two.\n",
+                partition="\tPRIVATE first group\r\n\tsecond group")
+    data = case(guesses=[[note], [risk()], []], events=[event(risk())])
+    call = data["calls"][0]
+    assert invoke("seal", dict(packet=data["packet"], **call)) == {"sha256": pin(call)}
+    report = invoke("score", data)
+    assert "PRIVATE" not in json.dumps(report)
+    assert report == invoke("score", case(guesses=[[risk()], [risk()], []], events=[event(risk())]))
+    for field in ("reason", "partition"):
+        for bad in (" \r\n\t", "PRIVATE\x00", "PRIVATE\x1b"):
+            changed = dict(note, **{field: bad})
+            invoke("seal", dict(packet=data["packet"], **call) |
+                   {"submission": dict(call["submission"], risks=[changed])}, error=True)
+    for field in ("interface", "role", "mechanism"):
+        for bad in ("PRIVATE\nname", "PRIVATE\tname", "name "):
+            invoke("score", case(guesses=[[dict(risk(), **{field: bad})], [], []]), error=True)
+
+
+
+
+test_partition_forecast.py L307–333 · full SHA-256 c6f4986b3b13d5bf16ea4b6d7149edd49bf6a1ddd255635e1d5157641c340fa8
+
+
+@pytest.mark.parametrize("pair", [None, BC, ["B", "A"]])
+def test_forecast_event_identity_excludes_pair(pair):
+    a, other = risk(), risk(pair)
+    data = case(guesses=[[a], [other], []], first=[AB], events=[event(a)])
+    result = invoke("score", data)
+    assert result["verified_statements"] == 2 and result["forecast_events"] == 1
+    assert result["incremental_events"] == 1
+    assert result["methods"]["call_2"]["pairs"] == ([pair] if pair else [])
+    assert result["methods"]["forecast_vote"]["pairs"] == []
+    assert result["methods"]["forecast_vote"]["misses"] == 1
+    # Duplicate statements count separately, but a call gets only one vote.
+    guesses = [[a, other], [a, other], []]
+    result = invoke("score", case(guesses=guesses, events=[event(other)]))
+    assert result["verified_statements"] == 4 and result["forecast_events"] == 1
+    single = invoke("score", case(guesses=[[a, other], [], []], events=[event(other)]))
+    assert single["verified_statements"] == 2 and single["forecast_events"] == 0
+
+
+@pytest.mark.parametrize("pair", [None, BC])
+def test_forecast_duplicate_triplet_different_evidence(pair):
+    both = [risk(), risk(pair)]
+    events = list(map(event, both))
+    assert events[0]["evidence"] != events[1]["evidence"]
+    invoke("score", case(guesses=[both, both, []], events=events), error=True)
+
+
+
+
+test_partition_forecast.py L381–480 · full SHA-256 c6f4986b3b13d5bf16ea4b6d7149edd49bf6a1ddd255635e1d5157641c340fa8
+
+def sample(*, more=False, rule_event=True, extras=2, misses=8, source="synthetic"):
+    a, b, c = risk(), risk(BC, interface="index.py"), risk(None, role="writer")
+    witnesses = [witness(r) for r in [a, risk(CA), risk(["B", "A"])]]
+    waves = []
+    for i in range(10):
+        guesses = [[b], [b], []] if i < extras else [[], [], []]
+        if i == 0 and extras == 1:
+            guesses = [[b, b], [b, b], [b]]
+        if i >= 2 and misses:
+            guesses[0].append(c)
+            misses -= 1
+        if i == 9 and misses:
+            guesses[0].append(c)
+        events = [event(b)] + ([event(a)] if rule_event and i == 0 else [])
+        rows = witnesses + ([witness(risk(BC, role="other"))] if more and i == 0 else [])
+        waves.append(case(dict(snapshot(i + 1), source=source), guesses, rows, [BC], events))
+    return waves
+
+
+def test_forecast_exact_cutoffs():
+    result = invoke("decision", decision(sample()))
+    assert result["status"] == "measured" and result["recommendation"] == "unproven"
+    assert result["rules"] == "retain" and result["model"] == "consider"
+    assert [result[k] for k in ("waves", "possible", "flagged", "rule_events", "incremental_events",
+                                "verified_statements", "statements")] == [10, 60, 30, 1, 2, 4, 12]
+    assert invoke("decision", decision(sample(more=True)))["rules"] == "revise"
+    assert invoke("decision", decision(sample(rule_event=False)))["rules"] == "revise"
+    one = invoke("decision", decision(sample(extras=1)))
+    assert one["verified_statements"] == 5 and one["model"] == "drop"
+    assert invoke("decision", decision(sample(misses=9)))["model"] == "drop"
+    abstain = invoke("decision", decision(sample(extras=0, misses=0)))
+    assert abstain["statements"] == 0 and abstain["model"] == "drop"
+
+
+@pytest.mark.parametrize("options,rules,model,recommendation", [
+    ({}, "retain", "consider", "seek_owner_review"),
+    ({"more": True}, "revise", "consider", "unproven"),
+    ({"extras": 1}, "retain", "drop", "unproven"),
+    ({"rule_event": False, "misses": 9}, "revise", "drop", "unproven"),
+])
+def test_forecast_live_label_on_synthetic_inputs(options, rules, model, recommendation):
+    # Exercise the advisory branch locally. All calls and outcomes are scripted.
+    result = invoke("decision", decision(sample(source="live", **options), source="live"))
+    assert result["status"] == "measured"
+    assert (result["rules"], result["model"], result["recommendation"]) == (rules, model, recommendation)
+
+
+@pytest.mark.parametrize("project,changes", [
+    ("sample-b", {}),
+    ("sample-b", {"base": "f" * 40}),
+    ("sample", {"repository": pin("moved checkout")}),
+    ("SAMPLE", {"repository": pin("moved checkout")}),
+])
+def test_forecast_repeated_wave(project, changes):
+    waves = sample()
+    snap = dict(snapshot(), project=project, attempt="run-1b")
+    snap["binding"].update(changes)
+    snap["input_id"] = pin(snap["binding"])
+    first = waves[0]
+    waves[-1] = case(snap, [c["submission"]["risks"] for c in first["calls"]],
+                     first["rules"]["witnesses"], [BC], first["repairs"]["events"])
+    result = invoke("decision", decision(waves))
+    assert result["status"] == "inconclusive" and "repeat" in result["issues"]
+    assert "incremental_events" not in result and result["recommendation"] == "unproven"
+
+
+def test_forecast_preview_phase_and_distinct_projects():
+    snap = snapshot()
+    for phase in ("1", "001", "01.02", "01.2.3.4.5", "phase-1"):
+        snap["binding"]["phase"] = phase
+        snap["input_id"] = pin(snap["binding"])
+        invoke("packet", request(snap), error=True)
+        invoke("decision", decision(sample()[:-1] + [case(snap)]), error=True)
+    for phase in ("01.2", "10.0.3.1", "100"):
+        snap["binding"]["phase"] = phase
+        snap["input_id"] = pin(snap["binding"])
+        assert invoke("decision", decision(sample()[:-1] + [case(snap)]))["status"] == "measured"
+    other = dict(snapshot(), project="other")
+    other["binding"]["repository"] = pin("independent checkout")
+    other["input_id"] = pin(other["binding"])
+    assert invoke("decision", decision(sample()[:-1] + [case(other)]))["status"] == "measured"
+
+
+@pytest.mark.parametrize("status", ["missing", "failed"])
+def test_forecast_incomplete_votes(status):
+    both = [risk(), risk(None, role="writer")]
+    data = case(guesses=[both, both, []], first=[AB], events=list(map(event, both)),
+                witnesses=[witness(risk())])
+    data["calls"][2]["submission"]["status"] = status
+    result = invoke("score", pinned(data))
+    assert not result["complete"] and result["verified_statements"] == 4
+    assert result["rule_events"] == 1 and result["methods"]["call_1"]["hits"] == 1
+    assert result["forecast_events"] is result["incremental_events"] is None
+    for name in ("forecast_vote", "forecast_and_union"):
+        assert all(result["methods"][name][field] is None
+                   for field in ("pairs", "hits", "extra", "misses", "precision", "recall", "events"))
+    for slot in (1, 2, 3):
+        assert result["methods"][f"call_{slot}"]["events"] is None
+
+

@@ -66,7 +66,22 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <skill>/scripts/review_tool.py brief <dir> 
 | `phase` | `--base`, the commit the phase began from | `diff.patch` (base to the working tree) and every changed or new file |
 | `pr` | `--pr N`; `gh` logged in | `diff.patch`, the PR's diff, and its head SHA |
 
-Any subject also takes `--file` for context (the spec beside a phase diff, say)
+For a managed plan follow [plan rounds and approval](review-convergence.md#plan-rounds-and-approval).
+Use the exact committed plan inputs. For example, from the project root with
+`NOTES` set to the milestone notes folder and `HELPER` to the installed script,
+
+```sh
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python "$HELPER" brief "$NOTES/reviews/plan-r1" --subject plan --file "$NOTES/reader-plan.md" --question "Can the listing check fail on an omitted file?"
+```
+
+Keep the configured read-only command and model. For a packet reviewer
+retain the transport, packet brief digest, observed model and effort control.
+For a required panel use Full with the default verdicts and the committed
+plan inputs. Store `round_id` and `packet_sha256` in `panel-round.json` and
+the gate seat's exact answer in `review.md`. The helper reads the other
+completed seats from the coordinator.
+
+Other subjects also take `--file` for context (the spec beside a phase diff, say)
 and `--claim` once per claim the reviewer should try to refute: a phase's
 criteria, the plan's completion predicates.
 
@@ -160,6 +175,50 @@ Migrate `--reviewer gemini` to `--reviewer agy` and replace
 remain readable through `status`. In panels, both profiles request high effort
 and the new Antigravity route requires fresh qualification.
 
+## Optional offline packet review
+
+A subscription, token forecast or CLI spending estimate cannot establish the
+maximum charge of an entire launch. Automatic use currently supports only the
+explicitly approved local MLX route on macOS. No paid reviewer or controller
+qualifies. An unavailable route leaves the action pending. Keep ordinary
+one-time consent separate. Never translate refusal into a call to `run`.
+
+Only an independently verified launcher outside Git can use the installed
+`review_tool.py` function `run_automatic(request, session=secret, response=buffer)`.
+Use the absolute installation containing the selected skill under Codex or the
+invoking plugin root under Claude Code. Follow the
+[private action contract](https://vasiloglou.github.io/dev-tools/milestone.html#actions).
+The call is synchronous. Supply canonical private request bytes and an empty
+`io.BytesIO`. Inspect the verified text privately and close the buffer immediately.
+Keep every private input out of the round folder and public history.
+
+The adapter accepts a plan, spec, phase or close packet of ordinary text files.
+It rechecks the subject, represented brief, inventory, exact packet, effective
+settings and separate panel policy. No local answer supplies panel evidence,
+qualifies an independent reviewer or approves a gate. Required panels still
+need their own authorization and coordinator evidence.
+
+Allow up to 128 KiB including instructions. Generation stops at 1,024 tokens
+and the output limit is 64 KiB. The adapter preserves UTF-8 and LF or CRLF
+line endings verbatim. End with exactly `VERDICT: APPROVE` or
+`VERDICT: CHANGES_REQUESTED` on its own line, with at most one final line
+ending. A second `VERDICT:` marker anywhere, even in prose, fails the call.
+
+On resume, a zero dollar balance at either level requires verification of
+every signed review alternative against the current offline MLX runtime.
+Both levels must have calls left and neither may be over budget. The check
+reserves nothing. Dispatch consumes one call at each level and zero provider
+micro-USD.
+
+Never start `_watch` directly. The ordinary one-time runner binds the watcher to
+its original launch in memory or through a private pipe. Only a matching pending
+launch in the `starting` state can record file drift or start a reviewer.
+A completed round stays closed. No automatic request,
+command or permission can be recovered from `run.json`. Check the private
+balances after interruption. A reserved launch remains charged even when the
+result is unavailable. A fresh request for another launch needs its own scope
+check and available capacity.
+
 ## The findings ledger
 
 `FINDINGS.md`, written empty with the brief, is filled by whoever dispositions
@@ -173,6 +232,8 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
 | Repaired at | for `fixed`: the commit or tag that holds the repaired bytes |
 | Notes | the regression test (`fixed`), the target (`deferred`), the reason (`rejected`) |
 
+Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+and Prior repair. Commit these classifications against the unchanged draft.
 A review that found nothing gets the line `No findings.` in place of the table.
 The ledger is per round; across rounds over one artifact the convergence ledger
 of `review-convergence.md` still decides whether another round pays.

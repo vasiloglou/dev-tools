@@ -1,0 +1,35 @@
+{
+  "base": "b12c23bb0813a594fa8de27aeecc9596b0919219",
+  "base_commit": "b12c23bb0813a594fa8de27aeecc9596b0919219",
+  "claims": [
+    "The private approved invocation and exact brief lead to a single synchronous local review, with a bounded response and no automatic cloud or controller use.",
+    "A reservation survives interruption, cumulative and per-milestone limits are respected, and duplicate attempts cannot spend the same call.",
+    "A local topic commit requires the requested staged inputs, existing hooks and attribution. Existing one-time workflow and panel rules continue."
+  ],
+  "created": "2026-12-14T07:22:15.914825+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "96eb6fbb43e0c025ff5ac93924759d90e54f2c8cfb96af0c1745943ba9991e66"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-4-spec.md",
+      "sha256": "c4e8ac48cb4b765b1c50d5c7a30d467dc9627aecc3acaa503924c5f0a8edddd0"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-4-launch-ceiling.md",
+      "sha256": "571277a753d9d906f5828f2c28c7d569a59061bfa4a1ee2c1c4fe0ff6d4f1406"
+    }
+  ],
+  "head": "265d5d91ea7df33ba1e2f598af15564761a1d631",
+  "left_out": [],
+  "notes": [
+    "Canonical phase diff from exact base to head. It includes all changed source, tests, site documentation and release controls under skills, devtools, tests, docs and agents. Additional whole files are context. Generated copies, component metadata, reach dispositions and planning history are checked separately."
+  ],
+  "pr": null,
+  "question": "Review the supplied phase 4 canonical diff and spec against the stated behavior and project rules. Use only the packet, no tool use. Evaluate normal workflow correctness, accounting, compatibility, tests and documentation. Report numbered findings F1, F2 etc with exact locations, expected versus observed outcome and user impact. Separate verified claims from limitations. Do not request external qualification, live activity or a different reviewer. Automatic support is restricted to local offline MLX on macOS. Historical evidence and generated copies are checked separately by the coordinator. End with a supported verdict.",
+  "subject": "phase",
+  "version": 1
+}

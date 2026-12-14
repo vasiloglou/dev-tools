@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use existing review rounds, planning ledger and frozen panel identities to govern proposal triage and round dispatch.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "28a67c56e21f4592a2273d0306e67328",
+    "9bd66e12176d43039db1b6729c6845cf"
+  ],
+  "version": 1,
+  "id": "0acf5aeced8041f4861ac53ba8f0481c"
+}

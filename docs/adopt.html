@@ -350,7 +350,7 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, 
 <section><div class="wrap">
   <div class="section-head">
     <h2 id="plugins">Or install it as a Claude Code plugin</h2>
-    <p>Install one plugin. Each package in this checkout includes 18 skills, five
+    <p>Install one plugin. Each package in this checkout includes 19 skills, five
       helper agents, 23 roadmap templates and pytest support. Either package
       can route a project to either workflow.
       <a href="contribute.html#plugin-parity">Offline checks</a> exercise the generated
@@ -372,6 +372,12 @@ claude plugin install dvtm@dvt</pre>
         Both entries exist in either namespace. Only the roadmap entry carries
         the original roadmap tool permissions. The milestone entry can be
         discovered automatically and keeps its spec and owner gates.</p>
+      <p>For an optional <a href="dependency-exposure.html">roadmap dependency preview</a>,
+        explicitly invoke <code>dependency-exposure</code> in the selected plugin.
+        A synced project can take <code>skills/dependency-exposure</code> alongside
+        the roadmap and routing skills. This also includes the
+        <a href="dependency-exposure.html#forecast">offline forecast helper</a>.
+        It grants no model access. Omit the skill to keep using manual checks.</p>
       <p>Both canonical entries and the installed <code>start-milestone</code>
         and <code>process-milestone</code> skills check the requested workflow
         before starting. A conflict stops the run before any writes. The milestone
@@ -778,7 +784,11 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>scripts/setup.py</code> in the delivered workflow-routing skill via
     <code>.devtools/bin/dvt-python</code> for sync or the selected plugin's
     <code>bin/dvt-python</code>. Set <code>DVT_PYTHON</code> when needed to select
-    an interpreter at Python 3.11 or newer. Run the script with
+    an interpreter at Python 3.11 or newer. The launcher uses <code>-B</code> and
+    exports <code>PYTHONDONTWRITEBYTECODE=1</code> to keep imports from adding
+    bytecode to the installation. Python children that ignore the environment
+    need <code>-B</code> too. See the <a href="milestone.html#grants">clean
+    installation requirements for signed grants</a>. Run the script with
     <code>preview --project . --workflow phase</code> or
     <code>--workflow milestone</code>. Choose <code>plugin</code>,
     <code>sync</code> or <code>disabled</code> separately with
@@ -795,6 +805,18 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>dvtp</code> or <code>dvtm</code>. With one provider, its verified
     root suffices. Setup saves each selection in the routing configuration
     and hook receipt. A disabled or conflicting selection stops setup.</p>
+  <p>Routing selects an installation. Remembering milestone actions also
+    requires an <a href="milestone.html#intake">independent trusted host</a>
+    and owner-signed terms. Keep the one-time default for synced skills.
+    A revoked or expired standing grant supplies no authority. A distinct
+    delegated milestone can still request one-time consent with its own
+    limits. Never switch automatically or use a standing balance for it.
+    Neither installation nor a provider transfer enrolls a checkout, starts
+    capture or resets balances and revocations. Verify new code and provider
+    trust separately before use. After a move, inspect inherited and local
+    sources before <a href="milestone.html#capture-repair">repairing a
+    capture command</a>. Keep one producer and confirm client trust and
+    both usage checks.</p>
   <p>Setup reads project flags only. If both providers are enabled across
     settings scopes, specify the provider explicitly. A missing flag keeps
     the saved binding and guard active. An explicit disable stops that

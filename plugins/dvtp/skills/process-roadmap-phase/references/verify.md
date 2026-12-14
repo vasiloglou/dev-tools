@@ -8,6 +8,8 @@ supersedes older repeat-run requirements in plans and decisions.
 For a declared paid entry point, the transition into Verify reads previously recorded probe evidence for each mode. The launcher checks a matching rehearsal receipt for every paid request. See `references/trials.md`.
 
 1. Check that each approved acceptance outcome has a meaningful test/result.
+   Check the original prototype alongside the added outcomes. Keep its
+   receipt through gap closure and include any manual acceptance results.
    Reuse results for unchanged tested code. Run only any uncovered required tests
    (including relevant slow tests), rather than rerunning whole phase packages.
 2. Run the default full suite **once**, after fixes and focused tests are done.
@@ -61,6 +63,8 @@ outstanding (a human acceptance criterion, or a failure that cannot be
 attributed), leave the status at `implemented`, write `human_needed` and the
 open question in `NN-VERIFICATION.md`, and ask the user. A delegated verifier (the `dvtp:phase-verifier` agent) reports the result to the supervisor and
 does not change status or fix code.
+
+For an unattended roadmap, the trusted supervisor runs these checks as the installed coders loop’s gates, selected review and refactoring, regression, selected attestation and local close. Return the verified receipt for this full phase identifier. On refusal, reconcile the durable checkpoint before resuming this same phase.
 
 ## Installed selection
 

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Check CONTEXT with existing proof and lock readers. Retain prototype observations on gap reentry.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "81a709508074405b9f5b577bdfd1c8ba",
+    "7c8a9ba671a6425ea31814368d9a4a03"
+  ],
+  "version": 1,
+  "id": "510b281169d6487ea78c56ed3685eaca"
+}

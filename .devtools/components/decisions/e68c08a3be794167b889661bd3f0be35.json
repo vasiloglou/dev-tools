@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Make current roadmap approval consume task claims and bind the example to the initialized wave contract.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "76493fe525924537b50c2a52fe3e2310",
+    "6aef28f1fb16447abe16599ae861f68c"
+  ],
+  "version": 1,
+  "id": "e68c08a3be794167b889661bd3f0be35"
+}

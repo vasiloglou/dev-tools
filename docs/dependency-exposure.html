@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency exposure · Who needs to talk before work starts? · dev-tools</title>
+<meta name="description" content="Preview dependencies before a roadmap wave. Try two bookshop examples, compare the first integration with a repair and see what inspired the check.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  main { overflow-wrap: anywhere; }
+  .plans { padding-top: 24px; }
+  main [id] { scroll-margin-top: 112px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: .94rem; }
+  .papers { margin: 22px 0 30px; }
+  .papers .card { display: flex; flex-direction: column; border-top: 3px solid var(--accent); }
+  .papers .more { margin-top: auto; padding-top: 14px; font: .8rem var(--mono); color: var(--muted); }
+  figure { margin: 0; }
+  .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .lanes li { margin: 0; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
+  .lanes b { font: 600 1.4rem var(--serif); }
+  .lanes span { margin-right: 10px; }
+  .lanes code { display: table; margin: 8px 0; }
+  .limit { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px; color: var(--gate); background: var(--gate-bg); border-top: 2px solid; border-radius: 0 0 var(--radius) var(--radius); }
+  .limit svg { flex: none; }
+  .plans > .wrap > figure { margin-bottom: 20px; }
+  #use .two > div > h3 { margin-top: 0; }
+  details { margin-top: 20px; }
+  summary { padding: 12px 16px; cursor: pointer; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 96px; }
+  summary::marker { color: var(--accent); }
+  summary:hover { border-color: var(--accent); }
+  summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  details[open] summary { margin-bottom: 20px; }
+  .route { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 20px 0 16px; }
+  .route span { position: relative; margin-bottom: 12px; padding-bottom: 4px; text-align: center; color: var(--accent); font: 600 .85rem var(--mono); border-bottom: 2px solid; }
+  .route span::after { content: ""; position: absolute; width: 7px; height: 7px; bottom: -5px; right: 1px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .route code { padding: 6px 8px; }
+  .evidence { margin: 16px 0 22px; align-items: stretch; }
+  .term .bar b { color: var(--term-ink); }
+  @media (max-width: 900px) {
+    .nav { position: static; }
+    .lanes { grid-template-columns: 1fr; gap: 0; }
+    .lanes li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; padding: 12px; border-radius: 0; }
+    .lanes li:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+    .lanes b { font-size: 1.12rem; }
+    .lanes p { grid-column: 1 / -1; }
+    .lanes code { margin: 0; }
+    .limit { font-size: .9rem; }
+  }
+  @media (max-width: 480px) {
+    .evidence .card { padding: 12px; }
+    .route code, .route span, .lanes code { font-size: .75rem; }
+    .route code { padding: 5px 3px; }
+  }
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">dev<span>-</span>tools</a>
+  <nav>
+    <a href="why.html">Why</a>
+    <a href="phase.html">Phase workflow</a>
+    <a href="milestone.html">Milestone workflow</a>
+    <a href="components.html">Component index</a>
+    <a href="handoff.html">Hand-offs</a>
+    <a href="cleanup.html">Disk cleanup</a>
+    <a href="adopt.html">Add it to your project</a>
+    <a href="contribute.html">Contribute</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <p class="eyebrow">Dependency exposure · Phase workflow</p>
+  <h1>Who needs to talk before work starts?</h1>
+  <p class="lede">Two plans can change different files and still need to agree on what a function returns. Before those plans start together, ask the <code>dependency-exposure</code> skill to show where one plan uses something another owns.</p>
+  <nav class="jump" aria-label="On this page">
+    <a href="#bookshop">Try the bookshop</a>
+    <a href="#reader">Find a missing reader</a>
+    <a href="#use">Use it on your project</a>
+    <a href="#research">Research and results</a>
+  </nav>
+</div></div>
+
+<section class="plans" id="bookshop"><div class="wrap">
+  <div class="section-head">
+    <h2>Five credits spent, one translation left</h2>
+    <p>Halfway through a catalog import, the bookshop spends its last credit. The next description needs a translation. How can the import pause for permission and keep the work already paid for?</p>
+  </div>
+  <figure>
+    <figcaption><strong>Before work</strong> · Three plans can start together. No two write the same file under <code>src/books/</code>.</figcaption>
+    <ol class="lanes" role="list">
+      <li class="card"><div><span class="eyebrow">01-01</span><b>Catalog</b></div><code>stops/</code><p>Keep completed titles when the import pauses.</p></li>
+      <li class="card"><div><span class="eyebrow">01-02</span><b>Translation</b></div><code>translate.py</code><p>Ask before buying another translation.</p></li>
+      <li class="card"><div><span class="eyebrow">01-03</span><b>Covers</b></div><code>covers.py</code><p>Give missing images a placeholder.</p></li>
+    </ol>
+    <div class="limit">
+      <svg aria-hidden="true" width="96" height="18" viewBox="0 0 96 18" fill="currentColor">
+        <circle cx="8" cy="9" r="8"/><circle cx="28" cy="9" r="8"/><circle cx="48" cy="9" r="8"/><circle cx="68" cy="9" r="8"/><circle cx="88" cy="9" r="8"/>
+        <path d="M8 5v8 M28 5v8 M48 5v8 M68 5v8 M88 5v8" stroke="var(--gate-bg)" stroke-width="2"/>
+      </svg>
+      <strong>Daily limit reached · 5 of 5 credits spent</strong>
+    </div>
+  </figure>
+
+  <p>In a roadmap phase, these three plans form a <strong>wave</strong>. Request the optional preview before <code>wave-start</code> if you suspect they share a decision. If the work is unrelated, skip it. The usual checks run either way.</p>
+  <details>
+    <summary>Pick two plans, then reveal what connects them</summary>
+    <h2>Catalog and Translation share the decision</h2>
+    <p>Plan 01-01 owns the entire <code>stops/</code> directory. Comparing file names alone misses the connection to a file inside it.</p>
+    <figure>
+      <figcaption>Follow what the catalog supplies to the translator. The arrow points to the file that uses it.</figcaption>
+      <div class="two evidence">
+        <div class="card">
+          <h3>Before work · The limit</h3>
+          <div class="route" aria-hidden="true"><code>policy.py</code><span>DAILY_LIMIT</span><code>translate.py</code></div>
+          <p>Plan 01-02 lists <code>src/books/stops/policy.py</code> under <code>read_first</code>. Line 1 of <code>translate.py</code> already imports <code>DAILY_LIMIT</code> from that file.</p>
+        </div>
+        <div class="card">
+          <h3>After repair · The question</h3>
+          <div class="route" aria-hidden="true"><code>offers.py</code><span>ask_limit</span><code>translate.py</code></div>
+          <p>At first integration, the translator checks the limit itself. The repair adds <code>ask_limit</code> in <code>stops/offers.py</code> and imports it on line 2 of <code>translate.py</code>.</p>
+        </div>
+      </div>
+    </figure>
+    <h3>Try the preview before dispatch</h3>
+    <p>Follow the <a href="https://github.com/vasiloglou/dev-tools/blob/main/examples/dependency-exposure/README.md#preview-the-first-wave">disposable project recipe</a> to run <code>wave-exposure</code> on the committed drafts. This projection of the JSON result shows the producer, the consumer and the two kinds of evidence.</p>
+    <pre class="code" data-capture="preview">01-01 -&gt; 01-02  import, read</pre>
+    <p>Read the arrow from supplier to user. The planned read and the existing import both point to the same two plans.</p>
+    <div class="callout"><p><strong>Ask before starting.</strong> Who checks the limit, and what should the translator receive when it’s time to pause? Once the two plans agree, they can work in parallel. The placeholder in <code>covers.py</code> uses neither the limit nor the question.</p></div>
+  </details>
+
+  <details>
+    <summary id="compare">Compare the first integration and the repair</summary>
+    <h3>When did the shared helper appear?</h3>
+    <p>Run the <a href="https://github.com/vasiloglou/dev-tools/blob/main/examples/dependency-exposure/compare.py">comparison example</a> from a dev-tools checkout with Python 3.11 or newer and Git. It creates a temporary repository, gives each plan its own commit and checks the first integration and the repair against the same preview.</p>
+    <pre class="code" data-capture="comparison">$ python3 examples/dependency-exposure/compare.py
+Preview   01-01 -&gt; 01-02
+First     Tracked pairs 0   Matches 0
+Repair    Tracked pairs 1   Matches 1
+  ask_limit at src/books/stops/offers.py:4
+  imported at src/books/translate.py:2
+</pre>
+    <p>The preview flagged Catalog and Translation because they already shared a limit. At first, Translation checked it locally. Only the repair added a shared function and imported it. Counting that match at first integration would give the preview credit too early.</p>
+    <p>Use the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/dependency-exposure/SKILL.md#compare-the-first-candidate-or-a-repair">comparison instructions</a> to pin each observation. Track changes identify files. They cannot establish who wrote a line. Check missing and shared owners before interpreting a count. If the first candidate is missing, its result stays unknown.</p>
+    <p>A move, a re-export or a conditional definition can leave coverage partial. In that case, the totals for extra alerts and missed pairs are unknown. Check <code>lower_bounds</code> for the pairs the evidence supports.</p>
+  </details>
+</div></section>
+
+<section class="band" id="reader"><div class="wrap">
+  <p class="eyebrow">The next import · Wave 2</p>
+  <div class="section-head">
+    <h2>Can a single plan miss a dependency?</h2>
+    <p>Only plan 01-04 starts the second wave. It writes a notice to <code>run.json</code> even when the bookseller has set no standing policy. The original reader knows just one field, <code>limit</code>.</p>
+    <pre class="code">{"limit": 5, <span class="k">"stop_notice": "Ask before spending"</span>}</pre>
+  </div>
+  <details>
+    <summary>Will the original reader accept this job? Reveal both runs</summary>
+    <p><strong>The import stops before the first title.</strong> The reader rejects <code>stop_notice</code>. Only after this failure does plan 01-05 take responsibility for reading the new fields.</p>
+    <p>Try it offline with Python 3.11 or newer. From the repository root, run <code>cd examples/dependency-exposure</code>, then run each command separately.</p>
+    <div class="two">
+      <div class="term"><div class="bar"><i></i><i></i><i></i><b>Original · Refused</b><em class="bad">exit 1</em></div>
+<pre data-capture="original"><span class="p">$</span> <span class="cmd">python3 round_trip.py notice original</span>
+{
+  "scenario": "notice",
+  "reader": "original",
+  "accepted": <span class="bad">false</span>,
+  "unexpected": [
+    <span class="bad">"stop_notice"</span>
+  ]
+}
+</pre></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><b>Repaired · Accepted</b><em class="ok">exit 0</em></div>
+<pre data-capture="repaired"><span class="p">$</span> <span class="cmd">python3 round_trip.py notice repaired</span>
+{
+  "scenario": "notice",
+  "reader": "repaired",
+  "accepted": <span class="ok">true</span>,
+  "unexpected": <span class="ok">[]</span>
+}
+</pre></div>
+    </div>
+    <p class="caption">Each command writes the same job in a fresh temporary directory. The repaired reader accepts <code>stop_policy</code> and <code>stop_notice</code> as optional nonempty strings. Both readers still reject an unrelated key.</p>
+    <p><strong>Before changing a saved file, name its reader.</strong> Who will check that it can load the new file with the default settings?</p>
+  </details>
+  <details>
+    <summary id="forecast">Could a forecast earn credit with no pair to predict?</summary>
+    <h3>Try three hidden guesses per wave</h3>
+    <p>Run the <a href="https://github.com/vasiloglou/dev-tools/blob/main/examples/dependency-exposure/forecast.py">offline forecast example</a> from the checkout with Python 3.11 or newer. It scores scripted answers against a projection of the bookshop snapshots. In each wave two calls make predictions and the third abstains.</p>
+    <pre class="code" data-capture="forecast">$ python3 examples/dependency-exposure/forecast.py
+Synthetic forecasts · no model calls
+Wave 1 · 6 possible pairs
+  Rule pairs 1 · voted pairs 1
+  Voted first hits 0 · extra alerts 1
+  Verified statements 1/3
+  Rule repairs 0 · additional voted repairs 0
+Wave 2 · 0 possible pairs
+  Rule pairs 0 · voted pairs 0
+  Voted first hits 0 · extra alerts 0
+  Verified statements 2/3
+  Rule repairs 0 · additional voted repairs 1
+Model benefit remains unproven.
+</pre>
+    <p><strong>Wave 1.</strong> Two calls name the same pair. Only one anticipates the duplicate check, and the new import appears only after repair. The pair counts as an extra alert at first integration.</p>
+    <p><strong>Wave 2.</strong> Two calls name the same file, reader and failure. That earns one repair warning. A solo writer still has no other plan to pair with. Try loading a new job with the original reader before deciding who should change it.</p>
+    <p>In a larger wave two calls could identify the same repair even if only one names a pair. The repair would earn one vote and the pair would earn none. A failed call leaves both vote results unknown. An explicit abstention completes the call.</p>
+    <p><strong>Would a model catch this on your project?</strong> We don’t know. The example scores scripted answers and makes no model calls. The solo example cannot count toward the ten multi-plan waves in the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/dependency-exposure/references/forecast.md">proposed shadow experiment</a>. A live trial needs separate owner approval. During that trial, keep both the preview and the forecasts hidden from the people doing the work.</p>
+  </details>
+</div></section>
+
+<section id="use"><div class="wrap">
+  <div class="section-head">
+    <h2>Use it on your project</h2>
+    <p>The <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/dependency-exposure/SKILL.md">dependency-exposure skill</a> works with committed roadmap plans in either plugin or a roadmap sync. You decide who needs to talk. The preview sends no messages and never starts, blocks or reorders a wave.</p>
+  </div>
+  <div class="two">
+    <ol class="steps from1">
+      <li>
+        <h3>Ask for a preview</h3>
+        <p>Replace <code>FULL_SHA</code> with the full commit ID of your draft and use your own phase and wave numbers.</p>
+        <div class="callout"><p>Use dependency-exposure for phase 01, wave 1, at <code>FULL_SHA</code>. Show me which plans depend on each other, the lines that connect them and what you couldn’t check.</p></div>
+      </li>
+      <li>
+        <h3>Decide what to check together</h3>
+        <p>For a flagged pair, ask who supplies the value and who checks what the caller receives. For a saved file, name the reader and try loading the new file with the default settings. A wave with just one plan has no pair to flag.</p>
+      </li>
+      <li>
+        <h3>Keep the first integration</h3>
+        <p>Before starting, check that the base commit and plan hashes still match the approved work. Save the first assembled commit and each plan’s commit before any repair. <a href="#compare">Compare them separately</a> so a later fix gets credit only when it appears.</p>
+      </li>
+    </ol>
+    <div>
+      <h3>What counts as a connection?</h3>
+      <p>Read <code>coverage</code> and <code>limitations</code> first. Each arrow can have several pieces of evidence.</p>
+      <ul>
+        <li><strong>A planned read.</strong> A file one plan reads falls inside another plan’s write scope. An existing directory matches with or without the trailing slash.</li>
+        <li><strong>A named addition.</strong> A task mentions the exact declared name, including any qualification, in <code>action</code>, <code>acceptance</code> or <code>verify</code>. An ordinary word in a command can match by accident.</li>
+        <li><strong>An existing import.</strong> An absolute Python <code>from</code> import points to another plan’s files. Use <code>--source-root .</code> when packages live at the repository root.</li>
+      </ul>
+      <p>Ambiguous or unsupported imports leave coverage partial. If a package exports a name that also identifies a submodule, inspect both. Repeated warnings give a count and one location. Standard library imports with no local or declared candidate need no follow-up.</p>
+      <p><strong>An empty report cannot establish independence.</strong> Check callers and overlapping writes as usual.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="research"><div class="wrap">
+  <p class="eyebrow">Research and results</p>
+  <div class="section-head">
+    <h2>Why does the preview stop at an arrow?</h2>
+    <p>The <a href="https://xuanwang91.github.io/2026-12-09-neurips26-tutorial">NeurIPS tutorial on multi-agent communication</a> and its <a href="https://yifang99.github.io/Towards-The-Science-of-Agent-Communication/">companion survey</a> prompted <a href="https://github.com/vasiloglou/dev-tools/issues/112">three questions for dev-tools</a>. The papers study how agents communicate. The bookshop asks what you can learn before anyone sends a message.</p>
+  </div>
+  <div class="grid papers">
+    <div class="card">
+      <h3>Who needs the update?</h3>
+      <p><a href="https://proceedings.mlr.press/v235/zhuge24a.html">GPTSwarm</a> represents operations as nodes in a graph and optimizes how information flows between them. In the bookshop, which plans would you tell about a change to the spending limit?</p>
+      <span class="more">Zhuge et al. · ICML 2024</span>
+    </div>
+    <div class="card">
+      <h3>Does the task change the answer?</h3>
+      <p><a href="https://proceedings.mlr.press/v267/zhang25cu.html">G-Designer</a> learns which agents to connect for a given task. When the work shifts from checking the limit to saving a job, who else needs to know about the change?</p>
+      <span class="more">Zhang et al. · ICML 2025</span>
+    </div>
+    <div class="card">
+      <h3>Which history matters?</h3>
+      <p><a href="https://arxiv.org/abs/2410.02506">AgentPrune</a> removes redundant connections within and across rounds. When you hand off a change, which earlier decisions and failures will the next person need to see?</p>
+      <span class="more">Zhang et al. · ICLR 2025</span>
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <h3>What the coding examples test</h3>
+      <p>G-Designer and AgentPrune both report results on <a href="https://arxiv.org/abs/2107.03374">HumanEval</a>, where tests check functions written from docstrings. For <code>strlen</code>, <a href="https://arxiv.org/html/2410.11782v1#S5.F4">G-Designer’s Figure 4</a> shows just two roles out of five. An algorithm designer hands the work to a programmer. That result leaves open whether a preview would prevent a repair across several files.</p>
+      <p>For examples of how agents exchange work, see the role conversations in <a href="https://aclanthology.org/2024.acl-long.810/">ChatDev</a>, the structured work products in <a href="https://arxiv.org/abs/2308.00352">MetaGPT</a> and the programmable conversations in <a href="https://arxiv.org/abs/2308.08155">AutoGen</a>.</p>
+    </div>
+    <div>
+      <h3>What dev-tools tried</h3>
+      <p><a href="https://github.com/vasiloglou/dev-tools/blob/main/.planning/milestones/dependency-update-routing/notes/trial/RESULTS.md">Routing updates by dependency</a> and ordinary coordination both produced zero edits based on stale revisions in two completed comparisons. The third routed run stopped before dispatch. We kept ordinary coordination.</p>
+      <p><a href="https://github.com/vasiloglou/dev-tools/blob/main/.planning/milestones/agent-context-selection/notes/trial/decision.md">Selecting hand-off context</a> saved a median 1.34% of tokens across six matched pairs, short of the 15% target. The full hand-off stayed in place.</p>
+    </div>
+  </div>
+  <div class="callout"><p><strong>What you can use today.</strong> The preview reads plans and source files using fixed rules. It leaves agent conversations and hand-offs alone. The <a href="#forecast">offline exercise</a> lets you score predictions separately from those rules. Whether a live forecast saves work remains open.</p></div>
+  <div class="next">
+    <a class="btn primary" href="https://github.com/vasiloglou/dev-tools/tree/main/examples/dependency-exposure">Try all five cases</a>
+    <a class="btn" href="phase.html">How a phase runs</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>dev-tools · development-process skills for Claude Code and Codex</span>
+  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools/">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse phase.state status, milestone notes and the roadmap plan set to compare retained digests.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "69608c4b0fc84b8982bd407e277153f7",
+    "d1a36729d3844cb28a313e3bc397e990"
+  ],
+  "version": 1,
+  "id": "128eec6b5a364210b4018a2aed1aa1e8"
+}

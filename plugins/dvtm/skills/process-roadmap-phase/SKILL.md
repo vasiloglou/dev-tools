@@ -30,6 +30,15 @@ settings. Stop if unresolved. Silence grants no authority or exemption from fres
 
 When `.devtools/governed-completion.json` is committed, follow the commit-checks governed completion protocol. Require `governed.py enter` before implementation, on resume and after takeover. Supply `--harness HARNESS` to advance to plan_approved, wave-start and complete, plus `--hook-decision DEC-NNN` only for the approved scoped exception. For required capture the launcher supplies `DVT_CURRENT_TURN` and private `--usage-stdin` entry fields, adding the completed ID only after measured stop. Arm with milestone roadmap.NN and phase phase-NN using the first numeric segment. Retain the base_branch. Record completed_phases as a comma-separated scalar and use canonical phase paths such as 01.1 for phase 1.1. Reserve regression for a separate final command and report one result per distinct command. Commit NN-DVT-COMPLETION.json with the verified STATE.md transition. A synced procedural project uses `governed.py attest` before that commit.
 
+Before a roadmap wave, the owner can explicitly request the optional
+[dependency preview](../dependency-exposure/SKILL.md). A plan may own the
+directory behind a read even when the file names differ. On a separate
+request, compare the first assembled candidate with the preview before
+repairs obscure the result. Neither check runs automatically. Keep the
+usual manual checks and gates. In an explicitly requested
+[shadow experiment](../dependency-exposure/references/forecast.md), leave
+both the preview and forecasts with the independent operator.
+
 For a project using native milestone progress, the optional `dvt-execution`
 contract belongs to the installed milestone phase guide. Its `milestone
 wave-start` reads a committed spec and checkpoint. Keep the following
@@ -48,6 +57,8 @@ on a clean branch. Only for explicitly selected capture add
 `--usage-stdin` with the private completed check. Commit the returned
 attestation with the ordinary state changes. Later `evidence-check --phase NN`
 checks that public record without accessing the driver journal.
+
+For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved verification choices and the full padded phase ID. Without capture run ordinary implementation. Complete the final regression and local close, then return to the supervisor.
 
 # process-phase
 
@@ -222,6 +233,12 @@ Details: `references/discuss.md`.
 
 ## Step 2 — Specify
 
+Before the test lock, check the `dvt-premises` dependencies in CONTEXT
+against authorized `dvt-observations` in `prove.md`. Reuse matching
+evidence from a proof or oracle. Never run commands from a declaration.
+If evidence is unavailable, hold the lock or explain a design that removes
+the dependency. A test for future behavior can still go red.
+
 Give `phase-tests` the phase ID and approval mode. Use it to lock the targets
 that held (`prove.md` §5) and every retained exit criterion; Killed goals and
 deferrals get no locked test, and one that removes or changes an exit criterion
@@ -244,11 +261,24 @@ to acceptance tests, list affected files
 and focused verification commands, and keep only work needed for the approved
 outcome. Plan independent tracks where useful. Plans do not add replay, review
 or repeated-full-suite requirements contrary to the validation policy above.
-Check the plan, approve it, then advance to `plan_approved`.
+For phases initialized with `mvp_version: 1`, run `check --plans NN` before
+approval, including gap plans. The first plan's `mvp_case` names one exact
+locked contract test. Independent plan review defaults to zero rounds.
+If selected, keep `dvt-plan-review` and evidence for the whole set through
+gaps. Approve the whole set, then advance to `plan_approved`.
+
+Give each plan a `dvt-estimate` and stable `dvt-obligation` IDs. At each
+draft, review and amendment use `phase_tool.py status --planning --phase NN --format json`.
+Check the whole set. Hold outside scope for the owner. Treat growth as advice.
 
 Details: `references/plan.md`; template: `templates/PLAN.md`.
 
 ## Step 4 — Implement
+
+For version 1, accept wave 1 with `wave-accept NN 1 --candidate FULL_SHA --run-pytest`
+only with permission to execute project tests. Show the result at the first
+checkpoint. If it fails, hold later product work and recover the prototype.
+On success, retain the receipt and the original case through each addition.
 
 Implement each task through focused red → green → refactor. The supervisor
 coordinates existing coder tooling, checks scope and commits; code review or
@@ -262,6 +292,10 @@ Escalate a repeated unresolved cause or an actual scope/contract/safety decision
 Locked test changes still require the user's approval, a DEC, a re-lock and a
 separate test commit. Project invariants (`.devtools/project.md`, Step 0) still apply; no
 silent paid calls.
+
+Use the same planning command with `--base BASE --candidate TIP` for
+committed work. Include the original estimate, revisions, actuals and
+cost questions in the summary. Narrow the next addition within the grant.
 
 Keep a concise task/plan summary, check the lock, and advance to `implemented`
 when required focused/acceptance tests pass.
@@ -308,7 +342,7 @@ Details: `references/close.md`.
 - `migration-check`: no imports of modules marked deleted.
 - `req-coverage`: requirements remain mapped.
 - `evidence-check --phase NN`: cited result paths exist; no reviewer or rerun.
-- `check --plans NN` (advisory, no step requires it): lists a contract test in the Traceability table that no plan task turns green, plan requirements that are not the phase's, a `depends_on` that cannot hold, and two plans of one wave that name the same file.
+- `check --plans NN` (required at version 1 plan approval) lists a contract test in the Traceability table that no plan task turns green, plan requirements that are not the phase's, a `depends_on` that cannot hold, and two plans of one wave that name the same file.
 - `check --scope NN` (advisory, no step requires it): lists a changed file that is in no plan task's `files` and no summary's Deviations table, and a new component no plan declared.
 
 These are bookkeeping checks, not triggers for another validation cycle.

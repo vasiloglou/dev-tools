@@ -1,0 +1,35 @@
+{
+  "base": "afdf96466811893158f38bb79035b715063a5d5a",
+  "base_commit": "afdf96466811893158f38bb79035b715063a5d5a",
+  "claims": [
+    "A known stale pair can be replaced exactly once after approval over the entire observed impact set. Ambiguity, disabled settings, drift, other scopes and invalid proof refuse.",
+    "Identical authenticated relocation retains the original grant, restrictions and counters. No repair grants client trust or supplies a missing usage observation.",
+    "Both installed providers have symmetric positive and negative evidence. The tests exercise the repaired pair using synthetic driver turns only."
+  ],
+  "created": "2026-12-14T05:51:16.338909+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/reviews/phase-3-r3/diff.patch",
+      "sha256": "ec46a3460d3e166f8230a1272281436dfaa508b27329abc9b3d90e3ef69ed5b9"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-spec.md",
+      "sha256": "b6553c078017139637e23aa2f1614fb9a109fed56262b458873716ecae3ee550"
+    },
+    {
+      "path": ".planning/milestones/milestone-permissions/notes/phase-3-review-ruling.md",
+      "sha256": "f45c5f47794802de32335b5b6c59c5646ffddf3123dd0953183c650a79350c63"
+    }
+  ],
+  "head": "9ddf0915411fad970fef103c4edf2e2c210cd11d",
+  "left_out": [],
+  "notes": [
+    "Canonical phase diff from exact base to head. It includes all changed source, tests, site documentation and release controls under skills, devtools, tests, docs and agents. Additional whole files are context. Generated copies, component metadata, reach dispositions and planning history are checked separately."
+  ],
+  "pr": null,
+  "question": "Try to refute the claims using only this packet. The first file is the exact canonical diff. No tool use. Give numbered findings F1 etc with precise locations, reproducible input and consequence, then verified claims, limits and the verdict. Distinguish actual failures under the documented assumptions from conjectures. This is the one repair review. Judge the current code on effective local versus main inherited producers, safe literal POSIX quoting, preservation of independently attested synchronous handlers, and specific refusal for a nonprivate journal parent. Also look for regressions in the signed impact and live recheck. Assume honest independent inventory and quiescent operator as specified. Base the verdict on the canonical diff. Use at most 550 words, with concrete legal input and observed or reasoned outcome per issue.",
+  "subject": "phase",
+  "version": 1
+}
