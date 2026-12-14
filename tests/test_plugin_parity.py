@@ -763,7 +763,8 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
                 return "foreign-id"
         raise
     if harness == {harness!r} and completed is None:
-        if {mutation!r} == "wrong-local-id" and not list_runs:
+        # Only corrupt the checkout probe. Governed completion also checks an open run.
+        if {mutation!r} == "wrong-local-id" and not list_runs and answer == harness + "-local":
             return "wrong-local-id"
         if {mutation!r} == "foreign-listing" and list_runs and json.loads(answer) == []:
             return json.dumps([{{"id": "foreign-id"}}])

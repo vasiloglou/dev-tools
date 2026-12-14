@@ -1606,7 +1606,10 @@ def test_paired_milestone_links(installed, side):
         for name in ("start-milestone", "process-milestone"):
             text = (base / name / "SKILL.md").read_text()
             assert f"[{target}](../{target}/SKILL.md)" in text
-            assert ("--requested milestone" in text) == (target == "process-milestone-phase")
+            resolve = "resolve --project . --harness HARNESS --requested milestone"
+            assert f"`{resolve}`" in text
+            installed_guard = f'"${{CLAUDE_PLUGIN_ROOT}}/skills/workflow-routing/scripts/setup.py" {resolve}'
+            assert (installed_guard in text) == (target == "process-milestone-phase")
             if name == "process-milestone":
                 assert f"`{target} PHASE MILESTONE`" in text
                 for title in ("Auto intake", "Required phase token recording"):
