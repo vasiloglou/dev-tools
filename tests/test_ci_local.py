@@ -64,7 +64,14 @@ def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
         "start --kind milestone --target ci-ownership-check"
     ) in phase
     assert "matrix:" in close and "pytest tests" in close
-    assert "    timeout-minutes: 60\n" in close
+    assert "    timeout-minutes: 180\n" in close
+    setup, tests = close.split("      - name: All tests", 1)
+    assert "sudo apt-get install -y zsh ripgrep libdigest-sha-perl" in setup
+    assert "brew install ripgrep" in setup
+    assert "test -x /bin/zsh" in setup
+    assert "command -v shasum" in setup and "command -v rg" in setup
+    assert "apt-get -qq install -y rsync zsh ripgrep libdigest-sha-perl" in SCRIPT
+    assert "pytest tests -v --tb=short -rs" in tests
 
 
 def test_the_script_installs_the_gnd_the_workflow_installs():
