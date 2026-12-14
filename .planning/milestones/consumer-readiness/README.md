@@ -1,6 +1,6 @@
 # Consumer readiness · [#142](https://github.com/vasiloglou/dev-tools/issues/142)
 
-**2026-12-13 · Delegated plan approval under auto=true.** See the [plan gate](001-plan.md) and [scope of authority](notes/auto-intake.md). The [phase 1 ruling](notes/phase-1-ruling.md) approves the 38-case corpus. Implementation awaits measured driver entry.
+**2026-12-13 · Delegated plan approval under auto=true.** See the [plan gate](001-plan.md) and [scope of authority](notes/auto-intake.md). The [phase 1 ruling](notes/phase-1-ruling.md) approves the 38-case corpus. The [Phase 1 record](002-phase-1.md) covers the local 0.2.17 candidate. Both review rounds requested changes. The final repairs have executable evidence only.
 
 [Milestone plan](notes/consumer-readiness-plan.md) · SHA-256 `c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99`
 

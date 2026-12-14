@@ -47,4 +47,8 @@ Both authorized plan calls returned changes requested. The second confirmed the 
 
 The owner replied “autorize” to the request for one supervised Codex App Server session with hooks disabled. This supersedes the earlier controller restriction for that session. Use the approved milestone checkout, Codex CLI 0.177.4 over stdio, one driver, its own session trace only and the separate private consumer-readiness journal. Arm per phase and require live entry and observed completion. No persistent settings changes, additional agents, trial launches or publishing. Keep private identities and logs outside Git.
 
+## 2026-12-13 · Phase 2 inventory
+
+The owner confirmed dev-tools and gnd-public for read-only assessment using disposable copies. Retain one unassessed private entry from issue #142. Exclude private settings, journals and transcripts. This inventory grants no adoption or repair authority.
+
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"consumer-readiness","scope":"plan","plan_sha256":"c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99","decision":"owner delegated (auto=true)"}
