@@ -114,8 +114,8 @@ jobs:
     if: github.event_name == 'push'
     name: gates (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
-    # The serial suite can take more than 30 minutes on the hosted runners.
-    timeout-minutes: 60
+    # The serial suite exceeded one hour on both Linux and macOS.
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -166,5 +166,18 @@ jobs:
       - name: Judge the shipped phase branch examples
         run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
 
+      - name: Install the tools used by the routing rehearsals
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y zsh ripgrep libdigest-sha-perl
+          elif ! command -v rg >/dev/null; then
+            brew install ripgrep
+          fi
+          test -x /bin/zsh
+          command -v rg
+          command -v shasum
+
       - name: All tests
-        run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -q -rs
+        run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -v --tb=short -rs

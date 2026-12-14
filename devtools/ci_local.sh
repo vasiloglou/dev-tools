@@ -26,7 +26,7 @@ python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --r
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
 python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
-uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -p no:cacheprovider'
+uv run --no-project --python "$PY" --with pytest python -m pytest tests -v --tb=short -rs -p no:cacheprovider'
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -39,7 +39,7 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "37b12752ee26f5c19c3e8083769b97529668037143c8d89ca9636efd732df3f1",
+    "devtools/plugin_parity.py": "df68579297cd0d3db8fb83e762418faa4e8d56ca2d717d4c6d940fe0d7c2b382",
     "tests/fixtures/plugin-parity/cells.json": "64917e6c1a9577b52d3e5b01379b377cfad7ab62b9a1184a53ddc54e42aa12be",
 }.items():
     path = Path(name)
@@ -93,7 +93,7 @@ linux() {  # $1: the Python version
       set -e; cp -a /src /work; cd /work
       pip install -q --root-user-action=ignore uv
       uv tool install -q --python "$PY" "$GND_PIN"; export PATH="$HOME/.local/bin:$PATH"
-      apt-get -qq update >/dev/null && apt-get -qq install -y rsync >/dev/null
+      apt-get -qq update >/dev/null && apt-get -qq install -y rsync zsh ripgrep libdigest-sha-perl >/dev/null
       git config --global user.name "dev-tools CI"; git config --global user.email ci@example.invalid
       git config --global init.defaultBranch main; git config --global --add safe.directory "*"
       bash -c "$GATES"'
