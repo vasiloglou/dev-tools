@@ -1175,6 +1175,7 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
     paths["skills/commit-checks/scripts/audit.py"] = "100644"
+    paths["skills/coders/scripts/trial_comparison.py"] = "100644"
     paths["skills/commit-checks/scripts/governed.py"] = "100644"
     paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
     paths["skills/commit-checks/references/feature-inventory.json"] = "100644"

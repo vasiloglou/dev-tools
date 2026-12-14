@@ -29,7 +29,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 180 paths, 45 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -52,7 +52,7 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 180
+    assert len(paths) == len(set(paths)) == 181
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -639,3 +639,29 @@ def test_startup_mirrored_mutation(repo, script, original, mutation):
         if "declared" in original or "count !=" in original:
             reason = "missing refusal"
         assert reason in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_trial_comparison_controls(repo, provider):
+    done = run_probe(repo, "trial_comparison", provider)
+    assert done.returncode == 0, done.stderr
+    actual = json.loads(done.stdout)["skills/coders/scripts/trial_comparison.py"]
+    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["trial_comparison"]
+
+
+@pytest.mark.parametrize("original,replacement", [
+    ('primary["coder"] != trial["coder"]', "True"),
+    ('exits and exits.keys() == set(tests)', "True"),
+    ('not gate(changed, added, contract["paths"], contract["max_added"], literal=True)', "True"),
+    ('not (a["tokens"][k]["unknown_rows"] or b["tokens"][k]["unknown_rows"])', "True"),
+    ('rules = policy(root)', 'return'),
+])
+def test_trial_comparison_mirrored_mutation(repo, original, replacement):
+    path = repo / "skills/coders/scripts/trial_comparison.py"
+    assert path.read_text().count(original) == 1
+    path.write_text(path.read_text().replace(original, replacement))
+    rebuild(repo)
+    for side in SIDES:
+        done = run_probe(repo, "trial_comparison", side)
+        assert done.returncode == 1 and "trial_comparison.py:" in done.stderr, done.stderr
+        assert any(s in done.stderr for s in ("missing refusal", "wrong refusal", "observed")), done.stderr

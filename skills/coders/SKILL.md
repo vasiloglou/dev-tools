@@ -149,3 +149,86 @@ The runner announces the evidence location, reserves one task/coder slot across 
 The result JSON and binary-capable patch appear together under the phase's evidence folder. Before committing, keep this trial evidence gitignored, as with other raw coder evidence. Per-round transcripts are private files under `coders-trial-logs` in the Git common directory, followed by the printed project-relative evidence path and `round-N.log`. Their digests are in the result. Archive them with the phase's other ignored transcripts between tasks as needed. Only the primary supervisor writes the phase ledger, using `coders trial --phase-dir FOLDER --import-result PATH`. Reimporting identical rows is safe. It verifies the patch digest and imports all rounds atomically. Commit the ledger and any project-required manifest by path.
 
 Version 2 trial rows include the CLI, scope and test exits and `trial: true`. A test that never ran is recorded as `not run`. The comparison uses the last round, reports the runs that ended with both gates exiting 0, and sums line additions over tasks with both a primary and a trial. The success denominator counts measured runs. Version 1 trial rows lack a test exit and are counted separately as unmeasured. The `scope_script` setting can point to a project-relative copy of codex_gate.py.
+
+## Matched comparisons
+
+A task name alone can pair different briefs. Use the version 1 comparison
+for matched coverage. Both reports read existing local evidence. They never
+start a provider, rerun a test, reserve capacity, select a winner or apply a
+patch. Confirm permission to retain each candidate first.
+
+### Roadmap
+
+Commit a contract on the common base. Use `--contract PATH` on an already
+authorized trial. A matching `contract.json` at the root is also recognized.
+Use literal paths, a nonempty requirement map and one locked Python test
+driver covering the requirements. Insert SHA-256 of the exact committed bytes.
+
+```json
+{
+  "version": 1, "task": "04-01-T1", "primary": "codex/fixture-a",
+  "brief": "brief.md", "brief_sha256": "BRIEF_DIGEST",
+  "requirements": {"R1": "Double the input", "R2": "Add one"},
+  "tests": [{"path": "verify.py", "sha256": "TEST_DIGEST"}],
+  "paths": ["answer.py"], "max_added": 4, "max_rounds": 1, "timeout": 10
+}
+```
+
+Give both isolated copies the same base, brief, scope, test, per-command
+timeout and round limit (one with `--one-round`, otherwise two). Use the
+same interpreter as the supervisor and test argv `["/absolute/python","-B","verify.py"]`.
+Record primary rounds normally. Keep the tested primary edits in their
+separate checkout at the base, with new files added to its private index.
+After checking the final primary test exit, the supervisor can run
+
+```sh
+coders trial --phase-dir FOLDER --import-result RESULT --primary-tree COPY --primary-test-exit 0
+coders report --phase-dir FOLDER --json
+```
+
+Supply the observed exit even for a failure. The import joins the trial
+receipt to the ledger and creates `primary.patch` and `comparison.json`
+beside the task's run directories. Keep this entire evidence directory
+ignored and private. Reimport preserves added observations. Keep the local
+reservation and `comparison-run.json`. Losing the evidence leaves only a
+historical result. A changed primary, a different contract, unverified
+scope or an absent test cannot increase matched coverage.
+
+### Milestone
+
+Use `coders report --wave PATH/packet.json --json` with the committed,
+project-relative `phase-N-wave-K/packet.json` from `wave-audit`. The approved
+spec is the common brief. Assignments bind requirements, exact paths and
+the line limit. Each candidate is one direct child of the committed
+admission. Retain the original local reservation and test lock. Keep the
+developer-local trial policy in force, including the cumulative phase cap.
+An explicit `trial_of` request still needs an eligible primary.
+
+Record observations privately in the Git common directory under
+`coders-comparisons/PACKET_SHA256.json` using the packet's `packet_sha256`.
+Map each track ID to an object containing `assignment_sha256` from the start
+record, `candidate` from the packet, `workspace_sha256` (SHA-256 of the
+filesystem bytes of the resolved isolated checkout path), `seconds` (whole
+seconds or null), `tests`, `usage` and `review`. Supply one `{"path":"NODE","exit":0}`
+per locked pytest node ID with its actual exit. An unlocked wave or a
+missing observation has no matched denominator. Existing review, explicit
+adoption and retention rules still apply to both commits.
+
+### Reading the evidence
+
+For either workflow, record only authorized, deduplicated observations in
+each candidate's `usage` list, one object per observation with `fresh_input`,
+`cache_read`, `cache_write`, `output` and `reasoning_output`. Use integers
+including measured zero, null for unknown, and an empty list for unavailable
+usage. Set `review` to null when unavailable, `[]` for a completed empty
+review or a list like `[{"id":"F1","class":"hardening","reproduced":true}]`.
+Only reproduced findings count, by blocking, hardening and completeness.
+
+Read `comparison.pairs` for outcomes and exclusions. Each eligible pair
+counts once per fully observed metric in `coverage`, including failed tests.
+The final edit supplies additions and deletions. Attempts and time include
+retries. Token subtotals retain unknown-row counts. Keep the older `trials`
+totals separate. Replay checks consistency of the retained evidence. It
+cannot authenticate a supervisor's observations, prove runtime isolation
+or infer equivalent costs. Keep raw logs, prompts, commands, developer
+paths, account data and patches out of shared summaries.

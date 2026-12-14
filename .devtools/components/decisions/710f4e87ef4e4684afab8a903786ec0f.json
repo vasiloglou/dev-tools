@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Read the opted-in pool and immutable milestone assignments for eligibility without dispatching or adopting work.",
+  "files": [
+    "skills/coders/scripts/trial_comparison.py"
+  ],
+  "receipts": [
+    "c708c2d94f3244f5bd558af032b34384"
+  ],
+  "version": 1,
+  "id": "710f4e87ef4e4684afab8a903786ec0f"
+}

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Pin the reviewed trial comparison runner and updated case catalog and enforce the expanded inventory.",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "6790a7b0ac234df6afc386367fa7f560"
+  ],
+  "version": 1,
+  "id": "ed4b0ac07c764c5eaacb107a0bdf8001"
+}

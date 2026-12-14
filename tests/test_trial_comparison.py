@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 import os
+import runpy
 from pathlib import Path
 import shlex
 import shutil
@@ -10,6 +11,9 @@ import sys
 import time
 from types import SimpleNamespace
 
+import pytest
+
+from test_tools import LockedUnit, ProgressProject, commit, execution_search, execution_tracks, offline_wave, wave_command
 from test_commit_install import ROOT, feature_snapshot
 from test_consumer_audit import git, isolated
 
@@ -45,20 +49,30 @@ def cli(w, *args):
     return json.loads(result.stdout)
 
 
-def project(tmp_path):
+def project(tmp_path, side=None, rounds=1):
     box = tmp_path.resolve()
     root, home, tools = box / "repo", box / "home", box / "bin"
     for folder in (root, home, tools):
         folder.mkdir()
     env = isolated(home)
     env.update(PATH=str(tools) + os.pathsep + os.defpath, TMPDIR=str(box), PYTHONDONTWRITEBYTECODE="1")
+    # On macOS the system Git launcher initializes xcrun_db in TMPDIR.
+    subprocess.run(["git", "--version"], cwd=root, env=env, capture_output=True, check=True)
     scripts = box / "delivery/skills"
-    shutil.copytree(ROOT / "skills/coders/scripts", scripts / "coders/scripts")
+    if side:
+        shutil.copytree(ROOT / "plugins" / side, scripts.parent)
+    else:
+        shutil.copytree(ROOT / "skills/coders/scripts", scripts / "coders/scripts")
     phase_scripts = scripts / "process-phase/scripts"
-    phase_scripts.mkdir(parents=True)
-    for name in ("coder_pool.py", "codex_gate.py"):
+    phase_scripts.mkdir(parents=True, exist_ok=True)
+    for name in () if side else ("coder_pool.py", "codex_gate.py"):
         shutil.copy2(ROOT / "skills/phase/process-phase/scripts" / name, phase_scripts / name)
     git(root, "init", "-q", "--template=", "-b", "main")
+    if side:
+        (root / ".devtools").mkdir()
+        (root / ".devtools/workflow-routing.json").write_bytes(encoded(dict(
+            version=1, workflow="phase", delivery=dict(codex="plugin", claude="plugin"),
+            providers=dict(codex=side, claude=side))))
     (root / "answer.py").write_text(ORIGINAL)
     (root / "brief.md").write_bytes(BRIEF)
     test = b"from answer import score\nassert score(4) == 9\nassert score(-2) == -3\n"
@@ -66,7 +80,7 @@ def project(tmp_path):
     contract = dict(version=1, task=TASK, primary=PRIMARY, brief="brief.md", brief_sha256=digest(BRIEF),
                     requirements={"R1": "Double the input", "R2": "Add one"},
                     tests=[dict(path="verify.py", sha256=digest(test))], paths=["answer.py"],
-                    max_added=4, max_rounds=1, timeout=10)
+                    max_added=4, max_rounds=rounds, timeout=10)
     (root / "contract.json").write_bytes(encoded(contract))
     (root / ".gitignore").write_text(".devtools/coders.local.toml\n**/04-EVIDENCE/trials/\n")
     git(root, "add", ".")
@@ -76,10 +90,10 @@ def project(tmp_path):
                            base=git(root, "rev-parse", "HEAD"), contract=digest(encoded(contract)))
 
 
-def experiment(tmp_path, *, failure=False):
-    w = project(tmp_path)
+def experiment(tmp_path, *, failure=False, side=None):
+    w = project(tmp_path, side)
     primary = shutil.copytree(w.root, w.box / "primary")
-    (w.root / ".devtools").mkdir()
+    (w.root / ".devtools").mkdir(exist_ok=True)
     (w.root / ".devtools/coders.local.toml").write_text(
         '[trials]\ncoders=["qwen/fixture-b"]\nprimaries=["codex/fixture-a"]\nevery=1\nmax_runs_per_phase=1\n')
     w.phase.mkdir(parents=True)
@@ -147,7 +161,7 @@ def experiment(tmp_path, *, failure=False):
     assert [json.loads(line) for line in ledger] == [first, last]
     assert git(w.root, "rev-parse", "HEAD") == w.base and (w.root / "answer.py").read_text() == ORIGINAL
     fake.write_text('#!/bin/sh\ntouch "$HOME/fixture-private-launch"\nexit 95\n')
-    w.folder = path.parent.parent
+    w.folder, w.result = path.parent.parent, path
     w.inputs = [(primary, first, patch, primary_test.returncode),
                 (trial_tree, last, trial_patch.read_bytes(), last["test_exit"])]
     return w
@@ -216,6 +230,7 @@ def test_matched_implementations(tmp_path):
     w = experiment(tmp_path)
     evidence(w)
     result = comparison(w, "one eligible pair with measured changes, reviews and all five token buckets")
+    print(json.dumps(result, sort_keys=True))
     assert result["coverage"] == dict(matched=1, outcome=1, added=1, deleted=1, seconds=1,
                                       findings=1, tokens=dict.fromkeys(BUCKETS, 1))
     pair, = result["pairs"]
@@ -232,6 +247,7 @@ def test_failed_trial_and_partial_coverage(tmp_path):
     w = experiment(tmp_path, failure=True)
     evidence(w, partial=True)
     result = comparison(w, "a measured test failure with no matched review or cache-write coverage")
+    print(json.dumps(result, sort_keys=True))
     pair, = result["pairs"]
     assert pair["eligible"] is True and pair["reason"] is None
     assert pair["trial"] == dict(coder=TRIAL, attempts=1, outcome="test-failed", test_exit=1,
@@ -249,3 +265,310 @@ def test_missing_locked_result_excludes_pair(tmp_path):
     assert pair["eligible"] is False and pair["reason"] == "missing_test"
     assert result["coverage"] == dict(matched=0, outcome=0, added=0, deleted=0, seconds=0,
                                       findings=0, tokens=dict.fromkeys(BUCKETS, 0))
+
+
+def invoke(w, *args):
+    return subprocess.run([sys.executable, "-I", "-B", w.script, *args], cwd=w.root,
+                          env=w.env, capture_output=True, text=True, timeout=30)
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_trial_of_approved_wave(tmp_path, side):
+    p = ProgressProject(tmp_path, side, "milestone")
+    contract = execution_tracks(p, ["reader", "trial"], trials=True)
+    execution_search(p, contract)
+    unit = LockedUnit(p, execution=contract)
+    p.notes = unit.notes
+    unit.initial()
+    wave_command(p, "start", 1)
+    commit(p.root)
+    tracks = offline_wave(p, 1, texts={"reader": "answer = 42\n", "trial": "n = 40\nanswer = n + 2\n"})
+    audit = wave_command(p, "audit", 1, *tracks)
+    packet = audit["packet"]
+    folder = p.root / audit["folder"]
+    folder.mkdir(parents=True)
+    path = folder / "packet.json"
+    path.write_bytes(encoded(packet))
+    commit(p.root)
+    p.script = p.plugin / "skills/coders/scripts/coders_tool.py"
+    args = ("report", "--wave", str(path.relative_to(p.root)), "--json")
+    p.box, p.base = tmp_path, packet["base"]
+    assert cli(p, *args)["comparison"]["pairs"] == [dict(eligible=False, reason="incomplete")]
+    saved = json.loads((p.notes / "phase-1-wave-1-start.json").read_bytes())
+    observations = {}
+    for key, candidate in packet["tracks"].items():
+        tree = tmp_path / "workers 1" / key
+        results = []
+        for node in (unit.node, unit.guard):
+            file, test = node.split("::")
+            code = "import runpy; runpy.run_path(" + repr(file) + ")[" + repr(test) + "]()"
+            done = subprocess.run([sys.executable, "-B", "-c", code], cwd=tree, env=p.env, timeout=10)
+            assert done.returncode == 0
+            results.append(dict(path=node, exit=done.returncode))
+        observations[key] = dict(assignment_sha256=saved["assignments"][key]["sha256"], candidate=candidate,
+                                 workspace_sha256=digest(os.fsencode(tree.resolve())), tests=results,
+                                 seconds=12 if key == "reader" else None, usage=[], review=None)
+    note = p.root / ".git/coders-comparisons" / (packet["packet_sha256"] + ".json")
+    note.parent.mkdir()
+    note.write_bytes(encoded(observations))
+    before = feature_snapshot(tmp_path)
+    result = cli(p, *args)["comparison"]
+    pair, = result["pairs"]
+    assert pair["eligible"] and pair["primary"]["coder"] == "codex/a" and pair["trial"]["coder"] == "qwen/c"
+    assert [(pair[k]["added"], pair[k]["deleted"], pair[k]["outcome"]) for k in ("primary", "trial")] == [
+        (1, 1, "accepted"), (2, 1, "accepted")]
+    assert result["coverage"] == dict(matched=1, outcome=1, added=1, deleted=1, seconds=0, findings=0,
+                                      tokens=dict.fromkeys(BUCKETS, 0))
+    assert before == feature_snapshot(tmp_path)
+    for replacement, reason in [
+        ({"candidate": packet["tracks"]["reader"]}, "assignment_mismatch"),
+        ({"tests": results[:1]}, "missing_test"),
+        ({"workspace_sha256": observations["reader"]["workspace_sha256"]}, "isolation"),
+    ]:
+        note.write_bytes(encoded(dict(observations, trial=dict(observations["trial"], **replacement))))
+        refused = invoke(p, *args)
+        assert (refused.returncode, refused.stdout, refused.stderr.strip()) == (2, "", "coders: comparison refused: " + reason)
+    note.write_bytes(encoded(observations))
+    p.local.unlink()
+    assert "no_consent" in invoke(p, *args).stderr
+    assert not (tmp_path / "unauthorized").exists()
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_trial_import_comparison(tmp_path, side):
+    w = experiment(tmp_path, side=side)
+    args = ("trial", "--phase-dir", PHASE, "--import-result", str(w.result), "--primary-tree")
+    before = feature_snapshot(w.box)
+    for tree, code in ((w.root, "0"), (w.box / "primary", "1")):
+        refused = invoke(w, *args, tree, "--primary-test-exit", code)
+        assert refused.returncode == 2 and "comparison refused" in refused.stderr
+        assert feature_snapshot(w.box) == before
+    for _ in range(2):
+        assert cli(w, *args, w.box / "primary", "--primary-test-exit", "0") == {"imported": 1}
+    note = json.loads((w.folder / "comparison.json").read_bytes())
+    assert [r["coder"] for r in note["candidates"]] == [PRIMARY, TRIAL]
+    assert (w.folder / "primary.patch").read_bytes() == w.inputs[0][2]
+    result = comparison(w, "import-generated comparison")
+    assert result["coverage"] == dict(matched=1, outcome=1, added=1, deleted=1, seconds=1,
+                                      findings=0, tokens=dict.fromkeys(BUCKETS, 0))
+    pair, = result["pairs"]
+    for key, added, deleted in (("primary", 2, 1), ("trial", 1, 2)):
+        assert (pair[key]["added"], pair[key]["deleted"]) == (added, deleted)
+        assert pair[key]["tokens"] == dict.fromkeys(BUCKETS, dict(known=0, unknown_rows=1))
+    text = invoke(w, "report", "--phase-dir", PHASE)
+    assert text.returncode == 0 and "Matched comparison" in text.stdout and "fixture-private" not in text.stdout
+    assert not (w.box / "home/fixture-private-launch").exists()
+
+
+@pytest.fixture(scope="module")
+def retained(tmp_path_factory):
+    w = experiment(tmp_path_factory.mktemp("retained"))
+    evidence(w)
+    return w
+
+
+def exclusion(w, reason):
+    data = report(w)["comparison"]
+    assert data["coverage"] == dict(matched=0, outcome=0, added=0, deleted=0, seconds=0,
+                                    findings=0, tokens=dict.fromkeys(BUCKETS, 0))
+    pair, = data["pairs"]
+    assert not pair["eligible"] and pair["reason"] == reason
+
+
+@pytest.mark.parametrize("mutation,reason", [
+    (dict(coder=PRIMARY), "duplicate_identity"), (dict(run="primary"), "duplicate_identity"),
+    (dict(base="1" * 40), "base_mismatch"), (dict(contract_sha256="1" * 64), "contract_mismatch"),
+    (dict(rounds_sha256="1" * 64), "stale_rounds"), (dict(patch_sha256="1" * 64), "patch_mismatch"),
+    (dict(workspace_sha256="1" * 64), "isolation"), (dict(tests=[dict(path="verify.py", exit=1)]), "outcome_mismatch"),
+    (dict(tests=[dict(path="verify.py", exit=False)]), "invalid_test"),
+    (dict(tests=[dict(path="other.py", exit=0)]), "missing_test"),
+    (dict(tests=[dict(path="verify.py", exit=0)] * 2), "invalid_test"),
+    (dict(usage=[dict.fromkeys(BUCKETS, -1)]), "invalid_usage"),
+    (dict(review=[{"id": "F", "class": "blocking", "reproduced": True}] * 2), "invalid_evidence"),
+    (dict(prompt="fixture-private"), "invalid_evidence"),
+])
+def test_candidate_binding(retained, mutation, reason):
+    path = retained.folder / "comparison.json"
+    raw = path.read_bytes()
+    data = json.loads(raw)
+    data["candidates"][1].update(mutation)
+    try:
+        path.write_bytes(encoded(data))
+        exclusion(retained, reason)
+    finally:
+        path.write_bytes(raw)
+
+
+@pytest.mark.parametrize("change,reason", [
+    ("remove", "no_consent"), ("primary", "no_consent"), ("sampling", "no_consent"), ("capacity", "capacity"),
+    ("reservation", "not_reserved"), ("tamper", "stale_result"), ("patch", "patch_mismatch"),
+    ("prune", "incomplete"), ("link", "unsafe_path"), ("duplicate", "duplicate_key"),
+])
+def test_evidence_authority(retained, change, reason):
+    w = retained
+    local = w.root / ".devtools/coders.local.toml"
+    path = {"reservation": w.root / ".git/coders-trials.sqlite3", "tamper": w.result,
+            "patch": w.result.with_name("trial.patch"), "prune": w.folder / "comparison.json",
+            "duplicate": w.folder / "comparison.json", "link": w.folder / "comparison.json"}.get(change, local)
+    original = path.read_bytes()
+    try:
+        if change == "link":
+            path.unlink()
+            path.symlink_to(w.root / "brief.md")
+        elif change in ("reservation", "remove", "prune"):
+            path.unlink()
+        elif change == "duplicate":
+            path.write_bytes(b'{"version":1,' + original[1:])
+        elif change in ("tamper", "patch"):
+            path.write_bytes(original + b" ")
+        elif change == "primary":
+            path.write_bytes(original.replace(PRIMARY.encode(), b"claude/different"))
+        elif change == "sampling":
+            path.write_bytes(original.replace(b"every=1", b"every=0"))
+        else:
+            path.write_bytes(original.replace(b"phase=1", b"phase=0"))
+        exclusion(w, reason)
+    finally:
+        path.unlink(missing_ok=True)
+        path.write_bytes(original)
+
+
+def test_trial_refuses_before_reservation(tmp_path):
+    w = project(tmp_path)
+    w.phase.mkdir(parents=True)
+    (w.root / ".devtools").mkdir()
+    local = w.root / ".devtools/coders.local.toml"
+    trap = w.tools / "qwen"
+    trap.write_text('#!/bin/sh\ntouch "$HOME/fixture-private-launch"\nexit 95\n')
+    trap.chmod(0o700)
+    args = ["trial", "--phase-dir", PHASE, "--task", TASK, "--primary", PRIMARY, "--coder", TRIAL,
+            "--brief", "brief.md", "--base", w.base, "--command", json.dumps(["qwen", "-m", "{model}"]),
+            "--test", json.dumps([sys.executable, "-B", "verify.py"]), "--one-round", "--timeout", "10",
+            "--allow", "answer.py", "--max-added", "4", "--contract", "contract.json"]
+    assert cli(w, *args) == {"selected": []}
+    local.write_text('[trials]\ncoders=["qwen/fixture-b"]\nprimaries=["codex"]\nevery=1\nmax_runs_per_phase=1\n')
+    before = feature_snapshot(w.box)
+    for flag, value, reason in [
+        ("--max-added", "5", "budget_mismatch"), ("--allow", "other.py", "budget_mismatch"),
+        ("--timeout", "20", "budget_mismatch"), ("--brief", "answer.py", "brief_mismatch"),
+        ("--primary", "codex/other", "identity_mismatch"), ("--contract", "../contract.json", "unsafe_path"),
+        ("--test", json.dumps([sys.executable, "-B", "other.py"]), "test_mismatch"),
+    ]:
+        bad = args.copy()
+        bad[bad.index(flag) + 1] = value
+        done = invoke(w, *bad)
+        assert (done.returncode, done.stderr.strip()) == (2, "coders: comparison refused: " + reason)
+    assert feature_snapshot(w.box) == before
+
+
+def test_retry_and_exhaustion(tmp_path):
+    w = project(tmp_path, rounds=2)
+    primary = shutil.copytree(w.root, w.box / "primary")
+    (primary / "answer.py").write_text(FIRST)
+    subprocess.run([sys.executable, "-B", "verify.py"], cwd=primary, env=w.env, check=True, timeout=10)
+    (w.root / ".devtools").mkdir()
+    (w.root / ".devtools/coders.local.toml").write_text(
+        '[trials]\ncoders=["qwen/fixture-b"]\nprimaries=["codex"]\nevery=0\nmax_runs_per_phase=1\n')
+    w.phase.mkdir(parents=True)
+    cli(w, "round", "--phase-dir", PHASE, "--task", TASK, "--coder", PRIMARY, "--round", "1",
+        "--outcome", "accepted", "--scope-exit", "0", "--added", "2", "--seconds", "0", "--discarded")
+    tool = w.tools / "qwen"
+    code = ("import sys\nfrom pathlib import Path\n"
+            f"Path('answer.py').write_text({SECOND!r} if 'Focused test output' in sys.stdin.read() else {FAILED!r})")
+    tool.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-I", "-B", "-c", code]) + "\n")
+    tool.chmod(0o700)
+    args = ("trial", "--phase-dir", PHASE, "--primary", PRIMARY, "--task", TASK)
+    assert cli(w, *args) == {"selected": []}
+    result = cli(w, *args, "--request", "--coder", TRIAL, "--brief", "brief.md", "--base", w.base,
+                 "--command", json.dumps(["qwen", "-m", "{model}"]), "--contract", "contract.json",
+                 "--test", json.dumps([sys.executable, "-B", "verify.py"]), "--timeout", "10",
+                 "--allow", "answer.py", "--max-added", "4")
+    rows = json.loads((w.root / result["result"]).read_bytes())["rounds"]
+    assert [r["test_exit"] for r in rows] == [1, 0]
+    for _ in range(2):
+        assert cli(w, "trial", "--phase-dir", PHASE, "--import-result", result["result"],
+                   "--primary-tree", primary, "--primary-test-exit", "0") == {"imported": 2}
+    before = feature_snapshot(tmp_path)
+    assert cli(w, *args, "--request", "--task", "04-01-T2")["selected"] == []
+    assert feature_snapshot(tmp_path) == before
+    data = report(w)["comparison"]
+    pair, = data["pairs"]
+    assert data["coverage"]["matched"] == data["coverage"]["seconds"] == 1
+    assert pair["primary"]["seconds"] == 0 and pair["trial"]["attempts"] == 2
+    assert pair["trial"]["seconds"] == sum(row["seconds"] for row in rows)
+    assert (pair["trial"]["added"], pair["trial"]["outcome"]) == (1, "accepted")
+
+
+def test_legacy_skips_and_missing_primary(tmp_path):
+    w = project(tmp_path)
+    w.phase.mkdir(parents=True)
+    legacy = dict(version=1, task=TASK, coder=TRIAL, run="trial/" + TRIAL, round=1, added=0,
+                  outcome="failed", scope_exit=0, seconds=0, kept=False)
+    skipped = dict(legacy, task="04-01-T2", version=2, trial=True, cli_exit="not run", scope_exit="not run",
+                   test_exit="not run", outcome="coder-not-run")
+    (w.phase / "coders-rounds.jsonl").write_bytes(encoded(legacy) + b"\n" + encoded(skipped) + b"\n")
+    data = report(w)
+    assert data["trials"][0]["unmeasured"] == 1
+    assert data["comparison"]["coverage"]["matched"] == 0
+    assert data["comparison"]["pairs"] == [
+        dict(eligible=False, reason="unmeasured", outcome="failed", attempts=1),
+        dict(eligible=False, reason="incomplete", outcome="coder-not-run", attempts=1),
+    ]
+
+
+def test_committed_inputs_and_patch_replay(retained):
+    """Use the original Git evidence, including non-matching hunks with a fresh sidecar digest."""
+    w = retained
+    path = w.folder / "comparison.json"
+    patch_path = w.folder / "primary.patch"
+    original, patch = path.read_bytes(), patch_path.read_bytes()
+    try:
+        for altered in (patch.replace(b"total = n * 2", b"total = n * 3"),
+                        patch.replace(b"-    total = n", b"-    total = 2")):
+            assert altered != patch
+            data = json.loads(original)
+            data["candidates"][0]["patch_sha256"] = digest(altered)
+            path.write_bytes(encoded(data))
+            patch_path.write_bytes(altered)
+            exclusion(w, "patch_mismatch")
+    finally:
+        path.write_bytes(original)
+        patch_path.write_bytes(patch)
+
+
+@pytest.mark.parametrize("edit,reason", [
+    (dict(requirements={}), "requirements"),
+    (dict(brief_sha256="a" * 64), "input_mismatch"),
+    (dict(tests=[]), "missing_test"),
+    (dict(tests=[dict(path="verify.py", sha256="a" * 64)]), "input_mismatch"),
+    (dict(paths=["verify.py"]), "scope_mismatch"),
+    (dict(max_rounds=True), "budget_mismatch"),
+    (dict(timeout=0), "budget_mismatch"),
+])
+def test_bad_committed_contract(tmp_path, edit, reason):
+    w = project(tmp_path)
+    path = w.root / "contract.json"
+    path.write_bytes(encoded(dict(json.loads(path.read_bytes()), **edit)))
+    git(w.root, "commit", "-qam", "Change one committed input")
+    base = git(w.root, "rev-parse", "HEAD")
+    path.write_bytes(git(w.root, "show", w.base + ":contract.json").encode())
+    # Restoring the working copy cannot repair a malformed lock on the chosen base.
+    reader = runpy.run_path(str(w.script))["compare"]
+    with pytest.raises(ValueError, match="comparison refused: " + reason):
+        reader("locked", w.root, base, "contract.json", TASK, PRIMARY)
+
+
+def test_new_and_deleted_text_replay(tmp_path):
+    w = project(tmp_path)
+    (w.root / "answer.py").unlink()
+    (w.root / "replacement.py").write_bytes(b"line one\nline two")
+    git(w.root, "add", "-A")
+    patch = subprocess.check_output(["git", "diff", "--binary", "--full-index", "--no-renames", w.base],
+                                    cwd=w.root, env=w.env)
+    reader = runpy.run_path(str(w.script))["compare"]
+    spec = dict(paths=["answer.py", "replacement.py"], max_added=2)
+    assert reader("changes", w.root, w.base, patch, spec) == (2, 3)
+    with pytest.raises(ValueError, match="scope_mismatch"):
+        reader("changes", w.root, w.base, patch, dict(spec, max_added=1))
+    with pytest.raises(ValueError, match="patch_mismatch"):
+        reader("changes", w.root, w.base, patch.replace(b"+++ b/replacement.py", b"+++ b/verify.py"), spec)

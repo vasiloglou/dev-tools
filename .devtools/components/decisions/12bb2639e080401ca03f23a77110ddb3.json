@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Probe matching and incomplete evidence with installed coders report on both providers.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "185e06172d5d4931893195ffed467889"
+  ],
+  "version": 1,
+  "id": "12bb2639e080401ca03f23a77110ddb3"
+}

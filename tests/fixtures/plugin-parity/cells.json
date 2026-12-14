@@ -207,11 +207,12 @@
     },
     "attribution": {
       "mode": "both",
-      "positive": "Emit a Coded-By trailer with explicit model and CLI version",
-      "negative": "Reject an unknown tool and preserve the milestone pool opt-in",
+      "positive": "Emit a Coded-By trailer and measure an isolated pair with partial token coverage",
+      "negative": "Preserve pool opt-in and reject unknown tools, repeated identities, missing tests, disallowed paths and absent consent",
       "owners": {
         "skills/coders/SKILL.md": "coders stamp --tool TOOL --model MODEL",
-        "skills/coders/scripts/coders_tool.py": "@coders_tool"
+        "skills/coders/scripts/coders_tool.py": "@coders_tool",
+        "skills/coders/scripts/trial_comparison.py": "@trial_comparison"
       }
     },
     "usage": {
@@ -366,8 +367,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtm": "cbe6d7e38e6f8a90124dd8b149eaf5ec0b92822307de832b9eed7ceb04545e5f",
-      "dvtp": "001208aa6433a56126cf0d3b492a0aab9005e8c2b4a564fefdb1d335d931c004"
+      "dvtm": "0f87a783f6e693ae1c6e2a4f39785540e1d545d559cce8a77eb5fe36ef01a786",
+      "dvtp": "8d4106a79ada1e43b973ae6efe7ef1dbe77bfcecd0a83ecd1c82eba04af62c78"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtm": "be2bda8a28a87d2d010b71d18fddb8a17351e0339485269d0af80dbadbee2b16",
@@ -423,8 +424,8 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtm": "558698b3f22fa4b89ecaae3101b93afaf6673834c6c5a1f1253d067eab59c7d5",
-      "dvtp": "4ea7855afc3de609b433f67b5cdadeab9f46d116d5536a986cf662431dfc06c0"
+      "dvtm": "d5b5c7c48a2ce922cad4090c4c357326e3d446e2f846ef2519ba35ba26a13f24",
+      "dvtp": "e791a72614fed4a98c4ffe4644982bdc6732b3eda503f92fee067e907babd322"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -455,8 +456,8 @@
     "skills/process-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-phase/references/implement.md": {
-      "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
-      "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
+      "dvtp": "c72f5a73d7205e3d82b32bd6f6a14c05ea8e06c58dd497b6e44c86995dfacd11",
+      "dvtm": "273fbaa9df59e62cb2c4c2b0936d04f4458dd437b7759606433478cd28483533"
     },
     "skills/process-phase/references/milestone-record-format.md": "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
@@ -514,8 +515,8 @@
     "skills/process-roadmap-phase/references/discuss.md": "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6",
     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-roadmap-phase/references/implement.md": {
-      "dvtp": "f1b9a5e0509cbfe1813f38dedc1d804b5fa56459eeb83df3ffff5908b92e3f91",
-      "dvtm": "c31829727aecafdbcb4479f312f8cb74b114c8bd1f92c1a96253bc063b6626d3"
+      "dvtp": "c72f5a73d7205e3d82b32bd6f6a14c05ea8e06c58dd497b6e44c86995dfacd11",
+      "dvtm": "273fbaa9df59e62cb2c4c2b0936d04f4458dd437b7759606433478cd28483533"
     },
     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-roadmap-phase/references/plan.md": {
@@ -696,6 +697,22 @@
         ]
       ],
       "coders: unknown tool\n"
+    ],
+    "trial_comparison": [
+      [
+        true,
+        2,
+        2,
+        "test-failed",
+        1,
+        1
+      ],
+      [
+        "comparison refused: same_coder",
+        "comparison refused: missing_test",
+        "comparison refused: scope_mismatch",
+        "comparison refused: no_consent"
+      ]
     ],
     "usage_accounting": [
       [

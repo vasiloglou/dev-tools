@@ -84,7 +84,24 @@ coder	tasks	rounds	scope refusals	rounds/task	first acceptance
 claude/stuck	1	1	0	1/1 (1.00)	0/0 (undefined)
 codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
   <p class="caption">Rounds section from <code>coders report --phase-dir .planning/phases/04-quality</code> in a disposable checkout.</p>
-  <h2>Comparing a trial with its primary</h2>
+  <h2 id="matched">Comparing a trial with its primary</h2>
+  <p>The older task totals below can combine different inputs. To measure a matched pair,
+    lock the brief, requirements, test, scope and budget on the common base.
+    Follow the coders skill to retain the isolated primary and trial privately.
+    Use <code>coders report --phase-dir FOLDER --json</code> or
+    <code>coders report --wave PATH/packet.json --json</code> for an approved milestone wave.
+    Neither report starts a coder or chooses a patch.</p>
+  <p>Read <code>comparison.pairs</code> for outcomes, attempts and exclusions.
+    A failed test is still a measurement. A missing test removes the pair.
+    Each metric in <code>coverage</code> counts pairs where both sides were measured.
+    A missing review leaves findings unknown. Missing tokens narrow the
+    corresponding bucket without changing measured zeros.</p>
+  <p>Offline example from the repository root with Python 3.11+ and pytest installed</p>
+  <pre class="code">python -m pytest tests/test_trial_comparison.py -q -k 'matched_implementations or failed_trial_and_partial_coverage or trial_import_comparison'</pre>
+  <p>The disposable two-input exercise checks a primary with two additions and one deletion
+    against a trial with one addition and two deletions. Synthetic fresh-input totals are
+    20 and 10. The failure example keeps one measured outcome and zero pairs with complete
+    cache-write counts. These checks establish consistency, without a cost or quality ranking.</p>
   <p>One Qwen trial implemented the same adjacent-runs brief as the primary. Its CLI, scope gate and test all exited 0. The supervisor imported the result after verifying the primary checkout’s dirty files and index.</p>
   <div class="terminal"><pre>trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
 qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the existing literal scope gate. Reject check_rule_decs because a rule register cannot validate text hunks or line counts.",
+  "files": [
+    "skills/coders/scripts/trial_comparison.py"
+  ],
+  "receipts": [
+    "e8e63b519a3e44c4a28d731be29e1db2"
+  ],
+  "version": 1,
+  "id": "3157b5e319c647aba4e9df32dd6f5330"
+}

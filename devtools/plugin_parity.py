@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "aeb6adc2df8185410892efbb953c3b9583d1273c7d28701679763694fb76b676"
+CASE_SHA256 = "ae1fa60e56ee8fac1db5b81ac9a0af2eeb4e66b819d46d09edde1ab14b20d65f"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -110,7 +110,8 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
-ADDITIONS.update({"skills/commit-checks/scripts/governed.py",
+ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
+                  "skills/commit-checks/scripts/governed.py",
                   "skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
                   "skills/commit-checks/references/feature-inventory.json"})
 
@@ -766,6 +767,53 @@ class Probes:
         settings = load(path)["load_settings"]
         enabled = self.modes(lambda: settings(self.root)["pool_script"] is not None)
         return [observed(out, "Coded-By: codex/sample; cli=1\n"), enabled], err
+
+    def trial_comparison(self, path):
+        caller = path.with_name("coders_tool.py")
+        compare = load(caller)["compare"]
+        self.save_route("phase")
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
+            project = project_at(Path(tmp))
+            shutil.copyfile(self.root / CONFIG, project / CONFIG)
+            phase = project / ".planning/phases/01-test"
+            phase.mkdir(parents=True)
+            legacy = dict(version=1, task="T1", run="trial/qwen/b", coder="qwen/b", round=1,
+                          scope_exit=0, added=1, seconds=0, kept=False, outcome="failed")
+            (phase / "coders-rounds.jsonl").write_text(json.dumps(legacy) + "\n")
+            invoke(project, "git", "add", ".")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Legacy trial")
+            before = _snapshot(project)
+            with chdir(project):
+                out, _ = command(caller, "report", "--phase-dir", str(phase), "--json")
+            history = json.loads(out)["comparison"]
+            observed(history["coverage"]["matched"], 0)
+            observed(history["pairs"][0]["reason"], "unmeasured")
+            require(before == _snapshot(project), "comparison changed project evidence")
+        (self.root / CONFIG).unlink()
+        buckets = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
+        item = dict(coder="codex/a", tests=[dict(path="locked", exit=0)], seconds=7, review=[],
+                    usage=[dict(zip(buckets, [20, 7, 4, 9, 2]))])
+        trial = dict(item, coder="qwen/b", seconds=0, tests=[dict(path="locked", exit=1)], review=None,
+                     usage=[dict(zip(buckets, [10, 0, None, 10, 2]))])
+        contract = dict(paths=["src/sample.py"], max_added=2)
+        lines = compare("scope", {"src/sample.py": (2, 1)}, contract)
+        primary = compare("metrics", item, ["locked"], lines, [])
+        other = compare("metrics", trial, ["locked"], (1, 2), [])
+        result = compare("summarize", [compare("match", primary, other)])
+        coverage = result["coverage"]
+        observed(coverage, dict(matched=1, outcome=1, seconds=1, added=1, deleted=1, findings=0,
+                                tokens=dict(zip(buckets, [1, 1, 0, 1, 1]))))
+        pair, = result["pairs"]
+        out = [pair["eligible"], primary["added"], other["deleted"], other["outcome"],
+               other["tokens"]["cache_write"]["unknown_rows"], coverage["tokens"]["cache_read"]]
+        failures = [
+            refused("same_coder", compare, "match", primary, primary),
+            refused("missing_test", compare, "metrics", dict(trial, tests=[]), ["locked"], (1, 2), []),
+            refused("scope_mismatch", compare, "scope", {"other": (2, 1)}, contract),
+            refused("no_consent", compare, "consent", self.root, "T1", "qwen/b", "codex/a", True, 1),
+        ]
+        return observed(out, [True, 2, 2, "test-failed", 1, 1]), failures
 
     def usage_accounting(self, path):
         parse = load(path)["codex_observation"]
@@ -1705,7 +1753,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 45, "coverage: expected 45 executable probes")
+    require(len(requests) == 46, "coverage: expected 46 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

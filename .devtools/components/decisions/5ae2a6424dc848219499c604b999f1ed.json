@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the release caller pins. Reject ignored_inventory because the release gate validates committed exports only.",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "f3abb79f356b4d1fad3b019c7d48bcdd"
+  ],
+  "version": 1,
+  "id": "5ae2a6424dc848219499c604b999f1ed"
+}

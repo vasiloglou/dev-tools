@@ -342,6 +342,15 @@ a material change needs an additional approved wave.
 For a requested comparison put a second track after its primary with the
 same requirements, paths and budget, a different configured coder and
 `"trial_of":"reader"`. Honor local consent and the cap across waves.
+For a measured comparison, lock the acceptance cases before admission.
+Give each isolated candidate the approved spec and the same scoped
+requirements, paths and line limit. Retain each assignment, candidate
+commit and observed exit for every locked case. Follow the coders skill
+for private wave observations and `coders report --wave PATH/packet.json --json`
+after committing the packet. A missing test or an unlocked wave cannot
+support a matched comparison. Reporting gives no permission to launch
+or adopt a trial.
+
 For a declared cost boundary also include, on the affected track,
 `"rehearsal":{"entry":"report","request":{"count":1},"assets":["data/sample"],"modes":["start","resume"],"dec":"DEC-010"}`.
 Keep one such entry per wave. Keep every track's writes clear of the

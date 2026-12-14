@@ -750,7 +750,7 @@ def write_round(root, args, settings):
     print(json.dumps(row, sort_keys=True))
 
 
-def store_rounds(root, path, incoming, settings, replace=False, idempotent=False):
+def store_rounds(root, path, incoming, settings, replace=False, idempotent=False, evidence=None):
     common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
     with (common / "coders-rounds.lock").open("a+b") as lock:
         if os.name == "nt":
@@ -766,8 +766,16 @@ def store_rounds(root, path, incoming, settings, replace=False, idempotent=False
             if key in rows and not replace and not (idempotent and rows[key] == row):
                 raise ValueError(f"duplicate round {key}; use --replace")
             rows[key] = row
+        observations = evidence(rows) if evidence else []
         temporary = None
         try:
+            for target, data in observations:
+                if target.exists() and target.read_bytes() == data:
+                    continue
+                with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as temp:
+                    temporary = Path(temp.name)
+                    temp.write(data)
+                os.replace(temporary, target)
             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as out:
                 temporary = Path(out.name)
                 for identity in sorted(rows):
@@ -931,7 +939,13 @@ def available_trials(root, phase, task, roster, cap, ledger, reserve=None):
     prior = {(r["task"], r["coder"]) for r in ledger.values() if r["run"] != "primary"}
     def choices():
         return [c for c in roster if (task, c) not in prior][:max(0, cap - len(prior))]
-    if reserve is None and not db_path.exists():
+    if db_path.is_symlink():
+        raise ValueError("invalid reservation path")
+    if reserve is None:
+        if db_path.exists():
+            with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)) as db:
+                if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='runs'").fetchone():
+                    prior.update(db.execute("SELECT task,coder FROM runs WHERE phase=?", (phase_key,)))
         return choices()
     with closing(sqlite3.connect(db_path, timeout=30)) as db:
         db.execute("BEGIN IMMEDIATE")
@@ -997,6 +1011,7 @@ def execute_trial(root, args, settings, base, command, test, brief, log_dir):
     prompt = brief
     with tempfile.TemporaryDirectory(prefix="coders-trial-") as tmp:
         tree = Path(tmp)
+        args.workspace_sha256 = hashlib.sha256(os.fsencode(tree.resolve())).hexdigest()
         trial_git(tree, local_env, "init", "-q")
         trial_git(tree, local_env, "fetch", "--quiet", "--no-tags", "--depth=1", "--", str(root), base)
         trial_git(tree, local_env, "checkout", "--quiet", "--detach", base)
@@ -1051,7 +1066,20 @@ def execute_trial(root, args, settings, base, command, test, brief, log_dir):
     return rounds, logs, patch
 
 
-def import_trial(root, phase, path, settings):
+COMPARISON = HERE.with_name("trial_comparison.py")
+
+
+def compare(action, *args):
+    module = runpy.run_path(str(COMPARISON), init_globals={"coders": globals()})
+    try:
+        return module[action](*args)
+    except module["Excluded"] as exc:
+        raise ValueError("comparison refused: " + str(exc)) from None
+    except module["INVALID"]:
+        raise ValueError("comparison refused: invalid evidence") from None
+
+
+def import_trial(root, phase, path, settings, args):
     path = root / path
     if path.resolve() != path or phase not in path.parents or path.name != "result.json":
         raise ValueError("expected a trial result in the selected phase")
@@ -1081,14 +1109,22 @@ def import_trial(root, phase, path, settings):
             raise ValueError("trial result and round identities disagree")
     if len(rows) == 2 and (rows[0]["outcome"] != "test-failed" or rows[0]["test_exit"] in (124, 127)):
         raise ValueError("only a failing test gets a follow-up")
-    store_rounds(root, phase / ROUND_FILE, rows, settings, idempotent=True)
+    def prepare(ledger):
+        return compare("prepare", root, phase, args, result, ledger)
+    store_rounds(root, phase / ROUND_FILE, rows, settings, idempotent=True,
+                 evidence=prepare if args.primary_tree else None)
     return dict(imported=len(rows))
 
 
 def trial(root, args, settings):
     phase = round_path(root, args.phase_dir, settings).parent
+    if args.primary_tree is not None or args.primary_test_exit is not None:
+        if not args.import_result or not args.primary_tree or args.primary_test_exit is None:
+            raise ValueError("supply --primary-tree and --primary-test-exit only with --import-result")
+    if args.contract and args.import_result:
+        raise ValueError("the trial receipt selects the contract at import")
     if args.import_result:
-        return import_trial(root, phase, args.import_result, settings)
+        return import_trial(root, phase, args.import_result, settings, args)
     task_id(args.task)
     if not args.primary:
         raise ValueError("--primary is required")
@@ -1131,6 +1167,9 @@ def trial(root, args, settings):
     if "{brief}" in command:
         brief.decode()
     folder = trial_folder(phase, args.task, args.coder)
+    record = None
+    if args.contract or COMPARISON.is_file() and (root / "contract.json").is_file():
+        record = compare("admission", root, args, base, brief, test, folder)
     if folder.exists() or args.coder not in available(args.coder):
         return dict(selected=[])
     print("trial evidence: " + str(folder.relative_to(root)), file=sys.stderr, flush=True)
@@ -1155,6 +1194,10 @@ def trial(root, args, settings):
         stage.mkdir()
         (stage / "trial.patch").write_bytes(patch)
         (stage / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        if record:
+            record.update(workspace_sha256=args.workspace_sha256,
+                          result_sha256=hashlib.sha256((stage / "result.json").read_bytes()).hexdigest())
+            (stage / "comparison-run.json").write_text(json.dumps(record), encoding="utf-8")
         stage.rename(folder)
     return dict(selected=[args.coder], result=str((folder / "result.json").relative_to(root)))
 
@@ -1211,7 +1254,9 @@ def main(argv=None):
     p.add_argument("--by", choices=["component", "file", "folder"])
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("report")
-    p.add_argument("--phase-dir")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--phase-dir")
+    source.add_argument("--wave", help="compare a retained milestone wave packet")
     p.add_argument("--since")
     p.add_argument("--by", choices=["coder", "component"], default="coder")
     p.add_argument("--json", action="store_true")
@@ -1230,6 +1275,9 @@ def main(argv=None):
     p.add_argument("--phase-dir", required=True)
     for name in ("task", "primary", "coder", "base", "brief", "command", "test", "import-result"):
         p.add_argument("--" + name)
+    p.add_argument("--contract")
+    p.add_argument("--primary-tree")
+    p.add_argument("--primary-test-exit", type=int)
     p.add_argument("--request", action="store_true")
     p.add_argument("--one-round", action="store_true")
     p.add_argument("--allow", action="append")
@@ -1255,17 +1303,26 @@ def main(argv=None):
         elif args.cmd == "stamp":
             print(stamp(root, args, settings))
         elif args.cmd == "report":
-            phases = read_phase_rounds(root, args.phase_dir, settings)
-            report = report_rows(root, args.since, args.by, settings)
+            phases = {} if args.wave else read_phase_rounds(root, args.phase_dir, settings)
+            if args.wave:
+                if args.since or args.by != "coder":
+                    raise ValueError("wave comparison does not take Git history filters")
+                report = dict(comparison=compare("wave", root, args.wave))
+            else:
+                report = report_rows(root, args.since, args.by, settings)
             if phases:
                 report["rounds"] = round_report(phases)
                 trials = trial_report(phases)
                 if trials:
                     report["trials"] = trials
+                    if args.phase_dir and COMPARISON.is_file():
+                        phase, ledger = next(iter(phases.items()))
+                        report["comparison"] = compare("roadmap", root, root / phase, ledger)
             if args.json:
                 print(json.dumps(report))
             else:
-                print_report(report)
+                if not args.wave:
+                    print_report(report)
                 if phases:
                     print_round_report(report["rounds"])
                 if "trials" in report:
@@ -1276,6 +1333,8 @@ def main(argv=None):
                         share = f"{rate['numerator']}/{rate['denominator']} ({percent})"
                         print(row["coder"], row["runs"], share, row["paired"], row["paired_primary_added"],
                               row["paired_trial_added"], row["unmeasured"], sep="\t")
+                if "comparison" in report:
+                    print("Matched comparison", json.dumps(report["comparison"], sort_keys=True))
         elif args.cmd == "check":
             phase_tasks = set() if args.phase_dir else None
             rows, n = check_rows(root, args.base, args.pending, settings, phase_tasks)

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Check the new helper in the installed trial report including a missing locked outcome.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "426ffdf45f384208a5d1392aa22d2d2e"
+  ],
+  "version": 1,
+  "id": "906e085b573142d4a0ac8d4f46a97b0b"
+}

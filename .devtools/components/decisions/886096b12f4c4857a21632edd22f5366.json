@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the existing phase reservation query for read-only previews. Reject track_cap for this join because live concurrency limits cannot count consumed phase reservations.",
+  "files": [
+    "skills/coders/scripts/coders_tool.py"
+  ],
+  "receipts": [
+    "7fdab184b43640288be7672cc36d5a82"
+  ],
+  "version": 1,
+  "id": "886096b12f4c4857a21632edd22f5366"
+}

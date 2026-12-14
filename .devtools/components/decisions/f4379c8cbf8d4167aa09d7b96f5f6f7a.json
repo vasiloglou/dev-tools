@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Reuse the committed milestone admission and native test lock. Reject wave_supervisor_locks because it maps roadmap lock paths, not native wave assignments.",
+  "files": [
+    "skills/coders/scripts/trial_comparison.py"
+  ],
+  "receipts": [
+    "49d70557085342cf82d72f2e13a92d50"
+  ],
+  "version": 1,
+  "id": "f4379c8cbf8d4167aa09d7b96f5f6f7a"
+}

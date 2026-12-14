@@ -44,23 +44,64 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `validate_round(row, tools)` | function | 698 | (no docstring) |
 | `read_rounds(path, tools)` | function | 729 | (no docstring) |
 | `write_round(root, args, settings)` | function | 745 | (no docstring) |
-| `store_rounds(root, path, incoming, settings, replace, idempotent)` | function | 753 | (no docstring) |
-| `read_phase_rounds(root, phase, settings)` | function | 781 | (no docstring) |
-| `check_round_commits(root, phase, phase_tasks, settings)` | function | 790 | (no docstring) |
-| `round_report(phases)` | function | 835 | (no docstring) |
-| `print_round_report(report)` | function | 866 | (no docstring) |
-| `measured_outcome(cli, scope, test, gate_error)` | function | 881 | (no docstring) |
-| `trial_folder(phase, task, coder)` | function | 907 | (no docstring) |
-| `trial_candidates(policy, task, primary, request)` | function | 915 | (no docstring) |
-| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 926 | Serialize cap and duplicate checks across all tracks of this checkout family. |
-| `trial_argv(raw, label)` | function | 947 | (no docstring) |
-| `trial_process(argv, tree, env, data, timeout)` | function | 954 | Keep provider output private. Stop the process group when its time expires. |
-| `trial_git(tree, env, *args)` | function | 981 | (no docstring) |
-| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 989 | (no docstring) |
-| `import_trial(root, phase, path, settings)` | function | 1054 | (no docstring) |
-| `trial(root, args, settings)` | function | 1088 | (no docstring) |
-| `trial_report(phases)` | function | 1162 | (no docstring) |
-| `main(argv)` | function | 1188 | (no docstring) |
+| `store_rounds(root, path, incoming, settings, replace, idempotent, evidence)` | function | 753 | (no docstring) |
+| `read_phase_rounds(root, phase, settings)` | function | 789 | (no docstring) |
+| `check_round_commits(root, phase, phase_tasks, settings)` | function | 798 | (no docstring) |
+| `round_report(phases)` | function | 843 | (no docstring) |
+| `print_round_report(report)` | function | 874 | (no docstring) |
+| `measured_outcome(cli, scope, test, gate_error)` | function | 889 | (no docstring) |
+| `trial_folder(phase, task, coder)` | function | 915 | (no docstring) |
+| `trial_candidates(policy, task, primary, request)` | function | 923 | (no docstring) |
+| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 934 | Serialize cap and duplicate checks across all tracks of this checkout family. |
+| `trial_argv(raw, label)` | function | 961 | (no docstring) |
+| `trial_process(argv, tree, env, data, timeout)` | function | 968 | Keep provider output private. Stop the process group when its time expires. |
+| `trial_git(tree, env, *args)` | function | 995 | (no docstring) |
+| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 1003 | (no docstring) |
+| `compare(action, *args)` | function | 1072 | (no docstring) |
+| `import_trial(root, phase, path, settings, args)` | function | 1082 | (no docstring) |
+| `trial(root, args, settings)` | function | 1119 | (no docstring) |
+| `trial_report(phases)` | function | 1205 | (no docstring) |
+| `main(argv)` | function | 1231 | (no docstring) |
+
+## skills.coders.scripts.trial_comparison — `skills/coders/scripts/trial_comparison.py`
+Components: coders.attribution
+Read-only comparison of supervised candidates. No provider or test execution.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Excluded` | class(ValueError) | 26 | Only constant reason codes leave the evidence reader. |
+| `require(ok, reason)` | function | 30 | (no docstring) |
+| `fields(obj, keys)` | function | 35 | (no docstring) |
+| `number(n)` | function | 39 | (no docstring) |
+| `decode(raw)` | function | 43 | (no docstring) |
+| `fingerprint(value)` | function | 51 | (no docstring) |
+| `native(value)` | function | 55 | (no docstring) |
+| `safe(path)` | function | 59 | (no docstring) |
+| `read(path)` | function | 67 | (no docstring) |
+| `relative(path)` | function | 72 | (no docstring) |
+| `git(root, *args)` | function | 79 | (no docstring) |
+| `common(root)` | function | 83 | (no docstring) |
+| `commit(root, oid)` | function | 87 | (no docstring) |
+| `blob(root, rev, path, optional)` | function | 93 | (no docstring) |
+| `policy(root)` | function | 102 | (no docstring) |
+| `consent(root, task, coder, primary, request, count)` | function | 113 | (no docstring) |
+| `locked(root, base, name, task, primary)` | function | 120 | (no docstring) |
+| `private_folder(root, folder)` | function | 142 | (no docstring) |
+| `admission(root, args, base, brief, test, folder)` | function | 152 | (no docstring) |
+| `changes(root, base, patch, contract)` | function | 171 | Replay full-index text hunks against Git blobs in memory, including creation and deletion. |
+| `scope(changed, contract)` | function | 223 | (no docstring) |
+| `metrics(item, tests, lines, rows)` | function | 230 | (no docstring) |
+| `match(primary, trial)` | function | 269 | (no docstring) |
+| `exclude(reason, **observed)` | function | 274 | (no docstring) |
+| `summarize(pairs)` | function | 278 | (no docstring) |
+| `reserved(root, phase, task, coder, primary, request, ledger)` | function | 288 | (no docstring) |
+| `receipt(root, phase, task, coder, ledger)` | function | 298 | (no docstring) |
+| `history(ledger, task, run)` | function | 318 | (no docstring) |
+| `roadmap_pair(root, phase, task, coder, ledger)` | function | 322 | (no docstring) |
+| `roadmap(root, phase, ledger)` | function | 369 | (no docstring) |
+| `prepare(root, phase, args, result, ledger)` | function | 381 | Build an optional private observation from an isolated primary before importing the trial. |
+| `track_lines(root, packet, key, assignment)` | function | 423 | (no docstring) |
+| `wave(root, path)` | function | 445 | Join an audited packet to its original committed admission, approval, test lock and local reservation. |
 
 ## skills.coders.scripts.usage_accounting — `skills/coders/scripts/usage_accounting.py`
 Components: coders.usage
