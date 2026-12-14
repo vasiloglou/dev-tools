@@ -608,6 +608,14 @@ table the contract describes: for every capability the phase builds, the
 searches run under the `components` skill's Consult steps and the decision.
 A capability with no recorded search is an open item, the same as an
 unharvested obligation.
+
+Before the owner gate, identify what the design assumes about existing
+behavior. Record the claims in `dvt-premises` and link only those it needs
+to authorized measurements in `dvt-observations`. Leave the gate pending
+if a needed probe is unavailable. Explain any redesign that removes the
+dependency. The rule applies under `auto=true` too. Never run commands
+from a declaration. A sync-only driver checks the same evidence manually.
+
 The test list includes a verification-selection ledger under
 [`references/verification-selection.md`](references/verification-selection.md):
 plan-mandated gates, direct phase tests, impact closure, and an explicit

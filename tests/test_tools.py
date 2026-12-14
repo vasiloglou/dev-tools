@@ -9376,6 +9376,9 @@ class RoadmapScan(MvpProject):
 
     def prepare_scan(self, *, single=False, mode=None):
         self.lock_scan(single=single, mode=mode)
+        self.plan_scan(single=single)
+
+    def plan_scan(self, *, single=False):
         self.run("advance", "--to", "tests_approved")
         self.first = self.folder / "01-01-PLAN.md"
         self.second = self.folder / "01-02-PLAN.md"
@@ -9536,10 +9539,10 @@ def test_gate_premise_milestone_replay(mvp):
     p.refuse("status", PREMISE_ERROR)
 
 
-def gate_premise_roadmap(p):
+def gate_premise_roadmap(p, *, revision=False):
     p.lock_scan()
     p.lock.unlink()
-    pair = gate_premise_scan(p)
+    pair = gate_premise_scan(p, revision=revision)
     context = p.context.read_text()
     proof = p.evidence / "prove.md"
     before, after = proof.read_text().split("## 5. Smallest")
@@ -9555,6 +9558,45 @@ def gate_premise_roadmap(p):
 
 
 PREMISE_LOCK = ("testlock", "--phase", "01", "--write", "--fixture", "sample")
+
+
+def test_gate_premise_roadmap_revision(roadmap_scan):
+    """A materialized candidate has project bytes but no Git directory of its own."""
+    p = roadmap_scan
+    pair, write = gate_premise_roadmap(p, revision=True)
+    write(gate_premise_notes(*pair))
+    p.run(*PREMISE_LOCK)
+    p.plan_scan()
+    p.approve_scan()
+    attempt = p.candidate()
+    result = p.run(*attempt, "--run-pytest")
+    assert p.run(*attempt) == result
+
+
+def test_gate_premise_roadmap_binding(roadmap_scan):
+    """Agreement on paper cannot replace the recorded bytes, including the last LF."""
+    p = roadmap_scan
+    (claim, observed), write = gate_premise_roadmap(p)
+    for value in ("a.txt\nb.csv", "", " "):
+        write(gate_premise_notes(dict(claim, expected=value), dict(observed, actual=value)))
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    for field in ("command", "statement"):
+        write(gate_premise_notes(dict(claim, **{field: " "}), dict(observed, **{field: " "})))
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    for ids in (("hidden", "hidden"), ("",), ("unknown",)):
+        write(gate_premise_notes(claim, observed, depends=ids))
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    (p.root / "link").symlink_to("listing.txt")
+    for path in ("frozen/../listing.txt", "link", str(p.root / "listing.txt")):
+        write(gate_premise_notes(claim, dict(observed, artifact=dict(observed["artifact"], path=path))))
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    write(gate_premise_notes(claim, dict(observed, authorized=1)))
+    p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    write(gate_premise_notes(claim, observed))
+    p.run(*PREMISE_LOCK)
+    (p.root / "listing.txt").write_text("a.txt\n")
+    p.blocked(PREMISE_ERROR, "advance", "--to", "tests_approved", "--override", "DEC-099")
+    assert not (p.root / "probe-ran").exists()
 
 
 def test_gate_premise_roadmap_lock(roadmap_scan):
@@ -9603,6 +9645,9 @@ def test_gate_premise_roadmap_replay(roadmap_scan):
     for changed in (gate_premise_notes(claim, other), gate_premise_notes(HIDDEN, depends=[]), ("", "")):
         write(changed)
         p.blocked(PREMISE_ERROR, *advance, "--override", "DEC-100", entry="process-roadmap-phase")
+        p.blocked(PREMISE_ERROR, *relock)
+        issues = p.run("check", "--prove", "01", error="CHECK_FAILED")["issues"]
+        assert any(re.search(PREMISE_ERROR, row["message"], re.I) for row in issues), issues
     write(valid)
     with (p.evidence / "prove.md").open("a") as proof:
         proof.write("\nA separate note about future CSV export.\n")

@@ -19,6 +19,7 @@ prove_format: 2
 Print the trial summary with `phase_tool.py status --phase NN`. The trial log and experiment files hold the evidence.
 
 ## 4. Validated oracle cases
+<!-- When the lock relies on existing behavior, link the baseline or oracle here with one dvt-observations line. Retain the authorized result and exact input from CONTEXT. See the Discuss reference. -->
 <!-- Each counter, census rule or reference builder the tests will rely on, run once on a known-good and a known-bad real case from the prototype. Helpers cite these case ids in docstrings. -->
 
 | Case id | Check | Real case (good/bad) | Expected | Actual | Evidence |

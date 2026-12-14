@@ -123,6 +123,90 @@ def declaration(data, label, code, *, optional=False, prose=False):
         raise Refusal(code, f"invalid {label}: {exc.args[1]}") from exc
 
 
+PREMISE = "BAD_PREMISE"
+
+
+def premise_claims(data):
+    """Select just the existing behavior this gate relies on."""
+    decision = declaration(data, "dvt-premises", PREMISE, optional=True)
+    if decision is None:
+        return {}
+    claims, depends = decision.get("claims"), decision.get("depends")
+    require(decision.keys() == {"claims", "depends"} and isinstance(claims, dict)
+            and isinstance(depends, list) and all(isinstance(k, str) and k in claims for k in depends)
+            and len(set(depends)) == len(depends), PREMISE, "invalid or duplicate premise dependencies")
+    for key, row in claims.items():
+        require(re.fullmatch(NAME, key) and isinstance(row, dict)
+                and isinstance(row.get("statement"), str) and row["statement"].strip(),
+                PREMISE, "expected a premise ID and a nonempty statement")
+        if row.get("kind") == "assumption":
+            require(row.keys() == {"kind", "statement"}, PREMISE, f"invalid assumption for premise {key}")
+        else:
+            require(row.keys() == {"kind", "statement", "input", "command", "observation", "expected"}
+                    and row["kind"] == "measured" and isinstance(row["input"], dict)
+                    and all(isinstance(row[k], str) and row[k].strip() for k in ("command", "expected", "observation"))
+                    and re.fullmatch(NAME, row["observation"]), PREMISE, f"invalid measured premise {key}")
+    for key in depends:
+        require(claims[key]["kind"] == "measured", PREMISE, f"premise {key} depends on an assumption")
+    return {key: claims[key] for key in depends}
+
+
+def premise_asset(root, asset, read):
+    """Use the approval's Git snapshot for a spec and regular project files for a roadmap."""
+    require(isinstance(asset, dict) and asset.keys() == {"path", "sha256"}
+            and isinstance(asset["sha256"], str) and re.fullmatch(SHA, asset["sha256"]),
+            PREMISE, "expected a premise asset path and SHA-256")
+    name = asset["path"]
+    if read is None:
+        path = safe(root, name)
+        require(path.is_file() and path.stat().st_nlink == 1, PREMISE, f"missing or unsafe premise file {name}")
+        content = path.read_bytes()
+    else:
+        literal_path(root, name)
+        content = read(name)
+    require(digest(content) == asset["sha256"], PREMISE, f"changed premise asset {name}")
+    return content
+
+
+def premise_revision(asset, root, rev):
+    commit = asset["revision"]
+    require(asset.keys() == {"revision"} and isinstance(commit, str)
+            and re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", commit)
+            and git(root, "merge-base", commit, rev).decode().strip() == commit,
+            PREMISE, "premise needs a full commit in the project history at this decision")
+
+
+def premise_observation(key, claim, row):
+    require(isinstance(row, dict)
+            and row.keys() == {"claim", "statement", "command", "input", "actual", "authorized", "artifact"}
+            and row["claim"] == key and row["authorized"] is True
+            and all(row[k] == claim[k] for k in ("statement", "command", "input"))
+            and row["actual"] == claim["expected"], PREMISE, f"missing or mismatched authorized observation for {key}")
+
+
+def premise_binding(root, decision, proof, *, history, read=None):
+    """Bind only selected claims and observations. Commands in notes are inert strings."""
+    claims = premise_claims(decision)
+    observations = declaration(proof, "dvt-observations", PREMISE, optional=True) or {}
+    require(all(re.fullmatch(NAME, name) for name in observations), PREMISE, "invalid observation ID")
+    selected = {}
+    for key, claim in claims.items():
+        row = observations.get(claim["observation"])
+        premise_observation(key, claim, row)
+        try:
+            if "revision" in claim["input"]:
+                premise_revision(claim["input"], *history)
+            else:
+                premise_asset(root, claim["input"], read)
+            content = premise_asset(root, row["artifact"], read)
+            require(content == row["actual"].encode(), PREMISE, "artifact differs from the actual result")
+        except (OSError, ValueError) as exc:
+            reason = exc.args[1] if isinstance(exc, Refusal) else str(exc)
+            raise Refusal(PREMISE, f"premise {key}: {reason}") from exc
+        selected[key] = dict(claim=claim, observation=row)
+    return digest(encode(selected)) if selected else None
+
+
 def _pin_only(old, project):
     """Remove just the pin and, for an unterminated last line, its required separator."""
     pin = LEGACY_PIN.search(project)
@@ -935,6 +1019,12 @@ class Milestone:
         require(all(isinstance(receipt[k], str) and receipt[k].strip() for k in ("branch", "base_branch"))
                 and receipt["branch"] != receipt["base_branch"], "BAD_BRANCH", "expected distinct topic and base branches")
         self.coverage(rev, receipt, spec.decode())
+        def evidence(path):
+            if rev == self.git.head:
+                return self.git.read(path, PREMISE)
+            return self.git.historical(rev, path, PREMISE)
+
+        premise_binding(self.git.root, spec, spec, history=(self.git.root, rev), read=evidence)
         if "verification" in receipt:
             verification()["validate"](receipt)
         if "acceptance" in receipt:

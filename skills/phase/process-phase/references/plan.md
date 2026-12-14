@@ -62,6 +62,11 @@ valid while a retained test has no claimant. For `mvp_version: 1`,
 Repair every issue before approval. A DEC cannot waive missing coverage.
 Unmarked historical phases keep their advisory check.
 
+At gap approval, keep the original prototype if wave 1 has an admission,
+acceptance or integration result, including a retry. Restore missing
+evidence before continuing. A genuinely unstarted plan can still change.
+Put additions after the accepted waves.
+
 Keep one nonempty Traceability table in NN-TESTS.md. Put test IDs in
 backticks in the test column. A bare filename uses `test_dir`. Give every
 `contract` case a task with a `turns_green` claim, including each parameter

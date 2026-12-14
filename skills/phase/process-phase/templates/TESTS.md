@@ -30,6 +30,7 @@ Kinds: `contract` (must go red → green) · `guard` (pins existing behaviour; g
 - Collection errors: none (required)
 
 ## Fixtures and providers
+<!-- Cite the observation IDs supporting the lock. Keep future behavior in the contract tests and reuse existing oracle cases. -->
 
 | Fixture / provider | Path | Deterministic how |
 |---|---|---|

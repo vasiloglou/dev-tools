@@ -167,6 +167,16 @@
     <code>dvt-decision</code> line. Prose alone cannot establish an approval.
     Adoption of earlier notes needs an explicit ruling. Existing
     workflows, including synced copies, can continue without conversion.</p>
+  <p id="premises">If the design relies on an existing scanner skipping hidden files,
+    check that claim before approving the spec. List it in <code>dvt-premises</code>
+    and cite an authorized result in <code>dvt-observations</code>. Reuse a
+    measurement on the same commit or hashed input. The command, expected
+    result, actual result and retained output must agree. Native checks read
+    the evidence without running the command and replay earlier rulings at
+    their own commits. In a synced workflow, check those links manually.</p>
+  <p>If the measurement is unavailable, hold the affected decision. A design
+    that filters names itself can explain that choice and leave the scanner
+    claim as an assumption. Describe the new behavior in a test.</p>
   <p>Use <code>check</code> for obligations and requirements and <code>branch</code>
     for local ownership. Run <code>status</code> before each transition. Supply
     its token as <code>--expect TOKEN</code> to <code>start</code>, <code>pause</code>,

@@ -178,6 +178,12 @@ This is why the plain suite stays green while a phase's tests are red, and why a
 
 ## Rule 7 — The TESTLOCK
 
+Check each required fact in CONTEXT's `dvt-premises` against a matching
+authorized observation in `prove.md`. See the roadmap Discuss reference.
+Keep predictions about the new behavior in the tests. A lock with
+`premises_sha256` retains the selected claims and observations through
+re-locks. A missing measurement holds only the dependent decision.
+
 For the first lock, check the red result, traceability table and checklist. If
 the calling roadmap phase has a verified `auto=true` grant for this exact phase,
 record the delegated Specify ruling and continue without asking the owner to
@@ -191,7 +197,8 @@ the lock. Rule 8 still applies to every subsequent change.
 
 - `NN-TESTLOCK.json` has the shape `{"phase": "NN", "created": "YYYY-MM-DD", "files": {…}, "fixtures": {…}}`. It covers every file in the phase's acceptance directory (tests, `pNN_helpers.py`, `conftest.py`, data files) and every declared fixture (data, golds, replay cassettes, goldens), so a fixture cannot be edited to turn a test green.
 - A lock is written once; a second `--write` fails with `LOCK_EXISTS`.
-- `check --testlock NN` is gate PG3. Any edit shows up as a `testlock` issue.
+- `check --testlock NN` is gate PG3. File edits produce a `testlock` issue.
+  Changed required evidence produces a `premise` issue.
   New locks with fixtures set `fixture_inventory` to `exact`. The check verifies
   the phase ID and re-enumerates those directories to detect additions. Use
   ordinary project files without redirected paths. Older locks check the

@@ -77,6 +77,18 @@
     </li>
     <li>
       <h3>Specify <span class="gate">you approve</span></h3>
+      <p>Does the contract depend on the scanner already hiding dot files?
+        List that claim in <code>dvt-premises</code> in CONTEXT. Reuse an
+        authorized observation from the baseline or an oracle case in
+        <code>prove.md</code>. The lock checks <code>dvt-observations</code>
+        against the exact input, command, predicted result and retained output.
+        It never runs a command from a note. If the new code filters names
+        independently, explain that choice and test it. The prediction about
+        the old scanner can stay an assumption.</p>
+      <p>A missing measurement holds the affected lock. Once locked, the
+        required claims and observations stay fixed through approval and
+        re-locks. A decision override cannot waive a mismatch. Unrelated
+        notes can still change.</p>
       <p>Phase IDs accept up to four numeric segments. For example, <code>--phase 12.5.5</code> selects acceptance packages named <code>p12_5_5_&lt;slug&gt;</code>. Parent and child phases each have their own test lock.</p>
       <p>For a milestone with <a href="milestone.html#acceptance">approved locked tests</a>,
         use <code>pytest --milestone reader/phase-1</code>. That selector uses both
@@ -103,7 +115,7 @@
     <li>
       <h3>Implement</h3>
       <p>For phases initialized with <code>mvp_version: 1</code>, authorize test execution separately. With that permission, <code>phase_tool.py wave-accept NN 1 --candidate FULL_SHA --run-pytest</code> runs the exact example on the committed candidate. If a file listing returns only one of two expected names, its test fails even when the command exits 0. Fix the listing before adding a filter. A successful call lets the next approved wave start. Keep the listing as a regression test.</p>
-      <p>The receipt binds the candidate, first plan, test lock and case. Retries and gap approval check that evidence. For adoption, add <code>--run-pytest</code> with permission to observe the reviewed commit. The decision alone cannot establish success.</p>
+      <p>The receipt binds the candidate, first plan, test lock and case. Retries and gap approval check that evidence. A retained acceptance or integration result keeps the first plan fixed even if its admission file is missing. For adoption, add <code>--run-pytest</code> with permission to observe the reviewed commit. The decision alone cannot establish success.</p>
       <p>The agent supervises; a separate coding agent writes the code, one failing test at a time. Each round is checked before it is accepted: a round that touched a file outside its list, or changed a locked test, is rejected whole. The round check also runs the project checks that apply to the working tree, including new files, and writes the result to the phase evidence folder. Independent tasks can run side by side in separate working copies, on <a href="#coders">more than one coding assistant</a>.</p>
       <p>When implementation predates wave admission, use <code>phase_tool.py wave-adopt NN --propose</code> on the registered phase branch. Record the returned marker in a new owner-approved DEC and commit that decision. Run <code>phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN</code>, then advance to <code>implemented</code> and commit the receipt with the state change. Verification and completion require the retained, committed receipt. It identifies the adopted commit and records that adoption ran no wave audits.</p>
       <p class="leaves"><strong>Leaves behind:</strong> the code, one commit per task, and a short summary of what was done and what deviated from the plan.</p>

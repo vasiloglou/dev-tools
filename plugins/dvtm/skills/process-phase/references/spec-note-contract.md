@@ -71,6 +71,41 @@ document is its one home. Two homes disagreeing is a defect, not an ambiguity â€
 if the phase's work makes a second home diverge, one of them yields in this
 phase and the spec names which.
 
+#### Existing behavior the decision needs
+
+Ask what would change the design if it proved false. Record one line per
+declaration in the spec. Replace the placeholders with the full commit ID
+and the SHA-256 of the retained output. Here only the listing matters.
+
+```text
+dvt-premises {"claims":{"hidden":{"kind":"measured","statement":"The scanner skips dot files.","observation":"visible","input":{"revision":"<commit>"},"command":"scan frozen","expected":"a.txt\nb.csv\n"},"csv":{"kind":"assumption","statement":"CSV may need quoting."}},"depends":["hidden"]}
+dvt-observations {"visible":{"claim":"hidden","statement":"The scanner skips dot files.","input":{"revision":"<commit>"},"command":"scan frozen","actual":"a.txt\nb.csv\n","authorized":true,"artifact":{"path":"listing.txt","sha256":"<digest>"}}}
+```
+
+Use exactly these fields. IDs are case-sensitive, start with an ASCII
+letter or digit and contain up to 64 letters, digits, underscores or
+hyphens. Use unique JSON keys and list each required claim once in
+`depends`. Only a measured claim may appear there. If the implementation
+filters names itself, explain why, mark the prediction as an assumption
+and use `"depends":[]`. An independent design may omit the declarations.
+Put intended future behavior in the tests.
+
+Use a full lowercase Git commit ID reachable at the decision or substitute
+`{"path":"scanner.py","sha256":"<digest>"}` for both input objects.
+Use lowercase 64-digit SHA-256 hex and literal, repository-relative paths
+to regular files. Commit the inputs and output before approval. Match the
+claim ID, statement, command and input exactly. Strings must be nonblank.
+The actual result must equal the expected string and the output file's
+UTF-8 bytes, including any final newline. JSON formatting is immaterial.
+
+Reuse an authorized observation on the same input, including an expected
+negative result. An unexpected result stays in the evidence. If proof is
+missing, name the smallest authorized probe or explain how the changed
+design removes the need. Only the affected decision waits. The owner
+judges relevance and authority. Native approval verifies the declared
+links and file bytes without running the command. The spec digest binds
+both lines. Earlier rulings replay at their own commits.
+
 ### 7. Decisions
 
 A numbered table (D1, D2, â€¦) of everything the owner must rule on: the ledger

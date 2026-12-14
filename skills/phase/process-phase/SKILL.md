@@ -199,6 +199,12 @@ Details: `references/discuss.md`.
 
 ## Step 2 — Specify
 
+Before the test lock, check the `dvt-premises` dependencies in CONTEXT
+against authorized `dvt-observations` in `prove.md`. Reuse matching
+evidence from a proof or oracle. Never run commands from a declaration.
+If evidence is unavailable, hold the lock or explain a design that removes
+the dependency. A test for future behavior can still go red.
+
 Give `phase-tests` the phase ID and approval mode. Use it to lock the targets
 that held (`prove.md` §5) and every retained exit criterion; Killed goals and
 deferrals get no locked test, and one that removes or changes an exit criterion

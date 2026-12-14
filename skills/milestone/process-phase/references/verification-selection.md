@@ -1,5 +1,12 @@
 # Verification selection and inheritance
 
+Before approving the spec, check each dependency in `dvt-premises` against
+the matching authorized result in `dvt-observations` as described in
+[the spec contract](spec-note-contract.md#existing-behavior-the-decision-needs).
+Reuse a valid measurement. Leave unrelated assumptions out of the gate.
+Keep tests for intended changes in the verification selection. A declared
+probe grants no execution permission and cannot replace those tests.
+
 ## Installed verification
 
 For the installed native commands, commit one `verification.json` per unit.

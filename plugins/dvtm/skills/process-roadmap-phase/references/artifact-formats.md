@@ -138,6 +138,13 @@ A topic has exactly one owner doc (`check --all`). Other docs link to the owner 
 
 ## NN-TESTLOCK.json
 
+For [declared dependencies](discuss.md#which-existing-facts-matter), the
+lock also has `premises_sha256`. It hashes a map keyed by each required
+claim ID with its `claim` and matching `observation` objects. The reader
+serializes sorted JSON keys with two-space indentation, ASCII escapes
+and one trailing LF. Reordering dependencies or editing unrelated prose
+preserves the digest. An empty selection needs no field.
+
 ```json
 {"phase": "NN", "created": "YYYY-MM-DD",
  "files": {"tests/acceptance/pNN_<slug>/test_x.py": "<sha256 hex>", "tests/acceptance/pNN_<slug>/expected.json": "<sha256 hex>"},

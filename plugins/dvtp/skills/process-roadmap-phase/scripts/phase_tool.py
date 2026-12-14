@@ -388,8 +388,9 @@ def phase_list(raw: str) -> list:
 class Planning:
     """Lazy accessors over the .planning/ directory of a repo root."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, history=None):
         self.root = root
+        self.history = history or (root, "HEAD")
         self.dir = root / PLANNING
         self.gnd_command = None
         self.gnd_python = None
@@ -1125,6 +1126,56 @@ def current_fixture_hashes(root: Path, locked: dict) -> dict:
     return {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in locked if (root / p).is_file()}
 
 
+def testlock_payload(lock):
+    def unique(fields):
+        row = dict(fields)
+        if len(row) != len(fields):
+            raise ValueError("duplicate test lock field")
+        return row
+
+    payload = json.loads(lock.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    if not isinstance(payload, dict):
+        raise ValueError("malformed lock: expected a test lock object")
+    return payload
+
+
+def roadmap_premises(pl, nn, locked=None):
+    """Read the shared declarations only when used, including in partial syncs."""
+    folder = pl.phase_dir(nn)
+    if not folder:
+        return None
+    context = folder / f"{nn}-CONTEXT.md"
+    proof = folder / f"{nn}-EVIDENCE/prove.md"
+    decision = context.read_bytes() if context.is_file() else b""
+    binding = None
+    if b"dvt-premises" in decision:
+        dedup_require(context.resolve() == context and proof.resolve() == proof, "unsafe premise notes")
+        helper = native_adapter()
+        try:
+            binding = helper["premise_binding"](pl.root, decision, proof.read_bytes() if proof.is_file() else b"",
+                                                history=pl.history)
+        except helper["Refusal"] as exc:
+            raise ValueError(exc.args[1]) from exc
+    if locked is not None:
+        matches = locked.get("premises_sha256") == binding if binding else "premises_sha256" not in locked
+        dedup_require(matches, "the locked premise dependencies or observations changed")
+    return binding
+
+
+def premise_issues(pl, nn, payload=None):
+    folder = pl.phase_dir(nn)
+    if not folder:
+        return []
+    lock = folder / f"{nn}-TESTLOCK.json"
+    try:
+        if payload is None and lock.is_file():
+            payload = testlock_payload(lock)
+        roadmap_premises(pl, nn, payload)
+    except (ToolError, OSError, ValueError, RuntimeError) as exc:
+        return [issue(rel(pl.root, folder), 0, "premise", f"premise: {exc}")]
+    return []
+
+
 def check_testlock(pl: Planning, nn: str) -> list:
     pdir = pl.phase_dir(nn)
     lock = pdir / ("%s-TESTLOCK.json" % nn) if pdir else None
@@ -1133,8 +1184,8 @@ def check_testlock(pl: Planning, nn: str) -> list:
                       "no lock for phase %s (run testlock --phase %s --write)" % (nn, nn))]
     f = rel(pl.root, lock)
     try:
-        payload = json.loads(lock.read_text(encoding="utf-8"))
-    except ValueError as exc:
+        payload = testlock_payload(lock)
+    except (OSError, ValueError, RecursionError) as exc:
         return [issue(f, 0, "testlock", "unreadable lock: %s" % exc)]
     if not (isinstance(payload, dict) and all(
             isinstance(payload.get(key, {}), dict) and all(isinstance(v, str) for v in payload.get(key, {}).values())
@@ -1144,7 +1195,7 @@ def check_testlock(pl: Planning, nn: str) -> list:
         return [issue(f, 0, "testlock", "wrong phase in test lock")]
     locked = payload.get("files", {})
     current = acceptance_files(pl.root, nn)
-    issues = []
+    issues = premise_issues(pl, nn, payload)
     for path in sorted(set(locked) | set(current)):
         if path not in current:
             issues.append(issue(path, 0, "testlock", "locked test removed"))
@@ -2691,7 +2742,7 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
     heading, tables = method_table(text)
     version = parse_frontmatter(text).get("prove_format")
     expected = PROVE_HEADER + (["Trial id"] if version == "2" else [])
-    issues, goals = [], set()
+    issues, goals = premise_issues(pl, nn), set()
     if version not in (None, "2") or (version is None and trial_home(pl, nn) is not None):
         issues.append(issue(rel(pl.root, path), 0, "prove", "a phase with a trial home requires prove_format: 2"))
     if not heading or not tables or not tables[0] or tables[0][0][1] != expected:
@@ -3774,7 +3825,8 @@ def prototype_proof(pl, nn, tip, receipt, run_pytest=False):
         dedup_require(run_pytest, "prototype needs explicit --run-pytest")
 
         def check_snapshot(project):
-            prototype_lock(Planning(project), nn, binding)
+            # Materialized files have no .git directory. Use the candidate's ancestry.
+            prototype_lock(Planning(project, history=(pl.root, tip)), nn, binding)
             dedup_require(dedup_digest((project / first.relative_to(pl.root)).read_bytes()) == binding["plan_sha256"],
                           "candidate changed the approved prototype plan")
 
@@ -3797,8 +3849,11 @@ def gap_prototype(pl, nn, plans, evidence):
     members = {p["id"]: dict(sha=dedup_digest((pl.root / name).read_bytes()))
                for name, p in plans.items() if p["wave"] == 1}
     original = wave_home(home, members, {1: list(members)}, 1)
-    dedup_require(not any(path != original and any(path.rglob("admitted.json"))
-                          for path in (home / "1").glob("*")), "admitted prototype plan changed")
+    for path in (home / "1").glob("*"):
+        if path != original:
+            dedup_require(not any(any(path.rglob(pattern)) for pattern in
+                                  ("admitted.json", "accepted.json", "integrations/*.json")),
+                          "admitted or observed prototype plan changed")
     folder = wave_attempt(original)
     accepted = dedup_read(pl.root, folder / "accepted.json")
     if accepted is not None:
@@ -4275,15 +4330,21 @@ def cmd_testlock(pl: Planning, args) -> dict:
                             "write a DEC row, get human approval, then testlock --write --relock --dec DEC-NNN",
                             1, {"lock": rel(pl.root, lock)})
         try:
-            previous = json.loads(lock.read_text(encoding="utf-8"))
-        except ValueError:
-            previous = {}
+            previous = testlock_payload(lock)
+        except (OSError, ValueError, RecursionError) as exc:
+            raise ToolError("BAD_LOCK", f"unreadable prior test lock: {exc}") from exc
     elif args.relock:
         raise ToolError("NO_LOCK", "nothing to re-lock for phase %s" % nn, "drop --relock for the first lock", 2)
     dec = require_dec(pl, args.dec) if args.relock else None
+    try:
+        binding = roadmap_premises(pl, nn, previous if args.relock else None)
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise ToolError("BAD_PREMISE", f"premise: {exc}") from exc
     declared = list(args.fixture or []) or previous.get("fixture_sources") or sorted(previous.get("fixtures", {}))
     fixtures = fixture_files(pl.root, declared)
     payload = {"phase": nn, "created": previous.get("created", today()), "files": files}
+    if binding:
+        payload["premises_sha256"] = binding
     if declared:
         payload["fixture_sources"] = [rel(pl.root, pl.root / f) for f in declared]
         payload["fixture_inventory"] = "exact"
@@ -4405,6 +4466,9 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
         except (OSError, ValueError, KeyError, TypeError) as exc:
             problems.append("dedup: " + str(exc))
     before_gate = STATUSES.index(target) < STATUSES.index(GATED_FROM)
+    if target == "tests_approved" and pdir and not (pdir / f"{nn}-TESTLOCK.json").is_file():
+        # An override for missing files cannot waive a declared dependency.
+        problems.extend(i["message"] for i in premise_issues(pl, nn, {}))
     if current and target == "tests_approved":
         # prototype_inputs already checks the full test and fixture lock.
         try:

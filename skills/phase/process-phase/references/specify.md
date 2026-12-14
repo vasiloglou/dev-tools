@@ -78,6 +78,14 @@ Every target in `prove.md` §5 (by goal id) and every retained exit criterion ha
 
 ## 6. Lock
 
+Check the [declared dependencies](discuss.md#which-existing-facts-matter)
+with `check --prove NN`. A missing, unauthorized or stale observation
+blocks the lock even under `auto=true`. The lock records `premises_sha256`
+only for required claims. A re-lock must retain those claims and their
+observations. `check --testlock NN` and `advance --to tests_approved` verify
+them again. A DEC cannot waive a mismatch. Keep edits to other prose and
+unrelated assumptions independent of this binding.
+
 Before locking, apply the vacuity check in `{{devtools:skill_root}}/phase-tests/references/checklist.md`: for each test, name the trivial implementation that would pass it and show that it fails.
 
 Review the traceability table, red summary and section 4 classification before the initial write. Under `auto=true`, record the delegated initial Specify ruling. In manual mode, present the same evidence and record the owner's approval. Then write and check the initial lock.
@@ -98,7 +106,7 @@ Review the traceability table, red summary and section 4 classification before t
               "tests/fixtures/replay/orders_summary.json": "<sha256>"}}
 ```
 
-It covers every file in the phase's acceptance directory (data files too, caches excluded) and every declared fixture. A second `--write` refuses (`LOCK_EXISTS`). From now on, `check --testlock NN` (gate PG3) reports any change as rule `testlock`.
+It covers every file in the phase's acceptance directory (data files too, caches excluded) and every declared fixture. A second `--write` refuses (`LOCK_EXISTS`). From now on, `check --testlock NN` (gate PG3) reports file changes under `testlock` and changes to required evidence under `premise`.
 
 ## 7. Record the gate and commit
 

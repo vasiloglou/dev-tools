@@ -1093,6 +1093,8 @@ def test_paired_invocation(installed, side):
         _, original_header, _ = build_plugins.skill_parts(original, origin, PHASE)
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
+        assert b"dvt-premises" in body and b"dvt-observations" in body
+        assert b"Never run commands" in body
         if origin == "dvtm":
             # Retain the canonical call and the plan review boundary in the migrated suffix.
             boundary = b"\n# Process Phase\n\n"
@@ -1101,11 +1103,11 @@ def test_paired_invocation(installed, side):
             assert b"process-milestone-phase PHASE MILESTONE" in suffix
             assert b"plan-rK" in suffix and b"cannot discharge a blocker" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "649eb02e5610d4c2126365502ef970f6ecc4e019fabfca487fc0e7d791aec7be"
+                "ca4f9043de0982fb5b90b0ce387e373cb081a85908b032508b37698882a0e834"
             )
         else:
-            # Keep the historical first transition above intact. Only Plan, Implement and
-            # the whole-set check changed in the reviewed roadmap suffix.
+            # Keep the historical first transition above intact. Specify now binds
+            # measurements before the test lock, alongside the earlier plan checks.
             boundary = b"\n# process-phase\n\n"
             assert body.count(boundary) == 1
             suffix = body[body.index(boundary):]
@@ -1113,7 +1115,7 @@ def test_paired_invocation(installed, side):
             assert b"only with permission to execute project tests" in suffix
             assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "b7a489905098461fe13779b91b08389cb0bf6aa818e3c2521f7b40d3ab158593"
+                "8bc161915c7b72ae2abae465d7fe5f822c4099b3f2c57fb27029e20044e0f527"
             )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)

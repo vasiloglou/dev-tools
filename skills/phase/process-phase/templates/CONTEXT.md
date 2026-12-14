@@ -16,6 +16,8 @@ trial_home: {{TRIAL_HOME}}
 ## First result
 <!-- Frozen input, public action, expected result, focused check, first checkpoint and smallest recovery on a miss. -->
 
+<!-- List assumptions and measured claims here using dvt-premises as shown in the Discuss reference. Include only needed IDs in depends. Explain why an independent design can proceed. -->
+
 ## Goals and targets
 <!-- Filled from NN-EVIDENCE/prove.md §1. Each goal: metric, frozen real asset, numeric target, how measured, and the prototype verdict (Go / Pivot / Kill). Specify locks only the targets that held. -->
 
