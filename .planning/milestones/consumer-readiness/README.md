@@ -1,12 +1,20 @@
 # Consumer readiness · [#142](https://github.com/vasiloglou/dev-tools/issues/142)
 
-**2026-12-14 · Phase 5 awaits live qualification.** [Phase 2](003-phase-2.md) retained a [redacted audit](evidence/phase-2/issue-attachment.md) of two public clones with one private exclusion. [Phase 3](004-phase-3.md) added scoped choices. [Phase 4](005-phase-4.md) enforced fresh entry and governed completion. The [Phase 5 checkpoint](notes/phase-5-checkpoint.md) records the isolated 0.2.26 results. No native startup claim, Phase 6 or close yet.
+**2026-12-14 · Closed locally.** [Close record](008-close.md) · [delegated ruling](notes/close-ruling.md) · [question sweep](notes/close-question-sweep.md) · [review findings](notes/reviews/close-r1/FINDINGS.md)
+
+The owner retains live qualification for both clients and repeat timing under T8. See the [timing evidence](evidence/close/qualification.md), [redacted audit](evidence/phase-2/issue-attachment.md) and [final comparison](evidence/close/audit-comparison.json). Candidate 0.2.28 remains local.
+
+[Amended plan](notes/consumer-readiness-plan.md) · SHA-256 `f85d1d6245edc70f8f6d9c8370cafb889f9de6ae5b7189493da29bdb92e4831a`
+
+[1 · Doctor](002-phase-1.md) · [2 · Audit](003-phase-2.md) · [3 · Project choices](004-phase-3.md) · [4 · Evidence](005-phase-4.md) · [5 · Setup](006-phase-5.md) · [6 · Comparisons](007-phase-6.md)
+
+## Earlier decisions
 
 **2026-12-13 · Delegated plan approval under auto=true.** See the [plan gate](001-plan.md) and [scope of authority](notes/auto-intake.md). The [phase 1 ruling](notes/phase-1-ruling.md) approves the 38-case corpus. The [Phase 1 record](002-phase-1.md) covers the local 0.2.17 candidate. Both review rounds requested changes. The final repairs have executable evidence only.
 
-[Milestone plan](notes/consumer-readiness-plan.md) · SHA-256 `c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99`
+Original plan at bb213bef · SHA-256 `c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99`
 
-Both independent reviews requested changes. The [first ledger](notes/reviews/plan-r1/FINDINGS.md) and [second ledger](notes/reviews/plan-r2/FINDINGS.md) distinguish reviewed inputs from later repairs. The final amendment has no independent review opinion.
+Both independent reviews requested changes. The [first ledger](notes/reviews/plan-r1/FINDINGS.md) and [second ledger](notes/reviews/plan-r2/FINDINGS.md) distinguish reviewed inputs from later repairs. The plan rounds cover only their respective drafts.
 
 [First spec](notes/phase-1-spec.md) · [blind cases](notes/phase-1-corpus/README.md) · [answer key](notes/phase-1-answers.json) · [component searches](notes/component-search.json)
 
