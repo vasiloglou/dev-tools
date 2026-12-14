@@ -10073,6 +10073,23 @@
         "stdout": ""
       }
     },
+    "28231a3f065ba43f7e4991264ed586facb3ff57af800b6a8815e28830c37cfa9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Local base removed_arm at devtools/plugin_parity.py:check line 1199. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. The repair adds positive and negative signature verification to the existing probes, leaving this arm intact. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2823fe795851170f040a77d8e6ca9a1a1c1730ae959bd85c013abd636a5f8161": {
       "base": {
         "argv": [
@@ -39708,6 +39725,23 @@
         "stdout": ""
       }
     },
+    "93e5ea3c648b081f6e9359002b745ded45dc722426a8a97ef5f22691bd0da41d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Local base removed_arm at devtools/release_plugins.py:check_behavior line 222. The failure arm still refuses incomplete evidence and now requires a pinned catalog and runner with 180 paths, 46 probes and no skips. The repair adds positive and negative signature verification to the existing probes, leaving this arm intact. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "93f475f61298555a0238c4efa15eb5b495d652591ef8346f2f79266a48d1283d": {
       "base": {
         "argv": [
@@ -41688,6 +41722,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9aee1c67134caf90eb53c24272782efda4d2817ba5dd9d9c2283b00f1358573e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1170. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. The repair adds positive and negative signature verification to the existing probes, leaving this arm intact. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -48406,6 +48457,23 @@
         "stdout": ""
       }
     },
+    "b344ac9d21c9422f62fb24007f3fd6c477f8c00c528025cd9f9fa0de15b22713": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Local base removed_arm at devtools/plugin_parity.py:check line 1212. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. The repair adds positive and negative signature verification to the existing probes, leaving this arm intact. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b3a0abcc9bb48f3fdd41a1850a6bd65da0dadf74d6fa306713bd1d2af5ef111f": {
       "base": {
         "argv": [
@@ -50598,6 +50666,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "bc508e996063847a165d70e6ea3af7721ef19e469b2330862fce579c7861cd14": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The failure arm still refuses incomplete evidence and now requires a pinned catalog and runner with 180 paths, 46 probes and no skips. The repair adds positive and negative signature verification to the existing probes, leaving this arm intact. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -53974,6 +54059,23 @@
         "stdout": ""
       },
       "disposition": "Endpoint validation still rejects unknown component IDs. Retired listed endpoints are omitted and counted as stale. The focused snapshot fixture checks retirement and refuses a current publication. The configured builder root checks both archived deliveries with --check.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c92126129fc8b411f5773ecf0900494e8f6ef8ea29da3cb600cecd22c6951d8b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1157. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. The repair adds positive and negative signature verification to the existing probes, leaving this arm intact. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
