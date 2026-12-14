@@ -4,7 +4,7 @@ Gemini 4 Neon requested changes at 1b417512. One reviewer is one reviewer.
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Later transitions consult a redirected context before checking note paths | yes | hardening | open | — | Both temporary installations refused the redirected sample at tests_approved. An instrumented Path.open recorded an attempt at plan_approved. Follows phase-4-r1/F2. |
+| F1 | Later transitions consult a redirected context before checking note paths | yes | hardening | fixed | c7dbdcfc | test_gate_premise_r2_regression_redirect covers both products and five further transitions. The first attempted read occurred inside roadmap_mvp. Check before initialization. |
 
 | Round | Seat | Findings | Self-inflicted / total | Blocking / total | Severity ceiling | Verdict |
 |---|---|---|---|---|---|---|
