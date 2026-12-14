@@ -6,6 +6,13 @@ disable-model-invocation: true
 allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/codex_gate.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/coder_pool.py *) Bash(.devtools/bin/dvt-python scripts/components_index.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(agy *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
 ---
 
+Surface any readiness action on stderr from the workflow selector even when
+SessionStart is disabled. For synced routing run the trusted external source's
+`skills/workflow-routing/scripts/setup.py` with
+`resolve --project . --harness HARNESS --requested phase`
+with Python 3.11+ at entry. Use the current client and stop on a conflict.
+Silence grants no authority or exemption from fresh evidence.
+
 When `.devtools/governed-completion.json` is committed, follow the commit-checks governed completion protocol. Require `governed.py enter` before implementation, on resume and after takeover. Supply `--harness HARNESS` to advance to plan_approved, wave-start and complete, plus `--hook-decision DEC-NNN` only for the approved scoped exception. For required capture the launcher supplies `DVT_CURRENT_TURN` and private `--usage-stdin` entry fields, adding the completed ID only after measured stop. Arm with milestone roadmap.NN and phase phase-NN using the first numeric segment. Retain the base_branch. Record completed_phases as a comma-separated scalar and use canonical phase paths such as 01.1 for phase 1.1. Reserve regression for a separate final command and report one result per distinct command. Commit NN-DVT-COMPLETION.json with the verified STATE.md transition. A synced procedural project uses `governed.py attest` before that commit.
 
 For a project using native milestone progress, the optional `dvt-execution`

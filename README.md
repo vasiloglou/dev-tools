@@ -285,6 +285,14 @@ when multiple installations are enabled across settings scopes. Older plugin
 routes without a saved provider belong to `dvtp` for phase and `dvtm` for
 milestone. With both enabled, name the original provider to keep it.
 
+An unchanged sync can still carry a new release, and disabled hooks cannot
+announce it. For one optional [readiness review](https://vasiloglou.github.io/dev-tools/adopt.html#readiness-setup)
+add `--readiness --target main` to preview, using your integration ref. After
+owner approval repeat those options with `apply --approve TOKEN`. This adds
+SessionStart to routing. Each developer still chooses local permission for
+each client and checkout. Always run the workflow entry check. Live activation
+remains unverified. Keep the mandatory fresh-turn gate.
+
 Apply the same arguments with `apply`. Setup owns the delimited routing block,
 the Claude import when it adds one, and `.devtools/workflow-routing.json`.
 It registers one managed `UserPromptSubmit` handler in each enabled harness's

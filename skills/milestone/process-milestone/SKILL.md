@@ -3,6 +3,13 @@ name: process-milestone
 description: Execute or resume a named development milestone through its phases, required reviews and closure evidence. Supports auto=true for explicitly delegated milestone approval gates. Use for whole-milestone execution; use process-phase for a single phase and start-milestone for planning only.
 ---
 
+Surface any readiness action on stderr from the workflow selector even when
+SessionStart is disabled. For synced routing run the trusted external source's
+`skills/workflow-routing/scripts/setup.py` with
+`resolve --project . --harness HARNESS --requested milestone`
+with Python 3.11+ at entry. Use the current client and stop on a conflict.
+Silence grants no authority or exemption from fresh evidence.
+
 When `.devtools/governed-completion.json` is committed, require the phase guide's `governed.py enter` on every implementation turn and after takeover. Planning may precede capture. Require the companion and independent protected range replay for every new phase record. A handwritten claim cannot replace the proof.
 
 # Process Milestone

@@ -2,9 +2,41 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import runpy
 import shlex
+import stat
+import sys
+import time
+
+
+START = "SessionStart"
+REVIEW = "Review readiness setup with workflow-routing preview before starting work."
+BLOCKED = "Review the disabled or conflicting release provider before workflow entry."
+UPGRADE = "Review the selected release and provider with workflow-routing preview."
+PERMISSION = "Review local readiness permission for this checkout, client and release."
+INHERITED = "Inspect effective session handlers before adding any capture producer."
+# No repository executable or repository-supplied interpreter lookup. The trusted
+# launcher supplies the external installation, including for a synced checkout.
+BOOTSTRAP = """import os, runpy, sys
+from pathlib import Path
+try:
+    cwd = Path.cwd()
+    root = next(p for p in (cwd, *cwd.parents) if (p / ".git").exists())
+    release = Path(os.environ["DVT_READINESS_ROOT"])
+    path = release / "skills/workflow-routing/scripts/hook_setup.py"
+    if not release.is_absolute() or path.resolve() != path or release.is_relative_to(root) or root.is_relative_to(release):
+        raise ValueError
+    runpy.run_path(str(path))["startup"](root, release, sys.argv[1])
+except Exception:
+    print("Review the trusted readiness release and checkout before starting work.")"""
+
+
+def startup_group(client):
+    command = 'exec "${DVT_PYTHON:-python3}" -I -B -c ' + shlex.quote(BOOTSTRAP) + " " + client
+    return {"hooks": [{"type": "command", "command": command, "timeout": 3}]}
 
 
 COMPANION = ".devtools/workflow-routing/prompt.py"
@@ -90,7 +122,7 @@ def known_group(harness, saved):
 def receipt_state(value):
     if value is None:
         return
-    if (not isinstance(value, dict) or set(value) - {"guards"} != {"config", "planning_dir", "sha256", "handlers"}
+    if (not isinstance(value, dict) or set(value) - {"guards", "startup"} != {"config", "planning_dir", "sha256", "handlers"}
             or not isinstance(value["config"], dict) or not isinstance(value["planning_dir"], str)
             or not isinstance(value["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["sha256"])
             or not isinstance(value["handlers"], dict) or not value["handlers"].keys() <= DESTINATIONS.keys()):
@@ -106,6 +138,15 @@ def receipt_state(value):
                        for client, provider in providers.items())
                 or set(value["handlers"]) != {client for client, route in delivery.items() if route != "disabled"}):
             raise ValueError(f"{RECEIPT}: invalid provider ownership record")
+    if "startup" in value:
+        startup = value["startup"]
+        if (not isinstance(startup, dict) or startup.keys() != {"target", "releases", "groups"}
+                or not isinstance(startup["target"], str) or not isinstance(startup["releases"], dict)
+                or startup["releases"].keys() != value["handlers"].keys()
+                or any(not isinstance(v, str) or not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", v)
+                       for v in startup["releases"].values())
+                or startup["groups"] != {k: startup_group(k) for k in value["handlers"]}):
+            raise ValueError("invalid managed startup definition")
     for harness, saved in value["handlers"].items():
         if not known_group(harness, saved):
             raise ValueError(f"{RECEIPT}: invalid managed {harness} definition")
@@ -159,6 +200,8 @@ def reconcile(content, exists, harness, before, desired, event):
 
     def is_reserved(handler):
         command = handler.get("command", "")
+        if event == START:
+            return "DVT_READINESS_ROOT" in command or "workflow-routing/scripts/hook_setup.py" in command
         return command in reserved or (command == command_prefix if event == EVENT
                                        else command.startswith(command_prefix))
 
@@ -181,7 +224,7 @@ def reconcile(content, exists, harness, before, desired, event):
     return encoded(settings)
 
 
-def plan(root, config, routes, original, *, doctor):
+def plan(root, config, routes, original, *, doctor, startup=None):
     """Return ordinary writes plus a transition receipt for interrupted apply."""
     paths = {name: checked_path(root, name) for name in (RECEIPT, COMPANION)}
     before = {name: original(path) for name, path in paths.items()}
@@ -213,6 +256,12 @@ def plan(root, config, routes, original, *, doctor):
         desired["guards"] = {harness: group(harness, desired["sha256"]) for harness in routes}
     if previous and previous["handlers"] and routes and previous["planning_dir"] != desired["planning_dir"]:
         raise ValueError(f"{RECEIPT}: planning_dir differs from the previous routing setup")
+    if startup is not None:
+        desired["startup"] = startup
+    elif current and "startup" in current:
+        if not doctor:
+            raise ValueError("review the managed startup with preview --readiness before applying")
+        desired["startup"] = current["startup"]
     if pending and current != desired:
         raise ValueError(f"{RECEIPT}: rerun interrupted apply with the original delivery options and bytes")
 
@@ -237,9 +286,236 @@ def plan(root, config, routes, original, *, doctor):
             new = desired.get(key, {}).get(harness)
             if new is not None or any(item is not None for item in old):
                 content = reconcile(content, mode is not None or bool(content), harness, old, new, event)
+        old = [state.get("startup", {}).get("groups", {}).get(harness) if state else None for state in options]
+        new = desired.get("startup", {}).get("groups", {}).get(harness)
+        if new or any(old):
+            content = reconcile(content, True, harness, old, new, START)
         after[name] = content
     final = encoded({"version": 1, "current": desired})
     if receipt is not None and not pending and current == desired:
         final = before[RECEIPT][0]
     transition = encoded({"version": 1, "current": desired, "previous": previous})
     return paths, before, after, transition, final
+
+
+def checked_file(root, name):
+    """Never follow project links, including through missing or private parents."""
+    path = root
+    for part in Path(name).parts:
+        path /= part
+        try:
+            mode = path.lstat().st_mode
+        except FileNotFoundError:
+            return None
+        if not (stat.S_ISREG(mode) if path == root / name else stat.S_ISDIR(mode)):
+            raise ValueError("unsafe readiness file")
+    if path.stat().st_nlink != 1:
+        raise ValueError("aliased readiness file")
+    return path.read_bytes()
+
+
+def tools(release):
+    checked_path(release, "skills/workflow-routing/scripts/setup.py")
+    checked_path(release, "skills/workflow-routing/scripts/prompt.py")
+    scripts = release / "skills/commit-checks/scripts"
+    for name in ("feature_choices", "audit", "install", "check"):
+        checked_path(release, scripts / (name + ".py"))
+    return runpy.run_path(str(scripts / "feature_choices.py"))
+
+
+def identity(release, config, client, choices):
+    delivery, provider, version = choices["release_identity"](release)
+    if (delivery != config["delivery"][client]
+            or provider != choices["ROUTING"]["plugin_owner"](config, client)):
+        raise ValueError(UPGRADE)
+    return dict(workflow=config["workflow"], client=client, provider=provider, delivery=delivery,
+                release=version, inventory=choices["load_inventory"](release)["version"])
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def permission_path(root, client):
+    # Re-creating a checkout at the same pathname does not inherit a grant.
+    entry = (root / ".git").lstat()
+    name = fingerprint([str(root), entry.st_dev, entry.st_ino, client]) + ".json"
+    folder = Path.home() / ".local/state/dev-tools-readiness"
+    if (not folder.is_absolute() or folder.resolve() != folder or folder.is_relative_to(root)
+            or folder.exists() and (not folder.is_dir() or folder.stat().st_uid != os.getuid()
+                                    or stat.S_IMODE(folder.stat().st_mode) != 0o700)):
+        raise ValueError(PERMISSION)
+    return folder / name
+
+
+def binding(root, release, client):
+    raw = checked_file(root, RECEIPT)
+    record, state = read_receipt(raw, True)
+    route = document(checked_file(root, ".devtools/workflow-routing.json"), "route")
+    if state["config"] != route or "previous" in record:
+        raise ValueError(REVIEW)
+    if route["delivery"][client] == "disabled":
+        return state, None, None
+    if release.resolve() != release or release.is_relative_to(root) or root.is_relative_to(release):
+        raise ValueError(UPGRADE)
+    choices = tools(release)
+    choices["ROUTING"]["validate_config"](route)
+    expected = identity(release, route, client, choices)
+    startup = state["startup"]
+    if startup["releases"][client] != expected["release"]:
+        raise ValueError(UPGRADE)
+    scope = fingerprint([permission_path(root, client).name, str(release), expected,
+                         startup["target"], startup["groups"][client]])
+    return state, scope, choices
+
+
+def permission(root, release, client, decision, days, write):
+    path = permission_path(root, client)
+    if decision == "revoke":
+        path.unlink(missing_ok=True)
+        return
+    if not 1 <= days <= 365:
+        raise ValueError(PERMISSION)
+    _, scope, _ = binding(root, release, client)
+    if scope is None or path.is_symlink():
+        raise ValueError(PERMISSION)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    write(path, encoded(dict(scope=scope, decision=decision, expires=int(time.time()) + days * 86400)), 0o600)
+
+
+def allowed(path, scope):
+    if path.is_symlink() or not path.exists():
+        return None
+    mode = path.lstat()
+    if (not stat.S_ISREG(mode.st_mode) or mode.st_uid != os.getuid()
+            or stat.S_IMODE(mode.st_mode) != 0o600 or mode.st_nlink != 1):
+        return None
+    auth = document(path.read_bytes(), "permission")
+    if (auth.keys() == {"scope", "decision", "expires"} and auth["scope"] == scope
+            and type(auth["expires"]) is int and auth["expires"] > time.time()):
+        return auth["decision"]
+    return None
+
+
+def effective_handlers(root, client, definitions, session):
+    """Only the trusted launcher can supply the actual merged, flattened handler set."""
+    raw = os.environ.get("DVT_EFFECTIVE_HANDLERS")
+    if raw is None and not (root / ".git").is_file():
+        return None
+    view = document(raw or "{}", "effective handlers")
+    if (not isinstance(session, str) or not session.strip() or type(view.get("version")) is not int
+            or view["version"] != 1 or view.get("checkout") != str(root) or view.get("harness") != client
+            or view.get("session") != session or view.get("definitions") != definitions
+            or view.get("fresh", True) is not True or not isinstance(view.get("hooks"), dict)):
+        raise ValueError(INHERITED)
+    for event in (START, EVENT, "Stop", GUARD):
+        seen = view["hooks"].get(event, [])
+        if not isinstance(seen, list) or any(not isinstance(item, dict) for item in seen):
+            raise ValueError(INHERITED)
+        for hooks in definitions:
+            for item in hooks.get(event, []):
+                for handler in item["hooks"]:
+                    if handler not in seen:
+                        raise ValueError(INHERITED)
+        if event == START and seen.count(startup_group(client)["hooks"][0]) != 1:
+            raise ValueError(INHERITED)
+    return view
+
+
+def inspect_handlers(root, client, state, session):
+    names = [DESTINATIONS[client]]
+    if client == "claude":
+        names.append(".claude/settings.local.json")
+    definitions = []
+    disabled = False
+    for name in names:
+        raw = checked_file(root, name)
+        settings = document(raw, name) if raw is not None else {}
+        if client == "claude":
+            disabled = settings.get("disableAllHooks", disabled)
+            if type(disabled) is not bool:
+                raise ValueError(REVIEW)
+        definitions.append(hook_arrays(settings, name))
+    if disabled:
+        raise ValueError(REVIEW)
+    if any("DVT_READINESS_ROOT" in handler.get("command", "")
+           for local in definitions[1:] for item in local.get(START, []) for handler in item["hooks"]):
+        raise ValueError(REVIEW)
+    for event, expected in ((START, startup_group(client)), (EVENT, group(client)),
+                            (GUARD, state.get("guards", {}).get(client))):
+        if expected:
+            reconcile(encoded({"hooks": definitions[0]}), True, client, [expected], expected, event)
+    return effective_handlers(root, client, definitions, session)
+
+
+def readiness(root, release, client, session, *, explicit):
+    """Return a single fixed diagnostic or silence. No setup, logging or live claims."""
+    try:
+        state, scope, choices = binding(root, release, client)
+        if scope is None:
+            return None
+        decision = allowed(permission_path(root, client), scope)
+        if decision == "decline":
+            return "Monitoring off by local choice. Check mandatory evidence at entry." if explicit else None
+        if decision != "allow":
+            return PERMISSION
+        config = state["config"]
+        if explicit and config["delivery"][client] == "plugin":
+            # Keep the selector's original provider refusal when inspection is authorized.
+            names = (".codex/config.toml",) if client == "codex" else (
+                ".claude/settings.json", ".claude/settings.local.json")
+            try:
+                for name in names:
+                    checked_file(root, name)
+                routing = choices["ROUTING"]
+                routing["selected_provider"](root, client, routing["plugin_owner"](config, client))
+            except (ValueError, OSError):
+                return BLOCKED
+        target = state["startup"]["target"]
+        if target == "HEAD":
+            return "Local-only diagnosis. Save an integration target with readiness preview."
+        workflow = state["config"]["workflow"]
+        report = choices["resolve"](root, workflow, client, target, release)
+        if not report["acknowledged"] or report["action"]:
+            return "Review release choices and installed units with feature choices preview."
+        companion = checked_file(root, COMPANION)
+        if (report["delivery"] == "plugin" and not checked_file(root, ".devtools/project.md")
+                or hashlib.sha256(companion).hexdigest() != state["sha256"]
+                or companion != Path(__file__).with_name("prompt.py").read_bytes()):
+            return REVIEW
+        if report["delivery"] == "sync":
+            choices["ROUTING"]["sync_install"](root, client, workflow)
+        effective = inspect_handlers(root, client, state, session)
+        install = runpy.run_path(str(release / "skills/commit-checks/scripts/install.py"))
+        facts = install["feature_report"](root, target=target, harness=client, inspect_local=True,
+                                          effective_hooks=effective, delivery_root=release)
+        if (facts["action"] or facts["head"] != report["head"] or facts["target"] != report["target"]
+                or facts["workflow"] != workflow or facts["provider"] != report["provider"]
+                or report["delivery"] == "plugin" and facts["delivery_version"] != report["release"]):
+            return UPGRADE
+        observed = {row["feature"]: row["setup"] for row in facts["features"]}
+        for row in report["features"]:
+            name = row["feature"]
+            if name == "comparison" or row["state"] == "inapplicable":
+                continue  # A choice suffices outside active work.
+            if row["decision"] == "enable" and observed[name] != "configured":
+                return "Inspect " + name + " setup with feature doctor before starting work."
+            if name == "capture" and row["decision"] == "decline" and observed[name] in ("configured", "broken"):
+                return "Reconcile capture handlers with the saved choice."
+        return None
+    except Exception as error:
+        return next((text for text in (UPGRADE, INHERITED, PERMISSION) if str(error) == text), REVIEW)
+
+
+def startup(root, release, client):
+    raw = sys.stdin.buffer.read(65537)
+    if len(raw) > 65536:
+        raise ValueError(REVIEW)
+    event = document(raw, "startup")
+    cwd = Path(event["cwd"])
+    if (event.get("hook_event_name") != START or not cwd.is_absolute()
+            or not cwd.resolve().is_relative_to(root) or not cwd.is_dir()):
+        raise ValueError(REVIEW)
+    action = readiness(root, release, client, event.get("session_id"), explicit=False)
+    if action:
+        print(action)

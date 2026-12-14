@@ -101,6 +101,11 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
   observer has moved, review both paths and trust. Preserve disabled handlers.</p>
   <p>Choose a private journal outside the Git worktrees. Run <code>usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N</code> for each worktree that should collect evidence. Re-arm between prompts to switch phases inside the same chat. Omit <code>--phase</code> to collect work at milestone scope.</p>
   <p>A configured source can be reused when a fresh driver prompt after arming yields a successful entry check. If the source is absent, stale or still unusable after checking the event’s Git worktree and the shared journal path, the phase driver asks you to approve the exact local setup. The proposal names the client and version, settings file, event commands, authorized trace directory and trust action. It explains what usage evidence goes in the private journal and how the fresh turn will be verified. You can skip setup and leave phase completion pending while independent preparation continues. This choice is yours even in auto mode.</p>
+  <p>Disabled hooks can conceal a missed upgrade. The optional
+    <a href="adopt.html#readiness-setup">SessionStart check</a> reports setup drift.
+    It never arms capture or starts trials. Check the selected release at workflow entry
+    and require fresh turn evidence. In linked checkouts inspect the current effective
+    producers before adding handlers. A quiet startup cannot verify firing.</p>
   <h3>Local command hooks</h3>
   <p>In the worktree’s local settings, merge these synchronous handlers into <code>hooks</code>. Replace each angle-bracket placeholder with its actual value and use <code>codex</code> or <code>claude</code> for <code>&lt;HARNESS&gt;</code>. Use verified absolute paths for the Python 3.11+ executable and installed <code>skills/coders/scripts/usage_capture.py</code>. Write the exact command for the active client’s operating system and shell, quoting paths as that shell requires, then escape the command for JSON. Check the resolved paths again after a plugin upgrade.</p>
   <pre class="code">{

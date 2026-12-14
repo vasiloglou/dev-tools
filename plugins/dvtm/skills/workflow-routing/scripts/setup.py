@@ -771,6 +771,8 @@ def check_invoking_plugin(root, previous, config, routes, args, changed, hooks):
     entry = Path(__file__).resolve()
     selected = {client for client, route in routes.items()
                 if entry == route.directory.parent / "workflow-routing/scripts/setup.py"}
+    if args.readiness and args.sync_root and entry == args.sync_root.resolve() / "skills/workflow-routing/scripts/setup.py":
+        selected.update(client for client, route in routes.items() if not route.provider)
     if args.replace_provider and args.replace_provider[0][0] not in selected:
         raise Conflict("run setup from the replacement installation for the selected client")
     old = previous["delivery"] if previous else {}
@@ -1109,6 +1111,169 @@ def atomic_write(path, content, mode):
         Path(temporary).unlink(missing_ok=True)
 
 
+OFFER = ("Review optional setup with preview --readiness for feature choices, component scope and catalog, "
+         "graph, ownership, commit hook, CI, capture and trials.")
+GUIDE = (
+    "Approval updates routing guidance, its receipt, companion and managed handlers only.",
+    "SessionStart needs a trusted external release, separate local permission and verified client firing.",
+    "Guided actions below need independent approval. No trial, producer, CI or Git hook will be installed.",
+    "Scope source roots in components_index.settings.json. Review the component catalog and graph, "
+    "then run components_index.py --check --strict. Starter coverage is unverified.",
+    "Choose ownership policy, project rules and reachability with the owner. Inspect the protected target.",
+    "Review install.py --doctor before commit hook setup. Preserve custom wiring. Configure CI to run "
+    "check.py --range against the integration base on pull requests.",
+    "Review attribution and capture with coders. Inspect effective submit and stop producers before adding "
+    "either. Leave trials off until separately authorized.",
+    "Resolve blocked choices and acknowledge each selected release with feature_choices.py preview and apply.",
+)
+CHOICES = ".devtools/feature-choices.json"
+
+
+def readiness_plan(root, args, config, routes, inputs, hooks):
+    if not args.readiness:
+        if any(value is not None for value in (args.target, args.approve, args.sync_root)):
+            raise InvalidInput("use --readiness for approval, integration target and sync release")
+        return None, None
+    if args.action == "apply" and not args.approve or args.action == "preview" and args.approve:
+        raise Conflict("preview --readiness first, then apply with --approve TOKEN")
+    if bool(args.sync_root) != ("sync" in config["delivery"].values()):
+        raise Conflict("select enabled clients and supply --sync-root for sync delivery only")
+    content, mode = inputs[root / hooks["RECEIPT"]][1]
+    _, current = hooks["read_receipt"](content, mode is not None)
+    saved = (current or {}).get("startup", {})
+    target = args.target if args.target is not None else saved.get("target", "HEAD")
+    startup = dict(target=target, releases={}, groups={})
+    remember_inputs(inputs, root, [CHOICES, ".devtools/commit-checks.settings.json", ".devtools/ontology-policy.json",
+                                  ".devtools/reachability.json", ".devtools/reach-upgrade.json",
+                                  ".devtools/components_index.settings.json", ".devtools/coders_tool.settings.json"])
+    # Run only the invoking release's readers. Other selected roots are data.
+    invoking = Path(__file__).resolve().parents[3]
+    if invoking.is_relative_to(root) or root.is_relative_to(invoking):
+        raise Conflict("invoke readiness from a trusted external release")
+    choices = hooks["tools"](invoking)
+    audit = choices["AUDIT"]
+    try:
+        audit["validate_target"](target)
+        audit["metadata"](root)
+        revisions = [audit["revision"](root, ref) for ref in ("HEAD", target)]
+    except (ValueError, OSError) as error:
+        raise Conflict("verify the checkout and select one existing integration target") from error
+    preview = args.action == "preview"
+    if preview:
+        print(*GUIDE, sep="\n")
+        print("Integration target", target if target != "HEAD" else "unset, local-only HEAD diagnosis")
+        if (root / ".git").is_file():
+            print(hooks["INHERITED"])
+    for client, route in routes.items():
+        release = route.directory.parents[1] if route.provider else choices["absolute"](args.sync_root)
+        if release.is_relative_to(root) or root.is_relative_to(release):
+            raise Conflict("select a trusted external release")
+        scope = hooks["identity"](release, config, client, choices)
+        startup["releases"][client] = scope["release"]
+        startup["groups"][client] = hooks["startup_group"](client)
+        remember_inputs(inputs, release, [choices["INVENTORY"], "skills/workflow-routing/scripts/hook_setup.py",
+                                          ".claude-plugin/plugin.json" if route.provider else "devtools/PLUGIN_VERSION"])
+        remember_inputs(inputs, release, ["skills/commit-checks/scripts/" + name + ".py"
+                                           for name in ("feature_choices", "audit", "install", "check")])
+        if ((release / "skills/workflow-routing/scripts/hook_setup.py").read_bytes()
+                != Path(__file__).with_name("hook_setup.py").read_bytes()):
+            raise Conflict("update both releases before registering SessionStart")
+        if preview:
+            print(client, scope["workflow"], scope["delivery"], scope["provider"] or "source", scope["release"])
+            try:
+                report = choices["resolve"](root, args.workflow, client, target, release)
+                doctor = runpy.run_path(str(invoking / "skills/commit-checks/scripts/install.py"))
+                facts = doctor["feature_report"](root, target=target, harness=client)
+                status = {row["feature"]: row["setup"] for row in facts["features"]}
+                for row in report["features"]:
+                    print(" ", row["feature"], row["decision"] or "undecided", row["state"],
+                          "setup", status[row["feature"]])
+                if report["action"]:
+                    print("  Blocked until reconciled.", report["action"])
+            except (ValueError, KeyError, TypeError, OSError):
+                print("  Blocked. Inspect project choices and feature doctor after routing.")
+    return startup, revisions
+
+
+def approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks):
+    """Bind exact byte images. A retry permits only the approved old, pending or final image."""
+    digest = hooks["fingerprint"]
+
+    def image(data, mode):
+        return digest([hashlib.sha256(data).hexdigest(), mode])
+
+    fixed = {str(path): [str(dest), image(*prior)] for path, (dest, prior) in inputs.items()
+             if path not in paths.values()}
+    names = sorted(after)
+    initial = [image(*before[name]) for name in names]
+    # Atomic writes preserve existing permissions. New files take the current umask.
+    mask = os.umask(0o077)
+    os.umask(mask)
+    modes = {name: before[name][1] if before[name][1] is not None else 0o644 & ~mask for name in names}
+    final = [image(after[name], modes[name]) for name in names]
+    original_images = args.approve.split(".")[1:] if args.approve else initial
+    key = digest([str(args.project.resolve()), fixed, revisions, names, original_images, final])
+    token = ".".join([key, *original_images])
+    if args.action == "preview":
+        print("Approval token", token)
+        return
+    if token != args.approve or len(original_images) != len(names):
+        raise Conflict("stale readiness preview, review again")
+    for index, name in enumerate(names):
+        if initial[index] not in (original_images[index], final[index]):
+            if name != hooks["RECEIPT"] or initial[index] != image(transition, modes[name]):
+                raise Conflict("stale readiness preview, review again")
+
+
+def explicit_entry(root, release, client, requested):
+    """Preserve the exact workflow selector on stdout. Never arm implementation."""
+    hooks = routing_hooks()
+    try:
+        for name in (SETTINGS, hooks["RECEIPT"], ".devtools.toml", ".devtools-receipt.json"):
+            hooks["checked_file"](root, name)
+    except ValueError as error:
+        raise Conflict(hooks["REVIEW"]) from error
+    config, state = saved_route(root)
+    if state and state.get("startup") and client:
+        mode = config["workflow"]
+        if (requested and requested != mode) or config["delivery"][client] == "disabled":
+            raise Conflict("check requested workflow and enabled client")
+        if release.is_relative_to(root):
+            raise Conflict("use the selected external readiness release for explicit entry")
+        if project_workflow(root, config) != mode:
+            raise Conflict("reconcile the saved workflow before entry")
+        try:
+            hooks["identity"](release, config, client, hooks["tools"](release))
+        except (ValueError, OSError, KeyError, TypeError):
+            raise Conflict(hooks["UPGRADE"]) from None
+        action = hooks["readiness"](root, release, client, os.environ.get("DVT_READINESS_SESSION"), explicit=True)
+        if action == hooks["BLOCKED"]:
+            raise Conflict(action)
+        if action:
+            print(action, file=sys.stderr)
+        return mode
+    if (config and client and config["delivery"][client] == "sync"
+            and (release / "devtools/PLUGIN_VERSION").is_file()):
+        mode = resolve_workflow(root, harness=client, requested=requested)
+    else:
+        mode = resolve_workflow(root, plugin=release, harness=client, requested=requested)
+    if client:
+        try:
+            raw = hooks["checked_file"](root, CHOICES)
+            if raw is not None:
+                choices = hooks["tools"](release)
+                acks = choices["validate"](raw)["acknowledgements"]
+                if not config:
+                    delivery, provider, _ = choices["release_identity"](release)
+                    config = dict(workflow=mode, delivery={client: delivery}, providers={client: provider})
+                expected = hooks["identity"](release, config, client, choices)
+                if any(row["client"] == client and row["workflow"] == mode and row != expected for row in acks):
+                    print(hooks["UPGRADE"], file=sys.stderr)
+        except (ValueError, OSError, KeyError, TypeError):
+            print(hooks["UPGRADE"], file=sys.stderr)
+    return mode
+
+
 def configure(root, args):
     paths = {name: inside(root, name) for name in ("AGENTS.md", "CLAUDE.md", SETTINGS)}
     for name, path in paths.items():
@@ -1116,7 +1281,7 @@ def configure(root, args):
             raise InvalidInput(f"refusing linked instruction or opt-in path: {name}")
     before = {name: original(path) for name, path in paths.items()}
     hooks = routing_hooks()
-    inputs = {} if args.action == "apply" else None
+    inputs = {} if args.action == "apply" or args.readiness else None
     if inputs is not None:
         remember_inputs(inputs, root, [hooks["RECEIPT"], hooks["COMPANION"], POLICY,
                                        ".devtools.toml", ".devtools-receipt.json",
@@ -1130,10 +1295,15 @@ def configure(root, args):
     config = chosen_config(root, args, previous, state)
     routes = active_routes(root, config, args, previous, inputs=inputs)
     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
+    if args.action == "preview":
+        print(OFFER)
     try:
+        startup, revisions = readiness_plan(root, args, config, routes, inputs, hooks)
         locations, observed, changes, transition, final = hooks["plan"](
-            root, config, routes, original, doctor=args.action == "doctor",
+            root, config, routes, original, doctor=args.action == "doctor", startup=startup,
         )
+    except (TypeError, KeyError) as error:
+        raise Conflict("invalid readiness inputs, review the delivery and project settings") from error
     except ValueError as error:
         raise Conflict(str(error)) from error
     receipt = hooks["RECEIPT"]
@@ -1147,6 +1317,9 @@ def configure(root, args):
     after = {"AGENTS.md": agents, "CLAUDE.md": claude, **changes,
              SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
              receipt: final}
+    if startup and before[SETTINGS][1] is not None and read_config(root) == config:
+        # Governed projects bind the exact route blob, including formatting.
+        after[SETTINGS] = before[SETTINGS][0]
     changed = [(name, content) for name, content in after.items() if content != before[name][0]]
     check_invoking_plugin(root, state["config"] if state else previous, config, routes, args,
                           {name for name, _ in changed}, hooks)
@@ -1161,6 +1334,8 @@ def configure(root, args):
         state = "configured" if routes else "disabled for both harnesses"
         print(f"{config['workflow']} routing is {state}")
         return
+    if startup:
+        approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks)
     if args.action == "apply":
         if repository(args.project) != root:
             raise Conflict("project worktree changed during apply; rerun preview")
@@ -1174,6 +1349,9 @@ def configure(root, args):
             changed.insert(offset, (receipt, transition))
     for name, content in changed:
         if args.action == "preview":
+            if startup and name in hooks["DESTINATIONS"].values():
+                print("Update managed handlers in", name, "and preserve unrelated settings")
+                continue
             previous = before[name][0].decode("utf-8", errors="backslashreplace").splitlines()
             proposed = content.decode("utf-8", errors="backslashreplace").splitlines()
             for line in difflib.unified_diff(previous, proposed, f"a/{name}", f"b/{name}", n=0):
@@ -1229,12 +1407,16 @@ def phase_read(root, launcher, *arguments):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.set_defaults(replace_provider=None)
+    parser.set_defaults(replace_provider=None, readiness=False, target=None, approve=None, sync_root=None)
     actions = parser.add_subparsers(dest="action", required=True)
-    for action in ("preview", "apply", "doctor", "inspect", "resolve"):
-        sub = actions.add_parser(action)
+    for action in ("preview", "apply", "doctor", "inspect", "resolve", "permission"):
+        sub = actions.add_parser(action, allow_abbrev=False)
         sub.add_argument("--project", required=True, type=Path)
         if action in ("preview", "apply"):
+            sub.add_argument("--readiness", action="store_true")
+            sub.add_argument("--target")
+            sub.add_argument("--sync-root", type=Path)
+            sub.add_argument("--approve")
             sub.add_argument("--workflow", choices=NAMESPACES, required=True)
             sub.add_argument("--replace-provider", nargs=3, metavar=("CLIENT", "OLD", "NEW"), action="append",
                              help="replace a saved plugin binding for codex or claude, keeping the workflow")
@@ -1244,7 +1426,11 @@ def main(argv=None):
                 sub.add_argument(f"--{harness}", choices=DELIVERY)
                 sub.add_argument(f"--{harness}-provider", choices=tuple(NAMESPACES.values()),
                                  help="bind this client explicitly when both plugins are enabled")
-        if action == "resolve":
+        if action == "permission":
+            sub.add_argument("--harness", choices=DISCOVERY, required=True)
+            sub.add_argument("--decision", choices=("allow", "decline", "revoke"), required=True)
+            sub.add_argument("--days", type=int, default=30)
+        elif action == "resolve":
             sub.add_argument("--harness", choices=DISCOVERY, required=True)
             sub.add_argument("--requested", choices=NAMESPACES)
         elif action == "inspect":
@@ -1256,9 +1442,17 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         root = repository(args.project)
+        release = Path(__file__).resolve().parents[3]
+        if args.action == "permission":
+            hooks = routing_hooks()
+            try:
+                hooks["permission"](root, release, args.harness, args.decision, args.days, atomic_write)
+            except (ValueError, TypeError, KeyError, OSError):
+                raise Conflict(hooks["PERMISSION"]) from None
+            print("Local monitoring permission updated. Activation remains unverified.")
+            return 0
         if args.action == "resolve":
-            print(resolve_workflow(root, plugin=Path(__file__).resolve().parents[3],
-                                   harness=args.harness, requested=args.requested))
+            print(explicit_entry(root, release, args.harness, args.requested))
             return 0
         (inspect_route if args.action == "inspect" else configure)(root, args)
     except Conflict as error:

@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "5b5d817041865fcd9dab63ad8d228358a29d1f070936a09e96dd454eddc108c0"
+CASE_SHA256 = "d978f90b951f58d3043cfcfe0cb9d17bdad21b050a342c9d5877eefe7856fb3d"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -647,7 +647,55 @@ class Probes:
         other = "milestone" if default == "phase" else "phase"
         explicit = command(path, "resolve", *args, "--requested", other)[0].strip()
         _, err = command(path, "inspect", *args, "--phase", "1", code=1, reason="roadmap routing is not enabled")
-        return sorted([default, observed(explicit, other)]), err.strip()
+        try:
+            positive, refusal = self.startup(path)
+        except Exception as exc:
+            raise ValueError(f"startup {self.plugin.name}/phase/codex: {exc}") from exc
+        return [sorted([default, observed(explicit, other)]), positive], [err.strip(), refusal]
+
+    def startup(self, path):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            root = project_at(base)
+            env = dict(environment(base), DVT_READINESS_ROOT=str(self.plugin))
+            invoke(root, "git", "add", ".devtools/project.md", env=env)
+            invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Initial policy", env=env)
+
+            def setup(action, *args, **options):
+                return invoke(root, sys.executable, "-I", "-B", path, action, "--project", ".",
+                              *args, env=env, **options)
+
+            scope = ["--workflow", "phase", "--codex", "plugin", "--codex-plugin-root", self.plugin,
+                     "--readiness", "--target", "main"]
+            before = _snapshot(base)
+            preview, _ = setup("preview", *scope)
+            token, = re.findall(r"^Approval token (\S+)$", preview, re.M)
+            require("SessionStart" in preview and "Starter coverage is unverified" in preview, "empty setup")
+            approved = [*scope, "--approve", token]
+            altered = ("0" if token[0] != "0" else "1") + token[1:]
+            _, stale = setup("apply", *scope, "--approve", altered, code=1, reason="stale readiness preview")
+            require(_snapshot(base) == before, "preview or refusal wrote files")
+            setup("apply", *approved)
+            saved = _snapshot(base)
+            setup("apply", *approved)
+            require(_snapshot(base) == saved, "readiness apply not idempotent")
+            hooks = json.loads((root / ".codex/hooks.json").read_bytes())["hooks"]
+            group, = hooks["SessionStart"]
+            handler, = group["hooks"]
+            event = json.dumps(dict(hook_event_name="SessionStart", cwd=str(root), session_id="synthetic"))
+
+            def fire(expected):
+                result = invoke(root, "/bin/sh", "-c", handler["command"], stdin=event, env=env)
+                observed(result, (expected, ""))
+                return result[0].strip()
+
+            missing = fire("Review local readiness permission for this checkout, client and release.\n")
+            setup("permission", "--harness", "codex", "--decision", "decline")
+            fire("")
+            setup("permission", "--harness", "codex", "--decision", "allow")
+            choices = fire("Review release choices and installed units with feature choices preview.\n")
+            return [sorted(hooks), choices], [stale.strip(), missing]
 
     def hook_setup(self, path):
         doc = load(path)["document"]

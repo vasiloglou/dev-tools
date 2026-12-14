@@ -16,6 +16,12 @@ It is read from the dev-tools checkout, not copied into the project. Below, `<de
 is the checkout that holds this file, commands run from the project's root, and `sync`
 stands for `<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py` (Python 3.11 or newer).
 
+An unchanged sync can hide an upgrade. Offer the workflow-routing
+`preview --readiness --target REF` with the trusted external `--sync-root`
+before applying any hooks. Review the catalog, ownership, choices and CI.
+Seek separate local permission per client. Always run explicit workflow
+entry when startup is disabled or unverified.
+
 | Command | What it does | Writes? |
 |---|---|---|
 | `sync survey --project .` | Finds the project's copies of what dev-tools ships, the project's own skills, and old copies under another name | No |

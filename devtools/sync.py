@@ -660,7 +660,8 @@ def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
         inventory = advice_document(source_root, "skills/commit-checks/references/feature-inventory.json")
         if inventory is None:
             return False  # Older sources have no release inventory.
-        for client, workflow in sorted(sync_scopes(project, clients)):
+        scopes = sync_scopes(project, clients)
+        for client, workflow in sorted(scopes):
             delivered = clients.get(client, set()) | clients.get(None, set())
             units = {unit for spec in inventory["features"].values()
                      if spec["workflows"][workflow] != "inapplicable" for unit in spec["units"]}
@@ -671,6 +672,17 @@ def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
                 print(f"Feature choices ({client}, {workflow}): omitted {', '.join(missing)}. "
                       f"Review {CONFIG} and run reach_upgrade.py inspect --workflow {workflow} "
                       f"--{client}-root <source> --target <integration-ref> --project .")
+        doc = advice_document(project, ".devtools/feature-choices.json")
+        if scopes and doc:
+            number = source_root / "devtools/PLUGIN_VERSION"
+            if number.resolve() != number or not number.is_file():
+                raise ValueError("missing release")
+            version = number.read_text().strip()
+            if any((row["client"], row["workflow"]) in scopes and (
+                    row["delivery"] != "sync" or row["provider"] is not None
+                    or row["release"] != version or row["inventory"] != inventory["version"])
+                   for row in doc["acknowledgements"]):
+                print("Review the synced release with workflow-routing preview before starting work.")
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
         print("Feature inventory or workflow routing unavailable. Inspect both before acknowledging this release.")
         return True

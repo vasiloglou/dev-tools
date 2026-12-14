@@ -36,8 +36,8 @@
     },
     "routing": {
       "mode": "both",
-      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider",
-      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes",
+      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal",
+      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission",
       "owners": {
         "skills/workflow-routing/SKILL.md": "--replace-provider",
         "skills/workflow-routing/scripts/setup.py": "@setup",
@@ -366,8 +366,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtm": "3b345aa6d101698e23aaef7b8eec1c28617f046bef3f0c40625f3493c2253874",
-      "dvtp": "d2f23c6febc1e696ce91f2b2ae0c2307dbf13e8c0929bfe7f60aeffe7f37edab"
+      "dvtm": "cbe6d7e38e6f8a90124dd8b149eaf5ec0b92822307de832b9eed7ceb04545e5f",
+      "dvtp": "001208aa6433a56126cf0d3b492a0aab9005e8c2b4a564fefdb1d335d931c004"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtm": "be2bda8a28a87d2d010b71d18fddb8a17351e0339485269d0af80dbadbee2b16",
@@ -423,8 +423,8 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtm": "06de4f79f817ce62e5ac715b6d42a9886e46268b90c88477bfda63ef128cf882",
-      "dvtp": "0192a52506e0260a9b4877ebb0552cad2c6c00c54792ad1704be96958e801fb3"
+      "dvtm": "cdecdcc90cb4a3db345f3bd8755910773d8d71e68b00655524708b97b4ee92f4",
+      "dvtp": "0c369adba969342c3ca9f1661a831348b62b9290d5d492747736626068523495"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
@@ -437,8 +437,8 @@
     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
     "skills/process-milestone-phase/references/verification-selection.md": "1a772a1e4d1a5afffd5a2c01938d7fd8ecc2b28a8650cc0d49ede34eb4022977",
     "skills/process-milestone/SKILL.md": {
-      "dvtm": "593c7f0f21619c97de0cd86cbdb93c2f99e921a05d50b26fabdf9f511bc309e4",
-      "dvtp": "986afcedd65d8354c596eadbda63138792ad2891ee9cbbb25f9006e30c63fa5d"
+      "dvtm": "cf821f93aab0e55387fe3bd7395c4a0a5589954731fb968fbdf3cd83661145a0",
+      "dvtp": "69870377927f592f6959e2d1b872f9fd2c6d0824b9cefda0a15ccd073c77a777"
     },
     "skills/process-phase/SKILL.md": {
       "dvtm": "ea57917daa647cbd5e07dcfb7266d3e24be30a2ebae5da0c461589bfe2361b35",
@@ -505,8 +505,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtm": "649e9dba92a8785debe4771e9e48fc78c8b795b92a1fa78045d54e6677523e5c",
-      "dvtp": "94d9d462f776f6f14d5da25d7003d637da5767c4cd62652adbefc43f62fc0ced"
+      "dvtm": "31458b5e0e7c9aafdea48fae979bd19b6f573f1827247a69216a262c12113ffc",
+      "dvtp": "5517098fd37a4e32b4ecdeae57ceaca75324223add944e1bca701a57f67c75f2"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "ec3d175a1cfd7b9e839045a09af061329e06ed27ec54b6fd0f11c913acd37b20",
@@ -569,12 +569,12 @@
     },
     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
     "skills/start-milestone/SKILL.md": {
-      "dvtp": "2b8d92ee2d40cbc1abdb46da50198ff9719a9bcc88fea0ba932d402e48924f2f",
-      "dvtm": "c5b34e422150944660a6635b8ba6752d0a65a2bcfe525771e2d38e96d1d0b162"
+      "dvtp": "7f80e8400f51c5cd39723b5f7e3eb6c6761cfff0b9515737aba140b36222e4df",
+      "dvtm": "4a4750cbcb7d26424652583c8ad94be31751a02f3ede970992d681c61289310e"
     },
     "skills/workflow-routing/SKILL.md": {
-      "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
-      "dvtm": "4cf6b808349ff72b75e21e065c15801fa175ef70fcdd849ab465a78050007029"
+      "dvtp": "0bf039a233c7067102e81d22dd9897a001a5ca005fc6d9480e734c9468769bbd",
+      "dvtm": "e724dcc1731336bbd4e02f7fe1bd5bbb6ce8bacfeae33c61092ea3ecf149aa96"
     },
     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
@@ -585,10 +585,25 @@
     ],
     "setup": [
       [
-        "milestone",
-        "phase"
+        [
+          "milestone",
+          "phase"
+        ],
+        [
+          [
+            "SessionStart",
+            "UserPromptSubmit"
+          ],
+          "Review release choices and installed units with feature choices preview."
+        ]
       ],
-      "roadmap routing is not enabled for this harness"
+      [
+        "roadmap routing is not enabled for this harness",
+        [
+          "stale readiness preview, review again",
+          "Review local readiness permission for this checkout, client and release."
+        ]
+      ]
     ],
     "hook_setup": [
       {

@@ -813,6 +813,30 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     To disable a route or move between plugin and sync, use that client's current setup script
     while it is still installed. Supply the other client's plugin root if it
     has one. Retire different installations one at a time.</p>
+  <h3 id="readiness-setup">Review setup and diagnose silent upgrades</h3>
+  <p>An unchanged sync can ship a new release. Disabled hooks miss the signal.
+    Use the selected external plugin as P, or run the trusted sync source's
+    <code>devtools/dvt-python</code> and routing script with <code>--sync-root SOURCE</code>.
+    Select phase or milestone, and Codex, Claude Code or both. For example, with main as integration branch,</p>
+  <pre class="code">"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex plugin --codex-plugin-root "$P" --readiness --target main</pre>
+  <p>Review the managed writes, blocked decisions and guided actions. Validate component scope,
+    catalog pages and graph before claiming coverage. Review ownership, the commit hook,
+    pull-request CI, capture and trials separately. After owner approval replace
+    <code>preview</code> with <code>apply</code> and append <code>--approve TOKEN</code>.
+    Retry an interruption with identical arguments. Preview again if inputs changed.
+    Keep existing custom handlers. HEAD alone is a local diagnostic.</p>
+  <p>Set <code>DVT_READINESS_ROOT</code> and <code>DVT_PYTHON</code> only through a trusted
+    launcher outside the project. Use the selected release and an absolute Python 3.11+.
+    Each developer can choose allow, decline or revoke. For example,</p>
+  <pre class="code">"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" permission --project . --harness codex --decision decline --days 30</pre>
+  <p>A current refusal stays quiet. Missing or expired permission needs a new decision.
+    Use <code>resolve --project . --harness claude</code> or its Codex equivalent at entry
+    even without a hook. Follow the single action on stderr. Review the selected provider
+    and release, then <a href="#feature-choices">reconcile choices</a>. In linked checkouts
+    require the trusted client's current effective handlers before adding producers.
+    SessionStart remains unqualified for both clients until trusted firing is observed.
+    Neither silence nor synthetic tests replace fresh implementation admission.</p>
+
   <h3 id="provider-upgrade">Upgrade or switch a provider</h3>
   <p>After switching, <a href="#feature-choices">review the changed delivery</a> before acknowledging it for that client.</p>
   <p>Keep the project's existing workflow even when the new package has another

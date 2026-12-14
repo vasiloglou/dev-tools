@@ -74,6 +74,12 @@ Ask the owner before changing client settings or launching a stream controller, 
 
 ### Native phase capture setup
 
+The optional routing SessionStart monitor never records usage. Disabled
+hooks can conceal stale producers. In linked worktrees require a trusted
+effective handler list for this checkout, client, session and definitions.
+If unresolved, inspect inheritance before adding any producer. Preserve
+the local refusal and require fresh admission at implementation entry.
+
 At setup and after plugin upgrades, verify that the absolute Python executable exists and runs Python 3.11 or newer, and that the resolved `skills/coders/scripts/usage_capture.py` exists and its `hook --help` runs with that interpreter. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Write the exact command for the active client's operating system and shell, quoting paths as that shell requires, then JSON-escape the command. Project-local hook commands need literal executable and script paths independent of plugin environment variables.
 
 Merge the two synchronous command handlers into the existing `hooks` object in the active worktree's settings file. Substitute `codex` or `claude` for `<HARNESS>`.

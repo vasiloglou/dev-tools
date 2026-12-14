@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Pin the reviewed paired scenarios",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "2f5bcfc9bb3543198b79f781f8ab901e"
+  ],
+  "version": 1,
+  "id": "9221590fed424c67a4db2812caf816e5"
+}

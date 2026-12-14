@@ -1508,3 +1508,23 @@ def test_verified_native_guidance(installed, side):
     offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
     assert "verification" in offline and "approval" in offline and "gh " not in offline
     assert "ROADMAP" in issue and "start-milestone" in issue and "explicit approval for that" in issue
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_startup_instructions(installed, plugin):
+    package, _ = installed(plugin)
+    text = (package / "skills/workflow-routing/SKILL.md").read_text()
+    section = text.split("## Readiness setup and upgrade troubleshooting\n")[1].split("For a guard change")[0]
+    for phrase in ("SessionStart", "DVT_READINESS_ROOT", "--sync-root", "DVT_EFFECTIVE_HANDLERS",
+                   "DVT_READINESS_SESSION", "--decision decline", "--decision revoke", "unqualified"):
+        assert phrase in section
+    examples = [shlex.split(line) for line in section.splitlines() if line.startswith('"$P/bin/')]
+    preview, apply, permission, resolve = examples
+    assert [args[4] for args in examples] == ["preview", "apply", "permission", "resolve"]
+    assert preview[5:] == apply[5:-2] and apply[-2:] == ["--approve", "TOKEN"]
+    assert "--readiness" in preview and "--target" in preview
+    for example in examples:
+        assert example[:4] == ["$P/bin/dvt-python", "-I", "-B", "$P/skills/workflow-routing/scripts/setup.py"]
+    for name in ("start-milestone", "process-milestone", "process-milestone-phase", "process-roadmap-phase"):
+        guide = (package / "skills" / name / "SKILL.md").read_text()
+        assert "SessionStart is disabled" in guide and "fresh evidence" in guide

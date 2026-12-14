@@ -3,6 +3,13 @@ name: start-milestone
 description: Prepare or resume a development milestone plan, turning requirements and carryovers into phased deliverables, measurable gates and the first draft phase spec. Use when asked to start, plan or initialize a repository milestone. Does not execute phases or close a milestone.
 ---
 
+Surface any readiness action on stderr from the workflow selector even when
+SessionStart is disabled. For synced routing run the trusted external source's
+`skills/workflow-routing/scripts/setup.py` with
+`resolve --project . --harness HARNESS --requested milestone`
+with Python 3.11+ at entry. Use the current client and stop on a conflict.
+Silence grants no authority or exemption from fresh evidence.
+
 # Start Milestone
 
 Prepare or resume milestone planning under this repository's development protocol.

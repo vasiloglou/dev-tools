@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Preserve existing routing ownership and register optional startup",
+  "files": [
+    "skills/workflow-routing/scripts/hook_setup.py"
+  ],
+  "receipts": [
+    "d1461b7e24374574808e6f8715054740"
+  ],
+  "version": 1,
+  "id": "78025ad810654803aa55f2c0d4028a3a"
+}

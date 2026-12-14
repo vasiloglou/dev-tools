@@ -1769,18 +1769,31 @@ Plan ownership-checked native hook changes for the routing setup writer.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `group(harness, guard_digest)` | function | 21 | (no docstring) |
-| `checked_path(root, name)` | function | 34 | (no docstring) |
-| `unique_object(pairs)` | function | 43 | (no docstring) |
-| `invalid_constant(_value)` | function | 52 | (no docstring) |
-| `document(content, name)` | function | 56 | (no docstring) |
-| `encoded(value)` | function | 66 | (no docstring) |
-| `known_group(harness, saved)` | function | 70 | (no docstring) |
-| `receipt_state(value)` | function | 90 | (no docstring) |
-| `read_receipt(content, exists)` | function | 117 | (no docstring) |
-| `hook_arrays(settings, name)` | function | 129 | (no docstring) |
-| `reconcile(content, exists, harness, before, desired, event)` | function | 149 | (no docstring) |
-| `plan(root, config, routes, original, *, doctor)` | function | 184 | Return ordinary writes plus a transition receipt for interrupted apply. |
+| `startup_group(client)` | function | 37 | (no docstring) |
+| `group(harness, guard_digest)` | function | 53 | (no docstring) |
+| `checked_path(root, name)` | function | 66 | (no docstring) |
+| `unique_object(pairs)` | function | 75 | (no docstring) |
+| `invalid_constant(_value)` | function | 84 | (no docstring) |
+| `document(content, name)` | function | 88 | (no docstring) |
+| `encoded(value)` | function | 98 | (no docstring) |
+| `known_group(harness, saved)` | function | 102 | (no docstring) |
+| `receipt_state(value)` | function | 122 | (no docstring) |
+| `read_receipt(content, exists)` | function | 158 | (no docstring) |
+| `hook_arrays(settings, name)` | function | 170 | (no docstring) |
+| `reconcile(content, exists, harness, before, desired, event)` | function | 190 | (no docstring) |
+| `plan(root, config, routes, original, *, doctor, startup)` | function | 227 | Return ordinary writes plus a transition receipt for interrupted apply. |
+| `checked_file(root, name)` | function | 301 | Never follow project links, including through missing or private parents. |
+| `tools(release)` | function | 317 | (no docstring) |
+| `identity(release, config, client, choices)` | function | 326 | (no docstring) |
+| `fingerprint(value)` | function | 335 | (no docstring) |
+| `permission_path(root, client)` | function | 339 | (no docstring) |
+| `binding(root, release, client)` | function | 351 | (no docstring) |
+| `permission(root, release, client, decision, days, write)` | function | 372 | (no docstring) |
+| `allowed(path, scope)` | function | 386 | (no docstring) |
+| `effective_handlers(root, client, definitions, session)` | function | 400 | Only the trusted launcher can supply the actual merged, flattened handler set. |
+| `inspect_handlers(root, client, state, session)` | function | 425 | (no docstring) |
+| `readiness(root, release, client, session, *, explicit)` | function | 451 | Return a single fixed diagnostic or silence. No setup, logging or live claims. |
+| `startup(root, release, client)` | function | 510 | (no docstring) |
 
 ## skills.workflow-routing.scripts.prompt — `skills/workflow-routing/scripts/prompt.py`
 Components: routing.prompt
@@ -1850,17 +1863,20 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `active_routes(root, config, args, previous, *, inputs)` | function | 705 | (no docstring) |
 | `check_retirement(root, previous, client, entry)` | function | 754 | A disappearing route has no target locator. Verify its old delivery through the caller. |
 | `check_invoking_plugin(root, previous, config, routes, args, changed, hooks)` | function | 770 | (no docstring) |
-| `original(path)` | function | 799 | (no docstring) |
-| `remember_inputs(inputs, base, names)` | function | 808 | Keep the first bytes, mode and resolved destination of each read-only planner input. |
-| `remember_delivery(inputs, artifact, directory, workflow, harness, *, plugin)` | function | 817 | (no docstring) |
-| `recheck_inputs(root, inputs)` | function | 830 | (no docstring) |
-| `instruction_lines(content, *, imports)` | function | 837 | Yield original offsets, lines and block starts outside Markdown code. |
-| `section_offsets(agents)` | function | 943 | (no docstring) |
-| `claude_imports(content)` | function | 958 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude, *, legacy)` | function | 1019 | (no docstring) |
-| `check_prior_guidance(root, previous, routes, before, proposed, pending)` | function | 1080 | Recognize the original workflow-only instructions and the bound canonical entries. |
-| `atomic_write(path, content, mode)` | function | 1094 | (no docstring) |
-| `configure(root, args)` | function | 1112 | (no docstring) |
-| `inspect_route(root, args)` | function | 1195 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 1215 | (no docstring) |
-| `main(argv)` | function | 1230 | (no docstring) |
+| `original(path)` | function | 801 | (no docstring) |
+| `remember_inputs(inputs, base, names)` | function | 810 | Keep the first bytes, mode and resolved destination of each read-only planner input. |
+| `remember_delivery(inputs, artifact, directory, workflow, harness, *, plugin)` | function | 819 | (no docstring) |
+| `recheck_inputs(root, inputs)` | function | 832 | (no docstring) |
+| `instruction_lines(content, *, imports)` | function | 839 | Yield original offsets, lines and block starts outside Markdown code. |
+| `section_offsets(agents)` | function | 945 | (no docstring) |
+| `claude_imports(content)` | function | 960 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude, *, legacy)` | function | 1021 | (no docstring) |
+| `check_prior_guidance(root, previous, routes, before, proposed, pending)` | function | 1082 | Recognize the original workflow-only instructions and the bound canonical entries. |
+| `atomic_write(path, content, mode)` | function | 1096 | (no docstring) |
+| `readiness_plan(root, args, config, routes, inputs, hooks)` | function | 1132 | (no docstring) |
+| `approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks)` | function | 1198 | Bind exact byte images. A retry permits only the approved old, pending or final image. |
+| `explicit_entry(root, release, client, requested)` | function | 1228 | Preserve the exact workflow selector on stdout. Never arm implementation. |
+| `configure(root, args)` | function | 1277 | (no docstring) |
+| `inspect_route(root, args)` | function | 1373 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 1393 | (no docstring) |
+| `main(argv)` | function | 1408 | (no docstring) |

@@ -609,3 +609,28 @@ def test_governed_probes(repo, provider):
     assert done.returncode == 0, done.stderr
     actual = json.loads(done.stdout)["skills/commit-checks/scripts/governed.py"]
     assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["governed"]
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_startup_paired_controls(repo, provider):
+    done = run_probe(repo, "setup", provider)
+    assert done.returncode == 0, done.stderr
+    actual = json.loads(done.stdout)["skills/workflow-routing/scripts/setup.py"]
+    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["setup"]
+
+
+@pytest.mark.parametrize("script,original,mutation", [
+    ("setup", "if token != args.approve or len(original_images) != len(names):", "if False:"),
+    ("hook_setup", 'if decision != "allow":', 'if False:'),
+    ("hook_setup", 'if decision == "decline":', 'if False:'),
+])
+def test_startup_mirrored_mutation(repo, script, original, mutation):
+    source = repo / f"skills/workflow-routing/scripts/{script}.py"
+    assert source.read_text().count(original) == 1
+    source.write_text(source.read_text().replace(original, mutation))
+    rebuild(repo)
+    for provider in SIDES:
+        done = run_probe(repo, "setup", provider)
+        assert done.returncode == 1 and "setup.py:" in done.stderr, done.stderr
+        reason = "got 0" if script == "setup" else "observed"
+        assert reason in done.stderr, done.stderr

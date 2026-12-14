@@ -218,6 +218,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
 - inspect client delivery: commits.audit
+- inspect inherited handlers: routing.setup
 - inspect roadmap phase: routing.setup
 - inspect sync dependencies: commits.choices
 - install commit hook: commits.install
@@ -360,6 +361,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - raw review diff: review.rounds
 - read prompt hook context: routing.prompt
 - read the upstream tree: sync.copies
+- readiness setup: routing.setup
 - rebuild plugins: plugins.build
 - receipt: sync.copies
 - receipt only: sync.copies
@@ -435,6 +437,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - select upgrade provider: commits.install
 - select workflow checks: commits.check
 - session history: cleanup.scan
+- session start: routing.setup
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
 - sha256 repository: components.index
@@ -459,6 +462,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - starter catalog: components.index
 - starter config: sync.copies
 - starter rules: components.rules
+- startup permission: routing.setup
 - state md: phase.state
 - stated load: components.index
 - strict changed: components.index
@@ -572,7 +576,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
 
 ### plugins.parity
-- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Exercise feature reports with and without local consent, including text guidance, implicit Git hooks and missing module pages. Compare the shared and installed checkers in a disposable preview. Check that both deliveries accept out-of-scope completion examples, refuse unverified planning records and require fresh launcher turns on both clients.
+- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Exercise feature reports with and without local consent, including text guidance, implicit Git hooks and missing module pages. Compare the shared and installed checkers in a disposable preview. Check that both deliveries accept out-of-scope completion examples, refuse unverified planning records and require fresh launcher turns on both clients. Exercise installed readiness approval, stale proposals and the SessionStart permission boundary. Identify the provider, workflow and client when a startup probe fails.
 - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.choices, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
 - verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows, probe governed completion
 - status: canonical
@@ -582,10 +586,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, components.rules, … +9 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-14. Exercise both installed decision readers against an exact hook exception, internal planning alias, local reachability policy, ownership removal, revised legacy preference and invalid release version.
+- reread: 2026-12-14. Run phase setup for Codex on each installed provider. Preserve the route and original diagnostic if startup fails before the route matrix runs.
 
 ### plugins.release
-- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before tagging, verify the pinned parity runner and case catalog against the committed candidate and require complete results for both plugins, including the governed planning scope and launcher checks.
+- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before tagging, verify the pinned parity runner and case catalog against the committed candidate and require complete results for both plugins, including the governed planning scope and launcher checks. Require reviewed startup observations for both deliveries and preserve route diagnostics on refusal.
 - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior, verify offline runner, verify committed workflow
 - status: canonical
 - modules: devtools/release_plugins.py
@@ -596,12 +600,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. The governed completion probe brings the required parity summary to 8 solo cells, 12 dual cells, 180 paths, 45 executable pairs and zero skips.
+- reread: 2026-12-14. Pin the runner that identifies the failing startup route during release checks. The reviewed catalog and export counts are unchanged.
 
 ## Taking the skills into a project
 
 ### sync.copies
-- does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current. By default, resolve_source fetches the configured remote. If the checkout is only behind and has no local work in the paths sync reads, it reads the upstream commit's tree with Git's file modes. Untracked files and paths marked assume-unchanged or skip-worktree count as local work. Use --as-is to read the checkout directly. Both commands name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace. Successful sync checks Python projects for missing reachability against the release it delivered (sync.py). Report malformed JSON, invalid UTF-8, invalid receipt shapes, parser depth or integer limits, and receipt paths that cannot encode as UTF-8 as input errors while preserving receipt bytes. Reject unencodable strings in receipt metadata as well as paths. Reject explicit null source metadata before drift checks. Render workflow skill tokens using the selected harness discovery destination, with the legacy Claude path for conventional existing configurations. Derive the discovery root for workflow folders, skill directories, subdirectories and individual files. Keep workflow-relative commands valid when copying the entire skills tree. Resolve workflow directories as well as files in full-tree copies.
+- does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current. By default, resolve_source fetches the configured remote. If the checkout is only behind and has no local work in the paths sync reads, it reads the upstream commit's tree with Git's file modes. Untracked files and paths marked assume-unchanged or skip-worktree count as local work. Use --as-is to read the checkout directly. Both commands name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace. Successful sync checks Python projects for missing reachability against the release it delivered (sync.py). Report malformed JSON, invalid UTF-8, invalid receipt shapes, parser depth or integer limits, and receipt paths that cannot encode as UTF-8 as input errors while preserving receipt bytes. Reject unencodable strings in receipt metadata as well as paths. Reject explicit null source metadata before drift checks. Render workflow skill tokens using the selected harness discovery destination, with the legacy Claude path for conventional existing configurations. Derive the discovery root for workflow folders, skill directories, subdirectories and individual files. Keep workflow-relative commands valid when copying the entire skills tree. Resolve workflow directories as well as files in full-tree copies. Report an outdated release acknowledgement for a synced client even when all managed files stay unchanged.
 - verbs: sync skills, copy skills into project, install skills, apply sync, devtools.toml, receipt, devtools-receipt, check copies, hand edit, adopt existing copies, survey project, starter config, compare before replacing, settings files, after_apply, fill tokens, delete files no longer shipped, interrupted apply, dry run sync, force overwrite, file mode drift, exclude files, git ignores delivered files, lines only the project has, units not taken, declined units, named by a delivered file, new units since last sync, project behind dev-tools, not current, check strict, receipt only, fetch latest dev-tools, upstream commit, as-is, read the upstream tree, untracked files are own work, assume-unchanged, skip-worktree, symbolic link in upstream, source not a folder, wrong type in config
 - status: canonical
 - modules: devtools/sync.py
@@ -609,10 +613,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - runs: commits.check
 - run_by: migrate.from_gsd
-- tests: tests/test_sync.py
+- tests: tests/test_sync.py, tests/test_consumer_startup.py
 - distinct_from: migrate.from_gsd
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Exit codes: 0 ok, 1 drift, 2 configuration, 3 refused (nothing written), 4 after_apply failed, 5 check --strict with something to report (milestone sync-reports). unit_report returns the rows and report_lines prints them; the receipt's shipped list is what makes a unit new. A refusal prints only the flag it needs. A journal lets an interrupted apply finish on the next run. after_apply runs the project's own commands, without a shell, only when a file changed. survey and compare write nothing; adopt-devtools is the skill that drives them. Its OTHER_PLANS list and search loop repeat from_gsd.py's (REVIEW.md suggestion 1).
-- reread: 2026-12-14. Match the saved client or native workflow to the required entry and routing unit. Include omitted requirements in strict status even on a keep-only sync.
+- reread: 2026-12-14. Inspect the public workflow and release scope on sync. Keep version advice separate from missing dependencies and strict exit codes.
 
 ### migrate.from_gsd
 - does: Move a project's planning folder from GSD to the dev-tools phase workflow: survey says what a move would do and what to settle; convert archives GSD's files, rewrites STATE, ROADMAP and REQUIREMENTS, adds the missing planning files without overwriting any, and records the move in CONVERSION.md (from_gsd.py) Preserves nested phase IDs through four segments in converted roadmaps, requirements and state.
@@ -628,15 +632,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-07. Every decoded receipt string must encode as UTF-8. Prior review: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
 
 ### routing.setup
-- does: Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Render skill-first routes and guidance for separate authoritative reads, including direct read-only answers. Verify the synced process_skill path against its delivery. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt and opt-in write guard hooks using a recoverable ownership receipt. Require guard protocol support before binding the guard definition to its delivered companion digest. Remove managed routing guidance when the last harness is disabled. Ignore list and quote markers within HTML comments in both instruction files, track marker types across list continuations, respect Claude import token boundaries and exclude HTML comments, multiline reference definitions and Markdown code. Check settings for duplicate keys and skip quoted or list-contained code fences. Bound inline code by headings and thematic breaks. Distinguish empty list items from indented examples, preserve lazy paragraph continuations, recognize ordered starts by numeric value and Setext underlines after paragraph text and close fences when their container ends.
-- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings, install native write guard, resolve workflow, plugin provider selection, recognize archived roadmap, verify plugin provider, select installed workflow, preserve callback ownership, replace client provider, recover routing upgrade
+- does: Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Render skill-first routes and guidance for separate authoritative reads, including direct read-only answers. Verify the synced process_skill path against its delivery. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt and opt-in write guard hooks using a recoverable ownership receipt. Require guard protocol support before binding the guard definition to its delivered companion digest. Remove managed routing guidance when the last harness is disabled. Ignore list and quote markers within HTML comments in both instruction files, track marker types across list continuations, respect Claude import token boundaries and exclude HTML comments, multiline reference definitions and Markdown code. Check settings for duplicate keys and skip quoted or list-contained code fences. Bound inline code by headings and thematic breaks. Distinguish empty list items from indented examples, preserve lazy paragraph continuations, recognize ordered starts by numeric value and Setext underlines after paragraph text and close fences when their container ends. Offer one approved setup with managed SessionStart, checkout permission and an explicit entry diagnostic for release, setup and inherited handler drift.
+- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings, install native write guard, resolve workflow, plugin provider selection, recognize archived roadmap, verify plugin provider, select installed workflow, preserve callback ownership, replace client provider, recover routing upgrade, readiness setup, startup permission, session start, inspect inherited handlers
 - status: canonical
 - modules: skills/workflow-routing/scripts/setup.py, skills/workflow-routing/scripts/hook_setup.py
 - uses: (none)
 - used_by: (none)
+- runs: commits.choices, commits.install
 - run_by: coders.attribution, commits.check, commits.choices, components.rules, phase.state, plugins.parity
-- tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
-- reread: 2026-12-13. Handle a guarded provider replacement and legacy route upgrades. Compare saved guidance and recheck the client, project and delivery inputs before applying a plan.
+- also_runs: commits.choices, commits.install
+- tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_consumer_startup.py
+- reread: 2026-12-14. Bind readiness approval to the proposed route, target and input bytes. Check choices and feature setup only after scoped permission on startup. Preserve custom handlers, support interrupted writes and keep execution trust unverified.
 
 ### routing.prompt
 - does: Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Accept paired backticks around auto=true in delegated approvals and diagnose guard inputs over 1 MiB. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results. Verify the committed plan-set digest when present, otherwise bind the plan inventory to the original approval transition across progress updates. Recognize registered branches and later roadmap statuses, workspace aliases and wrapped milestone approvals. Match each delegated ruling to its own added lines in the current revision. Read branch registrations as plain, single-quoted or double-quoted JSON with optional comments. Decode quoted branch values, validate registration comments and reject quoted scalar gates and require complete items in inline gate lists while preserving quoted hashes.
@@ -672,7 +678,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: commits.audit, commits.check, routing.setup
-- run_by: commits.check, plugins.parity
+- run_by: commits.check, plugins.parity, routing.setup
 - notes: The phase exception and policy validators run in isolated trusted interpreters. All selected release inputs are data.
 - reread: 2026-12-14. Validate canonical releases, exact planning link targets and phase exceptions. Compare working ownership bytes with HEAD, separate local and target reachability and recheck legacy preferences on a changed requirement.
 - tests: tests/test_feature_choices.py, tests/test_reach_upgrade.py, tests/test_plugin_parity.py, tests/test_plugins.py
@@ -698,7 +704,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: commits.check, components.index
-- run_by: commits.audit, commits.check, handoff.notes, plugins.parity
+- run_by: commits.audit, commits.check, handoff.notes, plugins.parity, routing.setup
 - also_runs: components.index
 - tests: tests/test_commit_install.py, tests/test_commit_checks.py, tests/test_reach_upgrade.py
 - reread: 2026-12-13. Check generator module groups and explicit hook bindings. Combine consented capture declarations, distinguish unsupported commands from broken pairs, check exact progress filenames and redact invalid feature arguments.
@@ -863,7 +869,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. Local and release checks pin the same governed scope cases and instruction digests. The paired inventory and release summary counts are unchanged.
+- reread: 2026-12-14. The offline and pre-release callers pin the same runner and report the failing startup route with its underlying setup error.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.
