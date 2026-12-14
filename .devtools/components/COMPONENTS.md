@@ -539,7 +539,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-12. Insert read-only workflow checks at each installed canonical entry and milestone coordinator, point coordinators to the canonical milestone protocol and take alias hints only from frontmatter.
 
 ### plugins.parity
-- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. Exercise a retained independent plan review and refuse a missing answer or an omitted finding.
+- does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding.
 - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
 - verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, exercise installed roadmap approval
 - status: canonical
@@ -552,7 +552,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites.
 
 ### plugins.release
-- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
+- does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages.
 - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior, verify offline runner, verify committed workflow
 - status: canonical
 - modules: devtools/release_plugins.py
@@ -796,7 +796,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Where one script runs another
 
 ### subsystem.release
-- does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
+- does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging.
 - verbs: release flow, bump and rebuild plugins, paired release gate, pinned behavior checks, require reviewed workflow
 - status: canonical
 - components: plugins.release, plugins.build

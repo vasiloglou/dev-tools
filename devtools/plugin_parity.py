@@ -488,6 +488,27 @@ dvt-close {"phases":["phase-1","phase-2"],"questions":[],"requirements":{"exit":
 """
 
 
+def build_offline_plan_review(project, plugin, client, plan, question):
+    """Use the installed brief command and simulate a no-findings reply for a committed plan."""
+    helper = plugin / "skills/process-milestone-phase/scripts/review_tool.py"
+    folder = plan.parent / "reviews/plan-r1"
+    invoke(project, sys.executable, "-I", "-S", "-B", helper, "brief", folder, "--subject", "plan",
+           "--question", question, "--file", plan.relative_to(project), env=environment(project.parent))
+    review = load(helper)
+    reviewer = "claude" if client == "codex" else "codex"
+    settings = review["load_settings"](project / ".devtools/review_tool.settings.json")
+    argv, stdout = review["command"](reviewer, settings)
+    (folder / "review.md").write_text("No findings.\nVERDICT: APPROVE\n")
+    (folder / "FINDINGS.md").write_text("No findings.\n")
+    run = dict(state="done", exit=0, reviewer=reviewer, argv=argv, stdout=stdout,
+               model=settings[reviewer + "_model"] or "codex default",
+               effort=settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"],
+               brief_sha256=digest((folder / "BRIEF.md").read_bytes()),
+               review_sha256=digest((folder / "review.md").read_bytes()))
+    (folder / "run.json").write_text(json.dumps(run))
+    return folder
+
+
 def milestone_setup(project, plugin, client):
     """Read a native plan gate, then request an unapproved unit in the same checkout."""
     env = environment(project.parent)
@@ -501,22 +522,7 @@ def milestone_setup(project, plugin, client):
     invoke(project, "git", "add", ".planning", env=env)
     invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
            "commit", "-qm", "Commit draft", env=env)
-    helper = plugin / "skills/process-milestone-phase/scripts/review_tool.py"
-    folder = plan.parent / "reviews/plan-r1"
-    invoke(project, sys.executable, "-I", "-S", "-B", helper, "brief", folder, "--subject", "plan",
-           "--question", "Can the first listing be demonstrated?", "--file", name, env=env)
-    review = load(helper)
-    reviewer = "claude" if client == "codex" else "codex"
-    settings = review["load_settings"](project / ".devtools/review_tool.settings.json")
-    argv, stdout = review["command"](reviewer, settings)
-    (folder / "review.md").write_text("No findings.\nVERDICT: APPROVE\n")
-    (folder / "FINDINGS.md").write_text("No findings.\n")
-    run = dict(state="done", exit=0, reviewer=reviewer, argv=argv, stdout=stdout,
-               model=settings[reviewer + "_model"] or "codex default",
-               effort=settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"],
-               brief_sha256=digest((folder / "BRIEF.md").read_bytes()),
-               review_sha256=digest((folder / "review.md").read_bytes()))
-    (folder / "run.json").write_text(json.dumps(run))
+    folder = build_offline_plan_review(project, plugin, client, plan, "Can the first listing be demonstrated?")
     (home / "001-plan.md").write_text(f"""---
 milestone: sample
 station: plan
