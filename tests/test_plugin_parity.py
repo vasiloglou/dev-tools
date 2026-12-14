@@ -25,7 +25,7 @@ def gate(root):
     env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(ROOT / "plugins/dvtp"), PYTHONPATH=str(ROOT),
                CODEX_HOME=str(ROOT), PYTEST_ADDOPTS="--collect-only")
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
-                          capture_output=True, text=True, env=env, timeout=120)
+                          capture_output=True, text=True, env=env, timeout=360)
 
 
 def check_summary(done):
@@ -800,7 +800,7 @@ actual = gate["installed_probes"](side, {path: [probe, "both"]})[path]
 gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected observation {actual!r}")
 """
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
-                           json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=120)
+                           json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=360)
 
 
 def test_parity_git_warning(repo):

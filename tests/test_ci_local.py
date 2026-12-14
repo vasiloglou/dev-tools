@@ -26,7 +26,7 @@ def workflow_gates() -> list[str]:
     """The workflow's gate commands, written as the script writes them."""
     runs = re.findall(r"^\s+run: (.+)$", WORKFLOW.split("\n  gates:\n", 1)[1], re.MULTILINE)
     gates = [run for run in runs if run.startswith(("python3 ", "uv run "))]
-    return [gate.replace('"${{ matrix.python }}"', '"$PY"').replace("origin/${{ github.base_ref }}", "origin/main")
+    return [gate.replace('"${{ matrix.platform.python }}"', '"$PY"').replace("origin/${{ github.base_ref }}", "origin/main")
             for gate in gates]
 
 
@@ -65,13 +65,20 @@ def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
     ) in phase
     assert "matrix:" in close and "pytest tests" in close
     assert "    timeout-minutes: 180\n" in close
-    setup, tests = close.split("      - name: All tests", 1)
+    setup, tests = close.split("      - name: All tests in this group", 1)
     assert "sudo apt-get install -y zsh ripgrep libdigest-sha-perl" in setup
     assert "brew install ripgrep" in setup
     assert "test -x /bin/zsh" in setup
     assert "command -v shasum" in setup and "command -v rg" in setup
     assert "apt-get -qq install -y rsync zsh ripgrep libdigest-sha-perl" in SCRIPT
-    assert "pytest tests -v --tb=short -rs" in tests
+    assert 'pytest tests -v --tb=short -rs --durations=10 -k "$SELECTION"' in tests
+    assert 'SELECTION: ${{ matrix.suite.select }}' in tests
+    assert 'SELECTION=""' in SCRIPT
+    assert set(re.findall(r' select: "([^"]+)"', close)) == {
+        "not test_tools and (test_plugin_parity or test_release_plugins or test_ci_local)",
+        "not test_tools and not (test_plugin_parity or test_release_plugins or test_ci_local)",
+        "test_tools and dvtp", "test_tools and not dvtp",
+    }
 
 
 def test_the_script_installs_the_gnd_the_workflow_installs():
