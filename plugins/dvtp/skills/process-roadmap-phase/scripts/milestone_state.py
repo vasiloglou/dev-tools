@@ -89,15 +89,31 @@ def document(data, code):
     return value
 
 
+def _declaration_attempt(prefix, value):
+    """Objects and arrays can hide in text. Bare markers and scalars must stand alone."""
+    value = value.strip(" \t*_~`")
+    if value.startswith("{"):
+        return True
+    if not value.startswith("[") and not re.fullmatch(r"[\W_]*(?:\d+[.)]\s+)?", prefix):
+        return False
+    if not value:
+        return True
+    try:
+        json.loads(value)
+    except (ValueError, RecursionError):
+        if value[0] in "\"'":
+            # A quote closed before the end introduces a term in prose.
+            return value[0] not in re.sub(r"\\.", "", value[1:-1])
+        return value.startswith("[") and "]" not in value
+    return True
+
+
 def declaration(data, label, code, *, optional=False, prose=False):
     """Only physical Markdown line endings delimit JSON, even inside a Unicode document."""
-    # Decoration cannot hide a declaration. A Markdown link after a mention is prose.
-    marker = rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*"
-    container = r"\{|\[(?![^\[\]]*\]\([^)]*\))"
+    # Keep the prose keyword for spec callers. The same grammar applies to all documents.
+    marker = re.compile(r"(?<![\w-])_*" + re.escape(label) + r"""[*_~`"']*(?:[\s:=]+|(?=[{\[])|$)""")
     lines = [line for line in re.split(r"\r\n?|\n", data.decode())
-             if re.search(marker + f"(?:{container})", line)
-             or re.match(rf'\s*{label}(?:\s*$|\s+(?:"|-?\d|(?:null|true|false)\b))', line)
-             or (not prose and re.fullmatch(rf"\s*{label}\s+[\w-]+\s*", line))]
+             if any(_declaration_attempt(line[:m.start()], line[m.end():]) for m in marker.finditer(line))]
     if optional and not lines:
         return None
     require(len(lines) == 1 and lines[0].startswith(label + " "), code, f"bind exactly one {label} line")
@@ -114,8 +130,8 @@ def _pin_only(old, project):
         return False
     before, after = project[:pin.start()], project[pin.end():]
     if before + after == old:
-        return True
-    return (not after and not old.endswith((b"\r", b"\n")) and before.startswith(old)
+        return not (before.endswith(b"\r") and after.startswith(b"\n"))
+    return (bool(old) and not after and not old.endswith((b"\r", b"\n")) and before.startswith(old)
             and before[len(old):] in (b"\r", b"\n", b"\r\n"))
 
 

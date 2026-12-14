@@ -8826,9 +8826,51 @@ def test_mvp_first_marker_text(native_progress):
         assert parse((prose + line).encode(), label, "INVALID") == {"version": 1}
         for bad in (label, line + "\n" + line, " " + line, "- " + line, "> " + line, f"`{line}`",
                     f"**{label}**: {{}}", "hidden\u2028" + line, label + " {broken", label + " []",
-                    label + " null", label + " true", label + ' "bad"', label + " -1.5"):
+                    label + " null", label + " true", label + ' "bad"', label + " -1.5",
+                    label + ' "unfinished', label + " 'unfinished", label + " -2.5e+3",
+                    f"Given this object: {label} {{}}"):
             with pytest.raises(state["Refusal"], match="INVALID"):
                 parse(bad.encode(), label, "INVALID", optional=True)
+
+
+@pytest.fixture(scope="module", params=["dvtp", "dvtm"])
+def mvp_reader(request):
+    """Exercise the installed readers without creating a Git history for every input."""
+    import runpy
+    return runpy.run_path(str(ROOT / "plugins" / request.param / "skills/process-phase/scripts/milestone_state.py"))
+
+
+@pytest.mark.parametrize("note", [
+    "See dvt-mvp [above][core].", "See dvt-mvp [^1].", "See dvt-mvp [`core[0]`](#core).",
+    'dvt-mvp "core" names the required prefix phases.', "dvt-mvp 0.2.14 migration note.",
+    "dvt-mvp contract\n----------------",
+])
+def test_mvp_first_marker_prose(mvp_reader, note):
+    parse = mvp_reader["declaration"]
+    project = note.replace("dvt-mvp", "dvt-legacy-base").encode()
+    assert parse(project, "dvt-legacy-base", "INVALID", optional=True) is None
+    assert parse(note.encode() + b'\r\ndvt-mvp {"version":1}', "dvt-mvp", "INVALID") == {"version": 1}
+
+
+@pytest.mark.parametrize("bad", [
+    'dvt-mvp ["see x](y)"]', "dvt-mvp 'bad'", '~~dvt-mvp~~ {"version":1}', "- dvt-mvp null",
+])
+def test_mvp_first_marker_value(mvp_reader, bad):
+    for suffix in (b"", b'\ndvt-mvp {"version":1}'):
+        with pytest.raises(mvp_reader["Refusal"], match="INVALID"):
+            mvp_reader["declaration"](bad.encode() + suffix, "dvt-mvp", "INVALID", optional=True)
+
+
+@pytest.mark.parametrize("old,before,after", [(b"a\r\nb\r\n", b"a\r", b"\nb\r\n"), (b"", b"\n", b"")])
+def test_mvp_first_pin_boundaries(mvp_reader, old, before, after):
+    pin = b'dvt-legacy-base {"commit":"' + b"a" * 40 + b'"}\n'
+    only = mvp_reader["_pin_only"]
+    assert only(old, pin + old)
+    assert only(old, old + pin)
+    for sep in (b"\r", b"\n", b"\r\n"):
+        assert only(b"title", b"title" + sep + pin)
+        assert not only(old, old + sep + pin)
+    assert not only(old, before + pin + after)
 
 
 @pytest.mark.parametrize("key,command", [("LIST", BOTH), ("OTHER", LIST)], ids=["wrong-command", "wrong-key"])
