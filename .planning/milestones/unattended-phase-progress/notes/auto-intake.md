@@ -44,3 +44,13 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 Existing delegation confirmed for the named unit. No expansion of the bounded authorization.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-2","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"8b3b9695f972bed193dc6f5ee9050ba23a479221996fc36f287b76546918a9ca","decision":"owner delegated (auto=true)"}
+
+### December 14, 2026 · Reviewer change
+
+The owner's [current instruction](reviewer-selection.md) replaces Claude Code with Gemini 4 Neon at high effort through agy for every remaining review. Three previous launches count against the original 14, including the phase 2 opinion already in flight. The separate driver allowance stands at 13 charged of 30 after the repeated pilot. No settings changes or extra credit.
+
+### 2026-12-14 · phase-3
+
+Existing delegation confirmed for the named unit. No expansion of the bounded authorization.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-3","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"812097a7cdcaf5409b8a8dff9ea8769b8508fb87ae0c601c2d69fe41fd9c7713","decision":"owner delegated (auto=true)"}
