@@ -237,7 +237,7 @@ def test_parity_milestone_permissions_rejects_permissive_probe(repo, mutation, d
 
 
 def test_parity_milestone_permissions_rejects_permissive_non_commit(repo):
-    """M2. Exercise the full gate with the same permissive behavior in both installations."""
+    """M2. The full gate catches changed data before the permissions probe checks the reviewer."""
     source = repo / PERMISSION_SOURCE
     source.write_text(source.read_text() + """
 original = compare_scope
@@ -251,6 +251,12 @@ def compare_scope(**kwargs):
             assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
     before = output_state(repo)
     done = gate(repo)
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    diagnostic = "skills/process-phase/scripts/milestone_intake.py: expected [['data']], observed []"
+    assert done.stderr == f'plugin parity: dvtp: ["ValueError: {diagnostic}"]\n', done.stderr
+    assert output_state(repo) == before
+
+    done = run_probe(repo, "milestone_permissions")
     assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
     diagnostic = "changed reviewer: expected ('changed', ('reviewer',)), observed ('matched', ())"
     assert f"milestone_permissions.py: {diagnostic}" in done.stderr, done.stderr
