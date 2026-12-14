@@ -17462,6 +17462,23 @@
         "stdout": ""
       }
     },
+    "444b6551c3c8c51f6ece8534679e962e846f58dac7d58a67b54475627edf02c1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 1. Investigated release_plugins:check_behavior at base line 222. The incomplete-evidence refusal now expects 178 paths and 44 executable pairs. Release tests exercise that refusal with incomplete and stale evidence. Replay build_plugins.py --check on both revisions for the configured build root only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "444dd267564979542f7e981a87ae0d0104a7bcdf2fd7f7c5f6e66ab0e86c47c6": {
       "base": {
         "argv": [
@@ -38288,6 +38305,23 @@
         "stdout": ""
       }
     },
+    "8f6889809b596f47c05df7865be6fff6164ae7c43f0fcfa18ddcdfc083d24df0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 1. Investigated plugin_parity:check at base line 1170. The skipped-cell increment is intact. The parity tests remove required observations and check that omissions fail. Replay build_plugins.py --check on both revisions for the configured build root only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8f6e72bef74a37a759eb3da457188082ac6c421202ba8c12544c410c3a7b948f": {
       "base": {
         "argv": [
@@ -40936,6 +40970,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "98600a22d4f3eb030f225ca6d5d2097b38f42cdf3e2fe783efef81b02d744870": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 1. Investigated plugin_parity:check at base line 1157. The solo and dual routing loop remains intact. The earlier probe count now checks 44 paths instead of 42. The paired gate replays both routing matrices. Replay build_plugins.py --check on both revisions for the configured build root only.",
       "head": {
         "argv": [
           "--check"
