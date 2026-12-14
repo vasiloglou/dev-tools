@@ -411,6 +411,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - session history: cleanup.scan
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
+- settle audited reservation: coders.controller
 - sha256 repository: components.index
 - show component: components.index
 - show note: handoff.notes
@@ -532,8 +533,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_usage_capture.py
 
 ### coders.controller
-- does: Qualify and drive one bounded Codex turn, verify native phase evidence and mediate writes to authorized files.
-- verbs: drive measured turn, qualify controller route, inspect passive checkout, reserve launch, mediate file write, recover interrupted phase
+- does: Qualify and drive one bounded Codex turn, verify native phase evidence and mediate writes to authorized files. Recheck the checkout at each effect and settle an audited reservation before recovery.
+- verbs: drive measured turn, qualify controller route, inspect passive checkout, reserve launch, mediate file write, recover interrupted phase, settle audited reservation
 - status: canonical
 - modules: skills/coders/scripts/usage_controller.py
 - uses: (none)
@@ -567,7 +568,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, … +8 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites. Compare exact local entry, sibling refusal and empty sibling listing for both capture harnesses.
+- reread: 2026-12-14. The reviewed catalog pins both installed recovery guides. Require the approved PR workflow digest after identifying specific trigger, job and step errors. Refuse disabled prerequisites, altered shell defaults and overwrites. Compare exact local entry, sibling refusal and empty sibling listing for both capture harnesses.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -581,7 +582,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Verify the reviewed runner hash, including the passive controller probe, and the matching 177-path case catalog on the committed preflight input.
+- reread: 2026-12-14. Retain the reviewed installed counts and updated coders guidance hashes. Verify the reviewed runner hash, including the passive controller probe, and the matching 177-path case catalog on the committed preflight input.
 
 ## Taking the skills into a project
 
@@ -821,6 +822,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: coders.controller -> coders.usage -> coders.capture
 - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
+- reread: 2026-12-14. Settlement checks the exact last reservation and records a real interruption for an open run. Qualification and implementation gaps use separate journals.
 
 ### subsystem.release
 - does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
@@ -830,7 +832,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. Local parity and release preflight pin the same runner and catalog, including controller checkout inspection and the retained capture checks for both harnesses.
+- reread: 2026-12-14. Local parity and release preflight pin the same runner and catalog, including controller checkout inspection and the retained capture checks for both harnesses.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

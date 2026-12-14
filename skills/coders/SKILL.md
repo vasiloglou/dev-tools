@@ -71,7 +71,13 @@ Ask the owner before changing client settings or launching a stream controller, 
 
 ### Drive one measured Codex turn
 
-From the approved target checkout, run the installed `usage_controller.py inspect --repo ROOT --client codex` with Python 3.11 or newer. Exit 0 means the checkout is available for qualification. A trusted external supervisor owns current owner approval, revocation, account selection, deadlines, remaining joint capacity and any tighter limits. Repository configuration, an open journal and auto mode confer no launch authority. Use the existing ChatGPT CLI account. A selected monetary ceiling needs enforceable external accounting before dispatch.
+Set `installed_plugin_root` and `approved_checkout` to the trusted installation and target checkout paths. Change directory to the approved checkout root and run the passive command with Python 3.11 or newer.
+
+```sh
+python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex
+```
+
+Exit 0 means the checkout is available for qualification. A trusted external supervisor owns current owner approval, revocation, account selection, deadlines, remaining joint capacity and any tighter limits. Repository configuration, an open journal and auto mode confer no launch authority. Use the existing ChatGPT CLI account. A selected monetary ceiling needs enforceable external accounting before dispatch.
 
 Import the module from the trusted installation's absolute `skills/coders/scripts` directory in the supervisor's Python process. In Codex use the absolute installed plugin root. In Claude Code resolve `${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts` at setup. Run the supervisor from the approved checkout with its trusted Python interpreter and `-I -B`. The adapter drives Codex CLI 0.177.4 on POSIX. Choose an existing empty mode-0700 state directory outside every checkout, a separate canonical authorized sessions directory, and keep the state directory across calls. The supervisor supplies its own live authorization function. The example uses path strings, scope and prompts from approved intake.
 
@@ -85,7 +91,7 @@ from usage_controller import Blocked, drive
 route = dict(repo=checkout, branch=branch, executable=absolute_codex,
              version="0.177.4", model=model, producer="controller",
              state=private_directory, trace_root=sessions_directory,
-             max_turns=2, timeout=3600, reviews=0)
+             max_turns=authorized_launch_cap, timeout=3600, reviews=0)
 work = dict(milestone=milestone, phase="phase-2", purpose="qualification",
             prompt="Reply ready without editing.", files=[], reviews=0)
 try:
@@ -97,13 +103,31 @@ except Blocked as pending:
     supervisor.record_pending(str(pending))
 ```
 
-Use absolute canonical directory strings, the exact branch, an absolute CLI path (an official installation symlink is supported), and the approved model. Supply a positive integer launch cap, seconds in (0, 3600], remaining authorized review count and each unit's required count as nonnegative integers. Zero reviews is valid. Bind the milestone, numbered phase, exact prompt and project-relative POSIX file names. The callback receives the route and work dictionaries and must return the boolean `True` only while that exact scope is authorized. Account for other concurrent work in the supervisor. Keep the model's shell read-only. Supply edits through `dvt_write` only after the measured entry.
+Use absolute canonical directory strings, the exact branch, an absolute CLI path (an official installation symlink is supported), and the approved unprefixed OpenAI model ID. The supervisor decides which model is currently authorized and the server must confirm that exact ID. Supply a positive integer launch cap, seconds in (0, 3600], remaining authorized review count and each unit's required count as nonnegative integers. Zero reviews is valid. Bind the milestone, numbered phase, exact prompt and project-relative POSIX file names. The callback receives the route and work dictionaries and must return the boolean `True` only while that exact scope is authorized. Account for other concurrent work in the supervisor. Keep the model's shell read-only. Supply edits through `dvt_write` only after the measured entry. At dispatch and replacement the controller checks the live Git checkout, branch and project identity. The file’s parent must belong to that same checkout.
 
 Qualification uses its own no-edit turn and journal. On CLI 0.177.4 the controller pages through the full MCP inventory before thread creation. It disables each non-plugin registration in thread configuration with `command="/usr/bin/false"` and `enabled=false`. Plugin registrations stay under the thread's plugin exclusion. Before dispatch it verifies effective hooks, apps and plugins are off. The pinned feature allowlist includes seven removed CLI flags and the stable daemon update flag. Each remaining MCP registration must be known, explicitly disabled and expose zero capabilities across all pages.
 
 The CLI can reserve a canonical rollout filename under the approved trace root before creating the file. The controller checks the filename against the new thread UUID before dispatch, captures fresh submit on the actual turn, and waits within the same deadline for a complete first line. It verifies the regular file's owner and session header, including checkout, CLI version and model provider, before servicing edits or accepting completion. Missing or mismatched evidence leaves the attempt charged and the turn unverified.
 
-Verify the model's work independently after a completed implementation. The public result contains status, observed count and event order. Private `controller.json` retains one row per reservation in `attempts`. For milestone attestation select the completed implementation or recovery row for the unit. Supply its `session`, its `run` as `completed`, and the absolute path formed from `state` and its `journal`. Use the separate `qualification.json` journal for no-edit qualification evidence. The stored session is also the thread ID for approved archival. Keep the journal and launcher state through interruptions. A known gap needs newly authorized `purpose="recovery"` work to reverify the affected phase. Reconcile uncertain dispatch privately before launching again. Archive only the identified finished helper under the owner's retention scope.
+Verify the model's work independently after a completed implementation. The public result contains status, observed count and event order. Private `controller.json` retains one row per reservation in `attempts`. For milestone attestation select the completed implementation or recovery row for the unit. Supply its `session`, its `run` as `completed`, and the absolute path formed from `state` and its `journal`. Use the separate `qualification.json` journal for no-edit qualification evidence. The stored session is also the thread ID for approved archival. Keep the journal and launcher state through interruptions. A known gap needs a charged, newly authorized recovery turn for the same checkout, project, branch, milestone and phase. Archive only the identified finished helper under the owner's retention scope.
+
+#### Recover an interrupted unit
+
+A reservation left `reserved`, `starting` or `uncertain` blocks every launch. Use the same private state directory. The trusted external supervisor must independently establish that the exact driver has stopped, determine its effects, reconcile spend and remaining capacity, audit the affected files and confirm current authority for the bound unit and branch. Keep the private evidence. If any answer is unknown, keep the reservation pending.
+
+After that audit, the supervisor can import `settle` alongside `drive` in its isolated process. Its separate confirmation callback must check the current route and recovery work against the private audit and return a receipt. Bind the receipt to the audited ledger length (`attempt`) and SHA-256 of the exact last row (`row_sha256`, computed using `usage_accounting.serialize(row)`). Supply the SHA-256 of the retained audit as `evidence_sha256` and the boolean value `True` for each of `driver_stopped`, `effects_known`, `spend_reconciled`, `files_audited` and `authorized`. Obtain these decisions from the external supervisor's evidence. The receipt and launch authority are separate.
+
+```python
+from usage_controller import settle
+
+recovery = dict(work, purpose="recovery", prompt=approved_reverification, files=audited_scope)
+settle(route, recovery, supervisor.confirm_audited_reservation)
+result = drive(route, recovery, supervisor.authorize)
+```
+
+Settlement retains the reservation, audit binding, historical charge and any interrupted journal run. It leaves a gap. For a matching failed terminal or a terminal without sufficient measurement, begin at the recovery call. If the route or account changed, obtain separate approval and run a fresh `purpose="qualification"` turn with an empty file list for the pending unit first. A successful no-edit turn can settle qualification work. Implementation still requires its own authorized recovery and observed completion. Budget any authorized recovery capacity at intake. An exhausted cap leaves the unit pending.
+
+Older reservations bind the checkout and branch only through the route digest. When that route changes, pass the same optional `prior_route` keyword to `settle` and `drive` from the supervisor's private records. Supply a dictionary with the original `route` dictionary, resolved executable path string `cli`, and its recorded integer `inode` and `mtime_ns`. These values must reproduce the original digest with the current project identity and approved branch. Missing evidence leaves the old gap pending.
 
 ### Native phase capture setup
 

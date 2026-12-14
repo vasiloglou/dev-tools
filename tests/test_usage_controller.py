@@ -5,6 +5,7 @@ import inspect
 import json
 import multiprocessing
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -252,6 +253,8 @@ class Case:
 
 @pytest.fixture
 def case(tmp_path, monkeypatch):
+    git_binary = shutil.which("git")
+    assert git_binary
     c = Case()
     c.base = tmp_path.resolve()
     c.a, c.b = c.base / "A", c.base / "B"
@@ -294,7 +297,9 @@ def case(tmp_path, monkeypatch):
         program = Path(args[0])
         if program.name == "git":
             kwargs.setdefault("env", os.environ.copy())
-            return real_popen(args, *rest, **kwargs)
+            # Keep the selected Git under the isolated environment. On macOS
+            # /usr/bin/git can be a slow developer-tools launcher.
+            return real_popen([git_binary, *args[1:]], *rest, **kwargs)
         assert program.resolve() == Path(c.route["executable"]).resolve()
         if list(args[1:]) == ["--version"]:
             return real_popen(args, *rest, **kwargs)
@@ -810,3 +815,235 @@ def test_t11_wrong_header_blocks_completion_without_edit(case):
         case.drive()
     assert case.events("entry-at-peer")[0]["open"]
     assert json.loads((case.state / "controller.json").read_bytes())["attempts"][0]["status"] != "qualified"
+
+
+def review_attempts(case):
+    return json.loads((case.state / "controller.json").read_bytes())["attempts"]
+
+
+def review_confirmation(case):
+    history = case.controller.history
+    rows = review_attempts(case)
+    return dict(attempt=len(rows), row_sha256=history.digest(history.serialize(rows[-1])),
+                driver_stopped=True, effects_known=True, spend_reconciled=True,
+                files_audited=True, authorized=True, evidence_sha256=history.digest("fixture audit"))
+
+
+def review_settle(case, proof, **work):
+    recovery = dict(milestone="fixture", phase="phase-2", purpose="recovery",
+                    prompt=PRIVATE, files=["note.txt"], reviews=0)
+    case.controller.settle(case.route, recovery | work, lambda route, unit: proof)
+
+
+@pytest.mark.parametrize("fault", ["disconnect", "timeout", "denied", "invalid-session", "unknown-dispatch",
+                                   "crash-at-launch"])
+def test_review_settled_recovery(case, fault):
+    case.route["max_turns"] = 3
+    case.drive()
+    case.edit, case.edit_path = fault == "denied", "other.txt"
+    case.fault = fault
+    if fault == "crash-at-launch":
+        proc = multiprocessing.get_context("fork").Process(target=case.drive, args=("implementation",))
+        proc.start()
+        proc.join(8)
+        assert proc.exitcode == 23
+    else:
+        with pytest.raises(case.controller.Blocked):
+            case.drive("implementation")
+    before = review_attempts(case)
+    expected_status = {"crash-at-launch": "reserved", "invalid-session": "starting"}.get(fault, "uncertain")
+    assert before[-1]["status"] == expected_status
+    assert ("run" in before[-1]) == (fault in {"denied", "timeout", "disconnect"})
+    assert len(case.events("turn/start")) == (2 if expected_status == "uncertain" else 1)
+    proof = review_confirmation(case)
+    case.fault, case.edit = "", False
+    for purpose in ("implementation", "recovery", "qualification"):
+        with pytest.raises(case.controller.Blocked):
+            case.drive(purpose)
+    for invalid in (None, True, proof | {"attempt": 1}, proof | {"row_sha256": "0"*64},
+                    proof | {"driver_stopped": False}, proof | {"effects_known": 1},
+                    proof | {"spend_reconciled": False}, proof | {"files_audited": False},
+                    proof | {"authorized": False}, proof | {"evidence_sha256": ""}):
+        with pytest.raises(case.controller.Blocked):
+            review_settle(case, invalid)
+    with pytest.raises(case.controller.Blocked):
+        review_settle(case, proof, phase="phase-1")
+    assert review_attempts(case) == before
+    review_settle(case, proof)
+    with pytest.raises(case.controller.Blocked):
+        review_settle(case, proof)
+    after = review_attempts(case)
+    assert len(after) == len(before) and after[0] == before[0] and after[-1]["status"] == "gap"
+    if "run" in before[-1]:
+        run, = json.loads((case.state / "implementation.json").read_bytes())["runs"]
+        assert run["id"] == before[-1]["run"] and run["status"] == "interrupted"
+    assert case.drive("recovery")["status"] == "completed"
+    case.route["max_turns"] = 30
+    with pytest.raises(case.controller.Blocked, match="cap"):
+        case.drive("implementation")
+
+
+@pytest.mark.parametrize("change", ["account", "executable"])
+@pytest.mark.parametrize("purpose", ["qualification", "implementation"])
+def test_review_gap_route_change(case, change, purpose):
+    if purpose == "implementation":
+        case.drive()
+    case.fault = "interrupted"
+    with pytest.raises(case.controller.Blocked):
+        case.drive(purpose)
+    case.fault = ""
+    if change == "account":
+        case.account = "second@example.invalid"
+    else:
+        replacement = case.base / "replacement"
+        replacement.write_bytes(Path(case.route["executable"]).read_bytes())
+        replacement.chmod(0o700)
+        case.route["executable"] = str(replacement)
+    with pytest.raises(case.controller.Blocked):
+        case.drive("recovery", files=[] if purpose == "qualification" else ["note.txt"])
+    with pytest.raises(case.controller.Blocked):
+        case.drive("qualification", phase="phase-1")
+    assert case.drive()["status"] == "qualified"
+    assert not case.events("thread/start")[-1]["params"]["dynamicTools"]
+    if purpose == "implementation":
+        with pytest.raises(case.controller.Blocked):
+            case.drive("implementation")
+        with pytest.raises(case.controller.Blocked):
+            case.drive("recovery", phase="phase-1")
+        assert case.drive("recovery")["status"] == "completed"
+    assert case.drive("implementation")["status"] == "completed"
+
+
+@pytest.mark.parametrize("shared_root", [False, True])
+def test_review_parent_now_owned_by_nested_repo(case, shared_root):
+    case.drive()
+    parent = case.b / "sub"
+    parent.mkdir()
+    case.edit, case.edit_path = True, "sub/note.txt"
+    case.drive("implementation", files=[case.edit_path])
+    target = parent / "note.txt"
+    target.write_text(ORIGINAL)
+    subprocess.run(["git", "init", "-q", parent], check=True)
+    if shared_root:
+        subprocess.run(["git", "-C", parent, "config", "core.worktree", str(case.b)], check=True)
+        assert Path(subprocess.check_output(["git", "-C", parent, "rev-parse", "--show-toplevel"],
+                                            text=True).strip()) == case.b
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation", files=[case.edit_path])
+    assert target.read_text() == ORIGINAL
+
+
+@pytest.mark.parametrize("boundary", ["dispatch", "edit"])
+def test_review_branch_switched_by_authority(case, boundary):
+    case.drive()
+    case.edit = True
+
+    def switch(route, work):
+        if len(case.events("thread/start" if boundary == "dispatch" else "entry-at-peer")) == 2:
+            subprocess.run(["git", "checkout", "-qB", "other"], check=True)
+        return True
+
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation", authorize=switch)
+    assert case.target.read_text() == ORIGINAL
+    if boundary == "dispatch":
+        assert len(case.events("turn/start")) == 1
+
+
+def test_review_private_directory_new_owner(case):
+    case.drive()
+    parent = case.base / "private"
+    parent.mkdir()
+    traces = parent / "sessions"
+    traces.mkdir()
+    case.route["trace_root"] = str(traces)
+    case.drive()
+    subprocess.run(["git", "init", "-q", parent], check=True)
+    with pytest.raises(case.controller.Blocked):
+        case.drive()
+    assert len(case.events("launch")) == 2
+
+
+@pytest.mark.parametrize("field", ["repo", "state", "trace_root", "model", "provider_prefix"])
+def test_review_reject_route_before_charge(case, field):
+    if field in ("model", "provider_prefix"):
+        case.route["model"] = "claude-fable-5-2" if field == "model" else "openai/" + MODEL
+    else:
+        case.route[field] += "/"
+    with pytest.raises(case.controller.Blocked):
+        case.drive()
+    assert not case.events("launch") and not list(case.state.iterdir())
+
+
+def test_review_inspect_subdirectory(case, monkeypatch, capsys):
+    sub = case.b / "sub"
+    sub.mkdir()
+    monkeypatch.chdir(sub)
+    assert case.controller.main(["inspect", "--repo", str(case.b), "--client", "codex"]) == 1
+    assert "root" in capsys.readouterr().err.lower()
+
+
+def test_review_inspect_invocation():
+    guidance = (SCRIPTS.parent / "SKILL.md").read_text()
+    assert "python3 -E -s -B " in guidance and " inspect --repo " in guidance
+
+
+def test_review_checkout_changes_at_replace(case, monkeypatch):
+    case.drive()
+    case.edit = True
+    sync = os.fsync
+
+    def switch(fd):
+        sync(fd)
+        if list(case.b.glob(".dvt-*")):
+            subprocess.run(["git", "checkout", "-qB", "other"], check=True)
+
+    monkeypatch.setattr(os, "fsync", switch)
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    assert case.target.read_text() == ORIGINAL
+
+
+def test_review_legacy_gap_original_route(case):
+    case.drive()
+    case.fault = "interrupted"
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    # Version 0.2.17 bound the project and branch only in the route hash.
+    path = case.state / "controller.json"
+    book = json.loads(path.read_bytes())
+    for row in book["attempts"]:
+        for field in ("branch", "project", "reservation", "work_sha256", "trace_root"):
+            row.pop(field, None)
+    path.write_bytes(case.controller.history.serialize(book))
+    cli = Path(case.route["executable"]).resolve()
+    stat = cli.stat()
+    original = dict(route=case.route.copy(), cli=str(cli), inode=stat.st_ino, mtime_ns=stat.st_mtime_ns)
+    case.route["model"] = "o3"
+    case.fault = ""
+    work = dict(milestone="fixture", phase="phase-2", purpose="qualification", files=[], prompt=PRIVATE, reviews=0)
+    with pytest.raises(case.controller.Blocked):
+        case.controller.drive(case.route, work, lambda *_: True, prior_route=original | {"inode": 0})
+    for purpose, expected in (("qualification", "qualified"), ("recovery", "completed")):
+        work["purpose"] = purpose
+        assert case.controller.drive(case.route, work, lambda *_: True, prior_route=original)["status"] == expected
+    assert review_attempts(case)[:2] == book["attempts"]
+
+
+def test_review_leaf_changed_before_replace(case, monkeypatch):
+    case.drive()
+    case.edit = True
+    sync = os.fsync
+    victim = case.b / "other.txt"
+    victim.write_text(ORIGINAL)
+
+    def change_leaf(fd):
+        sync(fd)
+        if list(case.b.glob(".dvt-*")):
+            case.target.unlink()
+            case.target.symlink_to(victim)
+
+    monkeypatch.setattr(os, "fsync", change_leaf)
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    assert case.target.is_symlink() and victim.read_text() == ORIGINAL
