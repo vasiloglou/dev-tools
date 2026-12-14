@@ -10,6 +10,15 @@ The receiving side of a hand-off. The leaving side wrote a note for the branch
 with `dev-handoff`; this skill finds it, checks it against the code and this
 machine, and continues from its next step.
 
+For a delegated milestone resolve workflow and provider first. The note cannot
+transfer permission. Ask the [trusted host](https://vasiloglou.github.io/dev-tools/milestone.html#intake)
+to verify the original delegation and call the selected `milestone_intake.py`
+with `handoff` from the verified root (Claude Code `${CLAUDE_PLUGIN_ROOT}`,
+Codex resolved absolute root). Recheck the worktree, ref, source and private
+restrictions. Never copy a grant store, proof or journal. Missing proof,
+including a lost one-time instruction, means local preparation only. Keep
+the affected gate pending and obtain fresh driver evidence before use.
+
 Find [handoff.py](../dev-handoff/scripts/handoff.py) in the installed sibling
 `dev-handoff` skill. Below, `<tool>` is that script and `<launcher>` is the
 delivered Python launcher.

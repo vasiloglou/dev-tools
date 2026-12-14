@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "7e44b34df6672d1bd26035712582148d323575cc01f9bcee4fc68542e5bbd106"
+CASE_SHA256 = "7606b28e542924187b0268c56a1d0a4bcbf48381823b9c101e8a35c01085803b"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -112,7 +112,7 @@ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
 ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
               for entry in ("process-phase", "process-milestone-phase")
-              for name in ("milestone_permissions", "milestone_grants", "local_review")}
+              for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
 
 
 def require(condition, message):
@@ -1181,6 +1181,67 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                      actions=dict(commit=[commit], capture=[capture], review=[review]))
         return owner_json(terms), signer, owner, other
 
+    def milestone_intake(self, path):
+        """Check one exact signed alternative, one difference and a substituted request."""
+        import pwd
+        import time
+
+        decide = load(path)["decide"]
+        grants = load(path.with_name("milestone_grants.py"))
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as private:
+            home, repo = Path(private) / "account", Path(private) / "topic"
+            raw, signer, owner, _ = self.grant_fixture(home, repo, self.plugin)
+            state = home / ".devtools-grants"
+            account = pwd.struct_passwd(("fixture", "x", os.getuid(), os.getgid(), "", str(home), "/bin/false"))
+            terms = json.loads(raw)
+            del terms["actions"]["review"]
+            with patch.object(pwd, "getpwuid", return_value=account), chdir(home):
+                store = grants["GrantStore"]()
+                document = store.prepare(terms)
+                signature, _ = invoke(home, signer, "-Y", "sign", "-n", "dev-tools-milestone-grant",
+                                      "-f", owner, stdin=document.decode())
+                store.apply(document, signature.encode())
+                store.restrict("first", "standing")
+                context = dict(repo=str(repo), milestone="first", client="codex")
+                source = repo / ".codex/hooks.json"
+                source.parent.mkdir()
+                cmd = shlex.join([str(Path(sys.executable).resolve()), "-E", "-s", "-S", "-B",
+                                  str(self.plugin / "skills/coders/scripts/usage_capture.py"), "hook",
+                                  "--harness", "codex", "--journal", str(home / "journal"),
+                                  "--trace-root", str(home / "traces")])
+                pair = {event: [dict(hooks=[dict(type="command", command=cmd)])]
+                        for event in ("UserPromptSubmit", "Stop")}
+                source.write_text(owner_json(dict(hooks=pair)))
+                sources = dict(project=[str(source)], user=[], managed=[], plugin=[], parent=[], other=[])
+                inventory = dict(version=1, request=context, complete=True, quiescent=True,
+                                 sources=sources, controllers=[], unrelated=[])
+                session = os.urandom(32)
+                request = dict(version=1, **context, provider=self.plugin.name, mode="resume", ref="refs/heads/topic",
+                               id="1"*64, authority=digest(session), required=["capture", "commit"],
+                               terms=terms, answer=None)
+                exact = owner_json(request).encode()
+                terms["actions"]["commit"][0]["commit_scope"]["paths"] = ["src/other.py"]
+                changed = owner_json(request).encode()
+                now = int(time.time())
+                proof = dict(version=1, uid=os.getuid(), parent=os.getppid(), client="codex", milestone="first",
+                             generation=1, lineage=json.loads(document)["lineage"], session_sha256=digest(session),
+                             issued_at=now, expires=now+120, requests=[digest(exact), digest(changed)])
+                for filename, value in (("capture-" + digest(owner_json(context).encode()) + ".json", inventory),
+                                        ("active-actions.json", proof)):
+                    (state / filename).write_text(owner_json(value))
+                    (state / filename).chmod(0o600)
+                before = _snapshot(home.parent)
+                match = decide(exact, session=session)
+                observed(match["questions"], [])
+                observed(match["receipt"]["actions"], ["capture", "commit"])
+                result = decide(changed, session=session)
+                observed(result["questions"], [["commit_scope"]])
+                observed(result["pending"], ["commit"])
+                altered = owner_json(dict(request, mode="handoff")).encode()
+                refusal = refused("milestone grant refused", decide, altered, session=session)
+                require(_snapshot(home.parent) == before, "intake changed files")
+                return result["questions"][0], refusal
+
     def milestone_permissions(self, path):
         """Check commit and review refusals while returning the published branch pair."""
         compare = load(path)["compare_scope"]
@@ -1421,7 +1482,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 48, "coverage: expected 48 executable probes")
+    require(len(requests) == 50, "coverage: expected 50 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

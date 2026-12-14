@@ -148,14 +148,15 @@ def test_the_index_shows_which_script_runs_which():
     installed_targets = [
         "cleanup.scan", "coders.attribution", "coders.capture", "coders.usage", "commits.check", "commits.install",
         "components.index", "components.ontology", "components.reach", "components.rules", "handoff.notes",
-        "milestone.grants", "milestone.permissions", "phase.coder_pool", "phase.codex_gate", "phase.state", "phase.test_selection",
+        "milestone.grants", "milestone.intake", "milestone.permissions", "phase.coder_pool", "phase.codex_gate",
+        "phase.state", "phase.test_selection",
         "review.rounds", "routing.prompt", "routing.setup",
     ]
     parity = entry("plugins.parity")
     assert f"- also_runs: {', '.join(installed_targets)}\n" in parity
     # The catalog abbreviates the parity worker's runs. The graph lists every target.
     parity_targets = sorted([*installed_targets, "plugins.build"])
-    assert f"- runs: {', '.join(parity_targets[:12])}, … +9 more (graph.md)\n" in parity
+    assert f"- runs: {', '.join(parity_targets[:12])}, … +10 more (graph.md)\n" in parity
     graph = (ROOT / INDEX / "graph.md").read_text()
     assert re.findall(r"^#### plugins\.parity => (\S+) \(runs\)$", graph, re.MULTILINE) == parity_targets
     release = entry("plugins.release")
@@ -163,10 +164,12 @@ def test_the_index_shows_which_script_runs_which():
     assert "- also_runs: plugins.parity\n" in release
     assert reverse_edges("plugins.build") == ["plugins.parity", "plugins.release"]
     assert reverse_edges("plugins.parity") == ["plugins.release"]
-    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.permissions",
+    for target in ("cleanup.scan", "components.ontology", "components.reach", "milestone.intake",
                    "phase.test_selection", "routing.prompt"):
         assert reverse_edges(target) == ["plugins.parity"]
-    assert reverse_edges("milestone.grants") == ["plugins.parity", "review.rounds"]
+    assert reverse_edges("milestone.grants") == ["milestone.intake", "plugins.parity", "review.rounds"]
+    assert reverse_edges("milestone.permissions") == ["milestone.intake", "plugins.parity"]
+    assert "- runs: milestone.grants, milestone.permissions, review.rounds\n" in entry("milestone.intake")
     assert reverse_edges("commits.check") == ["commits.install", "plugins.parity", "sync.copies"]
     assert reverse_edges("commits.install") == ["handoff.notes", "plugins.parity"]
     assert reverse_edges("handoff.notes") == ["cleanup.scan", "plugins.parity"]
@@ -194,7 +197,8 @@ def test_the_index_shows_which_script_runs_which():
         "phase.state", "plugins.parity"]
     for target in ("phase.coder_pool", "phase.codex_gate"):
         assert reverse_edges(target) == ["coders.attribution", "phase.state", "plugins.parity"]
-    assert reverse_edges("review.rounds") == ["coders.attribution", "milestone.grants", "phase.state", "plugins.parity"]
+    assert reverse_edges("review.rounds") == [
+        "coders.attribution", "milestone.grants", "milestone.intake", "phase.state", "plugins.parity"]
     assert "- runs: milestone.grants\n" in entry("review.rounds")
     rules = entry("components.rules")
     for field in ("runs", "also_runs"):
@@ -219,7 +223,7 @@ def test_the_index_shows_which_script_runs_which():
     review = result.stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
-    assert "## Run-time loads an entry states and the code does not show (45)\n" in review
+    assert "## Run-time loads an entry states and the code does not show (46)\n" in review
     assert [row for row in review.splitlines() if row.startswith("milestone.grants: also_runs ")] == [
         f"milestone.grants: also_runs {target}" for target in sorted(grant_targets) if target != "review.rounds"]
     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [

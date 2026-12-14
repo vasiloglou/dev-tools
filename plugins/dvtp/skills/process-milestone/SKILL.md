@@ -70,6 +70,16 @@ approval rather than asking again for the same scope and bytes.
 
 With `auto=true`, complete the [auto intake](../process-milestone-phase/SKILL.md#auto-intake)
 once for the named milestone and pass that decision to each nested phase.
+Resolve the active provider first. A new delegation may reuse matching signed
+terms through the [external host](https://vasiloglou.github.io/dev-tools/milestone.html#intake).
+Use its installed `milestone_intake.py` from the selected root (Claude Code
+`${CLAUDE_PLUGIN_ROOT}`, Codex resolved absolute root). Use `decide` in
+`fresh` mode only on a new start. Have the host `record` the private choice
+before acting. Repeat `decide` with `nested`, `resume` or verified `handoff`
+as appropriate. Ask only for the returned differences. Keep technical
+diagnostics, each driver's two usage checks and each owner gate separate.
+If a required action lacks proof, continue local preparation with that gate
+pending. Never repeat a full questionnaire to repair a missing installation.
 Explicit owner delegation covers plan/spec/close approval
 rulings and amendments within this named milestone. Complete each artifact's
 implementability/verification sweep before recording a **delegated approval

@@ -1048,6 +1048,7 @@ def test_paired_catalog(installed, side):
     for entry in ("process-phase", "process-milestone-phase"):
         paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_grants.py"] = "100644"
+        paths[f"skills/{entry}/scripts/milestone_intake.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_permissions.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
@@ -1111,6 +1112,13 @@ def test_paired_invocation(installed, side):
             assert hashlib.sha256(evidence).hexdigest() == (
                 "01909b79a6575271b20b87f9c5118d34cd7f0fda50d260cfb38adc7d31f26dc8")
             protocol = protocol[:protocol.index(start)] + capture + evidence + protocol[protocol.index(end):]
+            # Insert only the new installed guidance. Keep every byte of
+            # ordinary intake and both earlier capture assertions above.
+            ordinary = b"For a fresh scope, take intake once."
+            intake = body[body.index(b"\n**Installed milestone permission."):body.index(ordinary)]
+            assert hashlib.sha256(intake).hexdigest() == (
+                "976191acdb4624483ab1d722ced405cd2f32598bca5b4ca0bbf4e1a52396a2d5")
+            protocol = protocol.replace(ordinary, intake + ordinary, 1)
         assert body.endswith(protocol)
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
@@ -1387,6 +1395,11 @@ def test_verified_native_guidance(installed, side):
         assert "--usage-stdin" in skill(name) and "verification.json" in skill(name)
     assert "attest-close" in skill("process-milestone")
     assert "milestone-phase/2" in skill("process-milestone-phase")
+    for name in ("start-milestone", "process-milestone", "process-milestone-phase", "dev-handoff", "dev-takeover"):
+        text = skill(name).split("\n# ", 1)[1]
+        assert "milestone_intake.py" in text and "${CLAUDE_PLUGIN_ROOT}" in text and "Codex" in text
+    for name in ("process-milestone", "process-milestone-phase"):
+        assert all(f"`{mode}`" in skill(name) for mode in ("fresh", "nested", "resume", "handoff"))
     issue = skill("handle-issue")
     offline = issue.split("## Local issue export")[1].split("## What the issue is")[0]
     assert "verification" in offline and "approval" in offline and "gh " not in offline

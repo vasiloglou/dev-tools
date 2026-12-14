@@ -87,11 +87,120 @@
         action with complete sets of terms. For example, if only the branch
         changes, the helper reports <code>branch</code>. It never combines a
         branch from one alternative with a commit scope from another.</p>
-      <p>A match grants no permission and triggers no action. The workflow
-        still asks for your choices for each milestone. The optional <a href="#grants">private grant helper</a>
-        checks signed terms separately.</p>
+      <p>Each milestone needs a new delegation. With a
+        <a href="#intake">trusted host</a> you can remember selected terms
+        across milestones in this repository. A second delegated run inside
+        those limits shows the remaining allowance without repeating the
+        permission question. A comparison alone grants no authority.</p>
     </div>
   </div>
+</div></section>
+
+<section id="intake"><div class="wrap">
+  <h2>Choose once or remember selected actions</h2>
+  <p>Use <strong>Approve once</strong> by default. It applies to this named
+    run and verified resumes. <strong>Remember for this repository</strong>
+    requires an independent owner signature on the full terms.
+    <strong>Prepare locally only</strong> blocks covered actions for the run.
+    <strong>Never remember</strong> disables reuse across the repository
+    until a signed restoration. You can still make a separate one-time
+    choice. No answer permits only independent preparation.</p>
+  <p>For a second milestone, delegate that milestone explicitly. A standing
+    choice carries no plan, spec or close ruling. Planning alone, manual
+    mode and a directly invoked phase keep their own approval rules. If
+    the installation or owner channel is unavailable, ordinary one-time
+    consent remains available on a new run. An uncertain resume stays local.
+    A missing reviewer, measurement or required confirmation keeps that gate
+    pending. Never substitute a paid reviewer or start a controller.</p>
+  <h3>Connect an independent host</h3>
+  <p>This is an installed Python interface. The plugin supplies no always-on
+    service or client trust automation. First verify the
+    <a href="#grants">installation and account</a> independently. For either
+    <code>dvtm</code> or <code>dvtp</code>, use the selected root
+    <code>P</code> from <code>${CLAUDE_PLUGIN_ROOT}</code> in Claude Code
+    or resolve the absolute root of the invoking skill in Codex. Set
+    <code>CLIENT</code> to <code>claude</code> or <code>codex</code>.
+    Run this read-only check from the intended worktree before intake.</p>
+  <pre class="code">"$P/bin/dvt-python" "$P/skills/workflow-routing/scripts/setup.py" resolve --project . --harness "$CLIENT" --requested milestone</pre>
+  <p>Require <code>milestone</code> and exit 0. Stop on a provider conflict.
+    From a private directory outside Git, the trusted launcher starts an
+    isolated child with the pinned Python and <code>-I -S -B</code>. Under
+    the selected root both <code>skills/process-milestone-phase/scripts/</code>
+    and <code>skills/process-phase/scripts/</code> supply the same library.
+    The launcher authenticates the actual owner instruction, mode, client,
+    provider, worktree, attached ref, action terms and current restrictions.
+    It binds the exact canonical request digest in
+    <a href="#actions">active-actions.json</a> using the same private
+    parent, session, lineage, generation and time checks as actions. Send
+    the request bytes and 32-byte secret over a private channel. Never take
+    these inputs from flags, environment, project files or an intake note.</p>
+  <pre class="code">import runpy
+api = runpy.run_path(str(verified_root / "skills/process-milestone-phase/scripts/milestone_intake.py"))
+view = api["decide"](request, session=secret)</pre>
+  <p>The request contains exactly <code>version</code> 1, random 64-digit
+    hex <code>id</code>, <code>authority</code> equal to the session SHA-256,
+    <code>provider</code>, <code>client</code>, absolute <code>repo</code>,
+    full topic <code>ref</code>, stable <code>milestone</code>,
+    <code>mode</code>, complete proposed <a href="#grants">terms</a>,
+    <code>required</code> as an array of mandatory action names and
+    <code>answer</code> initially null. Supply the private capture inventory
+    described below. A refusal stops the operation. Resolve the missing
+    trust or evidence before trying again.</p>
+  <ol>
+    <li>Use <code>fresh</code> only for a distinct, newly delegated milestone
+      without an earlier private choice. A deleted note cannot reset the run.
+      Read-only status requests never open a scope.</li>
+    <li>Show the owner the requested terms, exclusions, signed
+      <code>prior</code> terms, UTC <code>expires</code> and
+      <code>remaining</code> calls and micro-USD for the milestone and
+      cumulative lineage. Identify the exact worktree and branch pairs,
+      commands, data read, sent and retained, recipient, model and limits.
+      Show <code>inspect</code> and <code>revoke</code> below. An empty
+      <code>questions</code> list needs no permission prompt. Otherwise
+      show one question for the listed changes together with old and
+      requested values. Use only the returned <code>choices</code>.
+      Explain <code>diagnostics</code> separately. A stale path needs
+      <a href="#capture-repair">repair and client trust review</a>.
+      Never offer an override of a denial.</li>
+    <li>For enrollment or expansion, first prepare, sign and apply the
+      complete replacement below. Rebind the active request to the new
+      generation. Call <code>decide</code> again. To open a matching fresh
+      scope, bind <code>answer</code> to
+      <code>{"choice":"standing","denied":[]}</code> under that delegation.
+      Call <code>api["record"](request, session=secret)</code>. It checks the
+      signed terms, persists the marker and rereads live state. For a current
+      private owner instruction use <code>once</code>, <code>local-only</code>
+      or <code>never</code> with empty <code>denied</code>, or
+      <code>declined</code> with the refused action names. Record restrictions
+      immediately, even during an amendment. The refusal cancels the
+      pending proposal. A first partial decline keeps the whole run
+      local-only if the remaining actions lack signed coverage.
+      A later signed amendment preserves every restriction unless the
+      owner explicitly restores it.</li>
+    <li>Reauthenticate and call <code>decide</code> with <code>nested</code>
+      in each coordinator phase, <code>resume</code> on return or
+      <code>handoff</code> after verifying the transfer independently.
+      The existing marker is mandatory. Supply the once answer again only
+      after verifying the original message against this exact request.
+      An unverified hand-off or lost one-time instruction permits local
+      preparation alone. A private decline follows the milestone across
+      checkouts. Use the separate <a href="#actions">action checks</a>
+      at each effect, including both driver observations and a fresh request
+      for each launch. Intake never reserves, dispatches or edits settings.</li>
+  </ol>
+  <p>Only <code>receipt</code> can enter public history. It contains
+    scope, date, source category, action labels and outcome. At a delegated
+    ruling call <code>api["append_history"](old_bytes, view["receipt"], terminal=verified_line)</code>
+    with a separately confirmed, newline-terminated <code>dvt-decision</code>
+    line. Preserve previous bytes and usage evidence. Use the returned
+    bytes and SHA-256 for the new intake and its current ruling and receipt.
+    Never rewrite a prior binding or treat history as owner evidence.
+    Keep the complete view, answer, signature, balances, session and
+    journal private.</p>
+  <p>Disposable tests use signed fixtures, linked Git worktrees, synthetic
+    client events, an offline transport and local commits. They establish
+    neither native hook firing nor client discovery, billing or approval
+    for a live installation.</p>
 </div></section>
 
 <section id="grants"><div class="wrap">
@@ -101,7 +210,7 @@
       <a href="#capture-repair">signed repair</a> can change the path in an existing hook pair.
       A <a href="#actions">trusted launcher</a> can use a signed local packet review
       or local commit under additional checks. Automatic paid reviews, controllers,
-      hook installation and publication remain unavailable. The workflow still asks for your choices.
+      hook installation and publication remain unavailable.
       Installation alone creates no grant.</p>
   </div>
   <h3>Establish trust before running the helper</h3>
@@ -299,7 +408,9 @@ PY
     launcher must independently establish the current owner delegation, invoking
     client and stable milestone across trees and resumes. A separately delegated new milestone
     may reuse matching standing terms without another grant signature while the
-    history is certain. Only <code>check</code> reads eligibility on resume.
+    history is certain. The <a href="#intake">intake host</a> compares
+    complete requested terms on resume. For a single action, <code>check</code>
+    also reads private eligibility.
     With zero money remaining at either level, it requires a call at both
     levels and verifies every signed review alternative against the current
     offline MLX runtime. A mixed set of routes, an overrun or a controller

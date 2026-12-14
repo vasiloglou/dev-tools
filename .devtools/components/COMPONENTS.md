@@ -35,6 +35,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.index
 - antigravity cli coder: phase.coder_pool
 - api equivalent provider token pricing: coders.usage
+- append history: milestone.intake
 - apply sync: sync.copies
 - architecture ontology: components.ontology
 - archive gsd files: migrate.from_gsd
@@ -42,6 +43,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - as-is: sync.copies
 - assume-unchanged: sync.copies
 - attest phase checks: phase.state
+- authenticate private intake: milestone.grants
+- auto intake: milestone.intake
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
 - bind background watcher: review.rounds
@@ -64,6 +67,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - capture model responses: coders.capture
 - capture reviewer usage: coders.capture
 - carry ignored files: handoff.notes
+- carry permission forward: subsystem.milestone_intake
 - changed paths: phase.codex_gate
 - changed since base: components.index
 - changed since the scan: cleanup.scan
@@ -121,13 +125,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - coverage: components.index
 - credential files left out: review.rounds
 - dead code candidates: components.reach
+- decide: milestone.intake
 - declined units: sync.copies
 - deferred ledger: phase.state
+- delegated milestone: milestone.intake
 - delete files no longer shipped: sync.copies
 - deleted reread line: components.index
 - dependency paths: components.reach
 - deselect tests: phase.test_selection
 - detect hollow probes: plugins.parity
+- detect substituted delegation: plugins.parity
 - devtools token: plugins.build
 - devtools-receipt: sync.copies
 - devtools.toml: sync.copies
@@ -191,6 +198,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - gnd check: components.rules
 - gnd readiness: commits.check
 - golden diff: phase.state
+- group permission questions: milestone.intake
 - gsd hooks in settings: migrate.from_gsd
 - gsd requirements: migrate.from_gsd
 - gsd roadmap: migrate.from_gsd
@@ -220,6 +228,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - inferred co-author: coders.attribution
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
+- inspect checkout restrictions: milestone.grants
 - inspect grant: milestone.grants
 - inspect roadmap phase: routing.setup
 - install commit hook: commits.install
@@ -249,6 +258,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - loads the script cannot read: components.index
 - local packet: review.rounds
 - local review verdict: plugins.parity
+- local-only: milestone.intake
 - major version: plugins.release
 - map requirement ids: migrate.from_gsd
 - mark an entry reread: components.index
@@ -261,6 +271,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
 - milestone grants: milestone.grants
+- milestone intake flow: subsystem.milestone_intake
 - milestone override path: commits.check
 - milestone permissions: milestone.permissions
 - milestone phase rollup: coders.usage
@@ -277,6 +288,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - near misses: components.rules
 - nearest pytest config: commits.check
 - nested worktree: cleanup.scan
+- never remember: milestone.intake
 - new caller of deprecated component: components.index
 - new public names not in verbs: components.index
 - new units since last sync: sync.copies
@@ -291,6 +303,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - offline review: review.rounds
 - one script runs another: components.index
 - one-line git answer (one_line): cleanup.scan
+- one-time approval: milestone.intake
 - ontology snapshot: components.ontology
 - outside allowlist: phase.codex_gate
 - ownership mode: components.ontology
@@ -342,6 +355,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - previous release bundle: commits.install
 - private module rule: components.rules
 - private scope restrictions: milestone.grants
+- probe installed milestone intake: plugins.parity
 - probe installed milestone permission comparisons: plugins.parity
 - process working directory: cleanup.scan
 - project behind dev-tools: sync.copies
@@ -349,6 +363,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - project folder not utf-8: components.index
 - project folder with a line break: components.index
 - provider reach upgrade: commits.install
+- publish scope marker: milestone.grants
 - pull ignored files: handoff.notes
 - pull request range: commits.check
 - push release tag: plugins.release
@@ -369,6 +384,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - recognize archived roadmap: routing.setup
 - reconcile evidence: components.ontology
 - reconcile prompt hook settings: routing.setup
+- record: milestone.intake
 - record interrupted turn: coders.capture
 - record rounds: coders.attribution
 - recover development tokens: coders.usage
@@ -386,6 +402,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - release preflight: plugins.release
 - release status: plugins.release
 - remedy: components.rules
+- remember repository: milestone.intake
 - remove rows: cleanup.scan
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
@@ -403,7 +420,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - resolve workflow: routing.setup
 - restarted phase numbering: migrate.from_gsd
 - restore named scope: milestone.grants
+- resume a delegated milestone: subsystem.milestone_intake
 - resume native track: phase.state
+- resume permissions: milestone.intake
 - review brief: review.rounds
 - review git links: review.rounds
 - review round: review.rounds
@@ -507,6 +526,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - verify committed phase approval: routing.prompt
 - verify committed workflow: plugins.release
 - verify driver observation: milestone.grants
+- verify hand-off: milestone.intake
 - verify invocation: milestone.grants
 - verify isolated plugin: plugins.parity
 - verify locked acceptance evidence: phase.state
@@ -585,16 +605,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### plugins.parity
 - does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage.
-- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, milestone.permissions, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
-- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, probe installed milestone permission comparisons, refuse unsigned grants, local review verdict, verify action limits
+- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, milestone.intake, milestone.permissions, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+- verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, probe installed milestone permission comparisons, refuse unsigned grants, local review verdict, verify action limits, probe installed milestone intake, detect substituted delegation
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
 - used_by: (none)
-- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +9 more (graph.md)
+- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, milestone.grants, … +10 more (graph.md)
 - run_by: plugins.release
-- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py
-- reread: 2026-12-14. Both installations check single terminal verdicts and reject paid fallback, overspending and repeat reservations in addition to grant and repair proof. Check verbatim CRLF verdicts and refuse zero-balance resume on unverified installations.
+- tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py
+- reread: 2026-12-14. Both paths compare an exact signed grant, isolate a changed commit scope and refuse a substituted intake request without writes.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -608,7 +628,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-14. Release preflight and local CI pin the reviewed runner and catalog for 182 paths and 48 executable pairs. The release check pins the revised paired verdict and eligibility probes.
+- reread: 2026-12-14. The tag preflight and ci_local.sh pin the runner and cases for 184 paths and 50 executable pairs, including both installed intake paths.
 
 ## Taking the skills into a project
 
@@ -773,17 +793,32 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### milestone.grants
 - does: Manage signed milestone permissions, authenticate installed actions, inspect a single producer and verify the live driver entry and completion. Reserve launches once against both limits and check exact local commits with hooks and coder attribution. Preserve private denials, ledger, witness, readiness, emergency hold and separately signed capture path repair.
-- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable, distinguish inherited and local capture hooks, check signed worktree coverage for inherited Codex edits, parse literal shell arguments, verify unrelated hook groups, diagnose journal directory permissions, observe entry, verify runtime, reserve launch, dispatch review, dispatch commit, check commit scope, check commit hooks, verify driver observation, verify invocation, enforce spending limits, refuse replay
+- verbs: milestone grants, verify owner signature, inspect grant, revoke grant, recover interrupted publication, worktree identity, private scope restrictions, rollback witness, installation payload, cache marker, reject bytecode, close scopes, restore named scope, emergency revocation, pin Git executable, distinguish inherited and local capture hooks, check signed worktree coverage for inherited Codex edits, parse literal shell arguments, verify unrelated hook groups, diagnose journal directory permissions, observe entry, verify runtime, reserve launch, dispatch review, dispatch commit, check commit scope, check commit hooks, verify driver observation, verify invocation, enforce spending limits, refuse replay, authenticate private intake, inspect checkout restrictions, publish scope marker
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/milestone_grants.py, skills/milestone/process-phase/scripts/local_review.py
 - uses: (none)
 - used_by: (none)
 - runs: coders.attribution, coders.capture, phase.state, review.rounds, routing.setup
-- run_by: plugins.parity, review.rounds
+- run_by: milestone.intake, plugins.parity, review.rounds
+- part_of: subsystem.milestone_intake
 - also_runs: routing.setup, coders.attribution, coders.capture, phase.state, review.rounds
-- tests: tests/test_milestone_grants.py, tests/test_capture_upgrade.py, tests/test_plugin_parity.py, tests/test_milestone_actions.py
+- tests: tests/test_milestone_grants.py, tests/test_capture_upgrade.py, tests/test_plugin_parity.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py
 - notes: Load helpers only from a verified installation. The private launcher supplies independently bound active scope evidence. A signed comparison alone cannot authorize dispatch.
-- reread: 2026-12-14. Use launch_capacity for resume and reservation. Resolve local_adapter only after grant verification. A verified zero-cost alternative still requires an available call.
+- reread: 2026-12-14. Intake and actions share active invocation checks, live checkout restrictions and locked marker publication. A refusal can cancel a pending proposal. Only dispatch reserves a launch.
+
+### milestone.intake
+- does: Compare a delegated milestone request with signed permissions, group differences and preserve private choices and public history.
+- verbs: decide, record, append history, auto intake, delegated milestone, group permission questions, resume permissions, remember repository, verify hand-off, one-time approval, never remember, local-only
+- status: canonical
+- modules: skills/milestone/process-phase/scripts/milestone_intake.py
+- uses: (none)
+- used_by: (none)
+- runs: milestone.grants, milestone.permissions, review.rounds
+- run_by: plugins.parity
+- part_of: subsystem.milestone_intake
+- tests: tests/test_milestone_permissions_journey.py
+- notes: A verified external host binds each request. A decision or public receipt cannot trigger an effect.
+- reread: 2026-12-14. Checked fresh, nested, resume and hand-off calls against the installed grants, complete comparisons and private owner channel. A first partial decline without coverage leaves the run local-only. Public history rejects malformed inputs without echoing them.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
@@ -792,9 +827,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/milestone/process-phase/scripts/milestone_permissions.py
 - uses: (none)
 - used_by: (none)
-- run_by: plugins.parity
-- tests: tests/test_milestone_permissions.py, tests/test_plugin_parity.py
+- run_by: milestone.intake, plugins.parity
+- part_of: subsystem.milestone_intake
+- tests: tests/test_milestone_permissions.py, tests/test_plugin_parity.py, tests/test_milestone_permissions_journey.py
 - notes: The caller supplies normalized field digests and eligibility flags. The closest complete alternative determines differences before budget exhaustion is applied.
+- reread: 2026-12-14. Intake selects whole rows for the same branch when available before comparing field digests. The comparison API remains unchanged.
 
 ### review.rounds
 - does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest.
@@ -804,7 +841,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: milestone.grants
-- run_by: coders.attribution, milestone.grants, phase.state, plugins.parity
+- run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
 - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
 - reread: 2026-12-14. Separate synchronous MLX packet review from ordinary launches. Recheck the parent invocation in the one-time watcher. Preserve the panel requirement. Validate a pending start before any watcher mutation. Completed rounds remain closed.
@@ -866,6 +903,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## Where one script runs another
 
+### subsystem.milestone_intake
+- does: Verify active milestone delegation and scope before reporting permission differences or retaining a restrictive marker.
+- verbs: milestone intake flow, carry permission forward, resume a delegated milestone
+- status: canonical
+- components: milestone.intake, milestone.grants, milestone.permissions
+- members_uses: (none)
+- flow: milestone.intake -> milestone.grants -> milestone.permissions
+- notes: Intake runs both helpers. The trusted parent separately supplies measured entry, completion and effect requests to the action dispatcher.
+- reread: 2026-12-14. Checked the private request and ledger boundary in both installed namespaces.
+
 ### subsystem.release
 - does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag.
 - verbs: release flow, bump and rebuild plugins, paired release gate, pinned behavior checks, require reviewed workflow
@@ -874,7 +921,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-14. Both packages ship the same launcher and grant helper. The updated guidance pins preserve the release preflight and both installed names.
+- reread: 2026-12-14. The release and build flow still applies with the new paired intake exports and updated local and release pins.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

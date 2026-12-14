@@ -463,6 +463,50 @@ names; this table is the contract.
 Resolve the named milestone or standalone phase and read the owner’s current
 instructions. An existing intake for that scope, or evidence the scoped run already
 started, makes this a resume. Use the resume rule below even in a new chat.
+
+**Installed milestone permission.** A wider invocation needs its own delegation.
+A missing capture command needs its own diagnosis even when the owner’s
+choices still apply. After the read-only workflow and provider check, use the
+[trusted host procedure](https://vasiloglou.github.io/dev-tools/milestone.html#intake)
+for an explicitly delegated whole milestone when available. In either plugin
+the host loads `skills/process-milestone-phase/scripts/milestone_intake.py`
+or its stable `skills/process-phase/scripts/` copy from the verified root
+(`${CLAUDE_PLUGIN_ROOT}` in Claude Code, the resolved absolute root in Codex).
+Only the external host may call these installed Python functions. Never
+construct private requests, sign terms or infer authority from this checkout.
+
+1. Ask the host to call `decide` with the current delegation, exact checkout,
+   ref and complete requested terms. Use `fresh` only for a new named run,
+   `nested` for its phases, `resume` on return and `handoff` after an
+   independently authenticated transfer. A missing note never resets a scope.
+   If the installation, delegation, prior marker on resume or hand-off proof
+   is missing, keep covered actions pending and continue local preparation.
+2. Show actions, exclusions, tree/ref pairs, recipient and model, source,
+   data read, sent and retained, UTC expiry, both call and spend balances and
+   inspect/revoke commands privately. Ask only the single group in `questions`,
+   showing old and requested values together. No differences means no repeat
+   question. Explain denied dependencies and technical diagnostics separately.
+   Use the capture repair procedure above for a stale command.
+3. Offer **Approve once** by default, **Remember for this repository** only
+   when available, **Prepare locally only** and **Never remember**. Silence
+   permits preparation alone. Require independent owner signing and apply
+   for enrollment or expansion. Have the host `record` the initial marker
+   or a restriction and reread the decision. Prior signed coverage can open
+   a separately delegated fresh run without another signature. A decline
+   survives a worktree switch. Never remember suppresses future standing
+   reuse. A once marker requires the original verified instruction again on
+   resume and never permits fallback to standing terms.
+4. Append only the host's public `receipt` to the existing intake history.
+   Preserve earlier entries and usage evidence. End a delegated gate with
+   its independently verified `dvt-decision` and renew the whole intake
+   digest for the current ruling and receipt. Keep prior bindings intact.
+   Revalidate each effect with the private action helper. No comparison
+   replaces driver evidence, a required reviewer, a ruling or a reservation.
+
+**Ordinary intake.** Keep one-time choices for sync, standalone phases and
+work without a trusted host. Manual and planning requests gain no automatic
+scope. Never treat a refusal as a reason to switch routes.
+
 For a fresh scope, take intake once. List required external actions and genuinely relevant
 optional ones together (for example the review tool, packet, recipients and budget).
 Use choices the owner already made for this scope. If choices remain, offer one

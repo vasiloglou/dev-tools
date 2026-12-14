@@ -593,6 +593,12 @@ class Host:
     def live(self, terms, repo=None, action=None, *, repairing=False):
         """Check all identities and sources, and the current tree's exact attached pair at use."""
         require(time.time() < terms["expires"] and action not in self.denied)
+        router, denied = self._context(terms, repo, action, repairing=repairing)
+        require(not denied.intersection(terms["actions"] if repo is None else {action}))
+        return router, denied
+
+    def _context(self, terms, repo=None, action=None, *, repairing=False):
+        """Collect restrictions even on trees outside a narrower intake request."""
         trees = tree_map(terms["worktrees"])
         require(repo is None or (isinstance(repo, Path) and repo in trees))
         router = runpy.run_path(str(self.plugin / ROUTER))
@@ -615,7 +621,6 @@ class Host:
                 ref = attached(git, common, admin, tree["refs"])
                 if action == "commit":
                     require(any(row["branch"] == ref for row in terms["actions"][action]))
-        require(not denied.intersection(terms["actions"] if repo is None else {action}))
         if repairing and terms["client"] == "codex" and common.parent not in trees:
             route(router, self.plugin, self.pins["provider"], common.parent, "codex", repairing=True)
         return router, denied
@@ -1054,30 +1059,35 @@ class GrantStore:
     def restrict(self, milestone: str, choice: str, denied: tuple[str, ...] = ()) -> None:
         """Trusted intake binds the delegation and stable scope. Resume only calls check."""
         with locked("read" if choice == "standing" else "restrict") as tx:
-            scope(milestone)
-            require(type(denied) is tuple)
-            row = dict(choice=choice, denied=list(denied))
-            marker(row)
-            state = tx.state
-            old = state["restrictions"].get(milestone)
-            if choice == "standing":
-                require(old is None and not state["opt_out"] and not state["revoked"] and not state.get("uncertain"))
-                require(time.time() < tx.proof()["expires"])
-            elif choice == "declined":
-                if old:
-                    require(old["choice"] not in CLOSED)
-                    row["denied"] = sorted(set(denied).union(old["denied"]))
-                elif state.get("uncertain"):
-                    # A partial decline would implicitly open the other actions
-                    # on a scope whose first restrictive marker may be missing.
-                    row = dict(choice="local-only", denied=[])
-            elif choice == "never":
-                state["opt_out"] = True
-            elif old and old["choice"] in CLOSED:
-                require(choice == old["choice"] or choice == "local-only")
-            state["restrictions"][milestone] = row
-            state["pending"] = None
-            tx.save()
+            self._restrict(tx, milestone, choice, denied)
+
+    @staticmethod
+    def _restrict(tx, milestone, choice, denied):
+        """Publish while the caller still holds the lock used to check the decision."""
+        scope(milestone)
+        require(type(denied) is tuple)
+        row = dict(choice=choice, denied=list(denied))
+        marker(row)
+        state = tx.state
+        old = state["restrictions"].get(milestone)
+        if choice == "standing":
+            require(old is None and not state["opt_out"] and not state["revoked"] and not state.get("uncertain"))
+            require(time.time() < tx.proof()["expires"])
+        elif choice == "declined":
+            if old:
+                require(old["choice"] not in CLOSED)
+                row["denied"] = sorted(set(denied).union(old["denied"]))
+            elif state.get("uncertain"):
+                # A partial decline would implicitly open the other actions
+                # on a scope whose first restrictive marker may be missing.
+                row = dict(choice="local-only", denied=[])
+        elif choice == "never":
+            state["opt_out"] = True
+        elif old and old["choice"] in CLOSED:
+            require(choice == old["choice"] or choice == "local-only")
+        state["restrictions"][milestone] = row
+        state["pending"] = None
+        tx.save()
 
     def check(self, *, repo: Path, client: str, milestone: str, action: str) -> dict:
         """Return private terms for comparison only. The caller must recheck at each effect."""
@@ -1546,8 +1556,15 @@ def capture_apply(request: dict, approval: dict) -> dict:
 # This is an in-process interface for the trusted launcher, never a grant CLI
 # accepting a proof, account path, executable or pending command from a project.
 def invocation(tx, request, session):
-    outside_git(Path.cwd())
     fields(request, "version action repo client milestone id authority approved inputs driver")
+    proof = _active_invocation(tx, request, session)
+    require(not tx.state["uncertain"] and tx.state["pending"] is None)
+    return proof
+
+
+def _active_invocation(tx, request, session):
+    """Authenticate the exact private envelope after its caller checks the schema."""
+    outside_git(Path.cwd())
     version(request)
     hex_id(request["id"])
     require(type(session) is bytes and len(session) == 32 and request["authority"] == digest(session))
@@ -1564,7 +1581,6 @@ def invocation(tx, request, session):
     for fingerprint in items(proof["requests"]):
         hex_id(fingerprint)
     require(digest(canonical(request)) in proof["requests"])
-    require(not tx.state["uncertain"] and tx.state["pending"] is None)
     return proof
 
 
