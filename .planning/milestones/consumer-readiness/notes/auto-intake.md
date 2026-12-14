@@ -38,3 +38,9 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 The same delegation covers the r1 repairs. The original binding above remains historical. No ruling is implied.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"consumer-readiness","scope":"plan","plan_sha256":"ec87d6435aea572c5c0b2f717498fb9bce5f32b6cfe379e8d3929377bce15c94","decision":"owner delegated (auto=true)"}
+
+## 2026-12-13 · Final plan review disposition
+
+Both authorized plan calls returned changes requested. The second confirmed the first blocking repairs. The latest binding applies the delegation to the amended plan. No further plan review call is authorized. Fourteen calls remain across seven gates with a two-call limit per gate.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"consumer-readiness","scope":"plan","plan_sha256":"c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99","decision":"owner delegated (auto=true)"}
