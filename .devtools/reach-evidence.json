@@ -2420,6 +2420,23 @@
         "stdout": ""
       }
     },
+    "080c430ffbd87406dcc3e156ae21e80700ba7e5c587bddc31aa4001826718546": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. The existing one-time CLI route is unchanged since phase 4. Intake reuses reviewer settings and never treats its output as dispatch authority. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "08117b1c63e0d6be010cd1e447f32fa4678e4ac452799474f9d209bb933bbee6": {
       "base": {
         "argv": [
@@ -4513,6 +4530,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "109861687ead2317ff40387fe498c1a821e42ee6c196b29a4633f13126c6b3a2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1068. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -9914,6 +9948,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "2701dbdb45bbc6186461e9f14398dafe083cbc6a6e8b9b6f76e4ebe486e297e6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1067. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -21380,6 +21431,23 @@
         "stdout": ""
       }
     },
+    "51040829ea3d6723c9d13b7592a83e4b69380d6b448d6d1037dd88f84b87a270": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1075. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "51207eca243611d29e1a8b73a520f8f6f12108d291067e5b0ac8a94e75689eef": {
       "base": {
         "argv": [
@@ -22529,6 +22597,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "555038d2f4043b1d78e75b120205cb4ce0608fe5198f7fac49b093bff3a12de9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at devtools/plugin_parity.py:check line 1452. The paired gates retain prior installation controls and exercise the new intake calls in each plugin, including refusals. The inventory now covers 184 paths and 50 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -27753,6 +27838,23 @@
         "stdout": ""
       }
     },
+    "6714c8057695e7d63ae2cb34b3a8bc69ee33c4c5f71572d79a2e0185d13f73ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1074. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "672bd86ab1cfc283c74ef6a206a75690c3cd91eaa664f6dc93f9252187eed801": {
       "base": {
         "argv": [
@@ -30587,6 +30689,23 @@
         "stdout": ""
       }
     },
+    "7264f9348a0140782c872353d0c482a439536896fdf388f4d5d26d2bf26574e0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 608. The unchanged live caller still enforces expiry and denials. The extracted _context also collects restrictions across the previously enrolled trees during intake. A3 exercises project refusal. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "72688a1efcdb4e749a6c14d6ec47fa7ca46debdfa77b0918fd66975600664e80": {
       "base": {
         "argv": [
@@ -31857,6 +31976,23 @@
         "stdout": ""
       }
     },
+    "75e12e86b2d86880173095a342d43a5ac2425edea9ce1c0da272461be7bad9a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1157. The paired gates retain prior installation controls and exercise the new intake calls in each plugin, including refusals. The inventory now covers 184 paths and 50 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "75fe00e6efe342c67d29682fcd972e5f1dae1f8f4dc2755c5334bbe9685a5454": {
       "base": {
         "argv": [
@@ -32458,6 +32594,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, installer, handoff and workflow fixtures cover these operations separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "781f7ad6e84b6de06c59646b0e974a94064a6ae3949b70661c1d2e53f5e8f9b2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 615. The unchanged live caller still enforces expiry and denials. The extracted _context also collects restrictions across the previously enrolled trees during intake. A3 exercises project refusal. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -33866,6 +34019,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7ce5d07ee5019aeda084731e5dc7b54bf1d91c018217568c0f6f054370a55de9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1064. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -36135,6 +36305,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "850a0a2fae3d0e9309a1cc5ab69b22f6d099a80ad5f55f6580d9a3a2effae674": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1066. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -42300,6 +42487,23 @@
         "stdout": ""
       }
     },
+    "9a09e83765a8273794c8366fab3f41b03b17d9a062b0d39d83e271d0193f6c43": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 620. The unchanged live caller still enforces expiry and denials. The extracted _context also collects restrictions across the previously enrolled trees during intake. A3 exercises project refusal. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9a19c86f5ce180e2eeff75d49b43666eb7071b9b4800c8d17415a1152a39103b": {
       "base": {
         "argv": [
@@ -45031,6 +45235,23 @@
         "stdout": ""
       }
     },
+    "a39900cb1a27b338bae96392bad76007bf2055cda50939bc1e428c27109f10c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1070. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a39ce1206e51928848ebf5c55a189f908fcf9eb167c94adc871fa01587cb138b": {
       "base": {
         "argv": [
@@ -45802,6 +46023,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a5c1d865e606e9659220c98256b5083a3327fa6fcaeb083f2665f0765fd2da88": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. The existing one-time CLI route is unchanged since phase 4. Intake reuses reviewer settings and never treats its output as dispatch authority. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -52748,6 +52986,23 @@
         "stdout": ""
       }
     },
+    "c0923417e5a06ba0311cb14b52b7e9ba84c4777aedabd34f997f27d68550cda0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1077. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c096fd34ba01b2499a979c87e06b25dc1fd00ff00385f72e6d0aa7f84678c5b6": {
       "base": {
         "argv": [
@@ -57468,6 +57723,23 @@
         "stdout": ""
       }
     },
+    "d0ecc4717290f153152508c50983e9e8de7bc08641ffbe554cb6b7552290a597": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1170. The paired gates retain prior installation controls and exercise the new intake calls in each plugin, including refusals. The inventory now covers 184 paths and 50 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d0ed004469670e7259e55c0fcc97096e854e703f51ada0f42c9c293ddec23cee": {
       "base": {
         "argv": [
@@ -57986,6 +58258,23 @@
         "stdout": ""
       },
       "disposition": "Replay the builder before and after the policy change. The builder packages verify without executing it. In test_ontology_admission.py, test_mode_migration_and_recovery and test_mode_ownership_diagnostics exercise the factored verification paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d28d080dcfe02a66e40bda6df5d6f8554f0be5d3da2a7b500fda66cb74a70894": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at devtools/release_plugins.py:check_behavior line 222. Release preflight still checks the committed tree and behavior catalog. Both pins and counts track the expanded parity runner. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -59409,6 +59698,23 @@
         "stdout": ""
       }
     },
+    "d863ba6599e1b62ca1547fd95cd33d4d1b87271c8a9e6e6ab77f448d7e28bef1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:invocation line 1558. Use _active_invocation to verify both closed envelopes. Actual dispatch retains the uncertainty and pending checks. The intake control permits narrowing a pending decision. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d866a238b2d3207824aa98566d78f1203f35d2f49c8517d58d63f3f26ffd0552": {
       "base": {
         "argv": [
@@ -59423,6 +59729,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d890c11f702f19eefdec15aa059f9f425ca92c637b48a0fe6a28dc1da5134d09": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. Release preflight still checks the committed tree and behavior catalog. Both pins and counts track the expanded parity runner. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -62177,6 +62500,23 @@
         "stdout": ""
       }
     },
+    "e35b7afea88de0f48ecdf4870a9de7fb69c95084eaaff3aa7269e0c48b47dcf3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 602. The unchanged live caller still enforces expiry and denials. The extracted _context also collects restrictions across the previously enrolled trees during intake. A3 exercises project refusal. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e362999060cd4439ef8493cb659623d6fcaeeee0a6e114000cf6dba9f7eb3765": {
       "base": {
         "argv": [
@@ -63791,6 +64131,23 @@
         "stdout": ""
       }
     },
+    "e87f663a5f0d093d2ebff65e3026e8b88913e379973ebbf0cc049facad831c0d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at devtools/plugin_parity.py:check line 1439. The paired gates retain prior installation controls and exercise the new intake calls in each plugin, including refusals. The inventory now covers 184 paths and 50 executable pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e88fce9185c8ca42795b754d6e5da46bab5d433492721f77aefd4de71af0ad45": {
       "base": {
         "argv": [
@@ -63805,6 +64162,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e8a095c39389f4d8b73e8a4fbe82d61522c20db69a5add4f756db0f6e00cc1d7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1076. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -66437,6 +66811,23 @@
         "stdout": ""
       }
     },
+    "f35dbf8b84d7b9959e0776d634fae18c212bfdc744973fa4f617dac8d4c305c7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 617. The unchanged live caller still enforces expiry and denials. The extracted _context also collects restrictions across the previously enrolled trees during intake. A3 exercises project refusal. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f36b82f60f52560959b5e0b3026befd6722be264718fc86fb77c1a6402d2fe7c": {
       "base": {
         "argv": [
@@ -67935,6 +68326,23 @@
         "stdout": ""
       }
     },
+    "f86b9c1559ca6cb3e655f3a0692875cf7e8c821179a65843d5b0ed07a0b02c11": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:invocation line 1565. Use _active_invocation to verify both closed envelopes. Actual dispatch retains the uncertainty and pending checks. The intake control permits narrowing a pending decision. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f881bc33cf31e015f6b0e6b5fad335584b4f53d39ca09845d2659ebd70d904a1": {
       "base": {
         "argv": [
@@ -69094,6 +69502,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fc314723b5ea3bc07146d76a2f47033421e4b20ffa792b993bebd6b4d0670151": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1073. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
