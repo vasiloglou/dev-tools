@@ -1,8 +1,8 @@
 # Milestone permissions
 
-[Issue #144](https://github.com/vasiloglou/dev-tools/issues/144) · December 13, 2026 · **[Plan approved by the owner](001-plan.md)** · Phase 3 complete · Phase 4 awaits a qualified launch route
+[Issue #144](https://github.com/vasiloglou/dev-tools/issues/144) · December 13, 2026 · **[Plan approved by the owner](001-plan.md)** · [Five phases complete and closed locally](007-close.md)
 
-The owner approved five phases to let users remember limited permissions across auto milestones in one repository. The current workflow is unchanged.
+The owner approved five phases to let users remember limited permissions across auto milestones in one repository. The generated packages are local. Installation and publication remain separate.
 
 ## Owner reading order
 
@@ -11,16 +11,18 @@ The owner approved five phases to let users remember limited permissions across 
 3. [Phase 1 spec](notes/phase-1-spec.md), [16 owner cases](notes/phase-1-corpus/README.md) and [answer key](notes/phase-1-answers.md). See the [delegated ruling](notes/phase-1-ruling.md).
 4. [Phase 1 record](002-phase-1.md) and [phase 2 record](003-phase-2.md) cover scope comparison and signed enrollment.
 5. [Phase 3 record](004-phase-3.md) covers capture repair. The [scope ruling](notes/phase-3-scope-ruling.md) explains why an inherited edit requires main in the signed grant.
-6. [Phase 4 draft](notes/phase-4-spec.md) and [launch ceiling decision](notes/phase-4-launch-ceiling.md). The owner retained the hard limit. Automatic reviewer reuse remains pending.
+6. [Phase 4 record](005-phase-4.md) and [local qualification](notes/phase-4-local-result.md) cover the verified offline MLX route. Automatic cloud reviewer reuse remains unavailable.
+7. [Phase 5 record](006-phase-5.md) covers installed intake, separate one-time consent and both client journeys.
+8. [Close record](007-close.md), [question sweep](notes/close-question-sweep.md), [independent close review](notes/reviews/close-r1/review.md) and [delegated ruling](notes/close-ruling.md).
 
 ## What the owner approved
 
 - **Scope.** Keep one-time consent as default. Remember only explicitly approved actions and worktree and branch combinations. A new checkout needs its own addition.
 - **Trust.** Use a separate owner signature for enrollment and increases. Keep counters and denials private. A joint restore of both protected stores is outside the proposed rollback guarantee.
-- **Spend.** Require an enforceable per-milestone and cumulative bound. No launch route has yet demonstrated that guarantee. If none qualifies, the reviewer reuse criterion stays open.
+- **Spend.** Require an enforceable per-milestone and cumulative bound. Only a verified offline MLX route qualified. Retain one-time consent for other supported workflows.
 - **Evidence.** Judge the installed workflow through offline scenarios in both clients and plugins. Keep real measured turns mandatory for implementation and identify any unobserved native behavior.
 
-## Readiness
+## Original readiness and prerequisites
 
 | Phase | Outcome | Prerequisite |
 |---|---|---|
@@ -31,4 +33,4 @@ The owner approved five phases to let users remember limited permissions across 
 | 5 | Integrate and exercise two consecutive milestones | Phases 1–4 |
 | Close | Reconcile all four acceptance cases and outstanding questions | All records, independent close review and owner ruling |
 
-The owner invoked auto mode and separately authorized the [measured driver, reviews and local commits](notes/auto-intake.md). No remote action is authorized.
+The owner invoked auto mode and separately authorized the [measured driver, reviews and local commits](notes/auto-intake.md). The [reviewer change](notes/reviewer-change.md) applies from phase 3. No push, issue update, merge or release was authorized.
