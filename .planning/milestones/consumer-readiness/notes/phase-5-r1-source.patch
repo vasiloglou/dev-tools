@@ -1,0 +1,1665 @@
+diff --git a/README.md b/README.md
+index 569179b4..c96d34f1 100644
+--- a/README.md
++++ b/README.md
+@@ -287,2 +287,10 @@ milestone. With both enabled, name the original provider to keep it.
+ 
++An unchanged sync can still carry a new release, and disabled hooks cannot
++announce it. For one optional [readiness review](https://vasiloglou.github.io/dev-tools/adopt.html#readiness-setup)
++add `--readiness --target main` to preview, using your integration ref. After
++owner approval repeat those options with `apply --approve TOKEN`. This adds
++SessionStart to routing. Each developer still chooses local permission for
++each client and checkout. Always run the workflow entry check. Live activation
++remains unverified. Keep the mandatory fresh-turn gate.
++
+ Apply the same arguments with `apply`. Setup owns the delimited routing block,
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 521eb3d6..ac166155 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.23
++0.2.24
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 9491e5f2..8df77f15 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -41,4 +41,4 @@ import sys
+ for name, expected in {
+-    "devtools/plugin_parity.py": "f1e09c9ca2fb3f0c58f071c35327910f398cc5f0adddc73542db55b538627d88",
+-    "tests/fixtures/plugin-parity/cells.json": "5b5d817041865fcd9dab63ad8d228358a29d1f070936a09e96dd454eddc108c0",
++    "devtools/plugin_parity.py": "070486af57e3651913bd846bcbc1968622276fd4eb9eca16b2f454b4820d63a7",
++    "tests/fixtures/plugin-parity/cells.json": "d978f90b951f58d3043cfcfe0cb9d17bdad21b050a342c9d5877eefe7856fb3d",
+ }.items():
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index a7686507..8e08a798 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -93,3 +93,3 @@ WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "5b5d817041865fcd9dab63ad8d228358a29d1f070936a09e96dd454eddc108c0"
++CASE_SHA256 = "d978f90b951f58d3043cfcfe0cb9d17bdad21b050a342c9d5877eefe7856fb3d"
+ CLIENTS = ("codex", "claude")
+@@ -649,3 +649,51 @@ class Probes:
+         _, err = command(path, "inspect", *args, "--phase", "1", code=1, reason="roadmap routing is not enabled")
+-        return sorted([default, observed(explicit, other)]), err.strip()
++        try:
++            positive, refusal = self.startup(path)
++        except Exception as exc:
++            raise ValueError(f"startup {self.plugin.name}/phase/codex: {exc}") from exc
++        return [sorted([default, observed(explicit, other)]), positive], [err.strip(), refusal]
++
++    def startup(self, path):
++        with tempfile.TemporaryDirectory() as tmp:
++            base = Path(tmp).resolve()
++            root = project_at(base)
++            env = dict(environment(base), DVT_READINESS_ROOT=str(self.plugin))
++            invoke(root, "git", "add", ".devtools/project.md", env=env)
++            invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
++                   "commit", "-qm", "Initial policy", env=env)
++
++            def setup(action, *args, **options):
++                return invoke(root, sys.executable, "-I", "-B", path, action, "--project", ".",
++                              *args, env=env, **options)
++
++            scope = ["--workflow", "phase", "--codex", "plugin", "--codex-plugin-root", self.plugin,
++                     "--readiness", "--target", "main"]
++            before = _snapshot(base)
++            preview, _ = setup("preview", *scope)
++            token, = re.findall(r"^Approval token (\S+)$", preview, re.M)
++            require("SessionStart" in preview and "Starter coverage is unverified" in preview, "empty setup")
++            approved = [*scope, "--approve", token]
++            altered = ("0" if token[0] != "0" else "1") + token[1:]
++            _, stale = setup("apply", *scope, "--approve", altered, code=1, reason="stale readiness preview")
++            require(_snapshot(base) == before, "preview or refusal wrote files")
++            setup("apply", *approved)
++            saved = _snapshot(base)
++            setup("apply", *approved)
++            require(_snapshot(base) == saved, "readiness apply not idempotent")
++            hooks = json.loads((root / ".codex/hooks.json").read_bytes())["hooks"]
++            group, = hooks["SessionStart"]
++            handler, = group["hooks"]
++            event = json.dumps(dict(hook_event_name="SessionStart", cwd=str(root), session_id="synthetic"))
++
++            def fire(expected):
++                result = invoke(root, "/bin/sh", "-c", handler["command"], stdin=event, env=env)
++                observed(result, (expected, ""))
++                return result[0].strip()
++
++            missing = fire("Review local readiness permission for this checkout, client and release.\n")
++            setup("permission", "--harness", "codex", "--decision", "decline")
++            fire("")
++            setup("permission", "--harness", "codex", "--decision", "allow")
++            choices = fire("Review release choices and installed units with feature choices preview.\n")
++            return [sorted(hooks), choices], [stale.strip(), missing]
+ 
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index ea3e5945..ee9d019d 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -195,4 +195,4 @@ def check_behavior(head: str) -> None:
+     reviewed = {
+-        runner: "f1e09c9ca2fb3f0c58f071c35327910f398cc5f0adddc73542db55b538627d88",
+-        "tests/fixtures/plugin-parity/cells.json": "5b5d817041865fcd9dab63ad8d228358a29d1f070936a09e96dd454eddc108c0",
++        runner: "070486af57e3651913bd846bcbc1968622276fd4eb9eca16b2f454b4820d63a7",
++        "tests/fixtures/plugin-parity/cells.json": "d978f90b951f58d3043cfcfe0cb9d17bdad21b050a342c9d5877eefe7856fb3d",
+     }
+diff --git a/devtools/sync.py b/devtools/sync.py
+index 3fdcbf31..89960f91 100644
+--- a/devtools/sync.py
++++ b/devtools/sync.py
+@@ -662,3 +662,4 @@ def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
+             return False  # Older sources have no release inventory.
+-        for client, workflow in sorted(sync_scopes(project, clients)):
++        scopes = sync_scopes(project, clients)
++        for client, workflow in sorted(scopes):
+             delivered = clients.get(client, set()) | clients.get(None, set())
+@@ -673,2 +674,13 @@ def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
+                       f"--{client}-root <source> --target <integration-ref> --project .")
++        doc = advice_document(project, ".devtools/feature-choices.json")
++        if scopes and doc:
++            number = source_root / "devtools/PLUGIN_VERSION"
++            if number.resolve() != number or not number.is_file():
++                raise ValueError("missing release")
++            version = number.read_text().strip()
++            if any((row["client"], row["workflow"]) in scopes and (
++                    row["delivery"] != "sync" or row["provider"] is not None
++                    or row["release"] != version or row["inventory"] != inventory["version"])
++                   for row in doc["acknowledgements"]):
++                print("Review the synced release with workflow-routing preview before starting work.")
+     except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 51beb91b..09e6218f 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -815,2 +815,26 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+     has one. Retire different installations one at a time.</p>
++  <h3 id="readiness-setup">Review setup and diagnose silent upgrades</h3>
++  <p>An unchanged sync can ship a new release. Disabled hooks miss the signal.
++    Use the selected external plugin as P, or run the trusted sync source's
++    <code>devtools/dvt-python</code> and routing script with <code>--sync-root SOURCE</code>.
++    Select phase or milestone, and Codex, Claude Code or both. For example, with main as integration branch,</p>
++  <pre class="code">"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex plugin --codex-plugin-root "$P" --readiness --target main</pre>
++  <p>Review the managed writes, blocked decisions and guided actions. Validate component scope,
++    catalog pages and graph before claiming coverage. Review ownership, the commit hook,
++    pull-request CI, capture and trials separately. After owner approval replace
++    <code>preview</code> with <code>apply</code> and append <code>--approve TOKEN</code>.
++    Retry an interruption with identical arguments. Preview again if inputs changed.
++    Keep existing custom handlers. HEAD alone is a local diagnostic.</p>
++  <p>Set <code>DVT_READINESS_ROOT</code> and <code>DVT_PYTHON</code> only through a trusted
++    launcher outside the project. Use the selected release and an absolute Python 3.11+.
++    Each developer can choose allow, decline or revoke. For example,</p>
++  <pre class="code">"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" permission --project . --harness codex --decision decline --days 30</pre>
++  <p>A current refusal stays quiet. Missing or expired permission needs a new decision.
++    Use <code>resolve --project . --harness claude</code> or its Codex equivalent at entry
++    even without a hook. Follow the single action on stderr. Review the selected provider
++    and release, then <a href="#feature-choices">reconcile choices</a>. In linked checkouts
++    require the trusted client's current effective handlers before adding producers.
++    SessionStart remains unqualified for both clients until trusted firing is observed.
++    Neither silence nor synthetic tests replace fresh implementation admission.</p>
++
+   <h3 id="provider-upgrade">Upgrade or switch a provider</h3>
+diff --git a/docs/coders.html b/docs/coders.html
+index 2eff60a9..3cee78e1 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -103,2 +103,7 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+   <p>A configured source can be reused when a fresh driver prompt after arming yields a successful entry check. If the source is absent, stale or still unusable after checking the event’s Git worktree and the shared journal path, the phase driver asks you to approve the exact local setup. The proposal names the client and version, settings file, event commands, authorized trace directory and trust action. It explains what usage evidence goes in the private journal and how the fresh turn will be verified. You can skip setup and leave phase completion pending while independent preparation continues. This choice is yours even in auto mode.</p>
++  <p>Disabled hooks can conceal a missed upgrade. The optional
++    <a href="adopt.html#readiness-setup">SessionStart check</a> reports setup drift.
++    It never arms capture or starts trials. Check the selected release at workflow entry
++    and require fresh turn evidence. In linked checkouts inspect the current effective
++    producers before adding handlers. A quiet startup cannot verify firing.</p>
+   <h3>Local command hooks</h3>
+diff --git a/docs/token-accounting.html b/docs/token-accounting.html
+index df1289a5..23e9c20f 100644
+--- a/docs/token-accounting.html
++++ b/docs/token-accounting.html
+@@ -33,2 +33,7 @@
+   <div class="section-head">
++  <p>Disabled hooks can conceal a missed upgrade. The optional
++    <a href="adopt.html#readiness-setup">SessionStart check</a> reports setup drift.
++    It never arms capture or starts trials. Check the selected release at workflow entry
++    and require fresh turn evidence. In linked checkouts inspect the current effective
++    producers before adding handlers. A quiet startup cannot verify firing.</p>
+     <h2>Import, capture, replay</h2>
+diff --git a/skills/adopt-devtools/SKILL.md b/skills/adopt-devtools/SKILL.md
+index 70545b64..3c0fc7fc 100644
+--- a/skills/adopt-devtools/SKILL.md
++++ b/skills/adopt-devtools/SKILL.md
+@@ -18,2 +18,8 @@ stands for `<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py` (Pytho
+ 
++An unchanged sync can hide an upgrade. Offer the workflow-routing
++`preview --readiness --target REF` with the trusted external `--sync-root`
++before applying any hooks. Review the catalog, ownership, choices and CI.
++Seek separate local permission per client. Always run explicit workflow
++entry when startup is disabled or unverified.
++
+ | Command | What it does | Writes? |
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index d8a967e2..2b08e405 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -74,2 +74,8 @@ Ask the owner before changing client settings or launching a stream controller,
+ 
++The optional routing SessionStart monitor never records usage. Disabled
++hooks can conceal stale producers. In linked worktrees require a trusted
++effective handler list for this checkout, client, session and definitions.
++If unresolved, inspect inheritance before adding any producer. Preserve
++the local refusal and require fresh admission at implementation entry.
++
+ At setup and after plugin upgrades, verify that the absolute Python executable exists and runs Python 3.11 or newer, and that the resolved `skills/coders/scripts/usage_capture.py` exists and its `hook --help` runs with that interpreter. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Write the exact command for the active client's operating system and shell, quoting paths as that shell requires, then JSON-escape the command. Project-local hook commands need literal executable and script paths independent of plugin environment variables.
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index 9749af38..8f41de94 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -5,2 +5,9 @@ description: Execute or resume a named development milestone through its phases,
+ 
++Surface any readiness action on stderr from the workflow selector even when
++SessionStart is disabled. For synced routing run the trusted external source's
++`skills/workflow-routing/scripts/setup.py` with
++`resolve --project . --harness HARNESS --requested milestone`
++with Python 3.11+ at entry. Use the current client and stop on a conflict.
++Silence grants no authority or exemption from fresh evidence.
++
+ When `.devtools/governed-completion.json` is committed, require the phase guide's `governed.py enter` on every implementation turn and after takeover. Planning may precede capture. Require the companion and independent protected range replay for every new phase record. A handwritten claim cannot replace the proof.
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 7160ef47..db906c94 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -5,2 +5,9 @@ description: Executes one phase of a milestone plan under that milestone's own p
+ 
++Surface any readiness action on stderr from the workflow selector even when
++SessionStart is disabled. For synced routing run the trusted external source's
++`skills/workflow-routing/scripts/setup.py` with
++`resolve --project . --harness HARNESS --requested milestone`
++with Python 3.11+ at entry. Use the current client and stop on a conflict.
++Silence grants no authority or exemption from fresh evidence.
++
+ In a project with committed `.devtools/governed-completion.json`, leave planning available. Before editing on each prompt, including hand-off, arm and check the driver as below and run the commit-checks skill's `governed.py enter`. For native start, resume, amend and wave entry also pass `--usage-stdin` with the private journal and session. The trusted launcher must supply `DVT_CURRENT_TURN` independently of the journal. Refuse a missing binding. After measured stop, run native attest with the same binding and completed run. Prepare the numbered record, run `governed.py attest --record PATH` with the full scope, then include completion.json in the record commit. Replay the public proof before reporting completion. Procedural projects follow the same entry and record checks using the approved procedural format in commit-checks.
+diff --git a/skills/milestone/start-milestone/SKILL.md b/skills/milestone/start-milestone/SKILL.md
+index 332ed2f4..0c2c1a1d 100644
+--- a/skills/milestone/start-milestone/SKILL.md
++++ b/skills/milestone/start-milestone/SKILL.md
+@@ -5,2 +5,9 @@ description: Prepare or resume a development milestone plan, turning requirement
+ 
++Surface any readiness action on stderr from the workflow selector even when
++SessionStart is disabled. For synced routing run the trusted external source's
++`skills/workflow-routing/scripts/setup.py` with
++`resolve --project . --harness HARNESS --requested milestone`
++with Python 3.11+ at entry. Use the current client and stop on a conflict.
++Silence grants no authority or exemption from fresh evidence.
++
+ # Start Milestone
+diff --git a/skills/phase/process-phase/SKILL.md b/skills/phase/process-phase/SKILL.md
+index 466e895d..1876ffc7 100644
+--- a/skills/phase/process-phase/SKILL.md
++++ b/skills/phase/process-phase/SKILL.md
+@@ -8,2 +8,9 @@ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bas
+ 
++Surface any readiness action on stderr from the workflow selector even when
++SessionStart is disabled. For synced routing run the trusted external source's
++`skills/workflow-routing/scripts/setup.py` with
++`resolve --project . --harness HARNESS --requested phase`
++with Python 3.11+ at entry. Use the current client and stop on a conflict.
++Silence grants no authority or exemption from fresh evidence.
++
+ When `.devtools/governed-completion.json` is committed, follow the commit-checks governed completion protocol. Require `governed.py enter` before implementation, on resume and after takeover. Supply `--harness HARNESS` to advance to plan_approved, wave-start and complete, plus `--hook-decision DEC-NNN` only for the approved scoped exception. For required capture the launcher supplies `DVT_CURRENT_TURN` and private `--usage-stdin` entry fields, adding the completed ID only after measured stop. Arm with milestone roadmap.NN and phase phase-NN using the first numeric segment. Retain the base_branch. Record completed_phases as a comma-separated scalar and use canonical phase paths such as 01.1 for phase 1.1. Reserve regression for a separate final command and report one result per distinct command. Commit NN-DVT-COMPLETION.json with the verified STATE.md transition. A synced procedural project uses `governed.py attest` before that commit.
+diff --git a/skills/workflow-routing/SKILL.md b/skills/workflow-routing/SKILL.md
+index 4c70eeee..7af47c2d 100644
+--- a/skills/workflow-routing/SKILL.md
++++ b/skills/workflow-routing/SKILL.md
+@@ -46,2 +46,65 @@ ownership conflicts before changing the installed copies.
+ 
++## Readiness setup and upgrade troubleshooting
++
++A keep-only sync can hide a new release. Disabled hooks can hide every startup
++notice. Offer this extra review explicitly. Earlier routing-only installs keep
++working without monitoring. Start from a trusted release outside the project.
++For example, with P set to the selected plugin root and main the integration branch,
++
++```sh
++"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" preview --project . --workflow phase --codex plugin --codex-plugin-root "$P" --readiness --target main
++"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" apply --project . --workflow phase --codex plugin --codex-plugin-root "$P" --readiness --target main --approve TOKEN
++```
++
++Use the actual workflow and either or both selected deliveries. For Claude use
++`--claude plugin --claude-plugin-root "$P"`. For sync use `--claude sync` or
++`--codex sync` and `--sync-root SOURCE` naming the trusted source checkout.
++For sync only, run its `devtools/dvt-python` and external routing script.
++Keep mixed settings aligned. Save an explicit integration ref. Without one,
++HEAD gives only a local diagnostic. Never infer protected enforcement from it.
++
++Review the actions and blocked decisions. The owner must approve this exact
++preview before apply. Substitute the printed token and keep it local. Retry
++interrupted writes with identical arguments and token. Re-preview changed
++inputs. Preserve custom hooks. After opt-in, include `--readiness` on updates.
++The managed SessionStart command adds no capture producer. Follow the separate
++choices, catalog validation, hook and CI instructions before relying on setup.
++
++### Developer permission
++
++Configure the trusted launcher to supply an absolute `DVT_PYTHON` (3.11+)
++and `DVT_READINESS_ROOT` naming that client's canonical external plugin or
++sync source. Never take these from project code or settings. Each developer
++chooses separately for each checkout, client and release. For example,
++
++```sh
++"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" permission --project . --harness codex --decision allow --days 30
++"$P/bin/dvt-python" -I -B "$P/skills/workflow-routing/scripts/setup.py" resolve --project . --harness codex --requested phase
++```
++
++Use `claude` for Claude Code. Allow authorizes read-only checks of project
++and selected client configuration, local trial settings, delivery and Git
++metadata. Only a scope digest, decision and expiry (1–365 days, default 30)
++are stored privately under `$HOME/.local/state/dev-tools-readiness`.
++`--decision decline` suppresses automatic notices. `--decision revoke`
++removes the choice. Expiry or a changed scope requires a new decision.
++Missing permission never authorizes inspecting client settings.
++
++On linked checkouts require the trusted client to provide `DVT_EFFECTIVE_HANDLERS`
++in memory for the current event. Use version 1 JSON with `checkout` (canonical
++root), `harness`, `session` matching event `session_id`, `definitions` (ordered
++array of project hooks objects, then Claude local hooks or an empty object),
++and `hooks` (the complete effective event map of flat handler lists, preserving
++duplicates). For explicit entry supply the same current session through
++`DVT_READINESS_SESSION`. Never reconstruct inheritance from project files.
++If unavailable, stale or ambiguous, inspect before adding any producer.
++
++At first workflow entry always run resolve, including when hooks are disabled.
++Keep stdout for the workflow and report the single stderr action. Reconcile
++release, provider, target and choices before proceeding. Check doctor for
++ownership conflicts. A settled trial choice needs no active trial. Healthy
++silence proves neither activation nor admission. Require the existing fresh
++turn gate at implementation. Live SessionStart remains unqualified on both
++clients until trust and fresh firing are observed separately.
++
+ For a guard change or companion upgrade, update all active deliveries first.
+diff --git a/skills/workflow-routing/scripts/hook_setup.py b/skills/workflow-routing/scripts/hook_setup.py
+index 8a986237..1069776c 100644
+--- a/skills/workflow-routing/scripts/hook_setup.py
++++ b/skills/workflow-routing/scripts/hook_setup.py
+@@ -4,5 +4,37 @@ import hashlib
+ import json
++import os
+ from pathlib import Path
+ import re
++import runpy
+ import shlex
++import stat
++import sys
++import time
++
++
++START = "SessionStart"
++REVIEW = "Review readiness setup with workflow-routing preview before starting work."
++BLOCKED = "Review the disabled or conflicting release provider before workflow entry."
++UPGRADE = "Review the selected release and provider with workflow-routing preview."
++PERMISSION = "Review local readiness permission for this checkout, client and release."
++INHERITED = "Inspect effective session handlers before adding any capture producer."
++# No repository executable or repository-supplied interpreter lookup. The trusted
++# launcher supplies the external installation, including for a synced checkout.
++BOOTSTRAP = """import os, runpy, sys
++from pathlib import Path
++try:
++    cwd = Path.cwd()
++    root = next(p for p in (cwd, *cwd.parents) if (p / ".git").exists())
++    release = Path(os.environ["DVT_READINESS_ROOT"])
++    path = release / "skills/workflow-routing/scripts/hook_setup.py"
++    if not release.is_absolute() or path.resolve() != path or release.is_relative_to(root) or root.is_relative_to(release):
++        raise ValueError
++    runpy.run_path(str(path))["startup"](root, release, sys.argv[1])
++except Exception:
++    print("Review the trusted readiness release and checkout before starting work.")"""
++
++
++def startup_group(client):
++    command = 'exec "${DVT_PYTHON:-python3}" -I -B -c ' + shlex.quote(BOOTSTRAP) + " " + client
++    return {"hooks": [{"type": "command", "command": command, "timeout": 3}]}
+ 
+@@ -92,3 +124,3 @@ def receipt_state(value):
+         return
+-    if (not isinstance(value, dict) or set(value) - {"guards"} != {"config", "planning_dir", "sha256", "handlers"}
++    if (not isinstance(value, dict) or set(value) - {"guards", "startup"} != {"config", "planning_dir", "sha256", "handlers"}
+             or not isinstance(value["config"], dict) or not isinstance(value["planning_dir"], str)
+@@ -108,2 +140,11 @@ def receipt_state(value):
+             raise ValueError(f"{RECEIPT}: invalid provider ownership record")
++    if "startup" in value:
++        startup = value["startup"]
++        if (not isinstance(startup, dict) or startup.keys() != {"target", "releases", "groups"}
++                or not isinstance(startup["target"], str) or not isinstance(startup["releases"], dict)
++                or startup["releases"].keys() != value["handlers"].keys()
++                or any(not isinstance(v, str) or not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", v)
++                       for v in startup["releases"].values())
++                or startup["groups"] != {k: startup_group(k) for k in value["handlers"]}):
++            raise ValueError("invalid managed startup definition")
+     for harness, saved in value["handlers"].items():
+@@ -161,2 +202,4 @@ def reconcile(content, exists, harness, before, desired, event):
+         command = handler.get("command", "")
++        if event == START:
++            return "DVT_READINESS_ROOT" in command or "workflow-routing/scripts/hook_setup.py" in command
+         return command in reserved or (command == command_prefix if event == EVENT
+@@ -183,3 +226,3 @@ def reconcile(content, exists, harness, before, desired, event):
+ 
+-def plan(root, config, routes, original, *, doctor):
++def plan(root, config, routes, original, *, doctor, startup=None):
+     """Return ordinary writes plus a transition receipt for interrupted apply."""
+@@ -215,2 +258,8 @@ def plan(root, config, routes, original, *, doctor):
+         raise ValueError(f"{RECEIPT}: planning_dir differs from the previous routing setup")
++    if startup is not None:
++        desired["startup"] = startup
++    elif current and "startup" in current:
++        if not doctor:
++            raise ValueError("review the managed startup with preview --readiness before applying")
++        desired["startup"] = current["startup"]
+     if pending and current != desired:
+@@ -239,2 +288,6 @@ def plan(root, config, routes, original, *, doctor):
+                 content = reconcile(content, mode is not None or bool(content), harness, old, new, event)
++        old = [state.get("startup", {}).get("groups", {}).get(harness) if state else None for state in options]
++        new = desired.get("startup", {}).get("groups", {}).get(harness)
++        if new or any(old):
++            content = reconcile(content, True, harness, old, new, START)
+         after[name] = content
+@@ -245 +298,224 @@ def plan(root, config, routes, original, *, doctor):
+     return paths, before, after, transition, final
++
++
++def checked_file(root, name):
++    """Never follow project links, including through missing or private parents."""
++    path = root
++    for part in Path(name).parts:
++        path /= part
++        try:
++            mode = path.lstat().st_mode
++        except FileNotFoundError:
++            return None
++        if not (stat.S_ISREG(mode) if path == root / name else stat.S_ISDIR(mode)):
++            raise ValueError("unsafe readiness file")
++    if path.stat().st_nlink != 1:
++        raise ValueError("aliased readiness file")
++    return path.read_bytes()
++
++
++def tools(release):
++    checked_path(release, "skills/workflow-routing/scripts/setup.py")
++    checked_path(release, "skills/workflow-routing/scripts/prompt.py")
++    scripts = release / "skills/commit-checks/scripts"
++    for name in ("feature_choices", "audit", "install", "check"):
++        checked_path(release, scripts / (name + ".py"))
++    return runpy.run_path(str(scripts / "feature_choices.py"))
++
++
++def identity(release, config, client, choices):
++    delivery, provider, version = choices["release_identity"](release)
++    if (delivery != config["delivery"][client]
++            or provider != choices["ROUTING"]["plugin_owner"](config, client)):
++        raise ValueError(UPGRADE)
++    return dict(workflow=config["workflow"], client=client, provider=provider, delivery=delivery,
++                release=version, inventory=choices["load_inventory"](release)["version"])
++
++
++def fingerprint(value):
++    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
++
++
++def permission_path(root, client):
++    # Re-creating a checkout at the same pathname does not inherit a grant.
++    entry = (root / ".git").lstat()
++    name = fingerprint([str(root), entry.st_dev, entry.st_ino, client]) + ".json"
++    folder = Path.home() / ".local/state/dev-tools-readiness"
++    if (not folder.is_absolute() or folder.resolve() != folder or folder.is_relative_to(root)
++            or folder.exists() and (not folder.is_dir() or folder.stat().st_uid != os.getuid()
++                                    or stat.S_IMODE(folder.stat().st_mode) != 0o700)):
++        raise ValueError(PERMISSION)
++    return folder / name
++
++
++def binding(root, release, client):
++    raw = checked_file(root, RECEIPT)
++    record, state = read_receipt(raw, True)
++    route = document(checked_file(root, ".devtools/workflow-routing.json"), "route")
++    if state["config"] != route or "previous" in record:
++        raise ValueError(REVIEW)
++    if route["delivery"][client] == "disabled":
++        return state, None, None
++    if release.resolve() != release or release.is_relative_to(root) or root.is_relative_to(release):
++        raise ValueError(UPGRADE)
++    choices = tools(release)
++    choices["ROUTING"]["validate_config"](route)
++    expected = identity(release, route, client, choices)
++    startup = state["startup"]
++    if startup["releases"][client] != expected["release"]:
++        raise ValueError(UPGRADE)
++    scope = fingerprint([permission_path(root, client).name, str(release), expected,
++                         startup["target"], startup["groups"][client]])
++    return state, scope, choices
++
++
++def permission(root, release, client, decision, days, write):
++    path = permission_path(root, client)
++    if decision == "revoke":
++        path.unlink(missing_ok=True)
++        return
++    if not 1 <= days <= 365:
++        raise ValueError(PERMISSION)
++    _, scope, _ = binding(root, release, client)
++    if scope is None or path.is_symlink():
++        raise ValueError(PERMISSION)
++    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
++    write(path, encoded(dict(scope=scope, decision=decision, expires=int(time.time()) + days * 86400)), 0o600)
++
++
++def allowed(path, scope):
++    if path.is_symlink() or not path.exists():
++        return None
++    mode = path.lstat()
++    if (not stat.S_ISREG(mode.st_mode) or mode.st_uid != os.getuid()
++            or stat.S_IMODE(mode.st_mode) != 0o600 or mode.st_nlink != 1):
++        return None
++    auth = document(path.read_bytes(), "permission")
++    if (auth.keys() == {"scope", "decision", "expires"} and auth["scope"] == scope
++            and type(auth["expires"]) is int and auth["expires"] > time.time()):
++        return auth["decision"]
++    return None
++
++
++def effective_handlers(root, client, definitions, session):
++    """Only the trusted launcher can supply the actual merged, flattened handler set."""
++    raw = os.environ.get("DVT_EFFECTIVE_HANDLERS")
++    if raw is None and not (root / ".git").is_file():
++        return None
++    view = document(raw or "{}", "effective handlers")
++    if (not isinstance(session, str) or not session.strip() or type(view.get("version")) is not int
++            or view["version"] != 1 or view.get("checkout") != str(root) or view.get("harness") != client
++            or view.get("session") != session or view.get("definitions") != definitions
++            or view.get("fresh", True) is not True or not isinstance(view.get("hooks"), dict)):
++        raise ValueError(INHERITED)
++    for event in (START, EVENT, "Stop", GUARD):
++        seen = view["hooks"].get(event, [])
++        if not isinstance(seen, list) or any(not isinstance(item, dict) for item in seen):
++            raise ValueError(INHERITED)
++        for hooks in definitions:
++            for item in hooks.get(event, []):
++                for handler in item["hooks"]:
++                    if handler not in seen:
++                        raise ValueError(INHERITED)
++        if event == START and seen.count(startup_group(client)["hooks"][0]) != 1:
++            raise ValueError(INHERITED)
++    return view
++
++
++def inspect_handlers(root, client, state, session):
++    names = [DESTINATIONS[client]]
++    if client == "claude":
++        names.append(".claude/settings.local.json")
++    definitions = []
++    disabled = False
++    for name in names:
++        raw = checked_file(root, name)
++        settings = document(raw, name) if raw is not None else {}
++        if client == "claude":
++            disabled = settings.get("disableAllHooks", disabled)
++            if type(disabled) is not bool:
++                raise ValueError(REVIEW)
++        definitions.append(hook_arrays(settings, name))
++    if disabled:
++        raise ValueError(REVIEW)
++    if any("DVT_READINESS_ROOT" in handler.get("command", "")
++           for local in definitions[1:] for item in local.get(START, []) for handler in item["hooks"]):
++        raise ValueError(REVIEW)
++    for event, expected in ((START, startup_group(client)), (EVENT, group(client)),
++                            (GUARD, state.get("guards", {}).get(client))):
++        if expected:
++            reconcile(encoded({"hooks": definitions[0]}), True, client, [expected], expected, event)
++    return effective_handlers(root, client, definitions, session)
++
++
++def readiness(root, release, client, session, *, explicit):
++    """Return a single fixed diagnostic or silence. No setup, logging or live claims."""
++    try:
++        state, scope, choices = binding(root, release, client)
++        if scope is None:
++            return None
++        decision = allowed(permission_path(root, client), scope)
++        if decision == "decline":
++            return "Monitoring off by local choice. Check mandatory evidence at entry." if explicit else None
++        if decision != "allow":
++            return PERMISSION
++        config = state["config"]
++        if explicit and config["delivery"][client] == "plugin":
++            # Keep the selector's original provider refusal when inspection is authorized.
++            names = (".codex/config.toml",) if client == "codex" else (
++                ".claude/settings.json", ".claude/settings.local.json")
++            try:
++                for name in names:
++                    checked_file(root, name)
++                routing = choices["ROUTING"]
++                routing["selected_provider"](root, client, routing["plugin_owner"](config, client))
++            except (ValueError, OSError):
++                return BLOCKED
++        target = state["startup"]["target"]
++        if target == "HEAD":
++            return "Local-only diagnosis. Save an integration target with readiness preview."
++        workflow = state["config"]["workflow"]
++        report = choices["resolve"](root, workflow, client, target, release)
++        if not report["acknowledged"] or report["action"]:
++            return "Review release choices and installed units with feature choices preview."
++        companion = checked_file(root, COMPANION)
++        if (report["delivery"] == "plugin" and not checked_file(root, ".devtools/project.md")
++                or hashlib.sha256(companion).hexdigest() != state["sha256"]
++                or companion != Path(__file__).with_name("prompt.py").read_bytes()):
++            return REVIEW
++        if report["delivery"] == "sync":
++            choices["ROUTING"]["sync_install"](root, client, workflow)
++        effective = inspect_handlers(root, client, state, session)
++        install = runpy.run_path(str(release / "skills/commit-checks/scripts/install.py"))
++        facts = install["feature_report"](root, target=target, harness=client, inspect_local=True,
++                                          effective_hooks=effective, delivery_root=release)
++        if (facts["action"] or facts["head"] != report["head"] or facts["target"] != report["target"]
++                or facts["workflow"] != workflow or facts["provider"] != report["provider"]
++                or report["delivery"] == "plugin" and facts["delivery_version"] != report["release"]):
++            return UPGRADE
++        observed = {row["feature"]: row["setup"] for row in facts["features"]}
++        for row in report["features"]:
++            name = row["feature"]
++            if name == "comparison" or row["state"] == "inapplicable":
++                continue  # A choice suffices outside active work.
++            if row["decision"] == "enable" and observed[name] != "configured":
++                return "Inspect " + name + " setup with feature doctor before starting work."
++            if name == "capture" and row["decision"] == "decline" and observed[name] in ("configured", "broken"):
++                return "Reconcile capture handlers with the saved choice."
++        return None
++    except Exception as error:
++        return next((text for text in (UPGRADE, INHERITED, PERMISSION) if str(error) == text), REVIEW)
++
++
++def startup(root, release, client):
++    raw = sys.stdin.buffer.read(65537)
++    if len(raw) > 65536:
++        raise ValueError(REVIEW)
++    event = document(raw, "startup")
++    cwd = Path(event["cwd"])
++    if (event.get("hook_event_name") != START or not cwd.is_absolute()
++            or not cwd.resolve().is_relative_to(root) or not cwd.is_dir()):
++        raise ValueError(REVIEW)
++    action = readiness(root, release, client, event.get("session_id"), explicit=False)
++    if action:
++        print(action)
+diff --git a/skills/workflow-routing/scripts/setup.py b/skills/workflow-routing/scripts/setup.py
+index b2217df0..b7624c2e 100644
+--- a/skills/workflow-routing/scripts/setup.py
++++ b/skills/workflow-routing/scripts/setup.py
+@@ -773,2 +773,4 @@ def check_invoking_plugin(root, previous, config, routes, args, changed, hooks):
+                 if entry == route.directory.parent / "workflow-routing/scripts/setup.py"}
++    if args.readiness and args.sync_root and entry == args.sync_root.resolve() / "skills/workflow-routing/scripts/setup.py":
++        selected.update(client for client, route in routes.items() if not route.provider)
+     if args.replace_provider and args.replace_provider[0][0] not in selected:
+@@ -1111,2 +1113,165 @@ def atomic_write(path, content, mode):
+ 
++OFFER = ("Review optional setup with preview --readiness for feature choices, component scope and catalog, "
++         "graph, ownership, commit hook, CI, capture and trials.")
++GUIDE = (
++    "Approval updates routing guidance, its receipt, companion and managed handlers only.",
++    "SessionStart needs a trusted external release, separate local permission and verified client firing.",
++    "Guided actions below need independent approval. No trial, producer, CI or Git hook will be installed.",
++    "Scope source roots in components_index.settings.json. Review the component catalog and graph, "
++    "then run components_index.py --check --strict. Starter coverage is unverified.",
++    "Choose ownership policy, project rules and reachability with the owner. Inspect the protected target.",
++    "Review install.py --doctor before commit hook setup. Preserve custom wiring. Configure CI to run "
++    "check.py --range against the integration base on pull requests.",
++    "Review attribution and capture with coders. Inspect effective submit and stop producers before adding "
++    "either. Leave trials off until separately authorized.",
++    "Resolve blocked choices and acknowledge each selected release with feature_choices.py preview and apply.",
++)
++CHOICES = ".devtools/feature-choices.json"
++
++
++def readiness_plan(root, args, config, routes, inputs, hooks):
++    if not args.readiness:
++        if any(value is not None for value in (args.target, args.approve, args.sync_root)):
++            raise InvalidInput("use --readiness for approval, integration target and sync release")
++        return None, None
++    if args.action == "apply" and not args.approve or args.action == "preview" and args.approve:
++        raise Conflict("preview --readiness first, then apply with --approve TOKEN")
++    if bool(args.sync_root) != ("sync" in config["delivery"].values()):
++        raise Conflict("select enabled clients and supply --sync-root for sync delivery only")
++    content, mode = inputs[root / hooks["RECEIPT"]][1]
++    _, current = hooks["read_receipt"](content, mode is not None)
++    saved = (current or {}).get("startup", {})
++    target = args.target if args.target is not None else saved.get("target", "HEAD")
++    startup = dict(target=target, releases={}, groups={})
++    remember_inputs(inputs, root, [CHOICES, ".devtools/commit-checks.settings.json", ".devtools/ontology-policy.json",
++                                  ".devtools/reachability.json", ".devtools/reach-upgrade.json",
++                                  ".devtools/components_index.settings.json", ".devtools/coders_tool.settings.json"])
++    # Run only the invoking release's readers. Other selected roots are data.
++    invoking = Path(__file__).resolve().parents[3]
++    if invoking.is_relative_to(root) or root.is_relative_to(invoking):
++        raise Conflict("invoke readiness from a trusted external release")
++    choices = hooks["tools"](invoking)
++    audit = choices["AUDIT"]
++    try:
++        audit["validate_target"](target)
++        audit["metadata"](root)
++        revisions = [audit["revision"](root, ref) for ref in ("HEAD", target)]
++    except (ValueError, OSError) as error:
++        raise Conflict("verify the checkout and select one existing integration target") from error
++    preview = args.action == "preview"
++    if preview:
++        print(*GUIDE, sep="\n")
++        print("Integration target", target if target != "HEAD" else "unset, local-only HEAD diagnosis")
++        if (root / ".git").is_file():
++            print(hooks["INHERITED"])
++    for client, route in routes.items():
++        release = route.directory.parents[1] if route.provider else choices["absolute"](args.sync_root)
++        if release.is_relative_to(root) or root.is_relative_to(release):
++            raise Conflict("select a trusted external release")
++        scope = hooks["identity"](release, config, client, choices)
++        startup["releases"][client] = scope["release"]
++        startup["groups"][client] = hooks["startup_group"](client)
++        remember_inputs(inputs, release, [choices["INVENTORY"], "skills/workflow-routing/scripts/hook_setup.py",
++                                          ".claude-plugin/plugin.json" if route.provider else "devtools/PLUGIN_VERSION"])
++        remember_inputs(inputs, release, ["skills/commit-checks/scripts/" + name + ".py"
++                                           for name in ("feature_choices", "audit", "install", "check")])
++        if ((release / "skills/workflow-routing/scripts/hook_setup.py").read_bytes()
++                != Path(__file__).with_name("hook_setup.py").read_bytes()):
++            raise Conflict("update both releases before registering SessionStart")
++        if preview:
++            print(client, scope["workflow"], scope["delivery"], scope["provider"] or "source", scope["release"])
++            try:
++                report = choices["resolve"](root, args.workflow, client, target, release)
++                doctor = runpy.run_path(str(invoking / "skills/commit-checks/scripts/install.py"))
++                facts = doctor["feature_report"](root, target=target, harness=client)
++                status = {row["feature"]: row["setup"] for row in facts["features"]}
++                for row in report["features"]:
++                    print(" ", row["feature"], row["decision"] or "undecided", row["state"],
++                          "setup", status[row["feature"]])
++                if report["action"]:
++                    print("  Blocked until reconciled.", report["action"])
++            except (ValueError, KeyError, TypeError, OSError):
++                print("  Blocked. Inspect project choices and feature doctor after routing.")
++    return startup, revisions
++
++
++def approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks):
++    """Bind exact byte images. A retry permits only the approved old, pending or final image."""
++    digest = hooks["fingerprint"]
++
++    def image(data, mode):
++        return digest([hashlib.sha256(data).hexdigest(), mode])
++
++    fixed = {str(path): [str(dest), image(*prior)] for path, (dest, prior) in inputs.items()
++             if path not in paths.values()}
++    names = sorted(after)
++    initial = [image(*before[name]) for name in names]
++    # Atomic writes preserve existing permissions. New files take the current umask.
++    mask = os.umask(0o077)
++    os.umask(mask)
++    modes = {name: before[name][1] if before[name][1] is not None else 0o644 & ~mask for name in names}
++    final = [image(after[name], modes[name]) for name in names]
++    original_images = args.approve.split(".")[1:] if args.approve else initial
++    key = digest([str(args.project.resolve()), fixed, revisions, names, original_images, final])
++    token = ".".join([key, *original_images])
++    if args.action == "preview":
++        print("Approval token", token)
++        return
++    if token != args.approve or len(original_images) != len(names):
++        raise Conflict("stale readiness preview, review again")
++    for index, name in enumerate(names):
++        if initial[index] not in (original_images[index], final[index]):
++            if name != hooks["RECEIPT"] or initial[index] != image(transition, modes[name]):
++                raise Conflict("stale readiness preview, review again")
++
++
++def explicit_entry(root, release, client, requested):
++    """Preserve the exact workflow selector on stdout. Never arm implementation."""
++    hooks = routing_hooks()
++    try:
++        for name in (SETTINGS, hooks["RECEIPT"], ".devtools.toml", ".devtools-receipt.json"):
++            hooks["checked_file"](root, name)
++    except ValueError as error:
++        raise Conflict(hooks["REVIEW"]) from error
++    config, state = saved_route(root)
++    if state and state.get("startup") and client:
++        mode = config["workflow"]
++        if (requested and requested != mode) or config["delivery"][client] == "disabled":
++            raise Conflict("check requested workflow and enabled client")
++        if release.is_relative_to(root):
++            raise Conflict("use the selected external readiness release for explicit entry")
++        if project_workflow(root, config) != mode:
++            raise Conflict("reconcile the saved workflow before entry")
++        try:
++            hooks["identity"](release, config, client, hooks["tools"](release))
++        except (ValueError, OSError, KeyError, TypeError):
++            raise Conflict(hooks["UPGRADE"]) from None
++        action = hooks["readiness"](root, release, client, os.environ.get("DVT_READINESS_SESSION"), explicit=True)
++        if action == hooks["BLOCKED"]:
++            raise Conflict(action)
++        if action:
++            print(action, file=sys.stderr)
++        return mode
++    if (config and client and config["delivery"][client] == "sync"
++            and (release / "devtools/PLUGIN_VERSION").is_file()):
++        mode = resolve_workflow(root, harness=client, requested=requested)
++    else:
++        mode = resolve_workflow(root, plugin=release, harness=client, requested=requested)
++    if client:
++        try:
++            raw = hooks["checked_file"](root, CHOICES)
++            if raw is not None:
++                choices = hooks["tools"](release)
++                acks = choices["validate"](raw)["acknowledgements"]
++                if not config:
++                    delivery, provider, _ = choices["release_identity"](release)
++                    config = dict(workflow=mode, delivery={client: delivery}, providers={client: provider})
++                expected = hooks["identity"](release, config, client, choices)
++                if any(row["client"] == client and row["workflow"] == mode and row != expected for row in acks):
++                    print(hooks["UPGRADE"], file=sys.stderr)
++        except (ValueError, OSError, KeyError, TypeError):
++            print(hooks["UPGRADE"], file=sys.stderr)
++    return mode
++
++
+ def configure(root, args):
+@@ -1118,3 +1283,3 @@ def configure(root, args):
+     hooks = routing_hooks()
+-    inputs = {} if args.action == "apply" else None
++    inputs = {} if args.action == "apply" or args.readiness else None
+     if inputs is not None:
+@@ -1132,6 +1297,11 @@ def configure(root, args):
+     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
++    if args.action == "preview":
++        print(OFFER)
+     try:
++        startup, revisions = readiness_plan(root, args, config, routes, inputs, hooks)
+         locations, observed, changes, transition, final = hooks["plan"](
+-            root, config, routes, original, doctor=args.action == "doctor",
++            root, config, routes, original, doctor=args.action == "doctor", startup=startup,
+         )
++    except (TypeError, KeyError) as error:
++        raise Conflict("invalid readiness inputs, review the delivery and project settings") from error
+     except ValueError as error:
+@@ -1149,2 +1319,5 @@ def configure(root, args):
+              receipt: final}
++    if startup and before[SETTINGS][1] is not None and read_config(root) == config:
++        # Governed projects bind the exact route blob, including formatting.
++        after[SETTINGS] = before[SETTINGS][0]
+     changed = [(name, content) for name, content in after.items() if content != before[name][0]]
+@@ -1163,2 +1336,4 @@ def configure(root, args):
+         return
++    if startup:
++        approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks)
+     if args.action == "apply":
+@@ -1176,2 +1351,5 @@ def configure(root, args):
+         if args.action == "preview":
++            if startup and name in hooks["DESTINATIONS"].values():
++                print("Update managed handlers in", name, "and preserve unrelated settings")
++                continue
+             previous = before[name][0].decode("utf-8", errors="backslashreplace").splitlines()
+@@ -1231,8 +1409,12 @@ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.set_defaults(replace_provider=None)
++    parser.set_defaults(replace_provider=None, readiness=False, target=None, approve=None, sync_root=None)
+     actions = parser.add_subparsers(dest="action", required=True)
+-    for action in ("preview", "apply", "doctor", "inspect", "resolve"):
+-        sub = actions.add_parser(action)
++    for action in ("preview", "apply", "doctor", "inspect", "resolve", "permission"):
++        sub = actions.add_parser(action, allow_abbrev=False)
+         sub.add_argument("--project", required=True, type=Path)
+         if action in ("preview", "apply"):
++            sub.add_argument("--readiness", action="store_true")
++            sub.add_argument("--target")
++            sub.add_argument("--sync-root", type=Path)
++            sub.add_argument("--approve")
+             sub.add_argument("--workflow", choices=NAMESPACES, required=True)
+@@ -1246,3 +1428,7 @@ def main(argv=None):
+                                  help="bind this client explicitly when both plugins are enabled")
+-        if action == "resolve":
++        if action == "permission":
++            sub.add_argument("--harness", choices=DISCOVERY, required=True)
++            sub.add_argument("--decision", choices=("allow", "decline", "revoke"), required=True)
++            sub.add_argument("--days", type=int, default=30)
++        elif action == "resolve":
+             sub.add_argument("--harness", choices=DISCOVERY, required=True)
+@@ -1258,5 +1444,13 @@ def main(argv=None):
+         root = repository(args.project)
++        release = Path(__file__).resolve().parents[3]
++        if args.action == "permission":
++            hooks = routing_hooks()
++            try:
++                hooks["permission"](root, release, args.harness, args.decision, args.days, atomic_write)
++            except (ValueError, TypeError, KeyError, OSError):
++                raise Conflict(hooks["PERMISSION"]) from None
++            print("Local monitoring permission updated. Activation remains unverified.")
++            return 0
+         if args.action == "resolve":
+-            print(resolve_workflow(root, plugin=Path(__file__).resolve().parents[3],
+-                                   harness=args.harness, requested=args.requested))
++            print(explicit_entry(root, release, args.harness, args.requested))
+             return 0
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 72f96bb0..36d0664d 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -38,4 +38,4 @@
+       "mode": "both",
+-      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider",
+-      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes",
++      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal",
++      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission",
+       "owners": {
+@@ -368,4 +368,4 @@
+     "skills/coders/SKILL.md": {
+-      "dvtm": "3b345aa6d101698e23aaef7b8eec1c28617f046bef3f0c40625f3493c2253874",
+-      "dvtp": "d2f23c6febc1e696ce91f2b2ae0c2307dbf13e8c0929bfe7f60aeffe7f37edab"
++      "dvtm": "cbe6d7e38e6f8a90124dd8b149eaf5ec0b92822307de832b9eed7ceb04545e5f",
++      "dvtp": "001208aa6433a56126cf0d3b492a0aab9005e8c2b4a564fefdb1d335d931c004"
+     },
+@@ -425,4 +425,4 @@
+     "skills/process-milestone-phase/SKILL.md": {
+-      "dvtm": "06de4f79f817ce62e5ac715b6d42a9886e46268b90c88477bfda63ef128cf882",
+-      "dvtp": "0192a52506e0260a9b4877ebb0552cad2c6c00c54792ad1704be96958e801fb3"
++      "dvtm": "cdecdcc90cb4a3db345f3bd8755910773d8d71e68b00655524708b97b4ee92f4",
++      "dvtp": "0c369adba969342c3ca9f1661a831348b62b9290d5d492747736626068523495"
+     },
+@@ -439,4 +439,4 @@
+     "skills/process-milestone/SKILL.md": {
+-      "dvtm": "593c7f0f21619c97de0cd86cbdb93c2f99e921a05d50b26fabdf9f511bc309e4",
+-      "dvtp": "986afcedd65d8354c596eadbda63138792ad2891ee9cbbb25f9006e30c63fa5d"
++      "dvtm": "cf821f93aab0e55387fe3bd7395c4a0a5589954731fb968fbdf3cd83661145a0",
++      "dvtp": "69870377927f592f6959e2d1b872f9fd2c6d0824b9cefda0a15ccd073c77a777"
+     },
+@@ -507,4 +507,4 @@
+     "skills/process-roadmap-phase/SKILL.md": {
+-      "dvtm": "649e9dba92a8785debe4771e9e48fc78c8b795b92a1fa78045d54e6677523e5c",
+-      "dvtp": "94d9d462f776f6f14d5da25d7003d637da5767c4cd62652adbefc43f62fc0ced"
++      "dvtm": "31458b5e0e7c9aafdea48fae979bd19b6f573f1827247a69216a262c12113ffc",
++      "dvtp": "5517098fd37a4e32b4ecdeae57ceaca75324223add944e1bca701a57f67c75f2"
+     },
+@@ -571,8 +571,8 @@
+     "skills/start-milestone/SKILL.md": {
+-      "dvtp": "2b8d92ee2d40cbc1abdb46da50198ff9719a9bcc88fea0ba932d402e48924f2f",
+-      "dvtm": "c5b34e422150944660a6635b8ba6752d0a65a2bcfe525771e2d38e96d1d0b162"
++      "dvtp": "7f80e8400f51c5cd39723b5f7e3eb6c6761cfff0b9515737aba140b36222e4df",
++      "dvtm": "4a4750cbcb7d26424652583c8ad94be31751a02f3ede970992d681c61289310e"
+     },
+     "skills/workflow-routing/SKILL.md": {
+-      "dvtp": "4c5ae36ac87da129d68cbd4e6d9bf6386db4434abf6145f9968cf72c30adcb61",
+-      "dvtm": "4cf6b808349ff72b75e21e065c15801fa175ef70fcdd849ab465a78050007029"
++      "dvtp": "0bf039a233c7067102e81d22dd9897a001a5ca005fc6d9480e734c9468769bbd",
++      "dvtm": "e724dcc1731336bbd4e02f7fe1bd5bbb6ce8bacfeae33c61092ea3ecf149aa96"
+     },
+@@ -587,6 +587,21 @@
+       [
+-        "milestone",
+-        "phase"
++        [
++          "milestone",
++          "phase"
++        ],
++        [
++          [
++            "SessionStart",
++            "UserPromptSubmit"
++          ],
++          "Review release choices and installed units with feature choices preview."
++        ]
+       ],
+-      "roadmap routing is not enabled for this harness"
++      [
++        "roadmap routing is not enabled for this harness",
++        [
++          "stale readiness preview, review again",
++          "Review local readiness permission for this checkout, client and release."
++        ]
++      ]
+     ],
+diff --git a/tests/test_consumer_startup.py b/tests/test_consumer_startup.py
+new file mode 100644
+index 00000000..225cf580
+--- /dev/null
++++ b/tests/test_consumer_startup.py
+@@ -0,0 +1,627 @@
++"""Offline readiness regressions using the delivered routing and upgrade CLIs."""
++
++import argparse
++import json
++import math
++import os
++from pathlib import Path
++import platform
++import runpy
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++from types import SimpleNamespace
++
++import pytest
++
++from test_commit_install import DEST, FEATURE_COMMAND, ROOT, feature_handlers, feature_snapshot, put_json
++from test_consumer_audit import commit, git, isolated, trusted
++from test_feature_choices import (
++    MANIFEST, ROUTE, approve, choices, copies, deliver, invoke, next_patch, read,
++    release_version, route, w,
++)
++from test_workflow_routing_hooks import FILES
++from test_workflow_routing_setup import PLUGIN_ENTRY, write
++
++
++SCOPES = [("dvtp", "phase", "codex"), ("dvtm", "milestone", "claude")]
++
++
++def routing(root, package, action, *args):
++    before = feature_snapshot(root.parent) if action != "apply" else None
++    done = trusted(package, root, PLUGIN_ENTRY, action, "--project", ".", *args)
++    assert done.returncode == 0, (action, done.returncode, done.stderr)
++    if before is not None:
++        assert feature_snapshot(root.parent) == before
++    return done
++
++
++def plugin_args(package, workflow, client):
++    return ["--workflow", workflow, "--" + client, "plugin", f"--{client}-plugin-root", package]
++
++
++@pytest.fixture
++def fresh(tmp_path):
++    root = tmp_path.resolve() / "project"
++    root.mkdir()
++    git(root, "init", "-q", "--template=", "-b", "main")
++    write(root, ".devtools/project.md", "# Fixture policy\n")
++    write(root, "src/reader.py", 'raise RuntimeError("consumer code must stay inert")\n')
++    commit(root)
++    return root
++
++
++def test_legacy_route_only_stays_usable(fresh, copies):
++    """A routing-only install neither grants automatic inspection nor needs a new plan."""
++    package = copies / "dvtp"
++    args = plugin_args(package, "phase", "codex")
++    routing(fresh, package, "apply", *args)
++    saved = read(fresh / ROUTE)
++    assert saved["workflow"] == "phase" and saved["providers"] == {"codex": "dvtp"}
++    hooks = read(fresh / FILES["codex"])["hooks"]
++    assert set(hooks) == {"UserPromptSubmit"} and len(hooks["UserPromptSubmit"]) == 1
++    before = feature_snapshot(fresh)
++    repeat = routing(fresh, package, "apply", *args)
++    assert "update " not in repeat.stdout and feature_snapshot(fresh) == before
++    doctor = routing(fresh, package, "doctor", "--codex-plugin-root", package)
++    assert "phase routing is configured" in doctor.stdout and "unverified" in doctor.stdout
++    resolved = routing(fresh, package, "resolve", "--harness", "codex", "--requested", "phase")
++    assert (resolved.stdout, resolved.stderr) == ("phase\n", "")
++
++
++@pytest.mark.parametrize("provider,workflow,client", SCOPES)
++def test_t1_routing_preview_offers_readiness_scope(fresh, copies, provider, workflow, client):
++    """An explicit preview should tell the owner what remains beyond routing."""
++    package = copies / provider
++    result = routing(fresh, package, "preview", *plugin_args(package, workflow, client))
++    assert f"+++ b/{ROUTE}" in result.stdout and f"+++ b/{FILES[client]}" in result.stdout
++    assert "UserPromptSubmit" in result.stdout
++    # Hook source in the proposed diff can mention a feature without offering it.
++    offer = "\n".join(line for line in result.stdout.splitlines()
++                      if not line.startswith(("+", "-", "@@")))
++    scope = {
++        "choices": r"choices?|decisions?", "component scope": r"component scope|source roots?",
++        "catalog": r"catalog", "graph": r"graph", "ownership": r"ownership",
++        "commit hook": r"commit hook|pre-commit", "CI": r"\bCI\b|pull.request checks?",
++        "capture": r"capture", "trials": r"trials?|comparison",
++    }
++    missing = [name for name, pattern in scope.items() if not re.search(pattern, offer, re.I)]
++    assert not missing, "routing preview omitted " + ", ".join(missing)
++    assert re.search(r"preview|review|opt.in", offer, re.I), "no next action for readiness setup"
++
++
++def verify_release_change(w, release, workflow, client):
++    """Change just the release identity. Verify the choices CLI sees no other gap."""
++    scope = dict(workflow=workflow, client=client, release=release)
++    current = invoke(w, 0, **scope)
++    assert current["acknowledged"] and current["action"] is None
++    version = next_patch(release_version(release))
++    if (release / MANIFEST).is_file():
++        put_json(release / MANIFEST, dict(read(release / MANIFEST), version=version))
++    else:
++        (release / "devtools/PLUGIN_VERSION").write_text(version + "\n")
++    drift = invoke(w, 1, **scope)
++    assert drift["release"] == version and not drift["acknowledged"]
++    assert drift["features"] == current["features"] and drift["units"] == current["units"]
++    assert "acknowledge" in drift["action"] and version in drift["action"]
++    return version
++
++
++def require_upgrade_action(text, version):
++    lines = [line for line in text.splitlines() if line.strip()]
++    assert len(lines) == 1, f"expected one upgrade action for {version}, got {len(lines)} lines"
++    assert re.search(r"version|release|upgrade|" + re.escape(version), lines[0], re.I)
++    assert re.search(r"preview|review|acknowledge|inspect|reconcile", lines[0], re.I)
++    assert "/" not in lines[0] and "\\" not in lines[0]
++
++
++@pytest.mark.parametrize("provider,workflow,client", SCOPES)
++def test_t3_explicit_workflow_entry_signals_upgrade(w, provider, workflow, client):
++    """Explicit entry can compare a public acknowledgement without starting monitoring."""
++    package = shutil.copytree(w.copies / provider, w.box / "installed" / provider)
++    route(w, workflow, codex="disabled" if client == "claude" else provider,
++          claude="disabled" if client == "codex" else provider)
++    write(w.root, ".devtools/project.md", "# Fixture policy\n")
++    routing(w.root, package, "apply", *plugin_args(package, workflow, client))
++    approve(w, choices(workflow, client, comparison="decline"),
++            workflow=workflow, client=client, release=package)
++    commit(w.root)
++    selector = ["resolve", "--harness", client, "--requested", workflow]
++    before = routing(w.root, package, *selector)
++    assert before.stdout == workflow + "\n"
++    version = verify_release_change(w, package, workflow, client)
++    after = routing(w.root, package, *selector)
++    assert after.stdout == before.stdout  # Existing selectors consume this exact value.
++    assert version not in before.stderr
++    require_upgrade_action(after.stderr, version)
++    assert after.stderr != before.stderr, "an unchanged notice cannot identify the release transition"
++
++
++def sync_again(w, count):
++    result = subprocess.run([sys.executable, "-I", "-B", w.source / "devtools/sync.py",
++                             "apply", "--project", w.root, "--source", w.source, "--as-is"],
++                            cwd=w.root, env=w.env, text=True, capture_output=True, timeout=30)
++    assert result.returncode == 0, result.stderr
++    summary, = [line for line in result.stdout.splitlines() if line.startswith("applied: ")]
++    assert json.loads(summary.removeprefix("applied: ")) == {"keep": count}
++    return result.stdout.splitlines() + result.stderr.splitlines()
++
++
++def test_t3_complete_sync_signals_release_only_upgrade(w):
++    """A keep-only sync can change the release with no omissions or changed tools."""
++    w.source = shutil.copytree(w.source, w.box / "source")
++    receipt = deliver(w)
++    approve(w, choices("phase", "claude", comparison="decline"), client="claude", release=w.source)
++    commit(w.root)
++    saved = w.path.read_bytes()
++    count = len(receipt["files"])
++    assert count > 0
++    before = sync_again(w, count)
++    version = verify_release_change(w, w.source, "phase", "claude")
++    after = sync_again(w, count)
++    assert w.path.read_bytes() == saved
++    # Existing reachability advice is independent of the release acknowledgement.
++    require_upgrade_action("\n".join(line for line in after if line not in before), version)
++
++
++RECEIPT = ".devtools/workflow-routing/hooks.json"
++CUSTOM = {"hooks": [{"type": "command", "command": "echo private-marker"}]}
++SESSION = "synthetic-session"
++
++
++def setup(w, action, *args, code=0, release=None):
++    package = release or w.package
++    done = subprocess.run([sys.executable, "-I", "-B", package / PLUGIN_ENTRY, action,
++                           "--project", ".", *args], cwd=w.root, env=w.env,
++                          capture_output=True, text=True, timeout=30)
++    assert done.returncode == code, (action, done.returncode, done.stderr)
++    return done
++
++
++def proposal(w, args, release=None):
++    before = feature_snapshot(w.box)
++    text = setup(w, "preview", *args, release=release).stdout
++    assert feature_snapshot(w.box) == before
++    for word in ("SessionStart", "permission", "component", "catalog", "graph", "ownership",
++                 "commit hook", "CI", "capture", "trials", "choices", "unverified"):
++        assert word in text
++    assert "private-marker" not in text
++    token, = re.findall(r"^Approval token (\S+)$", text, re.M)
++    return [*args, "--approve", token]
++
++
++def select(w, client="codex", workflow="phase", provider="dvtm", target="main"):
++    w.client, w.workflow, w.package = client, workflow, w.copies / provider
++    w.env.update(DVT_READINESS_ROOT=str(w.package))
++    route(w, workflow, **{client: provider, "claude" if client == "codex" else "codex": "disabled"})
++    write(w.root, ".devtools/project.md", "# Project policy\n")
++    return [*plugin_args(w.package, workflow, client), "--readiness", "--target", target]
++
++
++def consent(w, decision="allow", *extra, code=0):
++    return setup(w, "permission", "--harness", w.client, "--decision", decision, *extra, code=code)
++
++
++def enter(w):
++    result = setup(w, "resolve", "--harness", w.client, "--requested", w.workflow)
++    assert result.stdout == w.workflow + "\n"
++    return result.stderr
++
++
++def invocation(w):
++    groups = read(w.root / FILES[w.client])["hooks"]["SessionStart"]
++    command, = [handler["command"] for group in groups for handler in group["hooks"]
++                if "DVT_READINESS_ROOT" in handler["command"]]
++    payload = json.dumps(dict(hook_event_name="SessionStart", cwd=str(w.root), session_id=SESSION,
++                              prompt="private-marker"))
++    return dict(args=["/bin/sh", "-c", command], cwd=w.root, env=w.env, input=payload,
++                capture_output=True, text=True, timeout=10)
++
++
++def event(w, expected="", **overrides):
++    done = subprocess.run(**(invocation(w) | overrides))
++    assert done.returncode == 0 and not done.stderr
++    assert len(done.stdout.splitlines()) == int(bool(expected)), done.stdout
++    assert expected.lower() in done.stdout.lower(), done.stdout
++    assert not any(secret in done.stdout for secret in ("private-marker", SESSION, "/", "\\"))
++    return done.stdout
++
++
++@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
++@pytest.mark.parametrize("workflow", ["phase", "milestone"])
++@pytest.mark.parametrize("client", ["codex", "claude"])
++def test_t1_setup_scope(w, provider, workflow, client):
++    args = select(w, client, workflow, provider)
++    put_json(w.root / FILES[client], {"other": "private-marker", "hooks": {"SessionStart": [CUSTOM]}})
++    result = setup(w, "preview", *args)
++    assert "Starter coverage is unverified" in result.stdout and "Blocked" in result.stdout
++    approved = proposal(w, [*args, "--write-guard"])
++    setup(w, "apply", *approved)
++    settings = read(w.root / FILES[client])
++    assert settings["other"] == "private-marker"
++    assert set(settings["hooks"]) == {"UserPromptSubmit", "SessionStart", "PreToolUse"}
++    assert len(settings["hooks"]["SessionStart"]) == 2 and settings["hooks"]["SessionStart"][0] == CUSTOM
++    assert read(w.root / RECEIPT)["current"]["startup"]["target"] == "main"
++    event(w, "permission")
++    consent(w)
++    event(w, "choices")
++    assert "choices" in enter(w)
++
++
++def ready(w, client="codex", workflow="phase", provider="dvtm", target="main"):
++    """A real managed hook, indexed source, inactive trial and no usage journal or live client."""
++    args = select(w, client, workflow, provider, target)
++    done = trusted(w.package, w.root, FEATURE_COMMAND, "--prepare-manual")
++    assert not done.returncode, done.stderr
++    git(w.root, "config", "--local", "core.hooksPath", str(DEST / "hooks"))
++    put_json(w.root / ".devtools/components_index.settings.json",
++             dict(package_dir="src", import_prefix="demo", docs_dir="docs/components",
++                  script_path=str(DEST / "plugin/skills/components/scripts/components_index.py")))
++    write(w.root, "docs/components/COMPONENTS.md",
++          "# Components\n[Modules](modules/demo.md)\n\n### demo.app\n- does: Read\n"
++          "- verbs: read\n- status: canonical\n- modules: src/demo/cli.py\n")
++    write(w.root, "docs/components/modules/demo.md", "# demo\n")
++    feature_handlers(w.root, 1, client, provider, w.package / "skills", w.box / "private-marker")
++    setup(w, "apply", *proposal(w, args))
++    rows = choices(workflow, client, graph="decline", reachability="decline",
++                   project_rules="decline", ownership="decline")
++    approve(w, rows, client=client, workflow=workflow, release=w.package)
++    commit(w.root)
++    consent(w)
++    return args
++
++
++@pytest.mark.parametrize("provider,workflow,client", SCOPES)
++def test_t3_delivered_startup(w, provider, workflow, client):
++    ready(w, client, workflow, provider)
++    before = feature_snapshot(w.box)
++    event(w)
++    assert not enter(w)
++    assert feature_snapshot(w.box) == before
++    (w.root / "docs/components/modules/demo.md").unlink()
++    event(w, "index")
++    assert "index" in enter(w)
++
++
++@pytest.mark.parametrize("mixed", [False, True])
++def test_t1_synced_setup(w, mixed):
++    deliver(w)
++    write(w.root, ".devtools/project.md", "# Fixture policy\n")
++    w.client = "claude"
++    args = ["--workflow", "phase", "--claude", "sync", "--readiness", "--target", "main",
++            "--sync-root", w.source]
++    release = w.package if mixed else w.source
++    if mixed:
++        put_json(w.root / ".devtools/phase_tool.settings.json",
++                 dict(package_prefix="myapp", phase_branch_check=True))
++        args += ["--codex", "plugin", "--codex-plugin-root", w.package]
++    else:
++        route(w, codex="disabled", claude="sync")
++    approved = proposal(w, args, release=release)
++    setup(w, "apply", *approved, release=release)
++    assert "SessionStart" in read(w.root / FILES["claude"])["hooks"]
++    w.env["DVT_READINESS_ROOT"] = str(w.source)
++    event(w, "permission")
++    setup(w, "permission", "--harness", "claude", "--decision", "allow", release=w.source)
++    event(w, "choices")
++    git(w.root, "config", "--local", "core.hooksPath", str(DEST / "hooks"))
++    write(w.root, "src/myapp/app.py", "def run(): pass\n")
++    write(w.root, "docs/components/COMPONENTS.md", "# Components\n[Source](modules/_root.md)\n")
++    write(w.root, "docs/components/modules/_root.md", "# Source\n")
++    rows = choices("phase", "claude", graph="decline", ownership="decline", project_rules="decline",
++                   reachability="decline", capture="decline", comparison="decline")
++    approve(w, rows, client="claude", release=w.source)
++    event(w)
++    assert not setup(w, "resolve", "--harness", "claude", release=w.source).stderr
++    if mixed:
++        w.client = "codex"
++        w.env["DVT_READINESS_ROOT"] = str(w.package)
++        event(w, "permission")
++
++
++@pytest.mark.parametrize("at", ["instructions", "handler", "route", "receipt"])
++def test_t2_interruption_and_repeat(w, monkeypatch, at):
++    args = select(w)
++    (w.root / ROUTE).unlink()
++    put_json(w.root / FILES[w.client], {"hooks": {"SessionStart": [CUSTOM]}})
++    approved = proposal(w, args)
++    before = feature_snapshot(w.box)
++    assert "approve" in setup(w, "apply", *args, code=1).stderr
++    assert feature_snapshot(w.box) == before
++    main = runpy.run_path(str(w.package / PLUGIN_ENTRY))["main"]
++    original = main.__globals__["atomic_write"]
++    stop = {"instructions": "AGENTS.md", "handler": FILES[w.client], "route": ROUTE,
++            "receipt": RECEIPT}[at]
++
++    def interrupt(path, data, mode):
++        if path == w.root / stop and (at != "receipt" or "previous" not in json.loads(data)):
++            raise OSError("interrupted")
++        original(path, data, mode)
++
++    monkeypatch.chdir(w.root)
++    monkeypatch.setattr(os, "environ", w.env.copy())
++    monkeypatch.setitem(main.__globals__, "atomic_write", interrupt)
++    assert main(["apply", "--project", ".", *map(str, approved)]) == 2
++    setup(w, "apply", *approved)
++    assert "previous" not in read(w.root / RECEIPT)
++    hooks = read(w.root / FILES[w.client])["hooks"]
++    assert len(hooks["SessionStart"]) == 2 and hooks["SessionStart"][0] == CUSTOM
++    assert len(hooks["UserPromptSubmit"]) == 1
++    before = feature_snapshot(w.box)
++    assert "update " not in setup(w, "apply", *approved).stdout
++    assert feature_snapshot(w.box) == before
++
++
++@pytest.mark.parametrize("change", ["policy", "settings", "target", "head", "choices", "mode"])
++def test_t2_stale_approval(w, change):
++    args = select(w)
++    approved = proposal(w, args)
++    if change == "policy":
++        write(w.root, ".devtools/project.md", "# Edited\n")
++    elif change == "settings":
++        put_json(w.root / FILES[w.client], {"extra": True})
++    elif change == "target":
++        approved[approved.index("main")] = "HEAD"
++    elif change == "head":
++        commit(w.root)
++    elif change == "choices":
++        put_json(w.path, dict(version=1, choices=[], acknowledgements=[]))
++    else:
++        (w.root / ".devtools/project.md").chmod(0o600)
++    before = feature_snapshot(w.box)
++    assert "stale" in setup(w, "apply", *approved, code=1).stderr
++    assert feature_snapshot(w.box) == before
++
++
++@pytest.mark.parametrize("change", ["edit", "duplicate", "unowned"])
++def test_t2_ownership(w, change):
++    args = select(w)
++    setup(w, "apply", *proposal(w, args))
++    path = w.root / FILES[w.client]
++    doc = read(path)
++    groups = doc["hooks"]["SessionStart"]
++    if change == "edit":
++        groups[0]["hooks"][0]["command"] = "echo user-owned"
++    elif change == "duplicate":
++        groups.append(groups[0])
++    else:
++        receipt = read(w.root / RECEIPT)
++        del receipt["current"]["startup"]
++        put_json(w.root / RECEIPT, receipt)
++    put_json(path, doc)
++    before = feature_snapshot(w.box)
++    assert "SessionStart" in setup(w, "preview", *args, code=1).stderr
++    assert feature_snapshot(w.box) == before
++
++
++def test_t2_integration_target_and_refresh(w):
++    args = select(w)
++    for invalid in ("../main", "main^", "unresolved", ""):
++        before = feature_snapshot(w.box)
++        result = setup(w, "preview", *args[:-1], invalid, code=1)
++        assert "integration target" in result.stderr
++        assert feature_snapshot(w.box) == before
++    setup(w, "apply", *proposal(w, args))
++    assert "Integration target main" in setup(w, "preview", *args[:-2]).stdout
++    assert "readiness" in setup(w, "apply", *args[:-3], code=1).stderr
++    git(w.root, "branch", "integration")
++    consent(w)
++    setup(w, "apply", *proposal(w, [*args[:-1], "integration"]))
++    event(w, "permission")
++
++
++def test_t3_selected_release_and_target(w):
++    w.copies = shutil.copytree(w.copies / "dvtm", w.box / "copy/dvtm").parent
++    ready(w)
++    event(w)
++    path = w.package / MANIFEST
++    original = read(path)
++    put_json(path, dict(original, version=next_patch(original["version"])))
++    event(w, "release")
++    require_upgrade_action(enter(w), "release")
++    put_json(path, original)
++    event(w, "release", env=dict(w.env, DVT_READINESS_ROOT=str(w.source)))
++    write(w.root, ".codex/config.toml", '[plugins."dvtm@dvt"]\nenabled=false\n')
++    event(w, "release")
++    blocked = setup(w, "resolve", "--harness", "codex", "--requested", "phase", code=1)
++    assert "provider" in blocked.stderr and not blocked.stdout
++    write(w.root, ".codex/config.toml", '[plugins."dvtm@dvt"]\nenabled=true\n')
++    git(w.root, "branch", "-m", "renamed")
++    event(w, "review")
++
++
++def test_t3_local_only(w):
++    ready(w, target="HEAD")
++    event(w, "local-only")
++    assert "Local-only" in enter(w)
++
++
++def test_t4_no_settings_before_permission(w):
++    ready(w)
++    # Inject an independent read trap into the actual isolated interpreter.
++    # No consumer Python or real settings are on this path.
++    import shlex
++    _, _, _, _, _, bootstrap, client = shlex.split(invocation(w)["args"][-1])
++    guard = """
++import os, sys
++def stop(name, args):
++    if name == "open" and ".codex" in str(args[0]):
++        os._exit(91)
++sys.addaudithook(stop)
++"""
++    trapped = [sys.executable, "-I", "-B", "-c", guard + bootstrap, client]
++    active = list((w.home / ".local/state/dev-tools-readiness").glob("*.json"))
++    assert len(active) == 1 and active[0].stat().st_mode & 0o777 == 0o600
++    assert subprocess.run(**(invocation(w) | {"args": trapped})).returncode == 91
++    consent(w, "decline")
++    event(w, args=trapped)
++    assert "Monitoring off" in enter(w)
++    consent(w, "revoke")
++    assert not active[0].exists()
++    event(w, "permission", args=trapped)
++    assert "permission" in enter(w)
++    consent(w, "allow", "--days", "0", code=1)
++    consent(w)
++    grant = read(active[0])
++    assert grant.keys() == {"scope", "expires", "decision"} and str(w.root) not in str(grant)
++    for altered in (dict(grant, expires=1), dict(grant, scope="0" * 64), dict(grant, decision="other")):
++        put_json(active[0], altered)
++        event(w, "permission", args=trapped)
++    consent(w)
++    copy = shutil.copytree(w.package, w.box / "release/dvtm")
++    event(w, "permission", args=trapped, env=dict(w.env, DVT_READINESS_ROOT=str(copy)))
++    event(w, "review", args=trapped, input="malformed private-marker")
++    event(w, "trusted", args=trapped, env=dict(w.env, DVT_READINESS_ROOT=str(w.root)))
++
++
++def test_t4_disabled_client(w):
++    args = select(w)
++    setup(w, "apply", *proposal(w, args))
++    old = invocation(w)
++    args = ["--workflow", "phase", "--codex", "disabled", "--claude", "plugin",
++            "--claude-plugin-root", w.package, "--readiness", "--target", "main"]
++    setup(w, "apply", *proposal(w, args))
++    assert "SessionStart" not in read(w.root / FILES["codex"])["hooks"]
++    done = subprocess.run(**old)
++    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
++
++
++def linked_checkout(w):
++    linked = w.box / "linked"
++    git(w.root, "worktree", "add", "-q", "-b", "linked", str(linked))
++    w.root = linked
++    names = [FILES[w.client]] + ([".claude/settings.local.json"] if w.client == "claude" else [])
++    definitions = [read(linked / name)["hooks"] for name in names]
++    hooks = {event: [handler for obj in definitions for group in obj.get(event, [])
++                     for handler in group["hooks"]] for event in ("SessionStart", "UserPromptSubmit", "Stop")}
++    return dict(version=1, session=SESSION, checkout=str(linked), harness=w.client,
++                definitions=definitions, hooks=hooks)
++
++
++@pytest.mark.parametrize("provider,workflow,client", SCOPES)
++def test_t6_effective_producers(w, provider, workflow, client):
++    ready(w, client, workflow, provider)
++    grants = w.home / ".local/state/dev-tools-readiness"
++    original, = grants.glob("*.json")
++    view = linked_checkout(w)
++    event(w, "permission")
++    consent(w)
++    linked, = set(grants.glob("*.json")) - {original}
++    shutil.copyfile(original, linked)
++    event(w, "permission")
++    consent(w)
++    event(w, "inspect effective")
++    assert "effective" in enter(w)
++    w.env.update(DVT_EFFECTIVE_HANDLERS=json.dumps(view), DVT_READINESS_SESSION=SESSION)
++    event(w)
++    assert not enter(w)
++    for key, value in (("checkout", str(w.box / "project")), ("harness", "other"), ("session", "old"),
++                       ("fresh", False), ("definitions", []), ("hooks", {})):
++        w.env["DVT_EFFECTIVE_HANDLERS"] = json.dumps(dict(view, **{key: value}))
++        event(w, "inspect effective")
++    view["hooks"]["Stop"] *= 2
++    w.env["DVT_EFFECTIVE_HANDLERS"] = json.dumps(view)
++    event(w, "capture")
++
++
++def test_t6_silence_never_arms_a_governed_turn(tmp_path):
++    from test_governed_completion import cli, procedural, refused, save
++
++    box = tmp_path.resolve()
++    project, release, args, _, _ = procedural(box)
++    world = SimpleNamespace(box=box, root=project, package=release, client="codex",
++                            workflow="milestone", env=isolated(box))
++    world.env["DVT_READINESS_ROOT"] = str(release)
++    write(project, ".devtools/project.md", "# Project policy\n")
++    feature_handlers(project, 1, "codex", release.name, release / "skills", box / "private-marker")
++    options = [*plugin_args(release, "milestone", "codex"), "--readiness", "--target", "target"]
++    setup(world, "apply", *proposal(world, options))
++    save(project)
++    for decision in ("allow", "decline"):
++        consent(world, decision)
++        event(world)
++        assert bool(enter(world)) == (decision == "decline")
++        proof = dict(session=SESSION, journal=str(box / "private-marker/absent.json"))
++        refused(cli(project, release / FEATURE_COMMAND.with_name("governed.py"),
++                    "enter", *args, data=proof, turn="unarmed"), "fresh")
++
++
++def timed_path(w, name, count):
++    """Time the complete installed shell command and child, excluding fixture construction."""
++    call = invocation(w)
++    expected = {"drift": "index", "linked-unresolved": "effective"}.get(name)
++    records = []
++    for _ in range(6 + count):
++        start = time.perf_counter_ns()
++        proc = subprocess.run(**call)
++        elapsed = (time.perf_counter_ns() - start) / 1_000_000
++        lines = len(proc.stdout.splitlines())
++        valid = (not proc.stderr and proc.returncode == 0 and lines == int(bool(expected))
++                 and (expected is None or expected in proc.stdout) and not any(
++                     secret in proc.stdout for secret in ("/", "\\", SESSION, "private-marker")))
++        records.append(dict(ms=elapsed, status=proc.returncode, lines=lines, valid=valid))
++    cold, warmups, samples = records[0], records[1:6], records[6:]
++    p95 = sorted(row["ms"] for row in samples)[math.ceil(0.95 * count) - 1]
++    return dict(client=w.client, workflow=w.workflow, provider=w.package.name, scenario=name,
++                cold=cold, warmups=warmups, samples=samples, p95_ms=p95,
++                ok=p95 <= 300 and all(row["valid"] for row in records))
++
++
++def timing():
++    parser = argparse.ArgumentParser(description="Synthetic readiness hooks only. Never start a client.")
++    parser.add_argument("--output", required=True, type=Path)
++    parser.add_argument("--smoke", action="store_true")
++    args = parser.parse_args()
++    if not __debug__ or args.output.exists() or args.output.is_symlink():
++        parser.error("use ordinary Python and a new output file")
++    count = 2 if args.smoke else 100
++    mac = platform.mac_ver()[0]
++    model = "other"
++    if mac and subprocess.run(["/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string"],
++                              capture_output=True, text=True).stdout.strip() == "Apple M5 Max":
++        model = "Apple M5 Max"
++    reference = (model == "Apple M5 Max" and mac == "26.6.2" and platform.machine() == "arm64"
++                 and sys.version_info[:2] == (3, 11))
++    paths = []
++    for provider, workflow, client in SCOPES:
++        with tempfile.TemporaryDirectory() as directory:
++            box = Path(directory).resolve()
++            project, home = box / "project", box / "home"
++            project.mkdir()
++            home.mkdir()
++            git(project, "init", "-q", "--template=", "-b", "main")
++            write(project, "src/demo/cli.py", "def main(): pass\n")
++            commit(project)
++            package = shutil.copytree(ROOT / "plugins" / provider, box / "copies" / provider)
++            world = SimpleNamespace(box=box, root=project, home=home, env=isolated(home),
++                                    copies=package.parent, proposal=box / "proposal.json",
++                                    path=project / ".devtools/feature-choices.json")
++            ready(world, client, workflow, provider)
++            paths.append(timed_path(world, "healthy", count))
++            page = project / "docs/components/modules/demo.md"
++            page.unlink()
++            paths.append(timed_path(world, "drift", count))
++            page.write_text("# demo\n")
++            consent(world, "decline")
++            paths.append(timed_path(world, "local-refusal", count))
++            view = linked_checkout(world)
++            consent(world)
++            paths.append(timed_path(world, "linked-unresolved", count))
++            world.env["DVT_EFFECTIVE_HANDLERS"] = json.dumps(view)
++            paths.append(timed_path(world, "linked-resolved", count))
++    ok = all(row["ok"] for row in paths)
++    report = dict(version=1, synthetic=True, live="unverified", smoke=args.smoke,
++                  python=platform.python_version(), model=model, macos=mac, arch=platform.machine(),
++                  reference=reference, repetitions=count, limit_ms=300, statistic="nearest-rank",
++                  paths=paths, meets_budget=reference and ok and not args.smoke)
++    with args.output.open("x") as file:
++        json.dump(report, file, indent=2)
++        file.write("\n")
++    return int(not ok or not (args.smoke or reference))
++
++
++if __name__ == "__main__":
++    sys.exit(timing())
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 05850b45..0d5dfe06 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -611 +611,26 @@ def test_governed_probes(repo, provider):
+     assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["governed"]
++
++
++@pytest.mark.parametrize("provider", SIDES)
++def test_startup_paired_controls(repo, provider):
++    done = run_probe(repo, "setup", provider)
++    assert done.returncode == 0, done.stderr
++    actual = json.loads(done.stdout)["skills/workflow-routing/scripts/setup.py"]
++    assert actual == json.loads((repo / CELLS).read_bytes())["observations"]["setup"]
++
++
++@pytest.mark.parametrize("script,original,mutation", [
++    ("setup", "if token != args.approve or len(original_images) != len(names):", "if False:"),
++    ("hook_setup", 'if decision != "allow":', 'if False:'),
++    ("hook_setup", 'if decision == "decline":', 'if False:'),
++])
++def test_startup_mirrored_mutation(repo, script, original, mutation):
++    source = repo / f"skills/workflow-routing/scripts/{script}.py"
++    assert source.read_text().count(original) == 1
++    source.write_text(source.read_text().replace(original, mutation))
++    rebuild(repo)
++    for provider in SIDES:
++        done = run_probe(repo, "setup", provider)
++        assert done.returncode == 1 and "setup.py:" in done.stderr, done.stderr
++        reason = "got 0" if script == "setup" else "observed"
++        assert reason in done.stderr, done.stderr
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 422368d4..88ffee2c 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1510 +1510,21 @@ def test_verified_native_guidance(installed, side):
+     assert "ROADMAP" in issue and "start-milestone" in issue and "explicit approval for that" in issue
++
++
++@pytest.mark.parametrize("plugin", PLUGINS)
++def test_startup_instructions(installed, plugin):
++    package, _ = installed(plugin)
++    text = (package / "skills/workflow-routing/SKILL.md").read_text()
++    section = text.split("## Readiness setup and upgrade troubleshooting\n")[1].split("For a guard change")[0]
++    for phrase in ("SessionStart", "DVT_READINESS_ROOT", "--sync-root", "DVT_EFFECTIVE_HANDLERS",
++                   "DVT_READINESS_SESSION", "--decision decline", "--decision revoke", "unqualified"):
++        assert phrase in section
++    examples = [shlex.split(line) for line in section.splitlines() if line.startswith('"$P/bin/')]
++    preview, apply, permission, resolve = examples
++    assert [args[4] for args in examples] == ["preview", "apply", "permission", "resolve"]
++    assert preview[5:] == apply[5:-2] and apply[-2:] == ["--approve", "TOKEN"]
++    assert "--readiness" in preview and "--target" in preview
++    for example in examples:
++        assert example[:4] == ["$P/bin/dvt-python", "-I", "-B", "$P/skills/workflow-routing/scripts/setup.py"]
++    for name in ("start-milestone", "process-milestone", "process-milestone-phase", "process-roadmap-phase"):
++        guide = (package / "skills" / name / "SKILL.md").read_text()
++        assert "SessionStart is disabled" in guide and "fresh evidence" in guide
