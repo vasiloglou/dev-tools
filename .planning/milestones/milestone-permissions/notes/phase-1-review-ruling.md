@@ -1,0 +1,10 @@
+# Phase 1 · Independent review response
+
+December 13, 2026. Delegated ruling (auto=true) on [phase-1-r1](reviews/phase-1-r1/review.md) for 355cf238. Keep C01–C16 and the approved JSON answer pair unchanged. The first reproduction omitted the documentation inputs for the builder and stopped before the mutation. A second run included the complete fixture inputs and used real rebuilds.
+
+- **F1, hardening.** Reproduced. Both altered providers returned matched for an exhausted review while the installed gate exited 0. The phase's two comparison requirements still hold, but the claim about arbitrary permissive pairs was too broad. Add six specific negative controls to the existing probe. Pin their answers independently, keep the published branch pair, and limit the record to the demonstrated cases. This is the phase's own deliverable.
+- **F2, hardening.** Reproduced the two-label result. Retain §6. Exhaustion affects availability after the selection of terms, and a budget from a different authorized tuple must never be copied into that selection. Carry a concrete question for phase 5 about how to minimize the actual amendment for coupled alternatives without joining rows.
+- **F3, hardening.** Reproduced the expected-changed, observed-matched error inside the probe. Pin that direction. A diagnostic about the converse must not count.
+- **F4, completeness.** Reproduced the TypeError on an unsupported keyword. Reject a change to the exact keyword-only signature. The validation promise is about argument values, and binding the wrong signature does not invoke the comparator.
+
+Authorize focused regression cases first, then probe and caller pins, in the original files only. Extend selection G2 with the new cases, repeat G2–G5, graph, reach and range checks. G6's package and sync inputs stay valid only while the payload is unchanged. No plugin change or bump for a parity-only repair. One hardening round requires no additional review launch under the intake. Repaired bytes will have no reviewer opinion.

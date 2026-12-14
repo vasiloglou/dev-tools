@@ -8,6 +8,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+from textwrap import indent
 
 import pytest
 
@@ -154,6 +155,7 @@ def test_parity_one_sided(repo):
 
 PERMISSION_PATHS = ("skills/process-milestone-phase/scripts/milestone_permissions.py",
                     "skills/process-phase/scripts/milestone_permissions.py")
+PERMISSION_SOURCE = "skills/milestone/process-phase/scripts/milestone_permissions.py"
 
 
 def test_parity_milestone_permissions_probes():
@@ -178,7 +180,7 @@ def test_parity_milestone_permissions_rejects_permissive_branch(request, path, a
     for side in affected:
         assert (ROOT / "plugins" / side / path).is_file(), f"missing export {side}/{path}"
     repo = request.getfixturevalue("repo")
-    source = repo / "skills/milestone/process-phase/scripts/milestone_permissions.py"
+    source = repo / PERMISSION_SOURCE
     # Keep the two packages byte-identical so the mutation reaches the behavioral check.
     targets = tuple(f"/{side}/{path}" for side in affected)
     source.write_text(source.read_text() + f"""
@@ -196,11 +198,62 @@ if __file__.endswith({targets!r}):
     before = output_state(repo)
     done = gate(repo)
     assert done.returncode == 1 and not done.stdout, done.stderr
-    assert path in done.stderr, done.stderr
-    reason = "unexpected milestone observation" if affected == SIDES else "divergent probe"
-    # A probe may also reject the observed answer before the two results reach check().
-    assert reason in done.stderr or ("observed" in done.stderr and "changed" in done.stderr
-                                     and "matched" in done.stderr), done.stderr
+    assert f"{path}: expected ('changed', ('branch',)), observed ('matched', ())" in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+@pytest.mark.parametrize("mutation, diagnostic", [
+    pytest.param(
+        'answer = original(**kwargs)\n'
+        'return ("matched", ()) if answer == ("changed", ("commit_scope",)) else answer',
+        "expected ('changed', ('commit_scope',)), observed ('matched', ())", id="M1-commit-scope"),
+    pytest.param(
+        'kwargs["blocked"] = False\nreturn original(**kwargs)',
+        "expected ('blocked', ()), observed ('matched', ())", id="M3-blocked"),
+    pytest.param(
+        'rows = kwargs["alternatives"]\n'
+        'if len(rows) > 1 and all(any(row[key] == value for row in rows)\n'
+        '                         for key, value in kwargs["requested"].items()):\n'
+        '    return ("matched", ())\n'
+        'return original(**kwargs)',
+        "cross-row review: expected ('changed', ('reviewer',)), observed ('matched', ())", id="M4-union"),
+    pytest.param(
+        'try:\n    return original(**kwargs)\nexcept ValueError:\n    return ("matched", ())',
+        "missing refusal: invalid scope comparison", id="M5-malformed"),
+    pytest.param(
+        'kwargs["exhausted"] = False\nreturn original(**kwargs)',
+        "expected ('changed', ('budget',)), observed ('matched', ())", id="M6-exhausted"),
+])
+def test_parity_milestone_permissions_rejects_permissive_probe(repo, mutation, diagnostic):
+    source = repo / PERMISSION_SOURCE
+    source.write_text(source.read_text() + "\noriginal = compare_scope\n\ndef compare_scope(**kwargs):\n"
+                      + indent(mutation, "    ") + "\n")
+    rebuild(repo)
+    before = output_state(repo)
+    done = run_probe(repo, "milestone_permissions")
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    assert f"milestone_permissions.py: {diagnostic}" in done.stderr, done.stderr
+    assert output_state(repo) == before
+
+
+def test_parity_milestone_permissions_rejects_permissive_non_commit(repo):
+    """M2. Exercise the full gate with the same permissive behavior in both installations."""
+    source = repo / PERMISSION_SOURCE
+    source.write_text(source.read_text() + """
+original = compare_scope
+
+def compare_scope(**kwargs):
+    return original(**kwargs) if kwargs["action"] == "commit" else ("matched", ())
+""")
+    rebuild(repo)
+    for side in SIDES:
+        for path in PERMISSION_PATHS:
+            assert (repo / "plugins" / side / path).read_bytes() == source.read_bytes()
+    before = output_state(repo)
+    done = gate(repo)
+    assert done.returncode == 1 and not done.stdout, (done.stdout, done.stderr)
+    diagnostic = "changed reviewer: expected ('changed', ('reviewer',)), observed ('matched', ())"
+    assert f"milestone_permissions.py: {diagnostic}" in done.stderr, done.stderr
     assert output_state(repo) == before
 
 

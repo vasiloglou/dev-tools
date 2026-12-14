@@ -943,24 +943,44 @@ class Probes:
         return entry["id"], denied["error"]["code"]
 
     def milestone_permissions(self, path):
-        """Check an exact commit request and a change to just its branch."""
+        """Check commit and review refusals while returning the published branch pair."""
         compare = load(path)["compare_scope"]
-        terms = {"branch": "a" * 64, "commit_scope": "b" * 64}
-        exact = compare(
-            action="commit",
-            requested=terms.copy(),
-            alternatives=(terms,),
-            blocked=False,
-            exhausted=False,
-        )
-        changed = compare(
-            action="commit",
-            requested=dict(terms, branch="c" * 64),
-            alternatives=(terms,),
-            blocked=False,
-            exhausted=False,
-        )
-        return observed(exact, ("matched", ())), observed(changed, ("changed", ("branch",)))
+        a, b, c, d, e = (letter * 64 for letter in "abcde")
+        commit = dict(branch=a, commit_scope=b)
+        review = dict(reviewer=a, data=b, budget=d)
+
+        def scope(action, requested, *alternatives, blocked=False, exhausted=False):
+            return compare(action=action, requested=requested, alternatives=alternatives,
+                           blocked=blocked, exhausted=exhausted)
+
+        exact = observed(scope("commit", commit.copy(), commit), ("matched", ()))
+        changed = observed(scope("commit", dict(commit, branch=c), commit), ("changed", ("branch",)))
+        observed(scope("commit", dict(commit, commit_scope=c), commit), ("changed", ("commit_scope",)))
+        observed(scope("commit", commit.copy(), commit, blocked=True), ("blocked", ()))
+
+        # C09 has the same answer as a reviewer-only change, but no row covers the request.
+        pair = (review, dict(review, reviewer=c, data=e))
+        for case, request, rows in (
+            ("changed reviewer", dict(review, reviewer=c), (review,)),
+            ("cross-row review", dict(review, data=e), pair),
+            ("cross-row review", dict(review, data=e), pair[::-1]),
+        ):
+            answer = scope("review", request, *rows)
+            try:
+                observed(answer, ("changed", ("reviewer",)))
+            except ValueError as exc:
+                raise ValueError(f"{case}: {exc}") from exc
+        observed(scope("review", review.copy(), review, exhausted=True), ("changed", ("budget",)))
+
+        # C11 requires validation even after an exact alternative. Never echo a rejected row.
+        try:
+            scope("commit", commit.copy(), commit, dict(commit, extra=e))
+        except ValueError as exc:
+            require(type(exc) is ValueError and exc.args == ("invalid scope comparison",),
+                    "unsafe refusal: invalid scope comparison")
+        else:
+            raise ValueError("missing refusal: invalid scope comparison")
+        return exact, changed
 
     def milestone_state(self, path):
         read = load(path)["record_header"]
