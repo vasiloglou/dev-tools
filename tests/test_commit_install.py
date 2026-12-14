@@ -895,7 +895,16 @@ def review_project(tmp_path, monkeypatch, feature_releases, feature_key):
 # The normal file-open trap cannot see Git reading ambient configuration in a child.
 ISOLATED_FEATURE_GIT = """
 import os, sys
+protected_tree = os.environ.pop("FIXTURE_NO_WALK", None)
+unreadable_tree = os.environ.pop("FIXTURE_UNREADABLE", None)
 def require_isolated_git(event, args):
+    if event in ("os.walk", "os.scandir", "os.listdir") and (protected_tree or unreadable_tree):
+        if isinstance(args[0], (str, bytes, os.PathLike)):
+            directory = os.path.abspath(os.fsdecode(args[0]))
+            if protected_tree and (directory == protected_tree or directory.startswith(protected_tree + os.sep)):
+                refuse("client directory walk")
+            if unreadable_tree and directory == unreadable_tree and event != "os.walk":
+                raise PermissionError("inaccessible fixture source")
     if event == "subprocess.Popen" and os.fsdecode(args[0]) in ("git", git):
         env = args[3] or os.environ
         if env.get("GIT_CONFIG_GLOBAL") != os.devnull or env.get("GIT_CONFIG_NOSYSTEM") != "1":
@@ -953,6 +962,7 @@ def review_report(project, feature, *, gap=None, unsafe=False, literal_variant=F
     if feature == "capture" and gap:
         guidance, = [line for line in text.stdout.splitlines() if line.startswith("review_capture ")]
         assert not re.search(r"(?<!never )(?<!not )\b(add|install|enable|create|register)\b", guidance, re.I)
+    return text.stdout
 
 
 @pytest.mark.parametrize("binding", ["implicit", "local-default", "local-custom"])
@@ -1200,3 +1210,264 @@ def test_r1_route_action_alone(review_project):
     (p.skills / "process-phase/SKILL.md").unlink()
     p.expected["action"] = "select_workflow"
     review_report(p, "comparison")
+
+
+@pytest.mark.parametrize("case", ["local", "project", "project-pair", "split", "false",
+                                  "invalid-local", "invalid-project", "no-consent"])
+def test_r2_disable_all_hooks(review_project, feature_key, case):
+    p = review_project()
+    shared = p.root / ".claude/settings.json"
+    local = p.root / ".claude/settings.local.json"
+    project_data, local_data = (json.loads(path.read_bytes()) for path in (shared, local))
+    if case == "project-pair":
+        project_data["hooks"] = local_data.pop("hooks")
+    elif case == "split":
+        project_data["hooks"] = {"Stop": local_data["hooks"].pop("Stop")}
+    source = project_data if case in ("project", "split", "invalid-project") else local_data
+    source["disableAllHooks"] = {"false": False, "invalid-local": 1,
+                                 "invalid-project": "fixture-secret-invalid"}.get(case, True)
+    put_json(shared, project_data)
+    put_json(local, local_data)
+    if case == "no-consent":
+        p.denied.extend([shared, local, p.root / ".devtools/coders.local.toml"])
+        expected = expected_features(feature_key, feature_key["cases"][1], "claude", "phase", "dvtm",
+                                     p.expected["inspector_version"], None, p.expected["head"])
+        for options in ([], ["--json"]):
+            done = review_cli(p, "--doctor", "--features", "--target", "HEAD", "--harness", "claude", *options)
+            check_feature_result(done, feature_key["cases"][1], expected, bool(options), ["fixture-secret"])
+    elif case.startswith("invalid-"):
+        review_report(p, "capture", unsafe=True)
+    elif case == "false":
+        review_report(p, "capture")
+    else:
+        review_report(p, "capture", gap=("broken", "handlers_disabled", "selected"))
+
+
+@pytest.mark.parametrize("case,tools", [
+    ("absent", ["codex"]), ("implementer", ["codex"]), ("local-model", ["codex"]),
+    ("different", ["claude"]), ("explicit-empty", []), ("explicit-list", ["codex"]),
+])
+def test_r2_pool_defaults(review_project, case, tools):
+    p = review_project()
+    team = p.root / ".devtools/coders.toml"
+    local = p.root / ".devtools/coders.local.toml"
+    team.unlink()
+    if case != "absent":
+        roles = {"implementer": 'implementer="codex"', "local-model": 'implementer="claude"',
+                 "different": 'implementer="claude"', "explicit-empty": 'implementer="codex"\ncoders=[]',
+                 "explicit-list": 'implementer="claude"\ncoders=["codex"]'}
+        team.write_text("[roles]\n" + roles[case] + "\n")
+    if case == "local-model":
+        local.write_text(local.read_text() + '\n[roles]\nimplementer="codex/fixture-a"\n')
+    # Compare the actual merged configuration, independent of installed tools or accounts.
+    (p.home / "git").symlink_to(shutil.which("git"))
+    p.env["PATH"] = str(p.home)
+    pool = p.skills / "process-phase/scripts/coder_pool.py"
+    result = review_cli(p, "--root", p.root, "show", "--json", script=pool, guard=False)
+    assert result.returncode == 0 and not result.stderr
+    observed = json.loads(result.stdout)
+    assert [item["tool"] for item in observed["configured_coders"]] == tools
+    assert observed["trials"]["primaries"] == ["codex"] and observed["trials"]["coders"] == ["qwen/fixture-b"]
+    p.env["PATH"] = os.environ["PATH"]
+    gap = None if "codex" in tools else ("broken", "partial", "selected")
+    review_report(p, "comparison", gap=gap)
+
+
+@pytest.mark.parametrize("case", ["per-skill", "codex", "shared", "agents", "normalized",
+                                  "escape", "chained-escape", "private"])
+def test_r2_skill_links(review_project, case):
+    p = review_project()
+    link = p.root / ".claude/skills"
+    targets = {"codex": "../.codex/skills", "shared": "../shared/library",
+               "agents": "../.agents/skills", "normalized": "../.agents/./skills"}
+    if case in targets:
+        target = targets[case]
+    else:
+        link.mkdir()
+        link /= "components"
+        target = "../../.agents/skills/notes"
+    if case in ("escape", "chained-escape", "private"):
+        denied = (p.root / ".codex/private" if case == "private" else p.home / "fixture-secret-outside")
+        denied.mkdir(parents=True)
+        p.denied.extend([denied, link / "scripts"])
+        if case == "chained-escape":
+            first = p.root / ".agents/skills/notes"
+            first.parent.mkdir(parents=True)
+            first.symlink_to(denied, target_is_directory=True)
+        else:
+            target = os.path.relpath(denied, link.parent)
+        link.symlink_to(target, target_is_directory=True)
+        review_report(p, "index", unsafe=True)
+        return
+    (link.parent / target).mkdir(parents=True)
+    link.symlink_to(target, target_is_directory=True)
+    assert link.resolve(strict=True).is_relative_to(p.root)
+    for args in (["--doctor", "--passive"], ["--phase-readiness", "--target", "HEAD"]):
+        legacy = review_cli(p, *args, guard=False)
+        assert legacy.returncode == 0 and not legacy.stderr
+    review_report(p, "index")
+
+
+@pytest.mark.parametrize("flag,argument", [
+    ("--journal", '"$HOME/j/journal.json"'), ("--journal", '"${HOME}/j/journal.json"'),
+    ("--journal", '$HOME/j/journal.json'), ("--journal", '~/j/journal.json'),
+    ("--trace-root", '"${HOME}/traces"'), ("--trace-root", '$HOME/traces'),
+    ("--trace-root", '~/traces'),
+], ids=["quoted", "braced", "bare", "tilde", "trace-braced", "trace-bare", "trace-tilde"])
+def test_r2_private_expressions(review_project, flag, argument):
+    p = review_project()
+    local = p.root / ".claude/settings.local.json"
+    data = json.loads(local.read_bytes())
+    p.denied.extend([p.home / "j", p.home / "traces"])
+    for groups in data["hooks"].values():
+        handler, = groups[0]["hooks"]
+        words = shlex.split(handler["command"])
+        original = shlex.join([flag, words[words.index(flag) + 1]])
+        assert handler["command"].count(original) == 1
+        handler["command"] = handler["command"].replace(original, f"{flag} {argument}")
+    put_json(local, data)
+    gap = None if argument.startswith('"$HOME/') else ("unknown", "unsupported", "selected")
+    review_report(p, "capture", gap=gap)
+
+
+@pytest.mark.parametrize("case", ["empty", "extra", "missing-extra", "unreadable", ".claude", ".codex"])
+def test_r2_module_groups(review_project, case):
+    p = review_project()
+    docs = p.root / "guide/catalog"
+    catalog = docs / "COMPONENTS.md"
+    body = catalog.read_text().replace("[Modules](modules/_root.md)\n", "")
+    if case == "empty":
+        (p.root / "src/reader.py").rename(p.root / "src/reader.ts")
+        body = body.replace("src/reader.py", "src/reader.ts")
+        expected = set()
+    else:
+        directory = case if case in (".claude", ".codex") else "tools"
+        settings = p.root / ".devtools/components_index.settings.json"
+        put_json(settings, dict(json.loads(settings.read_bytes()), extra_source_dirs=[directory]))
+        guard = p.root / directory / "hooks/guard.py"
+        guard.parent.mkdir(parents=True)
+        guard.write_text('"""Example hook."""\nraise AssertionError("never run")\n')
+        body = body.replace("src/reader.py", f"src/reader.py, {directory}/hooks/guard.py")
+        expected = {"_root.md", f"{directory}.md"}
+    catalog.write_text(body)
+    # Establish the generator's groups before restricting the passive doctor's reads.
+    generator = p.skills / "components/scripts/components_index.py"
+    for operation in ("write", "--check"):
+        done = subprocess.run([p.launcher, "-I", "-B", generator, "--root", p.root, operation],
+                              cwd=p.root, env=p.env, capture_output=True, text=True, timeout=20)
+        assert done.returncode == 0, done.stderr + done.stdout
+    assert {item.name for item in (docs / "modules").glob("*.md")} == expected
+    assert "](modules/" not in catalog.read_text()
+    gap = None
+    if case in (".claude", ".codex"):
+        p.env["FIXTURE_NO_WALK"] = str(p.root / case)
+        p.denied.append(p.root / case / "hooks")
+        gap = ("unknown", "unread", "selected")
+    elif case == "unreadable":
+        # Simulate EACCES even under a privileged test runner.
+        p.env["FIXTURE_UNREADABLE"] = str(p.root / "tools")
+        gap = ("unknown", "unread", "selected")
+    elif case == "missing-extra":
+        (docs / "modules/tools.md").unlink()
+        gap = ("broken", "partial", "selected")
+    review_report(p, "index", gap=gap)
+
+
+@pytest.mark.parametrize("case", ["encoded", "encoded-missing", "inline", "remote", "unrelated",
+                                  "missing", "empty", "traversal", "encoded-traversal"])
+def test_r2_module_references(review_project, case):
+    p = review_project()
+    docs = p.root / "guide/catalog"
+    catalog = docs / "COMPONENTS.md"
+    links = {
+        "encoded": "[notes](modules/my%20notes.md)", "encoded-missing": "[notes](modules/my%20notes.md)",
+        "inline": "Example `[Name](modules/NAME.md)` in prose.",
+        "remote": "[notes](https://example.invalid/modules/notes.md)",
+        "unrelated": "[notes](../modules/notes.md)",
+        "missing": "[notes](modules/notes.md)", "empty": "[notes](modules/notes.md)",
+        "traversal": "[notes](modules/../notes.md)", "encoded-traversal": "[notes](modules/%2e%2e/notes.md)",
+    }
+    catalog.write_text(catalog.read_text() + "\n" + links[case] + "\n")
+    if case == "encoded":
+        (docs / "modules/my notes.md").write_text("# Module inventory\n")
+    if case == "empty":
+        (docs / "modules/notes.md").write_text(" \n")
+    if case.endswith("traversal"):
+        (docs / "notes.md").write_text("# Outside the modules directory\n")
+        p.denied.append(docs / "notes.md")
+        review_report(p, "index", unsafe=True)
+    else:
+        gap = ("broken", "partial", "selected") if case in ("missing", "empty", "encoded-missing") else None
+        review_report(p, "index", gap=gap)
+
+
+def review_manual_hook(p, folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    unit = DEST if p.delivery else (p.skills / "commit-checks").relative_to(p.root)
+    hook = folder / "pre-commit"
+    hook.write_text(f"#!/bin/sh\n./{unit}/hooks/dvt-python {unit}/scripts/check.py --root . --staged || exit $?\n")
+    hook.chmod(0o755)
+    effective = Path(git(p.root, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
+    assert effective.resolve() == folder.resolve()
+    return hook, effective
+
+
+def review_legacy_manual(p):
+    legacy = review_cli(p, "--doctor", "--passive", guard=False)
+    assert legacy.returncode == 0 and not legacy.stderr
+    assert json.loads(legacy.stdout)[0]["detail"] == "manual invocation present"
+    readiness = review_cli(p, "--phase-readiness", "--target", "HEAD", guard=False)
+    assert readiness.returncode == 0 and not readiness.stderr
+    assert json.loads(readiness.stdout)["hook"]["state"] == "manual"
+
+
+@pytest.mark.parametrize("provider,harness", [(None, "codex"), ("dvtm", "claude")])
+def test_r2_implicit_hook_guidance(review_project, provider, harness):
+    p = review_project(provider, harness)
+    git(p.root, "config", "--local", "--unset", "core.hooksPath")
+    review_manual_hook(p, p.root / ".git/hooks")
+    review_legacy_manual(p)
+    # Git sees the implicit default in this clean fixture. The private doctor
+    # must leave it unresolved and explain how the owner can check the binding.
+    text = review_report(p, "hook", gap=("unknown", "unsupported", "selected"))
+    guidance, = [line for line in text.splitlines() if line.startswith("install_hook ")]
+    assert "core.hooksPath" in guidance and re.search(r"local|checkout|worktree", guidance, re.I)
+
+
+@pytest.mark.parametrize("case", ["relative", "absolute", "custom", "non-executable", "external",
+                                  "redirected", "unrelated-git"])
+def test_r2_git_metadata_hooks(review_project, case):
+    p = review_project()
+    metadata = Path(git(p.root, "rev-parse", "--absolute-git-dir"))
+    assert metadata == p.root / ".git"
+    folder = metadata / "custom-hooks"
+    if case == "unrelated-git":
+        folder = p.root / "nested/.git/custom-hooks"
+    if case in ("external", "redirected"):
+        outside = p.home / "fixture-secret-hooks"
+        outside.mkdir()
+        p.denied.append(outside)
+        if case == "external":
+            folder = outside
+        else:
+            folder.symlink_to(outside, target_is_directory=True)
+    binding = folder if case in ("absolute", "external") else folder.relative_to(p.root)
+    git(p.root, "config", "--local", "core.hooksPath", str(binding))
+    hook, effective = review_manual_hook(p, folder)
+    if case in ("relative", "absolute"):
+        review_legacy_manual(p)
+        p.expected["features"][3]["evidence"] = "manual"
+        review_report(p, "hook")
+    elif case in ("custom", "external") or (case == "redirected" and effective != folder):
+        # Git can canonicalize the redirected directory to an external hooksPath.
+        if case == "custom":
+            hook.write_text("#!/bin/sh\nexit 90\n")
+        if case == "redirected":
+            p.denied.append(hook)
+        review_report(p, "hook", gap=("unknown", "unsupported", "selected"))
+    elif case == "non-executable":
+        hook.chmod(0o644)
+        review_report(p, "hook", gap=("broken", "partial", "selected"))
+    else:
+        p.denied.append(hook)
+        review_report(p, "hook", unsafe=True)

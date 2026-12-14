@@ -268,6 +268,23 @@ def test_feature_install_preview(repo, provider, monkeypatch):
     pytest.param('verification="unverified", evidence=evidence',
                  'verification="verified" if context["harness"] == "claude" else "unverified", evidence=evidence',
                  None, id="r1-claude-verification"),
+    pytest.param("{row['setup']:13}", "{'configured':13}", None, id="r2-text-setup"),
+    pytest.param("{action or '-'}", "-", None, id="r2-text-action"),
+    pytest.param('guidance.append("select_workflow  Review client delivery and workflow selection with a complete release.")',
+                 'pass', None, id="r2-text-route"),
+    pytest.param("def capture_setup(root, context, inspect_local):\n    if not inspect_local:",
+                 'def capture_setup(root, context, inspect_local):\n    if not inspect_local and context["harness"] != "claude":',
+                 None, id="r2-claude-consent"),
+    pytest.param("def local_trials(root, context, inspect_local):\n    if not inspect_local:",
+                 "def local_trials(root, context, inspect_local):\n    if False:",
+                 None, id="r2-trial-consent"),
+    pytest.param(" or (configured is None and hook.exists())", "", None, id="r2-implicit-hook"),
+    pytest.param("elif not pages or not all(page.is_file() and page.read_bytes().strip() for page in pages):",
+                 "elif False:", None, id="r2-missing-page"),
+    pytest.param('row["setup"] in ("missing", "broken", "unknown")',
+                 'row["setup"] in ("missing", "broken")', None, id="r2-control-unknown"),
+    pytest.param('".claude/settings.json", ".claude/settings.local.json")',
+                 '".claude/settings.local.json",)', None, id="r2-control-claude-project"),
 ])
 def test_feature_mutations(repo, old, new, reason):
     # The two renderings agree, so each must also be judged against independent evidence.
@@ -281,11 +298,13 @@ def test_feature_mutations(repo, old, new, reason):
         assert (repo / "plugins" / provider / relative).read_bytes() == source.read_bytes()
     before = output_state(repo)
     done = gate(repo)
+    assert output_state(repo) == before
+    if done.returncode == 0:
+        check_summary(done)
     assert done.returncode == 1 and not done.stdout, done.stderr
     assert "install.py:" in done.stderr, done.stderr
     if reason is not None:
         assert reason in done.stderr, done.stderr
-    assert output_state(repo) == before
 
 
 def test_parity_git_warning(repo):
