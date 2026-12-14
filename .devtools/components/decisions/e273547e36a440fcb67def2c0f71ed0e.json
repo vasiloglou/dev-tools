@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Bind declared spec dependencies at the existing milestone approval reader, reusing the Git tree and declaration helpers.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_state.py"
+  ],
+  "receipts": [
+    "ebe0c8e407d74d9ba8b203d3a5d577ff",
+    "34e7663ae06a44c5ae72d0757a04ba11"
+  ],
+  "version": 1,
+  "id": "e273547e36a440fcb67def2c0f71ed0e"
+}

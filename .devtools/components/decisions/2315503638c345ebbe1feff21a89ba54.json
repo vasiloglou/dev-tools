@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend existing installed workflow probes for premise approval and refusal.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "aa9fd7e1f7aa402a83923fe6c9aeb081",
+    "1554002d173540f3a761bee89435e1db"
+  ],
+  "version": 1,
+  "id": "2315503638c345ebbe1feff21a89ba54"
+}
