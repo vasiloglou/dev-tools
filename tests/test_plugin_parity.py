@@ -255,6 +255,33 @@ def require(condition, code, message):
     assert re.search("DEPENDENCY|core|LIST", json.dumps(expected[1]))
 
 
+def test_parity_gate_premise_unmeasured(repo):
+    """One installed reader silently treats a relied-on assumption as independent."""
+    path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
+    original = path.read_bytes()
+    mutation = """
+read_declaration = declaration
+def declaration(data, label, code, **options):
+    value = read_declaration(data, label, code, **options)
+    if label == "dvt-premises" and value:
+        value["depends"] = [key for key in value["depends"] if value["claims"][key]["kind"] != "assumption"]
+    return value
+"""
+    try:
+        broken = run_probe(repo, "milestone_state", mutation=mutation)
+        assert path.read_bytes() == original + mutation.encode()
+    finally:
+        path.write_bytes(original)
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["milestone_state"]
+    for side in SIDES:
+        restored = run_probe(repo, "milestone_state", side)
+        assert restored.returncode == 0, restored.stderr
+        assert all(pair == expected for pair in json.loads(restored.stdout).values())
+    assert broken.returncode == 1 and "milestone_state.py:" in broken.stderr, broken
+    assert re.search("missing refusal|got 0|observed 0", broken.stderr), broken.stderr
+    assert re.search("premise|assumption|unmeasured", json.dumps(expected[1]), re.I)
+
+
 def test_parity_mvp_roadmap_unclaimed(repo):
     gate = runpy.run_path(str(repo / RUNNER))
     cases, _, _ = gate["catalog"]()

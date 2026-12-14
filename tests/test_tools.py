@@ -9427,6 +9427,191 @@ def roadmap_scan(tmp_path, request):
     return p
 
 
+PREMISE_ERROR = "premise|observation|hidden|listing[.]txt"
+HIDDEN = dict(kind="assumption", statement="The existing scanner omits hidden files.")
+
+
+def gate_premise_scan(p, *, revision=False):
+    """Measure once. Any later launch by a reader recreates the marker."""
+    shutil.copytree(p.root / "sample", p.root / "frozen")
+    (p.root / "frozen/.hidden").touch()
+    source = p.root / "baseline.py"
+    source.write_text(ROADMAP_SCAN + PRINT_NAMES + "Path('probe-ran').touch()\n")
+    commit(p.root)
+    asset = (dict(revision=git_in(p.root, "rev-parse", "HEAD")) if revision else
+             dict(path=source.name, sha256=progress_digest(source)))
+    command, expected = "python baseline.py frozen", "a.txt\nb.csv\n"
+    output = p.observe(command, output=expected)
+    (p.root / "probe-ran").unlink()
+    artifact = p.root / "listing.txt"
+    artifact.write_text(output + "\n")
+    commit(p.root)
+    common = dict(statement=HIDDEN["statement"], command=command, input=asset)
+    claim = dict(common, kind="measured", observation="visible", expected=expected)
+    observed = dict(common, claim="hidden", actual=artifact.read_text(), authorized=True,
+                    artifact=dict(path=artifact.name, sha256=progress_digest(artifact)))
+    return claim, observed
+
+
+def gate_premise_notes(claim, observed=None, *, depends=("hidden",)):
+    # Exact strings, including the final LF. Only "hidden" supports this decision.
+    claims = dict(hidden=claim, csv=dict(kind="assumption", statement="CSV may need quoting."))
+    decision = ("Reuse the existing scanner.\n" if depends else "Filter dot names ourselves.\n")
+    premises = "dvt-premises " + json.dumps(dict(claims=claims, depends=depends)) + "\n"
+    proof = "" if observed is None else "dvt-observations " + json.dumps(dict(visible=observed)) + "\n"
+    return decision + premises, proof
+
+
+def gate_premise_misses(claim, observed):
+    yield gate_premise_notes(HIDDEN)
+    yield gate_premise_notes(claim)
+    for change in (dict(claim="csv"), dict(statement="The scanner includes dot files."),
+                   dict(command="python baseline.py sample"), dict(actual="a.txt\n"),
+                   dict(input=dict(path="baseline.py", sha256="0" * 64)), dict(authorized=False),
+                   dict(artifact=dict(observed["artifact"], path="missing.txt"))):
+        yield gate_premise_notes(claim, dict(observed, **change))
+    yield gate_premise_notes(claim, {k: v for k, v in observed.items() if k != "authorized"})
+    # Matching declarations alone cannot make a nonexistent revision or stale input real.
+    for asset in (dict(revision="0" * 40), dict(path="baseline.py", sha256="0" * 64)):
+        yield gate_premise_notes(dict(claim, input=asset), dict(observed, input=asset))
+
+
+def gate_premise_approval(p, *, revision=False):
+    p.declare()
+    p.sample()
+    pair = gate_premise_scan(p, revision=revision)
+    p.approve(delegated=p.harness == "claude")
+    spec = p.notes / "phase-1-spec.md"
+    approval = p.notes / "phase-1-approval.json"
+    original = spec.read_text()
+
+    def bind(notes, *, amend=False):
+        # Reissue the ruling on the exact test bytes. A stale receipt would mask the defect.
+        spec.write_text(original + "".join(notes))
+        receipt = dict(json.loads(approval.read_bytes()), spec_sha256=progress_digest(spec))
+        if amend:
+            receipt["previous"] = progress_digest(approval)
+        p.decide(p.notes, receipt)
+        approval.write_text(json.dumps(receipt))
+        if amend:
+            commit(p.root)
+        else:
+            git_in(p.root, "commit", "-qa", "--amend", "--no-edit")
+
+    return pair, bind
+
+
+def test_gate_premise_milestone(mvp):
+    p = mvp
+    pair, bind = gate_premise_approval(p, revision=p.harness == "claude")
+    for notes in (gate_premise_notes(HIDDEN, depends=[]), gate_premise_notes(*pair)):
+        bind(notes)
+        assert p.unit("check")["status"] == "ready"
+        assert not (p.root / "probe-ran").exists()
+    for notes in gate_premise_misses(*pair):
+        bind(notes)
+        p.refuse("check", PREMISE_ERROR, entry="process-roadmap-phase")
+    bind(gate_premise_notes(*pair))
+    p.transition("start")
+    assert not (p.root / "probe-ran").exists()
+
+
+def test_gate_premise_milestone_replay(mvp):
+    p = mvp
+    pair, bind = gate_premise_approval(p)
+    bind(gate_premise_notes(*pair))
+    token = p.unit("check")["token"]
+    listing = p.root / "listing.txt"
+    original = listing.read_bytes()
+    listing.write_text("a.txt\n")
+    p.refuse("start", PREMISE_ERROR, expect=token)
+    # Today's independent design no longer needs this file. Replay the old approval
+    # against the committed observation at its own revision.
+    bind(gate_premise_notes(HIDDEN, depends=[]), amend=True)
+    assert p.unit("status")["status"] == "ready"
+    # The converse matters too. Restoring the result today cannot repair a bad ruling.
+    bind(gate_premise_notes(*pair), amend=True)
+    listing.write_bytes(original)
+    commit(p.root)
+    p.refuse("status", PREMISE_ERROR)
+
+
+def gate_premise_roadmap(p):
+    p.lock_scan()
+    p.lock.unlink()
+    pair = gate_premise_scan(p)
+    context = p.context.read_text()
+    proof = p.evidence / "prove.md"
+    before, after = proof.read_text().split("## 5. Smallest")
+    table = (before.rstrip() + "\n| visible | Hidden files | frozen (good) | a.txt, b.csv | a.txt, b.csv | listing.txt |"
+             "\n\n## 5. Smallest" + after)
+
+    def write(notes):
+        decision, observation = notes
+        p.context.write_text(context + "\n" + decision)
+        proof.write_text(table + "\n" + observation)
+
+    return pair, write
+
+
+PREMISE_LOCK = ("testlock", "--phase", "01", "--write", "--fixture", "sample")
+
+
+def test_gate_premise_roadmap_lock(roadmap_scan):
+    p = roadmap_scan
+    pair, write = gate_premise_roadmap(p)
+    write(gate_premise_notes(HIDDEN, depends=[]))
+    p.run(*PREMISE_LOCK)
+    p.run("check", "--testlock", "01")
+    p.lock.unlink()
+    for notes in gate_premise_misses(*pair):
+        write(notes)
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    valid = gate_premise_notes(*pair)
+    decision, observation = valid
+    for bad in ((decision + decision, observation), (decision, observation + observation),
+                (decision.replace('"hidden":', '"hidden": {}, "hidden":'), observation),
+                (decision, observation.replace('"visible":', '"visible": {}, "visible":'))):
+        write(bad)
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    write(valid)
+    p.run("check", "--prove", "01")
+    p.run(*PREMISE_LOCK, entry="process-roadmap-phase")
+    p.run("advance", "--to", "tests_approved")
+    assert not (p.root / "probe-ran").exists()
+
+
+def test_gate_premise_roadmap_replay(roadmap_scan):
+    p = roadmap_scan
+    (claim, observed), write = gate_premise_roadmap(p)
+    valid = gate_premise_notes(claim, observed)
+    write(valid)
+    p.run(*PREMISE_LOCK)
+    advance = ("advance", "--to", "tests_approved")
+    relock = (*PREMISE_LOCK, "--relock", "--dec", "DEC-100")
+    with p.register.open("a") as decisions:
+        decisions.write("| DEC-100 | 2026-01-02 | Re-lock phase 01. | Tests | Owner |\n")
+    write(gate_premise_notes(claim, dict(observed, actual="a.txt\n")))
+    for flag in ("--prove", "--testlock"):
+        issues = p.run("check", flag, "01", error="CHECK_FAILED")["issues"]
+        assert any(re.search(PREMISE_ERROR, row["message"], re.I) for row in issues), issues
+    p.blocked(PREMISE_ERROR, *relock)
+    p.blocked(PREMISE_ERROR, *advance)
+    # Even a separately valid replacement must not silently change the frozen decision.
+    shutil.copyfile(p.root / "listing.txt", p.root / "other.txt")
+    other = dict(observed, artifact=dict(observed["artifact"], path="other.txt"))
+    for changed in (gate_premise_notes(claim, other), gate_premise_notes(HIDDEN, depends=[]), ("", "")):
+        write(changed)
+        p.blocked(PREMISE_ERROR, *advance, "--override", "DEC-100", entry="process-roadmap-phase")
+    write(valid)
+    with (p.evidence / "prove.md").open("a") as proof:
+        proof.write("\nA separate note about future CSV export.\n")
+    p.run("check", "--testlock", "01")
+    p.run(*relock)
+    assert p.run(*advance)["to"] == "tests_approved"
+    assert not (p.root / "probe-ran").exists()
+
+
 def test_plan_triage_roadmap(roadmap_scan):
     from test_review_tool import fixture_round, plan_selection
 
@@ -9758,6 +9943,42 @@ def test_mvp_roadmap_replay_gap(roadmap_scan):
     p.blocked("lock", *START_FILTER)
     p.lock.write_bytes(lock)
     p.run(*START_FILTER)
+
+
+def test_gate_premise_mvp_roadmap_gap_survivors(roadmap_scan):
+    """003 Q2. Missing admission cannot erase a retained first-wave observation."""
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    register = ("dedup-init", "01", "--gap-plan", "01-01", "--base")
+    # No wave has started. A genuine amendment is still possible.
+    p.run("advance", "--to", "gaps_found")
+    plan = p.first.read_text() + "\nCheck both visible names.\n"
+    p.first.write_text(plan)
+    p.run(*register, git_in(p.root, "rev-parse", "HEAD"))
+    p.approve_scan()
+    attempt = p.candidate()
+    result = p.run(*attempt, "--run-pytest")
+    accepted, = p.evidence.glob("dedup/waves/1/*/accepted.json")
+    integration = accepted.parent / "integrations" / (attempt[-1] + ".json")
+    admitted = accepted.parent / "admitted.json"
+    assert json.loads(accepted.read_bytes()) == result == json.loads(integration.read_bytes())
+    p.run("advance", "--to", "gaps_found")
+    p.first.write_text(plan + "\nUse another prototype.\n")
+    p.run(*register, result["base"])
+    reason = "prototype|first wave|wave 1"
+    p.blocked(reason, *APPROVE_SCAN)
+    for missing in ((admitted,), (admitted, accepted), (admitted, integration), (accepted, integration)):
+        saved = {path: path.read_bytes() for path in missing}
+        for path in missing:
+            path.unlink()
+        override = ("--override", "DEC-099") if len(missing) == 2 else ()
+        p.blocked(reason, *APPROVE_SCAN, *override)
+        for path, data in saved.items():
+            path.write_bytes(data)
+    p.first.write_text(plan)
+    p.approve_scan()
+    assert p.run(*attempt) == result
 
 
 def test_mvp_roadmap_replay_adoption(roadmap_scan):
