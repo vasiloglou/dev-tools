@@ -140,9 +140,33 @@ later repeat.
 
 ### 10. Size
 
-The honest figure — source lines and test lines, as an estimate at write time and
-as a measurement at record time. A phase that lands at three times its estimate
-is a finding about the estimate, recorded rather than smoothed over.
+Under `## 10. Size`, give one added-line estimate before approval.
+Use integer [low, high] ranges independent of time budgets and coding caps.
+For example,
+
+```text
+dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[2000,2700],"generated":[0,0]}
+```
+
+Omit an unknown category. Zero means you expect no additions. Freeze
+the spec in the native approval chain or retain an explicit prose ruling
+in `notes/phase-N-gate.md`. In prose, use the actual authorized decision
+on a line just before the bound inputs. Replace both hashes and filenames.
+
+```text
+Owner approved the spec and estimates on these bytes.
+
+## Bound inputs (SHA-256)
+
+    PLAN_SHA256  NAME-plan.md
+    SPEC_SHA256  phase-N-spec.md
+```
+
+For a delegated approval within the grant, use
+`Delegated (auto=true) approved the spec and estimates on these bytes.`
+Retain the delegation and the plan gate. This binds a cost comparison only.
+Preserve previous approvals on amendments. Record a 3× result as an open
+question, as for every result strictly above twice a positive upper estimate.
 
 ### 11. Approval instrument
 

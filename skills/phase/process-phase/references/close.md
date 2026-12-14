@@ -2,6 +2,11 @@
 
 Close turns a verified phase into a completed one. It updates the bookkeeping, checks the manifesto for drift, and merges the phase branch back into `base_branch`. It needs `phase_status: verified`.
 
+Review the summaries' cost questions and the explanations for growth
+warnings. Record each answer or its next planning decision. Identify
+false alarms and the smallest method that preserves the next outcome.
+Only the owner can remove a commitment.
+
 ## 1. Bookkeeping through phase_tool
 
 ```bash

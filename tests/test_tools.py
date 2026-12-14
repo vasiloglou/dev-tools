@@ -10807,6 +10807,7 @@ def check_cost_history(p, frozen, edited, *, milestone=False, original=None):
     fixture.write_text(fixture.read_text() + "more\n")
     cost = planning_observation(p, milestone=milestone, base=stale, candidate=cost_commit(p))
     assert cost["reason"] and cost["categories"]["fixtures"]["added"] == 1
+    assert cost["original_sha256"] == (original or frozen)
     assert cost["categories"]["fixtures"]["ratio"] is None and not cost["questions"]
     # Conversely, matching input bytes alone cannot replace the ruling or plan-set manifest.
     edited.write_text(approved)
@@ -10904,3 +10905,77 @@ def test_estimate_actual_retained_prose(native_progress):
         else:
             assert cost["estimate_sha256"] == progress_digest(spec) and row["ratio"] == 3
             assert [q["category"] for q in cost["questions"]] == ["source"]
+
+
+def test_planning_growth_empty_and_removed(tmp_path):
+    p = ProgressProject(tmp_path, "dvtm", "milestone")
+    folder = p.planning / "milestones/reader/notes"
+    folder.mkdir(parents=True)
+    plan, spec = folder / "reader-plan.md", folder / "phase-1-spec.md"
+    plan.write_bytes(b"")
+    spec.write_text("# Spec\n" + VERIFICATION_ROWS)
+    commit(p.root)
+    spec.unlink()
+    plan.write_text("# Reader\n## 4. Phases\n### Phase 1\n" + VERIFICATION_ROWS
+                    + "## 5. Later\n## 9. Verification story\n| Phase | Selection |\n|---|---|\n| 1 | pytest |\n")
+    items = planning_observation(p, milestone=True)["items"]
+    assert items["plan"]["initial"]["words"] == 0 and items["plan"]["growth_warnings"] == []
+    assert items["plan"]["current"]["gates"] == 2 and items["phase-1"]["current"]["gates"] == 1
+    assert items[spec.name]["current"] is None and items[spec.name]["previous"]["gates"] == 1
+
+
+def test_estimate_actual_partial_set_and_pointer(tmp_path):
+    p = RoadmapScan(tmp_path, "dvtp", "phase")
+    p.prepare_scan()
+    p.first.write_text(p.first.read_text() + "\n" + estimate_line(1, 2))
+    p.second.write_text(p.second.read_text() + '\ndvt-estimate {"source":[1,1]}\n')
+    p.approve_scan()
+    original = plan_set_digest(p.first, p.second)
+    p.run("advance", "--to", "gaps_found")
+    p.second.write_text(p.second.read_text().replace("[1,1]", "[1,2]"))
+    p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", git_in(p.root, "rev-parse", "HEAD"))
+    p.approve_scan()
+    base = git_in(p.root, "rev-parse", "HEAD")
+    frozen = plan_set_digest(p.first, p.second)
+    state = p.planning / "STATE.md"
+    state.write_text(state.read_text().replace(frozen, original))
+    stale = cost_commit(p)
+    (p.root / "added.py").write_text("return_value = 1\n" * 9)
+    candidate = cost_commit(p)
+    p.first.unlink()  # the selected set lives at the base, independent of the worktree
+    cost = planning_observation(p, base=base, candidate=candidate)
+    assert cost["original_sha256"] == original and cost["estimate_sha256"] == frozen
+    assert cost["categories"]["source"]["original"] == [2, 3]
+    assert cost["categories"]["source"]["estimate"] == [2, 4]
+    assert cost["categories"]["fixtures"]["estimate"] is None
+    assert [q["category"] for q in cost["questions"]] == ["source"]
+    cost = planning_observation(p, base=stale, candidate=candidate)
+    assert cost["reason"] and cost["categories"]["source"]["ratio"] is None
+
+
+def test_estimate_actual_prose_revisions(tmp_path):
+    p = ProgressProject(tmp_path, "dvtm", "milestone")
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    plan, spec, gate = notes / "reader-plan.md", notes / "phase-1-spec.md", notes / "phase-1-gate.md"
+    plan.write_text("# Reader\n### Phase 1 · Read\n")
+    command = f"ruling: owner approved {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    p.record("reader", "plan", 1, command, [plan], '"n/a -- ruling"')
+    ruling = "Owner approved the spec and estimates on these bytes."
+    example = "Owner refused.\n\nExample\n~~~\n" + ruling + "\n~~~"
+    revisions = []
+    delegated = ("2026-12-14 · delegated approval (auto=true), under 001-plan.md and auto-intake.md.\n\n"
+                 "Adopt §7, the verification scope and estimates on these bytes. Continue with the failing cases.")
+    for upper, decision in ((1, ruling), (2, delegated), (1, ruling), (1, example)):
+        spec.write_text("# Read\n## 10. Size\n" + estimate_line(1, 2, source=upper)
+                        + "## 11. Approval\n" + estimate_line(1, 2, source=100))
+        gate.write_text("# Phase 1 owner gate\n\n" + decision + "\n\n## Bound inputs (SHA-256)\n\n"
+                        f"    {progress_digest(plan)}  {plan.name}\n    {progress_digest(spec)}  {spec.name}\n")
+        revisions.append(cost_commit(p))
+    (p.root / "reader.py").write_text("value = 1\n" * 3)
+    candidate = cost_commit(p)
+    cost = planning_observation(p, milestone=True, base=revisions[2], candidate=candidate)
+    assert [row["estimates"]["source"][1] for row in cost["approvals"]] == [1, 2, 1]
+    assert cost["categories"]["source"]["ratio"] == 3
+    cost = planning_observation(p, milestone=True, base=revisions[3], candidate=candidate)
+    assert cost["reason"] and cost["categories"]["source"]["ratio"] is None and not cost["questions"]

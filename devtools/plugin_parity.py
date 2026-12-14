@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "e804c0a1a0d4496a907824c723eaf8f07595113d3585972defa7cd541e97e451"
+CASE_SHA256 = "b9735dd4cf11207fad7a5aaec608e1f38ca097d2657b098eef9ceefb4848d3b4"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
@@ -1007,7 +1007,44 @@ class Probes:
             planning.rename(project / ".planning")
             with chdir(project):
                 approved, refusal = self.roadmap_approval(path, project)
-        return [entry["id"], approved], [denied["error"]["code"], *refusal]
+        return [entry["id"], *approved], [denied["error"]["code"], *refusal]
+
+    def planning_probe(self, path, project, plan):
+        """Keep approval separate from both advisory thresholds and outside scope."""
+        def retain(name, *files):
+            invoke(project, "git", "add", "--", *files)
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", name)
+            return invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+
+        def report(*bounds):
+            before = _snapshot(project)
+            result = json.loads(command(path, "status", "--planning", "--phase", "01",
+                                        "--format", "json", *bounds)[0])
+            require(before == _snapshot(project) and result["ok"], "planning status wrote files or failed")
+            return result["data"]
+
+        base = retain("Approved plan", ".planning")
+        original = plan.read_text()
+        plan.write_text(original + "detail " * len(original.split()) + "\n")
+        growth = report()["planning_growth"]
+        require(growth["owner_required"] is False, "growth alone exceeded authority")
+        warning = observed(growth["items"]["plan"]["growth_warnings"], ["initial", "previous"])
+        plan.write_text(original + 'dvt-obligation {"id":"CSV","scope":"outside","producer":"01","consumer":"02"}\n')
+        outside = report()["planning_growth"]
+        require(outside.get("owner_required") is True and outside["outside"] == ["CSV"],
+                "missing owner_required for outside scope")
+        stale = retain("Unapproved draft", plan)
+        (project / "scan.py").write_text("a = 1\nb = 2\nc = 3\n")
+        end = retain("Measure source", "scan.py")
+        cost = report("--base", base, "--candidate", end)["estimate_actual"]
+        question, = cost["questions"]
+        ratio = observed(cost["categories"]["source"]["ratio"], 3.0)
+        observed(question["category"], "source")
+        unbound = report("--base", stale, "--candidate", end)["estimate_actual"]
+        require(unbound["reason"] and unbound["categories"]["source"]["ratio"] is None
+                and not unbound["questions"], "unapproved estimate supplied a ratio")
+        return [warning, ratio], {"owner_required": outside["owner_required"], "ratio": None}
 
     def roadmap_approval(self, path, project):
         """Remove only one task claim, then restore it under the same test lock."""
@@ -1047,6 +1084,7 @@ class Probes:
             plan.write_text(
                 f"---\nwave: 1\nmvp_case: {nodes[0]}\nrequirements: [REQ-CORE-001]\nturns_green: {json.dumps(claims)}\n---\n"
                 "## Reuse\nsearched: list files\nexternal: none\nnew_component: fs.scan because none exists\n"
+                'dvt-estimate {"source":[1,1]}\n'
                 "<tasks>\n### 01-01-T1\n- **files:** `scan.py`\n- **turns_green:** "
                 + ", ".join(f"`{node}`" for node in claims) + "\n- **verify:** `pytest --phase 01`\n</tasks>\n")
             if count == 1:
@@ -1058,7 +1096,8 @@ class Probes:
         receipt = folder / "01-EVIDENCE/dedup/accepted/01-01" / (digest(plan.read_bytes()) + ".json")
         require(receipt.is_file() and "phase_status: plan_approved" in state.read_text(), "missing plan approval")
         refusal = observed(refused_lock["error"]["code"], "BAD_PREMISE")
-        return approved["data"]["to"], [denied["error"]["code"], reason, refusal]
+        measured, unbound = self.planning_probe(path, project, plan)
+        return [approved["data"]["to"], *measured], [denied["error"]["code"], reason, refusal, unbound]
 
     def milestone_state(self, path):
         state = load(path)

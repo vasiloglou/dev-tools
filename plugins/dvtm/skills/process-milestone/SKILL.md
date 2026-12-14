@@ -177,6 +177,12 @@ or a failed example, hold additions. Show the blocker and shortest recovery.
 Repair the core, simplify the method or seek a scope ruling. Extra reviews
 and speculative preparation cannot supply missing evidence.
 
+Read the last record's original estimate, actual additions and open cost
+questions before planning the next addition. Narrow the method where costs
+grew, preserving the promised outcome. An outside-scope change needs the
+owner. Carry unresolved questions to the close sweep, including any false
+alarms from growth, transfers or estimates.
+
 After success choose the smallest ready required addition. Give it one
 observable change and retain the earlier example as a regression. Reuse
 current proof within the existing grant, including under `auto=true`.

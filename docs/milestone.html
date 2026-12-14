@@ -167,6 +167,33 @@
     <code>dvt-decision</code> line. Prose alone cannot establish an approval.
     Adoption of earlier notes needs an explicit ruling. Existing
     workflows, including synced copies, can continue without conversion.</p>
+  <h3 id="planning-growth">What grew between drafts?</h3>
+  <p>At each retained draft, review and amendment, run
+    <code>phase_tool.py status --planning --milestone reader --phase phase-1 --format json</code>.
+    Check <code>ok</code> even on exit 0. In <code>data.planning_growth.items</code>,
+    compare the plan, each phase section and each spec by SHA-256.
+    The first retained version and the last distinct version show different
+    risks. At 200, 225 and 250 words there is no warning. One more word
+    triggers a warning against the initial draft alone.</p>
+  <p>Use one line such as
+    <code>dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-2"}</code>.
+    Keep that ID through moves and deferrals. Explain early work and inspect
+    three transfers into one phase. Mark work beyond the grant with
+    <code>"scope":"outside"</code> and seek an owner ruling even for a small
+    addition. The reader reports declared scope. A warning changes no gate.</p>
+  <p>Before approval put a line such as
+    <code>dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[2000,2700],"generated":[0,0]}</code>
+    in spec §10. Bind the spec in the native approval or, for prose cost
+    reporting, retain the exact decision and both plan and spec digests in
+    <code>notes/phase-1-gate.md</code> as the spec guide describes.</p>
+  <p>For the phase record add <code>--base BASE --candidate TIP</code>
+    using the full approved and tested commit IDs. In <code>data.estimate_actual</code>
+    cite the original and applicable digests and ranges, added lines by
+    category and any unknowns. At 9,500 fixture lines against 2,700, carry
+    <code>cost-fixtures</code> to the next planning decision or close.
+    Exactly 5,400 raises no question. Consider reusing a smaller fixture
+    while preserving coverage. If a sync lacks the reader, follow the same
+    comparison by hand. Keep the results outside the measured inputs.</p>
   <p id="premises">If the design relies on an existing scanner skipping hidden files,
     check that claim before approving the spec. List it in <code>dvt-premises</code>
     and cite an authorized result in <code>dvt-observations</code>. Reuse a

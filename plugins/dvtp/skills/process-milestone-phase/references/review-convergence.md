@@ -6,6 +6,40 @@ records the repair-round hazard among its failure classes; this file is the
 *quantified* version, and the stop rule it buys. A **seat** below is one
 reviewer in the review instrument; a single reviewer is one seat.
 
+## Planning growth
+
+Before review and after each retained draft or amendment, use
+`phase_tool.py status --planning --phase NN --format json` for a roadmap.
+For a milestone replace `--phase NN` with `--milestone NAME --phase phase-N`.
+Check `ok` even on exit 0. Without this reader use the same comparison by hand.
+
+- In `data.planning_growth.items`, compare `current` worktree bytes with
+  `initial` (first retained Git version) and `previous` (last distinct
+  digest on the first-parent history). Cite each revision and SHA-256.
+  A return to the original bytes keeps the intervening version visible.
+  Report new, missing, empty and unknown inputs. Null means unavailable.
+- `plan` covers the whole milestone plan or every roadmap plan in the phase.
+  The roadmap digest hashes the sorted filename-to-SHA-256 map as Python
+  JSON with default spacing. Read each file or milestone phase separately.
+  Phase sections start with a Phase N heading and end before the next
+  phase or numbered section. Specs have their own totals.
+- Count whitespace-separated words including Markdown, unique
+  `dvt-obligation` IDs and gates. Count task verify lines and table body
+  rows under Verification, Validation or Gates or with a Gate, Command,
+  Verification, Verify or Exit column. A row counts once.
+- Compare `changes.initial` and `changes.previous` for additions, removals,
+  deferral destinations and transfers. Inspect `early` producers with their
+  first consumers. Explain why they must start early or move them later.
+  Check `growth_warnings` above 25% word growth from a positive baseline
+  and `transfer_warnings` at three distinct transfers to one phase against
+  either baseline. For 200 → 225 → 250 words there is no warning. At 251
+  the initial comparison warns. Keep the explanation outside the draft.
+- Mark work outside the grant with `"scope":"outside"` on its declaration.
+  Hold it for an owner ruling even on a one-word change. `owner_required`
+  reports explicit declarations only. Check the actual grant and every
+  retained requirement. Warnings neither grant scope nor block approved
+  work. Preserve review stops and report false alarms at close.
+
 ## Plan rounds and approval
 
 A new milestone plan needs one independent review. Roadmap plans need none

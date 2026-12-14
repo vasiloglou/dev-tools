@@ -1095,15 +1095,18 @@ def test_paired_invocation(installed, side):
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
         assert b"dvt-premises" in body and b"dvt-observations" in body
         assert b"Never run commands" in body
+        assert b"dvt-obligation" in body and b"dvt-estimate" in body
+        assert b"--base BASE --candidate TIP" in body
         if origin == "dvtm":
             # Retain the canonical call and the plan review boundary in the migrated suffix.
             boundary = b"\n# Process Phase\n\n"
             assert body.count(boundary) == 1
             suffix = body[body.index(boundary):]
             assert b"process-milestone-phase PHASE MILESTONE" in suffix
+            assert b"status --planning --milestone NAME --phase phase-N" in suffix
             assert b"plan-rK" in suffix and b"cannot discharge a blocker" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "ca4f9043de0982fb5b90b0ce387e373cb081a85908b032508b37698882a0e834"
+                "b9cd50f4c12cad21a0799ac5f88e7b7bebd354f83c6d2ba5481fc52172a70d65"
             )
         else:
             # Keep the historical first transition above intact. Specify now binds
@@ -1114,8 +1117,9 @@ def test_paired_invocation(installed, side):
             assert b"mvp_case" in suffix and b"wave-accept NN 1 --candidate FULL_SHA --run-pytest" in suffix
             assert b"only with permission to execute project tests" in suffix
             assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
+            assert b"status --planning --phase NN" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "8bc161915c7b72ae2abae465d7fe5f822c4099b3f2c57fb27029e20044e0f527"
+                "40bcd8af264a049ccf74027a3996e54c9fc1ca8d42eadeaee6d4a6e518451b7a"
             )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)

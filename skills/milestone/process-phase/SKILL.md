@@ -596,6 +596,11 @@ searches run under the `components` skill's Consult steps and the decision.
 A capability with no recorded search is an open item, the same as an
 unharvested obligation.
 
+Keep stable `dvt-obligation` IDs and put `dvt-estimate` in §10 before approval.
+At each draft, review and amendment run `phase_tool.py status --planning --milestone NAME --phase phase-N --format json`
+or follow [the manual comparison](references/review-convergence.md#planning-growth)
+when the reader is absent. Take outside scope to the owner. Growth alone is advisory.
+
 Before the owner gate, identify what the design assumes about existing
 behavior. Record the claims in `dvt-premises` and link only those it needs
 to authorized measurements in `dvt-observations`. Leave the gate pending
@@ -754,6 +759,11 @@ A refactor **seen but deferred** is an open-questions row with a named target
 milestone. Never silent debt.
 
 ## Step 6 — Record + commit
+
+Use the same planning command with `--base BASE --candidate TIP` for
+committed work. Cite the frozen digest, original and revised ranges,
+actuals and questions as described in [the record guide](references/review-and-record.md#measured-cost).
+Keep approval and execution checks in force.
 
 Run the completed-turn checks from [required phase token recording](#required-phase-token-recording) before writing the record. Include each command’s exit, the observed coverage and any gaps with their re-verification results. A failed or missing check blocks the record until the affected work has a successful completed check under the gap rule.
 

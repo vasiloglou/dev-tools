@@ -89,7 +89,14 @@ for an exit code -- write "exited 0", not "passed"; "exited 3", not "failed".
 - Mandatory, at least one clause. Copy the owning skill's own Limits
   language rather than inventing softer wording.
 
+- For measured phases give the base and candidate, original and applicable
+  approval digests, ranges and actual additions by category, ratios where
+  known, missing evidence and the planned narrowing for the next addition.
+
 ## Open questions
+
+- Carry each cost question with its ID and next planning decision or close
+  as consumer. Keep one complete question per line.
 
 - Frontier items this run surfaced. The section is required; an empty
   list is allowed and means "this run surfaced none".

@@ -10,6 +10,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
                             [--run-pytest (red, green, verify or complete)] [--dec DEC-NNN (relock or wave-accept)]
                             [--wave W] [--candidate SHA --track ID=SHA ... [--adopt TRIAL]]
     phase_tool.py status [--phase NN|next] [--brief]
+    phase_tool.py status --planning [--milestone NAME] --phase ID [--base SHA --candidate SHA]
     phase_tool.py init --phase NN
     phase_tool.py activate --phase NN --dec DEC-NNN
     phase_tool.py roadmap list | roadmap get NN
@@ -45,6 +46,7 @@ import argparse
 import datetime
 import difflib
 import fnmatch
+import glob
 import hashlib
 import io
 import tokenize
@@ -619,8 +621,467 @@ def phase_readiness(pl, state):
     return 2, {"error": proc.stderr.strip() or "phase readiness inspector returned no report"}
 
 
+# --------------------------------------------------------------------------- planning observations
+
+
+def retained_blobs(root, ids):
+    """Read the selected Git objects once, without checkout or index access."""
+    if not ids:
+        return {}
+    batch = subprocess.run(["git", "--no-replace-objects", "cat-file", "--batch"], cwd=root,
+                           input="".join(oid + "\n" for oid in ids).encode(), capture_output=True, timeout=30)
+    stream = io.BytesIO(batch.stdout)
+    blobs = {}
+    for oid in ids:
+        header = stream.readline().split()
+        if header[:2] != [oid.encode(), b"blob"]:
+            raise ValueError("missing retained planning input")
+        blobs[oid] = stream.read(int(header[2]))
+        if stream.read(1) != b"\n":
+            raise ValueError("incomplete retained planning input")
+    return blobs
+
+
+def retained_drafts(root, revision, paths):
+    """Replay path deltas in first-parent order, including deletions and reversions."""
+    raw = git(root, "--no-replace-objects", "log", "--first-parent", "--reverse", "--raw",
+              "--no-abbrev", "--no-renames", "--format=%H", "-z", revision, "--", *paths)
+    if raw is None:
+        raise ValueError("Git planning history unavailable")
+    fields = iter(raw.rstrip("\0").split("\0") if raw else ())
+    changes, ids = {}, set()
+    for field in fields:
+        if not field.startswith(("\n:", ":")):
+            revision = field
+            changes[revision] = {}
+            continue
+        _, mode, _, oid, action = field.split()
+        path = next(fields)
+        if mode not in ("100644", "100755", "000000"):
+            raise ValueError("expected ordinary planning files")
+        changes[revision][path] = None if action == "D" else oid
+        if action != "D":
+            ids.add(oid)
+    blobs = retained_blobs(root, ids)
+    files = {}
+    for revision, delta in changes.items():
+        for path, oid in delta.items():
+            if oid:
+                files[path] = blobs[oid]
+            else:
+                files.pop(path, None)
+        yield revision, files.copy()
+
+
+def planning_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate planning field")
+    return fields
+
+
+def planning_rows(text, marker):
+    for line in text.splitlines():
+        if line.startswith(marker + " "):
+            row = json.loads(line[len(marker):], object_pairs_hook=planning_fields)
+            if not isinstance(row, dict):
+                raise ValueError(f"expected an object after {marker}")
+            yield row
+
+
+def obligation_map(text):
+    result = {}
+    for row in planning_rows(text, "dvt-obligation"):
+        fields = {"id", "defer"} if "defer" in row else {"id", "producer", "consumer"}
+        if (not fields <= row.keys() <= fields | {"scope"}
+                or any(not isinstance(v, str) or not v.strip() for v in row.values())
+                or row["id"] in result):
+            raise ValueError("expected distinct obligation IDs with producer and consumer or deferral target")
+        result[row.pop("id")] = row
+    return result
+
+
+def outside_scope(rows):
+    return sorted(key for key, row in rows.items() if row.get("scope") == "outside")
+
+
+def phase_sections(data):
+    """Slice the original bytes at phase and enclosing section boundaries."""
+    boundary = rb"(?im)^#{1,3}[ \t]+(?:(?:4[.)][ \t]+)?phase[ \t-]+([1-9]\d*[a-z]?)\b|\d+[.)][ \t]+)"
+    section = None
+    for match in re.finditer(boundary, data):
+        if section:
+            yield section, data[start:match.start()]
+        section = "phase-" + match[1].decode().lower() if match[1] else None
+        start = match.start()
+    if section:
+        yield section, data[start:]
+
+
+def roadmap_identity(files):
+    hashes = {Path(path).name: dedup_digest(raw) for path, raw in files.items()}
+    return dedup_digest(json.dumps(hashes, sort_keys=True).encode()), hashes
+
+
+def gate_count(text):
+    verification, lines = False, set()
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.startswith("#"):
+            verification = bool(re.search(r"\b(verification|gates|validation)\b", line, re.I))
+        if verification:
+            lines.add(i)
+    tables = sum(len(table) - 1 for table in markdown_tables(text) if table[0][0] in lines
+                 or any(re.search(r"\b(gates?|command|verification|verify|exit)\b", cell, re.I)
+                        for cell in table[0][1]))
+    tasks = len(re.findall(r"(?im)^\s*-\s*\*\*verify:\*\*\s*\S", text))
+    return tables + tasks
+
+
+def measure_draft(files, milestone, revision):
+    """Separate the plan total from each local section or file. Never fold specs into plan words."""
+    parts = {Path(name).name: raw for name, raw in files.items()}
+    if milestone:
+        data = parts.pop(f"{milestone}-plan.md", None)
+        if data is not None:
+            parts["plan"] = data
+            for key, section in phase_sections(data):
+                if key in parts:
+                    raise ValueError(f"duplicate phase heading {key}")
+                parts[key] = section
+    elif parts:
+        parts["plan"] = b"\n".join(parts.values())
+    snapshot = {}
+    for key, raw in parts.items():
+        text = raw.decode()
+        digest = roadmap_identity(files)[0] if not milestone and key == "plan" else dedup_digest(raw)
+        rows = obligation_map(text)
+        snapshot[key] = dict(sha256=digest, words=len(text.split()), gates=gate_count(text),
+                             obligations=len(rows), revision=revision, declarations=rows)
+    return snapshot
+
+
+def obligation_changes(old, current):
+    common = old.keys() & current.keys()
+    moved = {key: {field: current[key][field] for field in ("producer", "consumer")}
+             for key in sorted(common) if "producer" in old[key] and "producer" in current[key]
+             and old[key]["producer"] != current[key]["producer"]}
+    deferred = {key: row["defer"] for key, row in current.items()
+                if "defer" in row and old.get(key, {}).get("defer") != row["defer"]}
+    return dict(added=sorted(current.keys() - old.keys()), removed=sorted(old.keys() - current.keys()),
+                deferred=deferred, transfers=moved)
+
+
+def growth_item(history, current):
+    """Keep the first retained bytes and the last version distinct from the current one."""
+    initial = history[0] if history else None
+    previous = next((row for row in reversed(history) if not current or row["sha256"] != current["sha256"]), None)
+    baselines = dict(initial=initial, previous=previous)
+    warnings = [key for key, row in baselines.items()
+                if row and row["words"] and current and current["words"] * 4 > row["words"] * 5]
+    rows = current["declarations"] if current else {}
+    changes = {key: obligation_changes(row["declarations"], rows) if row else None
+               for key, row in baselines.items()}
+    status = "missing" if not current else "empty" if not current["words"] else "new" if not initial else "retained"
+    return dict(**baselines, current=current, growth_warnings=warnings, changes=changes, status=status)
+
+
+def producer_order(name):
+    match = re.fullmatch(r"(?:phase-)?(\d+(?:\.\d+)*)([a-z]?)", name)
+    if match:
+        return tuple(map(int, match[1].split("."))), match[2]
+
+
+def planning_signals(items):
+    outside, early, transfers = set(), {}, {}
+    for item in items.values():
+        rows = item["current"]["declarations"] if item["current"] else {}
+        outside.update(outside_scope(rows))
+        for key, row in rows.items():
+            producer = producer_order(row.get("producer", ""))
+            consumer = producer_order(row.get("consumer", ""))
+            if producer and consumer and producer < consumer:
+                early[key] = row
+        for label, changes in item["changes"].items():
+            if changes:
+                for key, row in changes["transfers"].items():
+                    transfers.setdefault((label, row["producer"]), set()).add(key)
+    warnings = {phase for (_, phase), ids in transfers.items() if len(ids) >= 3}
+    return dict(owner_required=bool(outside), outside=sorted(outside), early=early,
+                transfer_warnings=sorted(warnings), changes=items["plan"]["changes"])
+
+
+def growth_view(pl, folder, phase, milestone):
+    patterns = [f"{milestone}-plan.md", "phase-*-spec.md"] if milestone else [f"{phase}-*-PLAN.md"]
+    if folder.resolve() != folder:
+        raise ValueError("redirected planning folder")
+    paths = [":(glob)" + glob.escape(folder.relative_to(pl.root).as_posix()) + "/" + pat for pat in patterns]
+    history, reason = {}, None
+    try:
+        if git(pl.root, "rev-parse", "--is-shallow-repository") != "false\n":
+            raise ValueError("incomplete Git history")
+        for rev, files in retained_drafts(pl.root, "HEAD", paths):
+            for key, row in measure_draft(files, milestone, rev).items():
+                history.setdefault(key, []).append(row)
+    except ValueError as exc:
+        history, reason = {}, str(exc)
+    files = {}
+    for pattern in patterns:
+        for path in sorted(folder.glob(pattern)):
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("expected ordinary planning files")
+            files[path.name] = path.read_bytes()
+    current = measure_draft(files, milestone, "worktree")
+    keys = history.keys() | current.keys() | {"plan"}
+    if milestone:
+        keys.add(phase + "-spec.md")
+    items = {key: growth_item(history.get(key, []), current.get(key)) for key in sorted(keys)}
+    if reason:
+        for item in items.values():
+            item["status"] = "unknown history"
+    return dict(items=items, reason=reason, **planning_signals(items))
+
+
+COST_CATEGORIES = ("source", "tests", "fixtures", "generated")
+
+
+def estimate_ranges(data, spec):
+    text = data.decode()
+    if spec:
+        sections = re.split(r"(?m)^#{1,3}[ \t]+(\d+)[.)]?(?=[ \t\r\n]|$)", text)
+        sizes = [body for number, body in zip(sections[1::2], sections[2::2]) if number == "10"]
+        text = sizes[0] if len(sizes) == 1 else ""
+    estimates = list(planning_rows(text, "dvt-estimate"))
+    if len(estimates) != 1:
+        return {}
+    row, = estimates
+    return {key: pair for key, pair in row.items() if key in COST_CATEGORIES
+            and isinstance(pair, list) and len(pair) == 2 and all(type(n) is int for n in pair)
+            and 0 <= pair[0] <= pair[1]}
+
+
+def frozen_estimate(revision, digest, files, *, spec=False):
+    estimates = []
+    for raw in files:
+        try:
+            estimates.append(estimate_ranges(raw, spec))
+        except ValueError:
+            estimates.append({})
+    ranges = {key: [sum(row[key][i] for row in estimates) for i in (0, 1)]
+              for key in COST_CATEGORIES if all(key in row for row in estimates)}
+    return dict(revision=revision, sha256=digest, estimates=ranges)
+
+
+def roadmap_estimate(files, phase, revision):
+    plans = {path: raw for path, raw in files.items() if path.endswith("-PLAN.md")}
+    folders = {Path(path).parent for path in plans}
+    if len(folders) != 1:
+        return None
+    folder, = folders
+    digest, hashes = roadmap_identity(plans)
+    state = parse_frontmatter(files.get(f"{PLANNING}/STATE.md", b"").decode())
+    manifest = folder / f"{phase}-EVIDENCE/dedup/plan-sets/{digest}.json"
+    try:
+        pointers = json.loads(state.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
+        record = json.loads(files.get(manifest.as_posix(), b"null"), object_pairs_hook=planning_fields)
+    except ValueError:
+        return None
+    if (not isinstance(pointers, dict) or pointers.get(phase) != digest
+            or record != dict(version=1, phase=phase, files=hashes) or type(record["version"]) is not int):
+        return None
+    return frozen_estimate(revision, digest, plans.values())
+
+
+def prose_decision(ruling):
+    """Recognize an explicit decision immediately preceding the bound inputs."""
+    final = ruling.rstrip().split("\n")[-1]
+    if final in ("Owner approved the spec and estimates on these bytes.",
+                 "Delegated (auto=true) approved the spec and estimates on these bytes."):
+        return True
+    delegated = re.search(r"(?m)^\d{4}-\d\d-\d\d · delegated approval \(auto=true\)[.,]", ruling)
+    return bool(delegated and re.match(r"Adopt §\d+, the verification scope and estimates on these bytes\.", final))
+
+
+def prose_estimate(files, folder, milestone, phase, revision):
+    plan, spec = f"{milestone}-plan.md", f"{phase}-spec.md"
+    gate = files.get(f"{folder}/{phase}-gate.md", b"").decode().replace("\r\n", "\n")
+    ruling, _, inputs = gate.partition("\n## Bound inputs (SHA-256)\n")
+    if not prose_decision(ruling) or gate.count("## Bound inputs (SHA-256)") != 1:
+        return None
+    hashes = {}
+    for name in (plan, spec):
+        raw = files.get(f"{folder}/{name}")
+        if not raw:
+            return None
+        hashes[name] = dedup_digest(raw)
+        matches = re.findall(r"(?m)^[ \t]*([a-f0-9]{64})[ \t]+" + re.escape(name) + r"[ \t]*$", inputs)
+        if matches != [hashes[name]]:
+            return None
+    return frozen_estimate(revision, hashes[spec], [files[f"{folder}/{spec}"]], spec=True)
+
+
+def native_estimates(pl, milestone, phase, base):
+    """Replay the existing approval chain entirely at the chosen revision."""
+    adapter = native_adapter()
+    db = adapter["Checkout"](pl.root, sys.modules[__name__], revision=base)
+    unit = adapter["Milestone"](db, PLANNING, milestone, phase)
+    versions = db.history(base, unit.approval)
+    present = [rev for rev in versions if db.tree(rev, unit.approval)]
+    if not present:
+        return [], None
+    unit.approval_history(present[-1])
+    history = []
+    for rev in present:
+        raw = db.historical(rev, unit.spec, "NO_SPEC")
+        history.append(frozen_estimate(rev, dedup_digest(raw), [raw], spec=True))
+    if present[-1] != base:
+        try:
+            unit.approval_at(base)
+        except adapter["Refusal"]:
+            return history, None
+    return history, history[-1]
+
+
+def estimate_history(pl, milestone, phase, base):
+    """Only a binding still present at base can supply the denominator."""
+    if milestone:
+        folder = f"{PLANNING}/milestones/{milestone}/notes"
+        paths = [":(literal)" + folder + "/" + name for name in
+                 (f"{milestone}-plan.md", f"{phase}-spec.md", f"{phase}-gate.md", f"{phase}-approval.json")]
+    else:
+        prefix = f":(glob){glob.escape(PLANNING)}/phases/{phase}-*/{phase}-"
+        paths = [f":(literal){PLANNING}/STATE.md", prefix + "*-PLAN.md", prefix + "EVIDENCE/dedup/plan-sets/*.json"]
+    history, current = [], None
+    for rev, files in retained_drafts(pl.root, base, paths):
+        if milestone:
+            if f"{folder}/{phase}-approval.json" in files:
+                return native_estimates(pl, milestone, phase, base)
+            current = prose_estimate(files, folder, milestone, phase, rev)
+        else:
+            current = roadmap_estimate(files, phase, rev)
+        if current and (not history or current["sha256"] != history[-1]["sha256"]):
+            history.append(current)
+    return history, current
+
+
+def cost_category(path):
+    folders = set(Path(path).parts[:-1])
+    if path.startswith(PLANNING + "/"):
+        return "planning"
+    if {"generated", "build", "dist", "plugins"} & folders or ".generated." in Path(path).name:
+        return "generated"
+    if {"fixtures", "fixture"} & folders:
+        return "fixtures"
+    if {"test", "tests"} & folders or Path(path).name.startswith("test_"):
+        return "tests"
+    return "source"
+
+
+def added_lines(root, base, candidate):
+    raw = git(root, "--no-replace-objects", "diff", "--numstat", "-z", "--no-ext-diff", "--no-textconv",
+              "--find-renames=50%", "--ignore-submodules=none", base, candidate, "--")
+    if raw is None:
+        raise ValueError("Git added lines unavailable")
+    records = iter(raw.rstrip("\0").split("\0") if raw else ())
+    for record in records:
+        added, _, path = record.split("\t", 2)
+        if not path:
+            next(records)  # Git gives the old and new paths separately for renames.
+            path = next(records)
+        yield path, int(added) if added.isdigit() else None
+
+
+def actual_paths(root, base, candidate):
+    paths = {name: {} for name in (*COST_CATEGORIES, "planning")}
+    unknown = []
+    for path, count in added_lines(root, base, candidate):
+        if count is None:
+            unknown.append(path)
+        paths[cost_category(path)][path] = count
+    return paths, unknown
+
+
+def measured_category(paths, estimate, original):
+    added = sum(count for count in paths.values() if count is not None)
+    upper = estimate[1] if estimate else None
+    if upper is None:
+        status = "unestimated"
+    elif not upper:
+        status = "zero upper bound"
+    elif None in paths.values():
+        status = "incomplete"
+    else:
+        status = "measured"
+    ratio = added / upper if status == "measured" else None
+    return dict(estimate=estimate, original=original, paths=paths, added=added, ratio=ratio, status=status)
+
+
+def cost_comparison(root, base, candidate, history, approved, reason):
+    original = next((row for row in history if row["estimates"]), {})
+    paths, unknown = actual_paths(root, base, candidate)
+    rows, questions = {}, []
+    for key in COST_CATEGORIES:
+        estimate = approved.get("estimates", {}).get(key)
+        row = rows[key] = measured_category(paths[key], estimate, original.get("estimates", {}).get(key))
+        if row["ratio"] is not None and row["added"] > estimate[1] * 2:
+            questions.append(dict(id="cost-" + key, category=key, consumer="next planning decision or close",
+                                  question=f"Why did {key} add {row['added']} lines against {estimate[1]}, "
+                                           "and how can we narrow the next addition?"))
+    return dict(base=base, candidate=candidate, estimate_sha256=approved.get("sha256"),
+                original_sha256=original.get("sha256"), approvals=history, categories=rows, unknown=unknown,
+                planning=paths["planning"], questions=questions, reason=reason)
+
+
+def estimate_actual(pl, milestone, phase, base, candidate):
+    for rev in (base, candidate):
+        if (not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", rev)
+                or git(pl.root, "--no-replace-objects", "rev-parse", "--verify", rev + "^{commit}") != rev + "\n"):
+            raise ValueError("supply full Git commit IDs for base and candidate")
+    if git(pl.root, "--no-replace-objects", "merge-base", "--is-ancestor", base, candidate) is None:
+        raise ValueError("candidate must descend from base")
+    try:
+        if git(pl.root, "rev-parse", "--is-shallow-repository") != "false\n":
+            raise ValueError("incomplete Git history")
+        history, approved = estimate_history(pl, milestone, phase, base)
+        reason = None if approved else "missing or stale approval binding at base"
+        if approved and not approved["estimates"]:
+            reason = "missing or incomplete dvt-estimate at approval"
+    except (ValueError, KeyError, TypeError, ToolError) as exc:
+        history, approved, reason = [], None, f"unestimated: {exc}"
+    return cost_comparison(pl.root, base, candidate, history, approved or {}, reason)
+
+
+def planning_status(pl, args):
+    if not args.phase or args.brief:
+        raise ToolError("USAGE", "select --phase for --planning without --brief")
+    try:
+        dedup_path(PLANNING)
+        if args.milestone is not None:
+            if (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", args.milestone)
+                    or not re.fullmatch(r"phase-[1-9]\d{0,3}[a-z]?", args.phase)):
+                raise ValueError("select a milestone name and canonical phase-N")
+            phase = args.phase
+            folder = pl.dir / "milestones" / args.milestone / "notes"
+        else:
+            phase = norm_phase(args.phase)
+        if args.base is not None or args.candidate is not None:
+            if not args.base or not args.candidate:
+                raise ValueError("supply --base and --candidate together")
+            return dict(estimate_actual=estimate_actual(pl, args.milestone, phase, args.base, args.candidate))
+        if not args.milestone:
+            folder = pl.phase_dir(phase)
+            if not folder:
+                raise ValueError("missing roadmap phase folder")
+        return dict(planning_growth=growth_view(pl, folder, phase, args.milestone))
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        raise ToolError("PLANNING", str(exc)) from exc
+
+
 def cmd_status(pl: Planning, args) -> dict:
+    if getattr(args, "planning", False):
+        return planning_status(pl, args)
     pl.require()
+    if any(getattr(args, opt, None) is not None for opt in ("milestone", "base", "candidate")):
+        raise ToolError("USAGE", "select --planning for --milestone or an estimate comparison")
     state = pl.state()
     if str(args.phase or "").strip().lower() == "next":
         nn = next_phase(pl, state)
@@ -5602,6 +6063,10 @@ def build_parser() -> Parser:
     p = sub.add_parser("status", parents=[common])
     p.add_argument("--phase")
     p.add_argument("--brief", action="store_true")
+    p.add_argument("--planning", action="store_true", help="compare retained planning drafts")
+    p.add_argument("--milestone", action=SingleValue)
+    p.add_argument("--base", action=SingleValue, help="approved estimate commit ID")
+    p.add_argument("--candidate", action=SingleValue, help="measured descendant commit ID")
     sub.add_parser("init", parents=[common]).add_argument("--phase", required=True)
     p = sub.add_parser("activate", parents=[common])
     p.add_argument("--phase", required=True)

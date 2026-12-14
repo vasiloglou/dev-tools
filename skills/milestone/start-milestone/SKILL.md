@@ -179,6 +179,26 @@ its predecessor. The last core phase must select this exact requirement
 and command. Every addition depends directly or transitively on its proof.
 The executable check must judge the output described by `expected`.
 
+Under §4 use `### Phase 1` headings and give each obligation a stable ID,
+producer and first consumer. Preserve the ID when moving it. For example,
+
+```text
+dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}
+dvt-obligation {"id":"csv","defer":"export milestone"}
+```
+
+At each retained draft, review and amendment compare the plan, phase sections
+and specs with the first and previous versions. Use the selected phase ID.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" status --planning --milestone NAME --phase phase-1 --format json
+```
+
+Use the [counting rules](../process-phase/references/review-convergence.md#planning-growth)
+by hand if a sync omits this reader. Put measurements in the review or
+record outside the measured files. Use the last phase's actual costs and
+open questions to narrow the next addition within the existing grant.
+
 Name the actual plan driver. Commit the draft before the independent review.
 Follow [plan rounds and approval](../process-phase/references/review-convergence.md#plan-rounds-and-approval).
 Classify the original seat IDs before repair. One round is the default,

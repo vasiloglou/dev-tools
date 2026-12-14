@@ -233,6 +233,10 @@ locked contract test. Independent plan review defaults to zero rounds.
 If selected, keep `dvt-plan-review` and evidence for the whole set through
 gaps. Approve the whole set, then advance to `plan_approved`.
 
+Give each plan a `dvt-estimate` and stable `dvt-obligation` IDs. At each
+draft, review and amendment use `phase_tool.py status --planning --phase NN --format json`.
+Check the whole set. Hold outside scope for the owner. Treat growth as advice.
+
 Details: `references/plan.md`; template: `templates/PLAN.md`.
 
 ## Step 4 — Implement
@@ -254,6 +258,10 @@ Escalate a repeated unresolved cause or an actual scope/contract/safety decision
 Locked test changes still require the user's approval, a DEC, a re-lock and a
 separate test commit. Project invariants (`project.md`, Step 0) still apply; no
 silent paid calls.
+
+Use the same planning command with `--base BASE --candidate TIP` for
+committed work. Include the original estimate, revisions, actuals and
+cost questions in the summary. Narrow the next addition within the grant.
 
 Keep a concise task/plan summary, check the lock, and advance to `implemented`
 when required focused/acceptance tests pass.

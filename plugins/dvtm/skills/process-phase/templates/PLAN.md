@@ -32,6 +32,12 @@ autonomous: true
 ## Objective
 <!-- What this plan delivers, in one paragraph, and which acceptance tests it turns green. -->
 
+## Obligations and estimated additions
+<!-- Replace the examples with one line per stable ID and one dvt-estimate for this plan.
+     Omit unknown categories. A zero upper bound means no additions expected.
+     dvt-obligation {"id":"list","producer":"01","consumer":"01"}
+     dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[0,0],"generated":[0,0]} -->
+
 ## Reuse
 <!-- components skill, Consult. `check --plan` requires searched: and external:, plus reuse: with existing COMPONENTS.md ids or new_component: with a reason. -->
 searched: <queries (${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py search ...), git grep on earlier phase branches>

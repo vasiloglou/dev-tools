@@ -330,6 +330,37 @@ For a project using coders, the supervisor stamps the re-lock commit with its ow
 
 ## 6. Summary, pausing, leaving
 
+For committed work, use the full IDs of the approved set before the work
+and its measured descendant. Run from the project root
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" status --planning --phase NN --base BASE --candidate TIP --format json
+```
+
+Check `ok` and copy `data.estimate_actual` into the summary outside the
+plans. Cite `base`, `candidate`, `original_sha256`, `estimate_sha256` and
+`approvals`. The state pointer and manifest at BASE must match every plan.
+Use the sum across that set, including later waves. A missing range in
+one plan leaves that category unestimated. Label partial work. Cite a
+shared observation once across summaries and avoid adding it twice.
+
+For each category give `original`, applicable `estimate`, `added`, `paths`
+and `ratio`. Check the classification against the project. Git numstat
+counts added lines once per destination, including edits in detected
+renames (50% similarity). Pure renames and deletions add zero. Separate
+the planning folder. Generated, build, dist and plugins directories and
+`.generated.` filenames take priority over fixture or fixtures directories,
+then test or tests directories and `test_` files. The remainder is source.
+Preserve `reason` and `unknown` paths. A ratio requires complete counts
+and a known positive ceiling.
+
+Copy `questions` with IDs and consumers for results above twice a positive
+upper bound. For example, 9,500 fixture lines against 2,700 raise
+`cost-fixtures`. Exactly 5,400 do not. At the next planning decision or
+close, explain the difference and how to narrow the method, for example
+by reusing a representative fixture. Keep the approved contract and
+budget checkpoints intact.
+
 - Record material deviations briefly. One that changes a LOCKED CX, a thesis or a test needs a human gate. DISCRETION choices get a one-line rationale.
 - Per plan, write `NN-MM-SUMMARY.md` (`templates/SUMMARY.md`): commits, focused tests/results, material deviations and unresolved failures. Do not create per-round evidence packets. Commit `docs(NN-MM): summary`.
 - For a counted WIP commit in a project using coders, stamp the coder or coders who wrote the staged work and immediately check `--base HEAD~1`. Resolve unknown authorship with the owner before committing.

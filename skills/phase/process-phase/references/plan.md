@@ -98,6 +98,44 @@ Plan for parallelism explicitly. A strictly sequential chain is the most expensi
 - Show the example at the first checkpoint. On a miss, report the blocker and smallest recovery. Once the case succeeds, choose the smallest ready approved addition and preserve the original example. Keep deferred work and its destination in the plan. Changing a required outcome needs an owner ruling.
 - A task should normally land within one to two hours.
 
+### 3.3 Retain a comparison
+
+Give each obligation one stable ID across the phase's plans. Name the
+producing phase and first mandatory consumer by phase ID or give a
+deferral destination. Mark work outside the grant explicitly.
+Give each plan one estimate of added lines using integer [low, high]
+ranges. Time budgets and per-round limits stay independent. For example,
+
+```text
+dvt-obligation {"id":"list","producer":"01","consumer":"01"}
+dvt-obligation {"id":"report","producer":"01","consumer":"02","scope":"outside"}
+dvt-obligation {"id":"csv","defer":"phase 03"}
+dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[0,0],"generated":[0,0]}
+```
+
+At each retained draft, review and gap amendment run from the project root
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" status --planning --phase NN --format json
+```
+
+Check `ok` even on exit 0. Compare `data.planning_growth.items.plan`
+(the whole set) and each filename. Cite `initial` (first retained Git
+bytes), `previous` (last distinct version on first-parent history) and
+`current` (worktree) by revision and SHA-256. Keep new, empty, missing
+or unknown baselines explicit. Count whitespace-separated words including
+Markdown, distinct IDs, verify lines and gate table rows including those
+under Verification, Validation or Gates. Compare `changes` against both
+baselines for additions, cuts, deferral targets and transfers. Explain
+each `early` producer or move its work to its first consumer.
+
+Inspect word growth above 25% from a positive baseline and three or more
+distinct transfers to a phase. For 200 → 225 → 250 words neither comparison
+warns. At 251 only `initial` warns. Record the explanation outside the plans.
+`owner_required` flags explicit outside scope. Seek the owner's ruling for
+any work beyond the grant regardless of size. Warnings cannot approve or
+block work. Retain every existing plan check and review stop.
+
 ## 4. Constitution check
 
 Check each plan against the manifesto's theses and the software contract. Fail the plan if any of these holds:

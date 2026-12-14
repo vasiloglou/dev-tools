@@ -309,16 +309,17 @@ def route(pl, args, tool, workflow="milestone"):
 class Checkout:
     """One Git snapshot with byte checks independent of filters or assume-unchanged."""
 
-    def __init__(self, root, tool):
+    def __init__(self, root, tool, *, revision=None):
         self.root = root
         self.tool = tool
-        self.head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
+        self.live = revision is None
+        self.head = revision or git(root, "rev-parse", "--verify", "HEAD").decode().strip()
         roots = git(root, "rev-list", "--max-parents=0", self.head).decode().splitlines()
         require(len(roots) == 1 and git(root, "rev-parse", "--is-shallow-repository").strip() == b"false",
                 "HISTORY", "need complete Git history with a single project root")
         self.project = roots[0]
         self.branch = git(root, "branch", "--show-current").decode().strip()
-        require(self.branch, "BAD_BRANCH", "detached HEAD cannot own a milestone phase")
+        require(not self.live or self.branch, "BAD_BRANCH", "detached HEAD cannot own a milestone phase")
         self.files = {}
         self.trees = {}
         self.blobs = {}
@@ -364,6 +365,10 @@ class Checkout:
         return self.blobs[entry[1]]
 
     def read(self, path, code="BAD_RECORD", optional=False):
+        if not self.live:
+            if optional and not self.tree(self.head, path):
+                return None
+            return self.historical(self.head, path, code)
         if path in self.files:
             return self.files[path]
         source = safe(self.root, path)
@@ -776,7 +781,7 @@ class Milestone:
         if self.legacy(rev, record, optional=self.contracts[rev] is not None):
             self.legacy_reviews.add(rev)
         else:
-            self.plan_review(revision, path, rev == self.git.head)
+            self.plan_review(revision, path, self.git.live and rev == self.git.head)
         return dict(**self.unit, project_sha256=digest(project), plan_sha256=digest(plan),
                     plan_record=record, plan_record_sha256=digest(self.read(rev, path, "BAD_RECORD")))
 
@@ -792,7 +797,7 @@ class Milestone:
         require(all(re.fullmatch(RECORD, p) and not p.startswith("000-") for p in names)
                 and len({p[:3] for p in names}) == len(names) and names == sorted(names),
                 "BAD_RECORD", "invalid, duplicate, rewritten or out-of-order numbered record")
-        if rev == self.git.head:
+        if self.git.live and rev == self.git.head:
             folder = safe(self.git.root, self.home)
             current = sorted(p.name for p in folder.glob("[0-9]*-*.md"))
             staged = git(self.git.root, "ls-files", "-z", "--", pattern)
@@ -1020,7 +1025,8 @@ class Milestone:
             self.execution.validate(receipt, rev)
         return binding, receipt, digest(raw)
 
-    def state(self, revision):
+    def approval_history(self, revision):
+        """Validate the approval chain independently of later execution checkpoints."""
         binding, receipt, latest = self.approval_at(revision)
         previous, versions = None, {}
         clarified = set()
@@ -1061,6 +1067,10 @@ class Milestone:
             previous = sha
             versions[sha] = row
         require(previous == latest, "BAD_APPROVAL", "approval not in the current history")
+        return binding, receipt, latest, versions, clarified
+
+    def state(self, revision):
+        binding, receipt, latest, versions, clarified = self.approval_history(revision)
         status, checkpoint, start, activation = self.checkpoint(revision, versions, latest)
         return State(binding, receipt, latest, status, checkpoint, start, activation, frozenset(clarified))
 

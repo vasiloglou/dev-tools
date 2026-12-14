@@ -643,6 +643,31 @@ checks: [&quot;plans&quot;]
 warnings: []</pre></div>
   <p class="caption">Two plans written for this capture, in a scratch project built the way the tests build one. Both name <code>cli.py</code> and neither waits for the other. Once the second plan depends on the first, the check is clean.</p>
   <p>The capture shows a legacy phase where this check was advisory. For new phases <code>advance --to plan_approved</code> requires a clean result, including after gaps. Repeating <code>init</code> identifies older phases and preserves their rules. A generated file, such as the component index, may be named by both plans.</p>
+  <h3 id="planning-growth">Compare the whole plan set</h3>
+  <p>At every retained draft, review and amendment run
+    <code>phase_tool.py status --planning --phase 01 --format json</code>.
+    Check <code>ok</code>, then <code>data.planning_growth.items</code> for
+    each plan and the total. Compare words, gates and obligations with the
+    first and previous distinct versions. Report missing history.
+    Growth above 25% and three transfers into one phase prompt a discussion.
+    Neither changes plan approval or dispatch.</p>
+  <p>Keep a stable ID such as
+    <code>dvt-obligation {"id":"list","producer":"01","consumer":"02"}</code>.
+    Explain why an earlier phase must produce it. Preserve its ID if deferred
+    and name the destination. Mark work beyond the grant with
+    <code>"scope":"outside"</code> and take it to the owner at any size.</p>
+  <p>Before approval give each plan one line such as
+    <code>dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[0,0],"generated":[0,0]}</code>.
+    For the summary add <code>--base BASE --candidate TIP</code> to the
+    command, substituting the approved and tested full commit IDs.
+    The state pointer and manifest at BASE bind every plan, including
+    later waves. Omitting a category in one plan leaves its total unknown.</p>
+  <p>From <code>data.estimate_actual</code> cite both commits, original
+    and revised digests and estimates, paths, actual additions and unknowns.
+    A missing or zero upper estimate gives no ratio. For 121 added source
+    lines against a set ceiling of 60, carry <code>cost-source</code> into
+    the next planning decision or close. At 120 there is no question.
+    Use the answer to narrow the method while keeping the promised result.</p>
   <h3>Optional plan review</h3>
   <p>Roadmaps start with zero independent plan reviews. If you select one, put
     <code>dvt-plan-review</code> in the first plan and review the committed set in
