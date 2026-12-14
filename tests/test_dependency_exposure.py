@@ -442,10 +442,12 @@ ROUTE = ".devtools/workflow-routing.json"
 TOOL = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
 
 
-def git(root, *args):
-    return subprocess.check_output(["git", "-c", "core.hooksPath=/dev/null", *args], cwd=root,
-                                   env=dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull),
-                                   text=True).strip()
+def git(root, *args, stdin=None):
+    search = os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep) if os.path.isabs(p))
+    env = dict(PATH=os.defpath, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_ALLOW_PROTOCOL="")
+    return subprocess.check_output([shutil.which("git", path=search), "-c", "core.hooksPath=/dev/null",
+                                    "-c", "user.name=Example", "-c", "user.email=example@example.invalid", *args],
+                                   cwd=root, env=env, input=stdin, text=True).strip()
 
 
 def freeze(root):
@@ -482,11 +484,13 @@ def project(tmp_path, case=None, delivery="dvtp"):
     return root
 
 
-def preview(root, base, wave=1, *, source="src", phase="01", tool=TOOL, harness=None, error=False, **extra):
+def preview(root, base, wave=1, *, source="src", phase="01", tool=TOOL, harness=None, error=False,
+            options=(), **extra):
     args = [*PYTHON, tool, "--format", "json", "wave-exposure", phase, str(wave), "--base", base,
             "--source-root", source]
     if harness:
         args += ["--harness", harness]
+    args.extend(options)
     result = subprocess.run(args, cwd=root, env=dict(os.environ, **extra), capture_output=True, text=True)
     assert not result.stderr and str(root) not in result.stdout and "PRIVATE_TEXT" not in result.stdout
     report = json.loads(result.stdout)
@@ -685,6 +689,13 @@ def test_preview_delivery(tmp_path, delivery, harness):
     data = preview(root, base, tool=tool, harness=harness)
     assert len(data["pairs"]) == 1 and data["plans"][0]["path"].startswith("notes/phases/")
     assert snapshot(root) == before
+    record = assembly(root, data, "repair")
+    options = pin(root, record)
+    before = snapshot(root)
+    checked = preview(root, base, tool=tool, harness=harness, options=options)
+    assert checked["comparison"]["tracked"] == COMPARISONS["repair"]["tracked"]
+    preview(root, base, tool=tool, harness=harness, options=options[:-1] + ["0" * 64], error=True)
+    assert snapshot(root) == before
     saved = json.loads((root / ROUTE).read_bytes())
     for change in (dict(workflow="milestone"), dict(delivery={"codex": "disabled", "claude": "disabled"},
                                                     providers={})):
@@ -692,6 +703,8 @@ def test_preview_delivery(tmp_path, delivery, harness):
         before = snapshot(root)
         refused = preview(root, base, tool=tool, harness=harness, error=True)
         assert refused["code"] == "WORKFLOW" and refused["hint"]
+        refused = preview(root, base, tool=tool, harness=harness, options=options, error=True)
+        assert refused["code"] == "WORKFLOW"
         assert snapshot(root) == before
     if delivery == "sync":
         (root / ROUTE).write_text(json.dumps(saved))
@@ -939,3 +952,213 @@ def test_preview_invalid_task_diagnostic(tmp_path, change):
     edit_plan(root, "01-04", "auto\n- **files:** `src/books/save_run.py`\n- **adds:** []", change)
     error = preview(root, freeze(root), error=True)
     assert "01-04" in error["message"] and "task" in error["message"]
+
+
+COMPARISON_KEYS = ROOT / "tests/fixtures/dependency-exposure-phase-3"
+ASSIGNMENTS = json.loads((COMPARISON_KEYS / "tracks.json").read_bytes())
+COMPARISONS = json.loads((COMPARISON_KEYS / "expected.json").read_bytes())
+CROSS = json.loads((COMPARISON_KEYS / "cross.json").read_bytes())
+OFFERS = "src/books/stops/offers.py"
+TRANSLATE = "src/books/translate.py"
+
+
+def branch(root, base, files, message):
+    """Make and verify one independent descendant in the disposable repository."""
+    git(root, "read-tree", base)
+    for name, text in files.items():
+        if text is None:
+            git(root, "update-index", "--force-remove", "--", name)
+        else:
+            blob = git(root, "hash-object", "-w", "--stdin", stdin=text)
+            git(root, "update-index", "--add", "--cacheinfo", "100644", blob, name)
+    tip = git(root, "commit-tree", git(root, "write-tree"), "-p", base, "-m", message)
+    assert git(root, "rev-parse", tip + "^") == base
+    assert git(root, "diff", "--no-renames", "--name-only", base, tip).splitlines() == sorted(files)
+    return tip
+
+
+def assembly(root, data, case, *, changes=None, assignment=None):
+    assignment = ASSIGNMENTS[case] if assignment is None else assignment
+    if changes is None:
+        changes = CROSS if case == "cross" else {
+            p: (EXAMPLE / case / p).read_text() for paths in assignment.values() for p in paths}
+    base = data["base"]
+    tracks = {key: branch(root, base, {p: changes[p] for p in files}, key) for key, files in assignment.items()}
+    candidate = branch(root, base, changes, "assembled")
+    return dict(version=1, input_id=data["input_id"], base=base, phase=data["phase"], wave=data["wave"],
+                attempt="sample-1", stage="repair" if case == "repair" else "first", candidate=candidate,
+                tracks=tracks)
+
+
+def pin(root, record, raw=None):
+    raw = json.dumps(record).encode() if raw is None else raw
+    (root / "attempt.json").write_bytes(raw)
+    return ["--candidate", record["candidate"], "--stage", record["stage"], "--manifest", "attempt.json",
+            "--manifest-sha256", hashlib.sha256(raw).hexdigest()]
+
+
+@pytest.mark.parametrize("case", ["first", "repair", "cross"])
+def test_comparison_frozen_cases(tmp_path, case):
+    root = project(tmp_path)
+    base = freeze(root)
+    data = preview(root, base)
+    assert "comparison" not in data
+    record = assembly(root, data, case)
+    options = pin(root, record)
+    (root / TRANSLATE).write_text("PRIVATE_TEXT")
+    (root / OFFERS).write_text("open('PRIVATE_TEXT', 'w').close()")
+    (root / ".planning/STATE.md").write_text("PRIVATE_TEXT")
+    git(root, "replace", record["candidate"], base)
+    git(root, "config", "diff.external", "touch PRIVATE_TEXT")
+    before = snapshot(root)
+    checked = preview(root, base, options=options, GIT_TRACE=str(root / "trace"))
+    result = checked.pop("comparison")
+    assert checked == data and snapshot(root) == before
+    assert all(result[k] == record[k] for k in ("candidate", "attempt", "stage", "tracks"))
+    assert result["manifest_sha256"] == options[-1]
+    answer = COMPARISONS[case]
+    for method in ("planned", "tracked"):
+        assert result[method] == answer[method]
+    assert result["matches"] == answer["planned"]
+    assert result["first_matches"] == (None if case == "repair" else result["matches"])
+    assert result["extra_alerts"] == (COMPARISONS["repair"]["planned"] if case == "first" else [])
+    assert result["missed_pairs"] == answer["tracked"][1:]
+    sites = [[s[k] for k in ("target", "name", "definition_line", "path", "line")] for s in result["sites"]]
+    if case != "cross":
+        assert result["coverage"] == "complete"
+        assert sites == answer["new_cross_imports"]
+        return
+    assert result["coverage"] == "partial" and result["limitations"]
+    assert sorted(sites) == sorted(answer["definition"] + s for s in answer["sites"])
+    assert set(answer["excluded"]) <= {s["name"] for s in result["excluded"]}
+    changes = {row["path"]: row for row in result["changes"]}
+    assert set(changes) == set(CROSS)
+    assert sorted(p for p, row in changes.items() if len(row["tracked"]) > 1) == answer["ambiguous_track"]
+    assert sorted(p for p, row in changes.items() if not row["tracked"]) == answer["no_track"]
+    assert sorted(p for p, row in changes.items() if not row["planned"]) == answer["no_plan"]
+    for site in result["sites"]:
+        for role, path in (("producer", site["target"]), ("consumer", site["path"])):
+            expected = sorted(k for k, paths in ASSIGNMENTS[case].items() if path in paths)
+            assert site[role]["tracked"] == expected
+            assert site[role]["planned"] == ([] if path in answer["no_plan"] else expected)
+
+
+def test_comparison_solo_and_missing_first(tmp_path):
+    root = project(tmp_path)
+    base = freeze(root)
+    initial = preview(root, base, 2)
+    unknown = preview(root, base, 2, options=["--missing-first"])["comparison"]
+    assert unknown["stage"] == "first" and unknown["coverage"] == "unknown" and unknown["limitations"]
+    assert all(unknown[k] is None for k in ("candidate", "tracked", "planned", "first_matches", "extra_alerts"))
+    later = PLANS + "/01-05-PLAN.md"
+    save = "src/books/save_run.py"
+    files = {later: (EXAMPLE / "repair" / later).read_text(), save: "def save(): pass\n",
+             "src/books/load_run.py": "from books.save_run import save\n"}
+    record = assembly(root, initial, "repair", changes=files, assignment={"01-04": [save]})
+    options = pin(root, record)
+    response = preview(root, base, 2, options=options)
+    result = response.pop("comparison")
+    assert response == initial and [p["id"] for p in response["plans"]] == EXPECTED["wave_2"]["before"]
+    assert result["first_matches"] is None and result["coverage"] == "partial"
+    assert result["planned"] == result["tracked"] == EXPECTED["wave_2"]["pair_credit"]
+    site, = result["sites"]
+    assert site["consumer"] == dict(planned=[], tracked=[])
+    solo = dict(record, candidate=record["tracks"]["01-04"], stage="first")
+    result = preview(root, base, 2, options=pin(root, solo))["comparison"]
+    assert result["coverage"] == "complete" and result["first_matches"] == []
+
+
+def test_comparison_binding_controls(tmp_path):
+    root = project(tmp_path)
+    base = freeze(root)
+    data = preview(root, base)
+    first = assembly(root, data, "first")
+    repair = assembly(root, data, "repair")
+    options = pin(root, first)
+    a, b, c = first["tracks"].values()
+    swapped = {"01-01": b, "01-02": a, "01-03": c}
+    for update in (dict(tracks=swapped), dict(candidate=repair["candidate"]), dict(stage="repair")):
+        pin(root, first | update)
+        preview(root, base, options=options, error=True)
+    pin(root, first)
+    for wrong in (options[2:], options[:4], options[:2] + options[4:], options[:-2], options + ["--missing-first"],
+                  options + ["--stage", "first"], ["--stage", "first"], options[:3] + ["repair"] + options[4:],
+                  ["--candidate", repair["candidate"]] + options[2:]):
+        preview(root, base, options=wrong, error=True)
+    (root / "alias").symlink_to("attempt.json")
+    (root / "via").symlink_to(".")
+    for name in ("alias", "via/attempt.json", "../attempt.json", ".git/HEAD", ".", str(root / "attempt.json")):
+        preview(root, base, options=options[:5] + [name] + options[6:], error=True)
+    tree = git(root, "rev-parse", "HEAD^{tree}")
+    unrelated = git(root, "commit-tree", tree, "-m", "unrelated")
+    for change in (dict(version=True), dict(wave=True), dict(phase="02"), dict(input_id="0" * 64),
+                   dict(base=b), dict(attempt=" "), dict(extra=1), dict(tracks=swapped | {"01-03": b}),
+                   dict(tracks={"01-01": a}), dict(tracks=swapped | {"01-05": unrelated}),
+                   dict(tracks=swapped | {"01-02": unrelated}), dict(tracks=swapped | {"01-01": tree}),
+                   dict(candidate=unrelated), dict(candidate=base), dict(candidate=a[:12]), dict(candidate=tree)):
+        opts = pin(root, first | change)
+        before = snapshot(root)
+        assert preview(root, base, options=opts, error=True)["code"] == "WAVE_INPUT"
+        assert snapshot(root) == before
+    for raw in (b"PRIVATE_TEXT", json.dumps(first).replace('"tracks": {', f'"tracks": {{"01-01": "{a}",').encode()):
+        preview(root, base, options=pin(root, first, raw), error=True)
+    preview(root, base, source=".", options=pin(root, first), error=True)
+
+
+@pytest.mark.parametrize("problem", ["syntax", "base-syntax", "unknown", "module", "binding", "existing",
+                                     "preexisting-use", "shared", "renamed", "async"])
+def test_comparison_exact_targets(tmp_path, problem):
+    root = project(tmp_path)
+    files = dict(CROSS)
+    assignment = {p: list(paths) for p, paths in ASSIGNMENTS["repair"].items()}
+    files = {p: files[p] for paths in assignment.values() for p in paths}
+    if problem == "base-syntax":
+        (root / OFFERS).write_text("broken 'PRIVATE_TEXT")
+    if problem == "syntax":
+        files[OFFERS] = "broken 'PRIVATE_TEXT"
+    if problem == "unknown":
+        files[OFFERS] = "pass\n"
+    if problem == "module":
+        package = OFFERS[:-3] + "/__init__.py"
+        files[package] = files[OFFERS]
+        assignment["01-01"].append(package)
+    if problem == "binding":
+        files[OFFERS] += "Permit = 0\n"
+    if problem == "existing":
+        (root / OFFERS).write_text("Permit = None\n")
+    if problem == "preexisting-use":
+        (root / TRANSLATE).write_text("from books.stops.offers import Permit\n")
+    if problem == "shared":
+        assignment["01-03"].append(OFFERS)
+    if problem == "renamed":
+        renamed = "src/books/moved.py"
+        files[renamed], files[TRANSLATE] = files[TRANSLATE], None
+        assignment["01-02"].append(renamed)
+    if problem == "async":
+        files[OFFERS] = "async def Permit(): pass\n"
+    base = freeze(root)
+    record = assembly(root, preview(root, base), "first", changes=files, assignment=assignment)
+    result = preview(root, base, options=pin(root, record))["comparison"]
+    if problem in {"async", "renamed"}:
+        assert len(result["sites"]) == 2 and result["tracked"] == COMPARISONS["repair"]["tracked"]
+        if problem == "renamed":
+            assert result["planned"] == [] and result["coverage"] == "partial"
+            assert {r["path"] for r in result["changes"]} >= {TRANSLATE, renamed}
+    else:
+        assert result["tracked"] == [] and result["matches"] == []
+        if problem == "shared":
+            assert result["planned"] == COMPARISONS["repair"]["planned"]
+        else:
+            assert result["sites"] == []
+        if problem != "existing":
+            assert result["coverage"] == "partial" and result["extra_alerts"] is None
+
+
+def test_comparison_example():
+    command = "python3 examples/dependency-exposure/compare.py"
+    assert command in README.read_text()
+    run = subprocess.run([sys.executable, command.split()[1]], cwd=ROOT, capture_output=True, text=True)
+    assert run.returncode == 0 and not run.stderr
+    assert "first" in run.stdout.lower() and "repair" in run.stdout.lower() and "ask_limit" in run.stdout
+    capture = Page(PAGE.read_text()).root.find(".//pre[@data-capture='comparison']")
+    assert "".join(capture.itertext()) == "$ " + command + "\n" + run.stdout
