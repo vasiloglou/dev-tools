@@ -48,9 +48,16 @@ def repo(tmp_path):
     return tmp_path
 
 
-def test_disposable_project_disables_background_maintenance(tmp_path):
+def test_disposable_project_disables_background_maintenance(tmp_path, monkeypatch):
     runner = runpy.run_path(str(ROOT / RUNNER))
-    project = runner["project_at"](tmp_path)
+    caller = tmp_path / "caller"
+    git(tmp_path, "init", "-q", "--template=", "-b", "main", str(caller))
+    config = caller / ".git/config"
+    original = config.read_bytes()
+    with monkeypatch.context() as parent:
+        parent.setenv("GIT_DIR", str(caller / ".git"))
+        project = runner["project_at"](tmp_path)
+    assert config.read_bytes() == original
     for key, value in (("maintenance.auto", "false"), ("gc.auto", "0")):
         actual = subprocess.check_output(["git", "config", "--local", key], cwd=project, text=True)
         assert actual.strip() == value
@@ -542,7 +549,8 @@ def test_parity_divergent_effects(repo, effect):
         change = '    if provider == "dvtm" and diagnostics is None: print("divergent behavior")\n'
     else:
         point = '        if name == receipt and content == transition:'
-        change = ('        if name == "CLAUDE.md" and "dvtm" in config["providers"].values():\n'
+        # Mutate ordinary routing without invalidating the separate readiness preview.
+        change = ('        if not args.readiness and name == "CLAUDE.md" and "dvtm" in config["providers"].values():\n'
                   '            paths[name].chmod(0o400)\n')
     assert point in text
     path.write_text(text.replace(point, change + point))
@@ -763,7 +771,8 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
                 return "foreign-id"
         raise
     if harness == {harness!r} and completed is None:
-        if {mutation!r} == "wrong-local-id" and not list_runs:
+        # Only corrupt the checkout probe. Governed completion also checks an open run.
+        if {mutation!r} == "wrong-local-id" and not list_runs and answer == harness + "-local":
             return "wrong-local-id"
         if {mutation!r} == "foreign-listing" and list_runs and json.loads(answer) == []:
             return json.dumps([{{"id": "foreign-id"}}])

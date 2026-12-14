@@ -700,7 +700,7 @@ def exercise_driver(lab):
 
     def fire(event, turn, path=None):
         data = dict(hook_event_name=event, cwd=str(lab.a), session_id=session, prompt=CANARY,
-                    turn_id=turn if lab.client == "codex" else None, transcript_path=path)
+                    turn_id=turn, transcript_path=path)
         done = subprocess.run(commands[SUBMIT if event == SUBMIT else STOP], input=canonical(data),
                               cwd=lab.a, env=lab.env, capture_output=True, timeout=15)
         assert (done.returncode, done.stdout, done.stderr) == (0, b"", b"")
@@ -721,6 +721,7 @@ def exercise_driver(lab):
             return done.stdout.strip()
 
     def start(turn):
+        lab.env["DVT_CURRENT_TURN"] = turn
         fire(SUBMIT, turn)
         run = check()
         assert re.fullmatch("[0-9a-f]{64}", run)

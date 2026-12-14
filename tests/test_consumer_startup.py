@@ -575,7 +575,8 @@ def test_r1_startup_migration(w, change):
 
     # Model the next delivery in a disposable copy. The old receipt and hooks stay intact.
     new = shutil.copytree(w.package, w.box / "upgrade" / w.package.name)
-    version = next_patch(release_version(new))
+    outgoing = release_version(new)
+    version = next_patch(outgoing)
     put_json(new / MANIFEST, dict(read(new / MANIFEST), version=version))
     module = new / Path(PLUGIN_ENTRY).with_name("hook_setup.py")
     source = module.read_text()
@@ -587,7 +588,9 @@ def test_r1_startup_migration(w, change):
     else:
         updated = body.replace("shlex.quote(BOOTSTRAP)", 'shlex.quote("# updated\\n" + BOOTSTRAP)')
     assert body != updated
-    module.write_text(source[:start] + updated + source[end:])
+    # The simulated upgrade must retain the outgoing release's vetted pair.
+    module.write_text(source[:start] + updated + source[end:] +
+                      f"\nSTARTUP_HISTORY[{outgoing!r}] = STARTUP_V1\n")
     w.package = new
     w.env["DVT_READINESS_ROOT"] = str(new)
     args = [*plugin_args(new, w.workflow, w.client), "--readiness", "--target", "main"]
