@@ -550,6 +550,23 @@
         "stdout": ""
       }
     },
+    "01d70236f1b5fd185c821601f36c41a6d682a07a799613146a685ea3c50c82c4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Local base removed_arm at devtools/plugin_parity.py:guidance line 259. The dependency-exposure entry requires the phase route on both providers. Existing milestone entry guards and the installed permission probes remain in the combined catalog. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "01db4c861b0f58aed5720961e969aeb57accad5250faee867d43343f6f3a4741": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -815,6 +832,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "02b3081335ed1385ccefc671777db8e12cc01e4864d463b7bd0ef10342c27a5f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py cmd_wave_exposure at base line 3276. The handler still returns the same preview when comparison options are absent. G1 and G6 exercise opt-out, guarded comparison and explicit refusal. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -2022,6 +2056,23 @@
         "stdout": ""
       },
       "disposition": "Replay the enclosing policy root on both snapshots. The static console control exercises the relocated metadata parser without importing project code.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "06955be8d6d83caaa9a4976245d1df918f9ab964e74b54f0a99c2a904899189f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:guidance line 260. The dependency-exposure entry requires the phase route on both providers. Existing milestone entry guards and the installed permission probes remain in the combined catalog. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -3260,6 +3311,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0a8be9951f68cdc3f1ae5494313b24111361c3102218bf54e45c53d9e6cd0068": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1152. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -4934,6 +5002,23 @@
         "stdout": ""
       }
     },
+    "117940ddfb5f3fab1045cee1d345e27c8af7f916a4f02257095cb30882de69fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3191. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1179e44f8800bc736111d15eae8bbc5f4345021e27f2d6f02bebe390fde1c973": {
       "base": {
         "argv": [
@@ -5073,6 +5158,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "125d4583b7e2d2521ca54531c6779a15a584e7c2ecd0eb3ff97143223fddeebd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py check at base line 1170. Require the new executable observation alongside every previous probe. G6 verifies 43 pairs. G7 removes the helper behavior as a mutation. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -5221,6 +5323,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "131ca8bf924d4a5c2d559541908f7ddefbd03ac7e1a2540cc40d263ca73a57f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py check at base line 1256. Retain all solo and dual observations and require both the controller and the offline scorer. Combined parity verified 181 paths, 44 executable pairs and no skips. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
       "head": {
         "argv": [
           "--check"
@@ -5622,6 +5741,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "148cba67b826ad808bfc2393fc9e3177f41b7b62690d3a786798ecad5c52fed8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Local base removed_arm at devtools/plugin_parity.py:guidance line 262. The dependency-exposure entry requires the phase route on both providers. Existing milestone entry guards and the installed permission probes remain in the combined catalog. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -6435,6 +6571,23 @@
         "stdout": ""
       }
     },
+    "17a6c6d8a8978cfa99c8e69b0e3098e7ebd3633e7552f2f8234a2717d77f03f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. devtools/plugin_parity.py guidance at base line 251. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "17aa4cac8ac3973888dac8277a8a92f26b324497656535c74ff6318ba83e53e2": {
       "base": {
         "argv": [
@@ -6692,6 +6845,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "187267874a9f343a237a1fc83f56122dad15522fe8f721535fa5611fc9eb6f3c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1160. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -8213,6 +8383,23 @@
         "stdout": ""
       }
     },
+    "1dae06ebd5c2a7b98dc1bec3dbbc5ef1a8b63c78c383944dbbc2e8bf8739a816": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/release_plugins.py check_behavior at base line 222. Require the larger reviewed export count while retaining the executable checks and rejection of incomplete summaries. G6 exercises the summary and G7 tests release refusals. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1db95cf0803d62b92744d500a6eb6559f530ec34ecdf867e9615e732331544e3": {
       "base": {
         "argv": [
@@ -8339,6 +8526,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1e1efb186418dee9084336b99c5bdeca633e8365dddea707f4a35717b8250a1b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. devtools/release_plugins.py check_behavior at base line 222. Require the larger reviewed export count while retaining the executable checks and rejection of incomplete summaries. G6 exercises the summary and G7 tests release refusals. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -9072,6 +9276,23 @@
         "stdout": ""
       }
     },
+    "218d2be24f5bea766a863194b16bfd35e21ce7d9f0518e0e31e13349f7652f33": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1317. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "21a4c6c8e2c7cad6936dfa9de03470bee0754c17af678d0af8e9ec3536dcf651": {
       "base": {
         "argv": [
@@ -9768,6 +9989,23 @@
         "stdout": ""
       },
       "disposition": "Preserve earlier credit while excluding the retired default from new stamps. Checked with test_coders.py. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "24105b6299bb0231b5071fee991828918cd7fcb2991c398b4a5fcbf346f1a822": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py guidance at base line 260. Check that dependency exposure uses the roadmap guard while retaining both provider routes. The installed probes exercise both workflows and refusal of the other provider. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
       "head": {
         "argv": [
           "--check"
@@ -10930,6 +11168,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "28bd7d7ac0be425e1c8cc11991bbec6379b53582f7538ab7d6a702800ac79919": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. devtools/plugin_parity.py guidance at base line 260. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -13622,6 +13877,23 @@
         "stdout": ""
       }
     },
+    "31db47d5d2fa6ea9ae38d7ed27c54c3dbc93a4e825246c77cf61adee0b1c118a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py check at base line 1255. Require the new executable observation alongside every previous probe. G6 verifies 43 pairs. G7 removes the helper behavior as a mutation. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "31e31c8976c3950baf6cc9765b4a88a9043c36f1a4c32726ce3eb20acd03f96f": {
       "base": {
         "argv": [
@@ -15958,6 +16230,23 @@
         "stdout": ""
       }
     },
+    "3b00b3f02a8d67ac1aca0699f2b8909de73f6ddd4b4bc937457880c87ba1d8cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/build_plugins.py union_controls at base line 599. Keep the existing explicit invocation controls. Require the offline helper and operator reference together. G3 compares generated files and G7 exercises incomplete packaging. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3b02d8c06449723682520326572cc177a7b408dd65e1f6b3829f90b48cf48653": {
       "disposition": "Phase 3. Replay the build root for growth in skills/workflow-routing/scripts/setup.py:active_routes (dependency, line 570). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -17303,6 +17592,23 @@
         "stdout": ""
       }
     },
+    "3f93df479b08ae89972aa9b88ba39a5b7a76a96aecfebfd6a04b421d82e0c633": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py cmd_wave_exposure at base line 3258. The handler still returns the same preview when comparison options are absent. G1 and G6 exercise opt-out, guarded comparison and explicit refusal. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3fb52f1df6c82136dbe883b6bb0c364e0a4e80c76e8429d52f5f3adf41b507dc": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -18312,6 +18618,23 @@
         "stdout": ""
       }
     },
+    "431ae342fa13e37af870152e8be3d1a1951c0018b67edc05d8a5f34f2333f4f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3105. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "43293c5721ca8c82cb6751ae2eb7634610799c037ace190ae6a429a64952eea3": {
       "base": {
         "argv": [
@@ -18321,6 +18644,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4329a88e80a5eeaacbca566d1bd301c2efad03f3488dd3ff5ff915aad6c00593": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/build_plugins.py union_controls at base line 605. Keep the existing explicit invocation controls. Require the offline helper and operator reference together. G3 compares generated files and G7 exercises incomplete packaging. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -19495,6 +19835,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "474e9477b5db1cf9484cbb03458cea8b704a459cfd0c6c24d20ff30a46790533": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -20931,6 +21288,23 @@
         "stdout": ""
       }
     },
+    "4c734b247344615c0cec7ce51e12f91f701a0d4c7ea583da96461b3f15846f75": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:guidance line 254. The dependency-exposure entry requires the phase route on both providers. Existing milestone entry guards and the installed permission probes remain in the combined catalog. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4c73bf9e8bb08dbbf22e5ec85ed635014e68e94d20143143f152063dfe4a0bba": {
       "base": {
         "argv": [
@@ -22278,6 +22652,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "512fa31593642425312b2c6b402d565f5642999c0d62daed41e932bdf17d4da6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. devtools/plugin_parity.py guidance at base line 251. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -25082,6 +25473,23 @@
         "stdout": ""
       }
     },
+    "5b3828748a73e98afad6c7a48ef0b5eacbd6c60af215f050e5983f458a85df9f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the updated runner digest. The merged catalog requires the exposure, usage controller and permission probes together. Incomplete output and skipped probes still fail. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5b46269e8261880d44f26797639cee0d55637f23e1540d127a9bcd743fd7381a": {
       "base": {
         "argv": [
@@ -25283,6 +25691,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5bd5e80b7504316f7aa79410d07e8686fa6e07c244fd53cd2a3f8e2dd94087da": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3196. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -26254,6 +26679,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5ef5db252af12906bb134fc5b00d13b319242aabde5c10009f01eb2b6ddf2ed0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py guidance at base line 260. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -29257,6 +29699,23 @@
         "stdout": ""
       }
     },
+    "689edd124d5125660b1e7c8b4d9897205a59769db0b585a50e2ec3e022922bc8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. skills/phase/process-phase/scripts/phase_tool.py parse_plan at base line 1612. Factor the field parsing for strict preview validation while preserving defaults for existing callers. G1 checks malformed and valid input. G8 exercises the existing admission path. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "68a56d68cdb3af59d2f3dc6da9ff63b4f910c574b23936f632d443a1f1d819c4": {
       "base": {
         "argv": [
@@ -29692,6 +30151,23 @@
         "stdout": ""
       }
     },
+    "69e4b6200799b6402f2accd4d442306c859be0dd5c5b60b6f724e1864129b8e1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1411. The offline parity command still compares 189 installed paths and 52 executable pairs including the usage controller and partition forecast. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "69ea67468285965f49d650e55c9fb6d3ec00b1ecc01e6f60ed42f31320144811": {
       "base": {
         "argv": [
@@ -29801,6 +30277,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6a8cafbc71f22010d2cbcc44fcf2b610f924840c08a95af18fa2df17871dd00c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -33500,6 +33993,23 @@
         "stdout": ""
       }
     },
+    "776fd38235bdef8d8ccee7730ef57390ed102d84d3314c4e15743e210fe5cab4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py guidance at base line 251. Check that dependency exposure uses the roadmap guard while retaining both provider routes. The installed probes exercise both workflows and refusal of the other provider. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "777385b732b6a8b385eecb2e7a14d8042a85ce0e2281f4ee85fb2b809f8e420f": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -34144,6 +34654,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7925c560d4e7b76227de56c4e3b55e23382ed681e6a3f88b2e58118f40a65ae2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3230. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -34811,6 +35338,23 @@
         "stdout": ""
       }
     },
+    "7bae738c93ead0248f18e04241fce648c4b97fc6421ee940c9607bec07b93e92": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1149. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7bbe65c77b1c9acc4070c5a82f66c1e282a915ff308604e8eaf32c083c2657a6": {
       "base": {
         "argv": [
@@ -34842,6 +35386,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7bc25e8ee76ec4747b1baecc56722ce56c1ad3976d9f1f753873da2b27e6e145": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py check at base line 1157. Require the new executable observation alongside every previous probe. G6 verifies 43 pairs. G7 removes the helper behavior as a mutation. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -35514,6 +36075,23 @@
         "stdout": ""
       }
     },
+    "7e135b6b534eb93ab41375d0ba7602fd384ccd744f8a1156dc8374ddeabf6800": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3195. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7e159494205f51f9823e8e1998ecbfcbf502aa298e3a9f62d824a72dd1d870e0": {
       "base": {
         "argv": [
@@ -35528,6 +36106,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7e3caae3b2c0b0ee44c7eb0adc32068f11b1a4f9840e16931538dfd0c00e24b4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. devtools/release_plugins.py check_behavior at base line 222. Require the larger reviewed export count while retaining the executable checks and rejection of incomplete summaries. G6 exercises the summary and G7 tests release refusals. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -36041,6 +36636,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8056fae184972ed76a5717a0eabdc1089d4f8368f5548be8a6c49ae9a47bcaba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/build_plugins.py union_controls at base line 600. Keep the existing explicit invocation controls. Require the offline helper and operator reference together. G3 compares generated files and G7 exercises incomplete packaging. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -38659,6 +39271,23 @@
         "stdout": ""
       }
     },
+    "88e752464a0476ea538a53d8c27a180c2266c0691a3038c4d648449adfba57bc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1243. The offline parity command still compares 189 installed paths and 52 executable pairs including the usage controller and partition forecast. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "88e907d63eacd86ed2f17780bee5f6438d810b72e00410a0be1eb841120c3c0b": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -40009,6 +40638,23 @@
         "stdout": ""
       }
     },
+    "8da72871c9525c0c64025a0d7a469178c771c1ef5f388f2812847138f1333e05": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Local base removed_arm at devtools/plugin_parity.py:check line 1673. The offline parity command still compares 189 installed paths and 52 executable pairs including the usage controller and partition forecast. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8dba5581049597d1ba6821642d3820215b3df80526916afcdb7a12630f327459": {
       "base": {
         "argv": [
@@ -40626,6 +41272,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8fa9b20bf894858ed7876061a416f5c02fa2042a67f5d4f99094fe5df712be16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/build_plugins.py union_controls at base line 603. Keep the existing explicit invocation controls. Require the offline helper and operator reference together. G3 compares generated files and G7 exercises incomplete packaging. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -41697,6 +42360,23 @@
         "stdout": ""
       }
     },
+    "92c1964fb66bd7d9a13f2768496d8a77a3cf217b1e91bb220ffc338de59df66a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py guidance at base line 254. Check that dependency exposure uses the roadmap guard while retaining both provider routes. The installed probes exercise both workflows and refusal of the other provider. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "92c8f3a85f70846d3159984af3e7a8b34e55278ab1f581895f87be66dd47b7f4": {
       "base": {
         "argv": [
@@ -42187,6 +42867,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "949351b094846ea380c403dee601aebedd451918b603d2dfb6fa4d24c201a7ac": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. skills/phase/process-phase/scripts/phase_tool.py parse_plan at base line 1612. Factor the field parsing for strict preview validation while preserving defaults for existing callers. G1 checks malformed and valid input. G8 exercises the existing admission path. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -43110,6 +43807,23 @@
         "stdout": ""
       }
     },
+    "97bf15dc88837b35d86613b6f86d82657e9ca8800d616900b7621e249f09cfa4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py parse_plan at base line 1612. Factor the field parsing for strict preview validation while preserving defaults for existing callers. G1 checks malformed and valid input. G8 exercises the existing admission path. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "97c5287fe3c1203c124d8987fe94bfda98944b52480801e6fa009a92e4bb8ed3": {
       "base": {
         "argv": [
@@ -43239,6 +43953,23 @@
         "stdout": ""
       }
     },
+    "9851b40aeac62cc60691baaa91506145df80feacd0ab0913c3b075cfbdc51f1e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. devtools/plugin_parity.py guidance at base line 254. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "985e6b495b93b41864756d708728d8c0dee6dbe65cb9a2fe6032c122e30b9e50": {
       "base": {
         "argv": [
@@ -43358,6 +44089,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "98bbffd134b85e978280185e0d85c0a511abedc6ece7f4c5858bfb8ea7fe1425": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3107. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -45342,6 +46090,23 @@
         "stdout": ""
       }
     },
+    "9f2c7f2f4cd22136dff4c542b8f4a70870b2dcdd2aac9ffd40d32db1319f6140": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1256. The offline parity command still compares 189 installed paths and 52 executable pairs including the usage controller and partition forecast. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9f351bca2dc5026739eb436a4846e4f5426741240ed158791d2e519a560a93e1": {
       "base": {
         "argv": [
@@ -45933,6 +46698,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a1d83fc5b1a45bbad17e7aa2e8e0e3dbe62def74466a0f6373e1e7d9da12c29e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py guidance at base line 254. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -46646,6 +47428,23 @@
         "stdout": ""
       }
     },
+    "a3cbd2bc3fba1ea478669d945b50f9e8a6a827f26a65581267db41a6163f479d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a3dd64fd426623f5e661281ad4dc7a2fe286c7de238e20c20102ed3a1e36571a": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 246). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -47026,6 +47825,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a4f94f89da9aa82d647768417df5631c401a5db3ec33aa4f98813df5031d78fa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3234. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -49834,6 +50650,23 @@
         "stdout": ""
       }
     },
+    "af2a53b7d890ef84072d12bd8bf0439b86d825cc77e74429f0714ad1f0bd6f46": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3233. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "af3b746923d715a1322775cdf20e9a32c3bc77de87454b6bbfc3f8e216f38606": {
       "base": {
         "argv": [
@@ -50784,6 +51617,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b258b0258ae46d86d9f97f525c9b968783cd0694ca039a0452a77794b43918af": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py cmd_wave_exposure at base line 3252. The handler still returns the same preview when comparison options are absent. G1 and G6 exercise opt-out, guarded comparison and explicit refusal. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -52965,6 +53815,23 @@
         "stdout": ""
       }
     },
+    "ba32207e1c734491e2a3fb41b87f4d4bb3e30ca69713df22b5f9a35acb555d46": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py check at base line 1243. Retain all solo and dual observations and require both the controller and the offline scorer. Combined parity verified 181 paths, 44 executable pairs and no skips. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ba435a01bab3fc97c4f225543fac6c6dfbe0723d44a0fd4a802a42289ba22c99": {
       "base": {
         "argv": [
@@ -53325,6 +54192,23 @@
         "stdout": ""
       }
     },
+    "bbab16449e85079487eced81dcbb8dcef80a8a6241d7b546ed888259db62207c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1320. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bbac3f747fccb993f69d48fba1594337e6ea08beb64cf52f30bb4cb4107e2c4a": {
       "base": {
         "argv": [
@@ -53386,6 +54270,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "bbebd0e10ca132ef72a4748f96d34e83c56653fb75d59d5fef1478610c5001c9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3192. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -55948,6 +56849,23 @@
         "stdout": ""
       }
     },
+    "c56f3f190be7cfebdf5351caba19427de30b470ee29546c8f5e92a102b401dec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. skills/phase/process-phase/scripts/phase_tool.py parse_plan at base line 1612. Share the field reader with the preview and keep the default for existing callers. The preview projection and plan parsing tests exercise the resulting behavior. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c58c221ab38b054c2384f61ffe7850396245ca98560640cdb9db7311b6769361": {
       "base": {
         "argv": [
@@ -56161,6 +57079,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c66794cebf3afacda96068903dd77f370e49293e2efe067e58a066a5e6368826": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1424. The offline parity command still compares 189 installed paths and 52 executable pairs including the usage controller and partition forecast. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -56596,6 +57531,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.check line 974. The call now delegates to Transaction.eligible under the same lock. It still requires both balance dimensions at both levels for review and controller. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c7e38ae3cacd9d3534f80e0bbff2f5a0a24f2ac58ad27a445bb233d9e38f6450": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3109. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -57068,6 +58020,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged index in both snapshots. Component search fixtures exercise staged and historical comparisons separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c977de89c3cfbaa0134853cbc5a95f0301becd99e3b1d1c97c95a368fdbde567": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Local base removed_arm at devtools/plugin_parity.py:guidance line 268. The dependency-exposure entry requires the phase route on both providers. Existing milestone entry guards and the installed permission probes remain in the combined catalog. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -57922,6 +58891,23 @@
         "stdout": ""
       }
     },
+    "cc1f2e1401749ab45d5d33c2a84eee63ccb6eff28bd7ab2758935d26f66921d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 2. devtools/plugin_parity.py guidance at base line 260. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cc2ff0fab398e3e4ffbe202764cdc6c8f81b3789f800b1fffbe55dde5d5ef842": {
       "base": {
         "argv": [
@@ -58713,6 +59699,23 @@
         "stdout": ""
       }
     },
+    "cf18fb8039f12b4693ca72f0fb02eea9a6004aa2eb0b654bd97f745b8fb48be6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py guidance at base line 251. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cf3182c6606a6354e1803002b04127d1336fa477ff9fc4996e5b12817bf929ab": {
       "base": {
         "argv": [
@@ -59381,6 +60384,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 1003. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d0f5e9f8bcd18104cb533613680cea26df2dcc8f5856557b7125b2884a63d145": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3179. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -61876,6 +62896,23 @@
         "stdout": ""
       }
     },
+    "daaaa0020ee77fc3eaef604de7baa9cc49267d371c63a5839035aeb0987f5846": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. devtools/plugin_parity.py guidance at base line 254. The new explicit skill shares the roadmap guard. The guard continues to require the selected workflow. G6 checks both saved workflows and the mutation tests check the probes. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "daad22915844047bae4c62967f5ae397c5b7bfe19351255b2cd19523128cf467": {
       "base": {
         "argv": [
@@ -62366,6 +63403,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "dc7c3bcfdcaf05be358f6736826a6edd60d0947db5e2ee21fe6bec675415292f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Local base removed_arm at devtools/plugin_parity.py:check line 1660. The offline parity command still compares 189 installed paths and 52 executable pairs including the usage controller and partition forecast. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -63179,6 +64233,23 @@
         "stdout": ""
       }
     },
+    "dfa24fdd7e4452a331d65a021ac332fb20155eb99fd91a6cdf737e88439b42cb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Local base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the updated runner digest. The merged catalog requires the exposure, usage controller and permission probes together. Incomplete output and skipped probes still fail. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dfa7dd4606809e04f20da2c42befef72208af895cd18de682be67eef2d153f82": {
       "base": {
         "argv": [
@@ -63488,6 +64559,23 @@
         "stdout": ""
       }
     },
+    "e0d81ffaaeb3fa22162886f85fd3c62d9b2edf636361d40a09d7be38e1bd6b60": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:guidance line 251. The dependency-exposure entry requires the phase route on both providers. Existing milestone entry guards and the installed permission probes remain in the combined catalog. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e0dcc9c89639e5dbad827b2b2c4aee0861c289dfd0642a0ac28d2fe6357dafa3": {
       "base": {
         "argv": [
@@ -63592,6 +64680,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e14b0c3689e4917ded220f6a56576af296774dccdae0f245f2f37bf0e64be520": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/release_plugins.py check_behavior at base line 222. Require the larger reviewed export count while retaining the executable checks and rejection of incomplete summaries. G6 exercises the summary and G7 tests release refusals. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -64551,6 +65656,23 @@
         "stdout": ""
       }
     },
+    "e47f5f1591c1d315e79be7d2f50c83f395e7c3cc39578f9bdb14817655626176": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at skills/phase/process-phase/scripts/phase_tool.py:parse_plan line 1612. Reuse the upstream draft parser unchanged. Its optional duplicate check requires standalone task delimiters and validates reference fields for exposure analysis. The ordinary reader retains the default parsing route. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e47fc49cfc84a1af051aa8230c97dee042ec4744e55b74fb975f64c4b03695a4": {
       "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -64612,6 +65734,23 @@
         "stdout": ""
       }
     },
+    "e48d742192a9092814d1881757ca4982f0e43a1601505414076b53c53d2ed088": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3111. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e49878e6008f3aa7c7f0329181d76e1d60d39e8f600d77a8a18e92aee8eb7e51": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 230). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -64646,6 +65785,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e50555592b5494c5b69fba486119e742dfe147608486be58a7341cde7ea714b8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -65702,6 +66858,23 @@
         "stdout": ""
       }
     },
+    "e7f56b9d9a4fca8213a5a69f061be0349c5cd7400f65e15cf43d03eaec31560e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check pins the updated runner digest. The merged catalog requires the exposure, usage controller and permission probes together. Incomplete output and skipped probes still fail. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e7f9aa53c8749d50d3dbd9323b5ca1dc30f1cada88add0a3728a25fee911441f": {
       "base": {
         "argv": [
@@ -66691,6 +67864,23 @@
         "stdout": ""
       }
     },
+    "ebe42464e65ff37dcead1fae2cf54b406102f8fd600b67b7762f8cb0a2c3adec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1328. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ec05477d4092abd3a866b10c284764e31acf3ecefa3fc01155e0d3496ec3cf57": {
       "base": {
         "argv": [
@@ -67139,6 +68329,23 @@
         "stdout": ""
       }
     },
+    "eda0351f5817b10b7d52933643962027f780d3c664c307f37d06c64a9b4a3438": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure integration against 75f7b338. devtools/release_plugins.py check_behavior at base line 222. Require the combined 181-path, 44-pair summary and continue refusing incomplete evidence. Both parity callers pin the same runner and catalog. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "eda0fafe5f754ab92eb4aa398a06a4dfcc999314b7690bcffcfebc205a3cdd79": {
       "base": {
         "argv": [
@@ -67454,6 +68661,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ee84c4d82d90a4ce011ffc60ce94e2f814e91798a5d0f820623aff07a4f30287": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3115. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
       "head": {
         "argv": [
           "--check"
@@ -68537,6 +69761,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f30ef6b0d5dd6971480c022176b467a30bbed04b01d81903d2d892ea56f3e36b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 147 integration with main after PR 150. Local base removed_arm at skills/phase/process-phase/scripts/phase_tool.py:parse_plan line 1612. Reuse the upstream draft parser unchanged. Its optional duplicate check requires standalone task delimiters and validates reference fields for exposure analysis. The ordinary reader retains the default parsing route. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -71000,6 +72241,23 @@
         "stdout": ""
       }
     },
+    "fb0ce1b2780d4a307b085f97edb1e87680d26b5369327eaa941893a9592435cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3120. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "fb28b222999d571fbb4d4a9339e009f37b5a0064ad803fc8bf5f62ac9aa08b71": {
       "base": {
         "argv": [
@@ -72308,6 +73566,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ff0e9be206a823fa00e2f6f5bd7a313b728849cd28edd3981f4b95aebf178382": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Dependency exposure phase 4. devtools/plugin_parity.py check at base line 1268. Require the new executable observation alongside every previous probe. G6 verifies 43 pairs. G7 removes the helper behavior as a mutation. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

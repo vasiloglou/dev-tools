@@ -930,6 +930,56 @@ def test_parity_union_permissions(union_files, fault):
     assert any(path in error for error in build_plugins.union_controls("dvtp", files))
 
 
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("file,old,new", [
+    ("SKILL.md", b"disable-model-invocation: true", b"disable-model-invocation: false"),
+    ("SKILL.md", b"description:", b"allowed-tools: Bash\ndescription:"),
+    ("agents/openai.yaml", b"allow_implicit_invocation: false", b"allow_implicit_invocation: true"),
+])
+def test_paired_exposure_permissions(side, file, old, new):
+    files = build_plugins.disk_packages(ROOT)[side]
+    path = "skills/dependency-exposure/" + file
+    before = files[path]
+    assert old in before.data
+    files[path] = before._replace(data=before.data.replace(old, new))
+    assert any("dependency-exposure" in error for error in build_plugins.union_controls(side, files))
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("file", ["references/forecast.md", "scripts/partition_forecast.py"])
+def test_paired_forecast_delivery(side, file):
+    files = build_plugins.disk_packages(ROOT)[side]
+    del files["skills/dependency-exposure/" + file]
+    assert any("incomplete forecast" in error for error in build_plugins.union_controls(side, files))
+
+
+@pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("replacement", [
+    b"shadow experiment <!-- references/forecast.md -->",
+    b"<!--\nLINK\n-->",
+    b"`LINK`",
+    b"\n\n```md\nLINK\n```\n",
+    b"\n\n~~~markdown\nLINK\n~~~\n",
+    b"\n\n> ~~~\n> LINK\n> ~~~\n",
+    b"\n\n    LINK\n",
+    b"<code>LINK</code>",
+    b'<div title="LINK">Example</div>',
+    b"[ ](references/forecast.md)",
+    b"!LINK",
+    b"\\LINK",
+    b"[guide](references/forecast.md.old)",
+])
+def test_paired_forecast_link(side, replacement):
+    files = build_plugins.disk_packages(ROOT)[side]
+    assert not build_plugins.union_controls(side, files)
+    path = "skills/dependency-exposure/SKILL.md"
+    link = b"[shadow experiment](references/forecast.md)"
+    before = files[path]
+    assert before.data.count(link) == 1
+    files[path] = before._replace(data=before.data.replace(link, replacement.replace(b"LINK", link)))
+    assert any("incomplete forecast" in error for error in build_plugins.union_controls(side, files))
+
+
 def mode_install(directory, side, layout):
     """Run today's shared readers with either the original or combined payload."""
     tree = directory / "delivery"
@@ -1029,7 +1079,12 @@ def test_paired_catalog(installed, side):
     paths = {path: mode for files in baseline.values() for path, (mode, _) in files.items()}
     assert len(paths) == 117
     expected = {Path(p).parent.name for p in paths if p.endswith("/SKILL.md")} | set(CANONICAL.values())
-    assert len(expected) == 18
+    expected.add("dependency-exposure")
+    assert len(expected) == 19
+    paths["skills/dependency-exposure/SKILL.md"] = "100644"
+    paths["skills/dependency-exposure/agents/openai.yaml"] = "100644"
+    paths["skills/dependency-exposure/references/forecast.md"] = "100644"
+    paths["skills/dependency-exposure/scripts/partition_forecast.py"] = "100644"
     assert {p.parent.name for p in (package / "skills").glob("*/SKILL.md")} == expected
     shared = set(baseline["dvtp"]) & set(baseline["dvtm"])
     for origin, canonical in CANONICAL.items():
@@ -1055,6 +1110,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
+    assert len(inventory["shared"]) == 188 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1360,6 +1416,7 @@ def test_paired_hint_from_header_only(tmp_path, monkeypatch):
 @pytest.mark.parametrize("side", SIDES)
 @pytest.mark.parametrize("entry,mode", [
     ("process-roadmap-phase", "phase"), ("process-milestone-phase", "milestone"),
+    ("dependency-exposure", "phase"),
     ("start-milestone", "milestone"), ("process-milestone", "milestone"),
 ])
 def test_paired_workflow_guard(installed, side, entry, mode):
@@ -1369,7 +1426,7 @@ def test_paired_workflow_guard(installed, side, entry, mode):
     guard, heading, _ = body.decode().partition("\n# ")
     assert heading and "read-only" in guard and "before" in guard
     assert "stop" in guard and "without writing" in guard and "verbatim" in guard
-    assert ("allowed-tools" in fields) == (mode == "phase")
+    assert ("allowed-tools" in fields) == (entry == "process-roadmap-phase")
     assert (fields.get("disable-model-invocation") == "true") == (mode == "phase")
     command, = re.findall(r"^(.+setup\.py.* resolve .+)$", guard, re.M)
     args = shlex.split(command)

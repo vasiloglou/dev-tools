@@ -58,6 +58,7 @@ PHASE = "skills/process-phase/SKILL.md"
 POLICY = "skills/process-phase/agents/openai.yaml"
 CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
 WORKFLOWS = {CANONICAL["dvtp"]: "phase", CANONICAL["dvtm"]: "milestone",
+             "dependency-exposure": "phase",
              "start-milestone": "milestone", "process-milestone": "milestone"}
 REPOSITORY_ONLY = {"skills/adopt-devtools/SKILL.md", "skills/move-from-gsd/SKILL.md"}
 
@@ -94,7 +95,7 @@ SKILLS = {
     "process-milestone": "skills/milestone/process-milestone",
     "review-pr": "skills/milestone/review-pr",
     **{name: f"skills/{name}" for name in (
-        "review-panel", "workflow-routing", "components", "commit-checks", "coders",
+        "review-panel", "workflow-routing", "components", "commit-checks", "coders", "dependency-exposure",
         "gnd-application", "handle-issue", "dev-handoff", "dev-takeover", "disk-cleanup",
     )},
 }
@@ -194,7 +195,8 @@ def shipped(folder: Path):
             continue
         invocation_metadata = (
             relative.as_posix() == "agents/openai.yaml"
-            and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase"}
+            and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase",
+                           ROOT / "skills/dependency-exposure"}
         )
         if path.is_file() and not SKIP & set(relative.parts) and (
             relative.parts[0] not in EXCLUDE or invocation_metadata
@@ -585,10 +587,40 @@ def implicit_invocation(data: bytes) -> bool:
     return match[1] == "true"
 
 
+def forecast_link(body: bytes) -> bool:
+    """Require an inline Markdown link in ordinary skill prose."""
+    # Remove quote prefixes before checking fences inside quoted examples.
+    prose = re.sub(rb"(?m)^(?: {0,3}> ?)+", b"", body.expandtabs(4))
+    prose = re.sub(rb"(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1 *$|\Z)", b"\n", prose)
+    prose = re.sub(rb"(?is)<!--.*?(?:-->|\Z)|<(code|pre)\b[^>]*>.*?(?:</\1>|\Z)|(`+).*?\2|<[^>]*>", b" ", prose)
+    # A path in an image, escaped example or empty label gives no usable link.
+    links = re.compile(rb"(?<![!\\])\[([^][]+)\]\(references/forecast\.md\)")
+    return any(label.strip() for line in prose.splitlines() if not line.startswith(b"    ")
+               for label in links.findall(line))
+
+
 def union_controls(side: str, files: dict[str, Export]) -> list[str]:
     """Only the canonical roadmap entry may retain its original tool allowlist."""
     errors = []
     allowed = {"name", "description", "argument-hint", "disable-model-invocation"}
+    # The original paired tree predates this optional entry. When present the
+    # two clients must agree and neither may receive a tool grant.
+    skill = "skills/dependency-exposure/SKILL.md"
+    policy = "skills/dependency-exposure/agents/openai.yaml"
+    forecast = "skills/dependency-exposure/scripts/partition_forecast.py"
+    reference = "skills/dependency-exposure/references/forecast.md"
+    if skill in files or policy in files or forecast in files or reference in files:
+        try:
+            fields, _, body = skill_parts(files[skill].data, side, skill)
+            if (fields.keys() - allowed or fields.get("disable-model-invocation") != "true"
+                    or not body.strip() or implicit_invocation(files[policy].data)):
+                raise ValueError("expected explicit invocation only")
+            if forecast in files or reference in files or b"references/forecast.md" in body:
+                if (forecast not in files or reference not in files or not forecast_link(body)
+                        or b"partition_forecast.py" not in files[reference].data):
+                    raise ValueError("incomplete forecast helper or instructions")
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{side}/{skill}: missing or invalid invocation policy ({exc})")
     for origin, name in CANONICAL.items():
         path = f"skills/{name}/SKILL.md"
         try:

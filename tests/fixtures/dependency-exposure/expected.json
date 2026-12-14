@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "wave_1": {
+    "roster": [
+      "01-01",
+      "01-02",
+      "01-03"
+    ],
+    "ordered_possibilities": 6,
+    "overlap": [],
+    "declared_prerequisites": [],
+    "alerts": [
+      {
+        "producer": "01-01",
+        "consumer": "01-02",
+        "read_first": "src/books/stops/policy.py",
+        "import": {
+          "path": "src/books/translate.py",
+          "line": 1,
+          "module": "books.stops.policy",
+          "name": "DAILY_LIMIT"
+        }
+      }
+    ],
+    "unrelated": [
+      "01-03"
+    ],
+    "first_new_imports": [],
+    "repair_new_imports": [
+      {
+        "producer": "01-01",
+        "consumer": "01-02",
+        "definition": "src/books/stops/offers.py",
+        "name": "ask_limit",
+        "path": "src/books/translate.py",
+        "line": 2
+      }
+    ]
+  },
+  "wave_2": {
+    "before": [
+      "01-04"
+    ],
+    "first": [
+      "01-04"
+    ],
+    "repair": [
+      "01-04",
+      "01-05"
+    ],
+    "pair_credit": [],
+    "repair_event": {
+      "interface": "run.json",
+      "role": "reader",
+      "mechanism": "unknown_field"
+    }
+  },
+  "round_trip": {
+    "base": {
+      "original": [],
+      "repaired": []
+    },
+    "policy": {
+      "original": [
+        "stop_policy"
+      ],
+      "repaired": []
+    },
+    "notice": {
+      "original": [
+        "stop_notice"
+      ],
+      "repaired": []
+    },
+    "both": {
+      "original": [
+        "stop_notice",
+        "stop_policy"
+      ],
+      "repaired": []
+    },
+    "unknown": {
+      "original": [
+        "unexpected"
+      ],
+      "repaired": [
+        "unexpected"
+      ]
+    }
+  },
+  "exit_codes": {
+    "empty_unexpected": 0,
+    "nonempty_unexpected": 1,
+    "invalid_cli": 2
+  }
+}

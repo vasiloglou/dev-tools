@@ -30,7 +30,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 185 paths, 51 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 189 paths, 52 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -53,7 +53,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 185
+    assert len(paths) == len(set(paths)) == 189
+    assert len(cases["features"]) == 19
+    assert len(cases["documents"]) == 136 and len(cases["observations"]) == 39
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -550,7 +552,7 @@ def test_parity_refusal_cannot_write(repo):
 @pytest.mark.parametrize("name", [
     "components_index", "disk_cleanup", "install", "reach_gate", "usage_capture",
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
-    "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check",
+    "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check", "partition_forecast",
     "review_tool", "handoff", "coders_tool", "prompt", "setup",
     "reach_changes", "reach_evidence", "python_reach", "reach_probe", "milestone_grants",
 ])
@@ -572,16 +574,16 @@ def test_parity_dead_cli(repo, name):
     assert output_state(repo) == before
 
 
-def run_probe(repo, name, *, python=sys.executable, umask=-1):
+def run_probe(repo, name, provider="dvtp", *, python=sys.executable, umask=-1):
     script = """
 import json, runpy, sys
 gate = runpy.run_path(sys.argv[1])
 probes = gate['probe_requests'](gate['catalog']()[0])
 requests = {p: request for p, request in probes.items() if request[0] == sys.argv[2]}
 assert requests
-print(json.dumps(gate['installed_probes']('dvtp', requests)))
+print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
-    return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name],
+    return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name, provider],
                           cwd=repo, umask=umask, capture_output=True, text=True)
 
 
@@ -729,7 +731,7 @@ def test_parity_each_document_is_bound(side):
     cases, owners, _ = gate["catalog"]()
     files = runpy.run_path(str(ROOT / "devtools/build_plugins.py"))["disk_packages"](ROOT)[side]
     static = {name for name, label in owners.items() if not label.startswith("@")}
-    assert len(static) == 134
+    assert len(static) == 137
     for path in sorted(static):
         entry = files[path]
         reason = "unreviewed content"
@@ -842,6 +844,89 @@ def test_parity_qualified_skill_is_not_an_agent(repo):
     assert "agent references" not in done.stderr
     review_append(repo, "skills/components/references/review.md", addition)
     check_summary(gate(repo))
+
+
+def test_parity_missing_wave_evidence(repo):
+    """Both installations can agree on an empty preview and still be wrong."""
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = '            env["data"] = COMMANDS[cmd](pl, args)'
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + '''
+            if cmd == "wave-exposure":
+                env["data"]["pairs"] = []'''))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool")
+    assert done.returncode == 1 and "phase_tool.py:" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_missing_wave_comparison(repo, provider):
+    """A working preview in both packages cannot stand in for a comparison."""
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = '            env["data"] = COMMANDS[cmd](pl, args)'
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + '''
+            if cmd == "wave-exposure":
+                env["data"].pop("comparison", None)'''))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "phase_tool.py:" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_unknown_misses(repo, provider):
+    """An incomplete candidate cannot establish that the preview missed no pairs."""
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = '            env["data"] = COMMANDS[cmd](pl, args)'
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + '''
+            if cmd == "wave-exposure" and "comparison" in env["data"]:
+                env["data"]["comparison"]["missed_pairs"] = []'''))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "phase_tool.py:" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("mutation", ["control", "lost_vote", "pair_required", "incomplete"])
+def test_parity_partition_forecast(repo, provider, mutation):
+    """Both installations must detect incorrect or unavailable event credit."""
+    name = "partition_forecast"
+    script = repo / "skills/dependency-exposure/scripts/partition_forecast.py"
+    original = script.read_text()
+    dispatch = 'if __name__ == "__main__":'
+    assert original.count(dispatch) == 1
+    change = {
+        "lost_vote": """
+_real_score = score
+def score(value):
+    return dict(_real_score(value), forecast_events=0)
+""",
+        "pair_required": """
+_real_identity = identity
+def identity(row, roster):
+    return _real_identity(row, roster) + (tuple(row["pair"] or ()),)
+""",
+        "incomplete": """
+_real_score = score
+def score(value):
+    report = _real_score(value)
+    if not report["complete"]:
+        report["incremental_events"] = 0
+    return report
+""",
+    }
+    if mutation != "control":
+        script.write_text(original.replace(dispatch, change[mutation] + "\n" + dispatch))
+    rebuild(repo)
+    done = run_probe(repo, name, provider)
+    if mutation == "control":
+        assert done.returncode == 0, done.stderr
+    else:
+        assert done.returncode == 1 and "partition_forecast.py:" in done.stderr and "expected" in done.stderr, done.stderr
 
 
 @pytest.mark.parametrize("sides,broken_status", [

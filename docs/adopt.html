@@ -254,7 +254,7 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, 
 <section><div class="wrap">
   <div class="section-head">
     <h2 id="plugins">Or install it as a Claude Code plugin</h2>
-    <p>Install one plugin. Each package in this checkout includes 18 skills, five
+    <p>Install one plugin. Each package in this checkout includes 19 skills, five
       helper agents, 23 roadmap templates and pytest support. Either package
       can route a project to either workflow.
       <a href="contribute.html#plugin-parity">Offline checks</a> exercise the generated
@@ -276,6 +276,12 @@ claude plugin install dvtm@dvt</pre>
         Both entries exist in either namespace. Only the roadmap entry carries
         the original roadmap tool permissions. The milestone entry can be
         discovered automatically and keeps its spec and owner gates.</p>
+      <p>For an optional <a href="dependency-exposure.html">roadmap dependency preview</a>,
+        explicitly invoke <code>dependency-exposure</code> in the selected plugin.
+        A synced project can take <code>skills/dependency-exposure</code> alongside
+        the roadmap and routing skills. This also includes the
+        <a href="dependency-exposure.html#forecast">offline forecast helper</a>.
+        It grants no model access. Omit the skill to keep using manual checks.</p>
       <p>Both canonical entries and the installed <code>start-milestone</code>
         and <code>process-milestone</code> skills check the requested workflow
         before starting. A conflict stops the run before any writes. The milestone

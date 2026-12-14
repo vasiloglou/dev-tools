@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Use phase.state parse_plan and dedup_declarations to exercise the example. Keep the expected answer independent of later report code.",
+  "files": [
+    "tests/test_dependency_exposure.py"
+  ],
+  "receipts": [
+    "ecf60556d25748cabb2c84d3c33ffb6f"
+  ],
+  "version": 1,
+  "id": "86acf57b4f3249bc98e1260ffec92f22"
+}

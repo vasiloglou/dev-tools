@@ -151,14 +151,14 @@ def test_the_index_shows_which_script_runs_which():
         "commits.check", "commits.install",
         "components.index", "components.ontology", "components.reach", "components.rules", "handoff.notes",
         "milestone.grants", "milestone.intake", "milestone.permissions", "phase.coder_pool", "phase.codex_gate",
-        "phase.state", "phase.test_selection",
+        "phase.forecast", "phase.state", "phase.test_selection",
         "review.rounds", "routing.prompt", "routing.setup",
     ]
     parity = entry("plugins.parity")
     assert f"- also_runs: {', '.join(installed_targets)}\n" in parity
     # The catalog abbreviates the parity worker's runs. The graph lists every target.
     parity_targets = sorted([*installed_targets, "plugins.build"])
-    assert f"- runs: {', '.join(parity_targets[:12])}, … +11 more (graph.md)\n" in parity
+    assert f"- runs: {', '.join(parity_targets[:12])}, … +12 more (graph.md)\n" in parity
     graph = (ROOT / INDEX / "graph.md").read_text()
     assert re.findall(r"^#### plugins\.parity => (\S+) \(runs\)$", graph, re.MULTILINE) == parity_targets
     release = entry("plugins.release")
@@ -167,7 +167,7 @@ def test_the_index_shows_which_script_runs_which():
     assert reverse_edges("plugins.build") == ["plugins.parity", "plugins.release"]
     assert reverse_edges("plugins.parity") == ["plugins.release"]
     for target in ("cleanup.scan", "coders.controller", "components.ontology", "components.reach", "milestone.intake",
-                   "phase.test_selection", "routing.prompt"):
+                   "phase.forecast", "phase.test_selection", "routing.prompt"):
         assert reverse_edges(target) == ["plugins.parity"]
     assert reverse_edges("milestone.grants") == ["milestone.intake", "plugins.parity", "review.rounds"]
     assert reverse_edges("milestone.permissions") == ["milestone.intake", "plugins.parity"]
@@ -230,6 +230,9 @@ def test_the_index_shows_which_script_runs_which():
     controller = "skills/coders/scripts/usage_controller.py"
     assert f"- modules: {controller}\n" in entry("coders.controller")
     assert "- flow: coders.controller -> coders.usage -> coders.capture\n" in entry("subsystem.measured_turn")
+    lines = (ROOT / controller).read_text().splitlines()
+    assert "import usage_accounting as history" in lines
+    assert "import usage_capture as capture" in lines
     imports = {alias.name: alias.asname for node in ast.parse((ROOT / controller).read_bytes()).body
                if isinstance(node, ast.Import) for alias in node.names}
     assert imports["usage_accounting"] == "history" and imports["usage_capture"] == "capture"
@@ -240,7 +243,7 @@ def test_the_index_shows_which_script_runs_which():
         "subsystem.measured_turn: no earlier step of the flow imports coders.capture",
     ]
     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
-    assert "## Run-time loads an entry states and the code does not show (47)\n" in review
+    assert "## Run-time loads an entry states and the code does not show (48)\n" in review
     assert [row for row in review.splitlines() if row.startswith("milestone.grants: also_runs ")] == [
         f"milestone.grants: also_runs {target}" for target in sorted(grant_targets) if target != "review.rounds"]
     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [

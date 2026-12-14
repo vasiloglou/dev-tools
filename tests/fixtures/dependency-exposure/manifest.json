@@ -1,0 +1,117 @@
+[
+  {
+    "snapshot": "before",
+    "path": ".planning/phases/01-book-import/01-01-PLAN.md",
+    "sha256": "65d8f30930b7f598ffc29bdd5bb240c25baad45b23bb0cad99a3e1b94fc076e6"
+  },
+  {
+    "snapshot": "before",
+    "path": ".planning/phases/01-book-import/01-02-PLAN.md",
+    "sha256": "4098d185dba7e9e1c4b1dbb2fea9f0d8d2aa378ee5bbb909d3284af59a42d8f8"
+  },
+  {
+    "snapshot": "before",
+    "path": ".planning/phases/01-book-import/01-03-PLAN.md",
+    "sha256": "4a4f6e960852ae328884b5ed1454ea007072e0bca2cc49da4838f6f1405f562f"
+  },
+  {
+    "snapshot": "before",
+    "path": ".planning/phases/01-book-import/01-04-PLAN.md",
+    "sha256": "fd52ae26e38f0e049675dee92f6f4a92faf7d199b308da60860c9d40933c6034"
+  },
+  {
+    "snapshot": "before",
+    "path": "src/books/covers.py",
+    "sha256": "8a769c98d897dae7dfb2df3c5452e3334bdf8f5abd88d48891cae33d1ecbf4ae"
+  },
+  {
+    "snapshot": "before",
+    "path": "src/books/stops/policy.py",
+    "sha256": "73d14f7048cc3ca62da6a37bd56b8d6bc40b7155131c580b90cf426096b7cc7e"
+  },
+  {
+    "snapshot": "before",
+    "path": "src/books/translate.py",
+    "sha256": "446145fdc6904266ecfb8ce3846a38826ba41a7335c64634890ad45ee37eafcc"
+  },
+  {
+    "snapshot": "first",
+    "path": ".planning/phases/01-book-import/01-01-PLAN.md",
+    "sha256": "65d8f30930b7f598ffc29bdd5bb240c25baad45b23bb0cad99a3e1b94fc076e6"
+  },
+  {
+    "snapshot": "first",
+    "path": ".planning/phases/01-book-import/01-02-PLAN.md",
+    "sha256": "4098d185dba7e9e1c4b1dbb2fea9f0d8d2aa378ee5bbb909d3284af59a42d8f8"
+  },
+  {
+    "snapshot": "first",
+    "path": ".planning/phases/01-book-import/01-03-PLAN.md",
+    "sha256": "4a4f6e960852ae328884b5ed1454ea007072e0bca2cc49da4838f6f1405f562f"
+  },
+  {
+    "snapshot": "first",
+    "path": ".planning/phases/01-book-import/01-04-PLAN.md",
+    "sha256": "fd52ae26e38f0e049675dee92f6f4a92faf7d199b308da60860c9d40933c6034"
+  },
+  {
+    "snapshot": "first",
+    "path": "src/books/covers.py",
+    "sha256": "6342e2e9f47737fe5d5c4df019ce79afbd947b92a89aaef29beb0f3dd71c09e5"
+  },
+  {
+    "snapshot": "first",
+    "path": "src/books/stops/policy.py",
+    "sha256": "56345884863eb5771271a01c5034b140d8e441ccb3c2cfd3b10ede2325167aa4"
+  },
+  {
+    "snapshot": "first",
+    "path": "src/books/translate.py",
+    "sha256": "a781aa5eac3592b35e66fd423429d5bcafd7441e1d17d24c94d0436cb1dce8f6"
+  },
+  {
+    "snapshot": "repair",
+    "path": ".planning/phases/01-book-import/01-01-PLAN.md",
+    "sha256": "65d8f30930b7f598ffc29bdd5bb240c25baad45b23bb0cad99a3e1b94fc076e6"
+  },
+  {
+    "snapshot": "repair",
+    "path": ".planning/phases/01-book-import/01-02-PLAN.md",
+    "sha256": "4098d185dba7e9e1c4b1dbb2fea9f0d8d2aa378ee5bbb909d3284af59a42d8f8"
+  },
+  {
+    "snapshot": "repair",
+    "path": ".planning/phases/01-book-import/01-03-PLAN.md",
+    "sha256": "4a4f6e960852ae328884b5ed1454ea007072e0bca2cc49da4838f6f1405f562f"
+  },
+  {
+    "snapshot": "repair",
+    "path": ".planning/phases/01-book-import/01-04-PLAN.md",
+    "sha256": "fd52ae26e38f0e049675dee92f6f4a92faf7d199b308da60860c9d40933c6034"
+  },
+  {
+    "snapshot": "repair",
+    "path": ".planning/phases/01-book-import/01-05-PLAN.md",
+    "sha256": "eb428c35acb77afd4dc4beea49dda9d0a2646ade932111ab85d12939b2661211"
+  },
+  {
+    "snapshot": "repair",
+    "path": "src/books/covers.py",
+    "sha256": "6342e2e9f47737fe5d5c4df019ce79afbd947b92a89aaef29beb0f3dd71c09e5"
+  },
+  {
+    "snapshot": "repair",
+    "path": "src/books/stops/offers.py",
+    "sha256": "c4b57763a0535a8d8b1c96216fbc69832a3272d8c9bb2c75d83eb56fe7110dbc"
+  },
+  {
+    "snapshot": "repair",
+    "path": "src/books/stops/policy.py",
+    "sha256": "56345884863eb5771271a01c5034b140d8e441ccb3c2cfd3b10ede2325167aa4"
+  },
+  {
+    "snapshot": "repair",
+    "path": "src/books/translate.py",
+    "sha256": "4931b3c80d9e4554c688c40d5e0ddf63f65c279272fa308df6cdb27bb9e78774"
+  }
+]

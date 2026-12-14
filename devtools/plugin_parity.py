@@ -91,10 +91,10 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "6ee96d9c275edcac05d397d1b74aa7446b202215168ceddad0cd0c5233cc7e5f"
+CASE_SHA256 = "bc92e79273b3943e86e237ac75fd7c2a058f031fbf833f7f613b85c30568d4fb"
 CLIENTS = ("codex", "claude")
 MODES = {
-    "phase": {"planning", "roadmap"},
+    "phase": {"planning", "roadmap", "exposure"},
     "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
              "components", "ownership", "commits", "reach", "upgrade", "handoff", "cleanup"},
@@ -114,6 +114,9 @@ ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
               for entry in ("process-phase", "process-milestone-phase")
               for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
 ADDITIONS.add("skills/coders/scripts/usage_controller.py")
+ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
+                  "skills/dependency-exposure/scripts/partition_forecast.py",
+                  "skills/dependency-exposure/references/forecast.md"})
 
 
 def require(condition, message):
@@ -255,11 +258,11 @@ def guidance(files, provider, owners, documents):
             name = Path(path).parent.name
             require(f"name: {name}\n" in body and f"Installed from the `{provider}` plugin" in body,
                     f"{path}: missing installed identity")
-            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-phase"):
+            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-phase", "dependency-exposure"):
                 guard = ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python", "${CLAUDE_PLUGIN_ROOT}/" + ROUTER,
                          "resolve", "--project", ".", "--harness", "HARNESS"]
                 if name != "process-phase":
-                    guard.extend(["--requested", "phase" if name == ENTRIES["phase"] else "milestone"])
+                    guard.extend(["--requested", "phase" if name in (ENTRIES["phase"], "dependency-exposure") else "milestone"])
                 commands = [shlex.split(line) for line in body.splitlines()
                             if line.lstrip().lstrip("\"'").startswith(guard[0]) and ROUTER in line]
                 require([args for args in commands if args[1:3] == guard[1:3]] == [guard]
@@ -1062,7 +1065,172 @@ print(sys.argv[1])
         require(_snapshot(self.root) == before, "missing phase changed files")
         (planning / "ROADMAP.md").unlink()
         planning.rmdir()
-        return entry["id"], denied["error"]["code"]
+        with tempfile.TemporaryDirectory() as temp:
+            found, refused = self._exposure(path, project_at(Path(temp)))
+        return [entry["id"], found], [denied["error"]["code"], refused]
+
+    def _exposure(self, path, project):
+        """Exercise preview and comparison in both clients on separate sibling histories."""
+        folder = project / ".planning/phases/03-sample"
+        folder.mkdir(parents=True)
+        (project / ".planning/milestones").mkdir()
+        (project / "src").mkdir()
+        (project / "src/common.py").write_text("STEP = 1\n")
+        (project / "src/report.py").write_text("from common import STEP as size\n")
+        for name, file in (("03-01", "common"), ("03-02", "report")):
+            (folder / f"{name}-PLAN.md").write_text(
+                f"---\nphase: 03\nplan: {name}\nwave: 1\n---\n<tasks>\n### {name}-T1\n"
+                f"- **files:** `src/{file}.py`\n- **adds:** []\n</tasks>\n")
+        def git(*args):
+            return invoke(project, project.parent / "bin/git", "-c", "core.hooksPath=" + os.devnull,
+                          "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", *args,
+                          env=environment(project.parent))[0].strip()
+
+        git("add", ".")
+        git("commit", "-qm", "Draft plans")
+        base = git("rev-parse", "HEAD")
+        (project / "src/common.py").write_text("STEP = 1\ndef scale(): pass\nconvert = scale\n")
+        (project / "src/report.py").write_text("from common import STEP as size\nfrom common import scale as factor\n")
+
+        def assemble(*files):
+            git("read-tree", base)
+            git("add", "--", *files)
+            return git("commit-tree", git("write-tree"), "-p", base, "-m", "sample")
+
+        tracks = {"03-01": assemble("src/common.py"), "03-02": assemble("src/report.py")}
+        candidate = assemble("src/common.py", "src/report.py")
+        (project / "src/report.py").write_text("from common import convert\n")
+        indirect_tracks = {**tracks, "03-02": assemble("src/report.py")}
+        indirect = assemble("src/common.py", "src/report.py")
+        (project / "src/report.py").write_text("pass\n")
+        owner = self.plugin.name
+        other, = set(PROVIDERS) - {owner}
+        found, refused = {}, {}
+        for client in CLIENTS:
+            def check(*options, code=0):
+                before = _snapshot(project)
+                out, _ = invoke(project, sys.executable, "-I", "-S", "-B", path, "--format", "json",
+                                "wave-exposure", "03", "1", "--base", base, "--harness", client, *options, code=code)
+                require(_snapshot(project) == before, "wave evidence changed the project")
+                report = json.loads(out)
+                observed(report["ok"], code == 0)
+                return report["error"]["code"] if code else report["data"]
+
+            refused[client] = []
+            for mode, provider, code in (("phase", owner, 0), ("milestone", owner, 1), ("phase", other, 1)):
+                config = dict(version=1, workflow=mode, providers={client: provider},
+                              delivery={c: "plugin" if c == client else "disabled" for c in CLIENTS})
+                (project / CONFIG).write_text(json.dumps(config))
+                if code:
+                    refused[client].append(observed(check(code=code), "WORKFLOW"))
+                    refused[client].append(observed(check(*options, code=code), "WORKFLOW"))
+                    continue
+                data = check()
+                observed(data["base"], base)
+                require("comparison" not in data, "comparison ran without a request")
+                require("forecast" not in data, "forecast ran without a request")
+                pair, = data["pairs"]
+                site, = pair["witnesses"]
+                found[client] = observed([data["coverage"], pair["producer"], pair["consumer"], site["kind"],
+                                          site["path"], site["line"], site["module"], site["name"]],
+                                         ["complete", "03-01", "03-02", "import", "src/report.py", 1, "common", "STEP"])
+                record = dict(version=1, input_id=data["input_id"], attempt="sample-1", stage="first", base=base,
+                              candidate=candidate, phase="03", wave=1, tracks=tracks)
+                raw = json.dumps(record).encode()
+                manifest = project / "sample.json"
+                manifest.write_bytes(raw)
+                options = ["--manifest", manifest.name, "--manifest-sha256", digest(raw),
+                           "--candidate", candidate, "--stage", "first"]
+                result = check(*options)["comparison"]
+                observed([result["manifest_sha256"], result["candidate"], result["tracks"]],
+                         [digest(raw), candidate, tracks])
+                link, = result["sites"]
+                expected = [["03-01", "03-02"]]
+                found[client].extend(observed(
+                    [result["stage"], result["coverage"], result["planned"], result["tracked"], result["first_matches"],
+                     link["target"], link["definition_line"], link["name"], link["path"], link["line"]],
+                    ["first", "complete", expected, expected, expected, "src/common.py", 2, "scale", "src/report.py", 2]))
+                refused[client].append(observed(check(*options[:-1], "repair", code=1), "WAVE_INPUT"))
+                swapped = {"03-01": tracks["03-02"], "03-02": tracks["03-01"]}
+                manifest.write_text(json.dumps(dict(record, tracks=swapped)))
+                refused[client].append(observed(check(*options, code=1), "WAVE_INPUT"))
+                alias = json.dumps(dict(record, attempt="sample-2", candidate=indirect, tracks=indirect_tracks)).encode()
+                manifest.write_bytes(alias)
+                partial = check("--manifest", manifest.name, "--manifest-sha256", digest(alias),
+                                "--candidate", indirect, "--stage", "first")["comparison"]
+                found[client].append(observed(
+                    [partial["coverage"], partial["tracked"], partial["first_matches"], partial["extra_alerts"],
+                     partial["missed_pairs"], partial["lower_bounds"]["missed_pairs"]],
+                    ["partial", [], None, None, None, []]))
+                manifest.write_bytes(raw)
+        return found, refused
+
+    def partition_forecast(self, path):
+        """Score a direction separately from a repair reported with and without a pair."""
+        def pin(value):
+            return digest((json.dumps(value, indent=2, sort_keys=True) + "\n").encode())
+
+        def run(action, value, refusal=""):
+            out, err = command(path, action, stdin=json.dumps(value), code=2 if refusal else 0, reason=refusal)
+            if refusal:
+                observed(out, "")
+                return observed(err.strip(), "partition forecast: " + refusal)
+            observed(err, "")
+            return json.loads(out)
+
+        pair = ["03-01", "03-02"]
+        binding = dict(phase="03", wave=1, repository="a" * 64, base="b" * 40, source_root="src",
+                       plans=[dict(id=p, path=f"plans/{p}.md", sha256=pin(p)) for p in pair])
+        snap = dict(binding=binding, input_id=pin(binding), attempt="trial-1", first_attempt=True,
+                    project="sample", source="synthetic", files={pair[0]: ["src/a.py"], pair[1]: ["src/b.py"]})
+        request = dict(snapshot=snap, snapshot_sha256=pin(snap))
+        prepared = run("packet", request)
+        question = ("Which plans may need a shared primitive, or which role is missing? "
+                    "Suggest a grouping or order with a falsifiable reason. Use no tools. "
+                    "Give at most two risks or abstain.")
+        packet = dict(method="partition-v1", slots=[1, 2, 3], question=question, snapshot=snap)
+        checksum = pin(packet)
+        observed(prepared, dict(packet=packet, packet_sha256=checksum))
+        key = dict(pair=None, interface="job", role="loader", mechanism="unknown_field")
+        missing = dict(key, reason="Loading fails.\nThe reader rejects the new key.",
+                       partition="First\tadd a reader test.")
+        shared = dict(pair=pair, interface="src/a.py", role="caller", mechanism="missing_export",
+                      reason="A new import needs the export.", partition="Agree on its name first.")
+        calls = []
+        paired = dict(missing, pair=pair[::-1])
+        for number, risks in enumerate(([shared, missing], [paired, shared], []), 1):
+            call = dict(packet_sha256=checksum, submission=dict(call=number, status="ok", risks=risks))
+            observed(run("seal", dict(call, packet=packet)), dict(sha256=pin(call)))
+            calls.append(call)
+        common = dict(packet_sha256=checksum, coverage="complete")
+        data = dict(packet=packet, rules=dict(common, prerequisites=[], overlap=[], witnesses=[]),
+                    first=dict(common, stage="first", candidate="c" * 40, pairs=[pair],
+                               tracks={pair[0]: "d" * 40, pair[1]: "e" * 40}),
+                    repairs=dict(common, stage="repair",
+                                 events=[dict(key, evidence="f" * 64, verdict="verified", second=None)]))
+        pins = {k: pin(v) for k, v in data.items()}
+        attempt = dict(data, calls=calls, pins=dict(pins, calls=list(map(pin, calls))))
+        report = run("score", attempt)
+        vote = report["methods"]["forecast_vote"]
+        decision = run("decision", dict(waves=[attempt], packets=[checksum], source="synthetic",
+                                        privacy_breach=False, budget_breach=False))
+        mapped = dict(data["rules"], witnesses=[dict(key, pair=pair, kind="read")])
+        warned = run("score", dict(attempt, rules=mapped, pins=dict(attempt["pins"], rules=pin(mapped))))
+        failed = calls[:2] + [dict(calls[2], submission=dict(call=3, status="failed", risks=[]))]
+        failed_pins = dict(attempt["pins"], calls=list(map(pin, failed)))
+        partial = run("score", dict(attempt, calls=failed, pins=failed_pins))
+        positive = observed([vote["pairs"], vote["hits"], vote["possible"], report["statements"],
+                             report["verified_statements"], report["forecast_events"], report["incremental_events"],
+                             warned["rule_events"], warned["incremental_events"], decision["status"],
+                             partial["forecast_events"], partial["incremental_events"]],
+                            [[pair], 1, 2, 4, 2, 1, 1, 1, 0, "inconclusive", None, None])
+        event = data["repairs"]["events"][0]
+        duplicate = dict(data["repairs"], events=[event, dict(event, pair=pair, evidence="9" * 64)])
+        repeated = dict(attempt, repairs=duplicate, pins=dict(attempt["pins"], repairs=pin(duplicate)))
+        refusal = run("score", repeated, "duplicate event")
+        calls[0]["submission"]["risks"] = [shared]
+        return positive, [run("score", attempt, "digest mismatch"),
+                          run("packet", dict(request, answer=[]), "missing or unexpected fields"), refusal]
 
     def local_review(self, path):
         """Exercise the strict response contract without any model, client or account."""
@@ -1642,7 +1810,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 51, "coverage: expected 51 executable probes")
+    require(len(requests) == 52, "coverage: expected 52 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}
