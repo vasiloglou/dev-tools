@@ -1,0 +1,135 @@
+{
+  "head": "32647540e388e812bf794313f9d905e196d18ca6",
+  "plan_sha256": "bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234",
+  "slow": {
+    "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests -q",
+    "trigger": "CI when the numbered close record reaches main",
+    "reason": "Focused gates cover changed behavior during each phase."
+  },
+  "gates": [
+    {
+      "name": "build",
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "WARN `--no-project` was provided, but no project was found\n"
+    },
+    {
+      "name": "paired",
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, 0 skipped, sha256=b08bb9f8e84b38992b36b5b3685730a36ec413fb722dd43080889c8eda627274\n"
+    },
+    {
+      "name": "index",
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "WARN `--no-project` was provided, but no project was found\n"
+    }
+  ],
+  "sweep": {
+    "Which client routes have live evidence in each plugin?": {
+      "answer": "005 and both phase 4 reports verify Codex App Server 0.177.4 with gpt-6.2-astra and a trusted supervisor in each installation. Claude Code and ordinary roadmaps have offline controls. No live claim for Claude Code, passive hooks, automatic desktop routing or marketplace discovery."
+    },
+    "How were checkout mismatches and interrupted turns resolved?": {
+      "answer": "002, 003 and 005 show an actionable refusal from A and qualification in B. Each measured gap blocked progress. The supervisor verified the stopped driver, effects and spend before settlement and a fresh observed recovery. Both further configuration refusals in dvtp stayed charged."
+    },
+    "Which approvals and limits constrained real launches?": {
+      "answer": "001 and notes/auto-intake.md establish separate owner authority and delegated gates. The December 14 reviewer selection and recovery approval amended only the review route and shared ceiling. At the phase 4 record, 36 driver reservations and 13 reviews were charged. One close opinion remains within the 14-launch ceiling."
+    },
+    "Can the phase 2 pilot enforce entry before edits and recover a gap?": {
+      "answer": "003 verifies entry before the pilot edit. The phase 2 fault controls established the recovery rules. Live recovery is in 005, separately from the pilot."
+    },
+    "Can phase 4 prove two independent installed journeys within the selected limits?": {
+      "answer": "005 verifies both installations within the amended limit. The original ceiling became insufficient at the first dvtp refusal. The second refusal occurred under the amended ceiling. See the recovery approval and both trial histories."
+    },
+    "Can the supervisor in phase 2 bind an edit to the newly started turn, including F3's same-activation and stale-entry cases? Phase 3 owns the matching guidance.": {
+      "answer": "003 binds the exact reservation to a new thread, driver turn, checkout, journal and observed completion. 004 discharges phase-1-r1 F3 with guidance on manual freshness. Re-arming cannot turn an earlier submit into evidence for a new edit."
+    },
+    "The plan's live demonstration question remains with phase 4.": {
+      "answer": "005 and evidence/phase-4/live-gates.md show both installed reports, both trial histories and the consistency replay."
+    },
+    "Can the supervisor advance an eligible milestone after a worker ends while still enforcing a direct phase and roadmap boundary? Phase 3 owns that proof and the phase-1-r1 F3 guidance.": {
+      "answer": "004 covers direct, full milestone and roadmap boundaries, including refused and revoked states. 005 shows both actual successor dispatches and no follow-on roadmap launch."
+    },
+    "Can each installed provider complete the two-phase journey, one measured roadmap phase and a real gap recovery? Phase 4 owns the remaining live proof.": {
+      "answer": "005 verifies two separate milestone closes, two observed native roadmap completions and recovery from real interrupted observations with a retained gap per completed trial."
+    },
+    "Can each isolated installation actually close a two-phase milestone and a measured roadmap with the observed edit, recovery and review counts and no owner prompts? Phase 4 owns the live results.": {
+      "answer": "005 and the two completed event logs account for all four phase records and eight demonstration reviews. Neither successful walk needed an intervening owner turn or request. The blocked attempts are disclosed separately."
+    },
+    "How can the owner avoid packet truncation in future large reviews? Carry F1 to the next review-tool milestone.": {
+      "deferred": "Reduce packet size or partition critical evidence and verify delivery. No full independent coverage is claimed for phases 3 or 4.",
+      "owner": "dev-tools owner",
+      "target": "Next review-tool milestone"
+    },
+    "What explains the effective configuration drift, and should the guides name this specific symptom? Carry F3 to the owner at the next Codex adapter qualification.": {
+      "deferred": "Diagnose effective inventory variation before recommending a timing workaround. Add symptom-specific guidance if supported. Both charged refusals are retained.",
+      "owner": "dev-tools owner",
+      "target": "Next Codex adapter qualification"
+    }
+  },
+  "authority": {
+    "intake": "Owner authorized local commits and both disposable demonstrations. Existing accounts only. No new credit or hook edits. Up to 60 minutes per invocation.",
+    "reviewer": "December 14 owner instruction: Gemini 4 Neon for all subsequent reviews. First three Claude opinions retained. Fourteen shared launches.",
+    "recovery": "December 14 owner approval raised the shared limit from 30 to 36 driver attempts for recovery and requalification including all charges.",
+    "evidence": {
+      "auto-intake.md": "bad383ae35fdacbbc18c464daaca428cbb781b4eba5aaf6e47d58cab96a51210",
+      "reviewer-selection.md": "cd84c5c77e4c5d45b4463bfb71cf12ad3a6836e7a38799721a5fbcb6c1f19450",
+      "recovery-authorization.md": "09803f7f48ad8beac0c65edb1b847bff4bcef0110b2d6217700db8fba562a325"
+    }
+  },
+  "accounting": {
+    "charged_attempts": 36,
+    "turns": 33,
+    "refused_before_turn": 3,
+    "separate_no_turn_diagnostics": 3,
+    "independent_reviews_before_close": 13,
+    "remaining_driver_attempts": 0,
+    "remaining_reviews_before_close": 1
+  },
+  "scope": "The public replay checks consistency. The supervisor separately inspected private journals and driver work, including two retained dvtp refusals. A second dvtp walk stopped before phase 1. The final successful trial reused the verified plan, review and first spec with a three-second supervisor pause after account and thread responses. The cause of drift and the effect of the pause are unknown. Both successful walks needed zero intervening owner turns. A separate T06 probe on each retained checkout verified refusal at admission before capacity checks with and without capture. No product changes followed the walks.",
+  "records": [
+    {
+      "path": ".planning/milestones/unattended-phase-progress/001-plan.md",
+      "sha256": "a251633a53ea360c4c08bd88794344f3feb4bacabc6917453714b10bdd0a0d43"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/002-phase-1.md",
+      "sha256": "fd3b97a2996cfd79bcf1d45141a45f1ba5f8183357b1f79b63dd944424b03ef1"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/003-phase-2.md",
+      "sha256": "0fd150858ee5898d9ee1899d30183aed493398097b85c0cef4bcff2f5dfbc876"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/004-phase-3.md",
+      "sha256": "f24fd484fa1d504aab80a71cc460e4596bf8c7a5cfe6e0321e42d70f6ee74b68"
+    },
+    {
+      "path": ".planning/milestones/unattended-phase-progress/005-phase-4.md",
+      "sha256": "1ef16c78ae8080e3e85f3e592fabe9e2794998825769d7e05d0eae46419fd2fd"
+    }
+  ],
+  "candidate": "58dd6ecb2fd53b333aa300f32dd161e6ca052921",
+  "trials": {
+    "admission.json": "7f0f3e75af53e758aaa6dc26d0ced94e27c53249e94ee5b4340a7f5af457417f",
+    "authority-denials.json": "ead216c232615aef527ca135704475b0dbdef328c022f06bd6d04d7920550ce8",
+    "dvtm-events.jsonl": "5b431ee87c178ef1c2e5b41fdafa1159bcd2d09248355753105d9bcb5d51424f",
+    "dvtm.json": "c2eda15363f92c3e1437a05be4935a51a0cf1438bd5c84eaeae01f00842e3c73",
+    "dvtp-events.jsonl": "509e134c7ee5f5aa1d3eea20e2c24805877dcc216a8e8695b25bf0ad7b3ea253",
+    "dvtp-initial-refusal.json": "bb953b2e66225eda83ec000d56a96dec1006ba6709489f430beffdc30fb8f0c0",
+    "dvtp-plan-events.jsonl": "ea4fa7d4c85d34207b605f4bd9c4be072c8304932dcf40a870adacd182547fd3",
+    "dvtp-pre-edit-refusal.json": "6964a5d52ded2802f245668ea206cba3cc8cd7d1a00c20586a46f435f3ee453a",
+    "dvtp.json": "a027d4e6e4ccbc187848258adf0ffa4fc527d5d15ccdf59fdf75f3a4988a9c3e",
+    "gates.md": "d31d1cefa00038bb075aaf2262503187d175715df7616d2aa10807bc79e2bef4",
+    "initial-trials.md": "77fbb7e1d0880db0494887d155cb5e659e6c781537543ea1dd136c9a3674e20b",
+    "live-gates.md": "86e870f0e2025da5664a5c22450757f66e46b833df350e9fdf324eaab7d7853c",
+    "reach-initial.json": "f9fc6dec9f30321a5b4590c76f493d66d21090bdd8f213f4cc83a4793d8b4f80",
+    "reach.json": "82f6328de6539a2bd3144d071ccd9be4cdaa21b9027693df97616304ebc0cf0f",
+    "readiness.json": "e01f66d1b0f66dca7ffc4a23ac7e65d9c80b3fb040d5b9cf282ecefc3af68b37",
+    "recovery.md": "bec90bd771f64d4624c6d8a3e62a781fda45e703a4c6ae138837ef081f7b1370",
+    "reuse.json": "30759acad305a052a37e096533b9fbf3d8d9e9417bd2e463618374b5db470a22",
+    "review-checks.md": "bfc65e6c6941c9a1b281405a575539c02318d6eca045bed7db31ce562b115504",
+    "turns.md": "5449f1a233ea6c82fe381608b1e6e20381b6a754ed54615ba9f191351f692a97"
+  }
+}
