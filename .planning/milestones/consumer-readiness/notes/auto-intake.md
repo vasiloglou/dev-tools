@@ -43,4 +43,8 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 
 Both authorized plan calls returned changes requested. The second confirmed the first blocking repairs. The latest binding applies the delegation to the amended plan. No further plan review call is authorized. Fourteen calls remain across seven gates with a two-call limit per gate.
 
+## 2026-12-13 · Supervised driver authorization
+
+The owner replied “autorize” to the request for one supervised Codex App Server session with hooks disabled. This supersedes the earlier controller restriction for that session. Use the approved milestone checkout, Codex CLI 0.177.4 over stdio, one driver, its own session trace only and the separate private consumer-readiness journal. Arm per phase and require live entry and observed completion. No persistent settings changes, additional agents, trial launches or publishing. Keep private identities and logs outside Git.
+
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"consumer-readiness","scope":"plan","plan_sha256":"c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99","decision":"owner delegated (auto=true)"}
