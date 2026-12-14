@@ -266,6 +266,14 @@
         "skills/components/scripts/ontology_snapshot.py": "@ontology_snapshot"
       }
     },
+    "audit": {
+      "mode": "both",
+      "positive": "Audit two clients in both saved workflows. Check fresh generated pages, a missing hook, unassessed history, positional output and an excluded entry.",
+      "negative": "Preserve a planning link refusal and detect a stale graph independently. Refuse duplicate roster identities with a fixed diagnostic and no output or writes.",
+      "owners": {
+        "skills/commit-checks/scripts/audit.py": "@audit"
+      }
+    },
     "commits": {
       "mode": "both",
       "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison",
@@ -345,8 +353,8 @@
       "dvtm": "3a2fce6c089382107b77525aa602dfb2b35016b895e1d8fd119e7d5eecedc2d1"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "e5f4d670d9f7967e1f763613124ab6dc72db3fc42370e0848d48a542a1d9f073",
-      "dvtm": "7d56a26b6ec3a72d9bc3fe7229ed71a9040a1a058462587adf51fb95d0028e3f"
+      "dvtp": "9588fbb1c8fef848f70683716ecc370bf1e8b263a58ac26ff2b3376c85025843",
+      "dvtm": "d2f0f1c6d70c5ebe499a6678821d269b8bae4875346e955e26ca79609dfded1d"
     },
     "skills/commit-checks/references/components-check.yml": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
     "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
@@ -721,6 +729,21 @@
     "ontology_snapshot": [
       "indexed",
       "ontology snapshot: a source scope prefix has no paths in the selected Git tree"
+    ],
+    "audit": [
+      [
+        "phase",
+        "milestone",
+        "codex",
+        "claude",
+        "working",
+        "failed",
+        "unassessed"
+      ],
+      [
+        "review_input",
+        "consumer audit: invalid input"
+      ]
     ],
     "check": [
       [

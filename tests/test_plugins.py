@@ -53,6 +53,28 @@ def run(project: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 @pytest.mark.parametrize("plugin", PLUGINS)
+def test_audit_instructions(installed, plugin):
+    release, project = installed(plugin)
+    skill = Path("skills/commit-checks/SKILL.md")
+    section = (release / skill).read_text().split("## Audit selected checkouts\n")[1].split("## Check the GND pin")[0]
+    assert section in (ROOT / skill).read_text()
+    runner = "skills/commit-checks/scripts/audit.py"
+    examples = [shlex.split(line) for line in section.splitlines() if runner in line]
+    assert len(examples) == 3
+    for argv, prefix in zip(examples, ("${CLAUDE_PLUGIN_ROOT}", "RELEASE", "RELEASE"), strict=True):
+        assert argv[:4] == [prefix + "/bin/dvt-python", "-I", "-B", prefix + "/" + runner]
+    assert examples[0][4:] == ["--root", ".", "--harness", "claude", "--target", "HEAD"]
+    assert examples[1][4:] == ["--root", ".", "--harness", "codex", "--target", "origin/main", "--public"]
+    assert examples[2][4:] == ["--roster", "/private/roster.json", "--target", "HEAD",
+                               "--inspector", "/trusted/package", "--public"]
+    assert "doctor_exit" in section and "unassessed" in section and "bypass_possible" in section
+    assert runner in (ROOT / "docs/adopt.html").read_text()
+    assert 'href="adopt.html#consumer-audit"' in (ROOT / "docs/token-accounting.html").read_text()
+    done = run(project, release / runner, "--help")
+    assert done.returncode == 0 and "--public" in done.stdout and "--roster" in done.stdout
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
 def test_feature_instructions(installed, plugin):
     release, project = installed(plugin)
     manifest = json.loads((release / MANIFEST).read_bytes())
@@ -1097,6 +1119,7 @@ def test_paired_catalog(installed, side):
         paths[f"skills/{entry}/scripts/milestone_state.py"] = "100644"
         paths[f"skills/{entry}/scripts/milestone_tests.py"] = "100644"
         paths[f"skills/{entry}/scripts/phase_verification.py"] = "100644"
+    paths["skills/commit-checks/scripts/audit.py"] = "100644"
     assets = {str(path.relative_to(package)): f"{path.stat().st_mode:o}" for path in package.rglob("*")
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths

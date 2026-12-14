@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend the isolated installed probes and their release pins for both clients, a refused roster and mirrored faults.",
+  "files": [
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "eea63e0465e34a6fba86560f44f28be9",
+    "4993a32f9bf040e49e13f9f9c84de0c1"
+  ],
+  "version": 1,
+  "id": "7c8076c0904c47aaaaa743d14cd3e49a"
+}

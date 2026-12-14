@@ -96,6 +96,15 @@ python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgra
 </div></section>
 
 <section class="band"><div class="wrap narrow">
+  <h2 id="audit-recovery">What an audit can verify</h2>
+  <p>The <a href="adopt.html#consumer-audit">checkout audit</a> reads no client
+    history. Without consent it reports <code>unassessed</code>. Confirmed empty
+    inputs yield <code>unavailable</code>. With permission, supply a separate
+    manifest of sources, UTC intervals and SHA-256 digests alongside replay
+    receipts. Exact coverage with complete counters yields <code>replayed</code>.
+    Gaps, overlap, mismatches and unknown counters yield <code>partial</code>.
+    Even a complete match covers only the enumerated window. Keep receipts
+    private. The public view includes only the recovery status.</p>
   <h2>Reading the numbers</h2>
   <p>This table typesets the rollups of a synthetic fixture report with seven observations. The fixture uses simulated observations.</p>
   <div class="table-scroll"><table>

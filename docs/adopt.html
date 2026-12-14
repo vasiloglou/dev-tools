@@ -103,6 +103,18 @@
 </div></section>
 
 <section class="band"><div class="wrap">
+  <div class="section-head" id="consumer-audit"><h2>Compare selected checkouts</h2></div>
+  <p>A configured graph can be stale. Use the audit in an external trusted
+    <code>dvtm</code> or <code>dvtp</code> installation to check generated pages,
+    graph freshness and counted commits. Set <code>RELEASE</code> to its absolute path.</p>
+  <pre class="code">"$RELEASE/bin/dvt-python" -I -B "$RELEASE/skills/commit-checks/scripts/audit.py" --root . --harness codex --target origin/main --public</pre>
+  <p>Choose <code>codex</code> or <code>claude</code>. For several checkouts,
+    replace <code>--root . --harness codex</code> with <code>--roster FILE</code>.
+    The commit-checks skill gives the private roster format. Keep the default
+    report outside Git. The public view uses positional aliases and counts exclusions.
+    Exit 0 includes gaps and recorded doctor refusals. Exit 2 means invalid input.
+    PR configuration alone leaves bypass possible. A local inspection cannot prove
+    live capture or <a href="token-accounting.html#audit-recovery">historical completeness</a>.</p>
   <div class="section-head"><h2>Three steps</h2></div>
   <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>
   <p>The evidence verifier accepts the same revision pair, a version 1 policy and an optional evidence file. Run <code>python3 .devtools/commit-checks/scripts/reach_evidence.py BASE HEAD --policy policy.json</code> to enumerate required rows. Supply <code>--evidence evidence.json</code> to verify them. Key each disposition and its base or head replay scenarios by the reported obligation ID. A scenario names JSON arguments and an expected public result. Verification replays GND proofs against regenerated source facts and records which changed lines the scenario exercised.</p>

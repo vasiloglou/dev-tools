@@ -18,6 +18,7 @@
     "skills/commit-checks/references/phase_tool.sha256",
     "skills/commit-checks/references/toolchain.json",
     "skills/commit-checks/references/upgrade-prior.json",
+    "skills/commit-checks/scripts/audit.py",
     "skills/commit-checks/scripts/check.py",
     "skills/commit-checks/scripts/install.py",
     "skills/commit-checks/scripts/python_contracts.py",

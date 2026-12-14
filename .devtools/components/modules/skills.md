@@ -138,6 +138,49 @@ Bind and retain opt-in local usage for interactive turns and reviews.
 | `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 326 | Run the opted-in reviewer without passing its free-form stream into the journal. |
 | `main(argv)` | function | 365 | (no docstring) |
 
+## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
+Components: commits.audit
+Read-only audit of explicitly admitted worktrees with an independent inspector.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `require(condition)` | function | 35 | (no docstring) |
+| `unique(pairs)` | function | 40 | (no docstring) |
+| `fields(obj, required, optional)` | function | 46 | (no docstring) |
+| `label(value)` | function | 50 | (no docstring) |
+| `interval(bounds)` | function | 55 | (no docstring) |
+| `evidence_key(item)` | function | 64 | (no docstring) |
+| `assess(manifest, receipts)` | function | 70 | Every source must cover the entire window once, independently of receipt order. |
+| `recovery(manifest, receipts) -> str` | function | 125 | (no docstring) |
+| `checked(base, relative, *, directory, optional)` | function | 129 | Do not follow a link even in a parent of a missing leaf. |
+| `absolute(name, directory)` | function | 146 | (no docstring) |
+| `document(path)` | function | 152 | (no docstring) |
+| `inspector_identity(package)` | function | 157 | (no docstring) |
+| `environment()` | function | 172 | (no docstring) |
+| `git(root, *args)` | function | 190 | (no docstring) |
+| `check_config(path)` | function | 197 | (no docstring) |
+| `metadata(root)` | function | 210 | Accept an ordinary .git or the reciprocal worktree layout made by Git. |
+| `raise_error(error)` | function | 250 | (no docstring) |
+| `validate_target(target)` | function | 254 | (no docstring) |
+| `revision(root, target)` | function | 259 | (no docstring) |
+| `public_path(root, relative, *, directory)` | function | 270 | (no docstring) |
+| `restrict_reads(root, package, common)` | function | 289 | Limit trusted Python readers to public inputs in this one-shot process. |
+| `index_scope(root)` | function | 320 | (no docstring) |
+| `index_probes(root, package, docs)` | function | 331 | Use the generator's strict predicates and compare its graph bytes independently. |
+| `attribution(root, package, target)` | function | 366 | (no docstring) |
+| `wiring(root)` | function | 384 | Report a static range-check declaration. No claim about required checks. |
+| `internal_planning(root)` | function | 401 | (no docstring) |
+| `observe(root, client, head, target, package)` | function | 411 | (no docstring) |
+| `worker()` | function | 471 | (no docstring) |
+| `inspect_pairs(root, common, clients, target, inspector)` | function | 481 | (no docstring) |
+| `audit_checkout(root, harness, target, inspector) -> dict` | function | 494 | (no docstring) |
+| `totals(keys, roots, rows, excluded)` | function | 499 | (no docstring) |
+| `audit(roster, target, inspector)` | function | 503 | (no docstring) |
+| `public_report(report) -> dict` | function | 554 | Rebuild all fields from finite choices, derived aliases and counts. |
+| `Parser` | class(argparse.ArgumentParser) | 595 | (no docstring) |
+| `Parser.error(self, message)` | method | 596 | (no docstring) |
+| `main()` | function | 600 | (no docstring) |
+
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check
 Check the Git index before a commit or replay every commit in BASE..TIP.

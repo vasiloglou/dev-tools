@@ -91,13 +91,13 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "c839bffe9c85fbf3695417fb6d06bf691b13972cbf9cf3f3ac4c09a64c87ca44"
+CASE_SHA256 = "1147949e8e31807d68fd1df042a62bdd891069ed4e485e76d5e3289a736b7a75"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap"},
     "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
-             "components", "ownership", "commits", "reach", "upgrade", "handoff", "cleanup"},
+             "components", "ownership", "audit", "commits", "reach", "upgrade", "handoff", "cleanup"},
 }
 ROUTER = "skills/workflow-routing/scripts/setup.py"
 CONFIG = ".devtools/workflow-routing.json"
@@ -110,6 +110,7 @@ UNION = "eac4298083f6bed4d396845b2f245ea91570bafd5b9e210f20cab00456812c16"
 ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
+ADDITIONS.add("skills/commit-checks/scripts/audit.py")
 
 
 def require(condition, message):
@@ -762,6 +763,66 @@ class Probes:
         files = {p: data for p, data in _snapshot(self.root).items() if p.parts[0] != ".git"}
         return files, invoke(self.root, "git", "ls-files", "--stage")[0], invoke(self.root, "git", "show-ref")[0]
 
+    def audit(self, path):
+        """Judge the public projection independently of the private row generator."""
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder).resolve()
+            project = project_at(home)
+            docs = project / "docs/components"
+            docs.mkdir(parents=True)
+            (project / "src").mkdir()
+            (project / "src/read.py").write_text("def read():\n    return 1\n")
+            (docs / "COMPONENTS.md").write_text(
+                "### sample.read\n- does: Read input\n- verbs: read\n- status: canonical\n- modules: src/read.py\n")
+            launcher = self.plugin / "bin/dvt-python"
+            invoke(project, launcher, "-I", "-B", self.plugin / "skills/components/scripts/components_index.py",
+                   "--root", project, "write")
+            invoke(project, "git", "add", ".")
+            invoke(project, "git", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "-c", "user.name=Fixture",
+                   "-c", "user.email=test@example.invalid", "commit", "-qm", "Synthetic audit")
+            roster = home / "roster.json"
+            item = dict(key="private-name", checkouts=[dict(root=str(project), clients=list(CLIENTS))])
+            roster.write_text(json.dumps(dict(version=1, repositories=[item, dict(key="omit", excluded="private")])))
+            args = [launcher, "-I", "-B", path, "--target", "HEAD", "--public", "--roster", roster]
+            modes = []
+            for mode in ("phase", "milestone"):
+                (project / CONFIG).write_text(json.dumps(dict(version=1, workflow=mode,
+                                                              delivery=dict.fromkeys(CLIENTS, "plugin"))))
+                before = _snapshot(home)
+                out, err = invoke(project, *args)
+                require(not err and _snapshot(home) == before, "audit changed the fixture or printed diagnostics")
+                report = json.loads(out)
+                observed(report["totals"], dict(repositories=2, checkouts=1, pairs=2, excluded=1))
+                rows = report["rows"]
+                observed([r["harness"] for r in rows], list(CLIENTS))
+                for row in rows:
+                    observed([row["doctor_exit"], row["delivery"], row["setup"]["graph"], row["setup"]["hook"],
+                              row["probes"]["index"], row["probes"]["graph"], row["probes"]["hook"],
+                              row["probes"]["capture"], row["recovery"], row["action"], row["pr"]],
+                             [1, "plugin", "configured", "missing", "working", "working", "failed", "untested",
+                              "unassessed", "select_workflow", {"wiring": "absent", "bypass_possible": True}])
+                require("private" not in out and str(project) not in out, "audit disclosed roster data")
+                modes.append(mode)
+            positive = [*modes, *(r["harness"] for r in rows), row["probes"]["index"],
+                        row["probes"]["hook"], row["recovery"]]
+            (project / CONFIG).unlink()
+            (project / "plans").mkdir()
+            (project / ".planning").symlink_to("plans", target_is_directory=True)
+            (docs / "graph.md").write_text("stale\n")
+            before = _snapshot(home)
+            refused_rows = json.loads(invoke(project, *args)[0])["rows"]
+            observed(len(refused_rows), 2)
+            for row in refused_rows:
+                observed([row["doctor_exit"], row["setup"], row["action"], row["probes"]["graph"]],
+                         [2, {}, "review_input", "failed"])
+            observed(_snapshot(home) == before, True)
+            roster.write_text(json.dumps(dict(version=1, repositories=[item, item])))
+            before = _snapshot(home)
+            out, err = invoke(project, *args, code=2, reason="consumer audit: invalid input")
+            observed((out, err), ("", "consumer audit: invalid input\n"))
+            observed(_snapshot(home) == before, True)
+            return positive, [row["action"], err.strip()]
+
     def install(self, path):
         sources = load(path)["delivery_sources"]
         key = Path("plugin") / ROUTER
@@ -1365,7 +1426,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 42, "coverage: expected 42 executable probes")
+    require(len(requests) == 43, "coverage: expected 43 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

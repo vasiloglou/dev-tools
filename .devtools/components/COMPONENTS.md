@@ -42,6 +42,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - as-is: sync.copies
 - assume-unchanged: sync.copies
 - attest phase checks: phase.state
+- attribution range: commits.audit
+- audit checkout: commits.audit
+- audit selected worktrees: commits.audit
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
 - bind worktree phase: coders.capture
@@ -106,6 +109,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - component_runs fact: components.index
 - configure workflow routing: routing.setup
 - conftest: phase.test_selection
+- consumer roster: commits.audit
 - continue on another machine: handoff.notes
 - conversion record: migrate.from_gsd
 - convert planning folder: migrate.from_gsd
@@ -178,6 +182,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - gnd check: components.rules
 - gnd readiness: commits.check
 - golden diff: phase.state
+- graph freshness: commits.audit
 - gsd hooks in settings: migrate.from_gsd
 - gsd requirements: migrate.from_gsd
 - gsd roadmap: migrate.from_gsd
@@ -207,6 +212,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - inferred co-author: coders.attribution
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
+- inspect client delivery: commits.audit
 - inspect roadmap phase: routing.setup
 - install commit hook: commits.install
 - install native write guard: routing.setup
@@ -328,6 +334,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - project folder with a line break: components.index
 - provider reach upgrade: commits.install
 - provider settings: commits.check
+- public projection: commits.audit
+- public report: commits.audit
 - pull ignored files: handoff.notes
 - pull request range: commits.check
 - push release tag: plugins.release
@@ -352,6 +360,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - record rounds: coders.attribution
 - recover development tokens: coders.usage
 - recover routing upgrade: routing.setup
+- recovery receipts: commits.audit
 - refuse a baseline: components.index
 - regenerate plugins: plugins.build
 - registry declaration: components.reach
@@ -365,6 +374,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
 - replace client provider: routing.setup
+- replay gaps: commits.audit
 - replay milestone acceptance: phase.state
 - replay verified completion: phase.state
 - report repairs: coders.attribution
@@ -507,7 +517,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- run_by: phase.state, plugins.parity
+- run_by: commits.audit, phase.state, plugins.parity
 - also_runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_coders.py, tests/test_plugins.py
 - reread: 2026-12-12. Select automatic pool discovery from the project workflow and explicit settings. Keep direct pool selection available with either installation.
@@ -547,16 +557,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### plugins.parity
 - does: Verify both isolated plugin installations against independent export and behavior cases. Compare client routes, guarded refusals, command outcomes and instruction coverage. Exercise feature reports with and without local consent, including text guidance, implicit Git hooks and missing module pages. Compare the shared and installed checkers in a disposable preview.
-- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
+- also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup
 - verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows
 - status: canonical
 - modules: devtools/plugin_parity.py
 - uses: (none)
 - used_by: (none)
-- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, … +7 more (graph.md)
+- runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, … +8 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py
-- reread: 2026-12-13. Check nine unverified rows in both text and JSON for each client. Exercise duplicate Claude declarations and a missing sync route with all tools configured, alongside the existing refusals and PR workflow checks.
+- reread: 2026-12-13. The isolated audit probe checks each client and saved workflow, a fresh graph, hook absence, unassessed history, a refused doctor with a stale graph and the duplicate roster diagnostic.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication.
@@ -570,7 +580,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-13. Release preflight pins the new consent, missing-page and manual-hook probes and their catalog. The workflow digest and committed input checks are unchanged.
+- reread: 2026-12-13. Release preflight pins the audit catalog and runner and requires 177 paths and 43 executable pairs, preserving the committed workflow check.
 
 ## Taking the skills into a project
 
@@ -624,6 +634,18 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## The component index
 
+### commits.audit
+- does: Audit explicitly selected Git worktrees and clients with trusted passive readers. Reconcile roster identities, compare strict index and graph freshness, count reread leads, check scoped attribution and observe static pull request wiring. Verify bounded digest receipts and construct a public report using only aliases, counts and controlled values.
+- verbs: audit checkout, consumer roster, audit selected worktrees, inspect client delivery, graph freshness, attribution range, recovery receipts, replay gaps, public report, public projection
+- status: canonical
+- modules: skills/commit-checks/scripts/audit.py
+- uses: (none)
+- used_by: (none)
+- runs: coders.attribution, commits.install, components.index
+- run_by: plugins.parity
+- also_runs: coders.attribution, commits.install, components.index
+- tests: tests/test_consumer_audit.py, tests/test_consumer_audit_bounds.py, tests/test_plugin_parity.py
+
 ### commits.check
 - does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND. Observe exact function entries under a pinned console command with an explicit trace window and independent process stdout and outcome reporting (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history. Pass the selected Git view and tip to configured repository commands so an extension can verify the same staged or committed inputs. Resolve passive feature context using the selected client, trusted routing, sync destinations, validated checkout skill links and authorized plugin files.
 - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge, Python safety contracts, nearest pytest config, pytest 8.0 locator, watched module origin, select workflow checks, milestone override path, feature context, passive routing, client delivery, provider settings
@@ -645,7 +667,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: commits.check, components.index
-- run_by: handoff.notes, plugins.parity
+- run_by: commits.audit, handoff.notes, plugins.parity
 - also_runs: components.index
 - tests: tests/test_commit_install.py, tests/test_commit_checks.py, tests/test_reach_upgrade.py
 - reread: 2026-12-13. Check generator module groups and explicit hook bindings. Combine consented capture declarations, distinguish unsupported commands from broken pairs, check exact progress filenames and redact invalid feature arguments.
@@ -658,7 +680,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules
-- run_by: coders.attribution, commits.check, commits.install, components.rules, phase.codex_gate, phase.state, plugins.parity
+- run_by: coders.attribution, commits.audit, commits.check, commits.install, components.rules, phase.codex_gate, phase.state, plugins.parity
 - part_of: subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
@@ -810,7 +832,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-13. The release and CI callers use the same updated runner and catalog digests. The build and publication sequence stays unchanged.
+- reread: 2026-12-13. Both release and local CI now require the audit probe in their reviewed runner and catalog, with 43 executable pairs.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence.

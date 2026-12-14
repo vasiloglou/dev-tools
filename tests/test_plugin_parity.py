@@ -27,7 +27,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 176 paths, 42 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 177 paths, 43 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -50,7 +50,7 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 176
+    assert len(paths) == len(set(paths)) == 177
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -224,6 +224,33 @@ print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, name, provider],
                           cwd=repo, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_audit_install(repo, provider):
+    done = run_probe(repo, "audit", provider)
+    assert done.returncode == 0, done.stderr
+    pair = json.loads(done.stdout)["skills/commit-checks/scripts/audit.py"]
+    assert pair == json.loads((repo / CELLS).read_bytes())["observations"]["audit"]
+    assert pair[0] == ["phase", "milestone", "codex", "claude", "working", "failed", "unassessed"]
+    assert pair[1] == ["review_input", "consumer audit: invalid input"]
+
+
+def test_audit_mirrored_refusal_mutation(repo):
+    relative = Path("skills/commit-checks/scripts/audit.py")
+    source = repo / relative
+    body = source.read_text()
+    original = 'print("consumer audit: invalid input", file=sys.stderr)\n        return 2'
+    assert body.count(original) == 1
+    source.write_text(body.replace(original, original[:-1] + "0"))
+    rebuild(repo)
+    for provider in SIDES:
+        assert (repo / "plugins" / provider / relative).read_bytes() == source.read_bytes()
+    before = output_state(repo)
+    done = gate(repo)
+    assert output_state(repo) == before
+    assert done.returncode == 1 and not done.stdout, done.stderr
+    assert "audit.py:" in done.stderr and "expected exit 2" in done.stderr, done.stderr
 
 
 @pytest.mark.parametrize("provider", SIDES)
