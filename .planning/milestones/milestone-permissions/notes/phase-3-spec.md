@@ -102,3 +102,12 @@ Estimate 350–750 lines of inspection and repair logic, 300–650 test lines, 2
 ## 11. Approval instrument
 
 Corpus-first. The delegated ruling fixes seven independently described groups and their expected answers. Keep failure evidence before implementation and repairs. Reopen an outcome change with the owner.
+
+## Implementation findings · 2026-12-14
+
+The preceding sections remain the approval input at 4ceacf86. Keep U1–U7 unchanged. Adopt the choices below by delegation for this milestone.
+
+- Use milestone_grants.py capture-preview and capture-apply. The owner provisions an independent capture-inventory.json and the verified new root with previous_root. The old signed digest must match the actual authenticated payload with just its root changed. Require the exact physical interpreter from the signed terms and isolated invocation of the helper. A separately signed five-minute repair binds all affected roots and observed preimages. The two command tokens are the only edit targets. Keep external writers stopped until reinspection and separate client review.
+- Usage capture stays independent. Exercise the repaired handlers with synthetic client events. No client discovery or firing is inferred. Unknown effective sources, unverifiable moves and other installed versions require manual inspection and trust reevaluation. Preserve one-time choices.
+- The historical plugin protocol test failed against the changed instructions. Keep the historical comparison outside the capture section and pin the reviewed change separately. Keep the release subsystem description. Only the two tool pins changed in release_plugins.py. Its release-to-build flow is unchanged.
+- Reuse routing.setup to resolve routing. Reject using provider_settings alone for full hook visibility. The hand-off inventory, live test checker, component fact reader, GSD summary and reach proposal cannot authenticate releases, worktrees, transactions, effective sources or edits, respectively. The phase state publisher writes phase artifacts and does not revalidate signed hook preimages. Keep the existing grant lock and shared checks instead.
