@@ -1,0 +1,14 @@
+{
+  "action": "reuse",
+  "reason": "Use the installed coders.controller and coders.capture unchanged for live measurements. Only the trusted supervisor can consult the private evidence.",
+  "files": [
+    ".planning/milestones/unattended-phase-progress/notes/phase-4-corpus/replay.py",
+    "tests/test_usage_journey.py"
+  ],
+  "receipts": [
+    "88b70f2a21fe4c3c8919fd20aa79f247",
+    "d5fb1c9bc63b4134a76e464346929fb7"
+  ],
+  "version": 1,
+  "id": "22374a0c35d747ce91281709b2d8561e"
+}

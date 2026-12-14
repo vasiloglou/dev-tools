@@ -135,6 +135,15 @@ Older reservations bind the checkout and branch only through the route digest. W
 
 Use this integration when the owner selects unattended progress. Run the coordinator in a process that stays alive when a measured driver stops. Resolve the saved workflow and installed provider for the target checkout. With **dvtp alone**, explicitly invoke `dvtp:process-roadmap-phase` or the selected milestone entry `dvtp:process-milestone` / `dvtp:process-milestone-phase`. With **dvtm alone**, the corresponding entries are `dvtm:process-roadmap-phase`, `dvtm:process-milestone` and `dvtm:process-milestone-phase`. Import from the provider's absolute coders scripts directory. The enclosing directory can have any name. At admission the controller checks the provider against the adjacent installation manifest and the installed coders skill. The trusted host must still verify the selected installation and current grant. For source and synced copies the host supplies that binding. Keep qualification and its two-argument launch authorization separate from the workflow callbacks below.
 
+| Scope | Support for unattended progress |
+| --- | --- |
+| Driver | Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout. |
+| Client | The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified. |
+| Manual capture | If qualification fails, leave the gate pending. The owner can explicitly select manual capture. |
+| Milestone | Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase. |
+| Roadmap | Roadmap approval covers one selected phase. The next pointer grants no launch authority. |
+| Recovery | After interruption, reconcile the stopped turn and charges, retain the gap and verify a fresh measured turn. |
+
 After admission and qualification for a measured walk, call the installed function **once** in the trusted supervisor from the approved checkout. Supply the existing route, ordered approved plan and saved verification choices. A measured walk requires the full drive route. An unmeasured roadmap accepts exactly `repo` and `branch`, or the complete typed drive route. Use the canonical checkout path and current branch, absolute normalized path strings and string values without surrounding whitespace. Unknown fields or malformed routes stop admission before the first callback.
 
 ```python
