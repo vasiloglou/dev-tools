@@ -524,6 +524,13 @@ def test_claim_controls_synced(project, client, monkeypatch):
     ("<!-- draft\n### Claim controls\n### Method record\n-->", "before", 0),
     ("<!--\n{table}\n-->", "replace", 1),
     ("~~~md\n{table}\n~~~", "replace", 1),
+    ("Uncomment the `<!--` block.", "before", 0),
+    ("| C1 | ``<!-- hidden `` |", "before", 0),
+    ("<!-->", "before", 0),
+    ("<!-- note -->", "prefix", 1),
+    ("    ", "indent", 1),
+    ("\t", "indent", 1),
+    ("    ", "example", 0),
 ])
 def test_claim_controls_markdown(project, fragment, where, code):
     repo, run = project
@@ -531,7 +538,12 @@ def test_claim_controls_markdown(project, fragment, where, code):
     proof = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
     start, heading, tail = proof.read_text().partition("### Claim controls\n")
     table, rest = tail.split("\n## 5.", 1)
-    if where == "replace":
+    if where in ("indent", "example"):
+        code_block = "\n".join(fragment + line for line in table.splitlines())
+        table = "\n" + code_block + ("\n\n" + table if where == "example" else "")
+    elif where == "prefix":
+        heading = fragment + heading
+    elif where == "replace":
         table = fragment.format(table=table)
     elif where == "before":
         start += fragment + "\n"

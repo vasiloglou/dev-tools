@@ -2544,6 +2544,25 @@ def method_table(text):
     return heading, markdown_tables(section)
 
 
+def _claim_comment(line):
+    """Find a comment opener outside a literal span on a heading or table line."""
+    # Pair maximal runs of equal length as in workflow routing's claude_imports.
+    following, pairs = {}, {}
+    for mark in reversed(list(re.finditer(r"`+", line))):
+        width = len(mark[0])
+        if width in following:
+            pairs[mark.start()] = following[width]
+        following[width] = mark.end()
+    end = 0
+    for token in re.finditer(r"\\.|<!--|`+", line):
+        if token.start() < end:
+            continue
+        if token[0] == "<!--":
+            return token.start()
+        end = pairs.get(token.start(), token.end())
+    return -1
+
+
 def _claim_markdown(text):
     """Keep line positions while excluding fenced examples and HTML comments."""
     lines, fence, comment = [], None, False
@@ -2559,16 +2578,25 @@ def _claim_markdown(text):
             fence = marker[1]
             lines.append("")
             continue
-        visible = ""
+        if not comment and line.expandtabs(4).startswith("    "):
+            lines.append("")
+            continue
+        # An HTML block owns the entire closing line. Never shift a suffix
+        # into column zero where it could become a new heading or table.
+        block = comment or line.lstrip().startswith("<!--")
+        visible = []
         while line:
+            start = 0 if comment else _claim_comment(line)
+            if start < 0:
+                visible.append(line)
+                break
+            visible.append(line[:start])
+            end = line.find("-->", start if comment else start + 2)
+            comment = end < 0
             if comment:
-                _, end, line = line.partition("-->")
-                comment = not end
-            else:
-                prefix, start, line = line.partition("<!--")
-                visible += prefix
-                comment = bool(start)
-        lines.append(visible)
+                break
+            line = line[end + 3:]
+        lines.append("" if block else "".join(visible))
     return "\n".join(lines)
 
 
