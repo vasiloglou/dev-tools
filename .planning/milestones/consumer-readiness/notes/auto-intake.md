@@ -32,3 +32,9 @@ The owner selected “Authorize required reviews, up to two calls per gate (16 t
 The owner selected “Approve this worktree-local capture setup” for the linked consumer-readiness checkout, Codex, the 0.2.14 observer and the stated private journal and driver trace scope. The inherited observer path refers to an absent 0.1.87 script. Installed the approved local submit and stop pair, verified its arguments and excluded the settings from Git in this worktree only. Trust, a fresh prompt after arming, the live entry check and observed completion remain unverified. No controller authorized.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"consumer-readiness","scope":"plan","plan_sha256":"99a04ced499f8209724ee11cfc0c714dd05e62b19606415bcae5d4960e132b33","decision":"owner delegated (auto=true)"}
+
+## 2026-12-13 · Revised plan binding
+
+The same delegation covers the r1 repairs. The original binding above remains historical. No ruling is implied.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"consumer-readiness","scope":"plan","plan_sha256":"ec87d6435aea572c5c0b2f717498fb9bce5f32b6cfe379e8d3929377bce15c94","decision":"owner delegated (auto=true)"}
